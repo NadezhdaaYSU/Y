@@ -587,7 +587,13 @@ def attention_weights(q, k, v, mask, sc):
         _attn.TABLE[dev] = _attn._table(dev)
     qi, sq = _attn.quantize_queries(q)
     ki, sk, vi, sv, k_lv, v_lv = _kv.quantize_kv(None, k, v, _attn.Q_LEVELS)
-    p, l, _ = _attn.exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, mask, sc, _attn.TABLE[dev])
+    # Not attn_weights_kernel here: Inductor fuses this recompute, P = p / l
+    # in float64 and the backward's quantizers into one persistent kernel per
+    # row. The kernel's int64 p made it a looped kernel that reads p and
+    # divides on each pass: a training step's GPU time 0.690 -> 0.658 s with
+    # the kernel in the forward only, 0.714 s with it here too (RTX 4070 Ti).
+    p, l, _ = _attn.exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, mask, sc, _attn.TABLE[dev],
+                                          kernel=False)
     return (p.to(torch.float64) / l.to(torch.float64).clamp(min=1.0)).to(torch.float32)
 
 

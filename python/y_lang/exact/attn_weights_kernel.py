@@ -24,6 +24,9 @@ difference's error, ExactAttnPairMax.v the row maximum of the pairs and
 ExactAttnRows.v the row indices; python/tests/test_exact_attn_weights_kernel.py
 compares it with the Python on ties, near ties, blocked rows and random rows,
 under the interpreter and on a GPU. `Y_EXACT_ATTN_P_KERNEL=0` turns it off.
+It runs in the forward (decode and training); training's backward recomputes
+the weights on the float64 path, which Inductor fuses with what follows
+(`lora.attention_weights`; measured there, the kernel cost more than it saved).
 """
 
 import os

@@ -1,0 +1,72 @@
+step 1: 249.478 s, 3804 tokens, mismatch 0, p(target) the record
+step 2: 2.845 s, 3403 tokens, mismatch 0, p(target) the record
+step 3: 1.211 s, 2687 tokens, mismatch 0, p(target) the record
+step 4: 0.915 s, 3012 tokens, mismatch 0, p(target) the record
+step 5: 0.741 s, 2507 tokens, mismatch 0, p(target) the record
+step 6: 1.235 s, 2547 tokens, mismatch 0, p(target) the record
+
+profiled step: 38544 GPU kernels and copies, GPU busy 0.658 s (sum of their times; the step's wall time is above)
+
+phases (wall time on the host, calls):
+  backward          0.521 s  7 calls
+  forward           0.212 s  7 calls
+  lm_head           0.003 s  7 calls
+  host_batch        0.003 s  7 calls
+  adam              0.002 s  1 calls
+
+kernel launches by phase: {'forward': 9139, 'lm_head': 101, 'backward': 28438, 'adam': 103}
+
+parts (host time inside, GPU time of their kernels, calls, kernel launches):
+  frozen_linear.backward       0.003 s   0.039 s GPU      7 calls       84 launches (12 a call)
+  frozen_linear.forward        0.002 s   0.020 s GPU      7 calls      105 launches (15 a call)
+  norm.backward                0.001 s   0.000 s GPU      7 calls        7 launches (1 a call)
+  norm.forward                 0.001 s   0.000 s GPU      7 calls        7 launches (1 a call)
+
+kernels by GPU time:
+      70.64 ms    833x  _qmm_sum_kernel
+      32.70 ms   3864x  _qmm_kernel
+      28.66 ms    168x  _mlp_kernel
+      26.08 ms    138x  triton_per_fused___lshift_____rshift____to_copy_add_amax_bitwise_and_clamp_clone_div_eq_expand_full_like_ge_in
+      16.45 ms    168x  triton_poi_fused__to_copy_add_clamp_clone_div_eq_exact_pv_expand_gt_mul_ones_like_reciprocal_round_slice_split
+      15.47 ms    168x  exact_pv
+      15.22 ms     21x  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float
+      15.17 ms    144x  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_bitwise_or_clamp_clamp_max_eq_exa
+      13.75 ms    168x  triton_per_fused___lshift_____rshift____to_copy_abs_add_amax_any_bitwise_and_bitwise_left_shift_bitwise_or_cla
+      13.26 ms    139x  triton_poi_fused__to_copy__unsafe_view_add_cat_clone_mul_neg_slice_transpose_unsqueeze_view_50
+      12.04 ms    144x  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_bitwise_or_clamp_eq_exact_qmm_exa
+      10.94 ms    168x  triton_red_fused__to_copy_amax_clone_div_eq_expand_mul_ones_like_transpose_unsqueeze_view_where_14
+      10.74 ms    504x  void cutlass::Kernel2<cutlass_80_tensorop_i16832gemm_s8_128x64_128x3_tn_align16>(cutlass_80_tensorop_i16832gem
+      10.54 ms     14x  y_int8_mm
+      10.40 ms    168x  triton_per_fused___lshift_____rshift____to_copy_abs_add_amax_any_bitwise_and_bitwise_left_shift_bitwise_or_cla
+       9.68 ms    167x  triton_poi_fused___rshift____to_copy_add_bitwise_left_shift_clamp_eq_exact_qmm_mul_neg_round_scalar_tensor_sub
+       9.20 ms     24x  triton_red_fused___lshift_____rshift____to_copy_add_amax_bitwise_and_clamp_div_full_like_ge_index_lt_mul_ones_
+       9.18 ms    139x  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_bitwise_or_clamp_eq_gt_lt_mul_neg
+       8.91 ms    144x  triton_red_fused___rshift____to_copy_amax_bitwise_and_bitwise_or_clamp_eq_exact_qmm_gt_lt_mul_round_scalar_ten
+       8.78 ms    144x  triton_per_fused___lshift_____rshift____to_copy_add_amax_any_bitwise_and_bitwise_left_shift_bitwise_or_clamp_d
+       7.75 ms      7x  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_bitwise_or_clamp_eq_gt_lt_mul_neg
+       7.55 ms    168x  triton_poi_fused__to_copy_clamp_clone_constant_pad_nd_div_eq_gt_mul_ones_like_round_transpose_view_where_18
+       7.34 ms    168x  _attn_p_kernel
+       7.27 ms     44x  triton_poi_fused__to_copy_arange_div_eq_expand_masked_fill_mul_scalar_tensor_scatter_sub_unsqueeze_view_zeros_
+       6.92 ms    168x  triton_red_fused__to_copy_abs_amax_clamp_clone_div_gt_mul_ones_like_transpose_view_where_16
+       6.46 ms    672x  _int8_bmm_kernel
+       6.38 ms      7x  triton_poi_fused___lshift_____rshift____to_copy_add_cat_clamp_round_sub_1
+       6.22 ms    168x  triton_poi_fused__to_copy_clamp_clone_div_gt_mul_ones_like_transpose_view_where_19
+       5.98 ms    138x  triton_per_fused___lshift_____rshift____to_copy_add_amax_any_bitwise_and_bitwise_left_shift_bitwise_or_clamp_d
+       5.81 ms    138x  triton_poi_fused___lshift_____rshift____to_copy_add_cat_clamp_clone_int8_bmm_round_sub_view_41
+
+kernels by count:
+    3864x     32.70 ms  _qmm_kernel
+    1443x      3.79 ms  void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctor_add<double>, std::array<char*, 3ul> 
+     840x      1.16 ms  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_bitwise_or_clamp_eq_exact_qmm_gt_
+     833x     70.64 ms  _qmm_sum_kernel
+     828x      0.91 ms  triton_poi_fused__to_copy_79
+     714x      0.68 ms  triton_per_fused___rshift____to_copy_amax_bitwise_and_bitwise_or_clamp_eq_exact_qmm_gt_lt_round_scalar_tensor_
+     702x      1.30 ms  triton_red_fused_amax_bitwise_and_t_view_58
+     692x      0.78 ms  triton_poi_fused___rshift____to_copy_add_bitwise_left_shift_clamp_eq_exact_qmm_mul_neg_round_scalar_tensor_sub
+     690x      0.66 ms  triton_per_fused___rshift____to_copy_amax_bitwise_and_bitwise_or_clamp_eq_exact_qmm_gt_lt_round_scalar_tensor_
+     672x      6.46 ms  _int8_bmm_kernel
+     672x      1.13 ms  triton_red_fused_amax_bitwise_and_t_view_64
+     588x      0.94 ms  triton_red_fused___rshift____to_copy_amax_bitwise_and_bitwise_or_clamp_eq_exact_qmm_sum_gt_lt_round_scalar_ten
+     588x      0.78 ms  triton_poi_fused___lshift_____rshift____to_copy_add_bitwise_and_bitwise_or_clamp_eq_exact_qmm_sum_gt_le_lt_neg
+     576x      0.80 ms  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_bitwise_or_clamp_eq_exact_qmm_sum
+     552x      0.60 ms  triton_per_fused___rshift____to_copy_amax_bitwise_and_bitwise_or_clamp_eq_exact_qmm_gt_lt_round_scalar_tensor_

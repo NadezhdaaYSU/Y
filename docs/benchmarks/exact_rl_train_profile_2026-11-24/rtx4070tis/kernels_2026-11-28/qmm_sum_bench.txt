@@ -1,0 +1,6 @@
+q          M=400 N=896 K=1152: fused    25.0 us  two+add    30.4 us  frozen only    22.5 us
+o          M=400 N=896 K=896: fused    21.5 us  two+add    26.8 us  frozen only    19.2 us
+gate/up    M=400 N=896 K=4864: fused    68.8 us  two+add    74.4 us  frozen only    67.1 us
+down       M=400 N=4864 K=896: fused    79.4 us  two+add    97.0 us  frozen only    69.1 us
+down 3000  M=3000 N=4864 K=896: fused   488.5 us  two+add   732.8 us  frozen only   340.9 us
+gate 3000  M=3000 N=896 K=4864: fused   358.8 us  two+add   330.9 us  frozen only   291.8 us

@@ -687,12 +687,14 @@ def exact_attention_core(qi, sq, ki, sk, vi, sv, k_lv, v_lv, attention_mask, sc,
     return out.to(out_dtype).transpose(1, 2).contiguous()
 
 
-def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table):
+def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, kernel=True):
     """`exact_attention_core`'s softmax numerators and denominators from the
     quantised Q and K: `p` [b, nh, q, T] (Q0.28 integers, int64, 0 where
     blocked), `l` [b, nh, q, 1] (their exact row sums), and the V scales laid
     out against the key axis, [b, nh, 1, T] float64. Split out so exact
-    training's backward (`lora`) reads the forward's own weights."""
+    training's backward (`lora`) reads the forward's own weights. `kernel`
+    False keeps the float64 path (the same integers) where the caller's
+    compiled graph fuses it better (`lora.attention_weights`)."""
     b, nh, q_len, d = qi.shape
     nkv, tk = ki.shape[1], ki.shape[-2]
     rep = nh // nkv
@@ -710,7 +712,7 @@ def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table):
     assert_exact_range(s_int, "integer scores",
                        float(d) * Q_LEVELS * k_lv)
     mask = attention_mask[:, :, :, :tk] if attention_mask is not None else None
-    if _awk.usable(s_int, mask, sk):
+    if kernel and _awk.usable(s_int, mask, sk):
         # The same integers p and l without float64 on the common path: the
         # logits in double float32, float64 only for a row block near a
         # rounding tie (attn_weights_kernel; the bits are the lines below's).

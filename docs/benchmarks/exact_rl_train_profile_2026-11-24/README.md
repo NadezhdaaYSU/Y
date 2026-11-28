@@ -342,11 +342,58 @@ float32 adapter terms no longer go through memory.
   `qmm.MAX_K`. A Tesla T4 (sm_75) keeps the separate path, as does
   `Y_EXACT_MLP_FUSED=0`.
 
+## The attention softmax without float64, and dx in one kernel, 2026-11-28
+
+Two kernels, both giving the same bits (every run below gave the record's
+p(target) at all 6 steps):
+
+- `attn_weights_kernel.py` forms the attention softmax's integers p and l
+  in double float32, with a float64 fallback for a row block near a
+  rounding tie (`proofs/ExactAttnWeights.v` and the proofs it points to).
+- `qmm.qmm_sum` runs LoRA's dx (the frozen weight's product plus the
+  adapter's) as one kernel instead of two products and an add.
+
+GPU time of step 6 (the sum of its kernels' times; `kp.sh`, fresh compile
+caches each run; raw profiles in `rtx4070tis/kernels_2026-11-28/`):
+
+| setup | runs | min | median |
+|---|---|---|---|
+| both off (`Y_EXACT_ATTN_P_KERNEL=0 Y_EXACT_QMM_SUM=0`) | 0.731, 0.696, 0.724, 0.724 | 0.696 s | 0.724 s |
+| attention kernel in the forward and the backward's recompute | 0.753 | | |
+| qmm_sum only | 0.690 | | |
+| both, the attention kernel in the forward and the backward | 0.714 | | |
+| both, the attention kernel in the forward only (the default) | 0.658, 0.657, 0.678, 0.659 | 0.657 s | 0.659 s |
+
+So the default takes 5.6% less GPU time a step than both off (minimum
+against minimum; 9% median against median), 10% less than yesterday's
+0.729 s. The runs of one setup differ by up to 35 ms, so a single run is
+not enough to rank two setups.
+
+- **The attention kernel lost in the backward.** Training's backward
+  recomputes the weights and forms P = p / l in float64. Without the
+  kernel, Inductor fuses the softmax, the division and the quantizers after
+  it into one persistent kernel per row. With the kernel, p arrives as
+  int64 and Inductor made a looped kernel (46 ms, where the fused one takes
+  28 ms) that reads p and divides on each pass. In the forward the kernel
+  takes 7 ms over its 168 calls where the float64 softmax took 31 ms. So
+  `lora.attention_weights` keeps the float64 path.
+- **qmm_sum wins, but not on every shape.** Timed alone (best of 7
+  shuffled rounds, `qmm_sum_bench.txt`): at 400 tokens it is faster than
+  two products and an add on all five projections, and at 3000 tokens on
+  down (488 against 733 us) but not on gate (359 against 331 us). The
+  rank term keeps a third tile of values live, so the autotuner picks
+  smaller tiles than for the frozen product alone.
+
 ## Not done
 
 - The fused MLP kernel does not yet form the row maxima of m for the down
   projection's two quantizers, so they still read m again. The MLP's
   backward glue (about 37 ms a step) is not fused.
+- The attention kernel is not used in training's backward. Making it
+  write P = p / l itself (as float32, after a float64 division in the
+  kernel) might let the backward use it too; not tried.
+- `qmm_sum` is used on every shape it takes, though gate at 3000 tokens is
+  faster as two products and an add.
 - `_layer_backward` still compiles once for each power-of-two length range
   a run reaches (the exact sums' widths are constants of each version).
 - The adapters' backward still launches 44 kernels a call: each of its five
