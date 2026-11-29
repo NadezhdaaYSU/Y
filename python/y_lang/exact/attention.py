@@ -673,11 +673,10 @@ def exact_attention_core(qi, sq, ki, sk, vi, sv, k_lv, v_lv, attention_mask, sc,
         # packed rows; operands that arrive unpacked are packed here.
         return _y_decode(qi, sq, sc, pack_k(ki, sk), pack_v(vi, sv), attention_mask,
                          table, out_dtype)
-    p, l, sv = exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table)
     # Fold the per-token V scale into the weight and requantise to one common
     # scale, so the accumulation below is still a sum of INTEGERS. Note the
     # denominator stays `l` (built from p): only the numerator carries sv.
-    W, wscale = fold_scale_into_weights(p, sv, P_BITS)
+    W, wscale, l = exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, fold=True)
     Wg = W.reshape(b, nkv, rep * q_len, tk)
     acc = exact_pv(Wg, vi).reshape(b, nh, q_len, d)
     assert_exact_range(acc, "W*V accumulator",
@@ -687,14 +686,22 @@ def exact_attention_core(qi, sq, ki, sk, vi, sv, k_lv, v_lv, attention_mask, sc,
     return out.to(out_dtype).transpose(1, 2).contiguous()
 
 
-def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, kernel=True):
+def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, kernel=True,
+                          fold=False):
     """`exact_attention_core`'s softmax numerators and denominators from the
     quantised Q and K: `p` [b, nh, q, T] (Q0.28 integers, int64, 0 where
     blocked), `l` [b, nh, q, 1] (their exact row sums), and the V scales laid
     out against the key axis, [b, nh, 1, T] float64. Split out so exact
     training's backward (`lora`) reads the forward's own weights. `kernel`
     False keeps the float64 path (the same integers) where the caller's
-    compiled graph fuses it better (`lora.attention_weights`)."""
+    compiled graph fuses it better (`lora.attention_weights`).
+
+    `fold` True returns `fold_scale_into_weights(p, sv, P_BITS)` and l
+    instead: (W [b, nh, q, T] integers, wscale [b, nh, q, 1], l). On a GPU
+    the kernel forms W from each row's p in registers (int32, never writing
+    p; `attn_weights_kernel.folded`, the same float64 operations in the same
+    order), where Inductor wrote p, read it twice and formed 2^P_BITS / safe
+    once per element."""
     b, nh, q_len, d = qi.shape
     nkv, tk = ki.shape[1], ki.shape[-2]
     rep = nh // nkv
@@ -717,9 +724,13 @@ def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, k
         # logits in double float32, float64 only for a row block near a
         # rounding tie (attn_weights_kernel; the bits are the lines below's).
         a = sq * sc * math.log2(math.e) * 65536.0
+        if fold and P_BITS == 28 and _awk.fold_usable():
+            W, wscale, l = _awk.folded(s_int, a, sk, sv, mask, table, LN2_Q30, RECIP6_Q32)
+            assert_exact_range(l, "softmax denominator", float(tk) * (1 << 28))
+            return W, wscale, l
         p, l = _awk.weights(s_int, a, sk, mask, table, LN2_Q30, RECIP6_Q32)
         assert_exact_range(l, "softmax denominator", float(tk) * (1 << 28))
-        return p, l, sv
+        return _folded(p, l, sv, fold)
     # Back to float64 for the logit and the exp argument: those are elementwise
     # over a tensor `rep`x smaller than the KV cache, and the softmax argument
     # is where precision actually matters.
@@ -744,7 +755,16 @@ def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, k
     l = p.sum(dim=-1, keepdim=True)           # exact: int64, the TRUE denominator
     # p <= 2^28 by construction (exp2_neg_q16_16 returns Q0.28), summed tk times.
     assert_exact_range(l, "softmax denominator", float(tk) * (1 << 28))
-    return p, l, sv
+    return _folded(p, l, sv, fold)
+
+
+def _folded(p, l, sv, fold):
+    """`exact_softmax_weights`' result: (p, l, sv), or with `fold`
+    (W, wscale, l) from `fold_scale_into_weights`."""
+    if not fold:
+        return p, l, sv
+    W, wscale = fold_scale_into_weights(p, sv, P_BITS)
+    return W, wscale, l
 
 
 def sanity_verdict(canary, ref_tokens):

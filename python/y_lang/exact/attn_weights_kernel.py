@@ -27,6 +27,18 @@ under the interpreter and on a GPU. `Y_EXACT_ATTN_P_KERNEL=0` turns it off.
 It runs in the forward (decode and training); training's backward recomputes
 the weights on the float64 path, which Inductor fuses with what follows
 (`lora.attention_weights`; measured there, the kernel cost more than it saved).
+
+`folded` (FOLD, the forward's default) also forms `kv.fold_scale_into_weights`
+on each row in registers and writes the int32 weights W, the row scales and l,
+never p: Inductor wrote p, read it twice and divided 2^28 / safe once per
+element. Its row maximum is an integer maximum of the float64 bits and its
+rounding reads the bits of x + 2^52 (proofs/ExactFoldKernel.v). RTX 4070 Ti
+SUPER, a training step's weights and fold 36.9 -> 25.8 ms of GPU time, its
+wall time 1.8% less by best times and 1.3% by medians
+(rtx4070tis/fold_kernel_2026-11-29/ in
+docs/benchmarks/exact_rl_train_profile_2026-11-24/); an earlier version with
+float64 compares took as long as the three kernels it replaced.
+`Y_EXACT_ATTN_FOLD_KERNEL=0` keeps the Python's fold after the kernel's p.
 """
 
 import os
@@ -108,9 +120,10 @@ if triton is not None:
 
 
     @triton.jit
-    def _attn_p_kernel(s_ptr, a_ptr, sk_ptr, mask_ptr, table_ptr, p_ptr, l_ptr, fb_ptr,
+    def _attn_p_kernel(s_ptr, a_ptr, sk_ptr, mask_ptr, table_ptr, p_ptr, l_ptr, fb_ptr, sv_ptr, ws_ptr,
                        R, T, Q, NH,
-                       HAS_MASK: tl.constexpr, FORCE64: tl.constexpr, BT: tl.constexpr, BR: tl.constexpr,
+                       HAS_MASK: tl.constexpr, FORCE64: tl.constexpr, FOLD: tl.constexpr,
+                       BT: tl.constexpr, BR: tl.constexpr,
                        LN2: tl.constexpr, RECIP6: tl.constexpr):
         rows = tl.program_id(0) * BR + tl.arange(0, BR)
         cols = tl.arange(0, BT)
@@ -169,8 +182,37 @@ if triton is not None:
             tl.store(fb_ptr + rows, 1, mask=rmask)
         p = _exp2_q16(tq, table_ptr, LN2, RECIP6)
         p = tl.where(blocked, 0, p)
-        tl.store(p_ptr + offs, p, mask=m2)
         tl.store(l_ptr + rows, tl.sum(p, axis=1), mask=rmask)
+        if FOLD:
+            # kv.fold_scale_into_weights on the row in registers, its float64
+            # operations in its order: w = p * sv (sv the float64 scales it
+            # multiplies by), the row maximum (padding and blocked keys are 0),
+            # safe, ONE 2^28 / safe for the row where Inductor formed it for
+            # every element, w * that, the half-to-even rounding, the clamp.
+            # Float64 runs at 1/64 of float32 here, and Triton compiles a
+            # float64 max or min to a float64 compare on that same unit, so
+            # only the conversion, the two products and one add are float64:
+            # - every w >= 0 (p >= 0, sv are scales), and the bits of a float64
+            #   >= 0 read as an int64 order as its values: the row maximum is
+            #   an integer maximum;
+            # - for 0 <= x < 2^51, x + 2^52 has a spacing of 1 and rounds x half
+            #   to even to an integer n, the sum's bits less those of 2^52; for
+            #   -2^51 < x < 0 that difference is <= 0, so the integer clamp to
+            #   0 .. 2^28 is the Python's clamp of its rounding.
+            #   Both: proofs/ExactFoldKernel.v.
+            # 268435456.0 and 2^52 are float32 literals Triton holds exactly.
+            sv = tl.load(sv_ptr + skrow[:, None] * T + cols[None, :], mask=m2, other=0.0)
+            w = p.to(tl.int32).to(tl.float64) * sv
+            wmax = tl.max(w.to(tl.int64, bitcast=True), axis=1).to(tl.float64, bitcast=True)
+            safe = tl.where(wmax > 0.0, wmax, 1.0)
+            scale = 268435456.0 / safe
+            x = w * scale[:, None] + 4503599627370496.0
+            n = x.to(tl.int64, bitcast=True) - 4841369599423283200          # the bits of 2^52
+            wq = tl.minimum(tl.maximum(n, 0), 268435456)
+            tl.store(p_ptr + offs, wq.to(tl.int32), mask=m2)
+            tl.store(ws_ptr + rows, safe / 268435456.0, mask=rmask)
+        else:
+            tl.store(p_ptr + offs, p, mask=m2)
 
 
 def launch(s, a, sk, mask, table, Q, NH, ln2, recip6, force64=False, BR=1):
@@ -185,10 +227,31 @@ def launch(s, a, sk, mask, table, Q, NH, ln2, recip6, force64=False, BR=1):
         return p, l, fb
     kw = {} if s.device.type == "cpu" else {"enable_fp_fusion": False}
     _attn_p_kernel[(triton.cdiv(R, BR),)](
-        s, a, sk, mask if mask is not None else s, table, p, l, fb, R, T, Q, NH,
-        HAS_MASK=mask is not None, FORCE64=force64, BT=triton.next_power_of_2(T), BR=BR,
+        s, a, sk, mask if mask is not None else s, table, p, l, fb, s, s, R, T, Q, NH,
+        HAS_MASK=mask is not None, FORCE64=force64, FOLD=False, BT=triton.next_power_of_2(T), BR=BR,
         LN2=ln2, RECIP6=recip6, **kw)
     return p, l, fb
+
+
+def launch_fold(s, a, sk, sv, mask, table, Q, NH, ln2, recip6, force64=False, BR=1):
+    """`launch` with `kv.fold_scale_into_weights(p, sv, 28)` formed in the
+    kernel: W int32 [R][T] (W = round(p sv 2^28 / safe), 0 .. 2^28), wscale
+    float64 [R] (safe / 2^28), l int64 [R] and the fallback flags, for sv
+    float64 [b * h][T] (scales, >= 0) laid out as sk; p itself is never
+    written."""
+    R, T = s.shape
+    w = torch.empty((R, T), dtype=torch.int32, device=s.device)
+    ws = torch.empty((R,), dtype=torch.float64, device=s.device)
+    l = torch.empty((R,), dtype=torch.int64, device=s.device)
+    fb = torch.zeros((R,), dtype=torch.int8, device=s.device)
+    if R == 0:
+        return w, ws, l, fb
+    kw = {} if s.device.type == "cpu" else {"enable_fp_fusion": False}
+    _attn_p_kernel[(triton.cdiv(R, BR),)](
+        s, a, sk, mask if mask is not None else s, table, w, l, fb, sv, ws, R, T, Q, NH,
+        HAS_MASK=mask is not None, FORCE64=force64, FOLD=True, BT=triton.next_power_of_2(T), BR=BR,
+        LN2=ln2, RECIP6=recip6, **kw)
+    return w, ws, l, fb
 
 
 def _impl(s, a, sk, mask, table, Q, NH, ln2, recip6):
@@ -201,24 +264,42 @@ def _fake(s, a, sk, mask, table, Q, NH, ln2, recip6):
     return s.new_empty(s.shape, dtype=torch.int64), s.new_empty(s.shape[:1], dtype=torch.int64)
 
 
+def _impl_fold(s, a, sk, sv, mask, table, Q, NH, ln2, recip6):
+    with torch.cuda.device(s.device):
+        w, ws, l, _ = launch_fold(s, a, sk, sv, mask, table, Q, NH, ln2, recip6)
+    return w, ws, l
+
+
+def _fake_fold(s, a, sk, sv, mask, table, Q, NH, ln2, recip6):
+    return (s.new_empty(s.shape, dtype=torch.int32), s.new_empty(s.shape[:1], dtype=torch.float64),
+            s.new_empty(s.shape[:1], dtype=torch.int64))
+
+
 _LIB = globals().get("_LIB")
 
 
 def _register_op():
     global _LIB
     if triton is None:
-        return None
+        return None, None
     if not hasattr(torch.ops.y_lang, "exact_attn_p"):
         lib = torch.library.Library("y_lang", "FRAGMENT")
         lib.define("exact_attn_p(Tensor s, Tensor a, Tensor sk, Tensor? mask, Tensor table, "
                    "SymInt Q, SymInt NH, int ln2, int recip6) -> (Tensor, Tensor)")
         lib.impl("exact_attn_p", _impl, "CUDA")
         torch.library.register_fake("y_lang::exact_attn_p", _fake, lib=lib)
+        lib.define("exact_attn_w(Tensor s, Tensor a, Tensor sk, Tensor sv, Tensor? mask, Tensor table, "
+                   "SymInt Q, SymInt NH, int ln2, int recip6) -> (Tensor, Tensor, Tensor)")
+        lib.impl("exact_attn_w", _impl_fold, "CUDA")
+        torch.library.register_fake("y_lang::exact_attn_w", _fake_fold, lib=lib)
         _LIB = lib
-    return torch.ops.y_lang.exact_attn_p
+    return torch.ops.y_lang.exact_attn_p, torch.ops.y_lang.exact_attn_w
 
 
-_OP = _register_op()
+_OP, _OP_FOLD = _register_op()
+# `Y_EXACT_ATTN_FOLD_KERNEL=0` keeps kv.fold_scale_into_weights (Inductor's
+# kernels) after this kernel's p, for an A/B.
+FOLD = os.environ.get("Y_EXACT_ATTN_FOLD_KERNEL", "1") != "0"
 
 
 def usable(s, mask, sk=None):
@@ -246,3 +327,22 @@ def weights(s, a, sk, mask, table, ln2, recip6):
                a.reshape(-1).to(torch.float64).contiguous(),
                sk.reshape(b * h, t).to(torch.float32).contiguous(), m, table, q, h, ln2, recip6)
     return p.reshape(b, h, q, t), l.reshape(b, h, q, 1)
+
+
+def fold_usable():
+    """`folded` is on (after `usable` took the scores)."""
+    return FOLD and _OP_FOLD is not None
+
+
+def folded(s, a, sk, sv, mask, table, ln2, recip6):
+    """`weights` followed by `kv.fold_scale_into_weights(p, sv, 28)`, in one
+    kernel: W [b, h, q, T] int32, wscale [b, h, q, 1] float64 and l [b, h, q, 1]
+    int64, for sv [b, h, 1, T] float64 laid out as sk (the scales the Python
+    multiplies by); the same integers and scales."""
+    b, h, q, t = s.shape
+    m = None if mask is None else mask.reshape(b * q, t).to(torch.float32).contiguous()
+    w, ws, l = _OP_FOLD(s.reshape(b * h * q, t).to(torch.float32).contiguous(),
+                        a.reshape(-1).to(torch.float64).contiguous(),
+                        sk.reshape(b * h, t).to(torch.float32).contiguous(),
+                        sv.reshape(b * h, t).to(torch.float64).contiguous(), m, table, q, h, ln2, recip6)
+    return w.reshape(b, h, q, t), ws.reshape(b, h, q, 1), l.reshape(b, h, q, 1)

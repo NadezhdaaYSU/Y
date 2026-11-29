@@ -1562,6 +1562,19 @@ fn content_controls() -> Vec<(&'static str, &'static [&'static str])> {
             ][..],
         ),
         (
+            // The attention fold's float64 shortcuts: adding 2^52 and reading
+            // the bits rounds half to even for x >= 0 and reads <= 0 for x < 0,
+            // so the integer clamp is the Python's. The refutation: without
+            // the clamp at 0, x = -1 reads -2.
+            "ExactFoldKernel.v",
+            &[
+                "Print Assumptions the_add_reads_half_even",
+                "Print Assumptions a_negative_x_reads_at_most_zero",
+                "Print Assumptions the_kernel_weight_is_the_pythons",
+                "Print Assumptions without_the_clamp_at_zero_a_negative_x_reads_negative",
+            ][..],
+        ),
+        (
             // isqrt's float estimate: the error factor within 4 * 2^-50, the
             // truncated estimate within 1 of floor(sqrt n). The refutation:
             // a sqrt off by 2^-20 misses by 2047.

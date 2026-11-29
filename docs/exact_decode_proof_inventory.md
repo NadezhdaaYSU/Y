@@ -1800,6 +1800,33 @@ relative 2^-20 can land 2047 past the answer at n = 2^62 - 1.
   Theorem the_truncated_estimate_is_within_1 : (Z.sqrt n - 1 <= k <= Z.sqrt n + 1)%Z.
 ```
 
+### `proofs/ExactFoldKernel.v`
+
+The attention kernel's fold (`kv.fold_scale_into_weights` formed in the
+kernel, `attn_weights_kernel.py`) keeps float64 work down with two
+shortcuts. Its row maximum of w = p sv is an integer maximum of w's bits,
+which for w >= 0 is the maximum of the values (`ExactFloatOrder.v` at
+p = 52). Its rounding adds 2^52 and reads the integer from the sum's bits:
+in units of float64's smallest step, with IEEE's rounding assumed only
+where the step is 1 and monotone, for 0 <= x < 2^51 the bits less those
+of 2^52 are round-half-even(x), for -2^51 < x < 0 they are at most 0, so
+the integer clamp to 0 .. 2^28 is the Python's clamp(round(x)) for either
+sign. Refutation: without the clamp at 0, x = -1 reads -2.
+
+- On the training and decode forward on a GPU: every attention weight W.
+  Not modelled: IEEE's rounding itself, Triton's bitcast, |x| < 2^51
+  (x is at most about 2^28 here).
+- Theorems and lemmas: 7. Quoted below: 1.
+
+```coq
+  Theorem the_kernel_weight_is_the_pythons : forall (neg : bool) E M, FO.finite 52 E M ->
+    FO.value 52 E M < 2 ^ 1125 ->
+    exists E' M', FO.finite 52 E' M' /\
+      rn (if neg then 2 ^ 1126 - FO.value 52 E M else FO.value 52 E M + 2 ^ 1126) = FO.value 52 E' M' /\
+      clamp28 (FO.bits 52 E' M' - FO.bits 52 1075 0)
+        = clamp28 (if neg then - TA.shift_round (FO.value 52 E M) 1074 else TA.shift_round (FO.value 52 E M) 1074).
+```
+
 ## Still open
 
 - Not modelled: rows with an infinity or a NaN, the prefill as one pass.
