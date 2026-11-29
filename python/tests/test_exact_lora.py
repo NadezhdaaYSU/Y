@@ -336,6 +336,119 @@ class TinyModel(unittest.TestCase):
             kv.USE_CACHE = old
 
 
+def _checks_of(x):
+    """A function as `lora._run` takes one: x + 1, and five conditions on x
+    under three messages, the first message's twice and apart."""
+    conds = [x[0] > 5, (x > 7).any(), x > 6, x[:2] > 8, x.sum() > 100]
+    msgs = ["x[0] > 5 or x > 6", "a value past 7", "x[0] > 5 or x > 6", "x[:2] past 8", "a value past 7"]
+    return x + 1, conds, msgs
+
+
+class Checks(unittest.TestCase):
+    """The deferred checks: grouped per message inside a compiled graph
+    (`lora._grouped`), joined at the step's end (`reduce_checks`), and Adam's
+    update through `lora._run`."""
+
+    def test_grouped_ors_each_message_in_first_seen_order(self):
+        from y_lang.exact import lora
+        g = lora._grouped(_checks_of)
+        self.assertEqual(g.__name__, "_checks_of")
+        x = torch.tensor([1.0, 2.0, 3.0])
+        out, conds, msgs = g(x)
+        self.assertTrue(torch.equal(out, x + 1))
+        self.assertEqual(msgs, ["x[0] > 5 or x > 6", "a value past 7", "x[:2] past 8"])
+        self.assertEqual([c.dim() for c in conds], [0, 0, 0])
+        self.assertEqual([bool(c) for c in conds], [False, False, False])
+        # One element past 6 at the end trips the first message's second
+        # condition only; x[0] past 5 its first.
+        for x, want in (([1.0, 2.0, 6.5], [True, False, False]), ([5.5, 2.0, 3.0], [True, False, False]),
+                        ([1.0, 9.0, 3.0], [True, True, True]), ([1.0, 2.0, 7.5], [True, True, False])):
+            got = [bool(c) for c in g(torch.tensor(x))[1]]
+            self.assertEqual(got, want, str(x))
+
+    def test_reduce_checks_takes_0d_and_whole_conditions(self):
+        from y_lang.exact.train_lm import reduce_checks
+        t, f = torch.tensor(True), torch.tensor(False)
+        bad = [(f, "a"), (torch.tensor([False, False]), "b"), (f, "a"), (torch.tensor([[False], [True]]), "b"),
+               (f, "c"), (t, "a")]
+        flags, msgs = reduce_checks(bad)
+        self.assertEqual(msgs, ("a", "b", "c"))
+        self.assertEqual(flags.tolist(), [True, True, False])
+        flags, msgs = reduce_checks([(f, "a"), (f, "a"), (torch.tensor([False]), "b")])
+        self.assertEqual(flags.tolist(), [False, False])
+
+    def _adam_pair(self, device):
+        from y_lang.exact.train_lm import Adam
+        gen = torch.Generator().manual_seed(3)
+        params = {"a": torch.randn(37, 5, generator=gen, dtype=torch.float64),
+                  "b": torch.randn(11, generator=gen, dtype=torch.float64)}
+        grads = [{k: torch.randn(t.shape, generator=gen, dtype=torch.float64) for k, t in params.items()}
+                 for _ in range(3)]
+        for g in grads:
+            g["b"][4] = 0.0             # v stays 0 there: det_sqrt's 0 case
+        mk = lambda dev: Adam({k: t.clone().to(dev) for k, t in params.items()}, lr=1e-2, b1=0.9,
+                              b2=0.999, eps=1e-8, exact=True)
+        return mk("cpu"), mk(device), grads
+
+    def _adam_against_eager(self, device, compile):
+        from y_lang.exact import lora
+        ref, opt, grads = self._adam_pair(device)
+        ops = lora.make_ops(device, compile=compile)
+        ops.bad = bad = []
+        for g in grads:
+            ref.update(g, *ref.corrections(), None)
+            opt.update({k: t.to(device) for k, t in g.items()}, *opt.corrections(), bad,
+                       run=lambda fn, *a: lora._run(ops, fn, *a))
+            for name in ("flat", "m", "v"):
+                self.assertTrue(bits_equal(getattr(ref, name), getattr(opt, name).cpu()), name)
+        self.assertGreater(len(bad), 0)
+        self.assertFalse(any(bool(c.any()) for c, _ in bad))
+
+    def test_adam_through_run_is_the_eager_update(self):
+        self._adam_against_eager("cpu", False)
+
+    def test_adam_refused_through_run(self):
+        """A gradient of inf makes v infinite: det_sqrt's refusal reaches
+        `bad` through `_run`, and with `bad` None the eager update raises
+        before writing anything."""
+        from y_lang.exact import lora
+        from y_lang.exact.train_lm import reduce_checks
+        ref, opt, grads = self._adam_pair("cpu")
+        grads[0]["a"][2, 1] = float("inf")
+        before = ref.flat.clone(), ref.m.clone(), ref.v.clone()
+        with self.assertRaises(OverflowError):
+            ref.update(grads[0], *ref.corrections(), None)
+        for t, b in zip((ref.flat, ref.m, ref.v), before):
+            self.assertTrue(bits_equal(t, b))
+        ops = lora.make_ops("cpu")
+        ops.bad = bad = []
+        opt.update(grads[0], *opt.corrections(), bad, run=lambda fn, *a: lora._run(ops, fn, *a))
+        flags, msgs = reduce_checks(bad)
+        self.assertIn("exact train: det_sqrt takes a finite v >= 0", msgs)
+        self.assertTrue(bool(flags[msgs.index("exact train: det_sqrt takes a finite v >= 0")]))
+
+    @unittest.skipUnless(torch.cuda.is_available(), "needs a CUDA GPU")
+    def test_compiled_adam_is_the_cpus_update(self):
+        self._adam_against_eager("cuda", True)
+
+    @unittest.skipUnless(torch.cuda.is_available(), "needs a CUDA GPU")
+    def test_compiled_checks_are_grouped_and_refuse(self):
+        """Through `_run` compiled: one entry per message in `bad`, and a
+        planted value refused under its message."""
+        from y_lang.exact import lora
+        from y_lang.exact.train_lm import reduce_checks
+        ops = lora.make_ops("cuda", compile=True)
+        for x, want in (([1.0, 2.0, 3.0], [False, False, False]), ([1.0, 2.0, 6.5], [True, False, False]),
+                        ([1.0, 2.0, 7.5, 0.5], [True, True, False])):
+            ops.bad = bad = []
+            out = lora._run(ops, _checks_of, torch.tensor(x, device="cuda"))
+            self.assertTrue(torch.equal(out.cpu(), torch.tensor(x) + 1))
+            self.assertEqual(len(bad), 3)
+            flags, msgs = reduce_checks(bad)
+            self.assertEqual(flags.tolist(), want, str(x))
+        ops.bad = None
+
+
 class Flags(unittest.TestCase):
     def test_compile_flags_hold_in_every_thread(self):
         """model.py's Inductor flags and CompiledOps' `specialize_int`, read
@@ -557,7 +670,8 @@ class OnTheGpu(unittest.TestCase):
             c = compiled(fn)
 
             def run(*args):
-                want, got = fn(*args), c(*args)
+                # The compiled call returns its checks grouped (`_grouped`).
+                want, got = lora._grouped(fn)(*args), c(*args)
                 same.append((fn.__name__, bits_equal(want, got)))
                 return got
             return run
@@ -579,7 +693,7 @@ class OnTheGpu(unittest.TestCase):
         the CPU's."""
         kinds, got = self.compiled_against_eager(False)
         for k in ("_lora_forward", "_lora_backward", "_norm_backward", "_module_forward", "_silu_forward",
-                  "_silu_backward", "_attn_forward", "_attn_backward", "product"):
+                  "_silu_backward", "_attn_forward", "_attn_backward", "product", "adam_update"):
             self.assertIn(k, kinds)
         self.assertEqual(got, train_tiny("cpu", steps=5, lengths=self.LENGTHS)[:2])
 
@@ -592,6 +706,7 @@ class OnTheGpu(unittest.TestCase):
         kinds, got = self.compiled_against_eager(True)
         self.assertIn("_layer_forward", kinds)
         self.assertIn("_layer_backward", kinds)
+        self.assertIn("adam_update", kinds)
         self.assertNotIn("_lora_backward", kinds)
         self.assertEqual(got, train_tiny("cpu", steps=5, lengths=self.LENGTHS)[:2])
 

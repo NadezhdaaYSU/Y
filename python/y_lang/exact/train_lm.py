@@ -86,11 +86,18 @@ _KEEP_WHOLE = 1 << 16
 def reduce_checks(bad):
     """(flags, messages) for the deferred checks in `bad`: one flag per
     distinct message, any of its conditions, so a step's few hundred checks
-    are a few reductions."""
+    are a few reductions. A message whose conditions are all 0-d (compiled
+    graphs' grouped flags, `lora._grouped`) is one stack, without a reshape
+    per condition."""
     groups = {}
     for cond, msg in bad:
-        groups.setdefault(msg, []).append(cond.reshape(-1))
-    return torch.stack([torch.cat(c).any() for c in groups.values()]), tuple(groups)
+        groups.setdefault(msg, []).append(cond)
+
+    def one(c):
+        if all(x.dim() == 0 for x in c):
+            return torch.stack(c).any()
+        return torch.cat([x.reshape(-1) for x in c]).any()
+    return torch.stack([one(c) for c in groups.values()]), tuple(groups)
 
 
 # The quantizers work on the integers inside a float64, not with float64
@@ -812,20 +819,52 @@ class Adam:
         self.t += 1
         return 1.0 / (1.0 - self.b1 ** self.t), 1.0 / (1.0 - self.b2 ** self.t)
 
-    def update(self, grads, r1, r2, bad=None):
+    def update(self, grads, r1, r2, bad=None, run=None):
         """One update from `grads` (a dict like `params`), with the
         corrections `r1`, `r2` as floats or 0-d tensors of `flat`'s dtype
-        (the same products either way)."""
+        (the same products either way). `run(fn, *args)` (`lora._run` with
+        its ops) runs the arithmetic as `adam_update`, compiled where `run`
+        compiles; its checks go where `run` sends them."""
         g = torch.cat([grads[k].reshape(-1).to(self.flat.dtype) for k in self.keys])
-        self.m.copy_(self.m * self.b1 + g * (1.0 - self.b1))
-        self.v.copy_(self.v * self.b2 + (g * g) * (1.0 - self.b2))
-        vr = self.v * r2
-        den = (det_sqrt(vr, bad) if self.exact else torch.sqrt(vr)) + self.eps
-        self.flat.copy_(self.flat - (self.m * r1) / den * self.lr)
+        if run is None:
+            new = _adam_values(self.flat, self.m, self.v, g, r1, r2, self.b1, self.b2, self.eps, self.lr,
+                               self.exact, bad)
+        else:
+            # 0-d tensors, not floats: a float is a constant of the compiled
+            # graph, so each step's corrections would compile it again.
+            r1, r2 = (r if isinstance(r, torch.Tensor) else
+                      torch.full((), r, dtype=self.flat.dtype, device=self.flat.device) for r in (r1, r2))
+            new = run(adam_update, self.flat, self.m, self.v, g, r1, r2, self.b1, self.b2, self.eps,
+                      self.lr, self.exact)
+        for t, n in zip((self.flat, self.m, self.v), new):
+            t.copy_(n)
 
     def step(self, params, grads, bad=None):
         r1, r2 = self.corrections()
         self.update(grads, r1, r2, bad)
+
+
+def _adam_values(flat, m, v, g, r1, r2, b1, b2, eps, lr, exact, bad):
+    """Adam's elementwise update (`Adam.update`): the new (flat, m, v). A
+    refusal with `bad` None raises before `update` writes any of them."""
+    m2 = m * b1 + g * (1.0 - b1)
+    v2 = v * b2 + (g * g) * (1.0 - b2)
+    vr = v2 * r2
+    den = (det_sqrt(vr, bad) if exact else torch.sqrt(vr)) + eps
+    return flat - (m2 * r1) / den * lr, m2, v2
+
+
+def adam_update(flat, m, v, g, r1, r2, b1, b2, eps, lr, exact):
+    """`_adam_values` as `lora._run` takes a function: ((flat, m, v), check
+    conditions, their messages). Compiled, the update is a few kernels in
+    place of about 90 eager ones over the adapters' 8 M float64 values (34 ms
+    of a 0.84 s training step, nsys, 2026-11-28, RTX 4070 Ti): the same
+    operations in the same order, which the process's Inductor flags round
+    as eager does (no FMA, `/` rounded; `model.py`), and `det_sqrt`'s
+    integers are exact anyway."""
+    bad = []
+    new = _adam_values(flat, m, v, g, r1, r2, b1, b2, eps, lr, exact, bad)
+    return new, [c for c, _ in bad], [msg for _, msg in bad]
 
 
 def target_probs(probs, targets):

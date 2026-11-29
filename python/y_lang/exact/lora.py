@@ -416,10 +416,31 @@ _COMPILED_FNS = {}
 
 
 def _compiled(fn):
-    """`fn` under `torch.compile` with dynamic shapes, one per function."""
+    """`fn` under `torch.compile` with dynamic shapes, one per function, its
+    checks grouped inside the graph (`_grouped`)."""
     if fn not in _COMPILED_FNS:
-        _COMPILED_FNS[fn] = torch.compile(fn, dynamic=True)
+        _COMPILED_FNS[fn] = torch.compile(_grouped(fn), dynamic=True)
     return _COMPILED_FNS[fn]
+
+
+def _grouped(fn):
+    """`fn` with its check conditions or-ed per message inside the graph: one
+    0-d condition for each distinct message, in the order the messages first
+    appear, the `any` of all of that message's conditions. The same
+    refusals: `reduce_checks` ors a message's conditions anyway, and the
+    messages' order of first appearance in a step's list is kept. A layer's
+    graph returned each condition as its own tensor, 27,411 a training step,
+    each kept to the step's end and joined there by `reduce_checks`' Python
+    loop while the GPU waited (about 70 ms of a 0.84 s step idle, nsys,
+    2026-11-28, RTX 4070 Ti)."""
+    def grouped(*args):
+        out, conds, msgs = fn(*args)
+        groups = {}
+        for c, m in zip(conds, msgs):
+            groups.setdefault(m, []).append(c.any())
+        return out, [torch.stack(v).any() for v in groups.values()], list(groups)
+    grouped.__name__ = grouped.__qualname__ = getattr(fn, "__name__", "grouped")
+    return grouped
 
 
 class Norm(nn.Module):
@@ -1037,7 +1058,9 @@ class SFT:
                 grads[k] = t.grad if t.grad is not None else torch.zeros_like(t)
             r1, r2 = self.opt.corrections()
             with torch.no_grad():
-                self.opt.update(grads, r1, r2, bad)
+                # Through `_run`: compiled with `CompiledOps` on a GPU, eager
+                # otherwise; the checks go to `bad` either way.
+                self.opt.update(grads, r1, r2, bad, run=lambda fn, *a: _run(self.ops, fn, *a))
         finally:
             self.ops.bad = None
             # Also after a failed piece: a later step must not add to them.
