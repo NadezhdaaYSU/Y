@@ -24,9 +24,10 @@ difference's error, ExactAttnPairMax.v the row maximum of the pairs and
 ExactAttnRows.v the row indices; python/tests/test_exact_attn_weights_kernel.py
 compares it with the Python on ties, near ties, blocked rows and random rows,
 under the interpreter and on a GPU. `Y_EXACT_ATTN_P_KERNEL=0` turns it off.
-It runs in the forward (decode and training); training's backward recomputes
-the weights on the float64 path, which Inductor fuses with what follows
-(`lora.attention_weights`; measured there, the kernel cost more than it saved).
+It runs in the forward (decode and training), and as `ratios` in training's
+backward. There the kernel's p alone cost more than it saved: Inductor's
+float64 divide P = p / l after it became a looped kernel reading p on each
+pass (`lora.attention_weights`).
 
 `folded` (FOLD, the forward's default) also forms `kv.fold_scale_into_weights`
 on each row in registers and writes the int32 weights W, the row scales and l,
@@ -39,6 +40,19 @@ wall time 1.8% less by best times and 1.3% by medians
 docs/benchmarks/exact_rl_train_profile_2026-11-24/); an earlier version with
 float64 compares took as long as the three kernels it replaced.
 `Y_EXACT_ATTN_FOLD_KERNEL=0` keeps the Python's fold after the kernel's p.
+
+`ratios` (RATIO, training's backward) forms the Python's P = float32(p / L),
+L = max(l, 1), in float64, from each row's p in registers and writes P,
+never p: one float64 divide per row (1 / L) and a multiply per element,
+with `norm_kernel`'s guard and float32 rounding on the product's bits,
+which proofs/ExactNormKernel.v proves give the divide's float32 wherever
+the guard passes; a row block it does not pass takes the divide. Inductor
+divided each element in float64 and wrote P as float64. RTX 4070 Ti SUPER,
+a training step's backward 419.0 -> 387.8 ms of GPU time (the kernels that
+formed P 38.2 ms, this one 16.1 ms), its wall time 3.5% less by best times
+and 3.3% by medians (rtx4070tis/ratio_kernel_2026-11-29/ in
+docs/benchmarks/exact_rl_train_profile_2026-11-24/).
+`Y_EXACT_ATTN_RATIO_KERNEL=0` keeps the float64 path there.
 """
 
 import os
@@ -123,7 +137,7 @@ if triton is not None:
     def _attn_p_kernel(s_ptr, a_ptr, sk_ptr, mask_ptr, table_ptr, p_ptr, l_ptr, fb_ptr, sv_ptr, ws_ptr,
                        R, T, Q, NH,
                        HAS_MASK: tl.constexpr, FORCE64: tl.constexpr, FOLD: tl.constexpr,
-                       BT: tl.constexpr, BR: tl.constexpr,
+                       RATIO: tl.constexpr, BT: tl.constexpr, BR: tl.constexpr,
                        LN2: tl.constexpr, RECIP6: tl.constexpr):
         rows = tl.program_id(0) * BR + tl.arange(0, BR)
         cols = tl.arange(0, BT)
@@ -182,7 +196,8 @@ if triton is not None:
             tl.store(fb_ptr + rows, 1, mask=rmask)
         p = _exp2_q16(tq, table_ptr, LN2, RECIP6)
         p = tl.where(blocked, 0, p)
-        tl.store(l_ptr + rows, tl.sum(p, axis=1), mask=rmask)
+        lsum = tl.sum(p, axis=1)
+        tl.store(l_ptr + rows, lsum, mask=rmask)
         if FOLD:
             # kv.fold_scale_into_weights on the row in registers, its float64
             # operations in its order: w = p * sv (sv the float64 scales it
@@ -211,6 +226,34 @@ if triton is not None:
             wq = tl.minimum(tl.maximum(n, 0), 268435456)
             tl.store(p_ptr + offs, wq.to(tl.int32), mask=m2)
             tl.store(ws_ptr + rows, safe / 268435456.0, mask=rmask)
+        elif RATIO:
+            # P = float32(float64(p) / max(float64(l), 1)), the Python's
+            # (attention.softmax_ratio), with ONE float64 divide per row:
+            # norm_kernel._quotient_to_f32's multiply by the row's 1 / L, its
+            # guard and its float32 formed from the bits. Proved for every
+            # input in proofs/ExactNormKernel.v: where the guard passes, that
+            # float32 is the one nearest to the multiply and to the divide
+            # (the_multiply_rounds_as_the_divide). Here p / L is 0 or in
+            # [2^-40, 1] (p <= L <= 2^40), so of the guard only the midpoint
+            # test can fire. A row block with an element it sends takes the
+            # Python's divide (flag bit 2).
+            pf = p.to(tl.int32).to(tl.float64)
+            lf = tl.maximum(lsum, 1).to(tl.float64)
+            q = pf * (1.0 / lf)[:, None]
+            bits = q.to(tl.int64, bitcast=True)
+            dist = tl.abs((bits & 536870911) - 268435456)                 # 2^29 - 1, 2^28
+            tiny = (bits - 1).to(tl.uint64, bitcast=True) < 0x380FFFFFFFFFFFFF  # bits(2^-126) - 1
+            unsafe = tiny | (dist <= 3) | (bits >= 0x47E0000000000000)    # bits(2^127)
+            n_ratio = tl.max(tl.max(unsafe.to(tl.int32), axis=1), axis=0)
+            if FORCE64 or n_ratio > 0:
+                P = (pf / lf[:, None]).to(tl.float32)
+                fbv = tl.load(fb_ptr + rows, mask=rmask, other=0)
+                tl.store(fb_ptr + rows, fbv | 2, mask=rmask)
+            else:
+                # q >= 0, so its bits are |q|'s and the sign is +.
+                f = tl.maximum(((bits + 268435456) >> 29) - 7516192768, 0)  # 2^28; 896 << 23
+                P = f.to(tl.int32).to(tl.float32, bitcast=True)
+            tl.store(p_ptr + offs, P, mask=m2)
         else:
             tl.store(p_ptr + offs, p, mask=m2)
 
@@ -228,7 +271,7 @@ def launch(s, a, sk, mask, table, Q, NH, ln2, recip6, force64=False, BR=1):
     kw = {} if s.device.type == "cpu" else {"enable_fp_fusion": False}
     _attn_p_kernel[(triton.cdiv(R, BR),)](
         s, a, sk, mask if mask is not None else s, table, p, l, fb, s, s, R, T, Q, NH,
-        HAS_MASK=mask is not None, FORCE64=force64, FOLD=False, BT=triton.next_power_of_2(T), BR=BR,
+        HAS_MASK=mask is not None, FORCE64=force64, FOLD=False, RATIO=False, BT=triton.next_power_of_2(T), BR=BR,
         LN2=ln2, RECIP6=recip6, **kw)
     return p, l, fb
 
@@ -249,9 +292,28 @@ def launch_fold(s, a, sk, sv, mask, table, Q, NH, ln2, recip6, force64=False, BR
     kw = {} if s.device.type == "cpu" else {"enable_fp_fusion": False}
     _attn_p_kernel[(triton.cdiv(R, BR),)](
         s, a, sk, mask if mask is not None else s, table, w, l, fb, sv, ws, R, T, Q, NH,
-        HAS_MASK=mask is not None, FORCE64=force64, FOLD=True, BT=triton.next_power_of_2(T), BR=BR,
+        HAS_MASK=mask is not None, FORCE64=force64, FOLD=True, RATIO=False, BT=triton.next_power_of_2(T), BR=BR,
         LN2=ln2, RECIP6=recip6, **kw)
     return w, ws, l, fb
+
+
+def launch_ratio(s, a, sk, mask, table, Q, NH, ln2, recip6, force64=False, BR=1):
+    """`launch` with P = float32(float64(p) / max(float64(l), 1)) formed in
+    the kernel: P float32 [R][T], l int64 [R] and the fallback flags (bit 1
+    the softmax's float64 path, bit 2 the divide's); p itself is never
+    written."""
+    R, T = s.shape
+    P = torch.empty((R, T), dtype=torch.float32, device=s.device)
+    l = torch.empty((R,), dtype=torch.int64, device=s.device)
+    fb = torch.zeros((R,), dtype=torch.int8, device=s.device)
+    if R == 0:
+        return P, l, fb
+    kw = {} if s.device.type == "cpu" else {"enable_fp_fusion": False}
+    _attn_p_kernel[(triton.cdiv(R, BR),)](
+        s, a, sk, mask if mask is not None else s, table, P, l, fb, s, s, R, T, Q, NH,
+        HAS_MASK=mask is not None, FORCE64=force64, FOLD=False, RATIO=True, BT=triton.next_power_of_2(T),
+        BR=BR, LN2=ln2, RECIP6=recip6, **kw)
+    return P, l, fb
 
 
 def _impl(s, a, sk, mask, table, Q, NH, ln2, recip6):
@@ -270,6 +332,16 @@ def _impl_fold(s, a, sk, sv, mask, table, Q, NH, ln2, recip6):
     return w, ws, l
 
 
+def _impl_ratio(s, a, sk, mask, table, Q, NH, ln2, recip6):
+    with torch.cuda.device(s.device):
+        P, l, _ = launch_ratio(s, a, sk, mask, table, Q, NH, ln2, recip6)
+    return P, l
+
+
+def _fake_ratio(s, a, sk, mask, table, Q, NH, ln2, recip6):
+    return s.new_empty(s.shape, dtype=torch.float32), s.new_empty(s.shape[:1], dtype=torch.int64)
+
+
 def _fake_fold(s, a, sk, sv, mask, table, Q, NH, ln2, recip6):
     return (s.new_empty(s.shape, dtype=torch.int32), s.new_empty(s.shape[:1], dtype=torch.float64),
             s.new_empty(s.shape[:1], dtype=torch.int64))
@@ -281,7 +353,7 @@ _LIB = globals().get("_LIB")
 def _register_op():
     global _LIB
     if triton is None:
-        return None, None
+        return None, None, None
     if not hasattr(torch.ops.y_lang, "exact_attn_p"):
         lib = torch.library.Library("y_lang", "FRAGMENT")
         lib.define("exact_attn_p(Tensor s, Tensor a, Tensor sk, Tensor? mask, Tensor table, "
@@ -292,14 +364,21 @@ def _register_op():
                    "SymInt Q, SymInt NH, int ln2, int recip6) -> (Tensor, Tensor, Tensor)")
         lib.impl("exact_attn_w", _impl_fold, "CUDA")
         torch.library.register_fake("y_lang::exact_attn_w", _fake_fold, lib=lib)
+        lib.define("exact_attn_r(Tensor s, Tensor a, Tensor sk, Tensor? mask, Tensor table, "
+                   "SymInt Q, SymInt NH, int ln2, int recip6) -> (Tensor, Tensor)")
+        lib.impl("exact_attn_r", _impl_ratio, "CUDA")
+        torch.library.register_fake("y_lang::exact_attn_r", _fake_ratio, lib=lib)
         _LIB = lib
-    return torch.ops.y_lang.exact_attn_p, torch.ops.y_lang.exact_attn_w
+    return torch.ops.y_lang.exact_attn_p, torch.ops.y_lang.exact_attn_w, torch.ops.y_lang.exact_attn_r
 
 
-_OP, _OP_FOLD = _register_op()
+_OP, _OP_FOLD, _OP_RATIO = _register_op()
 # `Y_EXACT_ATTN_FOLD_KERNEL=0` keeps kv.fold_scale_into_weights (Inductor's
 # kernels) after this kernel's p, for an A/B.
 FOLD = os.environ.get("Y_EXACT_ATTN_FOLD_KERNEL", "1") != "0"
+# `Y_EXACT_ATTN_RATIO_KERNEL=0` keeps training's backward on the float64
+# path (Inductor's kernels) for P = p / l, for an A/B.
+RATIO = os.environ.get("Y_EXACT_ATTN_RATIO_KERNEL", "1") != "0"
 
 
 def usable(s, mask, sk=None):
@@ -346,3 +425,20 @@ def folded(s, a, sk, sv, mask, table, ln2, recip6):
                         sk.reshape(b * h, t).to(torch.float32).contiguous(),
                         sv.reshape(b * h, t).to(torch.float64).contiguous(), m, table, q, h, ln2, recip6)
     return w.reshape(b, h, q, t), ws.reshape(b, h, q, 1), l.reshape(b, h, q, 1)
+
+
+def ratio_usable():
+    """`ratios` is on (after `usable` took the scores)."""
+    return RATIO and _OP_RATIO is not None
+
+
+def ratios(s, a, sk, mask, table, ln2, recip6):
+    """`weights` followed by P = float32(float64(p) / max(float64(l), 1)), in
+    one kernel: P [b, h, q, T] float32 and l [b, h, q, 1] int64; the same
+    bits as the Python's divide."""
+    b, h, q, t = s.shape
+    m = None if mask is None else mask.reshape(b * q, t).to(torch.float32).contiguous()
+    P, l = _OP_RATIO(s.reshape(b * h * q, t).to(torch.float32).contiguous(),
+                     a.reshape(-1).to(torch.float64).contiguous(),
+                     sk.reshape(b * h, t).to(torch.float32).contiguous(), m, table, q, h, ln2, recip6)
+    return P.reshape(b, h, q, t), l.reshape(b, h, q, 1)

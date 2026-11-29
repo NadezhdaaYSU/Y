@@ -47,6 +47,7 @@ import torch
 import torch.nn as nn
 
 from . import attention as _attn
+from . import attn_weights_kernel as _awk
 from . import kv as _kv
 from . import mlp_kernel as _mlp
 from . import model as _model
@@ -602,20 +603,22 @@ def _attn_backward(q, k, v, mask, dout, sc, grad_bits, bwd_bits, int8, act):
 
 def attention_weights(q, k, v, mask, sc):
     """The forward pass's softmax weights, p / l, as float32 (each p, l the
-    exact integers of `attention.exact_softmax_weights`)."""
+    exact integers of `attention.exact_softmax_weights`, P its
+    `softmax_ratio`)."""
     dev = q.device
     if dev not in _attn.TABLE:
         _attn.TABLE[dev] = _attn._table(dev)
     qi, sq = _attn.quantize_queries(q)
     ki, sk, vi, sv, k_lv, v_lv = _kv.quantize_kv(None, k, v, _attn.Q_LEVELS)
-    # Not attn_weights_kernel here: Inductor fuses this recompute, P = p / l
-    # in float64 and the backward's quantizers into one persistent kernel per
-    # row. The kernel's int64 p made it a looped kernel that reads p and
-    # divides on each pass: a training step's GPU time 0.690 -> 0.658 s with
-    # the kernel in the forward only, 0.714 s with it here too (RTX 4070 Ti).
-    p, l, _ = _attn.exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, mask, sc, _attn.TABLE[dev],
-                                          kernel=False)
-    return (p.to(torch.float64) / l.to(torch.float64).clamp(min=1.0)).to(torch.float32)
+    # The kernel forms P itself (attn_weights_kernel.ratios), where Inductor
+    # fused this recompute and P = p / l into one kernel that divides each
+    # element in float64 and writes P as float64. The kernel's p alone was
+    # slower here: Inductor's divide after its int64 p made a looped kernel
+    # that read p on each pass (a step's GPU time 0.714 s against 0.690 s,
+    # RTX 4070 Ti, 2026-11-28). Y_EXACT_ATTN_RATIO_KERNEL=0 keeps Inductor's.
+    P, _ = _attn.exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, mask, sc, _attn.TABLE[dev],
+                                       kernel=_awk.ratio_usable(), ratio=True)
+    return P
 
 
 _OPS = {}

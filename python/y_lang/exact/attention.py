@@ -687,7 +687,7 @@ def exact_attention_core(qi, sq, ki, sk, vi, sv, k_lv, v_lv, attention_mask, sc,
 
 
 def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, kernel=True,
-                          fold=False):
+                          fold=False, ratio=False):
     """`exact_attention_core`'s softmax numerators and denominators from the
     quantised Q and K: `p` [b, nh, q, T] (Q0.28 integers, int64, 0 where
     blocked), `l` [b, nh, q, 1] (their exact row sums), and the V scales laid
@@ -701,7 +701,13 @@ def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, k
     the kernel forms W from each row's p in registers (int32, never writing
     p; `attn_weights_kernel.folded`, the same float64 operations in the same
     order), where Inductor wrote p, read it twice and formed 2^P_BITS / safe
-    once per element."""
+    once per element.
+
+    `ratio` True returns (P, l), P = `softmax_ratio(p, l)` [b, nh, q, T]
+    float32, the weights exact training's backward reads. On a GPU the
+    kernel forms P from each row's p in registers (`attn_weights_kernel.
+    ratios`: one float64 divide per row where the Python divides each
+    element, the same bits), where Inductor wrote P as float64."""
     b, nh, q_len, d = qi.shape
     nkv, tk = ki.shape[1], ki.shape[-2]
     rep = nh // nkv
@@ -724,13 +730,17 @@ def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, k
         # logits in double float32, float64 only for a row block near a
         # rounding tie (attn_weights_kernel; the bits are the lines below's).
         a = sq * sc * math.log2(math.e) * 65536.0
+        if ratio and _awk.ratio_usable():
+            P, l = _awk.ratios(s_int, a, sk, mask, table, LN2_Q30, RECIP6_Q32)
+            assert_exact_range(l, "softmax denominator", float(tk) * (1 << 28))
+            return P, l
         if fold and P_BITS == 28 and _awk.fold_usable():
             W, wscale, l = _awk.folded(s_int, a, sk, sv, mask, table, LN2_Q30, RECIP6_Q32)
             assert_exact_range(l, "softmax denominator", float(tk) * (1 << 28))
             return W, wscale, l
         p, l = _awk.weights(s_int, a, sk, mask, table, LN2_Q30, RECIP6_Q32)
         assert_exact_range(l, "softmax denominator", float(tk) * (1 << 28))
-        return _folded(p, l, sv, fold)
+        return _folded(p, l, sv, fold, ratio)
     # Back to float64 for the logit and the exp argument: those are elementwise
     # over a tensor `rep`x smaller than the KV cache, and the softmax argument
     # is where precision actually matters.
@@ -755,12 +765,20 @@ def exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, attention_mask, sc, table, k
     l = p.sum(dim=-1, keepdim=True)           # exact: int64, the TRUE denominator
     # p <= 2^28 by construction (exp2_neg_q16_16 returns Q0.28), summed tk times.
     assert_exact_range(l, "softmax denominator", float(tk) * (1 << 28))
-    return _folded(p, l, sv, fold)
+    return _folded(p, l, sv, fold, ratio)
 
 
-def _folded(p, l, sv, fold):
-    """`exact_softmax_weights`' result: (p, l, sv), or with `fold`
-    (W, wscale, l) from `fold_scale_into_weights`."""
+def softmax_ratio(p, l):
+    """The softmax weights p / l as float32: float64(p) / max(float64(l), 1)
+    (both exact, l < 2^53), correctly rounded, then rounded to float32."""
+    return (p.to(torch.float64) / l.to(torch.float64).clamp(min=1.0)).to(torch.float32)
+
+
+def _folded(p, l, sv, fold, ratio=False):
+    """`exact_softmax_weights`' result: (p, l, sv), with `fold` (W, wscale,
+    l) from `fold_scale_into_weights`, with `ratio` (softmax_ratio(p, l), l)."""
+    if ratio:
+        return softmax_ratio(p, l), l
     if not fold:
         return p, l, sv
     W, wscale = fold_scale_into_weights(p, sv, P_BITS)

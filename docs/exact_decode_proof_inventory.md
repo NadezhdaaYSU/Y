@@ -1224,7 +1224,10 @@ is a finite 2^(e - 332). Refutations: with the dropped bits 3 from a tie
 the divide can sit on the tie and round the other way, so the guard's 3
 cannot be 2; a subnormal x does not widen by its bits.
 
-- On the decode and training paths: every CUDA `ExactRMSNorm` row. Not
+- On the decode and training paths: every CUDA `ExactRMSNorm` row. In
+  training's backward also every CUDA softmax weight P = float32(p / L)
+  (`attn_weights_kernel.py`'s RATIO branch: the same multiply by the row's
+  1 / L, guard and rounding, with p / L 0 or in [2^-40, 1]). Not
   modelled: that each float64 operation rounds to nearest (IEEE, |d| <=
   2^-53 in float64's normal range), the sign bit's plumbing, and Triton's
   bitcasts (tested against the divide on inputs built to sit on midpoints).

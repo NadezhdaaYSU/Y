@@ -10,7 +10,12 @@ still imports. The folding kernel (W, its row scales and l in place of p) is
 kv.fold_scale_into_weights of the same p on every case, on both of its
 paths, and on W's rounding ties; exact_softmax_weights(fold=True) and the
 attention output are the same with it, with the Python fold and with the
-Python throughout; training calls it and is the CPU's."""
+Python throughout; training calls it and is the CPU's. The ratio kernel (P =
+p / l as float32 in place of p) is softmax_ratio of the same p and l on
+every case, on both of its paths, and on rows where p * (1 / l) rounds the
+other way; exact_softmax_weights(ratio=True) and lora.attention_weights are
+the same with it and without it; training's backward calls it and is the
+CPU's with it and with it and the fold off."""
 
 import os
 import subprocess
@@ -74,6 +79,16 @@ def check(name, s, a, sk, mask, Q, NH, BR=1, want_fallback=None, sv=None):
         assert torch.equal(w.to(torch.int64), W), name + f" (fold, force64={f64})"
         assert torch.equal(wsk, ws.reshape(-1)) and torch.equal(lw, lr), name + f" (fold scale, force64={f64})"
         assert torch.equal(fbw, fb64 if f64 else fb), name + " (fold fallback flags)"
+    # P = p / l as float32: softmax_ratio of the reference p and l, on both
+    # paths (the forced one takes the divide too: flag bit 2).
+    Pr = A.softmax_ratio(pr, lr[:, None])
+    for f64 in (False, True):
+        P, lp, fbp = K.launch_ratio(s, a, sk, mask, table, Q, NH, A.LN2_Q30, A.RECIP6_Q32, force64=f64, BR=BR)
+        assert P.dtype == torch.float32, name
+        assert torch.equal(P.view(torch.int32), Pr.view(torch.int32)), name + f" (ratio, force64={f64})"
+        assert torch.equal(lp, lr), name + " (ratio l)"
+        assert torch.equal(fbp & 1, fb64 if f64 else fb), name + " (ratio softmax flags)"
+        assert not f64 or bool((fbp & 2).ne(0).all()), name + " (ratio forced flags)"
     return W
 
 g = torch.Generator().manual_seed(1)
@@ -107,6 +122,22 @@ s = torch.tensor([[65536.0, 0.0, -1e6]] * 3)
 sv = torch.tensor([[2.0 ** 28, 5.0, 1.0], [2.0 ** 28, 1.0, 1.0], [2.0 ** 28, 7.0, 1.0]])
 W = check("W rounding ties", s, torch.ones(3, dtype=torch.float64), torch.ones(3, 3), None, 1, 3, sv=sv)
 assert W[:, 0].tolist() == [1 << 28] * 3 and W[:, 1].tolist() == [2, 0, 4] and W[:, 2].tolist() == [0] * 3, W
+# P's rounding: rows (key weights from tq 0, t1, t2, with a = sk = 1) where
+# float32(p * (1 / L)) is not the Python's float32(p / L): p * (1 / L) lands
+# on a float32 midpoint (the first row) or one float64 step below or above
+# it (the second, the third) and p / L rounds the other way. Found by search;
+# the guard sends each row to the divide.
+tqs = [[0, 237901, 20731], [0, 4372, 233784], [0, 35778, 21090]]
+s = torch.tensor([[-float(t) if t else 0.0 for t in r] for r in tqs])
+a1, sk1 = torch.ones(3, dtype=torch.float64), torch.ones(3, 3)
+check("P near float32 midpoints", s, a1, sk1, None, 1, 3)
+p, l, _ = K.launch(s.to(dev), a1.to(dev), sk1.to(dev), None, table, 1, 3, A.LN2_Q30, A.RECIP6_Q32)
+ref = A.softmax_ratio(p, l[:, None])
+naive = (p.to(torch.float64) * (1.0 / l.to(torch.float64).clamp(min=1.0))[:, None]).to(torch.float32)
+assert bool((naive.view(torch.int32) != ref.view(torch.int32)).any(1).all()), (naive, ref)
+P, _, fbp = K.launch_ratio(s.to(dev), a1.to(dev), sk1.to(dev), None, table, 1, 3, A.LN2_Q30, A.RECIP6_Q32)
+assert torch.equal(P.view(torch.int32), ref.view(torch.int32)), (P, ref)
+assert fbp.tolist() == [2, 2, 2], fbp
 print("same bits")
 """
 
@@ -204,6 +235,29 @@ class OnTheGpu(unittest.TestCase):
             self.assertTrue(torch.equal(ws2, ws0) and torch.equal(lw2, l0), flag)
         self.assertTrue(torch.equal(w1.to(torch.int64), W0))
         self.assertTrue(torch.equal(ws1, ws0) and torch.equal(lw1, l0))
+        # ratio=True: the kernel's P, the Python divide after the kernel's p,
+        # and the Python throughout give softmax_ratio(p, l) and l.
+        P0 = A.softmax_ratio(p0, l0)
+        P1, lr1 = A.exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, mask, sc, table, ratio=True)
+        self.assertEqual(P1.dtype, torch.float32)
+        self.assertTrue(torch.equal(P1.view(torch.int32), P0.view(torch.int32)) and torch.equal(lr1, l0))
+        for flag in ("RATIO", "ENABLED"):
+            try:
+                setattr(K, flag, False)
+                P2, lr2 = A.exact_softmax_weights(qi, sq, ki, sk, sv, k_lv, mask, sc, table, ratio=True)
+            finally:
+                setattr(K, flag, True)
+            self.assertTrue(torch.equal(P2.view(torch.int32), P0.view(torch.int32)) and torch.equal(lr2, l0), flag)
+        # lora's backward reads it: attention_weights with the kernel and
+        # without it (the float64 path it ran before).
+        from y_lang.exact import lora
+        Pa = lora.attention_weights(qf, kf, vf, mask, sc)
+        try:
+            K.RATIO = False
+            Pb = lora.attention_weights(qf, kf, vf, mask, sc)
+        finally:
+            K.RATIO = True
+        self.assertTrue(torch.equal(Pa.view(torch.int32), Pb.view(torch.int32)))
         # And the attention output, through exact_pv's digit path (float V,
         # the int32 W shifted) and Y's int8 kernel.
         for v in (vi, vi.round().clamp(-127, 127).to(torch.int8)):
@@ -226,14 +280,15 @@ class OnTheGpu(unittest.TestCase):
             torch._dynamo.reset()
             with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU]) as prof:
                 on = train_tiny("cuda", steps=3, compile=True, lengths=(30, 27))
-            calls = sum(e.count for e in prof.key_averages() if e.key == "y_lang::exact_attn_w")
-            self.assertGreater(calls, 0, "training did not call the folding kernel")
-            with mock.patch.object(K, "FOLD", False):
+            count = lambda k: sum(e.count for e in prof.key_averages() if e.key == k)  # noqa: E731
+            self.assertGreater(count("y_lang::exact_attn_w"), 0, "training did not call the folding kernel")
+            self.assertGreater(count("y_lang::exact_attn_r"), 0, "training's backward did not call the ratio kernel")
+            with mock.patch.object(K, "FOLD", False), mock.patch.object(K, "RATIO", False):
                 torch._dynamo.reset()
                 with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU]) as prof:
                     unfolded = train_tiny("cuda", steps=3, compile=True, lengths=(30, 27))
-                calls = sum(e.count for e in prof.key_averages() if e.key == "y_lang::exact_attn_p")
-                self.assertGreater(calls, 0, "training without the fold did not call the kernel")
+                self.assertGreater(count("y_lang::exact_attn_p"), 0, "training without the fold did not call the kernel")
+                self.assertEqual(count("y_lang::exact_attn_r"), 0)
             with mock.patch.object(K, "ENABLED", False):
                 torch._dynamo.reset()
                 off = train_tiny("cuda", steps=3, compile=True, lengths=(30, 27))
