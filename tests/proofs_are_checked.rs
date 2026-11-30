@@ -1643,6 +1643,30 @@ fn content_controls() -> Vec<(&'static str, &'static [&'static str])> {
                 "Print Assumptions left_padding_changes_nothing",
             ][..],
         ),
+        (
+            // Exact training as programs: an instruction language whose only
+            // order-dependent instructions are products, maxima, int64 sums
+            // and the square root's estimate; every valid execution of a
+            // well-formed program gives the same values. int64 sums agree in
+            // any order (they wrap), a valid machine exists, and a backward
+            // product (12-bit digits against int8) is well-formed with bound
+            // K * 64 * 127. The refutations: past the bound, with a shift
+            // that reads the sign of zero, or with an estimate 3 off, two
+            // machines disagree.
+            "ExactTrainStep.v",
+            &[
+                "Print Assumptions any_int64_schedule_is_the_wrapped_sum",
+                "Print Assumptions the_wrapped_sum_is_the_sum_within_int64",
+                "Print Assumptions every_valid_execution_runs_the_same_program",
+                "Print Assumptions from_the_inputs",
+                "Print Assumptions the_reference_machine_is_valid",
+                "Print Assumptions a_backward_product_is_well_formed",
+                "Print Assumptions its_bounds_are_k_64_127",
+                "Print Assumptions past_its_bound_a_product_can_disagree",
+                "Print Assumptions a_shift_reading_the_sign_of_zero_can_disagree",
+                "Print Assumptions an_estimate_three_off_can_disagree",
+            ][..],
+        ),
     ]
 }
 

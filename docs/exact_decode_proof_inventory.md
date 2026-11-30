@@ -1843,6 +1843,39 @@ sign. Refutation: without the clamp at 0, x = -1 reads -2.
         = clamp28 (if neg then - TA.shift_round (FO.value 52 E M) 1074 else TA.shift_round (FO.value 52 E M) 1074).
 ```
 
+### `proofs/ExactTrainStep.v`
+
+A training step as a program in a small instruction language: elementwise
+functions (trusted, as everywhere here), the quantizers' clamp, the 12-bit
+split's digits and a weight's base-2^d digits (bounded integers), and the
+only order-dependent instructions: a product's sum, an integer or float
+maximum, an int64 sum and `isqrt`'s float estimate. A machine says how
+each of those is computed, per instruction and element; it is valid when a
+product's sum is exact within its bound (K times its operands' bounds,
+from the program alone: the quantizers clamp), a maximum is maximal, an
+int64 sum is the wrapped sum (true of every association and order:
+`any_int64_schedule_is_the_wrapped_sum`) and the estimate is within 2. For
+every well-formed program, any two valid machines give the same value in
+every slot. A valid machine exists, and a backward product (12-bit digits
+against int8) is well-formed with bound K * 64 * 127. Refutations: past a
+product's bound, with a shift that reads the sign of zero, or with an
+estimate 3 off, two machines disagree.
+
+- On the training path: the agreement for any step written as such a
+  program. Not modelled HERE: the program of the LoRA step itself, its
+  bounds at Qwen2.5 shapes, and its check against the code; the trusted
+  functions' sameness across devices.
+- Theorems and lemmas: 28. Quoted below: 1.
+
+```coq
+Theorem every_valid_execution_runs_the_same_program :
+  forall P M1 M2 rg pc e1 e2,
+  valid_sites M1 -> valid_sites M2 ->
+  wf_from rg pc P -> dots_ok M1 rg pc P -> dots_ok M2 rg pc P ->
+  same e1 e2 -> ranged rg e1 ->
+  same (run_from M1 pc P e1) (run_from M2 pc P e2).
+```
+
 ## Still open
 
 - Not modelled: rows with an infinity or a NaN, the prefill as one pass.
