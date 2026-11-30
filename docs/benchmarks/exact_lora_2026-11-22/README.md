@@ -114,8 +114,10 @@ frozen layers' quantizers), which this does not touch.
 
 ## Not covered
 
-- One seed, one run; no float twin of the fine-tune for an accuracy
-  comparison. The gain shown is the exact fine-tune's against the base model.
+- One seed, one run. The gain shown is the exact fine-tune's against the
+  base model. Its float twins (float32 and bf16, the same batches and
+  starting adapters) are in `../exact_lora_float_twin_2026-11-30/`: about 4
+  points of held-out accuracy ahead on average, about 2 before training.
 - The CPU and the 4070 Ti ran 20 of the 400 steps; steps 21 to 400 are the
   H100's alone. The step-400 adapters were checked by serving them on the CPU
   and the 4070 Ti, not by training them there.

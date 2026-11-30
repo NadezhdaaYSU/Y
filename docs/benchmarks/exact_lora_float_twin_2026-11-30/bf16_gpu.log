@@ -1,0 +1,62 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  39%|███▉      | 114/290 [00:00<00:00, 1097.06it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1505.38it/s]
+eval @0: 288/600 right, 288 clean (exact 276) (1.48 s)
+step 10: nll 0.2050 (exact 0.2384) 0.299 s
+step 20: nll 0.2030 (exact 0.2245) 0.255 s
+eval @20: 409/600 right, 409 clean (exact 382) (0.89 s)
+step 30: nll 0.1721 (exact 0.2054) 0.266 s
+step 40: nll 0.1790 (exact 0.1714) 0.280 s
+eval @40: 423/600 right, 423 clean (exact 376) (0.92 s)
+step 50: nll 0.1662 (exact 0.2037) 0.270 s
+step 60: nll 0.1776 (exact 0.2145) 0.257 s
+eval @60: 433/600 right, 433 clean (exact 396) (0.95 s)
+step 70: nll 0.1759 (exact 0.2142) 0.231 s
+step 80: nll 0.1374 (exact 0.1672) 0.207 s
+eval @80: 435/600 right, 435 clean (exact 413) (0.87 s)
+step 90: nll 0.1828 (exact 0.2128) 0.226 s
+step 100: nll 0.1534 (exact 0.1901) 0.332 s
+eval @100: 424/600 right, 424 clean (exact 405) (0.91 s)
+step 110: nll 0.1583 (exact 0.1784) 0.264 s
+step 120: nll 0.1236 (exact 0.1628) 0.215 s
+eval @120: 440/600 right, 440 clean (exact 427) (0.92 s)
+step 130: nll 0.1696 (exact 0.1770) 0.263 s
+step 140: nll 0.1173 (exact 0.1597) 0.244 s
+eval @140: 444/600 right, 444 clean (exact 417) (0.88 s)
+step 150: nll 0.1467 (exact 0.2035) 0.240 s
+step 160: nll 0.1823 (exact 0.2056) 0.250 s
+eval @160: 447/600 right, 447 clean (exact 411) (0.88 s)
+step 170: nll 0.1223 (exact 0.1265) 0.295 s
+step 180: nll 0.1010 (exact 0.1467) 0.248 s
+eval @180: 444/600 right, 444 clean (exact 415) (0.97 s)
+step 190: nll 0.1715 (exact 0.1931) 0.097 s
+step 200: nll 0.1072 (exact 0.1468) 0.273 s
+eval @200: 444/600 right, 444 clean (exact 429) (0.9 s)
+step 210: nll 0.0942 (exact 0.1091) 0.254 s
+step 220: nll 0.1204 (exact 0.1369) 0.275 s
+eval @220: 450/600 right, 450 clean (exact 441) (0.87 s)
+step 230: nll 0.0893 (exact 0.1170) 0.232 s
+step 240: nll 0.0906 (exact 0.1180) 0.234 s
+eval @240: 461/600 right, 461 clean (exact 445) (0.88 s)
+step 250: nll 0.0697 (exact 0.1138) 0.231 s
+step 260: nll 0.1117 (exact 0.1596) 0.275 s
+eval @260: 441/600 right, 441 clean (exact 444) (0.88 s)
+step 270: nll 0.0850 (exact 0.1383) 0.263 s
+step 280: nll 0.1356 (exact 0.1625) 0.206 s
+eval @280: 463/600 right, 463 clean (exact 433) (0.9 s)
+step 290: nll 0.0708 (exact 0.1506) 0.237 s
+step 300: nll 0.0936 (exact 0.1015) 0.285 s
+eval @300: 459/600 right, 459 clean (exact 437) (0.94 s)
+step 310: nll 0.0644 (exact 0.1034) 0.210 s
+step 320: nll 0.0753 (exact 0.0858) 0.299 s
+eval @320: 482/600 right, 482 clean (exact 461) (0.89 s)
+step 330: nll 0.0542 (exact 0.0593) 0.257 s
+step 340: nll 0.0803 (exact 0.1181) 0.233 s
+eval @340: 482/600 right, 482 clean (exact 441) (0.92 s)
+step 350: nll 0.0852 (exact 0.1179) 0.280 s
+step 360: nll 0.0604 (exact 0.0721) 0.260 s
+eval @360: 500/600 right, 500 clean (exact 458) (0.91 s)
+step 370: nll 0.0674 (exact 0.1015) 0.239 s
+step 380: nll 0.0927 (exact 0.1592) 0.210 s
+eval @380: 489/600 right, 489 clean (exact 465) (0.93 s)
+step 390: nll 0.0583 (exact 0.0749) 0.320 s
+step 400: nll 0.0429 (exact 0.0799) 0.261 s
+eval @400: 499/600 right, 499 clean (exact 463) (0.92 s)
