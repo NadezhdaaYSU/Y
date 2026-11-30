@@ -149,9 +149,16 @@ def exponent(x: torch.Tensor, dim: int, bad=None) -> torch.Tensor:
     with frexp; a float32 one quantizes it on that coarser scale, the same
     on every device). A slice holding an inf or a NaN is refused: no scale
     represents it."""
-    it, mbits, inf, fbias = _FMT[x.dtype][:4]
+    it = _FMT[x.dtype][0]
     a = x.view(it) & torch.iinfo(it).max    # ordered as |x| is, for finite x
-    amax = a.amax(dim=dim, keepdim=True)
+    return exponent_of_amax(a.amax(dim=dim, keepdim=True), x.dtype, bad)
+
+
+def exponent_of_amax(amax: torch.Tensor, dtype: torch.dtype, bad=None) -> torch.Tensor:
+    """`exponent`'s e and its check from a slice's maximum of |x|'s bits
+    (`amax`, an integer tensor; x of `dtype`, float64 or float32), however
+    that maximum was taken (`qmm_cols` takes it in its kernel)."""
+    mbits, inf, fbias = _FMT[dtype][1:4]
     field = amax >> mbits
     refuse(bad, field == inf, "exact train: a value that is not finite (inf or NaN)")
     return torch.where(amax == 0, 0, field - fbias).to(torch.int64)
@@ -269,6 +276,15 @@ def q_dtype(bits: int) -> torch.dtype:
     return torch.int8 if bits <= 8 else torch.int16 if bits <= 15 else torch.int32
 
 
+def q8_scale(e: torch.Tensor, bits: int, bad=None) -> torch.Tensor:
+    """q8's scale exponents s = e - (bits - 1) from `exponent`'s e, and its
+    check of their range."""
+    s = e - (bits - 1)
+    refuse(bad, (s < -Q_SCALE_RANGE) | (s > Q_SCALE_RANGE),
+           f"exact train: a quantizer scale outside 2^-{Q_SCALE_RANGE} .. 2^{Q_SCALE_RANGE}")
+    return s
+
+
 def q8(x: torch.Tensor, dim: int = -1, bits: int = 8, bad=None):
     """Integers q (`q_dtype(bits)`) and exponents s with x ~ q * 2^s, one s
     per slice along `dim` (the summed dimension), |q| <= 2^(bits-1) - 1
@@ -278,9 +294,7 @@ def q8(x: torch.Tensor, dim: int = -1, bits: int = 8, bad=None):
     normal float64 and needs no check of its own (a slice that small or
     large is not a training value)."""
     top = (1 << (bits - 1)) - 1
-    s = exponent(x, dim, bad) - (bits - 1)
-    refuse(bad, (s < -Q_SCALE_RANGE) | (s > Q_SCALE_RANGE),
-           f"exact train: a quantizer scale outside 2^-{Q_SCALE_RANGE} .. 2^{Q_SCALE_RANGE}")
+    s = q8_scale(exponent(x, dim, bad), bits, bad)
     if x.dtype == torch.float32 and bits <= 16:
         # Every element's shift is at least 24 - bits >= 8 (its exponent is
         # at most the max's), so the int32 path never shifts left.

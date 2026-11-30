@@ -1029,9 +1029,13 @@ their sums in both modes, and the int64 join is below 2^53, so the float64
 branch converts it exactly. Refutation: one-digit sums of 133,145 terms of
 127 * 127 leave int32.
 
-- On the training path: every `qmm` product. Not modelled: the float32
-  epilogue's rounding and Triton's `tl.dot` itself (tested against
-  `exact_product` by python/tests/test_exact_qmm.py). The join's margin is
+- On the training path: every `qmm` product, and every `qmm_cols` product
+  (dA and dB over the tokens): the same split of its 12-bit side, the wide
+  operand's or the narrow one's, against an 8-bit other side, and the same
+  int32 bounds with M <= `MAX_M` = 131,040 tokens in place of K. Not
+  modelled: the float32 epilogue's rounding and Triton's `tl.dot` itself
+  (tested against `exact_product` by python/tests/test_exact_qmm.py and
+  test_exact_qmm_cols.py). The join's margin is
   wide: its largest value reaches 2^53 only between K = 2^35 and 2^36.
 - Theorems and lemmas: 9. Quoted below: 3.
 
@@ -1109,8 +1113,12 @@ from the field bounds the value above, subnormals included, tightly within
 a factor of 2 for normal floats. Refutations: with the sign bit the order
 breaks; the all-ones field is no finite value.
 
-- On the training path: every quantizer's scale. Not modelled: that
-  `.view(int)` gives IEEE's bits (tested on ties, zeros and subnormals).
+- On the training path: every quantizer's scale, including `qmm_cols`'
+  column maxima, which its kernel takes as an integer maximum of the bits
+  over blocks of tokens (masked elements load +0.0, bits 0, which change no
+  maximum of non-negative bits). Not modelled: that `.view(int)` and
+  Triton's bitcast give IEEE's bits (tested on ties, zeros and
+  subnormals).
 - Theorems and lemmas: 9. Quoted below: 2.
 
 ```coq
@@ -1297,7 +1305,8 @@ without b, at ns = 140 the product rounds to 0 where the value is 1024; a
 rounding that keeps every float32 but is not monotone breaks it.
 
 - On the training path: every float32 quantizer (`q8` and the scaled
-  sums). Not modelled: torch's float32 `*` as IEEE round to nearest and
+  sums), and `qmm_cols`' quantizer of the wide operand, the same formula in
+  registers. Not modelled: torch's float32 `*` as IEEE round to nearest and
   `round` as half to even (documented; tested against `scaled_round_int`),
   the sign.
 - Theorems and lemmas: 9. Quoted below: 2.
@@ -1331,10 +1340,14 @@ flag cannot fire and `scaled_round`'s factors are a = -s, b = 0.
 Refutations: without the branch, x = 2^23 + 1 rounds to 2^23; a row of
 2048 keys can sum to 2^39.
 
-- On the training path: every attention softmax on a GPU with Triton.
-  Not modelled: IEEE's rounding itself (float32 `+`, `-`, the conversions
-  and `div_rn` round to nearest, ties to even), that the row's maximum key
-  gets t = 0, and a negative x's sign (the callers clamp it to 0).
+- On the training path: every attention softmax on a GPU with Triton,
+  and `_rne_nonneg` again in `qmm_cols`' quantizer, which rounds a
+  negative value's magnitude and negates it (`-_rne_nonneg(-y)`), the
+  sign-magnitude rounding `train_lm.scaled_round_int` defines. Not
+  modelled: IEEE's rounding itself (float32 `+`, `-`, the conversions and
+  `div_rn` round to nearest, ties to even), that the row's maximum key gets
+  t = 0, and a negative x's sign (the softmax's callers clamp it to 0;
+  `qmm_cols` takes IEEE `*` and negation as exact on the sign).
 - Theorems and lemmas: 15. Quoted below: 2.
 
 ```coq
@@ -1751,8 +1764,8 @@ Refutations: `shift_round m 0` adds 1 to an odd m, so a shift of 0 must
 be skipped; past e = -126 the subnormal grid breaks the shortcut, which is
 why the kernel takes the float64 product there.
 
-- On the training path on sm_80 or later: every `qmm` and `qmm_sum`
-  output. Not modelled: float32 rounding as 24-bit rounding in the normal
+- On the training path on sm_80 or later: every `qmm`, `qmm_sum` and
+  `qmm_cols` output. Not modelled: float32 rounding as 24-bit rounding in the normal
   range and IEEE overflow, int64 to float32 conversion, the sign.
 - Theorems and lemmas: 9. Quoted below: 1.
 

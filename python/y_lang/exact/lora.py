@@ -52,8 +52,9 @@ from . import kv as _kv
 from . import mlp_kernel as _mlp
 from . import model as _model
 from . import qmm as _qmm
-from .train_lm import (F64_EXACT, Adam, Ops, det_sqrt, exact_product, exact_sum, f64_formula_ok, int8_bmm_ok,
-                       mm_f64, product_widths, q8, reduce_checks, refuse, softmax_ints)
+from . import qmm_cols as _qmm_cols
+from .train_lm import (F64_EXACT, Adam, Ops, det_sqrt, exact_product, exact_sum, exponent_of_amax, f64_formula_ok,
+                       int8_bmm_ok, mm_f64, product_widths, q8, q8_scale, reduce_checks, refuse, softmax_ints)
 
 TARGETS = ("qkv_proj", "o_proj", "gate_proj", "up_proj", "down_proj", "gate_up_proj",
            "q_proj", "k_proj", "v_proj")
@@ -114,6 +115,9 @@ def mm_y_any(a, b):
 QMM = os.environ.get("Y_EXACT_QMM", "1") != "0"
 # dx's two products in one kernel (`qmm.qmm_sum`, the same bits).
 QMM_SUM = os.environ.get("Y_EXACT_QMM_SUM", "1") != "0"
+# dA's and dB's products over the tokens with the wide operand quantized in
+# the kernel (`qmm_cols`, the same bits).
+QMM_COLS = os.environ.get("Y_EXACT_QMM_COLS", "1") != "0"
 
 
 def default_mm(device):
@@ -310,6 +314,37 @@ def _exact_mm_sum(a, qb, c, d, grad_bits, bwd_bits, mm, act, bad):
             + _exact_mm(c, d, "a", grad_bits, bwd_bits, mm, act, bad))
 
 
+def _exact_mm_tokens(a, b, grad_bits, bwd_bits, mm, act, bad, a_of=None):
+    """`_exact_mm(a.t(), b.t(), "a", ...)` for float32 a [M][P], b [M][Q]: the
+    product over the M tokens, [P][Q], the same checks in the same order. On
+    a GPU where `_exact_mm` takes `qmm`, one `qmm_cols` kernel: the wider
+    operand quantized by column inside it (the column maximum, q8's
+    rounding), the narrower one by `q8` here, so neither wide quantized copy
+    goes to memory; the same bits. `a_of` = (t, c) with a = t * c, c a power
+    of two: the kernel reads t and forms the same float32 product itself, so
+    a need not be written to memory for it."""
+    M = a.shape[0]
+    bits_a, bits_b = product_widths(M, "a", grad_bits, bwd_bits)
+    if not (QMM_COLS and QMM and mm is mm_y_any and act is torch.float32 and bits_a <= 12 and bits_b <= 8
+            and a.dtype == b.dtype == torch.float32 and 0 < M <= _qmm_cols.MAX_M
+            and min(a.shape[1], b.shape[1]) <= _qmm_cols.MAX_R and _qmm_cols.available(a.device)):
+        return _exact_mm(a.t(), b.t(), "a", grad_bits, bwd_bits, mm, act, bad)
+    wide_a = a.shape[1] >= b.shape[1]
+    x, bits_x, narrow, bits_y = (a, bits_a, b, bits_b) if wide_a else (b, bits_b, a, bits_a)
+    mul = 1.0
+    if wide_a and a_of is not None:
+        x, mul = a_of
+    ny = []
+    qy, sy = q8(narrow.t(), bits=bits_y, bad=ny)
+    out, amax = _qmm_cols.qmm_cols(x, qy, sy, bits_x, bits_y, transposed=not wide_a, mul=mul)
+    # q8's checks of x by column (its `exponent` and scale), from the
+    # kernel's maxima, in `_exact_mm`'s order: a's, then b's.
+    nx = []
+    q8_scale(exponent_of_amax(amax.reshape(-1, 1), torch.float32, nx), bits_x, nx)
+    bad.extend(nx + ny if wide_a else ny + nx)
+    return out
+
+
 def _lora_forward(x, A, B, base, scale, grad_bits, bwd_bits, mm, act):
     """`LoRALinear`'s forward: ((y, x as float32 rows, u = x A^T), check
     conditions, their messages)."""
@@ -328,10 +363,11 @@ def _lora_backward(dy, xf, u, A, B, sw, wk, s0, scale, need_dx, grad_bits, bwd_b
     + du A."""
     bad = []
     N = B.shape[0]
-    dyc = dy.reshape(-1, N).to(torch.float32) * scale                         # a power of two: exact
-    dB = _exact_mm(dyc.t(), u.t(), "a", grad_bits, bwd_bits, mm, act, bad)     # [N][r], over tokens
+    dy32 = dy.reshape(-1, N).to(torch.float32)
+    dyc = dy32 * scale                                                        # a power of two: exact
+    dB = _exact_mm_tokens(dyc, u, grad_bits, bwd_bits, mm, act, bad, (dy32, scale))   # [N][r], over tokens
     du = _exact_mm(dyc, B.t(), "a", grad_bits, bwd_bits, mm, act, bad)         # [M][r]
-    dA = _exact_mm(du.t(), xf.t(), "a", grad_bits, bwd_bits, mm, act, bad)     # [r][K], over tokens
+    dA = _exact_mm_tokens(du, xf, grad_bits, bwd_bits, mm, act, bad)          # [r][K], over tokens
     dx = None
     if need_dx:
         g = dy.reshape(-1, N).to(torch.float32) * sw
