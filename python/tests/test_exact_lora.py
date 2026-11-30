@@ -580,8 +580,60 @@ class Recompiles(unittest.TestCase):
         for fused in (True, False):
             digest, tps, graphs = run("cuda", fused)
             self.assertGreater(graphs[0], 0, f"fused={fused}")
-            self.assertEqual(graphs[2:4], [0, 0], f"fused={fused}")
+            # Step 2 has step 1's shapes: nothing new (a mark on a module's
+            # own tensor compiled 4 graphs again there).
+            self.assertEqual(graphs[1:4], [0, 0, 0], f"fused={fused}")
             self.assertEqual((digest, tps), cpu[:2], f"fused={fused}")
+
+    def test_a_marked_size_is_a_constant_of_the_graph(self):
+        """`lora._static_activation`'s dims are guarded constants: a new
+        width or head count compiles again, a new length or row count does
+        not; unmarked (the control), a new width compiles nothing."""
+        from y_lang.exact import lora
+
+        def calls(shapes, mark):
+            return [(lora._static_activation(t) if mark else t,)
+                    for t in (torch.ones(*s, device="cuda") for s in shapes)]
+        fn = lambda x: (x * 2).sum(-1)                                  # noqa: E731
+        for shapes in ([(3, 30, 64), (3, 41, 64), (2, 17, 64), (2, 17, 96)],
+                       [(3, 4, 30, 16), (3, 4, 41, 16), (2, 4, 17, 16), (2, 4, 17, 8)],
+                       [(3, 4, 30, 16), (3, 4, 41, 16), (2, 4, 17, 16), (2, 6, 17, 16)]):
+            torch._dynamo.reset()            # the two runs would share fn's compiled graphs
+            n, _ = _graphs(fn, calls(shapes, True))
+            self.assertEqual(n, 2, shapes)
+            torch._dynamo.reset()
+            n_plain, _ = _graphs(fn, calls(shapes, False))
+            self.assertEqual(n_plain, 1, shapes)
+
+    def test_the_layer_calls_mark_only_the_models_sizes(self):
+        """A compiled step on the layer path marks sizes of the model (its
+        widths, heads, head dim, rank, vocabulary) static, and never a token
+        count: rows 3, length 30, 90 rows of tokens."""
+        from unittest import mock
+        from y_lang.exact import lora
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch._dynamo.reset()
+        m = tiny_model().cuda()
+        cfg = m.config
+        d = cfg.hidden_size // cfg.num_attention_heads
+        r = 8
+        sizes = {cfg.hidden_size, cfg.intermediate_size, cfg.num_attention_heads, cfg.num_key_value_heads, d, r,
+                 cfg.hidden_size + 2 * cfg.num_key_value_heads * d, cfg.vocab_size, 1}
+        ad = lora.attach(m, r=r, alpha=r, compile=True)
+        sft = lora.SFT(m, ad, lr=3e-3)
+        marked = []
+        real = torch._dynamo.mark_static
+
+        def spy(t, index=None):
+            marked.append(t.shape[index] if index is not None else tuple(t.shape))
+            return real(t, index)
+        ids, labels = batch(seed=0, B=3, T=30)
+        with mock.patch.object(lora, "LAYER_FUSED", True), mock.patch.object(torch._dynamo, "mark_static", spy):
+            sft.step(ids.cuda(), labels.cuda())
+        dims = [x for x in marked if isinstance(x, int)]
+        self.assertGreater(len(dims), 100)
+        self.assertTrue(set(dims) <= sizes, set(dims) - sizes)
+        self.assertFalse(set(dims) & {3, 30, 90})
 
     def test_device_decisions_made_before_any_compile(self):
         from y_lang.exact import lora, train_lm

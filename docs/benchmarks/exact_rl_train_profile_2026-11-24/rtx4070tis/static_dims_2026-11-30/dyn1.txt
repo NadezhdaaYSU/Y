@@ -1,0 +1,76 @@
+step 1: 96.624 s, 3804 tokens, mismatch 0, p(target) the record
+step 2: 0.857 s, 3403 tokens, mismatch 0, p(target) the record
+step 3: 0.723 s, 2687 tokens, mismatch 0, p(target) the record
+step 4: 0.759 s, 3012 tokens, mismatch 0, p(target) the record
+step 5: 0.629 s, 2507 tokens, mismatch 0, p(target) the record
+step 6: 0.624 s, 2547 tokens, mismatch 0, p(target) the record
+step 7: 0.641 s, 2974 tokens, mismatch 0, p(target) the record
+step 8: 0.722 s, 3172 tokens, mismatch 0, p(target) the record
+step 9: 0.657 s, 3269 tokens, mismatch 0, p(target) the record
+step 10: 11.795 s, 2306 tokens, mismatch 0, p(target) the record
+
+profiled step: 99078 GPU kernels and copies, GPU busy 10.432 s (sum of their times; the step's wall time is above)
+
+phases (wall time on the host, calls):
+  backward          8.417 s  6 calls
+  forward           2.450 s  6 calls
+  lm_head           0.002 s  6 calls
+  host_batch        0.002 s  6 calls
+  adam              0.001 s  1 calls
+
+kernel launches by phase: {'forward': 21851, 'lm_head': 95, 'backward': 76632, 'adam': 23}
+
+parts (host time inside, GPU time of their kernels, calls, kernel launches):
+  frozen_linear.backward       0.005 s   0.035 s GPU      6 calls       72 launches (12 a call)
+  norm.backward                0.002 s   0.000 s GPU      6 calls       24 launches (4 a call)
+  frozen_linear.forward        0.002 s   0.018 s GPU      6 calls       90 launches (15 a call)
+  norm.forward                 0.001 s   0.000 s GPU      6 calls        6 launches (1 a call)
+
+kernels by GPU time:
+    9286.95 ms  21914x  void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, 
+     404.06 ms   8358x  _qmm_sum_kernel
+     155.88 ms  11895x  _qmm_kernel
+     131.19 ms  10047x  _cols_kernel
+      89.82 ms   1196x  _mlp_kernel
+      32.82 ms    288x  _attn_p_kernel
+      26.76 ms    144x  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_clamp_clamp_max_eq_exact_qmm_exac
+      13.86 ms    144x  exact_pv
+      13.75 ms     18x  void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float
+      11.16 ms    144x  triton_per_fused___lshift_____rshift____to_copy_abs_add_amax_any_bitwise_and_bitwise_left_shift_bitwise_or_cla
+      10.48 ms    115x  triton_poi_fused__to_copy__unsafe_view_add_cat_clone_mul_neg_slice_transpose_unsqueeze_view_49
+       9.15 ms    432x  void cutlass::Kernel2<cutlass_80_tensorop_i16832gemm_s8_128x64_128x3_tn_align16>(cutlass_80_tensorop_i16832gem
+       8.95 ms     12x  y_int8_mm
+       8.73 ms    144x  triton_per_fused___lshift_____rshift____to_copy_abs_add_amax_any_bitwise_and_bitwise_left_shift_bitwise_or_cla
+       7.51 ms    144x  triton_per_fused___lshift_____rshift____to_copy_add_amax_any_bitwise_and_bitwise_left_shift_bitwise_or_clamp_d
+       6.90 ms      6x  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_bitwise_or_clamp_eq_gt_lt_mul_neg
+       6.53 ms     39x  triton_poi_fused__to_copy_arange_div_eq_expand_masked_fill_mul_scalar_tensor_scatter_sub_unsqueeze_view_zeros_
+       5.78 ms      6x  triton_poi_fused___lshift_____rshift____to_copy_add_cat_clamp_round_sub_1
+       5.75 ms    115x  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_clamp_eq_mul_neg_round_scalar_ten
+       5.75 ms    576x  _int8_bmm_kernel
+       5.53 ms    144x  triton_red_fused__to_copy_abs_amax_clamp_clone_div_mul_transpose_view_25
+       5.39 ms    144x  triton_poi_fused__to_copy_clamp_clone_constant_pad_nd_div_eq_mul_ones_like_round_transpose_view_where_27
+       5.24 ms     39x  triton_poi_fused___lshift_____rshift____to_copy_add_bitwise_and_clamp_expand_ge_index_masked_fill_mul_ones_lik
+       4.95 ms    115x  triton_poi_fused___lshift_____rshift____to_copy_add_cat_clamp_clone_int8_bmm_round_sub_view_43
+       4.83 ms    144x  triton_poi_fused__to_copy_clamp_clone_div_mul_transpose_view_28
+       4.60 ms    115x  triton_per_fused___lshift_____rshift____to_copy_add_amax_any_bitwise_and_bitwise_left_shift_bitwise_or_clamp_d
+       4.57 ms      7x  void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonymous namespace)::Opaq
+       4.48 ms    230x  triton_red_fused__unsafe_view_amax_bitwise_and_clone_transpose_view_26
+       4.47 ms      6x  void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{la
+       4.29 ms    288x  ampere_sgemm_128x128_nn
+
+kernels by count:
+   21914x   9286.95 ms  void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, 
+   11895x    155.88 ms  _qmm_kernel
+   10047x    131.19 ms  _cols_kernel
+    8358x    404.06 ms  _qmm_sum_kernel
+    1909x      2.15 ms  triton_red_fused___rshift___any_eq_stack_61
+    1702x      1.37 ms  triton_red_fused___rshift____to_copy_any_bitwise_or_eq_gt_lt_scalar_tensor_stack_sub_where_80
+    1200x      2.31 ms  void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctor_add<double>, std::array<char*, 3ul> 
+    1196x     89.82 ms  _mlp_kernel
+    1152x      1.34 ms  triton_red_fused___rshift____to_copy_any_bitwise_or_eq_gt_lt_scalar_tensor_stack_sub_where_15
+     960x      1.03 ms  triton_red_fused___rshift___any_eq_stack_62
+     920x      0.91 ms  triton_red_fused___rshift___any_eq_stack_60
+     805x      0.68 ms  triton_per_fused___rshift___any_eq_stack_72
+     720x      0.69 ms  triton_red_fused___rshift___any_bitwise_or_eq_gt_lt_scalar_tensor_stack_sub_where_1
+     720x      0.98 ms  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left_shift_clamp_eq_exact_qmm_mul_neg_round_
+     720x      1.31 ms  triton_red_fused_amax_bitwise_and_t_view_0

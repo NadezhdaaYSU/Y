@@ -1,0 +1,8 @@
+ok  control                                  passed
+ok  the length of q/k/v marked               failed: FAIL: test_a_marked_size_is_a_constant_of_the_graph (test_exact_lora.Recompiles.test_a_marked_size_is_a_consta
+ok  the rows of an activation marked         failed: FAIL: test_the_layer_calls_mark_only_the_models_sizes (test_exact_lora.Recompiles.test_the_layer_calls_mark_on
+ok  nothing marked                           failed: FAIL: test_a_marked_size_is_a_constant_of_the_graph (test_exact_lora.Recompiles.test_a_marked_size_is_a_consta
+ok  the frozen weights' own tensors marked   failed: FAIL: test_a_piece_of_one_row_compiles_nothing_new (test_exact_lora.Recompiles.test_a_piece_of_one_row_compile
+ok  the norm's own weight marked             failed: FAIL: test_a_piece_of_one_row_compiles_nothing_new (test_exact_lora.Recompiles.test_a_piece_of_one_row_compile
+ok  h's rows marked                          failed: FAIL: test_the_layer_calls_mark_only_the_models_sizes (test_exact_lora.Recompiles.test_the_layer_calls_mark_on
+all mutants caught, control passed

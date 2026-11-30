@@ -805,13 +805,41 @@ def _layer_backward(dout, h, xf_q, u_q, q, k, v, xf_o, u_o, h2, xf_g, u_g, xf_u,
     return (dh, dAq, dBq, dAo, dBo, dAg, dBg, dAu, dBu, dAd, dBd), conds, msgs
 
 
+# The model's sizes in a compiled call, marked static by POSITION. Compiled
+# with dynamic shapes, every size was a symbol, the model's too (heads, head
+# dim, width, rank), and Inductor's index arithmetic divided by them and took
+# remainders at run time, per element: the rotary backward and its cat moved
+# about 9 MB in 109 us a layer, 53 us alone, 15.5 us with the heads fixed
+# (RTX 4070 Ti, 2026-11-30). Only the token counts (batch rows, length) need
+# to be symbols. Marked by size instead, sizes collide (a piece of one row
+# runs as 2 rows; Qwen2.5-0.5B has 2 K/V heads), and `dynamic=None` (static
+# until a size changes) compiled every graph again at the first change of
+# rows and again of length. Marks go on fresh views (`.detach()`): a mark on
+# a module's own tensor, which the forward graph reads through the module,
+# changes that graph's guards and compiled it again.
+
+def _static(t, *dims):
+    """Mark dims of `t` (all of them if none are given) static for the
+    compiled call it is passed to: sizes of the model, never token counts."""
+    for d in (dims or range(t.dim())):
+        torch._dynamo.mark_static(t, d % t.dim())
+    return t
+
+
+def _static_activation(t):
+    """A layer activation's model dims: the heads and head dim of a
+    [b][heads][T][d] tensor, else the last dim ([b][T][width], [b*T][width])."""
+    return _static(t, 1, 3) if t.dim() == 4 else _static(t, -1)
+
+
 class _LayerFn(torch.autograd.Function):
     @staticmethod
     def forward(ctx, h, cos, sin, mask, layer, *params):
         f = layer._y_fused
         ops = f["ops"]
         _warm_attention(f["q_like"], f["k_like"], f["scaling"], ops)
-        out, saved = _run(ops, _layer_forward, h.detach(), cos, sin, mask, *[p.detach() for p in params],
+        out, saved = _run(ops, _layer_forward, _static(h.detach(), -1), _static(cos, -1), _static(sin, -1), mask,
+                          *[_static(p.detach()) for p in params],
                           *f["mods"], f["sizes"], f["head_dim"], f["scaling"], *f["scales"], *_widths(ops))
         ctx.save_for_backward(*saved, cos, sin, mask if mask is not None else torch.empty(0))
         ctx.layer, ctx.has_mask = layer, mask is not None
@@ -831,9 +859,11 @@ class _LayerFn(torch.autograd.Function):
         sc = f["scaling"] if f["scaling"] is not None else 1.0 / math.sqrt(q.shape[-1])
         _warm_attention(q, k, f["scaling"], ops)
         n1, n2 = f["norms"]
-        weights = [(m.base.sw, *m._weight()) for m in f["loras"]]
-        dh, *grads = _run(ops, _layer_backward, dout.detach(), *saved, cos, sin, mask,
-                          *[p.detach() for p in ctx.params], *weights, n1.weight, n1.eps, n2.weight, n2.eps,
+        weights = [tuple(_static(t.detach()) for t in (m.base.sw, *m._weight())) for m in f["loras"]]
+        dh, *grads = _run(ops, _layer_backward, _static(dout.detach(), -1), *[_static_activation(t) for t in saved],
+                          _static(cos, -1), _static(sin, -1), mask,
+                          *[_static(p.detach()) for p in ctx.params], *weights, _static(n1.weight.detach()), n1.eps,
+                          _static(n2.weight.detach()), n2.eps,
                           div1, div2, f["act"], sc, _bmm_int8(ops, q), ctx.needs_input_grad[0],
                           *f["scales"], *_widths(ops))
         grads = [gr.to(p.dtype) for gr, p in zip(grads, ctx.params)]
@@ -1149,7 +1179,7 @@ class SFT:
             # call each, without the whole P or a one-hot in memory.
             with torch.no_grad():
                 table, lg = self.ops.table(logits.device), logits.detach()
-                parts = [_run(self.ops, _vocab_rows, lg[i:i + 64], tgt[i:i + 64], weights[i:i + 64], table,
+                parts = [_run(self.ops, _vocab_rows, _static(lg[i:i + 64], -1), tgt[i:i + 64], weights[i:i + 64], table,
                               self.ops.act) for i in range(0, n, 64)]
                 tp, p_t, l_t, dlogits = (torch.cat([q[j] for q in parts]) for j in range(4))
                 if check is not None:
