@@ -1027,9 +1027,11 @@ split in registers before),
 `lo = ((a + 64) & 127) - 64`, `hi = (a - lo) >> 7`, is `ExactTrainArith.v`'s
 digit split, and `hi * 128 + lo` gives the value back; for |a| <= 2047 both
 digits are int8. With K <= `MAX_K` = 131,040 the int32 accumulators hold
-their sums in both modes, and the int64 join is below 2^53, so the float64
-branch converts it exactly. Refutation: one-digit sums of 133,145 terms of
-127 * 127 leave int32.
+their sums in both modes, and a two-digit operand's to K <= `MAX_K_TWO` =
+264,208 (`qmm.max_k`, since 2026-12-02: the LM head's dX sums over a
+vocabulary of 151,936); the int64 join is below 2^53, so the float64
+branch converts it exactly. Refutations: one-digit sums of 133,145 terms of
+127 * 127, and two-digit sums of 264,209 terms of -64 * 127, leave int32.
 
 - On the training path: every `qmm` product, and every `qmm_cols` product
   (dA and dB over the tokens): the same split of its 12-bit side, the wide
@@ -1039,7 +1041,7 @@ branch converts it exactly. Refutation: one-digit sums of 133,145 terms of
   (tested against `exact_product` by python/tests/test_exact_qmm.py and
   test_exact_qmm_cols.py). The join's margin is
   wide: its largest value reaches 2^53 only between K = 2^35 and 2^36.
-- Theorems and lemmas: 9. Quoted below: 3.
+- Theorems and lemmas: 11. Quoted below: 3.
 
 ```coq
 Theorem qmm_lo_is_the_digit : forall a, lo a = TA.digit a.

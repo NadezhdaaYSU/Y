@@ -251,10 +251,29 @@ class Frozen(nn.Module):
 
     def dx_base(self, dy):
         base = self.base
-        g = dy.reshape(-1, base.out_features).to(torch.float32) * base.sw
         wk, s0 = self._weight()
-        dx = self.ops.matmul(g, wk, grad="a", qb=(wk, s0))
+        if isinstance(self.ops, CompiledOps) and dy.is_cuda:
+            # One compiled call (`_frozen_dx`, the same product and checks):
+            # the row scales folded into the quantizer's reads and, where it
+            # runs, `qmm` on the digits. The LM head's took an eager multiply
+            # over [tokens][151,936], then `exact_product`'s quantizer, digit
+            # stack, pads and two K pieces of Y's GEMM (2026-12-02).
+            dx = _run(self.ops, _frozen_dx, _static(dy.detach(), -1), _static(base.sw.detach()),
+                      _static(wk.detach()), _static(s0.detach()), *_widths(self.ops))
+        else:
+            g = dy.reshape(-1, base.out_features).to(torch.float32) * base.sw
+            dx = self.ops.matmul(g, wk, grad="a", qb=(wk, s0))
         return dx.reshape(*dy.shape[:-1], base.in_features)
+
+
+def _frozen_dx(dy, sw, wk, s0, grad_bits, bwd_bits, mm, act):
+    """`Frozen.dx_base`'s product, a function of tensors and constants: (dX,
+    check conditions, their messages), dX = (dY * sw) W as `Ops.matmul`
+    computes it with the int8 W given (`_exact_mm` is that product)."""
+    bad = []
+    g = dy.reshape(-1, sw.shape[-1]).to(torch.float32) * sw
+    dx = _exact_mm(g, wk, "a", grad_bits, bwd_bits, mm, act, bad, qb=(wk, s0))
+    return dx, [c for c, _ in bad], [m for _, m in bad]
 
 
 class _LoRAFn(torch.autograd.Function):
@@ -289,7 +308,7 @@ def _exact_mm(a, b, grad, grad_bits, bwd_bits, mm, act, bad, qb=None):
     runs as one kernel (`qmm`, the same bits as `exact_product`)."""
     bits_a, bits_b = product_widths(a.shape[-1], grad, grad_bits, bwd_bits)
     if (QMM and mm is mm_y_any and act is torch.float32 and bits_a <= 12 and bits_b <= 8
-            and a.shape[-1] <= _qmm.MAX_K and _qmm.available(a.device)):
+            and a.shape[-1] <= _qmm.max_k(bits_a > 8) and _qmm.available(a.device)):
         qa, sa = q8(a, bits=bits_a, bad=bad)
         qbv, sb = q8(b, bits=bits_b, bad=bad) if qb is None else qb
         return _qmm.qmm(qa, sa, qbv, sb, bits_a, bits_b)
@@ -305,7 +324,8 @@ def _exact_mm_sum(a, qb, c, d, grad_bits, bwd_bits, mm, act, bad):
     bits_c, bits_d = product_widths(c.shape[-1], "a", grad_bits, bwd_bits)
     if (QMM_SUM and QMM and mm is mm_y_any and act is torch.float32
             and bits_a <= 12 and bits_b <= 8 and bits_c <= 12 and bits_d <= 8
-            and max(a.shape[-1], c.shape[-1]) <= _qmm.MAX_K and _qmm.available(a.device)):
+            and a.shape[-1] <= _qmm.max_k(bits_a > 8) and c.shape[-1] <= _qmm.max_k(bits_c > 8)
+            and _qmm.available(a.device)):
         qa, sa = q8(a, bits=bits_a, bad=bad)
         qc, sc = q8(c, bits=bits_c, bad=bad)
         qdv, sd = q8(d, bits=bits_d, bad=bad)

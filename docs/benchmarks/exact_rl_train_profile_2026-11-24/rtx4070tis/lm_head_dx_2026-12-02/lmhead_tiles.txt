@@ -1,0 +1,4 @@
+M 64: autotuner's first call 2854 ms; _qmm's fixed tile 467 us; best: 16x32x128 w2 s4 434, 32x64x128 w4 s3 452, 64x32x128 w4 s3 541, 32x16x256 w4 s3 564; worst 128x128x32 w8 s2 4223
+M 200: autotuner's first call 2767 ms; _qmm's fixed tile 704 us; best: 32x64x128 w4 s3 701, 64x32x128 w4 s3 850, 64x64x64 w4 s3 1001, 64x128x64 w4 s3 1135; worst 128x128x32 w8 s2 4367
+M 400: autotuner's first call 1051 ms; _qmm's fixed tile 1228 us; best: 32x64x128 w4 s3 1224, 64x128x64 w4 s3 1234, 128x64x64 w4 s3 1539, 64x64x64 w4 s3 1746; worst 128x128x32 w8 s2 4569
+M 700: autotuner's first call 1120 ms; _qmm's fixed tile 2175 us; best: 64x128x64 w4 s3 2107, 128x128x64 w8 s3 2243, 32x64x128 w4 s3 2369, 128x64x64 w4 s3 2872; worst 16x16x256 w4 s3 13636

@@ -683,6 +683,61 @@ class OnTheGpu(unittest.TestCase):
         ref = train_tiny("cpu")[:2]
         self.assertEqual(train_tiny("cuda")[:2], ref)
 
+    def test_the_lm_heads_dx_is_one_compiled_call(self):
+        """A frozen layer's dX on a GPU with compiled ops runs as one
+        compiled call (`lora._frozen_dx`), on `qmm` where it runs, also for
+        the LM head's sum over a vocabulary of 151,936 (past one-digit
+        `qmm`'s K): the eager product's bits on the GPU and the CPU's, and
+        its checks, also one that fails (an infinite gradient)."""
+        from unittest import mock
+        from y_lang.exact import lora, model as M, qmm
+        g = torch.Generator().manual_seed(5)
+        V = 151936
+        lin = nn.Linear(64, V, bias=False)
+        with torch.no_grad():
+            lin.weight.copy_(torch.randn(V, 64, generator=g) * 0.05)
+        base_cpu = M.ExactLinear(lin)
+        base = M.ExactLinear(lin).cuda()
+        dy = torch.randn(9, V, generator=g) * torch.exp2(torch.randint(-20, 0, (9, 1), generator=g).float())
+        dy[0] = 0
+        dy[1, 3] = -0.5                                   # a target's -w: the row's maximum
+        msgs = lambda bad: list(dict.fromkeys(m for _, m in bad))          # noqa: E731
+        fired = lambda bad: sorted({m for c, m in bad if bool(c.any())})  # noqa: E731
+        for bad_value in (None, float("inf")):
+            x = dy.clone()
+            if bad_value is not None:
+                x[4, 7] = bad_value
+            eager, comp, cpu = lora.make_ops("cuda"), lora.make_ops("cuda", compile=True), lora.make_ops("cpu")
+            eager.bad, comp.bad, cpu.bad = [], [], []
+            want = lora.Frozen(base, eager).dx_base(x.cuda())
+            runs = []
+            real_run = lora._run
+
+            def spy_run(ops, fn, *a):
+                runs.append(fn.__name__)
+                return real_run(ops, fn, *a)
+            with mock.patch.object(lora, "_run", spy_run):
+                got = lora.Frozen(base, comp).dx_base(x.cuda())
+            self.assertEqual(runs, ["_frozen_dx"])
+            self.assertEqual(msgs(comp.bad), msgs(eager.bad))
+            self.assertEqual(fired(comp.bad), fired(eager.bad))
+            self.assertEqual(bool(fired(eager.bad)), bad_value is not None)
+            if bad_value is None:
+                self.assertTrue(bits_equal(got, want))
+                self.assertTrue(bits_equal(lora.Frozen(base_cpu, cpu).dx_base(x).cuda(), want))
+        # Inside, the product is `qmm`'s: K = V on two digits.
+        calls = []
+        real = qmm.qmm
+
+        def spy(*a):
+            calls.append(tuple(a[0].shape))
+            return real(*a)
+        wk, s0 = lora.Frozen(base, comp)._weight()
+        with mock.patch.object(qmm, "qmm", spy):
+            out = lora._frozen_dx(dy.cuda(), base.sw, wk, s0, *lora._widths(comp))[0]
+        self.assertEqual(calls, [(9, V)])
+        self.assertTrue(bits_equal(out, lora.Frozen(base, lora.make_ops("cuda")).dx_base(dy.cuda())))
+
     def test_training_norms_take_the_kernel(self):
         """On a GPU, training's norms run `norm_kernel` (`lora.NORM_KERNEL`),
         with the formula's bits; with the switch off, the formula; on the
@@ -779,12 +834,13 @@ class OnTheGpu(unittest.TestCase):
 
     def test_compiled_steps_are_the_eager_ones(self):
         """The per-module path (`Y_EXACT_LAYER=0`): the adapters' forward and
-        backward, the norms', SiLU's and attention's calls (`lora._run`) each
-        the eager call's bits, and the adapters and every step's p(target)
-        the CPU's."""
+        backward, the norms', SiLU's and attention's calls (`lora._run`) and
+        the frozen layers' dX (`_frozen_dx`, since 2026-12-02 one compiled
+        call, where it was `CompiledOps.product`) each the eager call's bits,
+        and the adapters and every step's p(target) the CPU's."""
         kinds, got = self.compiled_against_eager(False)
         for k in ("_lora_forward", "_lora_backward", "_norm_backward", "_module_forward", "_silu_forward",
-                  "_silu_backward", "_attn_forward", "_attn_backward", "product", "adam_update"):
+                  "_silu_backward", "_attn_forward", "_attn_backward", "_frozen_dx", "adam_update"):
             self.assertIn(k, kinds)
         self.assertEqual(got, train_tiny("cpu", steps=5, lengths=self.LENGTHS)[:2])
 

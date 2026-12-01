@@ -18,8 +18,13 @@
     [the_accumulators_fit_int32]: with K <= `MAX_K` = 131,040 the two int32
     accumulators' partial sums (at most K terms of |lo| 64 or |hi| 16 times
     127) fit int32, and so does the one-digit mode's (|a| <= 127).
-    [the_join_is_exact_in_float64]: |c| <= K * 2047 * 127 is below 2^53, so
-    the kernel's float64 branch converts it exactly; that margin is wide
+    [the_two_digit_accumulators_fit_int32]: the two-digit mode's hold to
+    K <= `MAX_K_TWO` = 264,208 (`qmm.max_k`, since 2026-12-02: the LM
+    head's backward sums over a vocabulary of 151,936), and
+    [two_digits_past_264208_can_overflow]: 264,209 terms of -64 * 127 leave
+    int32. [the_join_is_exact_in_float64]: |c| <= K * 2047 * 127 is below
+    2^53 for every K either mode takes, so the kernel's float64 branch
+    converts it exactly; that margin is wide
     ([the_join_fails_only_past_2_35]: |c| reaches 2^53 only between K = 2^35
     and 2^36).
     [one_digit_past_133144_can_overflow]: one-digit sums of 133,145 terms of
@@ -84,8 +89,21 @@ Proof.
   repeat split; intros; nia.
 Qed.
 
+(** The two-digit mode's digits are smaller, so its sums hold to a longer K. *)
+Theorem the_two_digit_accumulators_fit_int32 : forall K s,
+  0 <= K <= 264208 ->
+  (- (K * (64 * 127)) <= s <= K * (64 * 127) -> in_int32 s) /\
+  (- (K * (16 * 127)) <= s <= K * (16 * 127) -> in_int32 s).
+Proof.
+  intros K s HK. unfold in_int32. change (2 ^ 31) with 2147483648.
+  split; intros; nia.
+Qed.
+
+Theorem two_digits_past_264208_can_overflow : ~ in_int32 (264209 * (-64 * 127)).
+Proof. unfold in_int32. change (2 ^ 31) with 2147483648. lia. Qed.
+
 Theorem the_join_is_exact_in_float64 : forall K c,
-  0 <= K <= 131040 -> - (K * (2047 * 127)) <= c <= K * (2047 * 127) -> Z.abs c < 2 ^ 53.
+  0 <= K <= 264208 -> - (K * (2047 * 127)) <= c <= K * (2047 * 127) -> Z.abs c < 2 ^ 53.
 Proof. intros K c HK Hc. change (2 ^ 53) with 9007199254740992. nia. Qed.
 
 (** The join's margin is wide: the bound above holds far past `MAX_K`; the
@@ -102,6 +120,8 @@ Print Assumptions qmm_hi_is_the_carry.
 Print Assumptions the_join_is_the_value.
 Print Assumptions the_12_bit_digits.
 Print Assumptions the_accumulators_fit_int32.
+Print Assumptions the_two_digit_accumulators_fit_int32.
+Print Assumptions two_digits_past_264208_can_overflow.
 Print Assumptions the_join_is_exact_in_float64.
 Print Assumptions the_join_fails_only_past_2_35.
 Print Assumptions one_digit_past_133144_can_overflow.

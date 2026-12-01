@@ -94,6 +94,56 @@ class FusedProduct(unittest.TestCase):
             got = self.qmm.qmm(qa.to(torch.int32), sa, qb.to(torch.int32), sb, bits_a, 8).cpu()   # q8's types
             self.assertTrue(bits_equal(want, got), f"{bits_a} bits: {int((want.view(torch.int32) != got.view(torch.int32)).sum())} differ")
 
+    def test_two_digit_sums_past_one_digits_k(self):
+        """A 12-bit qa over a K past `MAX_K` (the LM head's vocabulary, and
+        `MAX_K_TWO` itself): its digits' int32 sums hold
+        (ExactQmmSplit.v), with rows at the low digit's worst case (-64
+        against 127 at every k: -64 * 127 * MAX_K_TWO is 1,024 above
+        -2^31), at the high digit's (2047: hi 16; -2047: hi -16), zero and
+        random: the int64 sums' bits. One more K is refused, and so is a
+        one-digit qa past `MAX_K`, in both kernels."""
+        g, Q = self.g, self.qmm
+        for K in (151936, Q.MAX_K_TWO):
+            qa = torch.randint(-2047, 2048, (6, K), device="cuda", generator=g, dtype=torch.int64)
+            qa[0] = -64
+            qa[1] = 2047
+            qa[2] = -2047
+            qa[3] = 0
+            qb = torch.randint(-127, 128, (5, K), device="cuda", generator=g, dtype=torch.int64)
+            qb[0] = 127
+            qb[1] = -127
+            sa = torch.randint(-3, 4, (6, 1), device="cuda", generator=g, dtype=torch.int64)
+            sb = torch.zeros(5, 1, dtype=torch.int64, device="cuda")
+            c = qa.cpu() @ qb.cpu().t()
+            self.assertEqual(int(c[0, 0]), -64 * 127 * K)
+            want = (c.to(torch.float64) * torch.pow(2.0, (sa.cpu() + sb.cpu().t()).to(torch.float64))).to(torch.float32)
+            got = Q.qmm(qa.to(torch.int32), sa, qb.to(torch.int8), sb, 12, 8).cpu()
+            self.assertTrue(bits_equal(want, got), f"K = {K}: {int((want != got).sum())} differ")
+        s = torch.zeros(1, dtype=torch.int64, device="cuda")
+        for two, k in ((True, Q.MAX_K_TWO), (False, Q.MAX_K)):
+            z = torch.zeros(1, k + 1, dtype=torch.int8, device="cuda")
+            r = torch.zeros(1, 32, dtype=torch.int8, device="cuda")
+            with self.assertRaises(ValueError):
+                Q._qmm(z, z, s, z, s, two)
+            with self.assertRaises(ValueError):
+                Q._qmm_sum(z, z, s, z, s, two, r, r, s, r, s, False)
+            with self.assertRaises(ValueError):
+                Q._qmm_sum(r, r, s, r, s, False, z, z, s, z, s, two)
+        # Past MAX_K, rows on both sides of the fixed tiles' 512 (no tile
+        # timed: the autotuner learns no new key), the int64 sums' bits.
+        keys = set(Q._qmm_kernel.cache)
+        for M in (512, 600):
+            qa = torch.randint(-2047, 2048, (M, 151936), device="cuda", generator=g, dtype=torch.int32)
+            qb = torch.randint(-127, 128, (5, 151936), device="cuda", generator=g, dtype=torch.int8)
+            sa = torch.zeros(M, 1, dtype=torch.int64, device="cuda")
+            sb = torch.zeros(5, 1, dtype=torch.int64, device="cuda")
+            want = (qa.cpu().to(torch.int64) @ qb.cpu().to(torch.int64).t()).to(torch.float64).to(torch.float32)
+            self.assertTrue(bits_equal(want, Q.qmm(qa, sa, qb, sb, 12, 8).cpu()), M)
+        self.assertEqual(set(Q._qmm_kernel.cache), keys)
+        # A one-digit qa past MAX_K is refused; a two-digit one is taken.
+        z = torch.zeros(1, Q.MAX_K + 1, dtype=torch.int8, device="cuda")
+        self.assertEqual(Q._qmm(z, z, s, z, s, True).tolist(), [[0.0]])
+
     def test_transposed_operands(self):
         """Operands that are transposed views (the adapters' gradients over
         tokens: dyc.t(), u.t(), du.t(), xf.t())."""

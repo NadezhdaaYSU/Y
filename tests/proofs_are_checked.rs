@@ -1163,8 +1163,9 @@ fn content_controls() -> Vec<(&'static str, &'static [&'static str])> {
         (
             // qmm's digit planes (`qmm.digit_planes`) are ExactTrainArith's digit
             // split, its digits are int8, its int32 accumulators hold their
-            // sums to MAX_K and the int64 join is exact in float64. The
-            // refutation: one-digit sums past 133,144 terms can overflow.
+            // sums to MAX_K (two-digit ones to MAX_K_TWO) and the int64 join
+            // is exact in float64. The refutations: one-digit sums past
+            // 133,144 terms, and two-digit ones past 264,208, can overflow.
             "ExactQmmSplit.v",
             &[
                 "Print Assumptions qmm_lo_is_the_digit",
@@ -1172,6 +1173,8 @@ fn content_controls() -> Vec<(&'static str, &'static [&'static str])> {
                 "Print Assumptions the_join_is_the_value",
                 "Print Assumptions the_12_bit_digits",
                 "Print Assumptions the_accumulators_fit_int32",
+                "Print Assumptions the_two_digit_accumulators_fit_int32",
+                "Print Assumptions two_digits_past_264208_can_overflow",
                 "Print Assumptions one_digit_past_133144_can_overflow",
                 "Print Assumptions the_join_fails_only_past_2_35",
             ][..],

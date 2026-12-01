@@ -1,0 +1,4 @@
+n 64: same bits True (0 differ); old 1148 us, new 644 us
+n 300: same bits True (0 differ); old 4897 us, new 1689 us
+n 600: same bits True (0 differ); old 8704 us, new 3460 us
+checks recorded: 288

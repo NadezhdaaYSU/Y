@@ -35,6 +35,16 @@ as the two calls and torch's add.
 import torch
 
 MAX_K = 131040          # 127 * 127 * K below 2^31: a one-digit qa's int32 sums
+# A two-digit qa's digits are smaller (|lo| <= 64, |hi| <= 16), so its int32
+# sums hold longer ones: 64 * 127 * K below 2^31 (proofs/ExactQmmSplit.v,
+# the_two_digit_accumulators_fit_int32). The LM head's backward sums over
+# the vocabulary, 151,936 in Qwen2.5.
+MAX_K_TWO = 264208
+
+
+def max_k(two):
+    """The longest sum `qmm` and `qmm_sum` take for a qa of two digits or one."""
+    return MAX_K_TWO if two else MAX_K
 _LIB = globals().get("_LIB")
 
 try:
@@ -166,16 +176,26 @@ def _qmm(qa, qh, sa, qb, sb, two):
     N = qb.shape[0]
     if qb.shape[1] != K:
         raise ValueError(f"qmm: qa is [{M}][{K}], qb [{N}][{qb.shape[1]}]")
-    if K > MAX_K:
-        raise ValueError(f"qmm: K = {K} > {MAX_K}")
+    if K > max_k(two):
+        raise ValueError(f"qmm: K = {K} > {max_k(two)}")
     out = torch.empty((M, N), dtype=torch.float32, device=qa.device)
     if M == 0 or N == 0:
         return out
+    args = (qa, qh, qb, sa, sb, out, M, N, K, s_am, s_ak, qb.stride(0), qb.stride(1),
+            sa.stride(0), sb.stride(0), out.stride(0), out.stride(1), _bucket(M), _bucket(N), _bucket(K))
+    if K > MAX_K:
+        # A sum past one digit's K (the LM head's dX over the vocabulary): a
+        # fixed tile. Autotuned, each new row count timed every tile of a
+        # kernel that runs for milliseconds, 1 to 3 s a count (one training
+        # step in ten took 1.6 s, not 0.6; RTX 4070 Ti SUPER, 2026-12-02).
+        # Timed there at 151,936 x 896: 32x64x128 the best or within 8% up
+        # to 512 rows, 64x128x64 past them. Any tile gives the same bits.
+        BM, BN, BK = (32, 64, 128) if M <= 512 else (64, 128, 64)
+        _qmm_kernel.fn[(triton.cdiv(M, BM), triton.cdiv(N, BN))](
+            *args, TWO=bool(two), BM=BM, BN=BN, BK=BK, num_warps=4, num_stages=3)
+        return out
     grid = lambda meta: (triton.cdiv(M, meta["BM"]), triton.cdiv(N, meta["BN"]))  # noqa: E731
-    _qmm_kernel[grid](qa, qh, qb, sa, sb, out, M, N, K,
-                      s_am, s_ak, qb.stride(0), qb.stride(1),
-                      sa.stride(0), sb.stride(0), out.stride(0), out.stride(1),
-                      _bucket(M), _bucket(N), _bucket(K), TWO=bool(two))
+    _qmm_kernel[grid](*args, TWO=bool(two))
     return out
 
 
@@ -308,8 +328,8 @@ def _qmm_sum(qa, qah, sa, qb, sb, two, qc, qch, sc, qd, sd, two2):
     if qb.shape[1] != K or Mc != M or tuple(qd.shape) != (N, R):
         raise ValueError(f"qmm_sum: qa [{M}][{K}], qb {list(qb.shape)}, qc {list(qc.shape)}, "
                          f"qd {list(qd.shape)}")
-    if K > MAX_K or R > MAX_K:
-        raise ValueError(f"qmm_sum: K = {K}, R = {R}, past {MAX_K}")
+    if K > max_k(two) or R > max_k(two2):
+        raise ValueError(f"qmm_sum: K = {K}, R = {R}, past {max_k(two)} or {max_k(two2)}")
     out = torch.empty((M, N), dtype=torch.float32, device=qa.device)
     if M == 0 or N == 0:
         return out

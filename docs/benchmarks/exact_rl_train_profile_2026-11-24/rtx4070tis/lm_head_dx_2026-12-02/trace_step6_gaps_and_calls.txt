@@ -1,0 +1,58 @@
+57549 kernels, span 657.8 ms
+by kind: {'eager': '32.4', 'glue': '228.7', 'kernels': '46.5', 'products': '194.3'}
+idle 155.9 ms in 57548 gaps
+        0-2       us:  49302 gaps,   28.5 ms
+        2-5       us:   4536 gaps,   13.6 ms
+        5-20      us:   2393 gaps,   21.5 ms
+       20-100     us:   1099 gaps,   38.8 ms
+      100-1000    us:    216 gaps,   50.9 ms
+     1000-1000000000 us:      2 gaps,    2.6 ms
+gaps of 5 us or more, by (outermost > innermost) range of the next launch:
+    46.9 ms  2119  run_chunks > run:_layer_forward
+    46.3 ms  1293  run:_layer_backward > run:_layer_backward
+    12.6 ms   170  - > -
+     4.0 ms    48  run_chunks > phase:forward
+     2.3 ms    74  run_chunks > phase:lm_head
+     0.6 ms     1  run_chunks > reduce_checks
+     0.6 ms     1  run_chunks > phase:adam
+     0.5 ms     3  run_chunks > run:_module_forward
+     0.0 ms     1  run_chunks > run:adam_update
+gaps under 5 us, by innermost range:
+    30.4 ms 40945  run:_layer_backward
+     9.8 ms 10985  run:_layer_forward
+     1.7 ms  1402  -
+     0.2 ms   352  run:_vocab_rows
+     0.0 ms    49  piece
+     0.0 ms    38  phase:lm_head
+     0.0 ms    28  run:_norm_backward
+     0.0 ms    21  reduce_checks
+     0.0 ms     6  run:adam_update
+     0.0 ms     4  run:_module_forward
+     0.0 ms     4  run_chunks
+     0.0 ms     3  phase:adam
+
+calls  CPU ms  GPU busy ms  GPU span ms  kernels  CPU to 1st launch ms   fn
+  168   399.0        268.8        330.2    42238         23.2            run:_layer_backward
+  168   183.7        139.4        186.6    13104         17.9            run:_layer_forward
+   44     4.2         24.2         24.4      352          1.7            run:_vocab_rows
+    7     1.2          0.3          0.3       28          0.8            run:_norm_backward
+    7     0.9          0.1          0.1        7          0.8            run:_module_forward
+    1     0.2          1.1          1.1        7          0.1            run:adam_update
+
+run:_layer_forward: per call CPU us / GPU busy us / kernels / CPU before 1st launch us (first 6, then the median)
+      1981      760    78      380
+      1198      740    78      149
+      1055      722    78      113
+      1018      754    78      102
+      1120      726    78       98
+      1057      720    78      108
+  median:     1020      913    78      103
+
+run:_layer_backward: per call CPU us / GPU busy us / kernels / CPU before 1st launch us (first 6, then the median)
+      3196     1389   252      209
+      2232     1375   252      137
+      2093     1390   252      113
+      2095     1390   252      109
+      2084     1388   252      109
+      2110     1386   252      110
+  median:     2174     1738   252      127
