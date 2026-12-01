@@ -198,7 +198,10 @@ def norm_ref(normmod, x):
     total = total * scale
     xd = x.to(torch.float64)
     var = total / divisor(H, xd)
-    y = xd / torch.sqrt(var + normmod.eps)
+    # IEEE's square root, by Python's math.sqrt: PyTorch's CPU float64
+    # torch.sqrt is not correctly rounded (docs/known_issues.md).
+    r = torch.tensor(math.sqrt(float(var + normmod.eps)), dtype=torch.float64, device=xd.device)
+    y = xd / r
     return (y.to(torch.float32) * normmod.weight).to(x.dtype)
 
 

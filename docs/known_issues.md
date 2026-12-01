@@ -445,8 +445,15 @@ source; each entry there now carries its status. What is still open:
   GPU test). The norm casts its float64 quotient to float32 at once, which
   hides a one-ulp float64 difference unless it straddles a float32 rounding
   boundary, so no CPU == GPU record has shown a changed token, but the
-  stated reason does not hold. `train_lm.det_sqrt` (integer square root,
-  the same bits on CPU and CUDA) is a candidate fix; not yet applied here.
+  stated reason does not hold. **Fixed 2026-12-01:** the norm divides by
+  `model.ieee_sqrt`, which is CUDA's `torch.sqrt` on a GPU (IEEE's) and
+  Python's `math.sqrt` per row elsewhere, so the value is the correctly
+  rounded one on every device and a GPU's is unchanged
+  (`python/tests/test_exact_norm_sqrt.py`: on rows where the CPU's
+  `torch.sqrt` is wrong, 2,546 of 200,000 values in [1e-6, 1e4] there, the
+  norm's float64 quotient is x / IEEE sqrt; two mutants restoring
+  `torch.sqrt` fail it). Found again by the training-step audit, which
+  lists a step's float operations.
   Also measured there: PyTorch's CUDA divide by a Python scalar multiplies
   by its reciprocal (65% of float64 quotients differ from the CPU's), so a
   constant divisor must be a multiply by a reciprocal computed once; the

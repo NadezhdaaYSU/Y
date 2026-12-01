@@ -680,6 +680,20 @@ def sum_of_squares(x):
     return torch.where(odd, x.to(torch.float64).pow(2).sum(dim=-1, keepdim=True), total)
 
 
+def ieee_sqrt(v):
+    """The correctly rounded square root of each float64 in `v`, the same
+    bits on every device. CUDA's float64 `sqrt` is IEEE's. PyTorch's CPU
+    float64 `torch.sqrt` is not, on its AVX-512 build: 2,546 of 200,000
+    values in [1e-6, 1e4] differ from `math.sqrt`, one element at a time
+    too (torch 2.13.0, 2026-12-01; docs/known_issues.md). So off CUDA each
+    value goes through Python's `math.sqrt`, which is IEEE's: a norm takes
+    one per row."""
+    if v.device.type == "cuda":
+        return torch.sqrt(v)
+    flat = v.detach().reshape(-1).tolist()
+    return torch.tensor([math.sqrt(x) for x in flat], dtype=v.dtype, device=v.device).reshape(v.shape)
+
+
 class ExactRMSNorm(nn.Module):
     """RMSNorm whose reduction length is fixed by the model, not the batch.
 
@@ -700,13 +714,18 @@ class ExactRMSNorm(nn.Module):
             # The same value without a float64 divide per element
             # (`norm_kernel`); one graph node under torch.compile.
             return _NORM_OP(x, self.weight, self.eps)
+        return (self.scaled(x).to(torch.float32) * self.weight).to(x.dtype)
+
+    def scaled(self, x):
+        """x / sqrt(mean(x^2) + eps) in float64, before the cast and the
+        gain. A tensor/tensor divide and an IEEE square root are correctly
+        rounded; `rsqrt` is not specified to the last bit, so x / sqrt(v)
+        gives the same float64 on a CPU and a GPU where x * rsqrt(v) may not
+        (2026-11-01), and the square root is `ieee_sqrt`, since PyTorch's
+        CPU `torch.sqrt` is not IEEE's either (2026-11-21)."""
         xd = x.to(torch.float64)
         var = sum_of_squares(x) / divisor(xd.shape[-1], xd)
-        # sqrt and a tensor/tensor divide are correctly rounded on every IEEE
-        # device; `rsqrt` is not specified to the last bit, so x / sqrt(v)
-        # gives the same float64 on a CPU and a GPU where x * rsqrt(v) may not.
-        y = xd / torch.sqrt(var + self.eps)
-        return (y.to(torch.float32) * self.weight).to(x.dtype)
+        return xd / ieee_sqrt(var + self.eps)
 
 
 # `Y_EXACT_NORM`: "torch" (the default) runs ExactRMSNorm through the formula
