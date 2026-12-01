@@ -1021,7 +1021,9 @@ Theorem the_table_index_is_in_bounds : forall r TN,
 
 ### `proofs/ExactQmmSplit.v`
 
-`python/y_lang/exact/qmm.py`'s in-register split of a 12-bit operand,
+`python/y_lang/exact/qmm.py`'s split of a 12-bit operand into digit planes
+(`digit_planes`, made before the kernel since 2026-12-01, where each tile
+split in registers before),
 `lo = ((a + 64) & 127) - 64`, `hi = (a - lo) >> 7`, is `ExactTrainArith.v`'s
 digit split, and `hi * 128 + lo` gives the value back; for |a| <= 2047 both
 digits are int8. With K <= `MAX_K` = 131,040 the int32 accumulators hold

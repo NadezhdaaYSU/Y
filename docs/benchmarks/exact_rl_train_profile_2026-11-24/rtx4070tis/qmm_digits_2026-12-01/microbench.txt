@@ -1,0 +1,5 @@
+M  512 K  4864 N   896: now   102.4 us, planes    66.6 us (1.54x), same bits True, config BM: 64, BN: 64, BK: 64, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None
+M  512 K   896 N  4864: now   116.7 us, planes    86.0 us (1.36x), same bits True, config BM: 32, BN: 64, BK: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None
+M  512 K   896 N  1152: now    56.4 us, planes    41.7 us (1.35x), same bits True, config BM: 32, BN: 64, BK: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None
+M  512 K   896 N   896: now    47.8 us, planes    34.8 us (1.38x), same bits True, config BM: 64, BN: 64, BK: 64, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None
+M  300 K  4864 N   896: now    82.0 us, planes    56.7 us (1.45x), same bits True, config BM: 32, BN: 64, BK: 128, num_warps: 4, num_ctas: 1, num_stages: 3, maxnreg: None

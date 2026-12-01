@@ -6,8 +6,13 @@ already quantized (`q8`): float32(float64(sum_k qa[m][k] qb[n][k]) *
 
 `exact_product` splits qa into int8 digits, stacks them, pads, runs an
 int8 GEMM and joins the blocks with shifts: four or five kernels. Here one
-kernel does it. Each tile of qa splits in registers into lo in [-64, 63]
-and hi = (qa - lo) / 128 (exact: qa - lo is a multiple of 128; |hi| <= 16),
+kernel does it. A 12-bit qa comes as two int8 digit tensors (`digit_planes`):
+lo in [-64, 63] and hi = (qa - lo) / 128 (exact: qa - lo is a multiple of
+128; |hi| <= 16), made once where qa is made (in a compiled step Inductor
+fuses the split into the quantizer that writes qa, the same bytes as an
+int16 qa). Split in the kernel's main loop instead, each tile of qa was
+split again for every tile of columns: 1.35x to 1.54x the time on the
+training backward's shapes (RTX 4070 Ti SUPER, 2026-12-01). The kernel's
 two int8 dots accumulate in int32 (|lo| 64 and |hi| 16 times 127 times K
 stay below 2^31 for every K this takes), and the sum is joined in int64,
 hi * 128 + lo: the exact integer, whatever split computed it. That integer
@@ -37,6 +42,37 @@ try:
     import triton.language as tl
 except ImportError:                                        # pragma: no cover
     triton = None
+
+
+def digit_planes(q):
+    """A 12-bit q ([M][K], |q| <= 2047) as two int8 [M][K]: the low digit
+    lo = ((q + 64) & 127) - 64 in [-64, 63] and the high one
+    hi = (q - lo) >> 7, with q = lo + 128 hi: `train_lm.digits`' split
+    (proofs/ExactQmmSplit.v: lo is ExactTrainArith's digit, hi its carry).
+    Two tensors, each cast at once, so that in a compiled step Inductor
+    writes both from the kernel that makes q: stacked, it wrote int32
+    digits and copied them to int8 in another kernel (2026-12-01)."""
+    q = q.to(torch.int32)
+    lo = ((q + 64) & 127) - 64
+    return lo.to(torch.int8), ((q - lo) >> 7).to(torch.int8)
+
+
+def _a_layout(qa, qh, two):
+    """(M, K, row stride, column stride) of qa, and qh: where `two`, qa and
+    qh are int8 [M][K] digit tensors of one layout (lo and hi), else qa is
+    [M][K] and qh is qa."""
+    if qa.dim() != 2:
+        raise ValueError(f"qmm: an operand is [M][K], not {list(qa.shape)}")
+    if two:
+        if qa.dtype != torch.int8 or qh.dtype != torch.int8:
+            raise ValueError(f"qmm: a two-digit operand is two int8 digit tensors, not {qa.dtype}, {qh.dtype}")
+        if qh.shape != qa.shape:
+            raise ValueError(f"qmm: digit tensors {list(qa.shape)} and {list(qh.shape)}")
+        if qh.stride() != qa.stride():
+            qa, qh = qa.contiguous(), qh.contiguous()
+    else:
+        qh = qa
+    return qa.shape[0], qa.shape[1], qa.stride(0), qa.stride(1), qa, qh
 
 
 def _fitting(configs, args):
@@ -76,7 +112,7 @@ if triton is not None:
         prune_configs_by={"early_config_prune": lambda configs, named_args, **kw: _fitting(configs, named_args)},
     )
     @triton.jit
-    def _qmm_kernel(a_ptr, b_ptr, sa_ptr, sb_ptr, o_ptr, M, N, K,
+    def _qmm_kernel(a_ptr, ah_ptr, b_ptr, sa_ptr, sb_ptr, o_ptr, M, N, K,
                     s_am, s_ak, s_bn, s_bk, s_sa, s_sb, s_om, s_on,
                     M_BUCKET, N_BUCKET, K_BUCKET,
                     TWO: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr):
@@ -89,19 +125,16 @@ if triton is not None:
         hi_acc = tl.zeros((BM, BN), dtype=tl.int32)
         for k0 in range(0, K, BK):
             kk = k0 + rk
-            a = tl.load(a_ptr + rm[:, None] * s_am + kk[None, :] * s_ak,
-                        mask=(rm[:, None] < M) & (kk[None, :] < K), other=0)
+            am = (rm[:, None] < M) & (kk[None, :] < K)
+            a = tl.load(a_ptr + rm[:, None] * s_am + kk[None, :] * s_ak, mask=am, other=0)
             b = tl.load(b_ptr + rn[:, None] * s_bn + kk[None, :] * s_bk,
                         mask=(rn[:, None] < N) & (kk[None, :] < K), other=0)
             bt = tl.trans(b.to(tl.int8))                       # [BK][BN]
-            a = a.to(tl.int32)
+            lo_acc += tl.dot(a.to(tl.int8), bt, out_dtype=tl.int32)
             if TWO:
-                lo = ((a + 64) & 127) - 64                     # [-64, 63]
-                hi = (a - lo) >> 7                             # exact: a - lo = 128 hi
-                lo_acc += tl.dot(lo.to(tl.int8), bt, out_dtype=tl.int32)
+                # a is the low digit, ah the high one, in one layout.
+                hi = tl.load(ah_ptr + rm[:, None] * s_am + kk[None, :] * s_ak, mask=am, other=0)
                 hi_acc += tl.dot(hi.to(tl.int8), bt, out_dtype=tl.int32)
-            else:
-                lo_acc += tl.dot(a.to(tl.int8), bt, out_dtype=tl.int32)
         c = hi_acc.to(tl.int64) * 128 + lo_acc.to(tl.int64)
         ea = tl.load(sa_ptr + rm * s_sa, mask=rm < M, other=0).to(tl.int64)
         eb = tl.load(sb_ptr + rn * s_sb, mask=rn < N, other=0).to(tl.int64)
@@ -128,8 +161,8 @@ def _bucket(n):
     return 1 << max(4, (int(n) - 1).bit_length())
 
 
-def _qmm(qa, sa, qb, sb, two):
-    M, K = qa.shape
+def _qmm(qa, qh, sa, qb, sb, two):
+    M, K, s_am, s_ak, qa, qh = _a_layout(qa, qh, two)
     N = qb.shape[0]
     if qb.shape[1] != K:
         raise ValueError(f"qmm: qa is [{M}][{K}], qb [{N}][{qb.shape[1]}]")
@@ -139,8 +172,8 @@ def _qmm(qa, sa, qb, sb, two):
     if M == 0 or N == 0:
         return out
     grid = lambda meta: (triton.cdiv(M, meta["BM"]), triton.cdiv(N, meta["BN"]))  # noqa: E731
-    _qmm_kernel[grid](qa, qb, sa, sb, out, M, N, K,
-                      qa.stride(0), qa.stride(1), qb.stride(0), qb.stride(1),
+    _qmm_kernel[grid](qa, qh, qb, sa, sb, out, M, N, K,
+                      s_am, s_ak, qb.stride(0), qb.stride(1),
                       sa.stride(0), sb.stride(0), out.stride(0), out.stride(1),
                       _bucket(M), _bucket(N), _bucket(K), TWO=bool(two))
     return out
@@ -150,16 +183,18 @@ def _register():
     global _LIB
     if triton is None or not torch.cuda.is_available():
         return None
-    if not hasattr(torch.ops.y_lang, "exact_qmm"):
+    # `exact_qmm_d`: a two-digit qa is its two digit tensors (named apart from
+    # the op that took an int16 qa, so no graph compiled for that calls this).
+    if not hasattr(torch.ops.y_lang, "exact_qmm_d"):
         lib = torch.library.Library("y_lang", "FRAGMENT")
-        lib.define("exact_qmm(Tensor qa, Tensor sa, Tensor qb, Tensor sb, bool two) -> Tensor")
-        lib.impl("exact_qmm", _qmm, "CUDA")
+        lib.define("exact_qmm_d(Tensor qa, Tensor qh, Tensor sa, Tensor qb, Tensor sb, bool two) -> Tensor")
+        lib.impl("exact_qmm_d", _qmm, "CUDA")
         torch.library.register_fake(
-            "y_lang::exact_qmm",
-            lambda qa, sa, qb, sb, two: qa.new_empty((qa.shape[0], qb.shape[0]), dtype=torch.float32),
+            "y_lang::exact_qmm_d",
+            lambda qa, qh, sa, qb, sb, two: qa.new_empty((qa.shape[0], qb.shape[0]), dtype=torch.float32),
             lib=lib)
         _LIB = lib
-    return torch.ops.y_lang.exact_qmm
+    return torch.ops.y_lang.exact_qmm_d
 
 
 _OP = _register()
@@ -180,7 +215,9 @@ def qmm(qa, sa, qb, sb, bits_a, bits_b):
     exponents."""
     if bits_a > 12 or bits_b > 8:
         raise ValueError(f"qmm: takes up to 12-bit a and 8-bit b, not {bits_a} and {bits_b}")
-    return _OP(qa, sa.reshape(-1), qb, sb.reshape(-1), bits_a > 8)
+    two = bits_a > 8
+    lo, hi = digit_planes(qa) if two else (qa, qa)
+    return _OP(lo, hi, sa.reshape(-1), qb, sb.reshape(-1), two)
 
 
 # ---------------------------------------------------------------------------
@@ -197,7 +234,7 @@ def qmm(qa, sa, qb, sb, bits_a, bits_b):
 
 if triton is not None:
     @triton.jit
-    def _exact_dot(a_ptr, b_ptr, rm, rn, M, N, K, s_am, s_ak, s_bn, s_bk,
+    def _exact_dot(a_ptr, ah_ptr, b_ptr, rm, rn, M, N, K, s_am, s_ak, s_bn, s_bk,
                    TWO: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr):
         """int64 [BM][BN]: sum_k a[m][k] b[n][k] exactly, as `_qmm_kernel`'s
         main loop forms it."""
@@ -206,19 +243,15 @@ if triton is not None:
         hi_acc = tl.zeros((BM, BN), dtype=tl.int32)
         for k0 in range(0, K, BK):
             kk = k0 + rk
-            a = tl.load(a_ptr + rm[:, None] * s_am + kk[None, :] * s_ak,
-                        mask=(rm[:, None] < M) & (kk[None, :] < K), other=0)
+            am = (rm[:, None] < M) & (kk[None, :] < K)
+            a = tl.load(a_ptr + rm[:, None] * s_am + kk[None, :] * s_ak, mask=am, other=0)
             b = tl.load(b_ptr + rn[:, None] * s_bn + kk[None, :] * s_bk,
                         mask=(rn[:, None] < N) & (kk[None, :] < K), other=0)
             bt = tl.trans(b.to(tl.int8))
-            a = a.to(tl.int32)
+            lo_acc += tl.dot(a.to(tl.int8), bt, out_dtype=tl.int32)
             if TWO:
-                lo = ((a + 64) & 127) - 64
-                hi = (a - lo) >> 7
-                lo_acc += tl.dot(lo.to(tl.int8), bt, out_dtype=tl.int32)
+                hi = tl.load(ah_ptr + rm[:, None] * s_am + kk[None, :] * s_ak, mask=am, other=0)
                 hi_acc += tl.dot(hi.to(tl.int8), bt, out_dtype=tl.int32)
-            else:
-                lo_acc += tl.dot(a.to(tl.int8), bt, out_dtype=tl.int32)
         return hi_acc.to(tl.int64) * 128 + lo_acc.to(tl.int64)
 
     @triton.jit
@@ -251,7 +284,7 @@ if triton is not None:
         prune_configs_by={"early_config_prune": lambda configs, named_args, **kw: _fitting(configs, named_args)},
     )
     @triton.jit
-    def _qmm_sum_kernel(a_ptr, b_ptr, sa_ptr, sb_ptr, c_ptr, d_ptr, sc_ptr, sd_ptr, o_ptr,
+    def _qmm_sum_kernel(a_ptr, ah_ptr, b_ptr, sa_ptr, sb_ptr, c_ptr, ch_ptr, d_ptr, sc_ptr, sd_ptr, o_ptr,
                         M, N, K, R,
                         s_am, s_ak, s_bn, s_bk, s_sa, s_sb,
                         s_cm, s_ck, s_dn, s_dk, s_sc, s_sd, s_om, s_on,
@@ -260,19 +293,19 @@ if triton is not None:
                         BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr):
         rm = tl.program_id(0) * BM + tl.arange(0, BM)
         rn = tl.program_id(1) * BN + tl.arange(0, BN)
-        c1 = _exact_dot(a_ptr, b_ptr, rm, rn, M, N, K, s_am, s_ak, s_bn, s_bk, TWO, BM, BN, BK)
+        c1 = _exact_dot(a_ptr, ah_ptr, b_ptr, rm, rn, M, N, K, s_am, s_ak, s_bn, s_bk, TWO, BM, BN, BK)
         out = _scaled(c1, sa_ptr, sb_ptr, rm, rn, M, N, s_sa, s_sb)
-        c2 = _exact_dot(c_ptr, d_ptr, rm, rn, M, N, R, s_cm, s_ck, s_dn, s_dk, TWO2, BM, BN, BR)
+        c2 = _exact_dot(c_ptr, ch_ptr, d_ptr, rm, rn, M, N, R, s_cm, s_ck, s_dn, s_dk, TWO2, BM, BN, BR)
         out = out + _scaled(c2, sc_ptr, sd_ptr, rm, rn, M, N, s_sc, s_sd)
         tl.store(o_ptr + rm[:, None] * s_om + rn[None, :] * s_on, out,
                  mask=(rm[:, None] < M) & (rn[None, :] < N))
 
 
-def _qmm_sum(qa, sa, qb, sb, two, qc, sc, qd, sd, two2):
-    M, K = qa.shape
+def _qmm_sum(qa, qah, sa, qb, sb, two, qc, qch, sc, qd, sd, two2):
+    M, K, s_am, s_ak, qa, qah = _a_layout(qa, qah, two)
+    Mc, R, s_cm, s_ck, qc, qch = _a_layout(qc, qch, two2)
     N = qb.shape[0]
-    R = qc.shape[1]
-    if qb.shape[1] != K or tuple(qc.shape) != (M, R) or tuple(qd.shape) != (N, R):
+    if qb.shape[1] != K or Mc != M or tuple(qd.shape) != (N, R):
         raise ValueError(f"qmm_sum: qa [{M}][{K}], qb {list(qb.shape)}, qc {list(qc.shape)}, "
                          f"qd {list(qd.shape)}")
     if K > MAX_K or R > MAX_K:
@@ -282,10 +315,10 @@ def _qmm_sum(qa, sa, qb, sb, two, qc, sc, qd, sd, two2):
         return out
     kw = {} if qa.device.type == "cpu" else {"enable_fp_fusion": False}
     grid = lambda meta: (triton.cdiv(M, meta["BM"]), triton.cdiv(N, meta["BN"]))  # noqa: E731
-    _qmm_sum_kernel[grid](qa, qb, sa, sb, qc, qd, sc, sd, out, M, N, K, R,
-                          qa.stride(0), qa.stride(1), qb.stride(0), qb.stride(1),
+    _qmm_sum_kernel[grid](qa, qah, qb, sa, sb, qc, qch, qd, sc, sd, out, M, N, K, R,
+                          s_am, s_ak, qb.stride(0), qb.stride(1),
                           sa.stride(0), sb.stride(0),
-                          qc.stride(0), qc.stride(1), qd.stride(0), qd.stride(1),
+                          s_cm, s_ck, qd.stride(0), qd.stride(1),
                           sc.stride(0), sd.stride(0), out.stride(0), out.stride(1),
                           _bucket(M), _bucket(N), _bucket(K), _bucket(R),
                           # The rank's K block: Triton's int8 dot takes K of 32 or more; the
@@ -297,18 +330,18 @@ def _qmm_sum(qa, sa, qb, sb, two, qc, sc, qd, sd, two2):
 def _register_sum():
     if triton is None or not torch.cuda.is_available():
         return None
-    if not hasattr(torch.ops.y_lang, "exact_qmm_sum"):
+    if not hasattr(torch.ops.y_lang, "exact_qmm_sum_d"):
         lib = torch.library.Library("y_lang", "FRAGMENT")
-        lib.define("exact_qmm_sum(Tensor qa, Tensor sa, Tensor qb, Tensor sb, bool two, "
-                   "Tensor qc, Tensor sc, Tensor qd, Tensor sd, bool two2) -> Tensor")
-        lib.impl("exact_qmm_sum", _qmm_sum, "CUDA")
+        lib.define("exact_qmm_sum_d(Tensor qa, Tensor qah, Tensor sa, Tensor qb, Tensor sb, bool two, "
+                   "Tensor qc, Tensor qch, Tensor sc, Tensor qd, Tensor sd, bool two2) -> Tensor")
+        lib.impl("exact_qmm_sum_d", _qmm_sum, "CUDA")
         torch.library.register_fake(
-            "y_lang::exact_qmm_sum",
-            lambda qa, sa, qb, sb, two, qc, sc, qd, sd, two2:
+            "y_lang::exact_qmm_sum_d",
+            lambda qa, qah, sa, qb, sb, two, qc, qch, sc, qd, sd, two2:
                 qa.new_empty((qa.shape[0], qb.shape[0]), dtype=torch.float32),
             lib=lib)
         globals()["_LIB_SUM"] = lib
-    return torch.ops.y_lang.exact_qmm_sum
+    return torch.ops.y_lang.exact_qmm_sum_d
 
 
 _LIB_SUM = globals().get("_LIB_SUM")
@@ -322,5 +355,8 @@ def qmm_sum(qa, sa, qb, sb, bits_a, bits_b, qc, sc, qd, sd, bits_c, bits_d):
     for x, y in ((bits_a, bits_b), (bits_c, bits_d)):
         if x > 12 or y > 8:
             raise ValueError(f"qmm_sum: takes up to 12-bit a and 8-bit b, not {x} and {y}")
-    return _OP_SUM(qa, sa.reshape(-1), qb, sb.reshape(-1), bits_a > 8,
-                   qc, sc.reshape(-1), qd, sd.reshape(-1), bits_c > 8)
+    two, two2 = bits_a > 8, bits_c > 8
+    alo, ahi = digit_planes(qa) if two else (qa, qa)
+    clo, chi = digit_planes(qc) if two2 else (qc, qc)
+    return _OP_SUM(alo, ahi, sa.reshape(-1), qb, sb.reshape(-1), two,
+                   clo, chi, sc.reshape(-1), qd, sd.reshape(-1), two2)

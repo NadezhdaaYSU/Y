@@ -152,5 +152,37 @@ class FusedProduct(unittest.TestCase):
         self.assertTrue(bits_equal(got, self.qmm.qmm(*self.T.q8(a, bits=12), *self.T.q8(b, bits=8), 12, 8)))
 
 
+class DigitPlanes(unittest.TestCase):
+    """A 12-bit operand reaches the kernels as two int8 digit tensors
+    (`qmm.digit_planes`, 2026-12-01: split once, not once per tile of
+    columns): `train_lm.digits`' split, for every value a 12-bit q8 makes."""
+
+    def test_the_planes_are_the_digits(self):
+        from y_lang.exact import qmm, train_lm
+        q = torch.arange(-2047, 2048, dtype=torch.int16).reshape(91, 45)
+        p = qmm.digit_planes(q)
+        self.assertEqual([(t.dtype, tuple(t.shape)) for t in p], [(torch.int8, (91, 45))] * 2)
+        lo, hi = train_lm.digits(q, 12, bounded=True)
+        self.assertTrue(torch.equal(p[0].to(torch.int64), lo.to(torch.int64)))
+        self.assertTrue(torch.equal(p[1].to(torch.int64), hi.to(torch.int64)))
+        self.assertTrue(torch.equal(p[0].to(torch.int64) + 128 * p[1].to(torch.int64), q.to(torch.int64)))
+        self.assertTrue(bool((p[0] >= -64).all() and (p[0] <= 63).all() and (p[1].abs() <= 16).all()))
+
+    def test_the_kernels_refuse_another_layout(self):
+        from y_lang.exact import qmm
+        q = torch.zeros(4, 32, dtype=torch.int16)
+        lo, hi = qmm.digit_planes(q)
+        with self.assertRaises(ValueError):
+            qmm._a_layout(q, q, True)                      # values, not digits
+        with self.assertRaises(ValueError):
+            qmm._a_layout(lo, hi[:3], True)                # digits of two shapes
+        with self.assertRaises(ValueError):
+            qmm._a_layout(q[None], q[None], False)         # not [M][K]
+        self.assertEqual(qmm._a_layout(lo, hi, True)[:2], (4, 32))
+        # Digits of two layouts are made contiguous, so one set of strides reads both.
+        got = qmm._a_layout(lo, hi.t().contiguous().t(), True)
+        self.assertTrue(got[4].is_contiguous() and got[5].is_contiguous())
+
+
 if __name__ == "__main__":
     unittest.main()

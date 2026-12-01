@@ -1161,7 +1161,7 @@ fn content_controls() -> Vec<(&'static str, &'static [&'static str])> {
             ][..],
         ),
         (
-            // qmm's in-register split (`qmm.py`) is ExactTrainArith's digit
+            // qmm's digit planes (`qmm.digit_planes`) are ExactTrainArith's digit
             // split, its digits are int8, its int32 accumulators hold their
             // sums to MAX_K and the int64 join is exact in float64. The
             // refutation: one-digit sums past 133,144 terms can overflow.

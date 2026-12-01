@@ -1,8 +1,9 @@
 (** * The fused product's digit split (`python/y_lang/exact/qmm.py`).
 
     `_qmm_kernel` multiplies a 12-bit operand by an 8-bit one on int8
-    tensor cores: each tile of qa splits in registers as
-    `lo = ((a + 64) & 127) - 64`, `hi = (a - lo) >> 7`, two int8 dots
+    tensor cores: qa comes as two int8 digit planes (`qmm.digit_planes`,
+    since 2026-12-01; before, each tile of qa split in registers the same
+    way), `lo = ((a + 64) & 127) - 64`, `hi = (a - lo) >> 7`, two int8 dots
     accumulate lo and hi in int32, and `c = hi * 128 + lo` joins them in
     int64. That is a bitwise form of the digit split `train_lm.digits` uses
     (a floor division, proved in `ExactTrainArith`); this file proves the two

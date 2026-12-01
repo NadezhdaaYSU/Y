@@ -54,10 +54,14 @@ for M, N, K, R, sa_s, sc_s in cases:
             got = Q.qmm_sum(qa, sa, b, sb, bits_a, 8, qc, sc, qd, sd, bits_c, 8)
             sep = Q.qmm(qa, sa, b, sb, bits_a, 8) + Q.qmm(qc, sc, qd, sd, bits_c, 8)
         else:
-            got = Q._qmm_sum(qa, sa.reshape(-1), b, sb.reshape(-1), bits_a > 8,
-                             qc, sc.reshape(-1), qd, sd.reshape(-1), bits_c > 8)
-            sep = (Q._qmm(qa, sa.reshape(-1), b, sb.reshape(-1), bits_a > 8)
-                   + Q._qmm(qc, sc.reshape(-1), qd, sd.reshape(-1), bits_c > 8))
+            # The kernels take a 12-bit operand as its two digit tensors
+            # (`qmm.qmm` and `qmm.qmm_sum` make them; the op is CUDA's only).
+            pa = Q.digit_planes(qa) if bits_a > 8 else (qa, qa)
+            pc = Q.digit_planes(qc) if bits_c > 8 else (qc, qc)
+            got = Q._qmm_sum(*pa, sa.reshape(-1), b, sb.reshape(-1), bits_a > 8,
+                             *pc, sc.reshape(-1), qd, sd.reshape(-1), bits_c > 8)
+            sep = (Q._qmm(*pa, sa.reshape(-1), b, sb.reshape(-1), bits_a > 8)
+                   + Q._qmm(*pc, sc.reshape(-1), qd, sd.reshape(-1), bits_c > 8))
         ref = (T.exact_product(a, b, bits_a, 8, mm, False, False, torch.float32, None, (b, sb))
                + T.exact_product(c, d, bits_c, 8, mm, False, False, torch.float32, None, None))
         case = (M, N, K, R, sa_s, sc_s, bits_a, bits_c)
@@ -135,7 +139,7 @@ class OnTheGpu(unittest.TestCase):
             torch._dynamo.reset()
             with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU]) as prof:
                 on = train_tiny("cuda", steps=3, compile=True, lengths=(30, 27))
-            calls = sum(e.count for e in prof.key_averages() if e.key == "y_lang::exact_qmm_sum")
+            calls = sum(e.count for e in prof.key_averages() if e.key == "y_lang::exact_qmm_sum_d")
             self.assertGreater(calls, 0, "training did not call the kernel")
             with mock.patch.object(lora, "QMM_SUM", False):
                 torch._dynamo.reset()

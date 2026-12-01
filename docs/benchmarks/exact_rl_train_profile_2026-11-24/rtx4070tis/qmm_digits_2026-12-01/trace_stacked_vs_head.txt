@@ -1,0 +1,16 @@
+nsys traces of step 6: HEAD (5270059) and the first version (digits stacked into one int8 tensor)
+head: 57549 kernels, busy 530.3 ms, span 619.6 ms; stacked: 60055 kernels, busy 598.6 ms, span 683.5 ms
+ +50.00 ms  head    0.0 (    0)  stacked   50.0 ( 1673)  triton_poi_fused___rshift____to_copy_eq_exact_qmm_d_scalar_tensor_stac
+ +33.14 ms  head   47.5 (  319)  stacked   80.6 (  319)  triton_red_fused___rshift____to_copy_add_amax_bitwise_and_bitwise_left
+ -16.40 ms  head   73.8 (  833)  stacked   57.4 (  833)  _qmm_sum_kernel
+  -5.88 ms  head   20.0 ( 2184)  stacked   14.1 ( 2184)  _qmm_kernel
+  -2.89 ms  head    2.9 ( 2499)  stacked    0.0 (    0)  triton_red_fused___rshift___any_eq_stack_57
+  +2.50 ms  head    0.4 (  336)  stacked    2.9 ( 2499)  triton_red_fused___rshift___any_eq_stack_62
+  +2.48 ms  head    7.9 (  336)  stacked   10.4 (  336)  triton_per_fused___lshift_____rshift____to_copy_add_amax_any_bitwise_a
+  +2.13 ms  head    0.0 (    0)  stacked    2.1 (  336)  triton_red_fused___rshift___any_eq_75
+  -1.55 ms  head    2.1 (  336)  stacked    0.6 (  168)  triton_red_fused___rshift___any_eq_70
+  +1.52 ms  head    0.0 (    0)  stacked    1.5 (  288)  triton_red_fused__unsafe_view_amax_bitwise_and_clone_transpose_view_28
+  -1.52 ms  head    1.5 (  288)  stacked    0.0 (    0)  triton_red_fused__unsafe_view_amax_bitwise_and_clone_transpose_view_24
+  -1.46 ms  head    1.5 ( 1512)  stacked    0.0 (    0)  triton_per_fused___rshift___any_eq_stack_56
+  +1.45 ms  head    0.0 (    0)  stacked    1.5 ( 1512)  triton_per_fused___rshift___any_eq_stack_61
+  -1.41 ms  head    1.4 (  168)  stacked    0.0 (    0)  triton_poi_fused__to_copy_clamp_clone_int8_bmm_round_view_45
