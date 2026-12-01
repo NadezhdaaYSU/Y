@@ -745,7 +745,7 @@ def _register_norm_op():
     """`torch.ops.y.exact_rms_norm`, or None where Triton or CUDA is missing
     (then the formula runs, with the same bits)."""
     global _NORM_LIB
-    if NORM != "triton" or not torch.cuda.is_available():
+    if not torch.cuda.is_available():
         return None
     try:
         from . import norm_kernel
@@ -762,7 +762,12 @@ def _register_norm_op():
     return torch.ops.y.exact_rms_norm
 
 
-_NORM_OP = _register_norm_op()
+# The kernel, wherever it can run; `_NORM_OP`, ExactRMSNorm's, only with
+# `Y_EXACT_NORM=triton`. Training's norms (`lora._module_forward`) take the
+# kernel by default: there it made a step 2.7% faster (RTX 4070 Ti SUPER,
+# docs/benchmarks/exact_rl_train_profile_2026-11-24/rtx4070tis/train_vs_stock_2026-12-01).
+NORM_KERNEL = _register_norm_op()
+_NORM_OP = NORM_KERNEL if NORM == "triton" else None
 
 
 SILU_LIM = 16          # sigmoid is 0 / 1 past +-16, to within 2^-24 of the table

@@ -507,8 +507,19 @@ class _SiLUFn(torch.autograd.Function):
         return _run(ctx.mod.ops, _silu_backward, x.detach(), dy.detach(), ctx.mod.base), None
 
 
+# Training's norms on `norm_kernel` (CUDA, float32): the same bits as the
+# formula, without a float64 divide per element on a GPU whose float64 runs
+# at 1/64 rate. Y_EXACT_LORA_NORM=0 keeps the formula. (Serving keeps its
+# own switch, `Y_EXACT_NORM`.)
+NORM_KERNEL = os.environ.get("Y_EXACT_LORA_NORM", "1") != "0"
+
+
 def _module_forward(x, base):
-    """An exact module's own forward (an `ExactRMSNorm`'s), no checks."""
+    """An exact module's own forward (an `ExactRMSNorm`'s), no checks: on a
+    GPU through `norm_kernel` (`NORM_KERNEL`)."""
+    if (NORM_KERNEL and _model.NORM_KERNEL is not None and isinstance(base, _model.ExactRMSNorm)
+            and x.is_cuda and x.dtype == torch.float32 and base.weight.dtype == torch.float32):
+        return _model.NORM_KERNEL(x, base.weight, base.eps), [], []
     return base(x), [], []
 
 

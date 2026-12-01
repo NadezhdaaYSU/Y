@@ -1,0 +1,19 @@
+steps 2-9, sum of per-step minima (s): {'base': 5.189, 'norm': 5.048, 'train_compile': 2.535, 'train_eager': 3.228}
+  base takes 2.05x train_compile, 1.61x train_eager
+  norm takes 1.99x train_compile, 1.56x train_eager
+  norm against base: 2.7% less
+steps 4-9, sum of per-step minima (s): {'base': 3.731, 'norm': 3.638, 'train_compile': 1.824, 'train_eager': 2.322}
+  base takes 2.05x train_compile, 1.61x train_eager
+  norm takes 1.99x train_compile, 1.57x train_eager
+  norm against base: 2.5% less
+per step (base, norm, train_compile):
+   1  57.330  56.053   0.443
+   2   0.787   0.764   0.389
+   3   0.671   0.646   0.321
+   4   0.699   0.676   0.350
+   5   0.583   0.566   0.285
+   6   0.573   0.558   0.284
+   7   0.596   0.584   0.292
+   8   0.671   0.654   0.322
+   9   0.609   0.600   0.291
+  10  11.900  12.167   0.230

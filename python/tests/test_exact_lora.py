@@ -683,6 +683,45 @@ class OnTheGpu(unittest.TestCase):
         ref = train_tiny("cpu")[:2]
         self.assertEqual(train_tiny("cuda")[:2], ref)
 
+    def test_training_norms_take_the_kernel(self):
+        """On a GPU, training's norms run `norm_kernel` (`lora.NORM_KERNEL`),
+        with the formula's bits; with the switch off, the formula; on the
+        CPU, the formula. The compiled steps above, which give the CPU's
+        adapters, run it too."""
+        from unittest import mock
+        from y_lang.exact import lora, model as M
+        if M.NORM_KERNEL is None:
+            self.skipTest("norm_kernel is not available here")
+
+        class Stock:
+            pass
+        s = Stock()
+        g = torch.Generator().manual_seed(3)
+        s.weight, s.variance_epsilon = torch.rand(896, generator=g) + 0.5, 1e-6
+        norm = M.ExactRMSNorm(s).cuda()
+        x = torch.randn(300, 896, generator=g) * torch.exp(torch.randn(300, 1, generator=g))
+        x[0, :7] = 0.0
+        x[1] = 0.0
+        x = x.cuda()
+        want = (norm.scaled(x).to(torch.float32) * norm.weight).to(x.dtype)
+        calls = []
+        real = M.NORM_KERNEL
+
+        def spy(*a):
+            calls.append(1)
+            return real(*a)
+        with mock.patch.object(M, "NORM_KERNEL", spy):
+            got = lora._module_forward(x, norm)[0]
+            self.assertEqual(len(calls), 1)
+            self.assertTrue(bits_equal(got, want))
+            with mock.patch.object(lora, "NORM_KERNEL", False):
+                self.assertTrue(bits_equal(lora._module_forward(x, norm)[0], want))
+            norm_cpu = M.ExactRMSNorm(s)
+            self.assertTrue(bits_equal(lora._module_forward(x.cpu(), norm_cpu)[0], want.cpu()))
+            self.assertEqual(len(calls), 1)
+        # The control: a norm with another eps is not these bits.
+        self.assertFalse(bits_equal(real(x, norm.weight, 1e-5), want))
+
     def test_a_llamas_adapters_on_the_cpu_and_compiled_on_the_gpu(self):
         """A Llama (Llama 3's rotary scaling): its attention has the exact
         backward (`attach` registers Llama's attention class), and the
