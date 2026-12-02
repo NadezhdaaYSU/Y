@@ -216,6 +216,13 @@ pub struct LlvmEmitter {
     /// CLI/AOT executables return an integer status even for a source void main.
     /// Embedding/JIT callers retain the source function's original ABI.
     aot_entry_status: bool,
+    /// Building an executable: every function but the entry point is
+    /// `internal`, as C's `static` functions are, so LLVM may inline one with
+    /// a single caller and drop its out-of-line copy. Nothing outside the
+    /// module calls them (the runtime calls `ysu_main` only). Not set for
+    /// `--emit-llvm`, the JIT or the library, whose callers find functions by
+    /// name.
+    local_linkage: bool,
     /// The Q format the function being emitted returns, if it returns one.
     current_ret_q: Option<QFormat>,
     /// Track local variables and their LLVM IR types
@@ -518,7 +525,10 @@ done:
 
 /// A typed `Vec<T>` is a pointer to a header `{ data, len, cap }` on the
 /// heap; its elements are at `data`, `len` of them in use. Its operations are
-/// emitted inline; these helpers are its cold paths. `free` releases the
+/// emitted inline; these helpers are its cold paths, kept out of line
+/// (`noinline`): inlined, growth's `realloc` and the stops' `printf` went into
+/// every push and index of a hot loop, and a DPLL solver took 1925 ms against
+/// 1780 (2026-12-02). `free` releases the
 /// elements and empties the header but keeps it: a vector freed through one
 /// handle and indexed through another is empty, so the index check stops the
 /// program instead of reading freed memory.
@@ -541,7 +551,7 @@ ok:
   ret ptr %h
 }
 
-define internal void @__y_vec_reserve(ptr %h, i64 %more, i64 %esz) {
+define internal void @__y_vec_reserve(ptr %h, i64 %more, i64 %esz) cold noinline {
 entry:
   %lp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 1
   %len = load i64, ptr %lp, align 8
@@ -581,14 +591,14 @@ done:
   ret void
 }
 
-define internal void @__y_vec_oob(i32 %line, i64 %i, i64 %len) cold noreturn {
+define internal void @__y_vec_oob(i32 %line, i64 %i, i64 %len) cold noreturn noinline {
 entry:
   %p = call i32 (ptr, ...) @printf(ptr @.y_vec_oob, i32 %line, i64 %i, i64 %len)
   call void @exit(i32 1)
   unreachable
 }
 
-define internal void @__y_vec_empty(i32 %line) cold noreturn {
+define internal void @__y_vec_empty(i32 %line) cold noreturn noinline {
 entry:
   %p = call i32 (ptr, ...) @printf(ptr @.y_vec_empty, i32 %line)
   call void @exit(i32 1)
@@ -780,6 +790,7 @@ impl LlvmEmitter {
             label_counter: 0,
             current_impl_target: None,
             aot_entry_status: false,
+            local_linkage: false,
             current_ret_q: None,
             locals: BTreeMap::new(),
             locals_ast_type: BTreeMap::new(),
@@ -848,6 +859,10 @@ impl LlvmEmitter {
     /// What the front end checked, proved or assumed, for the program to
     /// carry under `-g` (`ydb verify` reads it). A no-op without `-g`.
     /// Permit calls to runtime entrypoints the embedding host actually owns.
+    pub fn set_local_linkage(&mut self, enabled: bool) {
+        self.local_linkage = enabled;
+    }
+
     pub fn set_aot_entry_status(&mut self, enabled: bool) {
         self.aot_entry_status = enabled;
     }
@@ -3977,10 +3992,11 @@ impl LlvmEmitter {
             .collect();
         let params_str = params.join(", ");
 
+        let linkage = if self.local_linkage && func_name != "ysu_main" { "internal " } else { "" };
         writeln!(
             &mut self.output,
-            "define {} @{}({}) #0 {{",
-            ret_type, func_name, params_str
+            "define {}{} @{}({}) #0 {{",
+            linkage, ret_type, func_name, params_str
         )
         .unwrap();
         self.wln("entry:");

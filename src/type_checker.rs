@@ -3015,7 +3015,18 @@ so the stored value is tested and a value outside the range stops the program"
             let actual = self.check_expr_with_expected(arg, expected.or(exact_params.get(i)));
             self.reject_transfer_escape(&actual, &arg.span(), "as a function argument");
             if let Some(expected) = expected {
-                self.check_type_match(expected, &actual, &arg.span(), &format!("function `{}` argument {}", name, i + 1));
+                // A `&mut T` where a `&T` is expected: the same address (a
+                // typed vector's handle), through which the callee only
+                // reads. The other way round stays refused.
+                let shared;
+                let actual_ref = match (expected, &actual) {
+                    (SemanticType::Reference { mutable: false, .. }, SemanticType::Reference { inner, mutable: true }) => {
+                        shared = SemanticType::Reference { inner: inner.clone(), mutable: false };
+                        &shared
+                    }
+                    _ => &actual,
+                };
+                self.check_type_match(expected, actual_ref, &arg.span(), &format!("function `{}` argument {}", name, i + 1));
             }
             // Exactly, not `types_are_compatible`: that lets any integer
             // stand for any other, and `f64_from_bits` of an I32 would then

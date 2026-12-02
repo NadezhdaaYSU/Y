@@ -1390,10 +1390,17 @@ fn an_inlined_function_is_still_a_frame() {
         let out = gdb_y(&dir, &bin, "break scale\nrun\necho @@bt\\n\nbt\nkill\n");
         assert!(out.contains("Breakpoint 1"), "{}: `break scale` never stopped:\n{}", o, out);
         // The level really reached clang: an optimised build has inlined
-        // `scale`, so gdb finds its inlined copies as well as the function;
-        // an `-O0` one has the function alone.
-        let inlined = out.lines().any(|l| l.starts_with("Breakpoint 1 at") && l.contains(" locations)"));
-        assert_eq!(inlined, o != "-O0", "{}: inlined copies of `scale`:\n{}", o, out);
+        // `scale`, so gdb finds its inlined copies as well as the function,
+        // or, as an executable's functions are local (2026-12-02) and clang
+        // drops a local one every call inlined, the inlined copy alone and no
+        // out-of-line `scale` in the binary; an `-O0` one has the function
+        // alone, one location and its symbol.
+        let locations = out.lines().any(|l| l.starts_with("Breakpoint 1 at") && l.contains(" locations)"));
+        let symbol = Command::new("nm").arg(&bin).output().map(|o| {
+            String::from_utf8_lossy(&o.stdout).lines().any(|l| l.split_whitespace().last() == Some("scale"))
+        });
+        let inlined = locations || symbol.as_ref().is_ok_and(|present| !present);
+        assert_eq!(inlined, o != "-O0", "{}: inlined copies of `scale` (nm found it: {:?}):\n{}", o, symbol, out);
         let bt: Vec<&str> = out
             .split("@@bt")
             .nth(1)

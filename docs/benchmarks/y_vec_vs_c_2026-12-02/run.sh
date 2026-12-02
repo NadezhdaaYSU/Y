@@ -15,6 +15,8 @@ for b in seqx gather push dpll; do
   echo "$b ms (best of 7): Y $(best $O/${b}_y), C -O2 $(best $O/${b}_c2), C -O3 $(best $O/${b}_c3)"
 done
 clang -O2 -march=native -o $O/dpll_h dpll_h.c; echo "dpll with Y-style vector handles in C: $(best $O/dpll_h) ms, prints [$($O/dpll_h)]"
+clang -O2 -march=native -o $O/dpll_ysem dpll_ysem.c; echo "dpll with Y's semantics in C (checked vectors, push and pop): $(best $O/dpll_ysem) ms, prints [$($O/dpll_ysem)]"
+clang -O2 -march=native -DNO_CHECKS -o $O/dpll_ysem_nc dpll_ysem.c; echo "the same, its index checks off: $(best $O/dpll_ysem_nc) ms, prints [$($O/dpll_ysem_nc)]"
 "$Y" dpll.ysu --emit-llvm -o $O/dpll.ll > /dev/null 2>&1
 (cd $O && python3 "$OLDPWD/variants.py" dpll.ll)
 for v in nocheck internal nocheck_internal nocheck_internal_noalias; do

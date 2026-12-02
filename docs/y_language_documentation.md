@@ -691,11 +691,12 @@ fn main() -> I32 {
   nothing about beyond their type (a length is 0 to 2^63 - 1), each read its
   own, so `while i < v.len()` is provable; and a vector's methods, or passing
   it to a function, cannot change the integer variables it tracks.
-* Not yet: vectors of structs or of vectors, vectors as struct fields, a
-  `&mut Vec<T>` where a `&Vec<T>` is expected (pass `&mut`).
+* A `&mut Vec<T>` (or any `&mut T`) may be passed where a `&T` is expected.
+* Not yet: vectors of structs or of vectors, vectors as struct fields.
 * Speed (Zen 5, one core, `docs/benchmarks/y_vec_vs_c_2026-12-02`): a
   sequential sum, a random gather and 10 million pushes take the same time
-  as C at `-O2 -march=native` with no checks; a DPLL SAT solver 1.37x C's.
+  as C at `-O2 -march=native` with no checks; a DPLL SAT solver 1.19x C's,
+  the time of the same solver written in C with the same checked vectors.
 
 **The C runtime's untyped vector** (`Vec_new(elem_size)`, `@unsafe`):
 

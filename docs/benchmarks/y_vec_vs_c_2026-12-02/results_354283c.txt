@@ -1,0 +1,15 @@
+clang: clang version 23.1.5
+cpu:  AMD Ryzen 9 9950X 16-Core Processor
+seqx: Y prints [2021863872000 ], C prints [2021863872000 ]
+seqx ms (best of 7): Y 61, C -O2 60, C -O3 61
+gather: Y prints [240002592 ], C prints [240002592 ]
+gather ms (best of 7): Y 214, C -O2 204, C -O3 206
+push: Y prints [399999980 ], C prints [399999980 ]
+push ms (best of 7): Y 127, C -O2 132, C -O3 133
+dpll: Y prints [20 sat 3509651 decisions 3509277 conflicts 85687461 check ], C prints [20 sat of 40, decisions 3509651, conflicts 3509277, check 85687461 ]
+dpll ms (best of 7): Y 2001, C -O2 1467, C -O3 1462
+dpll with Y-style vector handles in C: 1463 ms, prints [20 sat of 40, decisions 3509651, conflicts 3509277, check 85687461]
+dpll.ysu IR, nocheck: 1793 ms, prints [20 sat 3509651 decisions 3509277 conflicts 85687461 check ]
+dpll.ysu IR, internal: 1877 ms, prints [20 sat 3509651 decisions 3509277 conflicts 85687461 check ]
+dpll.ysu IR, nocheck_internal: 1732 ms, prints [20 sat 3509651 decisions 3509277 conflicts 85687461 check ]
+dpll.ysu IR, nocheck_internal_noalias: 1784 ms, prints [20 sat 3509651 decisions 3509277 conflicts 85687461 check ]

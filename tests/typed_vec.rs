@@ -321,7 +321,8 @@ fn main() -> I32 {
 }
 
 /// What is refused, each next to the accepted form above: a reference to an
-/// element, a push of the wrong type, a change through a shared reference,
+/// element, a push of the wrong type, a change through a shared reference
+/// (while a `&mut` vector passed where `&` is expected is accepted),
 /// `Vec::new()` without an element type, a method a vector does not have, a
 /// float index.
 #[test]
@@ -345,6 +346,28 @@ fn what_a_typed_vector_refuses() {
         let out = refused(tag, &format!("fn main() -> I32 {{\n    {body}\n    return 0;\n}}\n"));
         assert!(out.contains(says), "{tag}: {out}");
     }
+    // The other way round is accepted: a `&mut` vector read through `&`.
+    let (code, out) = run(
+        "mut_as_shared",
+        "fn first(v: &Vec<I32>) -> I32 {
+    return v[0];
+}
+
+fn bump(v: &mut Vec<I32>) -> I32 {
+    v[0] = v[0] + 1;
+    return first(v);
+}
+
+fn main() -> I32 {
+    let mut v: Vec<I32> = Vec::new();
+    v.push(41);
+    print_int(bump(&mut v) as I64);
+    print_int(first(&mut v) as I64);
+    return 0;
+}
+",
+    );
+    assert_eq!((code, out.as_str()), (Some(0), "4242"));
     let out = refused(
         "shared_push",
         "fn add(v: &Vec<I32>) {
