@@ -259,6 +259,12 @@ pub struct TypeChecker {
     /// (an invariant assumed at an iteration's start and checked at its end)
     /// are two unknowns: the vector may have changed in between.
     smt_fresh_count: std::cell::Cell<usize>,
+    /// The loop body's own `let`s seen so far by the prover's walks over it
+    /// (`stmts_take_reference`, `trace_body_statements`), innermost last:
+    /// whether each is a typed vector. The body is verified after its scope
+    /// is gone, so without these a vector declared in the body was unknown,
+    /// and `f(&v)` counted as handing out a reference to anything.
+    loop_locals: std::cell::RefCell<Vec<(String, bool)>>,
     /// Why the invariant just checked was NOT verified, when
     /// `Y_ALLOW_UNVERIFIED_INVARIANTS` let the program through anyway.
     unverified: Option<String>,
@@ -302,6 +308,7 @@ blockIdx.y and .z < 65535)"
             smt_trust: std::cell::Cell::new(0),
             smt_fresh: std::cell::RefCell::new(std::collections::BTreeSet::new()),
             smt_fresh_count: std::cell::Cell::new(0),
+            loop_locals: std::cell::RefCell::new(Vec::new()),
             unverified: None,
             index_sites: std::collections::BTreeMap::new(),
         }
@@ -475,8 +482,33 @@ not know its length",
     /// to one.
     fn is_typed_vec_ident(&self, expr: &Expr) -> bool {
         match expr {
-            Expr::Ident(name, _) => self.lookup_var(name).is_some_and(|t| Self::typed_vec_elem(t).is_some()),
+            Expr::Ident(name, _) => {
+                if let Some((_, v)) = self.loop_locals.borrow().iter().rev().find(|(n, _)| n == name) {
+                    return *v;
+                }
+                self.lookup_var(name).is_some_and(|t| Self::typed_vec_elem(t).is_some())
+            }
             _ => false,
+        }
+    }
+
+    /// Whether a `let`'s annotation names a typed vector (`Vec<T>`, T in
+    /// `TYPED_VEC_ELEMENTS`). Anything else, an alias or no annotation, is
+    /// not one here: the conservative answer.
+    fn annotation_is_typed_vec(ty: &Option<Type>) -> bool {
+        match ty {
+            Some(Type::Generic { base, args, .. }) if base == "Vec" && args.len() == 1 => matches!(
+                &args[0],
+                GenericArg::Type(Type::Primitive(p, _) | Type::Ident(p, _)) if TYPED_VEC_ELEMENTS.contains(&p.as_str())
+            ),
+            _ => false,
+        }
+    }
+
+    /// Record a loop body's `let` for the prover's walk (`loop_locals`).
+    fn note_loop_local(&self, stmt: &Stmt) {
+        if let Stmt::Let { name, ty, .. } = stmt {
+            self.loop_locals.borrow_mut().push((name.clone(), Self::annotation_is_typed_vec(ty)));
         }
     }
 
@@ -496,6 +528,57 @@ not know its length",
         let k = self.smt_fresh_count.get();
         self.smt_fresh_count.set(k + 1);
         k
+    }
+
+    /// `args_len()`, `arg(i)`, `read_file(&path)`, `write_file(&path, &bytes)`
+    /// and `append_file(&path, &bytes)` (LLVM host backend): the number of
+    /// command-line arguments, argument `i` and a whole file as `Vec<U8>`,
+    /// and bytes written to a file. `None`: `name` is none of them.
+    fn check_io_builtin(&mut self, name: &str, args: &[Expr], span: &Span) -> Option<SemanticType> {
+        let bytes = SemanticType::Vector(Box::new(SemanticType::Primitive("U8".into())), "Standard".into());
+        let (arity, result, takes) = match name {
+            "args_len" => (0, SemanticType::Primitive("I64".into()), ""),
+            "arg" => (1, bytes, "an integer"),
+            "read_file" => (1, bytes, "a `&Vec<U8>`, the file's name"),
+            "write_file" | "append_file" => (2, SemanticType::Void, "two `&Vec<U8>`: the file's name and the bytes"),
+            _ => return None,
+        };
+        if args.len() != arity {
+            self.errors.push(format!(
+                "Line {}: `{}` takes {} argument{}, not {}.",
+                span.line,
+                name,
+                arity,
+                if arity == 1 { "" } else { "s" },
+                args.len()
+            ));
+        }
+        for arg in args {
+            let got = self.check_expr(arg);
+            let ok = match (name, &got) {
+                (_, SemanticType::Unknown) => true,
+                ("arg", SemanticType::Primitive(p)) => Self::is_integer_primitive(p),
+                ("read_file" | "write_file" | "append_file", SemanticType::Reference { .. }) => {
+                    matches!(Self::typed_vec_elem(&got), Some(SemanticType::Primitive(p)) if p == "U8")
+                }
+                _ => false,
+            };
+            if !ok {
+                self.errors.push(format!(
+                    "Line {}: `{}` takes {}, not `{}`.",
+                    span.line,
+                    name,
+                    takes,
+                    Self::semantic_type_name(&got)
+                ));
+            }
+        }
+        Some(result)
+    }
+
+    /// `args_len()`, the built-in (no function of that name is defined).
+    fn is_args_len(&self, func: &Expr) -> bool {
+        matches!(func, Expr::Ident(name, _) if name == "args_len" && !self.functions.contains_key(name))
     }
 
     /// `v.len()` with `v` a typed vector (the callee part of the call).
@@ -1153,6 +1236,10 @@ not know its length",
             // it never passes the capacity `malloc` gave. No assumption.
             Expr::Call { func, args, .. } if args.is_empty() && self.is_vec_len(func) => {
                 Some(Interval { min: 0, max: i64::MAX, trust: 0 })
+            }
+            // The number of command-line arguments: 0 to argc - 1, argc an int.
+            Expr::Call { func, args, .. } if args.is_empty() && self.is_args_len(func) => {
+                Some(Interval { min: 0, max: i32::MAX as i64, trust: 0 })
             }
             Expr::Call { func, args, .. } if args.is_empty() => match &**func {
                 Expr::Ident(name, _) => gpu_index_interval(name),
@@ -2979,6 +3066,11 @@ so the stored value is tested and a value outside the range stops the program"
                     span.line, name, sig.params.len(), args.len()));
             }
         }
+        if signature.is_none() {
+            if let Some(t) = self.check_io_builtin(name, args, span) {
+                return t;
+            }
+        }
         let typed_vec_get = name.strip_prefix("Vec_get_").filter(|t|
             Self::is_numeric_primitive(t) || self.structs.contains_key(*t) || self.enums.contains_key(*t));
         if signature.is_none() && !crate::intrinsics::is_known_function(name) && typed_vec_get.is_none() {
@@ -3950,7 +4042,10 @@ so the stored value is tested and a value outside the range stops the program"
                 Ok(self.smt_operand_types(left, right)?.0),
             Expr::Call { func, args, .. } if args.is_empty()
                 && matches!(&**func, Expr::Ident(name, _) if gpu_index_symbol(name).is_some()) => Ok(SmtInt::I32),
-            Expr::Call { func, args, .. } if args.is_empty() && self.is_vec_len(func) => {
+            Expr::Cast { ty: Type::Primitive(n, _) | Type::Ident(n, _), .. } => {
+                SmtInt::named(n).ok_or_else(|| format!("a cast to `{n}` is not modelled"))
+            }
+            Expr::Call { func, args, .. } if args.is_empty() && (self.is_vec_len(func) || self.is_args_len(func)) => {
                 SmtInt::named("I64").ok_or_else(|| "I64 is not a modelled integer type".to_string())
             }
             Expr::Index { base, .. } if self.is_typed_vec_ident(base) => self.vec_elem_smt_type(base),
@@ -4112,6 +4207,13 @@ so the stored value is tested and a value outside the range stops the program"
                 fresh.insert(format!("(assert {})", Self::smt_in_range(&sym, ty)));
                 Ok(sym)
             }
+            Expr::Call { func, args, span } if args.is_empty() && self.is_args_len(func) => {
+                let sym = format!("argslen_{}_{}_{}", span.line, span.col, self.next_fresh());
+                let mut fresh = self.smt_fresh.borrow_mut();
+                fresh.insert(format!("(declare-const {sym} Int)"));
+                fresh.insert(format!("(assert (and (>= {sym} 0) (<= {sym} 2147483647)))"));
+                Ok(sym)
+            }
             Expr::Call { func, args, span } if args.is_empty() && self.is_vec_len(func) => {
                 let sym = format!("veclen_{}_{}_{}", span.line, span.col, self.next_fresh());
                 let mut fresh = self.smt_fresh.borrow_mut();
@@ -4209,6 +4311,20 @@ own operand, so `*p` was proven as `p`)",
                         other
                     )),
                 }
+            }
+            // An integer cast is the same number when the value fits the
+            // new type: always, for a type holding every value of the old one
+            // (`b[i] as I64` of a `U8`); otherwise the fit is an obligation,
+            // as every backend truncates or reinterprets a value that does
+            // not fit.
+            Expr::Cast { expr: operand, ty: Type::Primitive(n, _) | Type::Ident(n, _), .. } => {
+                let to = SmtInt::named(n).ok_or_else(|| format!("a cast to `{n}` is not modelled"))?;
+                let from = self.smt_integer_type(operand)?;
+                let v = self.expr_to_smt(operand, versions, requirements)?;
+                if from.min() < to.min() || from.max() > to.max() {
+                    requirements.push(Self::smt_in_range(&v, to));
+                }
+                Ok(v)
             }
             other => Err(format!(
                 "`{}` is not modelled by the verifier",
@@ -4314,7 +4430,7 @@ own operand, so `*p` was proven as `p`)",
     /// as before. A gap in this analysis costs compile time, never a missed
     /// violation - which is the only acceptable direction here, because the
     /// thing being weakened is a safety check.
-    fn slice_body_for_invariant(stmts: &[Stmt], invariant: &Expr, loop_var: &str) -> Option<Vec<Stmt>> {
+    fn slice_body_for_invariant(&self, stmts: &[Stmt], invariant: &Expr, loop_var: &str) -> Option<Vec<Stmt>> {
         let mut relevant = std::collections::HashSet::new();
         relevant.insert(loop_var.to_string());
         if !Self::collect_reads(invariant, &mut relevant) {
@@ -4322,7 +4438,7 @@ own operand, so `*p` was proven as `p`)",
         }
         loop {
             let before = relevant.len();
-            if !Self::grow_relevant(stmts, &mut relevant) {
+            if !self.grow_relevant(stmts, &mut relevant) {
                 return None;
             }
             if relevant.len() == before {
@@ -4361,12 +4477,16 @@ own operand, so `*p` was proven as `p`)",
     }
 
     /// One fixpoint round. Returns false if anything was unanalysable.
-    fn grow_relevant(stmts: &[Stmt], relevant: &mut std::collections::HashSet<String>) -> bool {
+    fn grow_relevant(&self, stmts: &[Stmt], relevant: &mut std::collections::HashSet<String>) -> bool {
         for stmt in stmts {
             let ok = match stmt {
                 Stmt::Assign { target, value, .. } => match target {
                     Expr::Ident(n, _) if relevant.contains(n) => Self::collect_reads(value, relevant),
                     Expr::Ident(_, _) => true,
+                    // A typed vector's element is heap memory of its own, and
+                    // no reference to one exists (`&v[i]` is refused): the
+                    // store changes no variable, relevant or not.
+                    Expr::Index { base, .. } if self.is_typed_vec_ident(base) => true,
                     // A write through anything other than a plain name could
                     // alias a relevant variable; refuse to slice.
                     _ => false,
@@ -4374,6 +4494,7 @@ own operand, so `*p` was proven as `p`)",
                 Stmt::CompoundAssign { target, value, .. } => match target {
                     Expr::Ident(n, _) if relevant.contains(n) => Self::collect_reads(value, relevant),
                     Expr::Ident(_, _) => true,
+                    Expr::Index { base, .. } if self.is_typed_vec_ident(base) => true,
                     _ => false,
                 },
                 Stmt::Let { name, init, .. } => {
@@ -4384,15 +4505,15 @@ own operand, so `*p` was proven as `p`)",
                     }
                 }
                 Stmt::If { then_block, else_block, .. } => {
-                    Self::grow_relevant(&then_block.stmts, relevant)
-                        && else_block.as_ref().map_or(true, |b| Self::grow_relevant(&b.stmts, relevant))
+                    self.grow_relevant(&then_block.stmts, relevant)
+                        && else_block.as_ref().map_or(true, |b| self.grow_relevant(&b.stmts, relevant))
                 }
                 Stmt::For { body, .. } | Stmt::While { body, .. } => {
-                    Self::grow_relevant(&body.stmts, relevant)
+                    self.grow_relevant(&body.stmts, relevant)
                 }
                 Stmt::SafeBlock(b, _) | Stmt::Chisel(b, _) | Stmt::GhostBlock(b, _)
                 | Stmt::HintBlock { body: b, .. } | Stmt::ClockDomainBlock { body: b, .. } => {
-                    Self::grow_relevant(&b.stmts, relevant)
+                    self.grow_relevant(&b.stmts, relevant)
                 }
                 Stmt::Expr(_) | Stmt::Return(..) | Stmt::TypeAlias { .. } | Stmt::Break { .. } => true,
                 // Anything unrecognised: do not slice.
@@ -4465,7 +4586,104 @@ own operand, so `*p` was proven as `p`)",
         body_assertions: &mut Vec<String>,
         requirements: &mut Vec<String>,
     ) -> Result<(), String> {
+        let depth = self.loop_locals.borrow().len();
+        let r = self.trace_body_statements_in(stmts, versions, declarations, body_assertions, requirements);
+        self.loop_locals.borrow_mut().truncate(depth);
+        r
+    }
+
+    /// `trace_body_statements` over a loop body, or over its slice for the
+    /// invariant (`slice_body_for_invariant`; `None`, the whole body), with
+    /// the body's own vectors known to both (`loop_locals`): the slice may
+    /// leave out a vector's `let` and keep a call taking `&v`, and the
+    /// slicer must tell a store to a vector's element from one to anything
+    /// else. A name the whole `body` declares only as typed vectors is one
+    /// wherever it is in scope: a loop-local name never shadows another
+    /// binding (`smt_shadowed_binding` refuses the loop first), so it names
+    /// nothing else. A name also declared otherwise, in a sibling block, is
+    /// left to the walk's own order.
+    #[allow(clippy::too_many_arguments)]
+    fn trace_loop_body(
+        &self,
+        body: &[Stmt],
+        invariant: &Expr,
+        loop_var: &str,
+        versions: &mut HashMap<String, usize>,
+        declarations: &mut Vec<String>,
+        body_assertions: &mut Vec<String>,
+        requirements: &mut Vec<String>,
+    ) -> Result<(), String> {
+        fn lets(stmts: &[Stmt], out: &mut Vec<(String, bool)>) {
+            for stmt in stmts {
+                match stmt {
+                    Stmt::Let { name, ty, .. } => out.push((name.clone(), TypeChecker::annotation_is_typed_vec(ty))),
+                    Stmt::If { then_block, else_block, .. } => {
+                        lets(&then_block.stmts, out);
+                        if let Some(b) = else_block {
+                            lets(&b.stmts, out);
+                        }
+                    }
+                    Stmt::For { loop_var, body, .. } => {
+                        out.push((loop_var.clone(), false));
+                        lets(&body.stmts, out);
+                    }
+                    Stmt::While { body, .. }
+                    | Stmt::SafeBlock(body, _)
+                    | Stmt::GhostBlock(body, _)
+                    | Stmt::Chisel(body, _)
+                    | Stmt::HintBlock { body, .. }
+                    | Stmt::ClockDomainBlock { body, .. } => lets(&body.stmts, out),
+                    _ => {}
+                }
+            }
+        }
+        let mut all = Vec::new();
+        lets(body, &mut all);
+        let vectors: Vec<(String, bool)> = all
+            .iter()
+            .filter(|(n, v)| *v && all.iter().all(|(m, w)| m != n || *w))
+            .map(|(n, _)| (n.clone(), true))
+            .collect();
+        let depth = self.loop_locals.borrow().len();
+        self.loop_locals.borrow_mut().extend(vectors);
+        // Encode only the statements that can affect the invariant. On an
+        // ordinary loop this changes nothing; on a generated one it is the
+        // difference between a query z3 answers and one it never returns
+        // from. `None` means the analysis met something it did not fully
+        // understand, and the whole body is encoded as before.
+        let sliced = self.slice_body_for_invariant(body, invariant, loop_var);
+        let to_encode: &[Stmt] = sliced.as_deref().unwrap_or(body);
+        let r = self.trace_body_statements(to_encode, versions, declarations, body_assertions, requirements);
+        self.loop_locals.borrow_mut().truncate(depth);
+        r
+    }
+
+    /// `trace_body_statements` in one block, each `let` noted after its
+    /// statement (`loop_locals`).
+    fn trace_body_statements_in(
+        &self,
+        stmts: &[Stmt],
+        versions: &mut HashMap<String, usize>,
+        declarations: &mut Vec<String>,
+        body_assertions: &mut Vec<String>,
+        requirements: &mut Vec<String>,
+    ) -> Result<(), String> {
         for stmt in stmts {
+            self.trace_statement(stmt, versions, declarations, body_assertions, requirements)?;
+            self.note_loop_local(stmt);
+        }
+        Ok(())
+    }
+
+    fn trace_statement(
+        &self,
+        stmt: &Stmt,
+        versions: &mut HashMap<String, usize>,
+        declarations: &mut Vec<String>,
+        body_assertions: &mut Vec<String>,
+        requirements: &mut Vec<String>,
+    ) -> Result<(), String> {
+        {
             match stmt {
                 Stmt::Assign { target, value, .. } | Stmt::CompoundAssign { target, value, .. } => {
                     if let Expr::Ident(name, _) = target {
@@ -4486,7 +4704,7 @@ own operand, so `*p` was proven as `p`)",
                                 let mut one = std::collections::HashSet::new();
                                 one.insert(name.clone());
                                 Self::havoc(&one, versions, declarations);
-                                continue;
+                                return Ok(());
                             };
                             // LLVM compound operations use the destination width,
                             // while PTX promotes first. Prove that converting their
@@ -4812,7 +5030,20 @@ model",
     /// Exhaustive over `Stmt` with no `_ =>` arm, so a new statement kind is a
     /// compile error here rather than an unvisited subtree.
     fn stmts_take_reference(&self, stmts: &[Stmt]) -> bool {
-        stmts.iter().any(|stmt| match stmt {
+        let depth = self.loop_locals.borrow().len();
+        let found = stmts.iter().any(|stmt| {
+            let hit = self.stmt_takes_reference(stmt);
+            self.note_loop_local(stmt);
+            hit
+        });
+        self.loop_locals.borrow_mut().truncate(depth);
+        found
+    }
+
+    /// One statement of `stmts_take_reference`; a `let`'s name is not yet in
+    /// scope in its own initializer.
+    fn stmt_takes_reference(&self, stmt: &Stmt) -> bool {
+        match stmt {
             Stmt::Let { init, .. } => init.as_ref().is_some_and(|e| self.takes_reference(e)),
             Stmt::Assign { target, value, .. }
             | Stmt::CompoundAssign { target, value, .. } => {
@@ -4857,7 +5088,7 @@ model",
             // Nothing to hand out: `break` has no operands, and a type alias is
             // erased before anything runs.
             Stmt::Break { .. } | Stmt::TypeAlias { .. } => false,
-        })
+        }
     }
 
     /// A short name for a statement kind, for diagnostics.
@@ -5083,10 +5314,8 @@ tracked variable in a way this verifier cannot see",
         // difference between a query z3 answers and one it never returns
         // from. `None` means the analysis met something it did not fully
         // understand, and the whole body is encoded as before.
-        let sliced = Self::slice_body_for_invariant(&body.stmts, invariant, "");
-        let to_encode: &[Stmt] = sliced.as_deref().unwrap_or(&body.stmts);
         if let Err(why) =
-            self.trace_body_statements(to_encode, &mut versions_pres, &mut decls_pres, &mut body_assertions, &mut requirements)
+            self.trace_loop_body(&body.stmts, invariant, "", &mut versions_pres, &mut decls_pres, &mut body_assertions, &mut requirements)
         {
             return self.smt_unmodellable(span.line, invariant, &why);
         }
@@ -5270,10 +5499,8 @@ tracked variable in a way this verifier cannot see",
         // difference between a query z3 answers and one it never returns
         // from. `None` means the analysis met something it did not fully
         // understand, and the whole body is encoded as before.
-        let sliced = Self::slice_body_for_invariant(&body.stmts, invariant, loop_var);
-        let to_encode: &[Stmt] = sliced.as_deref().unwrap_or(&body.stmts);
         if let Err(why) =
-            self.trace_body_statements(to_encode, &mut versions_pres, &mut decls_pres, &mut body_assertions, &mut requirements)
+            self.trace_loop_body(&body.stmts, invariant, loop_var, &mut versions_pres, &mut decls_pres, &mut body_assertions, &mut requirements)
         {
             return self.smt_unmodellable(span.line, invariant, &why);
         }

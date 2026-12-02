@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdarg.h>
+#include <errno.h>
 #include <sys/mman.h>
 #include "shadowplay_gui.h"
 
@@ -73,12 +74,24 @@ static inline uint32_t ystr_hash_fn(void* p) {
     return (uint32_t)((val ^ (val >> 16)) & (YSTR_HASH_SIZE - 1));
 }
 
+static size_t g_ystr_count = 0;
+
+// The table is never allowed to fill: a full one made this loop, and
+// is_valid_ystr's, run forever (a program printing a string literal more
+// than 1,048,576 times never returned). Strings are never freed, so a
+// program making that many stops with a message instead.
 static void register_ystr(void* p) {
     uint32_t h = ystr_hash_fn(p);
     while (g_ystr_hash[h] != NULL) {
         if (g_ystr_hash[h] == p) return;
         h = (h + 1) & (YSTR_HASH_SIZE - 1);
     }
+    if (g_ystr_count >= YSTR_HASH_SIZE - YSTR_HASH_SIZE / 8) {
+        printf("Y: out of memory: more than %d strings made (the runtime never frees one)\n",
+               (int)(YSTR_HASH_SIZE - YSTR_HASH_SIZE / 8));
+        exit(1);
+    }
+    g_ystr_count++;
     g_ystr_hash[h] = p;
 }
 
@@ -407,10 +420,111 @@ int64_t str_to_i64(int32_t s) {
     return strtoll(str->data, NULL, 10);
 }
 
+// A program's command-line arguments and whole files, for the LLVM backend's
+// `args_len()`, `arg(i)` and `read_file(&path)` (its IO_HELPERS make the bytes
+// a typed `Vec<U8>`: a malloc'd buffer, its length and its capacity). Any
+// failure stops the program with the line and the reason, exit code 1.
+static int ysu_saved_argc = 0;
+static char** ysu_saved_argv = NULL;
+
+int64_t ysu_args_len(void) {
+    return ysu_saved_argc > 1 ? (int64_t)ysu_saved_argc - 1 : 0;
+}
+
+static void* ysu_copy_bytes(const char* src, size_t n, int64_t* out_len, int64_t* out_cap) {
+    char* d = malloc(n ? n : 1);
+    if (!d) { printf("Y: out of memory\n"); exit(1); }
+    if (n) memcpy(d, src, n);
+    *out_len = (int64_t)n;
+    *out_cap = (int64_t)n;
+    return d;
+}
+
+// Argument i, 0 the first after the program's name.
+void* ysu_arg_bytes(int64_t i, int32_t line, int64_t* out_len, int64_t* out_cap) {
+    int64_t n = ysu_args_len();
+    if (i < 0 || i >= n) {
+        printf("Y: line %d: argument %lld asked for, and the program has %lld\n", line, (long long)i, (long long)n);
+        exit(1);
+    }
+    const char* a = ysu_saved_argv[i + 1];
+    return ysu_copy_bytes(a, strlen(a), out_len, out_cap);
+}
+
+// The whole file named by the `len` bytes at `path`.
+void* ysu_read_file(const char* path, int64_t len, int32_t line, int64_t* out_len, int64_t* out_cap) {
+    if (len <= 0 || memchr(path, 0, (size_t)len)) {
+        printf("Y: line %d: read_file: the name is empty or holds a 0 byte\n", line);
+        exit(1);
+    }
+    char* name = malloc((size_t)len + 1);
+    if (!name) { printf("Y: out of memory\n"); exit(1); }
+    memcpy(name, path, (size_t)len);
+    name[len] = 0;
+    FILE* f = fopen(name, "rb");
+    if (!f) {
+        printf("Y: line %d: cannot read the file '%s': %s\n", line, name, strerror(errno));
+        exit(1);
+    }
+    size_t cap = 1 << 16, n = 0;
+    char* d = malloc(cap);
+    if (!d) { printf("Y: out of memory reading '%s'\n", name); exit(1); }
+    for (;;) {
+        if (n == cap) {
+            if (cap > SIZE_MAX / 2) { printf("Y: out of memory reading '%s'\n", name); exit(1); }
+            char* g = realloc(d, cap * 2);
+            if (!g) { printf("Y: out of memory reading '%s'\n", name); exit(1); }
+            d = g;
+            cap *= 2;
+        }
+        size_t got = fread(d + n, 1, cap - n, f);
+        n += got;
+        if (got == 0) break;
+    }
+    if (ferror(f)) {
+        printf("Y: line %d: an error reading the file '%s'\n", line, name);
+        exit(1);
+    }
+    fclose(f);
+    free(name);
+    *out_len = (int64_t)n;
+    *out_cap = (int64_t)cap;
+    return d;
+}
+
+// Writes (append 0) or appends (1) the n bytes at `data` to the file named by
+// the `len` bytes at `path`.
+void ysu_write_file(const char* path, int64_t len, const char* data, int64_t n, int32_t append, int32_t line) {
+    if (len <= 0 || memchr(path, 0, (size_t)len)) {
+        printf("Y: line %d: %s: the name is empty or holds a 0 byte\n", line, append ? "append_file" : "write_file");
+        exit(1);
+    }
+    char* name = malloc((size_t)len + 1);
+    if (!name) { printf("Y: out of memory\n"); exit(1); }
+    memcpy(name, path, (size_t)len);
+    name[len] = 0;
+    FILE* f = fopen(name, append ? "ab" : "wb");
+    if (!f) {
+        printf("Y: line %d: cannot write the file '%s': %s\n", line, name, strerror(errno));
+        exit(1);
+    }
+    if (n > 0 && fwrite(data, 1, (size_t)n, f) != (size_t)n) {
+        printf("Y: line %d: cannot write the file '%s': %s\n", line, name, strerror(errno));
+        exit(1);
+    }
+    if (fclose(f) != 0) {
+        printf("Y: line %d: cannot write the file '%s': %s\n", line, name, strerror(errno));
+        exit(1);
+    }
+    free(name);
+}
+
 // Entry Point
 int32_t ysu_main(void);
 #ifndef Y_NO_MAIN
 int main(int argc, char** argv) {
+    ysu_saved_argc = argc;
+    ysu_saved_argv = argv;
     init_allocator();
     size_t stack_size = 4 * 1024 * 1024; // 4 MB stack
     void* stack_alloc = ymalloc(stack_size);

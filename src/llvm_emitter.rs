@@ -339,6 +339,13 @@ pub struct LlvmEmitter {
     /// A typed `Vec<T>` was used: its helpers (`VEC_HELPERS`) and messages are
     /// defined at the end of the module.
     needs_vec: bool,
+    /// `args_len`, `arg`, `read_file`, `write_file` or `append_file` was
+    /// called: their helpers (`IO_HELPERS`) and the runtime's declarations
+    /// are added at the end.
+    needs_io: bool,
+    /// `print` or `println` of a literal went straight to `printf`, then
+    /// `fflush`, which is declared at the end.
+    needs_fflush: bool,
     /// Each `@ZeroDrift` accumulator's declared `@bounds`, in its fixed-point
     /// representation; tested after every store to it.
     drift_range: BTreeMap<String, (i128, i128)>,
@@ -532,6 +539,68 @@ done:
 /// elements and empties the header but keeps it: a vector freed through one
 /// handle and indexed through another is empty, so the index check stops the
 /// program instead of reading freed memory.
+/// A program's command-line arguments and whole files, as typed byte vectors
+/// (`args_len()`, `arg(i)`, `read_file(&path)`). The runtime (`c_src/runtime.c`)
+/// keeps `main`'s arguments and does the reading in C; every failure there
+/// (an argument past the last, a file that cannot be read) stops the program
+/// with the line and the reason. The bytes arrive in a `malloc`ed buffer
+/// that becomes a vector's elements here, so the header's layout stays in this
+/// file. Needs `VEC_HELPERS` (`__y_vec_new`).
+const IO_HELPERS: &str = "
+declare i64 @ysu_args_len()
+declare ptr @ysu_arg_bytes(i64, i32, ptr, ptr)
+declare ptr @ysu_read_file(ptr, i64, i32, ptr, ptr)
+declare void @ysu_write_file(ptr, i64, ptr, i64, i32, i32)
+
+define internal ptr @__y_bytes_vec(ptr %d, i64 %n, i64 %c) {
+entry:
+  %h = call ptr @__y_vec_new()
+  store ptr %d, ptr %h, align 8
+  %lp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 1
+  store i64 %n, ptr %lp, align 8
+  %cp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 2
+  store i64 %c, ptr %cp, align 8
+  ret ptr %h
+}
+
+define internal ptr @__y_arg(i64 %i, i32 %line) noinline {
+entry:
+  %lenp = alloca i64, align 8
+  %capp = alloca i64, align 8
+  %d = call ptr @ysu_arg_bytes(i64 %i, i32 %line, ptr %lenp, ptr %capp)
+  %n = load i64, ptr %lenp, align 8
+  %c = load i64, ptr %capp, align 8
+  %h = call ptr @__y_bytes_vec(ptr %d, i64 %n, i64 %c)
+  ret ptr %h
+}
+
+define internal ptr @__y_read_file(ptr %path, i32 %line) noinline {
+entry:
+  %lenp = alloca i64, align 8
+  %capp = alloca i64, align 8
+  %pd = load ptr, ptr %path, align 8
+  %plp = getelementptr inbounds { ptr, i64, i64 }, ptr %path, i32 0, i32 1
+  %pl = load i64, ptr %plp, align 8
+  %d = call ptr @ysu_read_file(ptr %pd, i64 %pl, i32 %line, ptr %lenp, ptr %capp)
+  %n = load i64, ptr %lenp, align 8
+  %c = load i64, ptr %capp, align 8
+  %h = call ptr @__y_bytes_vec(ptr %d, i64 %n, i64 %c)
+  ret ptr %h
+}
+
+define internal void @__y_write_file(ptr %path, ptr %bytes, i32 %append, i32 %line) noinline {
+entry:
+  %pd = load ptr, ptr %path, align 8
+  %plp = getelementptr inbounds { ptr, i64, i64 }, ptr %path, i32 0, i32 1
+  %pl = load i64, ptr %plp, align 8
+  %bd = load ptr, ptr %bytes, align 8
+  %blp = getelementptr inbounds { ptr, i64, i64 }, ptr %bytes, i32 0, i32 1
+  %bl = load i64, ptr %blp, align 8
+  call void @ysu_write_file(ptr %pd, i64 %pl, ptr %bd, i64 %bl, i32 %append, i32 %line)
+  ret void
+}
+";
+
 const VEC_HELPERS: &str = "
 define internal ptr @__y_vec_new() {
 entry:
@@ -833,6 +902,8 @@ impl LlvmEmitter {
             needs_bounds_messages: false,
             needs_operand_scan: false,
             needs_vec: false,
+            needs_io: false,
+            needs_fflush: false,
             drift_range: BTreeMap::new(),
             debug: None,
         }
@@ -2614,6 +2685,12 @@ impl LlvmEmitter {
             }
             self.output.push_str(VEC_HELPERS);
             self.output.push_str(VEC_TBAA);
+        }
+        if self.needs_io {
+            self.output.push_str(IO_HELPERS);
+        }
+        if self.needs_fflush && !self.output.contains("declare i32 @fflush(") {
+            self.wln("declare i32 @fflush(ptr)");
         }
 
         // Metadata node `!0`, referenced by `!uniform_branch` on loop branches.
@@ -6789,6 +6866,27 @@ representation, and whether that is lossless depends on the expression.",
                 if let Some(v) = self.try_emit_vec_call(func, args, span.line) {
                     return v;
                 }
+                // `print("text")` and `println("text")` with the C runtime:
+                // the bytes straight to printf, flushed as the runtime's
+                // print is. Through the runtime each evaluation made a string
+                // object that is never freed and is registered in a table of
+                // 1,048,576 slots: the 1,048,577th print never returned.
+                if let (Expr::Ident(name, _), [Expr::StringLit(text, _)]) = (&**func, args.as_slice()) {
+                    if (name == "print" || name == "println")
+                        && !self.fn_llvm_params.contains_key(name)
+                        && self.host_runtime_symbols.is_empty()
+                    {
+                        let fmt = self.register_string(if name == "print" { "%s" } else { "%s\n" });
+                        let g = self.register_string(text);
+                        let t = self.fresh_tmp();
+                        writeln!(&mut self.output, "  {} = call i32 (ptr, ...) @printf(ptr {}, ptr {})", t, fmt, g)
+                            .unwrap();
+                        let f = self.fresh_tmp();
+                        writeln!(&mut self.output, "  {} = call i32 @fflush(ptr null)", f).unwrap();
+                        self.needs_fflush = true;
+                        return "%_void".to_string();
+                    }
+                }
                 let func_name = self.emit_call_target(func);
 
                 // C's printf, unless the program defines its own.
@@ -7464,6 +7562,12 @@ representation, and whether that is lossless depends on the expression.",
     /// The type of a typed vector's call: LLVM's, or Y's with `ast`.
     fn vec_call_type(&self, func: &Expr, ast: bool) -> Option<String> {
         match func {
+            Expr::Ident(name, _) if !self.fn_llvm_params.contains_key(name) => match name.as_str() {
+                "args_len" => Some(if ast { "I64".into() } else { "i64".into() }),
+                "arg" | "read_file" => Some(if ast { "Vec<U8>".into() } else { "ptr".into() }),
+                "write_file" | "append_file" => Some(if ast { "Void".into() } else { "void".into() }),
+                _ => None,
+            },
             Expr::Path { namespace, member, .. } if namespace == "Vec" && member == "new" => {
                 Some(if ast { "Vec".into() } else { "ptr".into() })
             }
@@ -7537,6 +7641,48 @@ representation, and whether that is lossless depends on the expression.",
 
     /// `Vec::new()` and a typed vector's methods, inline.
     fn try_emit_vec_call(&mut self, func: &Expr, args: &[Expr], line: usize) -> Option<String> {
+        // `args_len()`, `arg(i)` and `read_file(&path)`, unless the program
+        // defines a function of that name.
+        if let Expr::Ident(name, _) = func {
+            if self.fn_llvm_params.contains_key(name) {
+                return None;
+            }
+            let t = match (name.as_str(), args) {
+                ("args_len", []) => {
+                    let t = self.fresh_tmp();
+                    writeln!(&mut self.output, "  {} = call i64 @ysu_args_len()", t).unwrap();
+                    t
+                }
+                ("arg", [i]) => {
+                    let i = self.emit_vec_index_i64(i);
+                    let t = self.fresh_tmp();
+                    writeln!(&mut self.output, "  {} = call ptr @__y_arg(i64 {}, i32 {})", t, i, line).unwrap();
+                    t
+                }
+                ("read_file", [path]) => {
+                    let h = self.emit_expr(path, None, None);
+                    let t = self.fresh_tmp();
+                    writeln!(&mut self.output, "  {} = call ptr @__y_read_file(ptr {}, i32 {})", t, h, line).unwrap();
+                    t
+                }
+                ("write_file" | "append_file", [path, bytes]) => {
+                    let p = self.emit_expr(path, None, None);
+                    let b = self.emit_expr(bytes, None, None);
+                    let append = i32::from(name == "append_file");
+                    writeln!(
+                        &mut self.output,
+                        "  call void @__y_write_file(ptr {}, ptr {}, i32 {}, i32 {})",
+                        p, b, append, line
+                    )
+                    .unwrap();
+                    "%_void".to_string()
+                }
+                _ => return None,
+            };
+            self.needs_io = true;
+            self.needs_vec = true;
+            return Some(t);
+        }
         if let Expr::Path { namespace, member, .. } = func {
             if namespace == "Vec" && member == "new" && args.is_empty() {
                 self.needs_vec = true;

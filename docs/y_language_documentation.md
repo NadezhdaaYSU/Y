@@ -628,6 +628,58 @@ The following table details how high-level Y structures map directly to target L
 Y provides a built-in runtime library for environment interaction, system allocations, file access, and vector manipulation:
 
 ### 8.1 File I/O
+
+**Arguments and whole files as bytes** (LLVM host executables, since
+2026-12-02), allowed in `@safe`:
+
+* **`args_len() -> I64`**: the number of command-line arguments after the
+  program's name.
+* **`arg(i) -> Vec<U8>`**: argument `i` (0 is the first after the name), its
+  bytes. An `i` outside `0..args_len()` stops the program: `Y: line N:
+  argument i asked for, and the program has n`, exit code 1.
+* **`read_file(&path) -> Vec<U8>`**: the whole file named by the bytes of
+  `path` (a `&Vec<U8>`, such as an argument). A file that cannot be read stops
+  the program with the line, the name and the reason (`Y: line N: cannot read
+  the file 'x': No such file or directory`), exit code 1; so does an empty
+  name or one holding a 0 byte. Pipes work (`/dev/stdin`).
+* **`write_file(&path, &bytes)`** and **`append_file(&path, &bytes)`**:
+  the bytes of a `&Vec<U8>` to the named file, which `write_file` empties
+  first. A file that cannot be written stops the program the same way
+  (`Y: line N: cannot write the file 'x': ...`). One call writes the whole
+  vector: a program writing much output collects it in a vector and appends
+  it in large pieces (`solver/cdcl.ysu` writes its proofs this way), where
+  `print_int` and `print` each flush stdout.
+
+```ysu
+fn main() -> I32 {
+    if args_len() != 1 {
+        println("usage: count FILE");
+        return 2;
+    }
+    let name: Vec<U8> = arg(0);
+    let text: Vec<U8> = read_file(&name);
+    let mut lines: I64 = 0;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < text.len() {
+        if (text[i] as I64) == 10 {
+            lines = lines + 1;
+        }
+        i = i + 1;
+    }
+    print_int(lines);
+    return 0;
+}
+```
+
+The C runtime (`c_src/runtime.c`) keeps `main`'s arguments and does the
+reading; the JIT and the library have no such runtime, and a program using
+these there fails to load (`CPU JIT runtime symbol ... is unavailable`).
+A function of the program's own with one of these names is called instead.
+`solver/lrat_check.ysu` reads its formula and proof this way.
+
+**The C runtime's strings** (`@unsafe`):
+
 * **`yfile_read_to_string(path: ptr) -> ptr`**: Reads file contents to a string pointer.
 * **`yfile_write(path: ptr, content: ptr)`**: Writes string content to disk.
 
@@ -691,6 +743,18 @@ fn main() -> I32 {
   nothing about beyond their type (a length is 0 to 2^63 - 1), each read its
   own, so `while i < v.len()` is provable; and a vector's methods, or passing
   it to a function, cannot change the integer variables it tracks.
+* A vector declared inside a proved loop's body is known to be one there:
+  `f(&v)` hands out no reference to a variable the prover tracks (before
+  2026-12-02 the body's own vectors were unknown when it was verified, and
+  the loop was refused). A name the body declares as a vector in one branch
+  and as anything else in another is not exempt.
+* A store to an element, `v[i] = x`, changes no variable, so the prover
+  still verifies only the statements its invariant reads (before, any such
+  store made it encode the whole body, and an overflow it could not rule out
+  in a statement the invariant never reads failed the proof).
+* An integer cast in a proved expression, `b[i] as I64`, is the same number
+  when it fits: always for a wider type; for a narrower one the fit is an
+  obligation, so a cast that can wrap is refused, not assumed.
 * A `&mut Vec<T>` (or any `&mut T`) may be passed where a `&T` is expected.
 * Not yet: vectors of structs or of vectors, vectors as struct fields.
 * Speed (Zen 5, one core, `docs/benchmarks/y_vec_vs_c_2026-12-02`): a
@@ -712,6 +776,14 @@ fn main() -> I32 {
 * **`exit(code: i32)`**: Aborts execution.
 * **`println(s: ptr)`**: Prints a string to stdout with a trailing newline.
 * **`print_int(val: i64)`**: Prints an integer.
+* `print`, `println` and `print_int` flush stdout after each call.
+  `print("text")` and `println("text")` with a literal hand it to `printf`
+  directly (since 2026-12-02). Until then each evaluation made a runtime
+  string that is never freed and is registered in a table of 1,048,576
+  slots, and the 1,048,577th `print(" ")` in a loop never returned. Other
+  strings the runtime makes (`let s: String = "x";` in a loop) are still
+  never freed; past 917,504 of them the program stops with `Y: out of
+  memory: more than 917504 strings made`, where it used to hang.
 
 ---
 
