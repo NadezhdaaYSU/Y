@@ -1,0 +1,33 @@
+fn main() -> I32 {
+    let n: I64 = 4000000;
+    let mut perm: Vec<I32> = Vec::new();
+    let mut data: Vec<I32> = Vec::new();
+    let mut x: I64 = 12345;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < n {
+        x = (x * 1103515245 + 12345) % 2147483648;
+        perm.push((x % n) as I32);
+        data.push((i % 7) as I32);
+        i = i + 1;
+    }
+    let mut s: I64 = 0;
+    let mut r: I64 = 0;
+    @invariant(r >= 0)
+    while r < 20 {
+        let mut j: I64 = 0;
+        @invariant(j >= 0)
+        while j < n {
+            let k: I32 = perm[j];
+            s = s + (data[k] as I64);
+            data[k] = (data[k] + 1) % 7;
+            j = j + 1;
+        }
+        r = r + 1;
+    }
+    print_int(s);
+    println("");
+    perm.free();
+    data.free();
+    return 0;
+}

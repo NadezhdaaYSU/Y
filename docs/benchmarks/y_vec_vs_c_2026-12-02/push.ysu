@@ -1,0 +1,20 @@
+fn main() -> I32 {
+    let mut total: I64 = 0;
+    let mut r: I64 = 0;
+    @invariant(r >= 0)
+    while r < 20 {
+        let mut v: Vec<I64> = Vec::new();
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < 10000000 {
+            v.push(i);
+            i = i + 1;
+        }
+        total = total + v.len() + v[9999999];
+        v.free();
+        r = r + 1;
+    }
+    print_int(total);
+    println("");
+    return 0;
+}

@@ -643,6 +643,62 @@ Y provides a built-in runtime library for environment interaction, system alloca
 > **Note**: In the lower-level runtime C API bindings (§8.2), string operations accept raw pointer handles (`ptr`), whereas `String` is the primitive high-level Y type in source syntax (`String` is backed internally by a heap-allocated `ptr` byte buffer).
 
 ### 8.3 Vector Types
+
+**Typed vectors, `Vec<T>`** (LLVM host backend, since 2026-12-02), T one of
+`I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 bool`: a growable array whose
+operations are emitted inline, allowed in `@safe`.
+
+```ysu
+fn sum(v: &Vec<I32>) -> I64 {
+    let mut s: I64 = 0;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < v.len() {
+        s = s + (v[i] as I64);
+        i = i + 1;
+    }
+    return s;
+}
+
+fn main() -> I32 {
+    let mut v: Vec<I32> = Vec::new();   // the element type is the annotation's
+    v.push(3);
+    v.push(4);
+    v[0] += 10;                         // 13
+    let last: I32 = v.pop();            // 4
+    print_int(sum(&v));                 // 13
+    v.free();
+    return 0;
+}
+```
+
+* `Vec::new()`, `v.push(x)`, `v.pop()`, `v.len()` (an `I64`), `v.clear()`,
+  `v.reserve(n)` (room for `n` more), `v.free()`, `v[i]` and `v[i] = x`.
+* **Every index is checked when the program runs**: an index outside
+  `0..len` stops the program with `Y: line N: index i is outside a Vec of
+  length n`, and `pop` of an empty vector with `pop from an empty Vec`. So no
+  `@bounds` is needed to index one in `@safe`.
+* A vector is a handle: `&v` and `&mut v` pass it, and a function that takes
+  `&mut Vec<T>` changes the caller's vector. Changing one through a shared
+  `&Vec<T>` is refused. `free` releases the elements and empties the vector:
+  reading it afterwards, through any handle, stops at the index check.
+* **Refused**: a reference to an element (`&mut v[i]`: the elements move
+  when the vector grows), `Vec::new()` without an annotated element type, a
+  push of another type, a float index.
+* **Order**: in `v[i] = f(&mut v)` the value is evaluated first, so a value
+  that grows the vector cannot leave the store pointing at moved memory.
+* The invariant prover treats `v.len()` and `v[i]` as values it knows
+  nothing about beyond their type (a length is 0 to 2^63 - 1), each read its
+  own, so `while i < v.len()` is provable; and a vector's methods, or passing
+  it to a function, cannot change the integer variables it tracks.
+* Not yet: vectors of structs or of vectors, vectors as struct fields, a
+  `&mut Vec<T>` where a `&Vec<T>` is expected (pass `&mut`).
+* Speed (Zen 5, one core, `docs/benchmarks/y_vec_vs_c_2026-12-02`): a
+  sequential sum, a random gather and 10 million pushes take the same time
+  as C at `-O2 -march=native` with no checks; a DPLL SAT solver 1.37x C's.
+
+**The C runtime's untyped vector** (`Vec_new(elem_size)`, `@unsafe`):
+
 * **`yvec_new(capacity: i64) -> ptr`**: Allocates a new vector.
 * **`yvec_push(vec: ptr, item: ptr)`**: Appends an item.
 * **`yvec_get(vec: ptr, idx: i64) -> ptr`**: Retrieves element pointer.

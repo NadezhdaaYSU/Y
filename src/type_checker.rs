@@ -216,6 +216,9 @@ impl ScopeFrame {
     }
 }
 
+/// The element types a typed `Vec<T>` stores inline in the host backend.
+pub const TYPED_VEC_ELEMENTS: [&str; 11] = ["I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64", "F32", "F64", "bool"];
+
 pub struct TypeChecker {
     // Unified scope stack: each frame holds all per-variable data
     scopes: Vec<ScopeFrame>,
@@ -249,6 +252,13 @@ pub struct TypeChecker {
     assumptions: Vec<Assumption>,
     /// The assumptions of every range an SMT query was given as a fact.
     smt_trust: std::cell::Cell<u64>,
+    /// Declarations of the fresh symbols `expr_to_smt` made (a typed vector's
+    /// `len()`, one per call site), added to every query.
+    smt_fresh: std::cell::RefCell<std::collections::BTreeSet<String>>,
+    /// Numbers the fresh symbols, so that two encodings of one expression
+    /// (an invariant assumed at an iteration's start and checked at its end)
+    /// are two unknowns: the vector may have changed in between.
+    smt_fresh_count: std::cell::Cell<usize>,
     /// Why the invariant just checked was NOT verified, when
     /// `Y_ALLOW_UNVERIFIED_INVARIANTS` let the program through anyway.
     unverified: Option<String>,
@@ -290,6 +300,8 @@ blockIdx.y and .z < 65535)"
                     .to_string(),
             }],
             smt_trust: std::cell::Cell::new(0),
+            smt_fresh: std::cell::RefCell::new(std::collections::BTreeSet::new()),
+            smt_fresh_count: std::cell::Cell::new(0),
             unverified: None,
             index_sites: std::collections::BTreeMap::new(),
         }
@@ -443,6 +455,148 @@ not know its length",
     }
 
     /// Note a visit to an index site.
+    /// The element type of a typed vector, `Vec<T>` or a reference to one,
+    /// T a scalar the host backend stores inline (`TYPED_VEC_ELEMENTS`).
+    fn typed_vec_elem(ty: &SemanticType) -> Option<SemanticType> {
+        let ty = match ty {
+            SemanticType::Reference { inner, .. } => &**inner,
+            other => other,
+        };
+        match ty {
+            SemanticType::Vector(inner, _) => match &**inner {
+                SemanticType::Primitive(p) if TYPED_VEC_ELEMENTS.contains(&p.as_str()) => Some((**inner).clone()),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// Whether `expr` names a variable that is a typed vector or a reference
+    /// to one.
+    fn is_typed_vec_ident(&self, expr: &Expr) -> bool {
+        match expr {
+            Expr::Ident(name, _) => self.lookup_var(name).is_some_and(|t| Self::typed_vec_elem(t).is_some()),
+            _ => false,
+        }
+    }
+
+    /// The machine integer type of a typed vector's elements (an integer
+    /// vector's; floats and bools are not modelled).
+    fn vec_elem_smt_type(&self, base: &Expr) -> Result<SmtInt, String> {
+        let Expr::Ident(name, _) = base else { return Err("not a vector".into()) };
+        match self.lookup_var(name).and_then(Self::typed_vec_elem) {
+            Some(SemanticType::Primitive(p)) => {
+                SmtInt::named(&p).ok_or_else(|| format!("a `Vec<{p}>` element is not a modelled integer"))
+            }
+            _ => Err(format!("`{name}` is not a typed vector")),
+        }
+    }
+
+    fn next_fresh(&self) -> usize {
+        let k = self.smt_fresh_count.get();
+        self.smt_fresh_count.set(k + 1);
+        k
+    }
+
+    /// `v.len()` with `v` a typed vector (the callee part of the call).
+    fn is_vec_len(&self, func: &Expr) -> bool {
+        matches!(func, Expr::MemberAccess { base, member, .. } if member == "len" && self.is_typed_vec_ident(base))
+    }
+
+    /// `run_z3` with the fresh symbols' declarations first. Each is unique
+    /// to its call site, so declaring every one made so far in each query
+    /// is harmless: an unused constant is no fact about anything.
+    fn z3(&self, query: &str) -> Result<String, String> {
+        let fresh: Vec<String> = self.smt_fresh.borrow().iter().cloned().collect();
+        let decls: Vec<&String> = fresh.iter().filter(|d| d.starts_with("(declare-const")).collect();
+        let facts: Vec<&String> = fresh.iter().filter(|d| !d.starts_with("(declare-const")).collect();
+        let mut q = String::new();
+        for d in decls.into_iter().chain(facts) {
+            q.push_str(d);
+            q.push('\n');
+        }
+        q.push_str(query);
+        run_z3(&q)
+    }
+
+    fn is_integer_primitive(p: &str) -> bool {
+        matches!(
+            p,
+            "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "i8" | "i16" | "i32" | "i64" | "u8"
+                | "u16" | "u32" | "u64" | "usize" | "isize"
+        )
+    }
+
+    /// `v.push(x)`, `v.pop()`, `v.len()`, `v.clear()`, `v.reserve(n)`,
+    /// `v.free()` on a typed vector `name`; `shared`: reached through a `&`
+    /// reference, which may not change it.
+    fn check_vec_method(
+        &mut self,
+        name: &str,
+        elem: &SemanticType,
+        shared: bool,
+        member: &str,
+        args: &[Expr],
+        span: &Span,
+    ) -> SemanticType {
+        let (arity, result, changes) = match member {
+            "push" => (1, SemanticType::Void, true),
+            "pop" => (0, elem.clone(), true),
+            "len" => (0, SemanticType::Primitive("I64".into()), false),
+            "clear" | "free" => (0, SemanticType::Void, true),
+            "reserve" => (1, SemanticType::Void, true),
+            _ => {
+                self.errors.push(format!(
+                    "Line {}: `Vec` has no method `{}` (it has push, pop, len, clear, reserve and free).",
+                    span.line, member
+                ));
+                for arg in args {
+                    self.check_expr(arg);
+                }
+                return SemanticType::Unknown;
+            }
+        };
+        if args.len() != arity {
+            self.errors.push(format!(
+                "Line {}: `{}.{}` takes {} argument{}, not {}.",
+                span.line,
+                name,
+                member,
+                arity,
+                if arity == 1 { "" } else { "s" },
+                args.len()
+            ));
+        }
+        if changes && shared {
+            self.errors.push(format!(
+                "Line {}: `{}.{}` changes the vector, and `{}` is a shared reference (`&`); pass `&mut`.",
+                span.line, name, member, name
+            ));
+        }
+        for arg in args {
+            let expect = if member == "push" { elem.clone() } else { SemanticType::Primitive("I64".into()) };
+            let got = self.check_expr_with_expected(arg, Some(&expect));
+            self.reject_transfer_escape(&got, &arg.span(), "as a vector's argument");
+            let ok = match (member, &got) {
+                (_, SemanticType::Unknown) => true,
+                ("push", g) => self.types_are_compatible(g, elem),
+                (_, SemanticType::Primitive(p)) => Self::is_integer_primitive(p),
+                _ => false,
+            };
+            if !ok {
+                self.errors.push(format!(
+                    "Line {}: `{}.{}` takes {}, not `{}`.",
+                    span.line,
+                    name,
+                    member,
+                    if member == "push" { format!("a `{}`", Self::semantic_type_name(elem)) } else { "an integer".into() },
+                    Self::semantic_type_name(&got)
+                ));
+            }
+        }
+        result
+    }
+
     fn note_index(&mut self, expr: &Expr, span: &Span, size: Option<usize>, base: &SemanticType, proving: Option<Interval>) {
         let item = self.current_item.clone();
         let entry = self.index_sites.entry((span.line, span.col)).or_insert_with(|| IndexSite {
@@ -994,6 +1148,12 @@ not know its length",
             // are CUDA launch-configuration limits and nothing more. Widening
             // a `max` is safe (it weakens what can be concluded); narrowing
             // one, or raising a `min`, would not be.
+            // A typed vector's length is what any length can be, 0 to
+            // 2^63 - 1: `len` starts at 0, `pop` stops the program at 0, and
+            // it never passes the capacity `malloc` gave. No assumption.
+            Expr::Call { func, args, .. } if args.is_empty() && self.is_vec_len(func) => {
+                Some(Interval { min: 0, max: i64::MAX, trust: 0 })
+            }
             Expr::Call { func, args, .. } if args.is_empty() => match &**func {
                 Expr::Ident(name, _) => gpu_index_interval(name),
                 _ => None,
@@ -2873,7 +3033,9 @@ so the stored value is tested and a value outside the range stops the program"
         // Without an alias/effect model, a callee receiving a reference can
         // invalidate any caller range fact. Keeping an initializer's interval
         // after `bump(saved_reference)` can prove a false loop-entry invariant.
-        if arg_types.iter().any(|ty| self.type_contains_reference(ty))
+        // A typed vector, or a reference to one, reaches only the vector's
+        // own memory (`takes_reference`), so it invalidates no range fact.
+        if arg_types.iter().any(|ty| self.type_contains_reference(ty) && Self::typed_vec_elem(ty).is_none())
             || args.iter().any(|arg| self.takes_reference(arg))
         {
             self.invalidate_aliased_intervals();
@@ -2969,6 +3131,14 @@ so the stored value is tested and a value outside the range stops the program"
                     }
                 }
                 if let Expr::MemberAccess { base, member, .. } = &**func {
+                    if let Expr::Ident(name, _) = &**base {
+                        if let Some(ty) = self.lookup_var(name).cloned() {
+                            if let Some(elem) = Self::typed_vec_elem(&ty) {
+                                let shared = matches!(ty, SemanticType::Reference { mutable: false, .. });
+                                return self.check_vec_method(name, &elem, shared, member, args, &span);
+                            }
+                        }
+                    }
                     if member == "wait" {
                         return self.check_wait_call(base, args, &span);
                     }
@@ -2992,6 +3162,23 @@ so the stored value is tested and a value outside the range stops the program"
                         }
                         // Prototype read evaluation guarantees String return
                         return SemanticType::Primitive("String".into());
+                    }
+                    if namespace == "Vec" && member == "new" && args.is_empty() {
+                        // A typed vector (`let v: Vec<I32> = Vec::new();`): its
+                        // element type is the annotation's. `Vec_new(size)`,
+                        // the C runtime's untyped vector, is another function.
+                        if let Some(t) = expected_type {
+                            if Self::typed_vec_elem(t).is_some() && !matches!(t, SemanticType::Reference { .. }) {
+                                return t.clone();
+                            }
+                        }
+                        self.errors.push(format!(
+                            "Line {}: `Vec::new()` takes its element type from an annotation, \
+                             `let v: Vec<T> = Vec::new();`, with T one of {}.",
+                            span.line,
+                            TYPED_VEC_ELEMENTS.join(", ")
+                        ));
+                        return SemanticType::Unknown;
                     }
                     if namespace == "Vec" || namespace == "String" {
                         for arg in args {
@@ -3148,6 +3335,23 @@ so the stored value is tested and a value outside the range stops the program"
                     other => other,
                 };
 
+                if let Some(elem) = Self::typed_vec_elem(&base_ty) {
+                    // Every index of a `Vec<T>` is compared with its length
+                    // when the program runs, and one outside stops it: no
+                    // static bound is needed, in `@safe` either.
+                    if !matches!(&index_ty, SemanticType::Primitive(p) if Self::is_integer_primitive(p))
+                        && index_ty != SemanticType::Unknown
+                    {
+                        self.errors.push(format!(
+                            "Line {}: a `Vec` index must be an integer, not `{}`.",
+                            span.line,
+                            Self::semantic_type_name(&index_ty)
+                        ));
+                    }
+                    self.note_index(expr, &span, None, &base_ty, None);
+                    return elem;
+                }
+
                 if let SemanticType::Array { element, size } = &base_ty {
                     INDEX_ARRAY_SIZES.with(|map| {
                         map.borrow_mut().insert((span.line, span.col), *size);
@@ -3284,6 +3488,18 @@ so the stored value is tested and a value outside the range stops the program"
                 }
                 let operand_ty = self.check_expr_with_expected(operand, expected_type);
                 self.reject_transfer_escape(&operand_ty, &operand.span(), "in a unary expression");
+                if let (crate::ast::UnaryOp::Ref { .. }, Expr::Index { base, .. }) = (op, &**operand) {
+                    if self.is_typed_vec_ident(base) {
+                        // A vector's elements move when it grows, so an
+                        // address of one would dangle; and the invariant
+                        // prover relies on no reference reaching them.
+                        self.errors.push(format!(
+                            "Line {}: a reference to a `Vec` element is refused: the element moves when \
+                             the vector grows. Read it into a variable, or pass the vector and the index.",
+                            span.line
+                        ));
+                    }
+                }
                 // Every unary expression used to be `Unknown`, which is the
                 // same hole as `Type::Reference` above and had to be closed
                 // with it: fixing only the annotation leaves the initialiser
@@ -3723,6 +3939,10 @@ so the stored value is tested and a value outside the range stops the program"
                 Ok(self.smt_operand_types(left, right)?.0),
             Expr::Call { func, args, .. } if args.is_empty()
                 && matches!(&**func, Expr::Ident(name, _) if gpu_index_symbol(name).is_some()) => Ok(SmtInt::I32),
+            Expr::Call { func, args, .. } if args.is_empty() && self.is_vec_len(func) => {
+                SmtInt::named("I64").ok_or_else(|| "I64 is not a modelled integer type".to_string())
+            }
+            Expr::Index { base, .. } if self.is_typed_vec_ident(base) => self.vec_elem_smt_type(base),
             _ => Err("expression has no supported machine integer type".into()),
         }
     }
@@ -3862,6 +4082,32 @@ so the stored value is tested and a value outside the range stops the program"
             // This is the one place in this file that makes an obligation
             // EASIER, so the facts asserted alongside it (in
             // `gpu_index_bound`) must be hardware guarantees and nothing more.
+            // A typed vector's length: whatever it is at this evaluation. Each
+            // encoding is its own fresh symbol (not one per call site: an
+            // invariant is encoded at an iteration's start and again at its
+            // end, and one symbol for both would assume the length did not
+            // change), constrained only to what a length can be (0 to
+            // 2^63 - 1). Sound when the loop pushes, pops or frees, and it
+            // makes `while i < v.len()` checkable. This makes no obligation easier: the symbol is as
+            // unknown as any value the program could compute.
+            // A typed vector's element: any value of its type (each read its
+            // own symbol, as the vector may change between reads). Its index
+            // is checked when the program runs, not here.
+            Expr::Index { base, span, .. } if self.is_typed_vec_ident(base) => {
+                let ty = self.vec_elem_smt_type(base)?;
+                let sym = format!("vecelem_{}_{}_{}", span.line, span.col, self.next_fresh());
+                let mut fresh = self.smt_fresh.borrow_mut();
+                fresh.insert(format!("(declare-const {sym} Int)"));
+                fresh.insert(format!("(assert {})", Self::smt_in_range(&sym, ty)));
+                Ok(sym)
+            }
+            Expr::Call { func, args, span } if args.is_empty() && self.is_vec_len(func) => {
+                let sym = format!("veclen_{}_{}_{}", span.line, span.col, self.next_fresh());
+                let mut fresh = self.smt_fresh.borrow_mut();
+                fresh.insert(format!("(declare-const {sym} Int)"));
+                fresh.insert(format!("(assert (and (>= {sym} 0) (<= {sym} 9223372036854775807)))"));
+                Ok(sym)
+            }
             Expr::Call { func, args, .. } if args.is_empty() => match &**func {
                 Expr::Ident(name, _) => match gpu_index_symbol(name) {
                     Some(sym) => Ok(format!("{}_0", sym)),
@@ -4442,6 +4688,28 @@ model",
     /// as well as syntax: `bump(saved_reference)` can mutate exactly the same
     /// caller state as `bump(&mut x)`.
     fn takes_reference(&self, expr: &Expr) -> bool {
+        // A typed vector (`Vec<T>`, T a scalar) is a handle to memory of its
+        // own on the heap: its elements, never a variable of the caller. No
+        // expression yields an element's address (`&v[i]` is refused), so the
+        // handle, `&v`, its methods and its elements hand out no reference to
+        // anything the invariant prover tracks; only their other operands can.
+        match expr {
+            Expr::Ident(..) if self.is_typed_vec_ident(expr) => return false,
+            Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. } if self.is_typed_vec_ident(operand) => {
+                return false
+            }
+            Expr::Call { func, args, .. } => {
+                if let Expr::MemberAccess { base, .. } = &**func {
+                    if self.is_typed_vec_ident(base) {
+                        return args.iter().any(|e| self.takes_reference(e));
+                    }
+                }
+            }
+            Expr::Index { base, index, .. } if self.is_typed_vec_ident(base) => {
+                return self.takes_reference(index)
+            }
+            _ => {}
+        }
         if self.known_expr_type(expr).is_some_and(|ty| self.type_contains_reference(&ty)) {
             return true;
         }
@@ -4691,7 +4959,7 @@ anyway with invariants UNVERIFIED, set Y_ALLOW_UNVERIFIED_INVARIANTS=1.",
         let query = format!("{}\n{}\n(assert {})\n(assert (not {}))\n(check-sat)\n",
             declarations.join("\n"), preconditions.join("\n"), assumption,
             Self::smt_all(requirements, "true"));
-        match run_z3(&query) {
+        match self.z3(&query) {
             Ok(result) if result == "unsat" => true,
             Ok(result) => {
                 self.errors.push(format!("Line {}: [SMT Safety Verification Failed] Loop condition arithmetic is not provably representable for invariant `{}`. Z3 returned: {}",
@@ -4762,7 +5030,7 @@ tracked variable in a way this verifier cannot see",
             inv_init_smt
         );
 
-        match run_z3(&query_init) {
+        match self.z3(&query_init) {
             Ok(result) => {
                 if result != "unsat" {
                     self.errors.push(format!(
@@ -4831,7 +5099,7 @@ tracked variable in a way this verifier cannot see",
             inv_end_smt
         );
 
-        match run_z3(&query_pres) {
+        match self.z3(&query_pres) {
             Ok(result) => {
                 if result != "unsat" {
                     self.errors.push(format!(
@@ -4932,7 +5200,7 @@ tracked variable in a way this verifier cannot see",
             inv_init_smt
         );
 
-        match run_z3(&query_init) {
+        match self.z3(&query_init) {
             Ok(result) => {
                 if result != "unsat" {
                     self.errors.push(format!(
@@ -5044,7 +5312,7 @@ tracked variable in a way this verifier cannot see",
             inv_end_smt
         );
 
-        match run_z3(&query_pres) {
+        match self.z3(&query_pres) {
             Ok(result) => {
                 if result != "unsat" {
                     self.errors.push(format!(

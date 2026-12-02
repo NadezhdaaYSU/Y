@@ -329,6 +329,9 @@ pub struct LlvmEmitter {
     /// The exact GEMM scans its operands against their `@bounds` before it
     /// reads them, through one helper defined at the end of the module.
     needs_operand_scan: bool,
+    /// A typed `Vec<T>` was used: its helpers (`VEC_HELPERS`) and messages are
+    /// defined at the end of the module.
+    needs_vec: bool,
     /// Each `@ZeroDrift` accumulator's declared `@bounds`, in its fixed-point
     /// representation; tested after every store to it.
     drift_range: BTreeMap<String, (i128, i128)>,
@@ -448,7 +451,17 @@ fn ast_type_to_string(ty: &Type) -> String {
             let mut_str = if *mutable { "mut " } else { "" };
             format!("&{}{}", mut_str, ast_type_to_string(inner))
         }
-        Type::Generic { base, args: _, .. } => base.clone(),
+        // A typed vector keeps its element (`Vec<I32>`): its operations are
+        // emitted inline and need it. Every other generic reads as its base.
+        Type::Generic { base, args, .. } => {
+            if let (true, [GenericArg::Type(t)]) = (base == "Vec", args.as_slice()) {
+                let e = ast_type_to_string(t);
+                if crate::type_checker::TYPED_VEC_ELEMENTS.contains(&e.as_str()) {
+                    return format!("Vec<{}>", e);
+                }
+            }
+            base.clone()
+        }
         Type::Array {
             element, size: _, ..
         } => {
@@ -502,6 +515,123 @@ done:
   ret void
 }
 ";
+
+/// A typed `Vec<T>` is a pointer to a header `{ data, len, cap }` on the
+/// heap; its elements are at `data`, `len` of them in use. Its operations are
+/// emitted inline; these helpers are its cold paths. `free` releases the
+/// elements and empties the header but keeps it: a vector freed through one
+/// handle and indexed through another is empty, so the index check stops the
+/// program instead of reading freed memory.
+const VEC_HELPERS: &str = "
+define internal ptr @__y_vec_new() {
+entry:
+  %h = call ptr @malloc(i64 24)
+  %null = icmp eq ptr %h, null
+  br i1 %null, label %oom, label %ok
+oom:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_vec_oom)
+  call void @exit(i32 1)
+  unreachable
+ok:
+  store ptr null, ptr %h, align 8
+  %lp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 1
+  store i64 0, ptr %lp, align 8
+  %cp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 2
+  store i64 0, ptr %cp, align 8
+  ret ptr %h
+}
+
+define internal void @__y_vec_reserve(ptr %h, i64 %more, i64 %esz) {
+entry:
+  %lp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 1
+  %len = load i64, ptr %lp, align 8
+  %cp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 2
+  %cap = load i64, ptr %cp, align 8
+  %sum = call { i64, i1 } @llvm.uadd.with.overflow.i64(i64 %len, i64 %more)
+  %need = extractvalue { i64, i1 } %sum, 0
+  %wrap = extractvalue { i64, i1 } %sum, 1
+  br i1 %wrap, label %oom, label %check
+check:
+  %enough = icmp ule i64 %need, %cap
+  br i1 %enough, label %done, label %grow
+grow:
+  %dbl = shl i64 %cap, 1
+  %more_dbl = icmp ugt i64 %dbl, %need
+  %a = select i1 %more_dbl, i64 %dbl, i64 %need
+  %more_8 = icmp ugt i64 %a, 8
+  %b = select i1 %more_8, i64 %a, i64 8
+  %m = call { i64, i1 } @llvm.umul.with.overflow.i64(i64 %b, i64 %esz)
+  %bytes = extractvalue { i64, i1 } %m, 0
+  %ovf = extractvalue { i64, i1 } %m, 1
+  br i1 %ovf, label %oom, label %re
+re:
+  %d = load ptr, ptr %h, align 8
+  %nd = call ptr @realloc(ptr %d, i64 %bytes)
+  %null = icmp eq ptr %nd, null
+  br i1 %null, label %oom, label %store
+store:
+  store ptr %nd, ptr %h, align 8
+  store i64 %b, ptr %cp, align 8
+  br label %done
+oom:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_vec_oom)
+  call void @exit(i32 1)
+  unreachable
+done:
+  ret void
+}
+
+define internal void @__y_vec_oob(i32 %line, i64 %i, i64 %len) cold noreturn {
+entry:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_vec_oob, i32 %line, i64 %i, i64 %len)
+  call void @exit(i32 1)
+  unreachable
+}
+
+define internal void @__y_vec_empty(i32 %line) cold noreturn {
+entry:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_vec_empty, i32 %line)
+  call void @exit(i32 1)
+  unreachable
+}
+
+define internal void @__y_vec_free(ptr %h) {
+entry:
+  %d = load ptr, ptr %h, align 8
+  call void @free(ptr %d)
+  store ptr null, ptr %h, align 8
+  %lp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 1
+  store i64 0, ptr %lp, align 8
+  %cp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 2
+  store i64 0, ptr %cp, align 8
+  ret void
+}
+";
+
+/// Type-based alias information for typed vectors: a header (`data`, `len`,
+/// `cap`) and an element are different types, so a store to an element does
+/// not change a header and LLVM may keep a vector's length and data pointer in
+/// registers across element stores. Sound because a header is only ever
+/// accessed as a header and an element only as an element (`&v[i]` is
+/// refused; the helpers' untagged accesses alias everything). The numbers are
+/// far above the debug-info and `!0` nodes this backend writes.
+const VEC_TBAA: &str = "
+!90001 = !{!\"Y typed vectors\"}
+!90002 = !{!\"y.vec.header\", !90001, i64 0}
+!90003 = !{!90002, !90002, i64 0}
+!90004 = !{!\"y.vec.element\", !90001, i64 0}
+!90005 = !{!90004, !90004, i64 0}
+";
+const VEC_TBAA_ELEM: &str = ", !tbaa !90005";
+
+fn vec_elem_bytes(llvm: &str) -> u64 {
+    match llvm {
+        "i1" | "i8" => 1,
+        "i16" => 2,
+        "i32" | "float" => 4,
+        _ => 8,
+    }
+}
 
 impl LlvmEmitter {
     pub fn new() -> Self {
@@ -691,6 +821,7 @@ impl LlvmEmitter {
             needs_exact_gemm_module: None,
             needs_bounds_messages: false,
             needs_operand_scan: false,
+            needs_vec: false,
             drift_range: BTreeMap::new(),
             debug: None,
         }
@@ -2448,6 +2579,26 @@ impl LlvmEmitter {
         }
         if self.needs_operand_scan {
             self.output.push_str(OPERAND_SCAN);
+        }
+        if self.needs_vec {
+            for (global, text) in [
+                (".y_vec_oob", "Y: line %d: index %lld is outside a Vec of length %lld\n"),
+                (".y_vec_empty", "Y: line %d: pop from an empty Vec\n"),
+                (".y_vec_oom", "Y: out of memory growing a Vec\n"),
+            ] {
+                writeln!(
+                    &mut self.output,
+                    "@{global} = private unnamed_addr constant [{} x i8] c\"{}\\00\"",
+                    text.len() + 1,
+                    crate::cpu_gemm::llvm_escape(text)
+                )
+                .unwrap();
+            }
+            if !self.output.contains("declare ptr @realloc(") && !self.output.contains("define ptr @realloc(") {
+                self.wln("declare ptr @realloc(ptr, i64)");
+            }
+            self.output.push_str(VEC_HELPERS);
+            self.output.push_str(VEC_TBAA);
         }
 
         // Metadata node `!0`, referenced by `!uniform_branch` on loop branches.
@@ -5304,6 +5455,20 @@ representation, and whether that is lossless depends on the expression.",
                 let raw = self.q_value(value, fmt);
                 self.emit_store(&raw, &addr, &fmt.llvm());
             }
+            Stmt::Assign { target: Expr::Index { base, index, span: ispan }, value, .. }
+                if self.typed_vec_elem(base).is_some() =>
+            {
+                // The value first: evaluated after the element's address, a
+                // value that grows the vector (`v[0] = f(&mut v)`) would move
+                // its elements and the store would land in freed memory.
+                let (ety, _) = self.typed_vec_elem(base).unwrap();
+                let val = self.emit_expr(value, None, Some(ety.clone()));
+                let val_ty = self.infer_type(value);
+                let src_unsigned = self.expr_is_unsigned(value);
+                let coerced = self.emit_coerce_from(&val, &val_ty, &ety, src_unsigned);
+                let addr = self.emit_vec_elem_ptr(base, index, ispan.line, &ety);
+                writeln!(&mut self.output, "  store {} {}, ptr {}{}", ety, coerced, addr, VEC_TBAA_ELEM).unwrap();
+            }
             Stmt::Assign { target, value, .. } => {
                 let target_addr = self.emit_lvalue(target);
                 let dst_ty = self.infer_type(target);
@@ -5632,10 +5797,23 @@ representation, and whether that is lossless depends on the expression.",
             Stmt::CompoundAssign {
                 target, op, value, ..
             } => {
-                let addr = self.emit_lvalue(target);
-                let rhs = self.emit_expr(value, None, None);
+                // A vector's element: the value first (see `Stmt::Assign`).
+                let vec_target = matches!(target, Expr::Index { base, .. } if self.typed_vec_elem(base).is_some());
+                let (addr, rhs) = if vec_target {
+                    let rhs = self.emit_expr(value, None, None);
+                    (self.emit_lvalue(target), rhs)
+                } else {
+                    let addr = self.emit_lvalue(target);
+                    (addr, self.emit_expr(value, None, None))
+                };
                 let ty = self.infer_type(target);
-                let loaded = self.emit_load(&addr, &ty);
+                let loaded = if vec_target {
+                    let t = self.fresh_tmp();
+                    writeln!(&mut self.output, "  {} = load {}, ptr {}{}", t, ty, addr, VEC_TBAA_ELEM).unwrap();
+                    t
+                } else {
+                    self.emit_load(&addr, &ty)
+                };
                 let (loaded, rhs, op_ty) =
                     self.promote_binary_values(op, target, value, &loaded, &rhs);
                 let unsigned = self.binary_is_unsigned(op, target, value);
@@ -5648,7 +5826,11 @@ representation, and whether that is lossless depends on the expression.",
                 )
                 .unwrap();
                 let result = self.emit_coerce_from(&result, &op_ty, &ty, unsigned);
-                self.emit_store(&result, &addr, &ty);
+                if vec_target {
+                    writeln!(&mut self.output, "  store {} {}, ptr {}{}", ty, result, addr, VEC_TBAA_ELEM).unwrap();
+                } else {
+                    self.emit_store(&result, &addr, &ty);
+                }
             }
             Stmt::Chisel(block, span) => {
                 if self.in_ptx_emit {
@@ -5958,6 +6140,9 @@ representation, and whether that is lossless depends on the expression.",
                 tmp
             }
             Expr::Index { base, index, span } => {
+                if let Some((ety, _)) = self.typed_vec_elem(base) {
+                    return self.emit_vec_elem_ptr(base, index, span.line, &ety);
+                }
                 let base_val = self.emit_expr(base, None, None);
                 let idx_val = self.emit_expr(index, None, None);
                 let base_ty = self.infer_type(base);
@@ -6543,6 +6728,11 @@ representation, and whether that is lossless depends on the expression.",
             }
             Expr::UnaryOp { op, operand, .. } => {
                 if let UnaryOp::Ref { .. } = op {
+                    // A typed vector is already a handle: `&v` and `&mut v`
+                    // pass it, not the address of the slot holding it.
+                    if self.typed_vec_elem(operand).is_some() {
+                        return self.emit_expr(operand, None, None);
+                    }
                     return self.emit_lvalue(operand);
                 }
 
@@ -6579,7 +6769,10 @@ representation, and whether that is lossless depends on the expression.",
                 }
                 tmp
             }
-            Expr::Call { func, args, .. } => {
+            Expr::Call { func, args, span } => {
+                if let Some(v) = self.try_emit_vec_call(func, args, span.line) {
+                    return v;
+                }
                 let func_name = self.emit_call_target(func);
 
                 // C's printf, unless the program defines its own.
@@ -7042,6 +7235,13 @@ representation, and whether that is lossless depends on the expression.",
                     self.emit_load_with_attrs(&lval, &field_ty, attrs)
                 }
             }
+            Expr::Index { base, index, span } if self.typed_vec_elem(base).is_some() => {
+                let (ety, _) = self.typed_vec_elem(base).unwrap();
+                let ep = self.emit_vec_elem_ptr(base, index, span.line, &ety);
+                let v = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = load {}, ptr {}{}", v, ety, ep, VEC_TBAA_ELEM).unwrap();
+                v
+            }
             Expr::Index { .. } => {
                 let lval = self.emit_lvalue(expr);
                 let ty = self.infer_type(expr);
@@ -7233,6 +7433,195 @@ representation, and whether that is lossless depends on the expression.",
     /// pointer to `I32`, so the debugger read the same memory 4 bytes at a
     /// time. `Err` says why the element type is not known, and the caller
     /// refuses rather than guessing a width.
+    /// The element of a typed `Vec<T>` (or a reference to one) `expr` names:
+    /// (its LLVM type, its Y type).
+    fn typed_vec_elem(&self, expr: &Expr) -> Option<(String, String)> {
+        let ast = self.infer_ast_type(expr);
+        let inner = ast.strip_prefix("&mut ").or_else(|| ast.strip_prefix('&')).unwrap_or(&ast);
+        let e = inner.strip_prefix("Vec<")?.strip_suffix('>')?;
+        if !crate::type_checker::TYPED_VEC_ELEMENTS.contains(&e) {
+            return None;
+        }
+        Some((primitive_llvm_type(e)?.to_string(), e.to_string()))
+    }
+
+    /// The type of a typed vector's call: LLVM's, or Y's with `ast`.
+    fn vec_call_type(&self, func: &Expr, ast: bool) -> Option<String> {
+        match func {
+            Expr::Path { namespace, member, .. } if namespace == "Vec" && member == "new" => {
+                Some(if ast { "Vec".into() } else { "ptr".into() })
+            }
+            Expr::MemberAccess { base, member, .. } => {
+                let (ety, yty) = self.typed_vec_elem(base)?;
+                Some(match (member.as_str(), ast) {
+                    ("len", false) => "i64".into(),
+                    ("len", true) => "I64".into(),
+                    ("pop", false) => ety,
+                    ("pop", true) => yty,
+                    (_, false) => "void".into(),
+                    (_, true) => "Void".into(),
+                })
+            }
+            _ => None,
+        }
+    }
+
+    /// An index as an i64: sign- or zero-extended as its type reads.
+    fn emit_vec_index_i64(&mut self, index: &Expr) -> String {
+        let v = self.emit_expr(index, None, None);
+        let ty = self.infer_type(index);
+        match ty.as_str() {
+            "i64" => v,
+            "i1" | "i8" | "i16" | "i32" => {
+                let t = self.fresh_tmp();
+                let op = if self.expr_is_unsigned(index) { "zext" } else { "sext" };
+                writeln!(&mut self.output, "  {} = {} {} {} to i64", t, op, ty, v).unwrap();
+                t
+            }
+            other => {
+                self.emit_errors.push(format!("[LLVM host backend] a Vec index must be an integer, not `{}`", other));
+                "0".into()
+            }
+        }
+    }
+
+    fn emit_vec_len(&mut self, h: &str) -> (String, String) {
+        let lp = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = getelementptr inbounds {{ ptr, i64, i64 }}, ptr {}, i32 0, i32 1", lp, h).unwrap();
+        let len = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = load i64, ptr {}, align 8, !tbaa !90003", len, lp).unwrap();
+        (lp, len)
+    }
+
+    /// The address of `base[index]`, a typed vector's element, after the
+    /// check `0 <= index < len` (one unsigned compare); outside, the program
+    /// stops with the line, the index and the length. The data pointer is
+    /// loaded after the index is evaluated, which may itself grow the vector.
+    fn emit_vec_elem_ptr(&mut self, base: &Expr, index: &Expr, line: usize, ety: &str) -> String {
+        self.needs_vec = true;
+        let h = self.emit_expr(base, None, None);
+        let i = self.emit_vec_index_i64(index);
+        let (_, len) = self.emit_vec_len(&h);
+        let ok = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = icmp ult i64 {}, {}", ok, i, len).unwrap();
+        let in_l = self.fresh_label("vec_in");
+        let out_l = self.fresh_label("vec_out");
+        writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", ok, in_l, out_l).unwrap();
+        writeln!(&mut self.output, "{}:", out_l).unwrap();
+        writeln!(&mut self.output, "  call void @__y_vec_oob(i32 {}, i64 {}, i64 {})", line, i, len).unwrap();
+        writeln!(&mut self.output, "  unreachable").unwrap();
+        writeln!(&mut self.output, "{}:", in_l).unwrap();
+        self.block_terminated = false;
+        let d = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = load ptr, ptr {}, align 8, !tbaa !90003", d, h).unwrap();
+        let ep = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = getelementptr inbounds {}, ptr {}, i64 {}", ep, ety, d, i).unwrap();
+        ep
+    }
+
+    /// `Vec::new()` and a typed vector's methods, inline.
+    fn try_emit_vec_call(&mut self, func: &Expr, args: &[Expr], line: usize) -> Option<String> {
+        if let Expr::Path { namespace, member, .. } = func {
+            if namespace == "Vec" && member == "new" && args.is_empty() {
+                self.needs_vec = true;
+                let t = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = call ptr @__y_vec_new()", t).unwrap();
+                return Some(t);
+            }
+            return None;
+        }
+        let Expr::MemberAccess { base, member, .. } = func else { return None };
+        let (ety, _) = self.typed_vec_elem(base)?;
+        self.needs_vec = true;
+        let void = || "%_void".to_string();
+        // The arguments first, then the header: an argument may change the
+        // vector (`v.push(v.pop())`).
+        let arg = match (member.as_str(), args.first()) {
+            ("push", Some(a)) => {
+                let v = self.emit_expr(a, None, Some(ety.clone()));
+                let vt = self.infer_type(a);
+                let un = self.expr_is_unsigned(a);
+                Some(self.emit_coerce_from(&v, &vt, &ety, un))
+            }
+            ("reserve", Some(a)) => Some(self.emit_vec_index_i64(a)),
+            _ => None,
+        };
+        let h = self.emit_expr(base, None, None);
+        let esz = vec_elem_bytes(&ety);
+        Some(match member.as_str() {
+            "len" => self.emit_vec_len(&h).1,
+            "push" => {
+                let x = arg?;
+                let (lp, len) = self.emit_vec_len(&h);
+                let cp = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = getelementptr inbounds {{ ptr, i64, i64 }}, ptr {}, i32 0, i32 2", cp, h).unwrap();
+                let cap = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = load i64, ptr {}, align 8, !tbaa !90003", cap, cp).unwrap();
+                let full = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = icmp eq i64 {}, {}", full, len, cap).unwrap();
+                let grow = self.fresh_label("vec_grow");
+                let put = self.fresh_label("vec_put");
+                writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", full, grow, put).unwrap();
+                writeln!(&mut self.output, "{}:", grow).unwrap();
+                writeln!(&mut self.output, "  call void @__y_vec_reserve(ptr {}, i64 1, i64 {})", h, esz).unwrap();
+                writeln!(&mut self.output, "  br label %{}", put).unwrap();
+                writeln!(&mut self.output, "{}:", put).unwrap();
+                self.block_terminated = false;
+                let d = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = load ptr, ptr {}, align 8, !tbaa !90003", d, h).unwrap();
+                let ep = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = getelementptr inbounds {}, ptr {}, i64 {}", ep, ety, d, len).unwrap();
+                writeln!(&mut self.output, "  store {} {}, ptr {}, !tbaa !90005", ety, x, ep).unwrap();
+                let n = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = add nuw i64 {}, 1", n, len).unwrap();
+                writeln!(&mut self.output, "  store i64 {}, ptr {}, align 8, !tbaa !90003", n, lp).unwrap();
+                void()
+            }
+            "pop" => {
+                let (lp, len) = self.emit_vec_len(&h);
+                let empty = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = icmp eq i64 {}, 0", empty, len).unwrap();
+                let out_l = self.fresh_label("vec_empty");
+                let in_l = self.fresh_label("vec_pop");
+                writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", empty, out_l, in_l).unwrap();
+                writeln!(&mut self.output, "{}:", out_l).unwrap();
+                writeln!(&mut self.output, "  call void @__y_vec_empty(i32 {})", line).unwrap();
+                writeln!(&mut self.output, "  unreachable").unwrap();
+                writeln!(&mut self.output, "{}:", in_l).unwrap();
+                self.block_terminated = false;
+                let n = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = sub nuw i64 {}, 1", n, len).unwrap();
+                writeln!(&mut self.output, "  store i64 {}, ptr {}, align 8, !tbaa !90003", n, lp).unwrap();
+                let d = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = load ptr, ptr {}, align 8, !tbaa !90003", d, h).unwrap();
+                let ep = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = getelementptr inbounds {}, ptr {}, i64 {}", ep, ety, d, n).unwrap();
+                let v = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = load {}, ptr {}, !tbaa !90005", v, ety, ep).unwrap();
+                v
+            }
+            "clear" => {
+                let lp = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = getelementptr inbounds {{ ptr, i64, i64 }}, ptr {}, i32 0, i32 1", lp, h).unwrap();
+                writeln!(&mut self.output, "  store i64 0, ptr {}, align 8, !tbaa !90003", lp).unwrap();
+                void()
+            }
+            "reserve" => {
+                let n = arg?;
+                writeln!(&mut self.output, "  call void @__y_vec_reserve(ptr {}, i64 {}, i64 {})", h, n, esz).unwrap();
+                void()
+            }
+            "free" => {
+                writeln!(&mut self.output, "  call void @__y_vec_free(ptr {})", h).unwrap();
+                void()
+            }
+            other => {
+                self.emit_errors.push(format!("[LLVM host backend] `Vec` has no method `{}`", other));
+                void()
+            }
+        })
+    }
+
     fn pointer_elem_type(&self, base: &Expr) -> Result<String, String> {
         if let Expr::Ident(name, _) = base {
             if let Some(t) = self.mem_storage_types.get(name) {
@@ -7697,6 +8086,9 @@ representation, and whether that is lossless depends on the expression.",
                 "Unknown".into()
             }
             Expr::Call { func, .. } => {
+                if let Some(t) = self.vec_call_type(func, true) {
+                    return t;
+                }
                 let func_name = self.emit_call_target(func);
                 if let Some(layout) = self.enum_variant_layouts.get(&func_name) {
                     return layout.enum_name.clone();
@@ -7721,6 +8113,9 @@ representation, and whether that is lossless depends on the expression.",
                     if let Some(element) = self.mem_ast_types.get(name) {
                         return element.clone();
                     }
+                }
+                if let Some((_, yty)) = self.typed_vec_elem(base) {
+                    return yty;
                 }
                 let base_ty = self.infer_ast_type(base);
                 let inner = base_ty
@@ -7800,6 +8195,9 @@ representation, and whether that is lossless depends on the expression.",
                     .unwrap_or_else(|| "i32".into())
             }
             Expr::Call { func, .. } => {
+                if let Some(t) = self.vec_call_type(func, false) {
+                    return t;
+                }
                 let func_name = self.emit_call_target(func);
                 // Fix 2: enum constructor calls return the enum struct type
                 if self.fn_llvm_params.contains_key(&func_name) {
@@ -7966,6 +8364,9 @@ representation, and whether that is lossless depends on the expression.",
                 UnaryOp::Neg | UnaryOp::Not => self.infer_type(operand),
             },
             Expr::Index { base, .. } => {
+                if let Some((ety, _)) = self.typed_vec_elem(base) {
+                    return ety;
+                }
                 let base_ty = self.infer_type(base);
                 if base_ty == "ptr" {
                     // The width the element's address steps by: one function

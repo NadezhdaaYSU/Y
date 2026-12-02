@@ -1,0 +1,244 @@
+// DPLL with two watched literals over flat vectors, on random 3-SAT near the
+// threshold: dpll.c's algorithm step for step (the same decisions and
+// conflicts). A literal is 2*v + s (s = 1: negated). Each clause watches its
+// literals at positions 0 and 1; position 2 is the spare. Watch lists are
+// linked lists of slots (2*c + w) through head[lit] and nxt[slot]. st[0] is
+// the propagation queue's head. A model is checked against every clause.
+
+fn litval(val: &mut Vec<I32>, l: I32) -> I32 {
+    let a: I32 = val[l >> 1];
+    if a == 0 {
+        return 0;
+    }
+    if (l & 1) == 0 {
+        if a == 1 {
+            return 1;
+        }
+        return 2;
+    }
+    if a == 2 {
+        return 1;
+    }
+    return 2;
+}
+
+fn assign(val: &mut Vec<I32>, trail: &mut Vec<I32>, l: I32) {
+    if (l & 1) == 1 {
+        val[l >> 1] = 2;
+    } else {
+        val[l >> 1] = 1;
+    }
+    trail.push(l);
+}
+
+fn propagate(cl: &mut Vec<I32>, head: &mut Vec<I32>, nxt: &mut Vec<I32>, val: &mut Vec<I32>,
+             trail: &mut Vec<I32>, st: &mut Vec<I64>) -> I32 {
+    let mut q: I64 = st[0];
+    @invariant(true)
+    while q < trail.len() {
+        let fl: I32 = trail[q] ^ 1;
+        q = q + 1;
+        let mut prev: I32 = 0 - 1;
+        let mut s: I32 = head[fl];
+        @invariant(true)
+        while s != 0 - 1 {
+            let nx: I32 = nxt[s];
+            let c: I32 = s >> 1;
+            let w: I32 = s & 1;
+            let other: I32 = cl[3 * c + (1 - w)];
+            let ov: I32 = litval(val, other);
+            if ov == 1 {
+                prev = s;
+                s = nx;
+            } else {
+                let sp: I32 = cl[3 * c + 2];
+                if litval(val, sp) != 2 {
+                    cl[3 * c + 2] = cl[3 * c + w];
+                    cl[3 * c + w] = sp;
+                    if prev == 0 - 1 {
+                        head[fl] = nx;
+                    } else {
+                        nxt[prev] = nx;
+                    }
+                    nxt[s] = head[sp];
+                    head[sp] = s;
+                    s = nx;
+                } else {
+                    if ov == 2 {
+                        st[0] = trail.len();
+                        return 0;
+                    }
+                    assign(val, trail, other);
+                    prev = s;
+                    s = nx;
+                }
+            }
+        }
+    }
+    st[0] = q;
+    return 1;
+}
+
+fn undo(val: &mut Vec<I32>, trail: &mut Vec<I32>, st: &mut Vec<I64>, k: I64) {
+    @invariant(true)
+    while trail.len() > k {
+        let l: I32 = trail.pop();
+        val[l >> 1] = 0;
+    }
+    st[0] = k;
+}
+
+fn main() -> I32 {
+    let n: I64 = 110;
+    let m: I64 = 469;
+    let seeds: I64 = 40;
+    let mut cl: Vec<I32> = Vec::new();
+    let mut head: Vec<I32> = Vec::new();
+    let mut nxt: Vec<I32> = Vec::new();
+    let mut val: Vec<I32> = Vec::new();
+    let mut trail: Vec<I32> = Vec::new();
+    let mut dl: Vec<I64> = Vec::new();
+    let mut dlit: Vec<I32> = Vec::new();
+    let mut flipped: Vec<I32> = Vec::new();
+    let mut st: Vec<I64> = Vec::new();
+    st.push(0);
+    let mut total_dec: I64 = 0;
+    let mut total_conf: I64 = 0;
+    let mut sat: I64 = 0;
+    let mut check: I64 = 0;
+    let mut seed: I64 = 1;
+    @invariant(seed >= 1)
+    while seed <= seeds {
+        let mut x: I64 = seed * 7919;
+        cl.clear();
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < 3 * m {
+            x = (x * 1103515245 + 12345) % 2147483648;
+            let v: I64 = (x / 65536) % n;
+            x = (x * 1103515245 + 12345) % 2147483648;
+            let sg: I64 = (x / 65536) % 2;
+            cl.push((2 * v + sg) as I32);
+            i = i + 1;
+        }
+        head.clear();
+        i = 0;
+        @invariant(i >= 0)
+        while i < 2 * n {
+            head.push(0 - 1);
+            i = i + 1;
+        }
+        val.clear();
+        i = 0;
+        @invariant(i >= 0)
+        while i < n {
+            val.push(0);
+            i = i + 1;
+        }
+        nxt.clear();
+        i = 0;
+        @invariant(i >= 0)
+        while i < 2 * m {
+            nxt.push(0);
+            i = i + 1;
+        }
+        let mut c: I64 = 0;
+        @invariant(c >= 0)
+        while c < m {
+            let l0: I32 = cl[3 * c];
+            nxt[2 * c] = head[l0];
+            head[l0] = (2 * c) as I32;
+            let l1: I32 = cl[3 * c + 1];
+            nxt[2 * c + 1] = head[l1];
+            head[l1] = (2 * c + 1) as I32;
+            c = c + 1;
+        }
+        trail.clear();
+        dl.clear();
+        dlit.clear();
+        flipped.clear();
+        st[0] = 0;
+        let mut dec: I64 = 0;
+        let mut conf: I64 = 0;
+        let mut hint: I64 = 0;
+        let mut result: I64 = 0;
+        @invariant(true)
+        while result == 0 {
+            if propagate(&mut cl, &mut head, &mut nxt, &mut val, &mut trail, &mut st) == 0 {
+                conf = conf + 1;
+                let mut nd: I64 = dl.len();
+                @invariant(nd >= 0)
+                while nd > 0 && flipped[nd - 1] == 1 {
+                    undo(&mut val, &mut trail, &mut st, dl[nd - 1]);
+                    dl.pop();
+                    dlit.pop();
+                    flipped.pop();
+                    nd = nd - 1;
+                }
+                if nd == 0 {
+                    result = 2;
+                } else {
+                    undo(&mut val, &mut trail, &mut st, dl[nd - 1]);
+                    dlit[nd - 1] = dlit[nd - 1] ^ 1;
+                    flipped[nd - 1] = 1;
+                    assign(&mut val, &mut trail, dlit[nd - 1]);
+                    hint = 0;
+                }
+            } else {
+                @invariant(true)
+                while hint < n && val[hint] != 0 {
+                    hint = hint + 1;
+                }
+                if hint == n {
+                    result = 1;
+                } else {
+                    dl.push(trail.len());
+                    dlit.push((2 * hint) as I32);
+                    flipped.push(0);
+                    assign(&mut val, &mut trail, (2 * hint) as I32);
+                    dec = dec + 1;
+                }
+            }
+        }
+        if result == 1 {
+            c = 0;
+            @invariant(c >= 0)
+            while c < m {
+                let mut ok: I32 = 0;
+                if litval(&mut val, cl[3 * c]) == 1 {
+                    ok = 1;
+                }
+                if litval(&mut val, cl[3 * c + 1]) == 1 {
+                    ok = 1;
+                }
+                if litval(&mut val, cl[3 * c + 2]) == 1 {
+                    ok = 1;
+                }
+                if ok == 0 {
+                    println("BAD MODEL");
+                    return 1;
+                }
+                c = c + 1;
+            }
+            sat = sat + 1;
+            let mut v2: I64 = 0;
+            @invariant(v2 >= 0)
+            while v2 < n {
+                check = (check * 31 + (val[v2] as I64)) % 1000000007;
+                v2 = v2 + 1;
+            }
+        }
+        total_dec = total_dec + dec;
+        total_conf = total_conf + conf;
+        seed = seed + 1;
+    }
+    print_int(sat);
+    println(" sat");
+    print_int(total_dec);
+    println(" decisions");
+    print_int(total_conf);
+    println(" conflicts");
+    print_int(check);
+    println(" check");
+    return 0;
+}

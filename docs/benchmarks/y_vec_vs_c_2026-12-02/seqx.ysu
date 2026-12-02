@@ -1,0 +1,26 @@
+fn main() -> I32 {
+    let mut v: Vec<I32> = Vec::new();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < 1000000 {
+        v.push((i % 1000) as I32);
+        i = i + 1;
+    }
+    let n: I64 = v.len();
+    let mut s: I64 = 0;
+    let mut r: I64 = 0;
+    @invariant(r >= 0)
+    while r < 2000 {
+        let mut j: I64 = 0;
+        @invariant(j >= 0)
+        while j < n {
+            s = s + ((v[j] ^ (r as I32)) as I64);
+            j = j + 1;
+        }
+        r = r + 1;
+    }
+    print_int(s);
+    println("");
+    v.free();
+    return 0;
+}
