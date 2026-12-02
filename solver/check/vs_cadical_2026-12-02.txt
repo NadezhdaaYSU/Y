@@ -1,0 +1,28 @@
+2026-12-02 21:39 UTC
+Y at 4d7c5de (solver/cdcl.ysu built with target/release/Y, default -O2); CaDiCaL 3.1.0 at e4d9bd9, ./configure && make
+AMD Ryzen 9 9950X (one core per run), no other load; one run each
+
+factor33_0 (N=8589934583)        unsat  cdcl    1.22 s (  34291 conflicts)  CaDiCaL    1.08 s
+factor33_1 (N=8589934567)        unsat  cdcl    1.32 s (  34937 conflicts)  CaDiCaL    0.79 s
+factor33_2 (N=8589934543)        unsat  cdcl    1.21 s (  32924 conflicts)  CaDiCaL    1.21 s
+factor34_0 (N=17179869143)       unsat  cdcl    4.22 s (  88335 conflicts)  CaDiCaL    2.52 s
+factor34_1 (N=17179869107)       unsat  cdcl    4.38 s (  94571 conflicts)  CaDiCaL    1.88 s
+factor34_2 (N=17179869071)       unsat  cdcl    4.05 s (  87954 conflicts)  CaDiCaL    3.11 s
+factor35_0 (N=34359738337)       unsat  cdcl    3.16 s (  70475 conflicts)  CaDiCaL    2.32 s
+factor35_1 (N=34359738319)       unsat  cdcl    3.10 s (  71380 conflicts)  CaDiCaL    2.03 s
+factor35_2 (N=34359738307)       unsat  cdcl    3.02 s (  69059 conflicts)  CaDiCaL    1.74 s
+factor36_0 (N=68719476731)       unsat  cdcl   12.22 s ( 195720 conflicts)  CaDiCaL    5.44 s
+factor36_1 (N=68719476719)       unsat  cdcl   12.58 s ( 201146 conflicts)  CaDiCaL    5.32 s
+factor36_2 (N=68719476713)       unsat  cdcl   13.93 s ( 222470 conflicts)  CaDiCaL    4.72 s
+random250_0                      sat    cdcl    0.17 s (  20835 conflicts)  CaDiCaL    0.30 s
+random250_1                      sat    cdcl    1.71 s ( 132259 conflicts)  CaDiCaL    1.15 s
+random250_2                      unsat  cdcl    1.47 s ( 120910 conflicts)  CaDiCaL    1.93 s
+random250_3                      unsat  cdcl    1.30 s ( 111589 conflicts)  CaDiCaL    1.91 s
+random250_4                      sat    cdcl    0.03 s (   4256 conflicts)  CaDiCaL    0.03 s
+random250_5                      unsat  cdcl    2.02 s ( 152467 conflicts)  CaDiCaL    3.29 s
+random250_6                      unsat  cdcl    1.08 s (  92003 conflicts)  CaDiCaL    1.91 s
+random250_7                      sat    cdcl    0.34 s (  38919 conflicts)  CaDiCaL    0.07 s
+random250_8                      unsat  cdcl    3.21 s ( 203644 conflicts)  CaDiCaL    4.72 s
+random250_9                      sat    cdcl    0.14 s (  18322 conflicts)  CaDiCaL    0.29 s
+sums: cdcl 75.87 s, CaDiCaL 47.74 s, CaDiCaL / cdcl 0.63
+exit 0

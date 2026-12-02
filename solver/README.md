@@ -138,6 +138,29 @@ flipped, a removed literal's reason left out of the hints or out of trail
 order, a failed minimization keeping its marks, and more) each fail these
 tests.
 
+## Speed against CaDiCaL
+
+`check/vs_cadical.py`, raw output in `check/vs_cadical_2026-12-02.txt`
+(Ryzen 9 9950X, one core per run, no other load, one run each; CaDiCaL
+3.1.0; both write text LRAT; every UNSAT proof of `cdcl` checked by
+`lrat_check`, every model against its formula):
+
+| formulas | cdcl | CaDiCaL |
+|---|---|---|
+| "a * b = N, a, b > 1" for primes N of 33 to 35 bits (9, unsatisfiable; `check/factor_cnf.py`) | 25.68 s | 16.68 s |
+| the same at 36 bits (3) | 38.73 s | 15.48 s |
+| random 3-SAT, 250 variables, ratio 4.26: unsatisfiable (5) | 9.08 s | 13.76 s |
+| the same: satisfiable (5) | 2.39 s | 1.84 s |
+| all 22 | 75.87 s | 47.74 s |
+
+On the multiplier circuits, the kind of formula a bit-blaster makes, CaDiCaL
+is 1.5x faster at 33 to 35 bits and 2.5x at 36; on the random
+unsatisfiable formulas `cdcl` is faster on all five. Not the language:
+on the 36-bit circuit `cdcl` propagates 6.2 million literals a second and
+CaDiCaL 7.5 million (counts of an earlier run, beside a game), but CaDiCaL
+needs 1.7x fewer conflicts and 3x fewer propagations per conflict (it
+shrinks 42% of learnt literals, among much else).
+
 ## Not yet
 
 - Text LRAT only (no binary LRAT).
@@ -145,6 +168,7 @@ tests.
 - Each RAT step scans every live clause.
 - Deleted clauses' memory is not reused; no inprocessing (vivification,
   subsumption), no binary LRAT.
-- Speed is not measured on an idle machine yet, against `lrat-check`,
-  `cake_lpr` or any SAT solver.
+- Clause shrinking, target phases and rephasing, inprocessing: where
+  CaDiCaL's lead on structured formulas comes from.
+- The checker's speed against `lrat-check` or `cake_lpr` is not recorded.
 - Next: bit-blasting for QF_BV, so `@safe` can use this solver.
