@@ -1,0 +1,150 @@
+# A solver in Y: the trusted checker first
+
+The plan is a bit-vector solver written in Y and trusted the way Lean's
+`bv_decide` is. A fast solver does the search and is not trusted. For each
+"unsatisfiable" answer it writes a proof, and a small checker decides
+whether to believe the answer. Only the checker has to be right.
+
+`lrat_check.ysu` is that checker for SAT: it checks LRAT proofs of
+unsatisfiability for CNF formulas. `cdcl.ysu` is the first fast half: a
+CDCL SAT solver that writes an LRAT proof of every UNSAT answer. It is written in Y and compiled in
+Y's default strict mode: every loop's invariant is proved by z3, and every
+vector index is checked when the program runs.
+
+```sh
+cargo build --release
+target/release/Y solver/lrat_check.ysu -o lrat_check
+./lrat_check FORMULA.cnf PROOF.lrat
+```
+
+It prints `s VERIFIED` and exits 0 only if every proof line checks and one
+of them adds the empty clause. Anything else prints `s NOT VERIFIED` with
+the line and the reason, and exits 1. A file that cannot be read also stops
+it with exit 1, and wrong usage exits 2.
+
+## The rules it checks
+
+- **An added clause** (`id lits 0 hints 0`) follows by unit propagation on
+  its hints (RUP). Each hint must be unit or conflicting under the clause's
+  negation and the units so far, and the hints must end in a conflict.
+- **Or it is a RAT clause on its first literal p.** Every live clause that
+  holds -p must have a group of hints (`-id h1 h2 ...`). That group must end
+  in a conflict, or the candidate must already be satisfied. A group naming
+  a clause without -p is refused.
+- **The empty clause** must end in a conflict. It has no first literal, so
+  it can never pass as RAT.
+- **A tautology** (x and -x) is valid with no hints.
+- **Ids of added clauses** must increase. Deleting a clause that is not
+  there is counted, not refused, because deleting never makes a proof of
+  unsatisfiability wrong.
+- **The formula** must have a `p cnf V C` header, exactly C clauses, and
+  every literal within V.
+
+## How it is tested
+
+`tests/lrat_check.rs` (cargo test) builds the checker with the compiler
+under test and runs it:
+
+- hand-written RUP and RAT proofs, which check;
+- 26 broken rules, each refused (for example: a RAT group with no conflict,
+  a candidate left out, the empty clause with no hints, a hint to a deleted
+  clause, a malformed header);
+- resolution proofs of every complete formula over 1 to 12 variables, which
+  check, with and without deletions;
+- every hint dropped and every literal flipped in a proof over 5 variables,
+  each refused;
+- formulas made satisfiable with the proof unchanged: none checks.
+
+`check/` holds a wider check against third-party proofs: the ten LRAT proofs
+in drat-trim's `examples/` (github.com/marijnheule/drat-trim, 2e3b2dc).
+
+- `check/ref_lrat.py` is a reference checker in plain Python, written from
+  the rules above, not from the Y code.
+- `check/mutate.py` makes 600 mutants of those proofs (dropped, changed and
+  swapped hints, flipped literals, dropped lines and RAT groups, and more).
+  Each must get the same verdict from both checkers. It also drops clauses
+  from each formula until z3 finds it satisfiable, then runs the proofs
+  again: none may check.
+- `check/checker_mutants.py` breaks the Y checker 15 ways and runs
+  `mutate.py` on each version.
+
+Results, 2026-12-02 (`check/examples_and_mutants_2026-12-02.txt`,
+`check/checker_mutants_2026-12-02.txt`):
+
+- All ten proofs check. Their RAT steps (0 to 21 per proof) match a count
+  of the files.
+- All 600 mutants got the same verdict from both checkers.
+- Every satisfiable formula was refused (30 formulas, 6 proofs each).
+- 14 of the 15 broken checkers were caught. The last one ("deleted hint
+  usable") cannot verify anything wrong: a hint to a deleted clause reads
+  index -1, and Y's index check stops the program (`Y: line 153: index -1
+  is outside a Vec of length 12`, exit 1).
+
+## A wrong VERIFIED from drat-trim's lrat-check
+
+drat-trim's `lrat-check` (2e3b2dc, 2024-11-25) verifies a proof that adds
+the empty clause with no hints, for any formula, even a satisfiable one
+(`check/lrat_check_empty_clause_2026-12-02.txt`: `p cnf 2 1 / 1 2 0` with the
+proof `2 0 0`, "c VERIFIED", exit 0). In its source the empty clause's
+"pivot" is literal 0, and with no RAT hints it accepts when the pivot's
+negation never appeared in a clause; that slot is never set, so it never
+has. `lrat_check.ysu` refuses the proof (an empty clause has no pivot and
+must end in a conflict), and `tests/lrat_check.rs` holds that case.
+
+## What is trusted
+
+- the Y compiler's front end and LLVM backend, and its checks: strict mode,
+  the z3 invariant proofs, and the run-time index checks;
+- the C runtime's argument and file reading (`c_src/runtime.c`);
+- clang, LLVM and libc.
+
+None of this is proved correct yet, just as Lean trusts its kernel and
+compiler. The checker itself is 530 lines, comments included.
+
+## The solver, `cdcl.ysu`
+
+```sh
+target/release/Y solver/cdcl.ysu -o cdcl
+./cdcl FORMULA.cnf PROOF.lrat     # exit 10: s SATISFIABLE and v lines
+./lrat_check FORMULA.cnf PROOF.lrat   # after exit 20: s UNSATISFIABLE
+```
+
+- Two watched literals (linked lists of watch slots), VSIDS on a binary
+  heap, phase saving, first-UIP learning with recursive minimization (a
+  literal goes when its reason's other literals are in the clause, at level
+  0, or removable in turn), restarts when the learnt clauses' average LBD
+  over about the last 32 conflicts passes 1.25 times its long-run average
+  (at least 50 conflicts apart, as in Glucose), and
+  deletion of about half the learnt clauses by LBD (never a reason, never
+  LBD 2 or less) every 2000 + 300k conflicts.
+- Proofs: each learnt clause is a RUP lemma whose hints are the level-0
+  units it uses, then the reasons of the literals removed by minimization
+  and of those resolved away, in trail order, then the conflict. Each literal fixed at level 0 gets its own unit
+  lemma first. Deleted clauses get deletion lines. The proof is collected in
+  a byte vector and appended to the file about every MiB.
+- It refuses a formula whose clauses do not match its header, and stops at
+  `%` (SATLIB's files end with `%` and `0`; read as a clause, that `0` made
+  a satisfiable formula unsatisfiable).
+
+`tests/cdcl.rs` runs it: 300 random formulas of 3 to 14 variables, each
+answer the same as brute force; 40 random formulas of 60 to 120 variables;
+pigeonhole formulas of 2 to 6 holes; edge cases (no clauses, an empty
+clause, clashing units, repeated literals, tautologies); two 200-variable
+formulas whose proofs must delete clauses. Every UNSAT proof must pass
+`lrat_check`, and every model must satisfy every clause. Sixteen deliberate
+breaks of the solver (hints out of order, a literal left out of a learnt
+clause, a reason deleted, a conflict taken for a unit, the model's signs
+flipped, a removed literal's reason left out of the hints or out of trail
+order, a failed minimization keeping its marks, and more) each fail these
+tests.
+
+## Not yet
+
+- Text LRAT only (no binary LRAT).
+- Clause ids index a dense table, so memory grows with the largest id.
+- Each RAT step scans every live clause.
+- Deleted clauses' memory is not reused; no inprocessing (vivification,
+  subsumption), no binary LRAT.
+- Speed is not measured on an idle machine yet, against `lrat-check`,
+  `cake_lpr` or any SAT solver.
+- Next: bit-blasting for QF_BV, so `@safe` can use this solver.

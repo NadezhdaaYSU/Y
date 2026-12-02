@@ -1,0 +1,1105 @@
+// A CDCL SAT solver in Y that writes an LRAT proof of every UNSAT answer.
+//
+//     cdcl FORMULA.cnf PROOF.lrat
+//
+// prints `s SATISFIABLE` and the model (`v` lines, exit 10) or
+// `s UNSATISFIABLE` (exit 20), the proof in PROOF.lrat.
+//
+// Literals: DIMACS x is 2|x| + (x < 0). lv[l]: 1 true, -1 false, 0 free.
+// Clause c: its literals at lits[cs[c] .. cs[c] + clen[c]], watched at the
+// first two positions; cid[c] its LRAT id. Watch lists are linked lists of
+// slots 2c + w through head[l] and nxt[slot].
+//
+// g: 0 qhead, 1 next LRAT id, 2 conflicts, 3 decisions, 4 propagations,
+//    5 decision level, 6 units emitted (trail index), 7 vars, 8 restarts.
+
+fn neg(l: I64) -> I64 {
+    return l ^ 1;
+}
+
+// x in decimal at the end of `out`: the digits backwards (a constant
+// divisor is a multiply), then turned around.
+fn put_int(out: &mut Vec<U8>, x0: I64) {
+    let mut x: I64 = x0;
+    if x < 0 {
+        out.push(45);
+        x = 0 - x;
+    }
+    let first: I64 = out.len();
+    out.push(48 + x % 10);
+    x = x / 10;
+    @invariant(true)
+    while x > 0 {
+        out.push(48 + x % 10);
+        x = x / 10;
+    }
+    let mut i: I64 = first;
+    let mut j: I64 = out.len() - 1;
+    @invariant(true)
+    while i < j {
+        let t: U8 = out[i];
+        out[i] = out[j];
+        out[j] = t;
+        i = i + 1;
+        j = j - 1;
+    }
+}
+
+// The lemma `id lits 0 hints 0` in LRAT.
+fn emit_lemma(id: I64, lem: &Vec<I32>, hints: &Vec<I64>, out: &mut Vec<U8>) {
+    put_int(out, id);
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < lem.len() {
+        let l: I64 = lem[i] as I64;
+        out.push(32);
+        if (l & 1) == 1 {
+            put_int(out, 0 - (l >> 1));
+        } else {
+            put_int(out, l >> 1);
+        }
+        i = i + 1;
+    }
+    out.push(32);
+    out.push(48);
+    i = 0;
+    @invariant(i >= 0)
+    while i < hints.len() {
+        out.push(32);
+        put_int(out, hints[i]);
+        i = i + 1;
+    }
+    out.push(32);
+    out.push(48);
+    out.push(10);
+}
+
+fn enqueue(l: I64, r: I64, lv: &mut Vec<I32>, level: &mut Vec<I32>, reason: &mut Vec<I32>,
+           trail: &mut Vec<I32>, tpos: &mut Vec<I64>, g: &Vec<I64>) {
+    tpos[l >> 1] = trail.len();
+    lv[l] = 1;
+    lv[l ^ 1] = 0 - 1;
+    level[l >> 1] = g[5] as I32;
+    reason[l >> 1] = r as I32;
+    trail.push(l as I32);
+}
+
+fn heap_up(heap: &mut Vec<I32>, pos: &mut Vec<I32>, act: &Vec<F64>, i0: I64) {
+    let mut i: I64 = i0;
+    let v: I64 = heap[i] as I64;
+    @invariant(true)
+    while i > 0 {
+        let par: I64 = (i - 1) / 2;
+        let pv: I64 = heap[par] as I64;
+        if act[pv] >= act[v] {
+            break;
+        }
+        heap[i] = pv as I32;
+        pos[pv] = i as I32;
+        i = par;
+    }
+    heap[i] = v as I32;
+    pos[v] = i as I32;
+}
+
+fn heap_down(heap: &mut Vec<I32>, pos: &mut Vec<I32>, act: &Vec<F64>, i0: I64) {
+    let n: I64 = heap.len();
+    let mut i: I64 = i0;
+    let v: I64 = heap[i] as I64;
+    @invariant(true)
+    while true {
+        let mut ch: I64 = 2 * i + 1;
+        if ch >= n {
+            break;
+        }
+        if ch + 1 < n {
+            if act[heap[ch + 1] as I64] > act[heap[ch] as I64] {
+                ch = ch + 1;
+            }
+        }
+        let cv: I64 = heap[ch] as I64;
+        if act[cv] <= act[v] {
+            break;
+        }
+        heap[i] = cv as I32;
+        pos[cv] = i as I32;
+        i = ch;
+    }
+    heap[i] = v as I32;
+    pos[v] = i as I32;
+}
+
+fn heap_insert(heap: &mut Vec<I32>, pos: &mut Vec<I32>, act: &Vec<F64>, v: I64) {
+    if pos[v] >= 0 {
+        return;
+    }
+    heap.push(v as I32);
+    pos[v] = (heap.len() - 1) as I32;
+    heap_up(heap, pos, act, heap.len() - 1);
+}
+
+fn heap_pop(heap: &mut Vec<I32>, pos: &mut Vec<I32>, act: &Vec<F64>) -> I64 {
+    let v: I64 = heap[0] as I64;
+    let last: I32 = heap.pop();
+    pos[v] = 0 - 1;
+    if heap.len() > 0 {
+        heap[0] = last;
+        pos[last as I64] = 0;
+        heap_down(heap, pos, act, 0);
+    }
+    return v;
+}
+
+fn bump(v: I64, act: &mut Vec<F64>, fg: &mut Vec<F64>, heap: &mut Vec<I32>, pos: &mut Vec<I32>) {
+    act[v] = act[v] + fg[0];
+    if act[v] > fg[1] {
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < act.len() {
+            act[i] = act[i] * fg[2];
+            i = i + 1;
+        }
+        fg[0] = fg[0] * fg[2];
+    }
+    if pos[v] >= 0 {
+        heap_up(heap, pos, act, pos[v] as I64);
+    }
+}
+
+// Adds clause `lem` (at least two literals, watched at 0 and 1) with id.
+fn attach(lem: &Vec<I32>, id: I64, lits: &mut Vec<I32>, cs: &mut Vec<I64>, clen: &mut Vec<I32>,
+          cid: &mut Vec<I64>, head: &mut Vec<I32>, nxt: &mut Vec<I32>) -> I64 {
+    let c: I64 = cs.len();
+    cs.push(lits.len());
+    clen.push(lem.len() as I32);
+    cid.push(id);
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < lem.len() {
+        lits.push(lem[i]);
+        i = i + 1;
+    }
+    let l0: I64 = lem[0] as I64;
+    let l1: I64 = lem[1] as I64;
+    nxt.push(head[l0]);
+    head[l0] = (2 * c) as I32;
+    nxt.push(head[l1]);
+    head[l1] = (2 * c + 1) as I32;
+    return c;
+}
+
+// The conflicting clause, or -1.
+fn propagate(lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32>, head: &mut Vec<I32>, nxt: &mut Vec<I32>,
+             lv: &mut Vec<I32>, level: &mut Vec<I32>, reason: &mut Vec<I32>, trail: &mut Vec<I32>,
+             tpos: &mut Vec<I64>, g: &mut Vec<I64>) -> I64 {
+    @invariant(true)
+    while g[0] < trail.len() {
+        let p: I64 = trail[g[0]] as I64;
+        g[0] = g[0] + 1;
+        g[4] = g[4] + 1;
+        let fl: I64 = p ^ 1;
+        let mut prev: I64 = 0 - 1;
+        let mut s: I64 = head[fl] as I64;
+        @invariant(true)
+        while s >= 0 {
+            let nx: I64 = nxt[s] as I64;
+            let c: I64 = s >> 1;
+            let w: I64 = s & 1;
+            let base: I64 = cs[c];
+            let other: I64 = lits[base + 1 - w] as I64;
+            if dead[c] == 1 {
+                // a deleted clause: unlink its slot
+                if prev < 0 {
+                    head[fl] = nx as I32;
+                } else {
+                    nxt[prev] = nx as I32;
+                }
+                s = nx;
+            } else {
+            if lv[other] == 1 {
+                prev = s;
+                s = nx;
+            } else {
+                let n: I64 = clen[c] as I64;
+                let mut k: I64 = 2;
+                let mut found: I64 = 0;
+                @invariant(true)
+                while k < n && found == 0 {
+                    let x: I64 = lits[base + k] as I64;
+                    if lv[x] != 0 - 1 {
+                        lits[base + k] = fl as I32;
+                        lits[base + w] = x as I32;
+                        if prev < 0 {
+                            head[fl] = nx as I32;
+                        } else {
+                            nxt[prev] = nx as I32;
+                        }
+                        nxt[s] = head[x];
+                        head[x] = s as I32;
+                        found = 1;
+                    }
+                    k = k + 1;
+                }
+                if found == 1 {
+                    s = nx;
+                } else {
+                    if lv[other] == 0 - 1 {
+                        g[0] = trail.len();
+                        return c;
+                    }
+                    enqueue(other, c, lv, level, reason, trail, tpos, g);
+                    prev = s;
+                    s = nx;
+                }
+            }
+            }
+        }
+    }
+    return 0 - 1;
+}
+
+// Level-0 assignments made since the last call get unit lemmas, so later
+// proofs can name them (uid[v]).
+fn emit_units(lits: &Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, cid: &Vec<I64>, reason: &Vec<I32>,
+              trail: &Vec<I32>, uid: &mut Vec<I64>, g: &mut Vec<I64>, lem: &mut Vec<I32>, hints: &mut Vec<I64>,
+              out: &mut Vec<U8>) {
+    @invariant(true)
+    while g[6] < trail.len() {
+        let u: I64 = trail[g[6]] as I64;
+        g[6] = g[6] + 1;
+        let r: I64 = reason[u >> 1] as I64;
+        if clen[r] == 1 {
+            uid[u >> 1] = cid[r];
+        } else {
+            hints.clear();
+            let base: I64 = cs[r];
+            let mut k: I64 = 0;
+            @invariant(k >= 0)
+            while k < (clen[r] as I64) {
+                let x: I64 = lits[base + k] as I64;
+                if x != u {
+                    hints.push(uid[x >> 1]);
+                }
+                k = k + 1;
+            }
+            hints.push(cid[r]);
+            lem.clear();
+            lem.push(u as I32);
+            let id: I64 = g[1];
+            g[1] = id + 1;
+            emit_lemma(id, lem, hints, out);
+            uid[u >> 1] = id;
+        }
+    }
+}
+
+// One step of heap sort: sift mv[i0] down in mv[0..n] by trail position.
+fn sift(mv: &mut Vec<I64>, tpos: &Vec<I64>, i0: I64, n: I64) {
+    let mut i: I64 = i0;
+    @invariant(true)
+    while true {
+        let mut c: I64 = 2 * i + 1;
+        if c >= n {
+            break;
+        }
+        if c + 1 < n {
+            if tpos[mv[c + 1]] > tpos[mv[c]] {
+                c = c + 1;
+            }
+        }
+        if tpos[mv[i]] >= tpos[mv[c]] {
+            break;
+        }
+        let t: I64 = mv[i];
+        mv[i] = mv[c];
+        mv[c] = t;
+        i = c;
+    }
+}
+
+// mv in trail order (heap sort).
+fn sort_by_tpos(mv: &mut Vec<I64>, tpos: &Vec<I64>) {
+    let n: I64 = mv.len();
+    let mut i: I64 = n / 2;
+    @invariant(true)
+    while i > 0 {
+        i = i - 1;
+        sift(mv, tpos, i, n);
+    }
+    let mut e: I64 = n - 1;
+    @invariant(true)
+    while e > 0 {
+        let t: I64 = mv[0];
+        mv[0] = mv[e];
+        mv[e] = t;
+        sift(mv, tpos, 0, e);
+        e = e - 1;
+    }
+}
+
+fn main() -> I32 {
+    if args_len() != 2 {
+        println("usage: cdcl FORMULA.cnf PROOF.lrat");
+        return 2;
+    }
+    let name: Vec<U8> = arg(0);
+    let pname: Vec<U8> = arg(1);
+    let mut out: Vec<U8> = Vec::new();
+    write_file(&pname, &out);
+    let b: Vec<U8> = read_file(&name);
+    let n: I64 = b.len();
+
+    // DIMACS: `p cnf V C`, then C clauses; `c` lines are comments, and a
+    // `%` ends the formula (SATLIB's files end `%` then `0`).
+    let mut p: I64 = 0;
+    let mut nums: Vec<I64> = Vec::new();
+    let mut nv: I64 = 0 - 1;
+    let mut nc: I64 = 0 - 1;
+    let mut bad: I64 = 0;
+    @invariant(true)
+    while p < n {
+        let c: I64 = b[p] as I64;
+        if c == 37 {
+            p = n;
+        } else {
+            if c == 99 || c == 112 {
+                if c == 112 && nv < 0 {
+                    // the two numbers after `p cnf`
+                    let mut f: I64 = 0;
+                    @invariant(true)
+                    while f < 2 {
+                        @invariant(true)
+                        while p < n && (b[p] as I64) != 10 && ((b[p] as I64) < 48 || (b[p] as I64) > 57) {
+                            p = p + 1;
+                        }
+                        let mut x: I64 = 0;
+                        let mut digits: I64 = 0;
+                        @invariant(true)
+                        while p < n && (b[p] as I64) >= 48 && (b[p] as I64) <= 57 && x < 100000000000000 {
+                            x = x * 10 + ((b[p] as I64) - 48);
+                            digits = digits + 1;
+                            p = p + 1;
+                        }
+                        if digits == 0 {
+                            bad = 1;
+                        }
+                        if f == 0 {
+                            nv = x;
+                        } else {
+                            nc = x;
+                        }
+                        f = f + 1;
+                    }
+                }
+                @invariant(true)
+                while p < n && (b[p] as I64) != 10 {
+                    p = p + 1;
+                }
+            } else {
+                if c == 45 || (c >= 48 && c <= 57) {
+                    let mut sign: I64 = 1;
+                    if c == 45 {
+                        sign = 0 - 1;
+                        p = p + 1;
+                    }
+                    let mut v: I64 = 0;
+                    @invariant(true)
+                    while p < n && (b[p] as I64) >= 48 && (b[p] as I64) <= 57 && v < 100000000000000 {
+                        v = v * 10 + ((b[p] as I64) - 48);
+                        p = p + 1;
+                    }
+                    nums.push(sign * v);
+                } else {
+                    if c != 32 && c != 9 && c != 10 && c != 13 {
+                        bad = 1;
+                    }
+                    p = p + 1;
+                }
+            }
+        }
+    }
+    if bad == 1 || nv < 0 || nv >= 1073741824 || nc < 0 {
+        println("c a malformed formula, no `p cnf` header, or too many variables");
+        return 1;
+    }
+    // Exactly C clauses, each ending in 0, every literal within V.
+    let mut zeros: I64 = 0;
+    let mut ti: I64 = 0;
+    @invariant(ti >= 0)
+    while ti < nums.len() {
+        let x: I64 = nums[ti];
+        if x == 0 {
+            zeros = zeros + 1;
+        } else {
+            if x > nv || x < 0 - nv {
+                bad = 1;
+            }
+        }
+        ti = ti + 1;
+    }
+    if bad == 1 || zeros != nc || (nums.len() > 0 && nums[nums.len() - 1] != 0) {
+        println("c the clauses do not match the header");
+        return 1;
+    }
+    @bounds(0, 1073741823)
+    let nvb: I64 = nv;
+
+    let nl: I64 = 2 * nv + 2;
+    let mut lits: Vec<I32> = Vec::new();
+    let mut cs: Vec<I64> = Vec::new();
+    let mut clen: Vec<I32> = Vec::new();
+    let mut cid: Vec<I64> = Vec::new();
+    let mut head: Vec<I32> = Vec::new();
+    let mut nxt: Vec<I32> = Vec::new();
+    let mut lv: Vec<I32> = Vec::new();
+    let mut mark: Vec<I32> = Vec::new();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < nl {
+        head.push(0 - 1);
+        lv.push(0);
+        mark.push(0);
+        i = i + 1;
+    }
+    let mut level: Vec<I32> = Vec::new();
+    let mut reason: Vec<I32> = Vec::new();
+    let mut uid: Vec<I64> = Vec::new();
+    let mut seen: Vec<I32> = Vec::new();
+    let mut act: Vec<F64> = Vec::new();
+    let mut phase: Vec<I32> = Vec::new();
+    let mut pos: Vec<I32> = Vec::new();
+    i = 0;
+    @invariant(i >= 0)
+    while i <= nvb {
+        level.push(0);
+        reason.push(0 - 1);
+        uid.push(0);
+        seen.push(0);
+        act.push(0.0);
+        phase.push(1);
+        pos.push(0 - 1);
+        i = i + 1;
+    }
+    let mut trail: Vec<I32> = Vec::new();
+    let mut lim: Vec<I64> = Vec::new();
+    let mut heap: Vec<I32> = Vec::new();
+    let mut g: Vec<I64> = Vec::new();
+    i = 0;
+    @invariant(i >= 0)
+    while i < 10 {
+        g.push(0);
+        i = i + 1;
+    }
+    g[7] = nv;
+    // fg: 0 the activity increment, 1 10^100, 2 10^-100.
+    let mut fg: Vec<F64> = Vec::new();
+    fg.push(1.0);
+    fg.push(1.0);
+    fg.push(1.0);
+    // 3, 4: fast and slow moving averages of the learnt clauses' LBD
+    fg.push(0.0);
+    fg.push(0.0);
+    i = 0;
+    @invariant(i >= 0)
+    while i < 100 {
+        fg[1] = fg[1] * 10.0;
+        fg[2] = fg[2] / 10.0;
+        i = i + 1;
+    }
+    let mut lem: Vec<I32> = Vec::new();
+    let mut hints: Vec<I64> = Vec::new();
+    let mut chain: Vec<I64> = Vec::new();
+    let mut units: Vec<I64> = Vec::new();
+    let mut zvars: Vec<I64> = Vec::new();
+    let mut tpos: Vec<I64> = Vec::new();
+    let mut mv: Vec<I64> = Vec::new();
+    let mut mtouch: Vec<I64> = Vec::new();
+    let mut dstack: Vec<I64> = Vec::new();
+    i = 0;
+    @invariant(i >= 0)
+    while i <= nvb {
+        tpos.push(0);
+        i = i + 1;
+    }
+    let mut dead: Vec<I32> = Vec::new();
+    let mut lbd: Vec<I32> = Vec::new();
+    let mut lrn: Vec<I64> = Vec::new();
+    let mut dels: Vec<I64> = Vec::new();
+    let mut hist: Vec<I64> = Vec::new();
+    let mut lstamp: Vec<I64> = Vec::new();
+    i = 0;
+    @invariant(i >= 0)
+    while i <= nvb + 1 {
+        lstamp.push(0 - 1);
+        i = i + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < 65 {
+        hist.push(0);
+        i = i + 1;
+    }
+    let mut reduce_at: I64 = 2000;
+    let mut reduces: I64 = 0;
+
+    // The clauses: ids 1, 2, ... in file order. Duplicate literals are
+    // dropped; a tautology is never used; an empty clause or two clashing
+    // units make the formula unsatisfiable at once.
+    let mut id: I64 = 0;
+    let mut k: I64 = 0;
+    let mut empty: I64 = 0;
+    let mut conflict0: I64 = 0 - 1;
+    @invariant(true)
+    while k < nums.len() {
+        id = id + 1;
+        lem.clear();
+        let mut taut: I64 = 0;
+        @invariant(true)
+        while k < nums.len() && nums[k] != 0 {
+            let x: I64 = nums[k];
+            let mut l: I64 = 2 * x;
+            if x < 0 {
+                l = 2 * (0 - x) + 1;
+            }
+            if mark[l] != id as I32 {
+                if mark[l ^ 1] == id as I32 {
+                    taut = 1;
+                }
+                mark[l] = id as I32;
+                lem.push(l as I32);
+            }
+            k = k + 1;
+        }
+        k = k + 1;
+        if taut == 0 && empty == 0 {
+            if lem.len() == 0 {
+                empty = id;
+            } else {
+                if lem.len() == 1 {
+                    let u: I64 = lem[0] as I64;
+                    // a one-literal clause: stored unwatched, enqueued now
+                    let c: I64 = cs.len();
+                    cs.push(lits.len());
+                    clen.push(1);
+                    cid.push(id);
+                    dead.push(0);
+                    lbd.push(0);
+                    lits.push(u as I32);
+                    nxt.push(0 - 1);
+                    nxt.push(0 - 1);
+                    if lv[u] == 0 {
+                        enqueue(u, c, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+                    } else {
+                        if lv[u] == 0 - 1 && conflict0 < 0 {
+                            conflict0 = c;
+                        }
+                    }
+                } else {
+                    let c: I64 = attach(&lem, id, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt);
+                    dead.push(0);
+                    lbd.push(0);
+                }
+            }
+        }
+    }
+    g[1] = id + 1;
+    if empty > 0 {
+        lem.clear();
+        hints.clear();
+        hints.push(empty);
+        emit_lemma(g[1], &lem, &hints, &mut out);
+        append_file(&pname, &out);
+        println("s UNSATISFIABLE");
+        print("c conflicts ");
+        print_int(g[2]);
+        print(" propagations ");
+        print_int(g[4]);
+        println("");
+        return 20;
+    }
+    i = 1;
+    @invariant(i >= 1)
+    while i <= nvb {
+        heap_insert(&mut heap, &mut pos, &act, i);
+        i = i + 1;
+    }
+
+    let mut since: I64 = 0;
+    @invariant(true)
+    while true {
+        let mut confl: I64 = conflict0;
+        conflict0 = 0 - 1;
+        if confl < 0 {
+            confl = propagate(&mut lits, &cs, &clen, &dead, &mut head, &mut nxt, &mut lv, &mut level, &mut reason,
+                              &mut trail, &mut tpos, &mut g);
+        }
+        if g[5] == 0 {
+            emit_units(&lits, &cs, &clen, &cid, &reason, &trail, &mut uid, &mut g, &mut lem, &mut hints, &mut out);
+        }
+        if confl >= 0 {
+            g[2] = g[2] + 1;
+            since = since + 1;
+            if g[5] == 0 {
+                // the empty clause: the conflict's literals are all units
+                hints.clear();
+                let base: I64 = cs[confl];
+                let mut j: I64 = 0;
+                @invariant(j >= 0)
+                while j < (clen[confl] as I64) {
+                    hints.push(uid[(lits[base + j] as I64) >> 1]);
+                    j = j + 1;
+                }
+                hints.push(cid[confl]);
+                lem.clear();
+                emit_lemma(g[1], &lem, &hints, &mut out);
+                append_file(&pname, &out);
+                println("s UNSATISFIABLE");
+        print("c conflicts ");
+        print_int(g[2]);
+        print(" propagations ");
+        print_int(g[4]);
+        println("");
+                print("c conflicts ");
+                print_int(g[2]);
+                print(" propagations ");
+                print_int(g[4]);
+                println("");
+                return 20;
+            }
+            // First UIP.
+            lem.clear();
+            lem.push(0);
+            chain.clear();
+            units.clear();
+            zvars.clear();
+            let mut path: I64 = 0;
+            let mut pl: I64 = 0 - 1;
+            let mut c: I64 = confl;
+            let mut idx: I64 = trail.len() - 1;
+            let dl: I32 = g[5] as I32;
+            @invariant(true)
+            while true {
+                chain.push(cid[c]);
+                let base: I64 = cs[c];
+                let mut j: I64 = 0;
+                @invariant(j >= 0)
+                while j < (clen[c] as I64) {
+                    let q: I64 = lits[base + j] as I64;
+                    let v: I64 = q >> 1;
+                    if q != pl && seen[v] == 0 {
+                        if level[v] == 0 {
+                            seen[v] = 2;
+                            units.push(uid[v]);
+                            zvars.push(v);
+                        } else {
+                            seen[v] = 1;
+                            bump(v, &mut act, &mut fg, &mut heap, &mut pos);
+                            if level[v] == dl {
+                                path = path + 1;
+                            } else {
+                                lem.push(q as I32);
+                            }
+                        }
+                    }
+                    j = j + 1;
+                }
+                @invariant(true)
+                while true {
+                    let tv: I64 = (trail[idx] as I64) >> 1;
+                    if seen[tv] == 1 {
+                        break;
+                    }
+                    idx = idx - 1;
+                }
+                pl = trail[idx] as I64;
+                idx = idx - 1;
+                c = reason[pl >> 1] as I64;
+                seen[pl >> 1] = 0;
+                path = path - 1;
+                if path == 0 {
+                    break;
+                }
+            }
+            lem[0] = (pl ^ 1) as I32;
+            // Minimize: a literal whose reason's other literals are all in
+            // the clause, at level 0, or removable in turn is removed. The
+            // proof then needs the reasons of every removed or removable
+            // variable, in trail order. seen: 1 in the clause, 2 a level-0
+            // unit named in the hints, 3 removable.
+            mv.clear();
+            mtouch.clear();
+            let mut mw: I64 = 1;
+            let mut j: I64 = 1;
+            @invariant(j >= 1)
+            while j < lem.len() {
+                let x: I64 = lem[j] as I64;
+                let v0: I64 = x >> 1;
+                let mut keep: I64 = 1;
+                if reason[v0] >= 0 {
+                    dstack.clear();
+                    dstack.push(v0);
+                    let base_t: I64 = mtouch.len();
+                    let mut ok: I64 = 1;
+                    @invariant(true)
+                    while dstack.len() > 0 && ok == 1 {
+                        let v: I64 = dstack.pop();
+                        let r: I64 = reason[v] as I64;
+                        let rb: I64 = cs[r];
+                        let mut q: I64 = 0;
+                        @invariant(q >= 0)
+                        while q < (clen[r] as I64) && ok == 1 {
+                            let u: I64 = (lits[rb + q] as I64) >> 1;
+                            if u != v {
+                                let su: I32 = seen[u];
+                                if su == 0 {
+                                    if level[u] == 0 {
+                                        seen[u] = 2;
+                                        units.push(uid[u]);
+                                        zvars.push(u);
+                                    } else {
+                                        if reason[u] < 0 || mtouch.len() - base_t > 1000 {
+                                            ok = 0;
+                                        } else {
+                                            seen[u] = 3;
+                                            mtouch.push(u);
+                                            dstack.push(u);
+                                        }
+                                    }
+                                }
+                            }
+                            q = q + 1;
+                        }
+                    }
+                    if ok == 1 {
+                        keep = 0;
+                    } else {
+                        @invariant(true)
+                        while mtouch.len() > base_t {
+                            let u: I64 = mtouch.pop();
+                            seen[u] = 0;
+                        }
+                    }
+                }
+                if keep == 1 {
+                    lem[mw] = x as I32;
+                    mw = mw + 1;
+                } else {
+                    mv.push(v0);
+                }
+                j = j + 1;
+            }
+            @invariant(true)
+            while lem.len() > mw {
+                let x: I32 = lem.pop();
+            }
+            j = 0;
+            @invariant(j >= 0)
+            while j < mtouch.len() {
+                mv.push(mtouch[j]);
+                j = j + 1;
+            }
+            sort_by_tpos(&mut mv, &tpos);
+            // The hints: level-0 units, the reasons of the removed literals
+            // and of the conflict level's in trail order, the conflict last.
+            hints.clear();
+            j = 0;
+            @invariant(j >= 0)
+            while j < units.len() {
+                hints.push(units[j]);
+                j = j + 1;
+            }
+            j = 0;
+            @invariant(j >= 0)
+            while j < mv.len() {
+                hints.push(cid[reason[mv[j]] as I64]);
+                seen[mv[j]] = 0;
+                j = j + 1;
+            }
+            j = chain.len() - 1;
+            @invariant(true)
+            while j >= 1 {
+                hints.push(chain[j]);
+                j = j - 1;
+            }
+            hints.push(chain[0]);
+            // Clear the marks; the backjump level and its literal at 1.
+            let mut bt: I64 = 0;
+            let mut bi: I64 = 1;
+            j = 1;
+            @invariant(j >= 1)
+            while j < lem.len() {
+                let v: I64 = (lem[j] as I64) >> 1;
+                seen[v] = 0;
+                if (level[v] as I64) > bt {
+                    bt = level[v] as I64;
+                    bi = j;
+                }
+                j = j + 1;
+            }
+            j = 0;
+            @invariant(j >= 0)
+            while j < zvars.len() {
+                seen[zvars[j]] = 0;
+                j = j + 1;
+            }
+            if lem.len() > 1 {
+                let t: I32 = lem[1];
+                lem[1] = lem[bi];
+                lem[bi] = t;
+            }
+            let lid: I64 = g[1];
+            g[1] = lid + 1;
+            emit_lemma(lid, &lem, &hints, &mut out);
+            if out.len() > 1048576 {
+                append_file(&pname, &out);
+                out.clear();
+            }
+            // Backjump.
+            @invariant(true)
+            while trail.len() > 0 {
+                let top: I64 = trail[trail.len() - 1] as I64;
+                if (level[top >> 1] as I64) <= bt {
+                    break;
+                }
+                let x: I64 = trail.pop() as I64;
+                let v: I64 = x >> 1;
+                lv[x] = 0;
+                lv[x ^ 1] = 0;
+                phase[v] = (x & 1) as I32;
+                reason[v] = 0 - 1;
+                heap_insert(&mut heap, &mut pos, &act, v);
+            }
+            @invariant(true)
+            while (lim.len() as I64) > bt {
+                let x: I64 = lim.pop();
+            }
+            g[5] = bt;
+            g[0] = trail.len();
+            if g[6] > trail.len() {
+                g[6] = trail.len();
+            }
+            // The learnt clause asserts lem[0].
+            let a: I64 = lem[0] as I64;
+            if lem.len() == 1 {
+                let c1: I64 = cs.len();
+                cs.push(lits.len());
+                clen.push(1);
+                cid.push(lid);
+                dead.push(0);
+                lbd.push(0);
+                lits.push(a as I32);
+                nxt.push(0 - 1);
+                nxt.push(0 - 1);
+                enqueue(a, c1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+            } else {
+                let c2: I64 = attach(&lem, lid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt);
+                // its LBD: the number of distinct levels
+                let mut nlev: I64 = 0;
+                let mut q: I64 = 0;
+                @invariant(q >= 0)
+                while q < lem.len() {
+                    let lev: I64 = level[(lem[q] as I64) >> 1] as I64;
+                    if lstamp[lev] != g[2] {
+                        lstamp[lev] = g[2];
+                        nlev = nlev + 1;
+                    }
+                    q = q + 1;
+                }
+                dead.push(0);
+                lbd.push(nlev as I32);
+                g[9] = nlev;
+                lrn.push(c2);
+                enqueue(a, c2, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+            }
+            fg[0] = fg[0] / 0.95;
+            // The LBD averages (a unit learnt clause counts 1): the slow one
+            // a plain mean over the first 4096 conflicts.
+            let mut lb: I64 = 1;
+            if lem.len() > 1 {
+                lb = g[9];
+            }
+            let lbf: F64 = lb as F64;
+            fg[3] = fg[3] + (lbf - fg[3]) / 32.0;
+            if g[2] < 4096 {
+                fg[4] = fg[4] + (lbf - fg[4]) / (g[2] as F64);
+            } else {
+                fg[4] = fg[4] + (lbf - fg[4]) / 4096.0;
+            }
+            if g[2] >= reduce_at {
+                reduces = reduces + 1;
+                reduce_at = g[2] + 2000 + 300 * reduces;
+                // Delete about half the learnt clauses, the highest LBD
+                // first; never one with LBD 2 or less, nor a reason.
+                let mut h: I64 = 0;
+                @invariant(h >= 0)
+                while h < 65 {
+                    hist[h] = 0;
+                    h = h + 1;
+                }
+                let mut live: I64 = 0;
+                let mut q: I64 = 0;
+                @invariant(q >= 0)
+                while q < lrn.len() {
+                    let lc: I64 = lrn[q];
+                    live = live + 1;
+                    let b0: I64 = lits[cs[lc]] as I64;
+                    let b1: I64 = lits[cs[lc] + 1] as I64;
+                    let locked: I64 = 0;
+                    if (reason[b0 >> 1] as I64) != lc && (reason[b1 >> 1] as I64) != lc {
+                        let mut d: I64 = lbd[lc] as I64;
+                        if d > 64 {
+                            d = 64;
+                        }
+                        hist[d] = hist[d] + 1;
+                    }
+                    q = q + 1;
+                }
+                let target: I64 = live / 2;
+                let mut cum: I64 = 0;
+                let mut t: I64 = 64;
+                @invariant(true)
+                while t > 2 {
+                    if hist[t] > target - cum {
+                        break;
+                    }
+                    cum = cum + hist[t];
+                    t = t - 1;
+                }
+                let mut quota: I64 = target - cum;
+                dels.clear();
+                let mut w: I64 = 0;
+                q = 0;
+                @invariant(q >= 0)
+                while q < lrn.len() {
+                    let lc: I64 = lrn[q];
+                    let b0: I64 = lits[cs[lc]] as I64;
+                    let b1: I64 = lits[cs[lc] + 1] as I64;
+                    let mut d: I64 = lbd[lc] as I64;
+                    if d > 64 {
+                        d = 64;
+                    }
+                    let mut kill: I64 = 0;
+                    if (reason[b0 >> 1] as I64) != lc && (reason[b1 >> 1] as I64) != lc && d > 2 {
+                        if d > t {
+                            kill = 1;
+                        } else {
+                            if d == t && quota > 0 && t > 2 {
+                                kill = 1;
+                                quota = quota - 1;
+                            }
+                        }
+                    }
+                    if kill == 1 {
+                        dead[lc] = 1;
+                        dels.push(cid[lc]);
+                    } else {
+                        lrn[w] = lc;
+                        w = w + 1;
+                    }
+                    q = q + 1;
+                }
+                @invariant(true)
+                while lrn.len() > w {
+                    let x: I64 = lrn.pop();
+                }
+                if dels.len() > 0 {
+                    put_int(&mut out, g[1] - 1);
+                    out.push(32);
+                    out.push(100);
+                    q = 0;
+                    @invariant(q >= 0)
+                    while q < dels.len() {
+                        out.push(32);
+                        put_int(&mut out, dels[q]);
+                        q = q + 1;
+                    }
+                    out.push(32);
+                    out.push(48);
+                    out.push(10);
+                }
+            }
+        } else {
+            // Restart when the last learnt clauses are worse (higher LBD)
+            // than the long run's: the fast average over 1.25 times the slow.
+            if since >= 50 && fg[3] > 1.25 * fg[4] && g[5] > 0 {
+                since = 0;
+                g[8] = g[8] + 1;
+                @invariant(true)
+                while trail.len() > 0 {
+                    let top: I64 = trail[trail.len() - 1] as I64;
+                    if (level[top >> 1] as I64) == 0 {
+                        break;
+                    }
+                    let x: I64 = trail.pop() as I64;
+                    let v: I64 = x >> 1;
+                    lv[x] = 0;
+                    lv[x ^ 1] = 0;
+                    phase[v] = (x & 1) as I32;
+                    reason[v] = 0 - 1;
+                    heap_insert(&mut heap, &mut pos, &act, v);
+                }
+                @invariant(true)
+                while lim.len() > 0 {
+                    let x: I64 = lim.pop();
+                }
+                g[5] = 0;
+                g[0] = trail.len();
+            }
+            // Decide.
+            let mut d: I64 = 0 - 1;
+            @invariant(true)
+            while heap.len() > 0 && d < 0 {
+                let v: I64 = heap_pop(&mut heap, &mut pos, &act);
+                if lv[2 * v] == 0 {
+                    d = v;
+                }
+            }
+            if d < 0 {
+                // A model: check it against every clause.
+                let mut c: I64 = 0;
+                @invariant(c >= 0)
+                while c < cs.len() {
+                    let mut sat: I64 = 0;
+                    let mut j: I64 = 0;
+                    @invariant(j >= 0)
+                    while j < (clen[c] as I64) {
+                        if lv[lits[cs[c] + j] as I64] == 1 {
+                            sat = 1;
+                        }
+                        j = j + 1;
+                    }
+                    if sat == 0 {
+                        println("c MODEL CHECK FAILED");
+                        return 1;
+                    }
+                    c = c + 1;
+                }
+                println("s SATISFIABLE");
+                print("c conflicts ");
+                print_int(g[2]);
+                print(" propagations ");
+                print_int(g[4]);
+                println("");
+                print("v");
+                let mut v: I64 = 1;
+                @invariant(v >= 1)
+                while v <= nvb {
+                    print(" ");
+                    if lv[2 * v] == 1 {
+                        print_int(v);
+                    } else {
+                        print_int(0 - v);
+                    }
+                    v = v + 1;
+                }
+                println(" 0");
+                return 10;
+            }
+            g[3] = g[3] + 1;
+            lim.push(trail.len());
+            g[5] = g[5] + 1;
+            enqueue(2 * d + (phase[d] as I64), 0 - 1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+        }
+    }
+    return 0;
+}

@@ -1,0 +1,34 @@
+2026-12-02 19:07 UTC
+Y at 2735dfd plus the working tree; drat-trim examples at 2e3b2dc
+
+example-4-vars   c lines 6, RAT checks 1, deletions of absent clauses 0 s VERIFIED exit 0
+example-5-vars   c lines 11, RAT checks 0, deletions of absent clauses 0 s VERIFIED exit 0
+uuf-30-1         c lines 23, RAT checks 2, deletions of absent clauses 0 s VERIFIED exit 0
+uuf-50-2         c lines 72, RAT checks 11, deletions of absent clauses 0 s VERIFIED exit 0
+uuf-50-3         c lines 72, RAT checks 7, deletions of absent clauses 0 s VERIFIED exit 0
+uuf-100-1        c lines 525, RAT checks 16, deletions of absent clauses 0 s VERIFIED exit 0
+uuf-100-2        c lines 340, RAT checks 13, deletions of absent clauses 0 s VERIFIED exit 0
+uuf-100-3        c lines 669, RAT checks 21, deletions of absent clauses 0 s VERIFIED exit 0
+uuf-100-4        c lines 550, RAT checks 17, deletions of absent clauses 0 s VERIFIED exit 0
+uuf-100-5        c lines 587, RAT checks 20, deletions of absent clauses 0 s VERIFIED exit 0
+
+rules: 15 cases
+mutants: 600, same verdict 600, different 0
+  add_lit           33 made,   32 rejected by Y, 0 disagreements
+  change_hint       30 made,   27 rejected by Y, 0 disagreements
+  delete_needed     33 made,   33 rejected by Y, 0 disagreements
+  drop_hint         33 made,   32 rejected by Y, 0 disagreements
+  drop_last         38 made,   38 rejected by Y, 0 disagreements
+  drop_line         36 made,   36 rejected by Y, 0 disagreements
+  drop_lit          32 made,   31 rejected by Y, 0 disagreements
+  drop_rat_group     5 made,    5 rejected by Y, 0 disagreements
+  dup_id            37 made,   34 rejected by Y, 0 disagreements
+  empty_no_hints    42 made,   42 rejected by Y, 0 disagreements
+  flip_lit          31 made,   31 rejected by Y, 0 disagreements
+  neg_hint          40 made,   40 rejected by Y, 0 disagreements
+  rat_drop_group    42 made,   42 rejected by Y, 0 disagreements
+  rat_drop_group_hints   37 made,   28 rejected by Y, 0 disagreements
+  rat_drop_last_hint   47 made,   47 rejected by Y, 0 disagreements
+  rat_group_id      54 made,   54 rejected by Y, 0 disagreements
+  swap_hints        30 made,   12 rejected by Y, 0 disagreements
+mutate.py exit 0

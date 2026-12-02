@@ -1,0 +1,33 @@
+drat-trim's lrat-check, github.com/marijnheule/drat-trim at 2e3b2dc (2024-11-25),
+built with gcc -O2 lrat-check.c; Y's solver/lrat_check.ysu beside it.
+2026-12-02 20:14 UTC
+
+$ cat sat.cnf     # x1 or x2: satisfiable (x1 = true)
+p cnf 2 1
+1 2 0
+$ cat empty.lrat  # clause 2: the empty clause, no hints
+2 0 0
+
+$ lrat-check sat.cnf empty.lrat
+c parsed a formula with 2 variables and 1 clauses
+c VERIFIED
+c allocated 1024 4 20
+c Added clauses = 2.  Deleted clauses = 0.  Max live clauses = 2
+c verification time = 0.00 secs
+exit code 0
+
+$ lrat_check sat.cnf empty.lrat   (Y)
+c line 1: clause 2 does not follow from its hints
+s NOT VERIFIED
+exit code 1
+
+$ cat one.cnf     # x1 alone
+p cnf 1 1
+1 0
+$ lrat-check one.cnf empty2.lrat   (2 0 0)
+c parsed a formula with 1 variables and 1 clauses
+c VERIFIED
+c allocated 1024 4 10
+c Added clauses = 2.  Deleted clauses = 0.  Max live clauses = 2
+c verification time = 0.00 secs
+exit code 0

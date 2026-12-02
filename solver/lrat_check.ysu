@@ -1,0 +1,530 @@
+// An LRAT proof checker in Y: the small, trusted half of a solver built the
+// way Lean's bv_decide is (an untrusted fast solver writes a proof of
+// unsatisfiability; a small checker decides whether to believe it).
+//
+//     lrat_check FORMULA.cnf PROOF.lrat
+//
+// prints `s VERIFIED` and exits 0 only if every line of the proof checks and
+// one of them adds the empty clause; otherwise `s NOT VERIFIED`, exit 1.
+//
+// Each added clause is checked by unit propagation on the hints (RUP), or as
+// a RAT clause on its first literal: then every live clause holding the
+// pivot's negation must have a group of hints, and each group must end in a
+// conflict. Tautologies are accepted (they are valid); deleting a clause
+// that is not there is counted, not an error (deleting never makes a proof
+// of unsatisfiability wrong).
+//
+// Literals: DIMACS x is 2|x| + (x < 0), so l ^ 1 is its negation. A clause
+// is its literals and a 0 in `lits`; `start[id]` is where clause `id`
+// begins, -1 when there is no such clause. Assignments are stamps:
+// `mask[l] >= t` means l is false in the check with threshold t, so a new
+// check needs no clearing.
+//
+// g: 0 the last stamp, 1 the last clause id, 2 live clauses, 3 live words,
+// 4 dead words, 5 RAT checks so far, 6 deletions of absent clauses,
+// 7 the empty clause added.
+// st: the parser: 0 the position, 1 an error (0: none).
+
+fn is_space(c: I64) -> bool {
+    return c == 32 || c == 9 || c == 10 || c == 13;
+}
+
+// Skips blanks and, with `comments`, lines starting with `c`. 1 if a token
+// follows, 0 at the end.
+fn skip(b: &Vec<U8>, st: &mut Vec<I64>, comments: I64) -> I64 {
+    let n: I64 = b.len();
+    let mut p: I64 = st[0];
+    @invariant(true)
+    while p < n {
+        let c: I64 = b[p] as I64;
+        if is_space(c) {
+            p = p + 1;
+        } else {
+            if c == 99 && comments == 1 {
+                @invariant(true)
+                while p < n && (b[p] as I64) != 10 {
+                    p = p + 1;
+                }
+            } else {
+                st[0] = p;
+                return 1;
+            }
+        }
+    }
+    st[0] = p;
+    return 0;
+}
+
+// The integer at the position, which must end at a blank or the end.
+fn read_int(b: &Vec<U8>, st: &mut Vec<I64>) -> I64 {
+    let n: I64 = b.len();
+    let mut p: I64 = st[0];
+    let mut neg: I64 = 0;
+    if p < n && (b[p] as I64) == 45 {
+        neg = 1;
+        p = p + 1;
+    }
+    let mut v: I64 = 0;
+    let mut digits: I64 = 0;
+    @invariant(true)
+    while p < n && (b[p] as I64) >= 48 && (b[p] as I64) <= 57 {
+        if v > 100000000000000000 {
+            st[1] = 1;
+            return 0;
+        }
+        v = v * 10 + ((b[p] as I64) - 48);
+        digits = digits + 1;
+        p = p + 1;
+    }
+    if digits == 0 {
+        st[1] = 2;
+        return 0;
+    }
+    if p < n && !is_space(b[p] as I64) {
+        st[1] = 3;
+        return 0;
+    }
+    st[0] = p;
+    if neg == 1 {
+        return 0 - v;
+    }
+    return v;
+}
+
+// The next integer, after blanks (no comments inside a line).
+fn next_int(b: &Vec<U8>, st: &mut Vec<I64>) -> I64 {
+    if skip(b, st, 0) == 0 {
+        st[1] = 4;
+        return 0;
+    }
+    return read_int(b, st);
+}
+
+// A DIMACS literal as 2|x| + (x < 0); 0 for one out of range.
+fn enc(x: I64) -> I64 {
+    if x > 0 && x < 1073741824 {
+        return 2 * x;
+    }
+    if x < 0 && x > 0 - 1073741824 {
+        return 2 * (0 - x) + 1;
+    }
+    return 0;
+}
+
+fn grow_mask(mask: &mut Vec<I64>, l: I64) {
+    let top: I64 = l | 1;
+    @invariant(true)
+    while mask.len() <= top {
+        mask.push(0);
+    }
+}
+
+fn add_clause(id: I64, lem: &Vec<I32>, lits: &mut Vec<I32>, start: &mut Vec<I64>, g: &mut Vec<I64>) {
+    @invariant(true)
+    while start.len() <= id {
+        start.push(0 - 1);
+    }
+    start[id] = lits.len();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < lem.len() {
+        lits.push(lem[i]);
+        i = i + 1;
+    }
+    lits.push(0);
+    g[2] = g[2] + 1;
+    g[3] = g[3] + lem.len() + 1;
+}
+
+// Hint `cid` under threshold t: 0 it fails (absent, or two literals not
+// false), 1 it was a unit (its literal now true) or already true, 2 every
+// literal is false: a conflict.
+fn unit(cid: I64, t: I64, lits: &Vec<I32>, start: &Vec<I64>, mask: &mut Vec<I64>) -> I64 {
+    if cid <= 0 || cid >= start.len() {
+        return 0;
+    }
+    let s: I64 = start[cid];
+    if s < 0 {
+        return 0;
+    }
+    let mut p: I64 = s;
+    let mut cand: I64 = 0 - 1;
+    @invariant(true)
+    while lits[p] != 0 {
+        let x: I64 = lits[p] as I64;
+        if mask[x] < t {
+            if cand >= 0 && cand != x {
+                return 0;
+            }
+            cand = x;
+        }
+        p = p + 1;
+    }
+    if cand < 0 {
+        return 2;
+    }
+    if mask[cand ^ 1] < t {
+        mask[cand ^ 1] = t;
+    }
+    return 1;
+}
+
+// Whether the lemma follows from the live clauses: 1 yes, 0 no.
+fn check(lem: &Vec<I32>, hints: &Vec<I64>, lits: &Vec<I32>, start: &Vec<I64>, mask: &mut Vec<I64>,
+         ratm: &mut Vec<I64>, g: &mut Vec<I64>) -> I64 {
+    let nh: I64 = hints.len();
+    let mut nrat: I64 = 0;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < nh {
+        if hints[i] < 0 {
+            nrat = nrat + 1;
+        }
+        i = i + 1;
+    }
+    let base: I64 = g[0] + 1;
+    let tp: I64 = base + nrat;
+    g[0] = tp + 1;
+    // The lemma false; a lemma with x and -x is a tautology.
+    i = 0;
+    @invariant(i >= 0)
+    while i < lem.len() {
+        let x: I64 = lem[i] as I64;
+        if mask[x ^ 1] >= tp {
+            return 1;
+        }
+        mask[x] = tp;
+        i = i + 1;
+    }
+    // Unit propagation on the hints before the first negative one.
+    i = 0;
+    @invariant(i >= 0)
+    while i < nh && hints[i] > 0 {
+        let r: I64 = unit(hints[i], tp, lits, start, mask);
+        if r == 0 {
+            return 0;
+        }
+        if r == 2 {
+            return 1;
+        }
+        i = i + 1;
+    }
+    // No conflict: a RAT clause on its first literal, or not implied.
+    if lem.len() == 0 {
+        return 0;
+    }
+    let np: I64 = (lem[0] as I64) ^ 1;
+    let mark: I64 = g[5] + 1;
+    g[5] = mark;
+    let mut k: I64 = 0;
+    @invariant(true)
+    while i < nh {
+        let cid: I64 = 0 - hints[i];
+        i = i + 1;
+        if cid >= start.len() {
+            return 0;
+        }
+        let s: I64 = start[cid];
+        if s < 0 {
+            return 0;
+        }
+        @invariant(true)
+        while ratm.len() <= cid {
+            ratm.push(0);
+        }
+        ratm[cid] = mark;
+        let t: I64 = base + k;
+        k = k + 1;
+        // The candidate's other literals false; one already true makes
+        // the resolvent a tautology.
+        let mut has_np: I64 = 0;
+        let mut done: I64 = 0;
+        let mut p: I64 = s;
+        @invariant(true)
+        while lits[p] != 0 {
+            let x: I64 = lits[p] as I64;
+            if x == np {
+                has_np = 1;
+            } else {
+                if mask[x] < t {
+                    if mask[x ^ 1] >= t {
+                        done = 1;
+                    } else {
+                        mask[x] = t;
+                    }
+                }
+            }
+            p = p + 1;
+        }
+        if has_np == 0 {
+            return 0;
+        }
+        @invariant(true)
+        while i < nh && hints[i] > 0 {
+            if done == 0 {
+                let r: I64 = unit(hints[i], t, lits, start, mask);
+                if r == 0 {
+                    return 0;
+                }
+                if r == 2 {
+                    done = 1;
+                }
+            }
+            i = i + 1;
+        }
+        if done == 0 {
+            return 0;
+        }
+    }
+    // Every live clause holding the pivot's negation had its group.
+    let mut c: I64 = 1;
+    @invariant(c >= 1)
+    while c < start.len() {
+        let s: I64 = start[c];
+        if s >= 0 {
+            let mut p: I64 = s;
+            @invariant(true)
+            while lits[p] != 0 {
+                if (lits[p] as I64) == np {
+                    if c >= ratm.len() || ratm[c] != mark {
+                        return 0;
+                    }
+                    break;
+                }
+                p = p + 1;
+            }
+        }
+        c = c + 1;
+    }
+    return 1;
+}
+
+// Removes the deleted clauses' words; clauses lie in `lits` in id order.
+fn compact(lits: &mut Vec<I32>, start: &mut Vec<I64>, g: &mut Vec<I64>) {
+    let mut w: I64 = 0;
+    let mut c: I64 = 1;
+    @invariant(c >= 1)
+    while c < start.len() {
+        let s: I64 = start[c];
+        if s >= 0 {
+            start[c] = w;
+            let mut p: I64 = s;
+            @invariant(true)
+            while lits[p] != 0 {
+                lits[w] = lits[p];
+                w = w + 1;
+                p = p + 1;
+            }
+            lits[w] = 0;
+            w = w + 1;
+        }
+        c = c + 1;
+    }
+    @invariant(true)
+    while lits.len() > w {
+        let x: I32 = lits.pop();
+    }
+    g[4] = 0;
+}
+
+fn main() -> I32 {
+    if args_len() != 2 {
+        println("usage: lrat_check FORMULA.cnf PROOF.lrat");
+        return 2;
+    }
+    let cnf_name: Vec<U8> = arg(0);
+    let cnf: Vec<U8> = read_file(&cnf_name);
+    let pf_name: Vec<U8> = arg(1);
+    let pf: Vec<U8> = read_file(&pf_name);
+
+    let mut st: Vec<I64> = Vec::new();
+    st.push(0);
+    st.push(0);
+    let mut g: Vec<I64> = Vec::new();
+    let mut j: I64 = 0;
+    @invariant(j >= 0)
+    while j < 8 {
+        g.push(0);
+        j = j + 1;
+    }
+    let mut lits: Vec<I32> = Vec::new();
+    let mut start: Vec<I64> = Vec::new();
+    start.push(0 - 1);
+    let mut mask: Vec<I64> = Vec::new();
+    let mut ratm: Vec<I64> = Vec::new();
+    let mut lem: Vec<I32> = Vec::new();
+    let mut hints: Vec<I64> = Vec::new();
+
+    // The header, `p cnf VARS CLAUSES`.
+    if skip(&cnf, &mut st, 1) == 0 || (cnf[st[0]] as I64) != 112 {
+        println("c the formula has no `p cnf` header");
+        println("s NOT VERIFIED");
+        return 1;
+    }
+    st[0] = st[0] + 1;
+    let q: I64 = st[0];
+    if skip(&cnf, &mut st, 0) == 0 || st[0] == q || st[0] + 3 > cnf.len()
+        || (cnf[st[0]] as I64) != 99 || (cnf[st[0] + 1] as I64) != 110 || (cnf[st[0] + 2] as I64) != 102 {
+        println("c the formula has no `p cnf` header");
+        println("s NOT VERIFIED");
+        return 1;
+    }
+    st[0] = st[0] + 3;
+    let nv: I64 = next_int(&cnf, &mut st);
+    let nc: I64 = next_int(&cnf, &mut st);
+    if st[1] != 0 || nv < 0 || nv >= 1073741824 || nc < 0 {
+        println("c a malformed `p cnf` header");
+        println("s NOT VERIFIED");
+        return 1;
+    }
+    grow_mask(&mut mask, 2 * nv + 1);
+
+    // The formula's clauses, ids 1 to nc.
+    let mut id: I64 = 0;
+    @invariant(id >= 0)
+    while id < nc {
+        id = id + 1;
+        lem.clear();
+        let mut x: I64 = next_int(&cnf, &mut st);
+        @invariant(true)
+        while x != 0 && st[1] == 0 {
+            let l: I64 = enc(x);
+            if l == 0 || x > nv || x < 0 - nv {
+                st[1] = 5;
+            } else {
+                lem.push(l as I32);
+                x = next_int(&cnf, &mut st);
+            }
+        }
+        if st[1] != 0 {
+            print("c clause ");
+            print_int(id);
+            println(" of the formula is malformed");
+            println("s NOT VERIFIED");
+            return 1;
+        }
+        add_clause(id, &lem, &mut lits, &mut start, &mut g);
+    }
+    if skip(&cnf, &mut st, 1) == 1 {
+        println("c the formula has more clauses than its header says");
+        println("s NOT VERIFIED");
+        return 1;
+    }
+    g[1] = nc;
+
+    // The proof.
+    st[0] = 0;
+    st[1] = 0;
+    let mut line: I64 = 0;
+    let mut more: I64 = skip(&pf, &mut st, 1);
+    @invariant(true)
+    while more == 1 {
+        line = line + 1;
+        let lid: I64 = read_int(&pf, &mut st);
+        if st[1] != 0 || lid <= 0 {
+            print("c line ");
+            print_int(line);
+            println(": no clause id");
+            println("s NOT VERIFIED");
+            return 1;
+        }
+        if skip(&pf, &mut st, 0) == 1 && (pf[st[0]] as I64) == 100 {
+            // `id d c1 c2 ... 0`: deletions.
+            st[0] = st[0] + 1;
+            let mut c: I64 = next_int(&pf, &mut st);
+            @invariant(true)
+            while c != 0 && st[1] == 0 {
+                if c > 0 && c < start.len() && start[c] >= 0 {
+                    let mut p: I64 = start[c];
+                    @invariant(true)
+                    while lits[p] != 0 {
+                        p = p + 1;
+                    }
+                    let words: I64 = p - start[c] + 1;
+                    g[3] = g[3] - words;
+                    g[4] = g[4] + words;
+                    g[2] = g[2] - 1;
+                    start[c] = 0 - 1;
+                } else {
+                    g[6] = g[6] + 1;
+                }
+                c = next_int(&pf, &mut st);
+            }
+            if g[4] > 1000000 && g[4] > g[3] {
+                compact(&mut lits, &mut start, &mut g);
+            }
+        } else {
+            // `id lits 0 hints 0`: an addition.
+            lem.clear();
+            hints.clear();
+            let mut x: I64 = next_int(&pf, &mut st);
+            @invariant(true)
+            while x != 0 && st[1] == 0 {
+                let l: I64 = enc(x);
+                if l == 0 {
+                    st[1] = 5;
+                } else {
+                    grow_mask(&mut mask, l);
+                    lem.push(l as I32);
+                    x = next_int(&pf, &mut st);
+                }
+            }
+            if st[1] == 0 {
+                let mut h: I64 = next_int(&pf, &mut st);
+                @invariant(true)
+                while h != 0 && st[1] == 0 {
+                    hints.push(h);
+                    h = next_int(&pf, &mut st);
+                }
+            }
+            if st[1] != 0 {
+                print("c line ");
+                print_int(line);
+                println(": malformed");
+                println("s NOT VERIFIED");
+                return 1;
+            }
+            if lid <= g[1] {
+                print("c line ");
+                print_int(line);
+                println(": the clause id does not increase");
+                println("s NOT VERIFIED");
+                return 1;
+            }
+            if check(&lem, &hints, &lits, &start, &mut mask, &mut ratm, &mut g) == 0 {
+                print("c line ");
+                print_int(line);
+                print(": clause ");
+                print_int(lid);
+                println(" does not follow from its hints");
+                println("s NOT VERIFIED");
+                return 1;
+            }
+            add_clause(lid, &lem, &mut lits, &mut start, &mut g);
+            g[1] = lid;
+            if lem.len() == 0 {
+                g[7] = 1;
+            }
+        }
+        more = skip(&pf, &mut st, 1);
+    }
+    if st[1] != 0 {
+        println("c the proof is malformed");
+        println("s NOT VERIFIED");
+        return 1;
+    }
+    if g[7] == 0 {
+        println("c the proof never adds the empty clause");
+        println("s NOT VERIFIED");
+        return 1;
+    }
+    print("c lines ");
+    print_int(line);
+    print(", RAT checks ");
+    print_int(g[5]);
+    print(", deletions of absent clauses ");
+    print_int(g[6]);
+    println("");
+    println("s VERIFIED");
+    return 0;
+}
