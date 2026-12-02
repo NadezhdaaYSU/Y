@@ -68,3 +68,18 @@ point at). Every step of every run gave the record's p(target), mismatch 0.
 
 Runs of one arm differ by up to 4.5% here (`tile1` 4.703 s, `tile2`
 4.924 s), so only the interleaved pairs are compared.
+
+## Tried after: the dX's quantizer in the loss's rows (rejected)
+
+`fused_head_rejected/`: the loss's 64-row compiled call (`_vocab_rows`) also
+quantizing d * sw into `qmm`'s digit planes (`fused_head.patch`), so the
+float32 gradient was never written, joined or read again; a test showed the
+same adapters and p(target), p and l as the separate calls and the CPU over
+three weighted steps. Measured the same way (`run.sh`: the same package,
+`Y_EXACT_FUSED_HEAD=1` against `=0`): steps 2 to 9 4.827 s against 4.681 s,
+3.1% MORE, slower at every step. Not traced; the likely reason: the
+quantizer needs each row's maximum of |d * sw| before it can quantize, so in
+one call the exact softmax's integers (the exp2 table, int64 arithmetic) are
+computed again in more passes over the row, which would cost more than
+writing the float32 gradient once and reading it twice (the MLP's table SiLU
+recomputed in a two-pass quantizer lost the same way, 2026-11-27).

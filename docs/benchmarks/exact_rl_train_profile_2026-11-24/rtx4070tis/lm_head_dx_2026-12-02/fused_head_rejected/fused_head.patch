@@ -1,0 +1,143 @@
+diff --git a/python/tests/test_exact_lora.py b/python/tests/test_exact_lora.py
+index 4631c48..9a240b5 100644
+--- a/python/tests/test_exact_lora.py
++++ b/python/tests/test_exact_lora.py
+@@ -683,6 +683,56 @@ class OnTheGpu(unittest.TestCase):
+         ref = train_tiny("cpu")[:2]
+         self.assertEqual(train_tiny("cuda")[:2], ref)
+ 
++    def weighted_steps(self, device, fused):
++        """Three steps with per-token weights (RL's path) on a tiny model:
++        (the adapters' digest, each step's p(target), p and l, the compiled
++        calls made)."""
++        from unittest import mock
++        from y_lang.exact import lora
++        calls = []
++        real_run = lora._run
++
++        def spy(ops, fn, *a):
++            calls.append(fn.__name__)
++            return real_run(ops, fn, *a)
++        with mock.patch.object(lora, "FUSED_HEAD", fused), mock.patch.object(lora, "_run", spy):
++            m = tiny_model().to(device)
++            ad = lora.attach(m, r=8, alpha=8, compile=device == "cuda")
++            randomize_b(ad)
++            sft = lora.SFT(m, ad, lr=3e-3)
++            outs = []
++            for s, T in enumerate((30, 27, 33)):
++                ids, labels = batch(seed=s, T=T)
++                n = int((labels[:, 1:] != -100).sum())
++                w = torch.linspace(-1.0, 1.0, n, dtype=torch.float32) * 0.01
++                tp, p, l = sft.run(ids.to(device), labels.to(device), weights=w.to(device),
++                                   check=lambda p, l: (p < 0, "test: a negative numerator"))
++                outs.append((tp.cpu(), p.cpu(), l.cpu()))
++            sft.verify()
++        return ad.digest(), outs, calls
++
++    def test_the_loss_rows_carry_the_heads_quantizer(self):
++        """With per-token weights on a GPU, the loss's rows and the LM head's
++        dX quantizer run in one call per 64 rows (`_vocab_rows_q`) and the
++        head's product on its digits: the adapters and every step's
++        p(target), p and l are those of the separate calls (`Y_EXACT_FUSED_HEAD=0`)
++        and the CPU's."""
++        torch.backends.cuda.matmul.allow_tf32 = False
++        fused = self.weighted_steps("cuda", True)
++        apart = self.weighted_steps("cuda", False)
++        cpu = self.weighted_steps("cpu", True)
++        self.assertIn("_vocab_rows_q", fused[2])
++        self.assertNotIn("_vocab_rows", fused[2])
++        self.assertNotIn("_frozen_dx", fused[2])
++        self.assertIn("_vocab_rows", apart[2])
++        self.assertIn("_frozen_dx", apart[2])
++        self.assertNotIn("_vocab_rows_q", apart[2])
++        self.assertEqual(fused[0], apart[0])
++        self.assertEqual(fused[0], cpu[0])
++        for a, b, c in zip(fused[1], apart[1], cpu[1]):
++            self.assertTrue(bits_equal(a, b))
++            self.assertTrue(bits_equal(a, c))
++
+     def test_the_lm_heads_dx_is_one_compiled_call(self):
+         """A frozen layer's dX on a GPU with compiled ops runs as one
+         compiled call (`lora._frozen_dx`), on `qmm` where it runs, also for
+diff --git a/python/y_lang/exact/lora.py b/python/y_lang/exact/lora.py
+index 96cc2eb..c4e7e6a 100644
+--- a/python/y_lang/exact/lora.py
++++ b/python/y_lang/exact/lora.py
+@@ -1076,6 +1076,47 @@ def _vocab_rows(logits, tgt, w, table, act):
+     return out, [c for c, _ in bad], [m for _, m in bad]
+ 
+ 
++def _vocab_rows_q(logits, tgt, w, table, act, sw, bits):
++    """`_vocab_rows` with the LM head's dX quantizer in the same call: the
++    rows' (p(target), p, l) and, in place of their float32 gradient d, the
++    `bits`-bit q8 of d * sw (the head's row scales, as `_frozen_dx` folds
++    them) as `qmm`'s two digit planes and its row exponents. q8 works row by
++    row, so 64 rows at a time are the whole gradient's values and checks."""
++    bad = []
++    blocked = torch.zeros(1, logits.shape[-1], dtype=torch.bool, device=logits.device).expand(logits.shape[0], -1)
++    p, l = softmax_ints(logits, blocked, table, bad)
++    dt = torch.float64 if act is None else act
++    P = p.to(dt) / l.to(dt)
++    col = tgt[:, None]
++    onehot = torch.zeros_like(P).scatter_(1, col, 1.0)
++    d = (P - onehot) * w.to(P.dtype)[:, None]
++    g = d.to(torch.float32) * sw
++    q, sa = q8(g, bits=bits, bad=bad)
++    lo, hi = _qmm.digit_planes(q)
++    out = (P.gather(1, col).reshape(-1), p.gather(1, col).reshape(-1), l.reshape(-1), lo, hi, sa)
++    return out, [c for c, _ in bad], [m for _, m in bad]
++
++
++# `Y_EXACT_FUSED_HEAD=0` keeps the loss's float32 gradient and the head's
++# separate dX call (`_frozen_dx`), for comparisons.
++FUSED_HEAD = os.environ.get("Y_EXACT_FUSED_HEAD", "1") != "0"
++
++
++def _fused_head_widths(ops, head, device):
++    """(bits of the gradient, bits of the weight) where the LM head's dX can be
++    fused into the loss's rows (`_vocab_rows_q`): exactly where `_frozen_dx`
++    would take `qmm` on two digits, so the product and its checks are the
++    same; else None."""
++    if not (FUSED_HEAD and QMM and isinstance(head, Frozen) and isinstance(ops, CompiledOps)
++            and ops.mm is mm_y_any and ops.act is torch.float32 and _qmm.available(device)):
++        return None
++    K = head.base.out_features
++    bits_a, bits_b = product_widths(K, "a", ops.grad_bits, ops.bwd_bits)
++    if not (8 < bits_a <= 12 and bits_b <= 8 and K <= _qmm.max_k(True)):
++        return None
++    return bits_a, bits_b
++
++
+ def target_positions(labels):
+     """(flat positions whose next token is learned, those tokens): the
+     usual shift, labels[t + 1] predicted at t, -100 ignored."""
+@@ -1204,6 +1245,29 @@ class SFT:
+             # CPU's, which runs the row alone).
+             ids = ids.expand(2, -1).contiguous()
+         hidden = self.forward(ids)
++        head = self.model.lm_head
++        widths = _fused_head_widths(self.ops, head, hidden.device) if weights is not None and hidden.is_cuda else None
++        if widths is not None:
++            # The loss's rows and the head's dX quantizer in one call per 64
++            # rows (`_vocab_rows_q`), then the head's product on the digits:
++            # where the float32 gradient (4 bytes a logit) was written, joined
++            # and read twice by `_frozen_dx`'s quantizer, the digits (2 bytes)
++            # are written once. The same values: q8 works row by row.
++            h = hidden.reshape(-1, hidden.shape[-1]).index_select(0, pos)
++            base = head.base
++            with torch.no_grad():
++                lg = base(h.detach())
++                table = self.ops.table(lg.device)
++                sw = _static(base.sw.detach())
++                parts = [_run(self.ops, _vocab_rows_q, _static(lg[i:i + 64], -1), tgt[i:i + 64], weights[i:i + 64],
++                              table, self.ops.act, sw, widths[0]) for i in range(0, n, 64)]
++                tp, p_t, l_t, lo, hi, sa = (torch.cat([q[j] for q in parts]) for j in range(6))
++                if check is not None:
++                    refuse(bad, *check(p_t, l_t))
++                wk, s0 = head._weight()
++                dh = _qmm._OP(lo, hi, sa.reshape(-1), wk, s0.reshape(-1), True)
++            h.backward(dh)
++            return tp, p_t, l_t
+         logits = self.logits_at(hidden, pos)
+         if weights is not None and isinstance(self.ops, CompiledOps) and logits.is_cuda:
+             # The same values as below, `rows` at a time in one compiled
