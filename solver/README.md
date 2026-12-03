@@ -3,13 +3,16 @@
 The plan is a bit-vector solver written in Y and trusted the way Lean's
 `bv_decide` is. A fast solver does the search and is not trusted. For each
 "unsatisfiable" answer it writes a proof, and a small checker decides
-whether to believe the answer. Only the checker has to be right.
+whether to believe the answer. Only the checker has to be right (and, for
+bit-vector problems, for now the bit-blaster too: see below).
 
 `lrat_check.ysu` is that checker for SAT: it checks LRAT proofs of
 unsatisfiability for CNF formulas. `cdcl.ysu` is the first fast half: a
-CDCL SAT solver that writes an LRAT proof of every UNSAT answer. It is written in Y and compiled in
-Y's default strict mode: every loop's invariant is proved by z3, and every
-vector index is checked when the program runs.
+CDCL SAT solver that writes an LRAT proof of every UNSAT answer.
+`bvblast.ysu` turns SMT-LIB bit-vector problems (QF_BV) into CNF for them.
+All three are written in Y and compiled in Y's default strict mode: every
+loop's invariant is proved by z3, and every vector index is checked when
+the program runs.
 
 ```sh
 cargo build --release
@@ -161,6 +164,68 @@ CaDiCaL 7.5 million (counts of an earlier run, beside a game), but CaDiCaL
 needs 1.7x fewer conflicts and 3x fewer propagations per conflict (it
 shrinks 42% of learnt literals, among much else).
 
+## The bit-blaster, `bvblast.ysu`
+
+```sh
+target/release/Y solver/bvblast.ysu -o bvblast
+./bvblast PROBLEM.smt2 FORMULA.cnf MAP   # then cdcl and lrat_check as above
+```
+
+It turns an SMT-LIB 2 QF_BV problem into CNF that is satisfiable exactly
+when the problem is. MAP (optional) gets a line per declared constant: its
+width (0 for a Bool), the literal of each bit, bit 0 first, then its name,
+so a model of the CNF gives the constants' values.
+
+- **What it reads:** `declare-fun` with no arguments, `declare-const`,
+  `define-fun` with no parameters, `assert`, one `check-sat`, and every
+  QF_BV operator: the Boolean ones (`not and or xor => = distinct ite`),
+  `bvnot bvand bvor bvxor bvnand bvnor bvxnor bvneg bvadd bvsub bvmul
+  bvudiv bvurem bvsdiv bvsrem bvsmod bvshl bvlshr bvashr concat bvcomp`,
+  the eight comparisons, `extract zero_extend sign_extend rotate_left
+  rotate_right repeat`, constants as `#b`, `#x` and `(_ bvN W)` (N taken
+  mod 2^W, any length), `let` (bindings see the outer names, as SMT-LIB
+  says), and `(! TERM :named NAME)`. `set-info`, `set-option`,
+  `set-logic`, `get-model` and the like are skipped.
+- **What it refuses:** a malformed or ill-sorted problem exits 1 (a width
+  that does not match, an undeclared name, a name declared or named twice,
+  an extract past the width). Anything it does not handle exits 3:
+  functions with arguments, `push`/`pop`, `check-sat-assuming`, more than
+  one `check-sat`, an assertion after it, none at all.
+- **How:** each term is a vector of literals; each operator a circuit of
+  Tseitin gates (AND, XOR, multiplexer). A gate with a constant input is
+  folded, and the same gate asked for twice is made once (a hash table),
+  so a ground term makes no clauses at all. Adders ripple; multiplication
+  adds shifted rows; division restores (dividing by 0 gives all ones and
+  the dividend, as SMT-LIB defines it); the signed forms follow SMT-LIB's
+  definitions on the magnitudes; shifts are a barrel of `log2(w)` stages
+  plus "some higher bit set". Terms are parsed with an explicit stack, so
+  deep nesting does not use the call stack. 3,000 nested `let`s of 64-bit
+  operations (including division) make 11.4 million variables and 48.7
+  million clauses in 4.8 s.
+
+`tests/bvblast.rs` checks it against an evaluator of the SMT-LIB
+semantics written in the test (Rust, independent of the Y code):
+
+- 250 random ground terms of every operator, widths 1 to 64: each equal to
+  its value is satisfiable, and different from it unsatisfiable;
+- 300 random formulas over at most 12 bits of constants (Bool and
+  bit-vectors, `let`s that shadow other `let`s and declared names,
+  `:named`, n-ary forms): the answer is the one trying every assignment
+  gives, every UNSAT proof passes `lrat_check`, and every model, read back
+  through MAP, makes every assertion true;
+- 51 hand-written cases: `let` scoping, names, commands skipped and
+  refused, malformed input, `(_ bvN W)` past 64 bits, division by zero in
+  all five forms, shifts by the width or more, a 100-bit shift, n-ary
+  `bvsub`, `=`, `distinct` and `=>`.
+
+47 deliberate breaks (a wrong carry, borrow, sign, fold, Tseitin clause,
+hash key or `let` scope, among others) each fail these tests.
+
+What is trusted grows: the bit-blaster is tested, not proved. An LRAT proof
+shows the CNF has no model; that the CNF says what the problem says rests
+on `bvblast.ysu` and its tests. Lean's `bv_decide` has a proved
+bit-blaster, and so does not trust this step.
+
 ## Not yet
 
 - Text LRAT only (no binary LRAT).
@@ -171,4 +236,7 @@ shrinks 42% of learnt literals, among much else).
 - Clause shrinking, target phases and rephasing, inprocessing: where
   CaDiCaL's lead on structured formulas comes from.
 - The checker's speed against `lrat-check` or `cake_lpr` is not recorded.
-- Next: bit-blasting for QF_BV, so `@safe` can use this solver.
+- The bit-blaster: no functions with arguments, no `push`/`pop`, no
+  incremental solving, no word-level simplification before blasting (z3
+  and Bitwuzla rewrite a great deal first), no proof that it is right.
+  Not yet measured on SMT-LIB's QF_BV benchmarks.

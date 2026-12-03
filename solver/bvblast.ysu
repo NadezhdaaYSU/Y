@@ -1,0 +1,1976 @@
+// A bit-blaster in Y: an SMT-LIB 2 QF_BV problem to CNF.
+//
+//     bvblast PROBLEM.smt2 FORMULA.cnf [MAP]
+//
+// writes DIMACS CNF that is satisfiable exactly when the problem's
+// assertions are, prints `c variables V clauses C` and exits 0. MAP, if
+// given, gets a line per declared constant in the order declared: its width
+// (0 for a Bool), the literal of each bit (bit 0 first), then its name, so
+// a model of the CNF gives the constants' values. Each
+// bit-vector term is a vector of literals (bit 0 first), each operation a
+// circuit of gates in Tseitin form, folded when an input is constant and
+// shared when the same two-input gate is asked for twice. A problem outside
+// what it handles exits 3 (`unsupported: ...`), a malformed or ill-sorted
+// one 1, wrong usage 2.
+//
+// Literals are DIMACS integers. Variable 1 is true (a unit clause), so the
+// literal 1 is true and -1 false.
+//
+// g: 0 next variable, 1 clauses, 2 entries in the gate table.
+
+fn is_space(c: I64) -> bool {
+    return c == 32 || c == 9 || c == 10 || c == 13;
+}
+
+// Whether c ends a symbol or a numeral.
+fn is_delim(c: I64) -> bool {
+    return c == 32 || c == 9 || c == 10 || c == 13 || c == 40 || c == 41 || c == 124 || c == 34 || c == 59;
+}
+
+fn is_digit(c: I64) -> bool {
+    return c >= 48 && c <= 57;
+}
+
+// x in decimal at the end of `out` (as in cdcl.ysu).
+fn put_int(out: &mut Vec<U8>, x0: I64) {
+    let mut x: I64 = x0;
+    if x < 0 {
+        out.push(45);
+        x = 0 - x;
+    }
+    let first: I64 = out.len();
+    out.push(48 + x % 10);
+    x = x / 10;
+    @invariant(true)
+    while x > 0 {
+        out.push(48 + x % 10);
+        x = x / 10;
+    }
+    let mut i: I64 = first;
+    let mut j: I64 = out.len() - 1;
+    @invariant(true)
+    while i < j {
+        let t: U8 = out[i];
+        out[i] = out[j];
+        out[j] = t;
+        i = i + 1;
+        j = j - 1;
+    }
+}
+
+// FNV-1a of b[s..e].
+fn hash_bytes(b: &Vec<U8>, s: I64, e: I64) -> I64 {
+    let mut h: I64 = 0 - 3750763034362895579;
+    let mut i: I64 = s;
+    @invariant(true)
+    while i < e {
+        h = (h ^ (b[i] as I64)) * 1099511628211;
+        i = i + 1;
+    }
+    return h;
+}
+
+fn same_bytes(b: &Vec<U8>, s1: I64, s2: I64, n: I64) -> bool {
+    let mut i: I64 = 0;
+    let mut same: I64 = 1;
+    @invariant(i >= 0)
+    while i < n && same == 1 {
+        if b[s1 + i] != b[s2 + i] {
+            same = 0;
+        }
+        i = i + 1;
+    }
+    return same == 1;
+}
+
+// The symbol b[s..e] in the table (open addressing, slots holding id + 1):
+// its id, a new one the first time.
+fn intern(b: &Vec<U8>, s: I64, e: I64, st: &mut Vec<I64>, ss: &mut Vec<I64>, sl: &mut Vec<I64>,
+          sop: &mut Vec<I64>, sbind: &mut Vec<I64>) -> I64 {
+    let n: I64 = e - s;
+    let mask: I64 = st.len() - 1;
+    let mut i: I64 = hash_bytes(b, s, e) & mask;
+    let mut found: I64 = 0 - 1;
+    @invariant(true)
+    while found < 0 && st[i] != 0 {
+        let id: I64 = st[i] - 1;
+        if sl[id] == n && same_bytes(b, ss[id], s, n) {
+            found = id;
+        } else {
+            i = (i + 1) & mask;
+        }
+    }
+    if found >= 0 {
+        return found;
+    }
+    let id: I64 = ss.len();
+    ss.push(s);
+    sl.push(n);
+    sop.push(op_code(b, s, n));
+    sbind.push(0 - 1);
+    st[i] = id + 1;
+    if 2 * (id + 1) > st.len() {
+        // twice the slots, every symbol put back
+        let m: I64 = 2 * st.len();
+        st.clear();
+        let mut k: I64 = 0;
+        @invariant(k >= 0)
+        while k < m {
+            st.push(0);
+            k = k + 1;
+        }
+        let m2: I64 = m - 1;
+        k = 0;
+        @invariant(k >= 0)
+        while k < ss.len() {
+            let mut j: I64 = hash_bytes(b, ss[k], ss[k] + sl[k]) & m2;
+            @invariant(true)
+            while st[j] != 0 {
+                j = (j + 1) & m2;
+            }
+            st[j] = k + 1;
+            k = k + 1;
+        }
+    }
+    return id;
+}
+
+// A decimal numeral token as a number, or -1 past 2^31.
+fn numeral(b: &Vec<U8>, s: I64, e: I64) -> I64 {
+    let mut x: I64 = 0;
+    let mut i: I64 = s;
+    @invariant(true)
+    while i < e && x >= 0 {
+        x = x * 10 + ((b[i] as I64) - 48);
+        if x > 2147483647 {
+            x = 0 - 1;
+        }
+        i = i + 1;
+    }
+    return x;
+}
+
+// ---- clauses and gates ----
+
+fn newvar(g: &mut Vec<I64>) -> I64 {
+    let v: I64 = g[0];
+    g[0] = v + 1;
+    return v;
+}
+
+fn clause2(a: I64, b: I64, cl: &mut Vec<I64>, g: &mut Vec<I64>) {
+    cl.push(a);
+    cl.push(b);
+    cl.push(0);
+    g[1] = g[1] + 1;
+}
+
+fn clause3(a: I64, b: I64, c: I64, cl: &mut Vec<I64>, g: &mut Vec<I64>) {
+    cl.push(a);
+    cl.push(b);
+    cl.push(c);
+    cl.push(0);
+    g[1] = g[1] + 1;
+}
+
+fn hmix(op: I64, a: I64, b: I64) -> I64 {
+    let mut h: I64 = a * 6364136223846793005 + b;
+    h = (h ^ (h >> 29)) * 1442695040888963407 + op;
+    return h ^ (h >> 32);
+}
+
+// The gate table: slots of four (op, a, b, output), op 0 empty.
+fn ht_get(op: I64, a: I64, b: I64, ht: &Vec<I64>) -> I64 {
+    let mask: I64 = ht.len() / 4 - 1;
+    let mut i: I64 = hmix(op, a, b) & mask;
+    let mut r: I64 = 0;
+    let mut go: I64 = 1;
+    @invariant(true)
+    while go == 1 {
+        let o: I64 = ht[4 * i];
+        if o == 0 {
+            go = 0;
+        } else if o == op && ht[4 * i + 1] == a && ht[4 * i + 2] == b {
+            r = ht[4 * i + 3];
+            go = 0;
+        } else {
+            i = (i + 1) & mask;
+        }
+    }
+    return r;
+}
+
+fn ht_ins(op: I64, a: I64, b: I64, r: I64, ht: &mut Vec<I64>) {
+    let mask: I64 = ht.len() / 4 - 1;
+    let mut i: I64 = hmix(op, a, b) & mask;
+    @invariant(true)
+    while ht[4 * i] != 0 {
+        i = (i + 1) & mask;
+    }
+    ht[4 * i] = op;
+    ht[4 * i + 1] = a;
+    ht[4 * i + 2] = b;
+    ht[4 * i + 3] = r;
+}
+
+fn ht_put(op: I64, a: I64, b: I64, r: I64, ht: &mut Vec<I64>, g: &mut Vec<I64>, hx: &mut Vec<I64>) {
+    if 8 * (g[2] + 1) > ht.len() {
+        // twice the slots, every entry put back
+        hx.clear();
+        let mut k: I64 = 0;
+        @invariant(k >= 0)
+        while k < ht.len() {
+            hx.push(ht[k]);
+            k = k + 1;
+        }
+        let m: I64 = 2 * ht.len();
+        ht.clear();
+        k = 0;
+        @invariant(k >= 0)
+        while k < m {
+            ht.push(0);
+            k = k + 1;
+        }
+        k = 0;
+        @invariant(k >= 0)
+        while k < hx.len() / 4 {
+            if hx[4 * k] != 0 {
+                ht_ins(hx[4 * k], hx[4 * k + 1], hx[4 * k + 2], hx[4 * k + 3], ht);
+            }
+            k = k + 1;
+        }
+    }
+    ht_ins(op, a, b, r, ht);
+    g[2] = g[2] + 1;
+}
+
+fn and2(a0: I64, b0: I64, cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) -> I64 {
+    if a0 == 0 - 1 || b0 == 0 - 1 || a0 == 0 - b0 {
+        return 0 - 1;
+    }
+    if a0 == 1 || a0 == b0 {
+        return b0;
+    }
+    if b0 == 1 {
+        return a0;
+    }
+    let mut a: I64 = a0;
+    let mut b: I64 = b0;
+    if a > b {
+        a = b0;
+        b = a0;
+    }
+    let f: I64 = ht_get(1, a, b, ht);
+    if f != 0 {
+        return f;
+    }
+    let c: I64 = newvar(g);
+    clause2(0 - c, a, cl, g);
+    clause2(0 - c, b, cl, g);
+    clause3(c, 0 - a, 0 - b, cl, g);
+    ht_put(1, a, b, c, ht, g, hx);
+    return c;
+}
+
+fn or2(a: I64, b: I64, cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) -> I64 {
+    return 0 - and2(0 - a, 0 - b, cl, g, ht, hx);
+}
+
+fn xor2(a0: I64, b0: I64, cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) -> I64 {
+    if a0 == 0 - 1 {
+        return b0;
+    }
+    if a0 == 1 {
+        return 0 - b0;
+    }
+    if b0 == 0 - 1 {
+        return a0;
+    }
+    if b0 == 1 {
+        return 0 - a0;
+    }
+    if a0 == b0 {
+        return 0 - 1;
+    }
+    if a0 == 0 - b0 {
+        return 1;
+    }
+    // a xor b on the variables, the signs taken out: -x xor y is -(x xor y).
+    let mut flip: I64 = 0;
+    let mut a: I64 = a0;
+    let mut b: I64 = b0;
+    if a < 0 {
+        a = 0 - a;
+        flip = 1 - flip;
+    }
+    if b < 0 {
+        b = 0 - b;
+        flip = 1 - flip;
+    }
+    if a > b {
+        let t: I64 = a;
+        a = b;
+        b = t;
+    }
+    let mut c: I64 = ht_get(2, a, b, ht);
+    if c == 0 {
+        c = newvar(g);
+        clause3(0 - c, a, b, cl, g);
+        clause3(0 - c, 0 - a, 0 - b, cl, g);
+        clause3(c, 0 - a, b, cl, g);
+        clause3(c, a, 0 - b, cl, g);
+        ht_put(2, a, b, c, ht, g, hx);
+    }
+    if flip == 1 {
+        return 0 - c;
+    }
+    return c;
+}
+
+// s ? t : e
+fn mux(s0: I64, t0: I64, e0: I64, cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) -> I64 {
+    if s0 == 1 || t0 == e0 {
+        return t0;
+    }
+    if s0 == 0 - 1 {
+        return e0;
+    }
+    if t0 == 0 - e0 {
+        return xor2(s0, e0, cl, g, ht, hx);
+    }
+    if t0 == 1 || s0 == t0 {
+        return or2(s0, e0, cl, g, ht, hx);
+    }
+    if t0 == 0 - 1 || s0 == 0 - t0 {
+        return and2(0 - s0, e0, cl, g, ht, hx);
+    }
+    if e0 == 1 || s0 == 0 - e0 {
+        return or2(0 - s0, t0, cl, g, ht, hx);
+    }
+    if e0 == 0 - 1 || s0 == e0 {
+        return and2(s0, t0, cl, g, ht, hx);
+    }
+    let mut s: I64 = s0;
+    let mut t: I64 = t0;
+    let mut e: I64 = e0;
+    if s < 0 {
+        s = 0 - s0;
+        t = e0;
+        e = t0;
+    }
+    // variables are below 2^31, so t * 2^32 + e names the pair
+    let key: I64 = t * 4294967296 + e;
+    let f: I64 = ht_get(3, s, key, ht);
+    if f != 0 {
+        return f;
+    }
+    let c: I64 = newvar(g);
+    clause3(0 - s, 0 - t, c, cl, g);
+    clause3(0 - s, t, 0 - c, cl, g);
+    clause3(s, 0 - e, c, cl, g);
+    clause3(s, e, 0 - c, cl, g);
+    clause3(0 - t, 0 - e, c, cl, g);
+    clause3(t, e, 0 - c, cl, g);
+    ht_put(3, s, key, c, ht, g, hx);
+    return c;
+}
+
+// The conjunction of every literal in v (w: scratch).
+fn and_n(v: &Vec<I64>, w: &mut Vec<I64>, cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) -> I64 {
+    w.clear();
+    let mut f: bool = false;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < v.len() {
+        let l: I64 = v[i];
+        if l == 0 - 1 {
+            f = true;
+        } else if l != 1 {
+            w.push(l);
+        }
+        i = i + 1;
+    }
+    if f {
+        return 0 - 1;
+    }
+    if w.len() == 0 {
+        return 1;
+    }
+    if w.len() == 1 {
+        return w[0];
+    }
+    if w.len() == 2 {
+        return and2(w[0], w[1], cl, g, ht, hx);
+    }
+    let c: I64 = newvar(g);
+    i = 0;
+    @invariant(i >= 0)
+    while i < w.len() {
+        clause2(0 - c, w[i], cl, g);
+        i = i + 1;
+    }
+    cl.push(c);
+    i = 0;
+    @invariant(i >= 0)
+    while i < w.len() {
+        cl.push(0 - w[i]);
+        i = i + 1;
+    }
+    cl.push(0);
+    g[1] = g[1] + 1;
+    return c;
+}
+// The operator a symbol names, from its bytes packed into two words (names
+// of at most 16 bytes, so the match is exact); 0 for any other symbol.
+fn op_code(b: &Vec<U8>, s: I64, n: I64) -> I64 {
+    if n > 16 || n < 1 {
+        return 0;
+    }
+    let mut w0: I64 = 0;
+    let mut w1: I64 = 0;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < n && i < 8 {
+        w0 = w0 | ((b[s + i] as I64) << (8 * i));
+        i = i + 1;
+    }
+    let mut j: I64 = 8;
+    @invariant(j >= 8)
+    while j < n {
+        w1 = w1 | ((b[s + j] as I64) << (8 * (j - 8)));
+        j = j + 1;
+    }
+    if n == 9 && w0 == 7595161806993384819 && w1 == 99 { return 1; }   // set-logic
+    if n == 8 && w0 == 8027224783847712115 && w1 == 0 { return 2; }   // set-info
+    if n == 10 && w0 == 7598822094087153011 && w1 == 28271 { return 3; }   // set-option
+    if n == 11 && w0 == 3271146467110380900 && w1 == 7239014 { return 4; }   // declare-fun
+    if n == 13 && w0 == 3271146467110380900 && w1 == 500152823651 { return 5; }   // declare-const
+    if n == 10 && w0 == 7362652490709755236 && w1 == 28277 { return 6; }   // define-fun
+    if n == 6 && w0 == 128034677158753 && w1 == 0 { return 7; }   // assert
+    if n == 9 && w0 == 7022006183253076067 && w1 == 116 { return 8; }   // check-sat
+    if n == 4 && w0 == 1953069157 && w1 == 0 { return 9; }   // exit
+    if n == 9 && w0 == 7306087010206508391 && w1 == 108 { return 10; }   // get-model
+    if n == 8 && w0 == 8027224783847712103 && w1 == 0 { return 11; }   // get-info
+    if n == 9 && w0 == 8461244960118957415 && w1 == 101 { return 12; }   // get-value
+    if n == 4 && w0 == 1869112165 && w1 == 0 { return 13; }   // echo
+    if n == 14 && w0 == 7310313481364071783 && w1 == 126918152778866 { return 14; }   // get-assertions
+    if n == 14 && w0 == 7022077693553567079 && w1 == 111542169447796 { return 15; }   // get-unsat-core
+    if n == 14 && w0 == 7598543857515783527 && w1 == 128017496895079 { return 16; }   // get-assignment
+    if n == 9 && w0 == 8029762486749390183 && w1 == 102 { return 17; }   // get-proof
+    if n == 10 && w0 == 7598822094087152999 && w1 == 28271 { return 18; }   // get-option
+    if n == 4 && w0 == 1819242306 && w1 == 0 { return 20; }   // Bool
+    if n == 6 && w0 == 109286893316418 && w1 == 0 { return 21; }   // BitVec
+    if n == 1 && w0 == 95 && w1 == 0 { return 22; }   // _
+    if n == 3 && w0 == 7628140 && w1 == 0 { return 23; }   // let
+    if n == 1 && w0 == 33 && w1 == 0 { return 24; }   // !
+    if n == 4 && w0 == 1702195828 && w1 == 0 { return 25; }   // true
+    if n == 5 && w0 == 435728179558 && w1 == 0 { return 26; }   // false
+    if n == 6 && w0 == 110386789576250 && w1 == 0 { return 27; }   // :named
+    if n == 3 && w0 == 7630702 && w1 == 0 { return 30; }   // not
+    if n == 3 && w0 == 6581857 && w1 == 0 { return 31; }   // and
+    if n == 2 && w0 == 29295 && w1 == 0 { return 32; }   // or
+    if n == 3 && w0 == 7499640 && w1 == 0 { return 33; }   // xor
+    if n == 2 && w0 == 15933 && w1 == 0 { return 34; }   // =>
+    if n == 1 && w0 == 61 && w1 == 0 { return 35; }   // =
+    if n == 8 && w0 == 8386668330298337636 && w1 == 0 { return 36; }   // distinct
+    if n == 3 && w0 == 6648937 && w1 == 0 { return 37; }   // ite
+    if n == 5 && w0 == 500085716578 && w1 == 0 { return 40; }   // bvnot
+    if n == 5 && w0 == 431348610658 && w1 == 0 { return 41; }   // bvand
+    if n == 4 && w0 == 1919907426 && w1 == 0 { return 42; }   // bvor
+    if n == 5 && w0 == 491496437346 && w1 == 0 { return 43; }   // bvxor
+    if n == 6 && w0 == 110425243809378 && w1 == 0 { return 44; }   // bvnand
+    if n == 5 && w0 == 491495781986 && w1 == 0 { return 45; }   // bvnor
+    if n == 6 && w0 == 125822920324706 && w1 == 0 { return 46; }   // bvxnor
+    if n == 5 && w0 == 444083369570 && w1 == 0 { return 47; }   // bvneg
+    if n == 5 && w0 == 431180838498 && w1 == 0 { return 48; }   // bvadd
+    if n == 5 && w0 == 422877296226 && w1 == 0 { return 49; }   // bvsub
+    if n == 5 && w0 == 465826575970 && w1 == 0 { return 50; }   // bvmul
+    if n == 6 && w0 == 130195029063266 && w1 == 0 { return 51; }   // bvudiv
+    if n == 6 && w0 == 120282479425122 && w1 == 0 { return 52; }   // bvurem
+    if n == 6 && w0 == 130195028932194 && w1 == 0 { return 53; }   // bvsdiv
+    if n == 6 && w0 == 120282479294050 && w1 == 0 { return 54; }   // bvsrem
+    if n == 6 && w0 == 110429740430946 && w1 == 0 { return 55; }   // bvsmod
+    if n == 5 && w0 == 465608865378 && w1 == 0 { return 56; }   // bvshl
+    if n == 6 && w0 == 125792938653282 && w1 == 0 { return 57; }   // bvlshr
+    if n == 6 && w0 == 125792937932386 && w1 == 0 { return 58; }   // bvashr
+    if n == 6 && w0 == 127961628831587 && w1 == 0 { return 59; }   // concat
+    if n == 6 && w0 == 123615322535522 && w1 == 0 { return 60; }   // bvcomp
+    if n == 5 && w0 == 500035843682 && w1 == 0 { return 61; }   // bvult
+    if n == 5 && w0 == 435611334242 && w1 == 0 { return 62; }   // bvule
+    if n == 5 && w0 == 499951957602 && w1 == 0 { return 63; }   // bvugt
+    if n == 5 && w0 == 435527448162 && w1 == 0 { return 64; }   // bvuge
+    if n == 5 && w0 == 500035712610 && w1 == 0 { return 65; }   // bvslt
+    if n == 5 && w0 == 435611203170 && w1 == 0 { return 66; }   // bvsle
+    if n == 5 && w0 == 499951826530 && w1 == 0 { return 67; }   // bvsgt
+    if n == 5 && w0 == 435527317090 && w1 == 0 { return 68; }   // bvsge
+    if n == 7 && w0 == 32760367481649253 && w1 == 0 { return 70; }   // extract
+    if n == 11 && w0 == 8392569366170985850 && w1 == 6581861 { return 71; }   // zero_extend
+    if n == 11 && w0 == 8392569366153488755 && w1 == 6581861 { return 72; }   // sign_extend
+    if n == 11 && w0 == 7809071829409361778 && w1 == 7628389 { return 73; }   // rotate_left
+    if n == 12 && w0 == 8241417393636929394 && w1 == 1952999273 { return 74; }   // rotate_right
+    if n == 6 && w0 == 127961662514546 && w1 == 0 { return 75; }   // repeat
+    return 0;
+}
+
+// ---- words: vectors of literals, bit 0 first ----
+
+// out = x + y + cin, or x + ~y + cin with negy (cin 1: x - y), mod 2^w.
+fn vadd(x: &Vec<I64>, y: &Vec<I64>, negy: I64, cin: I64, out: &mut Vec<I64>,
+        cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) {
+    out.clear();
+    let w: I64 = x.len();
+    let mut c: I64 = cin;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < w {
+        let a: I64 = x[i];
+        let mut b: I64 = y[i];
+        if negy == 1 {
+            b = 0 - b;
+        }
+        let t: I64 = xor2(a, b, cl, g, ht, hx);
+        out.push(xor2(t, c, cl, g, ht, hx));
+        if i + 1 < w {
+            c = or2(and2(a, b, cl, g, ht, hx), and2(c, t, cl, g, ht, hx), cl, g, ht, hx);
+        }
+        i = i + 1;
+    }
+}
+
+// out = -x = ~x + 1.
+fn vneg(x: &Vec<I64>, out: &mut Vec<I64>, cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) {
+    out.clear();
+    let w: I64 = x.len();
+    let mut c: I64 = 1;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < w {
+        let a: I64 = 0 - x[i];
+        out.push(xor2(a, c, cl, g, ht, hx));
+        if i + 1 < w {
+            c = and2(a, c, cl, g, ht, hx);
+        }
+        i = i + 1;
+    }
+}
+
+// out = s ? x : y, bit by bit.
+fn vmux(s: I64, x: &Vec<I64>, y: &Vec<I64>, out: &mut Vec<I64>,
+        cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) {
+    out.clear();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < x.len() {
+        out.push(mux(s, x[i], y[i], cl, g, ht, hx));
+        i = i + 1;
+    }
+}
+
+// out = x * y mod 2^w: for each bit j of y, x << j added in (rows of a
+// constant 0 bit skipped).
+fn vmul(x: &Vec<I64>, y: &Vec<I64>, out: &mut Vec<I64>,
+        cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) {
+    out.clear();
+    let w: I64 = x.len();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < w {
+        out.push(0 - 1);
+        i = i + 1;
+    }
+    let mut j: I64 = 0;
+    @invariant(j >= 0)
+    while j < w {
+        let yj: I64 = y[j];
+        if yj != 0 - 1 {
+            let mut c: I64 = 0 - 1;
+            i = j;
+            @invariant(true)
+            while i < w {
+                let a: I64 = out[i];
+                let b: I64 = and2(x[i - j], yj, cl, g, ht, hx);
+                let t: I64 = xor2(a, b, cl, g, ht, hx);
+                out[i] = xor2(t, c, cl, g, ht, hx);
+                if i + 1 < w {
+                    c = or2(and2(a, b, cl, g, ht, hx), and2(c, t, cl, g, ht, hx), cl, g, ht, hx);
+                }
+                i = i + 1;
+            }
+        }
+        j = j + 1;
+    }
+}
+
+// q = x / y, r = x mod y by restoring division, bit w - 1 of q first: the
+// remainder so far, shifted left with the next bit of x (w + 1 bits),
+// minus y; if that does not borrow, the quotient bit is 1 and the
+// difference is the new remainder. For y = 0 nothing borrows, so q is all
+// ones and r is x: SMT-LIB's bvudiv and bvurem by zero. rs, d: scratch.
+fn vudivrem(x: &Vec<I64>, y: &Vec<I64>, q: &mut Vec<I64>, r: &mut Vec<I64>, rs: &mut Vec<I64>, d: &mut Vec<I64>,
+            cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) {
+    let w: I64 = x.len();
+    q.clear();
+    r.clear();
+    let mut k: I64 = 0;
+    @invariant(k >= 0)
+    while k < w {
+        q.push(0 - 1);
+        r.push(0 - 1);
+        k = k + 1;
+    }
+    let mut i: I64 = w - 1;
+    @invariant(true)
+    while i >= 0 {
+        rs.clear();
+        rs.push(x[i]);
+        k = 0;
+        @invariant(k >= 0)
+        while k < w {
+            rs.push(r[k]);
+            k = k + 1;
+        }
+        // d = rs - y over w + 1 bits; bo the borrow
+        d.clear();
+        let mut bo: I64 = 0 - 1;
+        k = 0;
+        @invariant(k >= 0)
+        while k < rs.len() {
+            let a: I64 = rs[k];
+            let mut b: I64 = 0 - 1;
+            if k < w {
+                b = y[k];
+            }
+            let t: I64 = xor2(a, b, cl, g, ht, hx);
+            d.push(xor2(t, bo, cl, g, ht, hx));
+            bo = mux(t, b, bo, cl, g, ht, hx);
+            k = k + 1;
+        }
+        let ge: I64 = 0 - bo;
+        q[i] = ge;
+        k = 0;
+        @invariant(k >= 0)
+        while k < w {
+            r[k] = mux(ge, d[k], rs[k], cl, g, ht, hx);
+            k = k + 1;
+        }
+        i = i - 1;
+    }
+}
+
+// x < y unsigned, or signed with `signed` (the sign bits compared the other
+// way round): from bit 0 up, a bit where they differ decides.
+fn vlt(x: &Vec<I64>, y: &Vec<I64>, signed: I64,
+       cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) -> I64 {
+    let w: I64 = x.len();
+    let mut lt: I64 = 0 - 1;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < w {
+        let t: I64 = xor2(x[i], y[i], cl, g, ht, hx);
+        if signed == 1 && i == w - 1 {
+            lt = mux(t, x[i], lt, cl, g, ht, hx);
+        } else {
+            lt = mux(t, y[i], lt, cl, g, ht, hx);
+        }
+        i = i + 1;
+    }
+    return lt;
+}
+
+// x == y (t, u: scratch).
+fn veq(x: &Vec<I64>, y: &Vec<I64>, t: &mut Vec<I64>, u: &mut Vec<I64>,
+       cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) -> I64 {
+    t.clear();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < x.len() {
+        t.push(0 - xor2(x[i], y[i], cl, g, ht, hx));
+        i = i + 1;
+    }
+    return and_n(t, u, cl, g, ht, hx);
+}
+
+// out = x shifted by y: kind 0 left, 1 right with zeros, 2 right with the
+// sign bit. A stage per bit k of y with 2^k < w; any other bit of y set
+// means a shift by w or more, every bit the fill. cur, ov, u: scratch.
+fn vshift(x: &Vec<I64>, y: &Vec<I64>, kind: I64, out: &mut Vec<I64>, cur: &mut Vec<I64>, ov: &mut Vec<I64>,
+          u: &mut Vec<I64>, cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>) {
+    let w: I64 = x.len();
+    out.clear();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < w {
+        out.push(x[i]);
+        i = i + 1;
+    }
+    let mut fill: I64 = 0 - 1;
+    if kind == 2 {
+        fill = x[w - 1];
+    }
+    ov.clear();
+    let mut s: I64 = 1;
+    let mut k: I64 = 0;
+    @invariant(k >= 0)
+    while k < w {
+        if k < 62 && s < w {
+            cur.clear();
+            i = 0;
+            @invariant(i >= 0)
+            while i < w {
+                cur.push(out[i]);
+                i = i + 1;
+            }
+            i = 0;
+            @invariant(i >= 0)
+            while i < w {
+                let mut src: I64 = fill;
+                if kind == 0 {
+                    src = 0 - 1;
+                    if i >= s {
+                        src = cur[i - s];
+                    }
+                } else if i + s < w {
+                    src = cur[i + s];
+                }
+                out[i] = mux(y[k], src, cur[i], cl, g, ht, hx);
+                i = i + 1;
+            }
+            s = s * 2;
+        } else {
+            ov.push(0 - y[k]);
+        }
+        k = k + 1;
+    }
+    let small: I64 = and_n(ov, u, cl, g, ht, hx);
+    if kind == 0 {
+        fill = 0 - 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < w {
+        out[i] = mux(small, out[i], fill, cl, g, ht, hx);
+        i = i + 1;
+    }
+}
+
+// ---- terms: node n's literals are pool[noff[n] .. noff[n] + nw[n]] ----
+
+fn ld(n: I64, noff: &Vec<I64>, nw: &Vec<I64>, pool: &Vec<I64>, out: &mut Vec<I64>) {
+    out.clear();
+    let o: I64 = noff[n];
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < nw[n] {
+        out.push(pool[o + i]);
+        i = i + 1;
+    }
+}
+
+// A new node of the literals in src (isbool 1: a Bool, 0: a bit-vector).
+fn mk(isbool: I64, src: &Vec<I64>, noff: &mut Vec<I64>, nw: &mut Vec<I64>, nbool: &mut Vec<I64>, pool: &mut Vec<I64>) -> I64 {
+    let id: I64 = nw.len();
+    noff.push(pool.len());
+    nw.push(src.len());
+    nbool.push(isbool);
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < src.len() {
+        pool.push(src[i]);
+        i = i + 1;
+    }
+    return id;
+}
+
+fn mk1(isbool: I64, l: I64, noff: &mut Vec<I64>, nw: &mut Vec<I64>, nbool: &mut Vec<I64>, pool: &mut Vec<I64>) -> I64 {
+    let id: I64 = nw.len();
+    noff.push(pool.len());
+    nw.push(1);
+    nbool.push(isbool);
+    pool.push(l);
+    return id;
+}
+
+// Whether the arguments vs[h..] are all Bool.
+fn all_bool(vs: &Vec<I64>, h: I64, nbool: &Vec<I64>) -> I64 {
+    let mut ok: I64 = 1;
+    let mut i: I64 = h;
+    @invariant(true)
+    while i < vs.len() {
+        if nbool[vs[i]] != 1 {
+            ok = 0;
+        }
+        i = i + 1;
+    }
+    return ok;
+}
+
+// The width the arguments vs[h..] share, all bit-vectors; -1 if they do not.
+fn bv_width(vs: &Vec<I64>, h: I64, nbool: &Vec<I64>, nw: &Vec<I64>) -> I64 {
+    let w: I64 = nw[vs[h]];
+    let mut ok: bool = true;
+    let mut i: I64 = h;
+    @invariant(true)
+    while i < vs.len() {
+        if nbool[vs[i]] != 0 || nw[vs[i]] != w {
+            ok = false;
+        }
+        i = i + 1;
+    }
+    if ok {
+        return w;
+    }
+    return 0 - 1;
+}
+
+// The node of operator op (indices pa, pb) on the arguments vs[h..]; -1 if
+// they have the wrong number or sorts. va to vi: scratch words.
+fn build(op: I64, pa: I64, pb: I64, vs: &Vec<I64>, h: I64,
+         noff: &mut Vec<I64>, nw: &mut Vec<I64>, nbool: &mut Vec<I64>, pool: &mut Vec<I64>,
+         cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>,
+         va: &mut Vec<I64>, vb: &mut Vec<I64>, vc: &mut Vec<I64>, vd: &mut Vec<I64>, ve: &mut Vec<I64>,
+         vf: &mut Vec<I64>, vg: &mut Vec<I64>, vh: &mut Vec<I64>, vi: &mut Vec<I64>) -> I64 {
+    let na: I64 = vs.len() - h;
+    if na < 1 {
+        return 0 - 1;
+    }
+    let a0: I64 = vs[h];
+    // Boolean connectives
+    if op == 30 {
+        if na != 1 || all_bool(vs, h, nbool) == 0 {
+            return 0 - 1;
+        }
+        return mk1(1, 0 - pool[noff[a0]], noff, nw, nbool, pool);
+    }
+    if op == 31 || op == 32 {
+        if all_bool(vs, h, nbool) == 0 {
+            return 0 - 1;
+        }
+        va.clear();
+        let mut i: I64 = h;
+        @invariant(true)
+        while i < vs.len() {
+            let l: I64 = pool[noff[vs[i]]];
+            if op == 31 {
+                va.push(l);
+            } else {
+                va.push(0 - l);
+            }
+            i = i + 1;
+        }
+        let r: I64 = and_n(va, vb, cl, g, ht, hx);
+        if op == 31 {
+            return mk1(1, r, noff, nw, nbool, pool);
+        }
+        return mk1(1, 0 - r, noff, nw, nbool, pool);
+    }
+    if op == 33 || op == 34 {
+        if na < 2 || all_bool(vs, h, nbool) == 0 {
+            return 0 - 1;
+        }
+        if op == 33 {
+            // left to right
+            let mut r: I64 = pool[noff[a0]];
+            let mut i: I64 = h + 1;
+            @invariant(true)
+            while i < vs.len() {
+                r = xor2(r, pool[noff[vs[i]]], cl, g, ht, hx);
+                i = i + 1;
+            }
+            return mk1(1, r, noff, nw, nbool, pool);
+        }
+        // a1 => (a2 => ... an): from the right
+        let mut r: I64 = pool[noff[vs[vs.len() - 1]]];
+        let mut i: I64 = vs.len() - 2;
+        @invariant(true)
+        while i >= h {
+            r = or2(0 - pool[noff[vs[i]]], r, cl, g, ht, hx);
+            i = i - 1;
+        }
+        return mk1(1, r, noff, nw, nbool, pool);
+    }
+    if op == 35 || op == 36 {
+        // =, chained; distinct, pairwise
+        if na < 2 {
+            return 0 - 1;
+        }
+        let isb: I64 = all_bool(vs, h, nbool);
+        if isb == 0 && bv_width(vs, h, nbool, nw) < 0 {
+            return 0 - 1;
+        }
+        vc.clear();
+        let mut i: I64 = h;
+        @invariant(true)
+        while i < vs.len() - 1 {
+            let mut j: I64 = i + 1;
+            @invariant(true)
+            while j < vs.len() {
+                if op == 36 || j == i + 1 {
+                    ld(vs[i], noff, nw, pool, va);
+                    ld(vs[j], noff, nw, pool, vb);
+                    let e: I64 = veq(va, vb, vd, ve, cl, g, ht, hx);
+                    if op == 35 {
+                        vc.push(e);
+                    } else {
+                        vc.push(0 - e);
+                    }
+                }
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        return mk1(1, and_n(vc, vd, cl, g, ht, hx), noff, nw, nbool, pool);
+    }
+    if op == 37 {
+        if na != 3 || nbool[a0] != 1 || nbool[vs[h + 1]] != nbool[vs[h + 2]] || nw[vs[h + 1]] != nw[vs[h + 2]] {
+            return 0 - 1;
+        }
+        ld(vs[h + 1], noff, nw, pool, va);
+        ld(vs[h + 2], noff, nw, pool, vb);
+        vmux(pool[noff[a0]], va, vb, vc, cl, g, ht, hx);
+        return mk(nbool[vs[h + 1]], vc, noff, nw, nbool, pool);
+    }
+    // Everything else takes bit-vectors.
+    if nbool[a0] != 0 {
+        return 0 - 1;
+    }
+    let w: I64 = nw[a0];
+    if op == 40 || op == 47 {
+        if na != 1 {
+            return 0 - 1;
+        }
+        ld(a0, noff, nw, pool, va);
+        if op == 47 {
+            vneg(va, vb, cl, g, ht, hx);
+        } else {
+            vb.clear();
+            let mut i: I64 = 0;
+            @invariant(i >= 0)
+            while i < w {
+                vb.push(0 - va[i]);
+                i = i + 1;
+            }
+        }
+        return mk(0, vb, noff, nw, nbool, pool);
+    }
+    if op == 59 {
+        // concat: the first argument the most significant
+        va.clear();
+        let mut i: I64 = vs.len() - 1;
+        @invariant(true)
+        while i >= h {
+            if nbool[vs[i]] != 0 {
+                return 0 - 1;
+            }
+            let o: I64 = noff[vs[i]];
+            let mut k: I64 = 0;
+            @invariant(k >= 0)
+            while k < nw[vs[i]] {
+                va.push(pool[o + k]);
+                k = k + 1;
+            }
+            i = i - 1;
+        }
+        if na < 2 {
+            return 0 - 1;
+        }
+        return mk(0, va, noff, nw, nbool, pool);
+    }
+    if op >= 70 && op <= 75 {
+        if na != 1 {
+            return 0 - 1;
+        }
+        ld(a0, noff, nw, pool, va);
+        vb.clear();
+        let mut i: I64 = 0;
+        if op == 70 {
+            // (_ extract pa pb): bits pb to pa
+            if pb < 0 || pb > pa || pa >= w {
+                return 0 - 1;
+            }
+            i = pb;
+            @invariant(true)
+            while i <= pa {
+                vb.push(va[i]);
+                i = i + 1;
+            }
+        } else if op == 71 || op == 72 {
+            @invariant(i >= 0)
+            while i < w {
+                vb.push(va[i]);
+                i = i + 1;
+            }
+            let mut f: I64 = 0 - 1;
+            if op == 72 {
+                f = va[w - 1];
+            }
+            i = 0;
+            @invariant(i >= 0)
+            while i < pa {
+                vb.push(f);
+                i = i + 1;
+            }
+        } else if op == 73 || op == 74 {
+            let k: I64 = pa % w;
+            @invariant(i >= 0)
+            while i < w {
+                if op == 73 {
+                    vb.push(va[(i - k + w) % w]);
+                } else {
+                    vb.push(va[(i + k) % w]);
+                }
+                i = i + 1;
+            }
+        } else {
+            if pa < 1 {
+                return 0 - 1;
+            }
+            let total: I64 = pa * w;
+            @invariant(i >= 0)
+            while i < total {
+                vb.push(va[i % w]);
+                i = i + 1;
+            }
+        }
+        return mk(0, vb, noff, nw, nbool, pool);
+    }
+    if bv_width(vs, h, nbool, nw) < 0 || na < 2 {
+        return 0 - 1;
+    }
+    if op == 41 || op == 42 || op == 43 || op == 48 || op == 49 || op == 50 {
+        // and, or, xor, add, sub, mul: left to right
+        ld(a0, noff, nw, pool, va);
+        let mut j: I64 = h + 1;
+        @invariant(true)
+        while j < vs.len() {
+            ld(vs[j], noff, nw, pool, vb);
+            vc.clear();
+            if op == 48 || op == 49 {
+                // a - b = a + ~b + 1
+                let mut cin: I64 = 0 - 1;
+                if op == 49 {
+                    cin = 1;
+                }
+                vadd(va, vb, op - 48, cin, vc, cl, g, ht, hx);
+            } else if op == 50 {
+                vmul(va, vb, vc, cl, g, ht, hx);
+            } else {
+                let mut i: I64 = 0;
+                @invariant(i >= 0)
+                while i < w {
+                    if op == 41 {
+                        vc.push(and2(va[i], vb[i], cl, g, ht, hx));
+                    } else if op == 42 {
+                        vc.push(or2(va[i], vb[i], cl, g, ht, hx));
+                    } else {
+                        vc.push(xor2(va[i], vb[i], cl, g, ht, hx));
+                    }
+                    i = i + 1;
+                }
+            }
+            va.clear();
+            let mut i: I64 = 0;
+            @invariant(i >= 0)
+            while i < w {
+                va.push(vc[i]);
+                i = i + 1;
+            }
+            j = j + 1;
+        }
+        return mk(0, va, noff, nw, nbool, pool);
+    }
+    // The rest take exactly two.
+    if na != 2 {
+        return 0 - 1;
+    }
+    let a1: I64 = vs[h + 1];
+    ld(a0, noff, nw, pool, va);
+    ld(a1, noff, nw, pool, vb);
+    if op == 44 || op == 45 || op == 46 {
+        vc.clear();
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < w {
+            if op == 44 {
+                vc.push(0 - and2(va[i], vb[i], cl, g, ht, hx));
+            } else if op == 45 {
+                vc.push(0 - or2(va[i], vb[i], cl, g, ht, hx));
+            } else {
+                vc.push(0 - xor2(va[i], vb[i], cl, g, ht, hx));
+            }
+            i = i + 1;
+        }
+        return mk(0, vc, noff, nw, nbool, pool);
+    }
+    if op == 51 || op == 52 {
+        vudivrem(va, vb, vc, vd, ve, vf, cl, g, ht, hx);
+        if op == 51 {
+            return mk(0, vc, noff, nw, nbool, pool);
+        }
+        return mk(0, vd, noff, nw, nbool, pool);
+    }
+    if op >= 53 && op <= 55 {
+        // signed: on the magnitudes, then the signs (SMT-LIB's definitions)
+        let ms: I64 = va[w - 1];
+        let mt: I64 = vb[w - 1];
+        vneg(va, vc, cl, g, ht, hx);
+        vmux(ms, vc, va, vd, cl, g, ht, hx);        // |s|
+        vneg(vb, vc, cl, g, ht, hx);
+        vmux(mt, vc, vb, ve, cl, g, ht, hx);        // |t|
+        vudivrem(vd, ve, vf, vg, vh, vi, cl, g, ht, hx);
+        if op == 53 {
+            vneg(vf, vc, cl, g, ht, hx);
+            vmux(xor2(ms, mt, cl, g, ht, hx), vc, vf, vh, cl, g, ht, hx);
+            return mk(0, vh, noff, nw, nbool, pool);
+        }
+        if op == 54 {
+            vneg(vg, vc, cl, g, ht, hx);
+            vmux(ms, vc, vg, vh, cl, g, ht, hx);
+            return mk(0, vh, noff, nw, nbool, pool);
+        }
+        // bvsmod: u = |s| mod |t|; u if u = 0 or both signs 0, -u + t if
+        // only s is negative, u + t if only t is, -u if both are.
+        vc.clear();
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < w {
+            vc.push(0 - vg[i]);
+            i = i + 1;
+        }
+        let uz: I64 = and_n(vc, vh, cl, g, ht, hx);
+        vneg(vg, vc, cl, g, ht, hx);                // -u
+        vadd(vc, vb, 0, 0 - 1, vd, cl, g, ht, hx);  // -u + t
+        vadd(vg, vb, 0, 0 - 1, ve, cl, g, ht, hx);  // u + t
+        let s3: I64 = and2(0 - ms, mt, cl, g, ht, hx);
+        let s2: I64 = and2(ms, 0 - mt, cl, g, ht, hx);
+        let s1: I64 = and2(0 - ms, 0 - mt, cl, g, ht, hx);
+        vh.clear();
+        i = 0;
+        @invariant(i >= 0)
+        while i < w {
+            let x3: I64 = mux(s3, ve[i], vc[i], cl, g, ht, hx);
+            let x2: I64 = mux(s2, vd[i], x3, cl, g, ht, hx);
+            let x1: I64 = mux(s1, vg[i], x2, cl, g, ht, hx);
+            vh.push(mux(uz, vg[i], x1, cl, g, ht, hx));
+            i = i + 1;
+        }
+        return mk(0, vh, noff, nw, nbool, pool);
+    }
+    if op >= 56 && op <= 58 {
+        vshift(va, vb, op - 56, vc, vd, ve, vf, cl, g, ht, hx);
+        return mk(0, vc, noff, nw, nbool, pool);
+    }
+    if op == 60 {
+        return mk1(0, veq(va, vb, vc, vd, cl, g, ht, hx), noff, nw, nbool, pool);
+    }
+    if op >= 61 && op <= 68 {
+        // ult ule ugt uge slt sle sgt sge
+        let sg: I64 = (op - 61) / 4;
+        let k: I64 = (op - 61) % 4;
+        let mut r: I64 = 0;
+        if k == 0 {
+            r = vlt(va, vb, sg, cl, g, ht, hx);
+        } else if k == 1 {
+            r = 0 - vlt(vb, va, sg, cl, g, ht, hx);
+        } else if k == 2 {
+            r = vlt(vb, va, sg, cl, g, ht, hx);
+        } else {
+            r = 0 - vlt(va, vb, sg, cl, g, ht, hx);
+        }
+        return mk1(1, r, noff, nw, nbool, pool);
+    }
+    return 0 - 1;
+}
+
+// ---- constants and input ----
+
+fn is_sym_char(c: I64) -> bool {
+    return c != 32 && c != 9 && c != 10 && c != 13 && c != 40 && c != 41 && c != 124 && c != 34 && c != 59;
+}
+
+// #b digits, the last one bit 0. 1 if a digit is not 0 or 1.
+fn const_bin(b: &Vec<U8>, s: I64, e: I64, out: &mut Vec<I64>) -> I64 {
+    out.clear();
+    let mut bad: I64 = 0;
+    let mut i: I64 = e - 1;
+    @invariant(true)
+    while i >= s {
+        let c: I64 = b[i] as I64;
+        if c == 48 {
+            out.push(0 - 1);
+        } else if c == 49 {
+            out.push(1);
+        } else {
+            bad = 1;
+        }
+        i = i - 1;
+    }
+    return bad;
+}
+
+// #x digits, four bits each. 1 if a digit is not hexadecimal.
+fn const_hex(b: &Vec<U8>, s: I64, e: I64, out: &mut Vec<I64>) -> I64 {
+    out.clear();
+    let mut bad: I64 = 0;
+    let mut i: I64 = e - 1;
+    @invariant(true)
+    while i >= s {
+        let c: I64 = b[i] as I64;
+        let mut v: I64 = 0 - 1;
+        if c >= 48 && c <= 57 {
+            v = c - 48;
+        } else if c >= 97 && c <= 102 {
+            v = c - 87;
+        } else if c >= 65 && c <= 70 {
+            v = c - 55;
+        }
+        if v < 0 {
+            bad = 1;
+        } else {
+            let mut k: I64 = 0;
+            @invariant(k >= 0)
+            while k < 4 {
+                if ((v >> k) & 1) == 1 {
+                    out.push(1);
+                } else {
+                    out.push(0 - 1);
+                }
+                k = k + 1;
+            }
+        }
+        i = i - 1;
+    }
+    return bad;
+}
+
+// (_ bvN W): N mod 2^W for the decimal N in b[s..e], a bit at a time from
+// the number's parity, then the number halved (dg: its digits).
+fn const_dec(b: &Vec<U8>, s: I64, e: I64, w: I64, out: &mut Vec<I64>, dg: &mut Vec<I64>) -> I64 {
+    dg.clear();
+    out.clear();
+    let mut bad: I64 = 0;
+    if e <= s {
+        bad = 1;
+    }
+    let mut i: I64 = s;
+    @invariant(true)
+    while i < e {
+        let c: I64 = b[i] as I64;
+        if is_digit(c) {
+            dg.push(c - 48);
+        } else {
+            bad = 1;
+        }
+        i = i + 1;
+    }
+    if bad == 1 {
+        return 1;
+    }
+    let mut k: I64 = 0;
+    @invariant(k >= 0)
+    while k < w {
+        if dg[dg.len() - 1] % 2 == 1 {
+            out.push(1);
+        } else {
+            out.push(0 - 1);
+        }
+        let mut rem: I64 = 0;
+        i = 0;
+        @invariant(i >= 0)
+        while i < dg.len() {
+            let x: I64 = rem * 10 + dg[i];
+            dg[i] = x / 2;
+            rem = x % 2;
+            i = i + 1;
+        }
+        k = k + 1;
+    }
+    return 0;
+}
+
+// The index after the s-expression starting at token t.
+fn skip_sexp(t: I64, tk: &Vec<I64>) -> I64 {
+    if tk[t] != 1 {
+        return t + 1;
+    }
+    let mut d: I64 = 0;
+    let mut i: I64 = t;
+    let mut go: I64 = 1;
+    @invariant(true)
+    while i < tk.len() && go == 1 {
+        if tk[i] == 1 {
+            d = d + 1;
+        } else if tk[i] == 2 {
+            d = d - 1;
+            if d == 0 {
+                go = 0;
+            }
+        }
+        i = i + 1;
+    }
+    return i;
+}
+
+// A sort at token t: out = [width, 1 if Bool]; the index after it, or -1.
+fn sort_at(t: I64, tk: &Vec<I64>, tsym: &Vec<I64>, sop: &Vec<I64>, ts: &Vec<I64>, te: &Vec<I64>,
+           b: &Vec<U8>, out: &mut Vec<I64>) -> I64 {
+    out.clear();
+    let ntok: I64 = tk.len();
+    if t < ntok && tk[t] == 3 && sop[tsym[t]] == 20 {
+        out.push(1);
+        out.push(1);
+        return t + 1;
+    }
+    if t + 4 < ntok && tk[t] == 1 && tk[t + 1] == 3 && sop[tsym[t + 1]] == 22 && tk[t + 2] == 3
+        && sop[tsym[t + 2]] == 21 && tk[t + 3] == 4 && tk[t + 4] == 2 {
+        let w: I64 = numeral(b, ts[t + 3], te[t + 3]);
+        if w >= 1 {
+            out.push(w);
+            out.push(0);
+            return t + 5;
+        }
+    }
+    return 0 - 1;
+}
+
+fn push_frame(k: I64, h: I64, o: I64, a: I64, bb: I64, s: I64, fk: &mut Vec<I64>, fh: &mut Vec<I64>,
+              fop: &mut Vec<I64>, fa: &mut Vec<I64>, fb: &mut Vec<I64>, fs: &mut Vec<I64>) {
+    fk.push(k);
+    fh.push(h);
+    fop.push(o);
+    fa.push(a);
+    fb.push(bb);
+    fs.push(s);
+}
+
+fn main() -> I32 {
+    if args_len() != 2 && args_len() != 3 {
+        println("usage: bvblast PROBLEM.smt2 FORMULA.cnf [MAP]");
+        return 2;
+    }
+    let name: Vec<U8> = arg(0);
+    let oname: Vec<U8> = arg(1);
+    let b: Vec<U8> = read_file(&name);
+    let n: I64 = b.len();
+
+    // Tokens: 1 (, 2 ), 3 symbol, 4 numeral, 5 #b, 6 #x, 7 keyword,
+    // 8 string, 9 decimal; ts and te the bytes they span (a |quoted|
+    // symbol's without the bars, a #b or #x constant's digits).
+    let mut tk: Vec<I64> = Vec::new();
+    let mut ts: Vec<I64> = Vec::new();
+    let mut te: Vec<I64> = Vec::new();
+    let mut bad: I64 = 0;
+    let mut p: I64 = 0;
+    @invariant(true)
+    while p < n && bad == 0 {
+        let c: I64 = b[p] as I64;
+        let s: I64 = p;
+        if is_space(c) {
+            p = p + 1;
+        } else if c == 59 {
+            @invariant(true)
+            while p < n && (b[p] as I64) != 10 {
+                p = p + 1;
+            }
+        } else if c == 40 || c == 41 {
+            tk.push(c - 39);
+            ts.push(p);
+            te.push(p + 1);
+            p = p + 1;
+        } else if c == 124 {
+            p = p + 1;
+            @invariant(true)
+            while p < n && (b[p] as I64) != 124 {
+                p = p + 1;
+            }
+            if p >= n {
+                bad = 1;
+            } else {
+                tk.push(3);
+                ts.push(s + 1);
+                te.push(p);
+                p = p + 1;
+            }
+        } else if c == 34 {
+            p = p + 1;
+            let mut open: I64 = 1;
+            @invariant(true)
+            while p < n && open == 1 {
+                if (b[p] as I64) == 34 {
+                    if p + 1 < n && (b[p + 1] as I64) == 34 {
+                        p = p + 2;
+                    } else {
+                        open = 0;
+                    }
+                } else {
+                    p = p + 1;
+                }
+            }
+            if open == 1 {
+                bad = 1;
+            } else {
+                tk.push(8);
+                ts.push(s + 1);
+                te.push(p);
+                p = p + 1;
+            }
+        } else if c == 35 {
+            let mut kind: I64 = 0;
+            if p + 1 < n && (b[p + 1] as I64) == 98 {
+                kind = 5;
+            }
+            if p + 1 < n && (b[p + 1] as I64) == 120 {
+                kind = 6;
+            }
+            p = p + 2;
+            let mut go: I64 = 1;
+            @invariant(true)
+            while p < n && go == 1 {
+                if is_sym_char(b[p] as I64) {
+                    p = p + 1;
+                } else {
+                    go = 0;
+                }
+            }
+            if kind == 0 || p == s + 2 {
+                bad = 1;
+            } else {
+                tk.push(kind);
+                ts.push(s + 2);
+                te.push(p);
+            }
+        } else if is_digit(c) {
+            let mut kind: I64 = 4;
+            let mut go: I64 = 1;
+            @invariant(true)
+            while p < n && go == 1 {
+                if is_digit(b[p] as I64) {
+                    p = p + 1;
+                } else {
+                    go = 0;
+                }
+            }
+            if p < n && (b[p] as I64) == 46 {
+                kind = 9;
+                p = p + 1;
+                go = 1;
+                @invariant(true)
+                while p < n && go == 1 {
+                    if is_digit(b[p] as I64) {
+                        p = p + 1;
+                    } else {
+                        go = 0;
+                    }
+                }
+            }
+            tk.push(kind);
+            ts.push(s);
+            te.push(p);
+        } else {
+            // a symbol, or with c ':' a keyword
+            let mut go: I64 = 1;
+            @invariant(true)
+            while p < n && go == 1 {
+                if is_sym_char(b[p] as I64) {
+                    p = p + 1;
+                } else {
+                    go = 0;
+                }
+            }
+            if c == 58 {
+                tk.push(7);
+            } else {
+                tk.push(3);
+            }
+            ts.push(s);
+            te.push(p);
+        }
+    }
+    if bad == 1 {
+        print("error: a malformed token at byte ");
+        print_int(p);
+        println("");
+        return 1;
+    }
+    let ntok: I64 = tk.len();
+
+    // Symbols: ids by their bytes; sop the operator each names, sbind the
+    // node it stands for (-1 none): a declared or defined name, or a let's.
+    let mut st: Vec<I64> = Vec::new();
+    let mut ss: Vec<I64> = Vec::new();
+    let mut sl: Vec<I64> = Vec::new();
+    let mut sop: Vec<I64> = Vec::new();
+    let mut sbind: Vec<I64> = Vec::new();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < 1024 {
+        st.push(0);
+        i = i + 1;
+    }
+    let mut tsym: Vec<I64> = Vec::new();
+    i = 0;
+    @invariant(i >= 0)
+    while i < ntok {
+        if tk[i] == 3 || tk[i] == 7 {
+            tsym.push(intern(&b, ts[i], te[i], &mut st, &mut ss, &mut sl, &mut sop, &mut sbind));
+        } else {
+            tsym.push(0 - 1);
+        }
+        i = i + 1;
+    }
+
+    // Nodes, clauses, the gate table, scratch words.
+    let mut noff: Vec<I64> = Vec::new();
+    let mut nw: Vec<I64> = Vec::new();
+    let mut nbool: Vec<I64> = Vec::new();
+    let mut pool: Vec<I64> = Vec::new();
+    let mut cl: Vec<I64> = Vec::new();
+    let mut g: Vec<I64> = Vec::new();
+    g.push(2);
+    g.push(0);
+    g.push(0);
+    let mut ht: Vec<I64> = Vec::new();
+    i = 0;
+    @invariant(i >= 0)
+    while i < 4 * 65536 {
+        ht.push(0);
+        i = i + 1;
+    }
+    let mut hx: Vec<I64> = Vec::new();
+    let mut va: Vec<I64> = Vec::new();
+    let mut vb: Vec<I64> = Vec::new();
+    let mut vc: Vec<I64> = Vec::new();
+    let mut vd: Vec<I64> = Vec::new();
+    let mut ve: Vec<I64> = Vec::new();
+    let mut vf: Vec<I64> = Vec::new();
+    let mut vg: Vec<I64> = Vec::new();
+    let mut vh: Vec<I64> = Vec::new();
+    let mut vi: Vec<I64> = Vec::new();
+    let mut dg: Vec<I64> = Vec::new();
+    let mut srt: Vec<I64> = Vec::new();
+
+    // The term parser's stacks. Frames: fk kind (1 an application, 2 a
+    // let, 3 a let's bindings, 4 one binding, 5 an annotation), fh the
+    // value stack's height when it opened, fop the operator, fa and fb its
+    // indices (a let: the scope stack's height; its bindings: pend's), fs a
+    // binding's symbol. pend: (symbol, node) pairs of a let not yet visible;
+    // scope: (symbol, its node before) pairs to restore when a let ends.
+    let mut vs: Vec<I64> = Vec::new();
+    let mut fk: Vec<I64> = Vec::new();
+    let mut fh: Vec<I64> = Vec::new();
+    let mut fop: Vec<I64> = Vec::new();
+    let mut fa: Vec<I64> = Vec::new();
+    let mut fb: Vec<I64> = Vec::new();
+    let mut fs: Vec<I64> = Vec::new();
+    let mut pend: Vec<I64> = Vec::new();
+    let mut scope: Vec<I64> = Vec::new();
+    let mut roots: Vec<I64> = Vec::new();
+    let mut decl: Vec<I64> = Vec::new();
+
+    // err: 1 malformed or ill-sorted, 3 unsupported.
+    let mut err: I64 = 0;
+    let mut checks: I64 = 0;
+    let mut t: I64 = 0;
+    @invariant(true)
+    while t < ntok && err == 0 {
+        if tk[t] != 1 || t + 1 >= ntok || tk[t + 1] != 3 {
+            err = 1;
+        } else {
+            let cmd: I64 = sop[tsym[t + 1]];
+            if cmd == 6 || cmd == 7 {
+                // (assert TERM), (define-fun NAME () SORT TERM)
+                let mut tt: I64 = t + 2;
+                let mut dsym: I64 = 0 - 1;
+                if checks > 0 {
+                    err = 3;
+                }
+                if cmd == 6 && err == 0 {
+                    if t + 4 >= ntok || tk[t + 2] != 3 || tk[t + 3] != 1 {
+                        err = 1;
+                    } else if tk[t + 4] != 2 {
+                        err = 3;
+                    } else {
+                        dsym = tsym[t + 2];
+                        tt = sort_at(t + 5, &tk, &tsym, &sop, &ts, &te, &b, &mut srt);
+                        if tt < 0 {
+                            err = 1;
+                        }
+                    }
+                }
+                let base: I64 = fk.len();
+                let mut fin: I64 = 0;
+                @invariant(true)
+                while fin == 0 && err == 0 {
+                    if tt >= ntok {
+                        err = 1;
+                    } else {
+                        let k: I64 = tk[tt];
+                        let nf: I64 = fk.len();
+                        let mut atom: I64 = 0 - 1;
+                        if k == 1 {
+                            if tt + 1 >= ntok {
+                                err = 1;
+                            } else if nf > base && fk[nf - 1] == 3 {
+                                // a binding (NAME TERM) of a let
+                                if tk[tt + 1] != 3 {
+                                    err = 1;
+                                } else {
+                                    push_frame(4, vs.len(), 0, 0, 0, tsym[tt + 1], &mut fk, &mut fh, &mut fop, &mut fa, &mut fb, &mut fs);
+                                    tt = tt + 2;
+                                }
+                            } else if tk[tt + 1] == 3 {
+                                let o: I64 = sop[tsym[tt + 1]];
+                                if o == 23 {
+                                    if tt + 2 >= ntok || tk[tt + 2] != 1 {
+                                        err = 1;
+                                    } else {
+                                        push_frame(2, vs.len(), 0, scope.len(), 0, 0, &mut fk, &mut fh, &mut fop, &mut fa, &mut fb, &mut fs);
+                                        push_frame(3, vs.len(), 0, pend.len(), 0, 0, &mut fk, &mut fh, &mut fop, &mut fa, &mut fb, &mut fs);
+                                        tt = tt + 3;
+                                    }
+                                } else if o == 24 {
+                                    push_frame(5, vs.len(), 0, 0, 0, 0, &mut fk, &mut fh, &mut fop, &mut fa, &mut fb, &mut fs);
+                                    tt = tt + 2;
+                                } else if o == 22 {
+                                    // (_ bvN W)
+                                    if tt + 4 >= ntok || tk[tt + 2] != 3 || tk[tt + 3] != 4 || tk[tt + 4] != 2 {
+                                        err = 1;
+                                    } else {
+                                        let s0: I64 = ts[tt + 2];
+                                        let e0: I64 = te[tt + 2];
+                                        let w: I64 = numeral(&b, ts[tt + 3], te[tt + 3]);
+                                        if w < 1 || e0 - s0 < 3 || (b[s0] as I64) != 98 || (b[s0 + 1] as I64) != 118 {
+                                            err = 1;
+                                        } else if const_dec(&b, s0 + 2, e0, w, &mut va, &mut dg) != 0 {
+                                            err = 1;
+                                        } else {
+                                            atom = mk(0, &va, &mut noff, &mut nw, &mut nbool, &mut pool);
+                                            tt = tt + 5;
+                                        }
+                                    }
+                                } else if o >= 30 && o <= 68 {
+                                    push_frame(1, vs.len(), o, 0, 0, 0, &mut fk, &mut fh, &mut fop, &mut fa, &mut fb, &mut fs);
+                                    tt = tt + 2;
+                                } else if o == 0 {
+                                    err = 3;
+                                } else {
+                                    err = 1;
+                                }
+                            } else if tk[tt + 1] == 1 {
+                                // ((_ OP I [J]) ARGS)
+                                if tt + 5 >= ntok || tk[tt + 2] != 3 || sop[tsym[tt + 2]] != 22 || tk[tt + 3] != 3 || tk[tt + 4] != 4 {
+                                    err = 1;
+                                } else {
+                                    let o: I64 = sop[tsym[tt + 3]];
+                                    let i1: I64 = numeral(&b, ts[tt + 4], te[tt + 4]);
+                                    let mut i2: I64 = 0;
+                                    let mut nx: I64 = tt + 5;
+                                    if o == 70 {
+                                        if tk[tt + 5] != 4 {
+                                            err = 1;
+                                        } else {
+                                            i2 = numeral(&b, ts[tt + 5], te[tt + 5]);
+                                            nx = tt + 6;
+                                        }
+                                    }
+                                    if o < 70 || o > 75 {
+                                        err = 3;
+                                    } else if i1 < 0 || i2 < 0 || nx >= ntok || tk[nx] != 2 {
+                                        err = 1;
+                                    }
+                                    if err == 0 {
+                                        push_frame(1, vs.len(), o, i1, i2, 0, &mut fk, &mut fh, &mut fop, &mut fa, &mut fb, &mut fs);
+                                        tt = nx + 1;
+                                    }
+                                }
+                            } else {
+                                err = 1;
+                            }
+                        } else if k == 2 {
+                            if nf <= base {
+                                err = 1;
+                            } else {
+                                let f: I64 = nf - 1;
+                                let kind: I64 = fk[f];
+                                let hh: I64 = fh[f];
+                                if kind == 1 {
+                                    let r: I64 = build(fop[f], fa[f], fb[f], &vs, hh, &mut noff, &mut nw, &mut nbool, &mut pool,
+                                                       &mut cl, &mut g, &mut ht, &mut hx, &mut va, &mut vb, &mut vc, &mut vd,
+                                                       &mut ve, &mut vf, &mut vg, &mut vh, &mut vi);
+                                    if r < 0 {
+                                        err = 1;
+                                    } else {
+                                        @invariant(true)
+                                        while vs.len() > hh {
+                                            vs.pop();
+                                        }
+                                        atom = r;
+                                    }
+                                } else if kind == 4 {
+                                    if vs.len() != hh + 1 {
+                                        err = 1;
+                                    } else {
+                                        pend.push(fs[f]);
+                                        pend.push(vs.pop());
+                                    }
+                                } else if kind == 3 {
+                                    // the let's bindings, visible from here to its end
+                                    let mut j: I64 = fa[f];
+                                    @invariant(true)
+                                    while j < pend.len() - 1 {
+                                        let sy: I64 = pend[j];
+                                        scope.push(sy);
+                                        scope.push(sbind[sy]);
+                                        sbind[sy] = pend[j + 1];
+                                        j = j + 2;
+                                    }
+                                    @invariant(true)
+                                    while pend.len() > fa[f] {
+                                        pend.pop();
+                                    }
+                                } else if kind == 2 {
+                                    if vs.len() != hh + 1 {
+                                        err = 1;
+                                    } else {
+                                        @invariant(true)
+                                        while scope.len() > fa[f] {
+                                            let old: I64 = scope.pop();
+                                            let sy: I64 = scope.pop();
+                                            sbind[sy] = old;
+                                        }
+                                    }
+                                } else if vs.len() != hh + 1 {
+                                    err = 1;
+                                }
+                                fk.pop();
+                                fh.pop();
+                                fop.pop();
+                                fa.pop();
+                                fb.pop();
+                                fs.pop();
+                                tt = tt + 1;
+                                if err == 0 && atom < 0 && fk.len() == base {
+                                    fin = 1;
+                                }
+                            }
+                        } else if k == 3 {
+                            let sy: I64 = tsym[tt];
+                            let o: I64 = sop[sy];
+                            if nf > base && fk[nf - 1] == 3 {
+                                err = 1;
+                            } else if o == 25 {
+                                atom = mk1(1, 1, &mut noff, &mut nw, &mut nbool, &mut pool);
+                            } else if o == 26 {
+                                atom = mk1(1, 0 - 1, &mut noff, &mut nw, &mut nbool, &mut pool);
+                            } else if sbind[sy] >= 0 {
+                                atom = sbind[sy];
+                            } else {
+                                err = 1;
+                            }
+                            tt = tt + 1;
+                        } else if k == 5 || k == 6 {
+                            let mut e1: I64 = 0;
+                            if k == 5 {
+                                e1 = const_bin(&b, ts[tt], te[tt], &mut va);
+                            } else {
+                                e1 = const_hex(&b, ts[tt], te[tt], &mut va);
+                            }
+                            if e1 != 0 {
+                                err = 1;
+                            } else {
+                                atom = mk(0, &va, &mut noff, &mut nw, &mut nbool, &mut pool);
+                            }
+                            tt = tt + 1;
+                        } else if k == 7 {
+                            // an attribute of (! TERM ...)
+                            if nf <= base || fk[nf - 1] != 5 || vs.len() != fh[nf - 1] + 1 {
+                                err = 1;
+                            } else if sop[tsym[tt]] == 27 {
+                                if tt + 1 >= ntok || tk[tt + 1] != 3 || sbind[tsym[tt + 1]] >= 0 {
+                                    err = 1;
+                                } else {
+                                    sbind[tsym[tt + 1]] = vs[vs.len() - 1];
+                                    tt = tt + 2;
+                                }
+                            } else {
+                                tt = tt + 1;
+                                if tt < ntok && tk[tt] != 7 && tk[tt] != 2 {
+                                    tt = skip_sexp(tt, &tk);
+                                }
+                            }
+                        } else {
+                            err = 1;
+                        }
+                        if err == 0 && atom >= 0 {
+                            vs.push(atom);
+                            if fk.len() == base {
+                                fin = 1;
+                            }
+                        }
+                    }
+                }
+                if err == 0 {
+                    let r: I64 = vs.pop();
+                    if tt >= ntok || tk[tt] != 2 {
+                        err = 1;
+                    } else if cmd == 7 {
+                        if nbool[r] != 1 {
+                            err = 1;
+                        } else {
+                            roots.push(pool[noff[r]]);
+                        }
+                    } else if nbool[r] != srt[1] || nw[r] != srt[0] || sbind[dsym] >= 0 {
+                        err = 1;
+                    } else {
+                        sbind[dsym] = r;
+                    }
+                    t = tt + 1;
+                }
+            } else if cmd == 4 || cmd == 5 {
+                // (declare-fun NAME () SORT), (declare-const NAME SORT)
+                let mut tt: I64 = t + 3;
+                if t + 3 >= ntok {
+                    err = 1;
+                } else if cmd == 4 {
+                    if t + 4 >= ntok || tk[t + 3] != 1 {
+                        err = 1;
+                    } else if tk[t + 4] != 2 {
+                        err = 3;
+                    }
+                    tt = t + 5;
+                }
+                if err == 0 && tk[t + 2] != 3 {
+                    err = 1;
+                }
+                if err == 0 {
+                    let nx: I64 = sort_at(tt, &tk, &tsym, &sop, &ts, &te, &b, &mut srt);
+                    let sy: I64 = tsym[t + 2];
+                    if nx < 0 || nx >= ntok || tk[nx] != 2 || sbind[sy] >= 0 || sop[sy] != 0 {
+                        err = 1;
+                    } else {
+                        va.clear();
+                        let mut k: I64 = 0;
+                        @invariant(k >= 0)
+                        while k < srt[0] {
+                            va.push(newvar(&mut g));
+                            k = k + 1;
+                        }
+                        sbind[sy] = mk(srt[1], &va, &mut noff, &mut nw, &mut nbool, &mut pool);
+                        decl.push(sy);
+                        t = nx + 1;
+                    }
+                }
+            } else if cmd == 8 {
+                checks = checks + 1;
+                t = skip_sexp(t, &tk);
+            } else if (cmd >= 1 && cmd <= 3) || (cmd >= 9 && cmd <= 18) {
+                t = skip_sexp(t, &tk);
+            } else {
+                err = 3;
+            }
+        }
+    }
+    if err == 0 && checks != 1 {
+        err = 3;
+    }
+    if err != 0 {
+        if err == 3 {
+            print("unsupported: ");
+        } else {
+            print("error: ");
+        }
+        print("at byte ");
+        if t < ntok {
+            print_int(ts[t]);
+        } else {
+            print_int(n);
+        }
+        println(" (a command or term this bit-blaster does not take, or a malformed or ill-sorted one)");
+        return err as I32;
+    }
+
+    // DIMACS: the true variable, the assertions, then the gates' clauses.
+    let nvars: I64 = g[0] - 1;
+    let ncl: I64 = g[1] + 1 + roots.len();
+    let mut out: Vec<U8> = Vec::new();
+    out.push(112);
+    out.push(32);
+    out.push(99);
+    out.push(110);
+    out.push(102);
+    out.push(32);
+    put_int(&mut out, nvars);
+    out.push(32);
+    put_int(&mut out, ncl);
+    out.push(10);
+    out.push(49);
+    out.push(32);
+    out.push(48);
+    out.push(10);
+    i = 0;
+    @invariant(i >= 0)
+    while i < roots.len() {
+        put_int(&mut out, roots[i]);
+        out.push(32);
+        out.push(48);
+        out.push(10);
+        i = i + 1;
+    }
+    write_file(&oname, &out);
+    out.clear();
+    i = 0;
+    @invariant(i >= 0)
+    while i < cl.len() {
+        let l: I64 = cl[i];
+        if l == 0 {
+            out.push(48);
+            out.push(10);
+            if out.len() > 1048576 {
+                append_file(&oname, &out);
+                out.clear();
+            }
+        } else {
+            put_int(&mut out, l);
+            out.push(32);
+        }
+        i = i + 1;
+    }
+    append_file(&oname, &out);
+    print("c variables ");
+    print_int(nvars);
+    print(" clauses ");
+    print_int(ncl);
+    println("");
+    if args_len() == 3 {
+        out.clear();
+        i = 0;
+        @invariant(i >= 0)
+        while i < decl.len() {
+            let sy: I64 = decl[i];
+            let nd: I64 = sbind[sy];
+            if nbool[nd] == 1 {
+                out.push(48);
+            } else {
+                put_int(&mut out, nw[nd]);
+            }
+            let mut k: I64 = 0;
+            @invariant(k >= 0)
+            while k < nw[nd] {
+                out.push(32);
+                put_int(&mut out, pool[noff[nd] + k]);
+                k = k + 1;
+            }
+            out.push(32);
+            k = 0;
+            @invariant(k >= 0)
+            while k < sl[sy] {
+                out.push(b[ss[sy] + k]);
+                k = k + 1;
+            }
+            out.push(10);
+            i = i + 1;
+        }
+        let mname: Vec<U8> = arg(2);
+        write_file(&mname, &out);
+    }
+    return 0;
+}
