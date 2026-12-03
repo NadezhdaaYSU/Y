@@ -246,6 +246,12 @@ shows the CNF has no model; that the CNF says what the problem says rests
 on `bvblast.ysu` and its tests. Lean's `bv_decide` has a proved
 bit-blaster, and so does not trust this step.
 
+On a sample of 290 SMT-LIB 2025 QF_BV problems (at most 6 from each of the
+56 families), 60 s each: ours solved 161, z3 5.0.0 199, with no wrong
+answer and all 98 UNSAT proofs checked. z3 wins mostly by rewriting terms
+at the word level before any search, which this bit-blaster does not do.
+Setup, raw results and scripts: `check/qf_bv_sample_2026-12-03/`.
+
 ## Not yet
 
 - Text LRAT only (no binary LRAT).

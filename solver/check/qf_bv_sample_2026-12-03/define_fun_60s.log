@@ -1,0 +1,16 @@
+RWS                          sat              z3 sat          3.92s    0.28s non-incremental/QF_BV/RWS/Example_10.txt.smt2
+RWS                          timeout          z3 sat         60.02s   12.00s non-incremental/QF_BV/RWS/Example_18.txt.smt2
+RWS                          sat              z3 sat          0.06s    0.03s non-incremental/QF_BV/RWS/Example_2.txt.smt2
+RWS                          sat              z3 sat          0.37s    0.09s non-incremental/QF_BV/RWS/Example_3.txt.smt2
+RWS                          sat              z3 sat          0.07s    0.04s non-incremental/QF_BV/RWS/Example_5.txt.smt2
+RWS                          sat              z3 sat          0.13s    0.07s non-incremental/QF_BV/RWS/Example_8.txt.smt2
+2017-BuchwaldFried           timeout          z3 timeout     60.01s   60.01s non-incremental/QF_BV/2017-BuchwaldFried/synthesis.dump.ia32_RorMem_base_index_scale_disp2--Add32.Add32.Add32.load32.Minus32.Or32.Shr32.store32.am_shl32.0001.smt2
+2017-BuchwaldFried           timeout          z3 timeout     60.07s   60.01s non-incremental/QF_BV/2017-BuchwaldFried/synthesis.dump.ia32_RorMem_base_index_scale_disp2--Add32.Add32.Add32.Add32.load32.Shl32.Shr32.store32.am_shl32.0001.smt2
+2017-BuchwaldFried           timeout          z3 timeout     60.08s   60.01s non-incremental/QF_BV/2017-BuchwaldFried/synthesis.dump.ia32_RorMem_base_index_scale_disp2--Add32.Add32.Add32.Add32.load32.Or32.Or32.store32.am_shl32.0001.smt2
+mcm                          timeout          z3 timeout     60.03s   60.02s non-incremental/QF_BV/mcm/120.smt2
+mcm                          timeout          z3 timeout     60.02s   60.01s non-incremental/QF_BV/mcm/24.smt2
+mcm                          timeout          z3 timeout     60.11s   60.02s non-incremental/QF_BV/mcm/134.smt2
+mcm                          timeout          z3 timeout     60.06s   60.02s non-incremental/QF_BV/mcm/153.smt2
+mcm                          timeout          z3 timeout     60.11s   60.01s non-incremental/QF_BV/mcm/50.smt2
+mcm                          timeout          z3 timeout     60.11s   60.01s non-incremental/QF_BV/mcm/60.smt2
+15 files: ours solved 5, z3 solved 6, wrong 0, unsupported 0, refused 0, proofs refused 0
