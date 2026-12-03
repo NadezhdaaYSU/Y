@@ -177,7 +177,7 @@ width (0 for a Bool), the literal of each bit, bit 0 first, then its name,
 so a model of the CNF gives the constants' values.
 
 - **What it reads:** `declare-fun` with no arguments, `declare-const`,
-  `define-fun` with no parameters, `assert`, one `check-sat`, and every
+  `define-fun` with or without parameters, `assert`, one `check-sat`, and every
   QF_BV operator: the Boolean ones (`not and or xor => = distinct ite`),
   `bvnot bvand bvor bvxor bvnand bvnor bvxnor bvneg bvadd bvsub bvmul
   bvudiv bvurem bvsdiv bvsrem bvsmod bvshl bvlshr bvashr concat bvcomp`,
@@ -185,12 +185,17 @@ so a model of the CNF gives the constants' values.
   rotate_right repeat`, constants as `#b`, `#x` and `(_ bvN W)` (N taken
   mod 2^W, any length), `let` (bindings see the outer names, as SMT-LIB
   says), and `(! TERM :named NAME)`. `set-info`, `set-option`,
-  `set-logic`, `get-model` and the like are skipped.
+  `set-logic`, `get-model` and the like are skipped. A function's body
+  sees its parameters and the names declared or defined before it, never
+  the `let` names where it is called, as SMT-LIB says.
 - **What it refuses:** a malformed or ill-sorted problem exits 1 (a width
-  that does not match, an undeclared name, a name declared or named twice,
-  an extract past the width). Anything it does not handle exits 3:
-  functions with arguments, `push`/`pop`, `check-sat-assuming`, more than
-  one `check-sat`, an assertion after it, none at all.
+  that does not match, an undeclared name, a name declared, defined or
+  named twice, an extract past the width, a call with the wrong number or
+  sorts of arguments, a parameter named twice). Anything it does not
+  handle exits 3: `declare-fun` with arguments (uninterpreted functions),
+  a function called before its definition (so none calls itself),
+  `:named` inside a function's body, `push`/`pop`, `check-sat-assuming`,
+  more than one `check-sat`, an assertion after it, none at all.
 - **How:** each term is a vector of literals; each operator a circuit of
   Tseitin gates (AND, XOR, multiplexer). A gate with a constant input is
   folded, and the same gate asked for twice is made once (a hash table),
@@ -199,9 +204,12 @@ so a model of the CNF gives the constants' values.
   the dividend, as SMT-LIB defines it); the signed forms follow SMT-LIB's
   definitions on the magnitudes; shifts are a barrel of `log2(w)` stages
   plus "some higher bit set". Terms are parsed with an explicit stack, so
-  deep nesting does not use the call stack. 3,000 nested `let`s of 64-bit
-  operations (including division) make 11.4 million variables and 48.7
-  million clauses in 4.8 s.
+  deep nesting does not use the call stack. A function's body is read once
+  at its definition with every parameter 0 (so a malformed body is refused
+  even if it is never called; constant inputs make no clauses), then again
+  at each call with the parameters bound to the arguments. 3,000 nested
+  `let`s of 64-bit operations (including division) make 11.4 million
+  variables and 48.7 million clauses in 4.8 s.
 
 `tests/bvblast.rs` checks it against an evaluator of the SMT-LIB
 semantics written in the test (Rust, independent of the Y code):
@@ -213,13 +221,25 @@ semantics written in the test (Rust, independent of the Y code):
   `:named`, n-ary forms): the answer is the one trying every assignment
   gives, every UNSAT proof passes `lrat_check`, and every model, read back
   through MAP, makes every assertion true;
-- 51 hand-written cases: `let` scoping, names, commands skipped and
+- 200 random formulas of the same kind with 1 to 3 functions defined
+  first (parameters of both sorts, often named as a declared constant or a
+  `let`'s name; bodies with `let`s and calls of earlier functions): calls
+  in assertions, in arguments and inside `let`s that hide a declared
+  constant the body may use, decided the same way;
+- 94 hand-written cases: `let` scoping, names, commands skipped and
   refused, malformed input, `(_ bvN W)` past 64 bits, division by zero in
   all five forms, shifts by the width or more, a 100-bit shift, n-ary
-  `bvsub`, `=`, `distinct` and `=>`.
+  `bvsub`, `=`, `distinct` and `=>`; for functions, which names a body
+  sees (a parameter hiding a declared name, the caller's `let`s hidden,
+  one body's names not left to the next call), argument order, calls in
+  calls, and each way a definition or a call is refused.
 
-47 deliberate breaks (a wrong carry, borrow, sign, fold, Tseitin clause,
-hash key or `let` scope, among others) each fail these tests.
+74 deliberate breaks each fail these tests: 47 in the operators and
+scoping (a wrong carry, borrow, sign, fold, Tseitin clause, hash key or
+`let` scope, among others) and 27 in functions (a body seeing the caller's
+`let`s, a name's scope or context not restored after a body, an argument's
+number or sort unchecked, parameters bound in the wrong order, among
+others).
 
 What is trusted grows: the bit-blaster is tested, not proved. An LRAT proof
 shows the CNF has no model; that the CNF says what the problem says rests
@@ -236,7 +256,6 @@ bit-blaster, and so does not trust this step.
 - Clause shrinking, target phases and rephasing, inprocessing: where
   CaDiCaL's lead on structured formulas comes from.
 - The checker's speed against `lrat-check` or `cake_lpr` is not recorded.
-- The bit-blaster: no functions with arguments, no `push`/`pop`, no
+- The bit-blaster: no uninterpreted functions, no `push`/`pop`, no
   incremental solving, no word-level simplification before blasting (z3
   and Bitwuzla rewrite a great deal first), no proof that it is right.
-  Not yet measured on SMT-LIB's QF_BV benchmarks.

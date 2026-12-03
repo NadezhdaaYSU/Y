@@ -8,6 +8,7 @@
 //! assertions true.
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::rc::Rc;
 use std::sync::OnceLock;
 
 #[path = "common/pinned.rs"]
@@ -145,6 +146,21 @@ enum T {
     Idx(&'static str, u32, u32, Box<T>),
     Let(Vec<(String, T)>, Box<T>),
     Named(Box<T>, String),
+    /// a defined function applied
+    Call(Rc<Fun>, Vec<T>),
+}
+
+/// (define-fun name ((param sort)*) sort body); width 0 is Bool.
+#[derive(Debug)]
+struct Fun {
+    name: String,
+    params: Vec<(String, u32)>,
+    ret: u32,
+    body: T,
+}
+
+fn sort(w: u32) -> String {
+    if w == 0 { "Bool".to_string() } else { format!("(_ BitVec {w})") }
 }
 
 fn print(t: &T, s: &mut String) {
@@ -192,6 +208,15 @@ fn print(t: &T, s: &mut String) {
             print(a, s);
             s.push_str(&format!(" :named {n})"));
         }
+        T::Call(f, args) => {
+            s.push('(');
+            s.push_str(&f.name);
+            for a in args {
+                s.push(' ');
+                print(a, s);
+            }
+            s.push(')');
+        }
     }
 }
 
@@ -209,23 +234,31 @@ fn bo(v: Val) -> bool {
     }
 }
 
-/// SMT-LIB's value of t; env: names in scope, the innermost last.
-fn eval(t: &T, env: &mut Vec<(String, Val)>) -> Val {
+/// SMT-LIB's value of t; env: names in scope, the innermost last, the
+/// first g of them the declared constants (all a function's body sees,
+/// with its parameters).
+fn eval(t: &T, env: &mut Vec<(String, Val)>, g: usize) -> Val {
     match t {
         T::Bool(b) => Val::B(*b),
         T::Const(w, v, _, _) => Val::V(*w, *v),
         T::Sym(n) => env.iter().rev().find(|(m, _)| m == n).unwrap_or_else(|| panic!("{n} unbound")).1,
-        T::Named(a, _) => eval(a, env),
+        T::Named(a, _) => eval(a, env, g),
         T::Let(bs, body) => {
-            let vals: Vec<(String, Val)> = bs.iter().map(|(n, b)| (n.clone(), eval(b, env))).collect();
+            let vals: Vec<(String, Val)> = bs.iter().map(|(n, b)| (n.clone(), eval(b, env, g))).collect();
             let h = env.len();
             env.extend(vals);
-            let r = eval(body, env);
+            let r = eval(body, env, g);
             env.truncate(h);
             r
         }
+        T::Call(f, args) => {
+            let vals: Vec<Val> = args.iter().map(|a| eval(a, env, g)).collect();
+            let mut inner = env[..g].to_vec();
+            inner.extend(f.params.iter().map(|(n, _)| n.clone()).zip(vals));
+            eval(&f.body, &mut inner, g)
+        }
         T::Idx(op, i, j, a) => {
-            let (w, x) = bv(eval(a, env));
+            let (w, x) = bv(eval(a, env, g));
             let (i, j) = (*i, *j);
             match *op {
                 "extract" => Val::V(i - j + 1, (x >> j) & mask(i - j + 1)),
@@ -249,7 +282,7 @@ fn eval(t: &T, env: &mut Vec<(String, Val)>) -> Val {
             }
         }
         T::App(op, args) => {
-            let v: Vec<Val> = args.iter().map(|a| eval(a, env)).collect();
+            let v: Vec<Val> = args.iter().map(|a| eval(a, env, g)).collect();
             match *op {
                 "not" => Val::B(!bo(v[0])),
                 "and" => Val::B(v.iter().all(|&x| bo(x))),
@@ -360,13 +393,20 @@ const NARY: [&str; 6] = ["bvand", "bvor", "bvxor", "bvadd", "bvsub", "bvmul"];
 const CMP: [&str; 8] = ["bvult", "bvule", "bvugt", "bvuge", "bvslt", "bvsle", "bvsgt", "bvsge"];
 
 /// Random terms. vars: declared constants (name, width, 0 a Bool); scope:
-/// let names visible here (name, width).
+/// let names visible here (name, width); funs: functions defined so far;
+/// in_body: making a function's body (no :named there); hidden: calls made
+/// where a let hides a declared constant; shadow: the percent of lets naming
+/// a declared constant.
 struct Gen<'a> {
     rng: &'a mut Rng,
     vars: Vec<(String, u32)>,
     maxw: u32,
     lets: u32,
     names: u32,
+    funs: Vec<Rc<Fun>>,
+    in_body: bool,
+    hidden: u32,
+    shadow: u64,
 }
 
 impl Gen<'_> {
@@ -412,6 +452,11 @@ impl Gen<'_> {
     fn bv(&mut self, w: u32, d: u32, scope: &mut Vec<(String, u32)>) -> T {
         if d == 0 || self.rng.chance(12) {
             return self.leaf(w, scope);
+        }
+        if !self.funs.is_empty() && self.rng.chance(30) {
+            if let Some(t) = self.call(w, d, scope) {
+                return t;
+            }
         }
         let r = self.rng.below(100);
         if r < 38 {
@@ -461,7 +506,7 @@ impl Gen<'_> {
         for _ in 0..nb {
             let name = if self.rng.chance(30) && !scope.is_empty() {
                 self.rng.pick(scope).0.clone()
-            } else if self.rng.chance(20) && !self.vars.is_empty() {
+            } else if self.rng.chance(self.shadow) && !self.vars.is_empty() {
                 self.rng.pick(&self.vars).0.clone()
             } else {
                 self.lets += 1;
@@ -486,6 +531,17 @@ impl Gen<'_> {
         if d == 0 || self.rng.chance(8) {
             return self.leaf(0, scope);
         }
+        if !self.funs.is_empty() && self.rng.chance(30) {
+            // a function's value, compared when it is a bit-vector
+            let f = self.rng.pick(&self.funs).clone();
+            let c = self.call(f.ret, d, scope).unwrap();
+            if f.ret == 0 {
+                return c;
+            }
+            let op = if self.rng.chance(50) { "=" } else { *self.rng.pick(&CMP) };
+            let other = self.bv(f.ret, d - 1, scope);
+            return T::App(op, if self.rng.chance(50) { vec![c, other] } else { vec![other, c] });
+        }
         let r = self.rng.below(100);
         if r < 42 {
             let w = self.width();
@@ -503,23 +559,82 @@ impl Gen<'_> {
             T::App("ite", vec![self.boolean(d - 1, scope), self.boolean(d - 1, scope), self.boolean(d - 1, scope)])
         } else if r < 94 {
             self.let_(0, d, scope)
+        } else if self.in_body {
+            self.boolean(d - 1, scope)
         } else {
             self.names += 1;
             let name = format!("n{}", self.names);
             T::Named(Box::new(self.boolean(d - 1, scope)), name)
         }
     }
+
+    /// A call of a function returning width w (0 a Bool), if one does; its
+    /// arguments are made in the caller's scope.
+    fn call(&mut self, w: u32, d: u32, scope: &mut Vec<(String, u32)>) -> Option<T> {
+        let fs: Vec<Rc<Fun>> = self.funs.iter().filter(|f| f.ret == w).cloned().collect();
+        if fs.is_empty() {
+            return None;
+        }
+        let f = self.rng.pick(&fs).clone();
+        if scope.iter().any(|(n, _)| self.vars.iter().any(|(m, _)| m == n)) {
+            self.hidden += 1;
+        }
+        let args = f
+            .params
+            .iter()
+            .map(|&(_, pw)| if pw == 0 { self.boolean(d - 1, scope) } else { self.bv(pw, d - 1, scope) })
+            .collect();
+        Some(T::Call(f, args))
+    }
+
+    /// Function k: 1 to 3 parameters, named at times as a declared constant
+    /// (shadowing it) or as a let's name, of either sort; a body that sees
+    /// them, the declared constants and the functions before it (and makes
+    /// lets of its own).
+    fn function(&mut self, k: usize) -> Fun {
+        let np = 1 + self.rng.below(3) as usize;
+        let mut params: Vec<(String, u32)> = Vec::new();
+        while params.len() < np {
+            let name = if self.rng.chance(25) && !self.vars.is_empty() {
+                self.rng.pick(&self.vars).0.clone()
+            } else if self.rng.chance(30) {
+                format!("l{}", 1 + self.rng.below(4))
+            } else {
+                format!("p{}", self.rng.below(4))
+            };
+            if params.iter().any(|(n, _)| *n == name) {
+                continue;
+            }
+            let w = if self.rng.chance(20) { 0 } else { self.width() };
+            params.push((name, w));
+        }
+        let ret = if self.rng.chance(30) { 0 } else { self.width() };
+        let mut scope = params.clone();
+        let d = 1 + self.rng.below(3) as u32;
+        self.in_body = true;
+        let body = if ret == 0 { self.boolean(d, &mut scope) } else { self.bv(ret, d, &mut scope) };
+        self.in_body = false;
+        Fun { name: format!("f{k}"), params, ret, body }
+    }
 }
 
-fn smt(decls: &[(String, u32)], asserts: &[T]) -> String {
+fn smt(decls: &[(String, u32)], funs: &[Rc<Fun>], asserts: &[T]) -> String {
     let mut s = String::from("(set-info :smt-lib-version 2.6)\n(set-logic QF_BV)\n");
     for (i, (n, w)) in decls.iter().enumerate() {
-        let sort = if *w == 0 { "Bool".to_string() } else { format!("(_ BitVec {w})") };
         if i % 2 == 0 {
-            s.push_str(&format!("(declare-fun {n} () {sort})\n"));
+            s.push_str(&format!("(declare-fun {n} () {})\n", sort(*w)));
         } else {
-            s.push_str(&format!("(declare-const {n} {sort})\n"));
+            s.push_str(&format!("(declare-const {n} {})\n", sort(*w)));
         }
+    }
+    for f in funs {
+        s.push_str(&format!("(define-fun {} (", f.name));
+        for (n, w) in &f.params {
+            s.push_str(&format!("({n} {})", sort(*w)));
+        }
+        s.push_str(&format!(") {}\n  ", sort(f.ret)));
+        print(&f.body, &mut s);
+        s.push_str(")\n");
     }
     for a in asserts {
         s.push_str("(assert ");
@@ -531,7 +646,8 @@ fn smt(decls: &[(String, u32)], asserts: &[T]) -> String {
 }
 
 fn holds(asserts: &[T], env: &mut Vec<(String, Val)>) -> bool {
-    asserts.iter().all(|a| bo(eval(a, env)))
+    let g = env.len();
+    asserts.iter().all(|a| bo(eval(a, env, g)))
 }
 
 /// Ground terms of every operator, widths 1 to 64: the term equal to its
@@ -542,11 +658,11 @@ fn ground_terms_have_their_values() {
     let mut seen = std::collections::HashSet::new();
     for k in 0..250 {
         let maxw = if k % 3 == 0 { 64 } else { 8 };
-        let mut g = Gen { rng: &mut rng, vars: vec![], maxw, lets: 0, names: 0 };
+        let mut g = Gen { rng: &mut rng, vars: vec![], maxw, lets: 0, names: 0, funs: vec![], in_body: false, hidden: 0, shadow: 20 };
         let w = g.width();
         let d = 1 + g.rng.below(4) as u32;
         let t = g.bv(w, d, &mut vec![]);
-        let (_, v) = bv(eval(&t, &mut vec![]));
+        let (_, v) = bv(eval(&t, &mut vec![], 0));
         let mut text = String::new();
         print(&t, &mut text);
         for op in text.split(|c: char| c == '(' || c == ' ') {
@@ -555,14 +671,71 @@ fn ground_terms_have_their_values() {
         let c = T::Const(w, v, 0, 0);
         let eq = T::App("=", vec![t.clone(), c.clone()]);
         let ne = T::App("distinct", vec![t, c]);
-        assert_eq!(run(&smt(&[], &[eq])), Outcome::Sat(vec![]), "term {k}");
-        assert_eq!(run(&smt(&[], &[ne])), Outcome::Unsat, "term {k}");
+        assert_eq!(run(&smt(&[], &[], &[eq])), Outcome::Sat(vec![]), "term {k}");
+        assert_eq!(run(&smt(&[], &[], &[ne])), Outcome::Unsat, "term {k}");
     }
     for op in BIN.iter().chain(CMP.iter()).chain(
         ["bvnot", "bvneg", "concat", "extract", "zero_extend", "sign_extend", "rotate_left", "rotate_right", "repeat", "ite", "let"]
             .iter(),
     ) {
         assert!(seen.contains(*op), "no ground term used {op}");
+    }
+}
+
+/// Up to 3 declared constants of at most 12 bits in all: (name, width (0 a
+/// Bool)), and the bits.
+fn random_vars(rng: &mut Rng) -> (Vec<(String, u32)>, u32) {
+    let mut vars = Vec::new();
+    let mut bits = 0;
+    let nv = 1 + rng.below(3);
+    for i in 0..nv {
+        let w = if rng.chance(20) { 0 } else { 1 + rng.below(6) as u32 };
+        if bits + w.max(1) > 12 {
+            break;
+        }
+        bits += w.max(1);
+        let name = if rng.chance(15) { format!("|v {i}|") } else { format!("v{i}") };
+        vars.push((name, w));
+    }
+    (vars, bits)
+}
+
+/// Whether the problem `text` (its constants vars, its assertions asserts)
+/// is satisfiable: the pipeline's answer, checked against trying every
+/// assignment, a SAT answer's model making every assertion true.
+fn decide(k: usize, vars: &[(String, u32)], bits: u32, asserts: &[T], text: &str) -> bool {
+    let mut any = false;
+    for a in 0u64..(1 << bits) {
+        let mut env = Vec::new();
+        let mut s = 0;
+        for (n, w) in vars {
+            let x = (a >> s) & mask(w.max(&1).to_owned());
+            s += w.max(&1);
+            env.push((n.clone(), if *w == 0 { Val::B(x == 1) } else { Val::V(*w, x) }));
+        }
+        if holds(asserts, &mut env) {
+            any = true;
+            break;
+        }
+    }
+    match run(text) {
+        Outcome::Sat(model) => {
+            assert!(any, "formula {k}: SAT, but no assignment works\n{text}");
+            let mut env = Vec::new();
+            for (n, w) in vars {
+                let bare = n.trim_matches('|');
+                let (_, mw, x) = model.iter().find(|(m, _, _)| m == bare).unwrap_or_else(|| panic!("{n} not in the map"));
+                assert_eq!(mw, w, "{n}'s width in the map");
+                env.push((n.clone(), if *w == 0 { Val::B(*x == 1) } else { Val::V(*w, *x) }));
+            }
+            assert!(holds(asserts, &mut env), "formula {k}: the model {model:?} makes an assertion false\n{text}");
+            true
+        }
+        Outcome::Unsat => {
+            assert!(!any, "formula {k}: UNSAT, but an assignment works\n{text}");
+            false
+        }
+        Outcome::Refused(c) => panic!("formula {k}: refused with {c}\n{text}"),
     }
 }
 
@@ -573,19 +746,8 @@ fn random_formulas_get_the_brute_force_answer() {
     let mut rng = Rng(0x9e3779b97f4a7c15);
     let (mut sat, mut unsat) = (0, 0);
     for k in 0..300 {
-        let mut vars = Vec::new();
-        let mut bits = 0;
-        let nv = 1 + rng.below(3);
-        for i in 0..nv {
-            let w = if rng.chance(20) { 0 } else { 1 + rng.below(6) as u32 };
-            if bits + w.max(1) > 12 {
-                break;
-            }
-            bits += w.max(1);
-            let name = if rng.chance(15) { format!("|v {i}|") } else { format!("v{i}") };
-            vars.push((name, w));
-        }
-        let mut g = Gen { rng: &mut rng, vars: vars.clone(), maxw: 6, lets: 0, names: 0 };
+        let (vars, bits) = random_vars(&mut rng);
+        let mut g = Gen { rng: &mut rng, vars: vars.clone(), maxw: 6, lets: 0, names: 0, funs: vec![], in_body: false, hidden: 0, shadow: 20 };
         let na = 1 + g.rng.below(3);
         let asserts: Vec<T> = (0..na)
             .map(|_| {
@@ -593,43 +755,51 @@ fn random_formulas_get_the_brute_force_answer() {
                 g.boolean(d, &mut vec![])
             })
             .collect();
-        let text = smt(&vars, &asserts);
-        // every assignment
-        let mut any = false;
-        for a in 0u64..(1 << bits) {
-            let mut env = Vec::new();
-            let mut s = 0;
-            for (n, w) in &vars {
-                let x = (a >> s) & mask(w.max(&1).to_owned());
-                s += w.max(&1);
-                env.push((n.clone(), if *w == 0 { Val::B(x == 1) } else { Val::V(*w, x) }));
-            }
-            if holds(&asserts, &mut env) {
-                any = true;
-                break;
-            }
-        }
-        match run(&text) {
-            Outcome::Sat(model) => {
-                assert!(any, "formula {k}: SAT, but no assignment works\n{text}");
-                let mut env = Vec::new();
-                for (n, w) in &vars {
-                    let bare = n.trim_matches('|');
-                    let (_, mw, x) = model.iter().find(|(m, _, _)| m == bare).unwrap_or_else(|| panic!("{n} not in the map"));
-                    assert_eq!(mw, w, "{n}'s width in the map");
-                    env.push((n.clone(), if *w == 0 { Val::B(*x == 1) } else { Val::V(*w, *x) }));
-                }
-                assert!(holds(&asserts, &mut env), "formula {k}: the model {model:?} makes an assertion false\n{text}");
-                sat += 1;
-            }
-            Outcome::Unsat => {
-                assert!(!any, "formula {k}: UNSAT, but an assignment works\n{text}");
-                unsat += 1;
-            }
-            Outcome::Refused(c) => panic!("formula {k}: refused with {c}\n{text}"),
+        let text = smt(&vars, &[], &asserts);
+        if decide(k, &vars, bits, &asserts, &text) {
+            sat += 1;
+        } else {
+            unsat += 1;
         }
     }
     assert!(sat > 50 && unsat > 50, "{sat} sat, {unsat} unsat");
+}
+
+/// The same with 1 to 3 functions defined first (define-fun with
+/// parameters): calls in assertions, in lets (whose names, often a declared
+/// constant's, a body must not see), in arguments and in later bodies.
+#[test]
+fn random_formulas_with_functions() {
+    let mut rng = Rng(0xd1b54a32d192ed03);
+    let (mut sat, mut unsat, mut calls, mut hidden) = (0, 0, 0, 0);
+    for k in 0..200 {
+        let (vars, bits) = random_vars(&mut rng);
+        let mut g = Gen { rng: &mut rng, vars: vars.clone(), maxw: 6, lets: 0, names: 0, funs: vec![], in_body: false, hidden: 0, shadow: 50 };
+        let nf = 1 + g.rng.below(3) as usize;
+        for i in 0..nf {
+            let f = g.function(i);
+            g.funs.push(Rc::new(f));
+        }
+        let na = 1 + g.rng.below(3);
+        let asserts: Vec<T> = (0..na)
+            .map(|_| {
+                let d = 2 + g.rng.below(3) as u32;
+                g.boolean(d, &mut vec![])
+            })
+            .collect();
+        let funs = g.funs.clone();
+        hidden += g.hidden;
+        let text = smt(&vars, &funs, &asserts);
+        calls += text.split("(assert").skip(1).map(|a| a.matches("(f").count()).sum::<usize>();
+        if decide(k, &vars, bits, &asserts, &text) {
+            sat += 1;
+        } else {
+            unsat += 1;
+        }
+    }
+    assert!(sat > 30 && unsat > 30, "{sat} sat, {unsat} unsat");
+    eprintln!("{sat} sat, {unsat} unsat, {calls} calls, {hidden} where a let hides a constant");
+    assert!(calls > 300 && hidden > 30, "{calls} calls, {hidden} where a let hides a constant");
 }
 
 fn answer(text: &str) -> &'static str {
@@ -669,7 +839,50 @@ fn scoping_names_and_commands() {
         ("declared twice", "(declare-const x Bool)(declare-const x Bool)(assert x)", "malformed"),
         ("a function with arguments", "(declare-fun f ((_ BitVec 4)) (_ BitVec 4))(assert (= (f #x1) #x2))", "unsupported"),
         ("push", "(push 1)(assert true)", "unsupported"),
-        ("define-fun with parameters", "(define-fun f ((a Bool)) Bool a)", "unsupported"),
+        ("a Bool function", "(define-fun f ((a Bool)) Bool a)(assert (f false))", "unsat"),
+        ("... true", "(define-fun f ((a Bool)) Bool a)(assert (f true))", "sat"),
+        ("a body is the global y, not the caller's let", "(declare-const y (_ BitVec 4))(define-fun f ((x (_ BitVec 4))) (_ BitVec 4) (bvadd x y))(assert (= y #x1))(assert (let ((y #x5)) (= (f #x0) #x1)))", "sat"),
+        ("... so not 5", "(declare-const y (_ BitVec 4))(define-fun f ((x (_ BitVec 4))) (_ BitVec 4) (bvadd x y))(assert (= y #x1))(assert (let ((y #x5)) (= (f #x0) #x5)))", "unsat"),
+        ("a parameter shadows a declared name", "(declare-const x (_ BitVec 4))(define-fun f ((x (_ BitVec 4))) (_ BitVec 4) x)(assert (= x #x1))(assert (= (f #x2) #x2))", "sat"),
+        ("... and is not it", "(declare-const x (_ BitVec 4))(define-fun f ((x (_ BitVec 4))) (_ BitVec 4) x)(assert (= x #x1))(assert (= (f #x2) #x1))", "unsat"),
+        ("calls in calls", "(define-fun g ((a (_ BitVec 4))) (_ BitVec 4) (bvadd a #x1))(define-fun h ((a (_ BitVec 4))) (_ BitVec 4) (g (g a)))(assert (not (= (h #x3) #x5)))", "unsat"),
+        ("two parameters in order", "(define-fun s ((a (_ BitVec 4)) (b (_ BitVec 4))) (_ BitVec 4) (bvsub a b))(assert (= (s #x5 #x3) #x2))", "sat"),
+        ("... not swapped", "(define-fun s ((a (_ BitVec 4)) (b (_ BitVec 4))) (_ BitVec 4) (bvsub a b))(assert (= (s #x5 #x3) #xe))", "unsat"),
+        ("a let in a body", "(define-fun r ((x (_ BitVec 4)) (n (_ BitVec 4))) (_ BitVec 4) (let ((a (bvand n #x3))) (bvlshr x a)))(assert (= (r #x8 #x7) #x1))", "sat"),
+        ("an argument's let names stay the caller's", "(define-fun f ((a (_ BitVec 4))) (_ BitVec 4) (bvadd a a))(assert (let ((a #x3)) (= (f a) #x6)))", "sat"),
+        ("a function in a let in a function", "(define-fun g ((a (_ BitVec 4))) (_ BitVec 4) (bvnot a))(define-fun h ((a (_ BitVec 4))) (_ BitVec 4) (let ((a (g a))) (g (bvadd a #x1))))(assert (not (= (h #x3) #x2)))", "unsat"),
+        ("the call is the assertion", "(define-fun p ((a Bool)) Bool (not a))(assert (p true))", "unsat"),
+        ("a constant body", "(define-fun t ((a Bool)) Bool true)(assert (t false))", "sat"),
+        ("a parameter past its definition", "(define-fun f ((q Bool)) Bool q)(assert q)", "malformed"),
+        ("too few arguments", "(define-fun s ((a (_ BitVec 4)) (b (_ BitVec 4))) (_ BitVec 4) a)(assert (= (s #x5) #x5))", "malformed"),
+        ("too many arguments", "(define-fun f ((a (_ BitVec 4))) (_ BitVec 4) a)(assert (= (f #x5 #x5) #x5))", "malformed"),
+        ("an argument of the wrong width", "(define-fun f ((a (_ BitVec 4))) (_ BitVec 4) a)(assert (= (f #b1) #x1))", "malformed"),
+        ("a Bool for a bit-vector", "(define-fun f ((a (_ BitVec 4))) (_ BitVec 4) a)(assert (= (f true) #x1))", "malformed"),
+        ("a 1-bit vector for a Bool", "(define-fun f ((a Bool)) Bool a)(assert (f #b1))", "malformed"),
+        ("a Bool for a 1-bit vector", "(define-fun f ((a (_ BitVec 1))) Bool (= a #b1))(assert (f true))", "malformed"),
+        ("a function's name given to a :named term", "(define-fun f ((a Bool)) Bool a)(assert (! true :named f))", "malformed"),
+        ("an unused parameter's width is still checked", "(define-fun f ((a (_ BitVec 4))) Bool true)(assert (f #b1))", "malformed"),
+        ("... and its sort", "(define-fun f ((a (_ BitVec 1))) Bool true)(assert (f true))", "malformed"),
+        ("a parameter used at any sort", "(define-fun f ((a Bool)) Bool (= a a))(assert (f #b1))", "malformed"),
+        ("a body of the wrong sort", "(define-fun f ((a (_ BitVec 4))) Bool a)", "malformed"),
+        ("a body naming an unknown name", "(define-fun f ((a (_ BitVec 4))) (_ BitVec 4) (bvadd a zz))", "malformed"),
+        ("a parameter twice", "(define-fun f ((a (_ BitVec 4)) (a (_ BitVec 4))) (_ BitVec 4) a)", "malformed"),
+        ("a function defined twice", "(define-fun f ((a Bool)) Bool a)(define-fun f ((a Bool)) Bool a)", "malformed"),
+        ("a function named as a constant", "(declare-const f Bool)(define-fun f ((a Bool)) Bool a)", "malformed"),
+        ("a constant named as a function", "(define-fun f ((a Bool)) Bool a)(declare-const f Bool)", "malformed"),
+        ("a function used before it is defined", "(define-fun g ((a Bool)) Bool (f a))(define-fun f ((a Bool)) Bool a)", "unsupported"),
+        ("a function calling itself", "(define-fun f ((a Bool)) Bool (f a))", "unsupported"),
+        ("a :named inside a body", "(define-fun f ((a Bool)) Bool (! a :named n))(assert (f true))", "unsupported"),
+        ("a let in one body does not lend the caller's name to the next", "(declare-const y (_ BitVec 4))(define-fun g ((a (_ BitVec 4))) (_ BitVec 4) (let ((y a)) y))(define-fun h ((a (_ BitVec 4))) (_ BitVec 4) (bvadd a y))(assert (= y #x1))(assert (let ((y #x5)) (= (bvadd (g #x0) (h #x0)) #x1)))", "sat"),
+        ("... nor does a parameter", "(declare-const y (_ BitVec 4))(define-fun g ((y (_ BitVec 4))) (_ BitVec 4) y)(define-fun h ((a (_ BitVec 4))) (_ BitVec 4) (bvadd a y))(assert (= y #x1))(assert (let ((y #x5)) (= (bvadd (g #x0) (h #x0)) #x1)))", "sat"),
+        ("a :named in an argument", "(define-fun f ((a Bool)) Bool a)(assert (f (! true :named n)))(assert n)", "sat"),
+        ("a function without its arguments", "(define-fun f ((a Bool)) Bool a)(assert f)", "malformed"),
+        ("a parameter named as an operator", "(define-fun f ((bvadd Bool)) Bool true)", "malformed"),
+        ("a body of a later-declared name", "(define-fun f ((a (_ BitVec 4))) (_ BitVec 4) y)(declare-const y (_ BitVec 4))", "malformed"),
+        ("a body uses an earlier define-fun", "(declare-const x (_ BitVec 4))(define-fun k () (_ BitVec 4) (bvadd x #x1))(define-fun f ((a (_ BitVec 4))) (_ BitVec 4) (bvsub k a))(assert (not (= (f x) #x1)))", "unsat"),
+        ("a parameter shadows a 0-ary define-fun", "(define-fun k () (_ BitVec 4) #x7)(define-fun f ((k (_ BitVec 4))) (_ BitVec 4) k)(assert (= (f #x2) #x7))", "unsat"),
+        ("a param named like the function", "(define-fun f ((f (_ BitVec 4))) (_ BitVec 4) (bvadd f #x1))(assert (= (f #x2) #x3))", "sat"),
+        ("nested let shadows a parameter", "(define-fun f ((a (_ BitVec 4))) (_ BitVec 4) (let ((a #x9)) a))(assert (= (f #x2) #x9))", "sat"),
         ("N mod 2^W", "(assert (= (_ bv257 8) #x01))", "sat"),
         ("a numeral past 64 bits", "(assert (= (_ bv340282366920938463463374607431768211457 8) #x01))", "sat"),
         ("... and not something else", "(assert (= (_ bv340282366920938463463374607431768211457 8) #x02))", "unsat"),

@@ -1494,7 +1494,7 @@ fn main() -> I32 {
     let ntok: I64 = tk.len();
 
     // Symbols: ids by their bytes; sop the operator each names, sbind the
-    // node it stands for (-1 none): a declared or defined name, or a let's.
+    // node a let or a function's parameter binds it to (-1 none).
     let mut st: Vec<I64> = Vec::new();
     let mut ss: Vec<I64> = Vec::new();
     let mut sl: Vec<I64> = Vec::new();
@@ -1517,6 +1517,29 @@ fn main() -> I32 {
         }
         i = i + 1;
     }
+    // gbind: the node a declared or defined name or a :named term stands
+    // for; spos: the context a let or parameter binding was made in (cb
+    // then), so a function's body sees its own names and the global ones,
+    // never its caller's lets; fdef: the function a name defines.
+    let mut gbind: Vec<I64> = Vec::new();
+    let mut spos: Vec<I64> = Vec::new();
+    let mut fdef: Vec<I64> = Vec::new();
+    i = 0;
+    @invariant(i >= 0)
+    while i < sbind.len() {
+        gbind.push(0 - 1);
+        spos.push(0);
+        fdef.push(0 - 1);
+        i = i + 1;
+    }
+    // Functions: the body's first token, the parameters' offset in par
+    // (triples: symbol, width, 1 if Bool), their number, the sort returned.
+    let mut fbody: Vec<I64> = Vec::new();
+    let mut fpar: Vec<I64> = Vec::new();
+    let mut fnp: Vec<I64> = Vec::new();
+    let mut frw: Vec<I64> = Vec::new();
+    let mut frb: Vec<I64> = Vec::new();
+    let mut par: Vec<I64> = Vec::new();
 
     // Nodes, clauses, the gate table, scratch words.
     let mut noff: Vec<I64> = Vec::new();
@@ -1549,11 +1572,16 @@ fn main() -> I32 {
     let mut srt: Vec<I64> = Vec::new();
 
     // The term parser's stacks. Frames: fk kind (1 an application, 2 a
-    // let, 3 a let's bindings, 4 one binding, 5 an annotation), fh the
-    // value stack's height when it opened, fop the operator, fa and fb its
-    // indices (a let: the scope stack's height; its bindings: pend's), fs a
-    // binding's symbol. pend: (symbol, node) pairs of a let not yet visible;
-    // scope: (symbol, its node before) pairs to restore when a let ends.
+    // let, 3 a let's bindings, 4 one binding, 5 an annotation, 6 a call's
+    // arguments, 7 a function's body being read), fh the value stack's
+    // height when it opened, fop the operator (6 and 7: the function), fa
+    // and fb its indices (a let: the scope stack's height; its bindings:
+    // pend's; a body: the scope's height before its parameters and the
+    // token to go back to), fs a binding's symbol (a body: the caller's cb).
+    // pend: (symbol, node) pairs of a let not yet visible; scope: (symbol,
+    // its node before, its context before) triples to restore when a let or
+    // a body ends. cb: the context names are looked up in (the scope's
+    // height when the body being read began; 0 outside any).
     let mut vs: Vec<I64> = Vec::new();
     let mut fk: Vec<I64> = Vec::new();
     let mut fh: Vec<I64> = Vec::new();
@@ -1569,6 +1597,8 @@ fn main() -> I32 {
     // err: 1 malformed or ill-sorted, 3 unsupported.
     let mut err: I64 = 0;
     let mut checks: I64 = 0;
+    let mut cb: I64 = 0;
+    let mut inbody: I64 = 0;
     let mut t: I64 = 0;
     @invariant(true)
     while t < ntok && err == 0 {
@@ -1577,25 +1607,69 @@ fn main() -> I32 {
         } else {
             let cmd: I64 = sop[tsym[t + 1]];
             if cmd == 6 || cmd == 7 {
-                // (assert TERM), (define-fun NAME () SORT TERM)
+                // (assert TERM), (define-fun NAME ((PARAM SORT)*) SORT TERM).
+                // A function's body is read here once with each parameter
+                // bound to 0s, so a malformed or ill-sorted body is refused
+                // even if it is never called (constant inputs make no
+                // clauses), then again at each call.
                 let mut tt: I64 = t + 2;
                 let mut dsym: I64 = 0 - 1;
+                let pstart: I64 = par.len();
+                let mut np: I64 = 0;
                 if checks > 0 {
                     err = 3;
                 }
                 if cmd == 6 && err == 0 {
                     if t + 4 >= ntok || tk[t + 2] != 3 || tk[t + 3] != 1 {
                         err = 1;
-                    } else if tk[t + 4] != 2 {
-                        err = 3;
                     } else {
                         dsym = tsym[t + 2];
-                        tt = sort_at(t + 5, &tk, &tsym, &sop, &ts, &te, &b, &mut srt);
-                        if tt < 0 {
-                            err = 1;
+                        let mut pp: I64 = t + 4;
+                        let mut go: I64 = 1;
+                        @invariant(true)
+                        while go == 1 && err == 0 {
+                            if pp >= ntok {
+                                err = 1;
+                            } else if tk[pp] == 2 {
+                                pp = pp + 1;
+                                go = 0;
+                            } else if tk[pp] == 1 && pp + 1 < ntok && tk[pp + 1] == 3 {
+                                let sy: I64 = tsym[pp + 1];
+                                let nx: I64 = sort_at(pp + 2, &tk, &tsym, &sop, &ts, &te, &b, &mut srt);
+                                if nx < 0 || nx >= ntok || tk[nx] != 2 || sop[sy] != 0 || sbind[sy] >= 0 {
+                                    err = 1;
+                                } else {
+                                    va.clear();
+                                    let mut k: I64 = 0;
+                                    @invariant(k >= 0)
+                                    while k < srt[0] {
+                                        va.push(0 - 1);
+                                        k = k + 1;
+                                    }
+                                    par.push(sy);
+                                    par.push(srt[0]);
+                                    par.push(srt[1]);
+                                    scope.push(sy);
+                                    scope.push(sbind[sy]);
+                                    scope.push(spos[sy]);
+                                    sbind[sy] = mk(srt[1], &va, &mut noff, &mut nw, &mut nbool, &mut pool);
+                                    spos[sy] = cb;
+                                    np = np + 1;
+                                    pp = nx + 1;
+                                }
+                            } else {
+                                err = 1;
+                            }
+                        }
+                        if err == 0 {
+                            tt = sort_at(pp, &tk, &tsym, &sop, &ts, &te, &b, &mut srt);
+                            if tt < 0 {
+                                err = 1;
+                            }
                         }
                     }
                 }
+                let body: I64 = tt;
                 let base: I64 = fk.len();
                 let mut fin: I64 = 0;
                 @invariant(true)
@@ -1650,6 +1724,9 @@ fn main() -> I32 {
                                 } else if o >= 30 && o <= 68 {
                                     push_frame(1, vs.len(), o, 0, 0, 0, &mut fk, &mut fh, &mut fop, &mut fa, &mut fb, &mut fs);
                                     tt = tt + 2;
+                                } else if o == 0 && fdef[tsym[tt + 1]] >= 0 {
+                                    push_frame(6, vs.len(), fdef[tsym[tt + 1]], 0, 0, 0, &mut fk, &mut fh, &mut fop, &mut fa, &mut fb, &mut fs);
+                                    tt = tt + 2;
                                 } else if o == 0 {
                                     err = 3;
                                 } else {
@@ -1692,6 +1769,8 @@ fn main() -> I32 {
                                 let f: I64 = nf - 1;
                                 let kind: I64 = fk[f];
                                 let hh: I64 = fh[f];
+                                let mut efi: I64 = 0 - 1;
+                                let mut enb: I64 = 0;
                                 if kind == 1 {
                                     let r: I64 = build(fop[f], fa[f], fb[f], &vs, hh, &mut noff, &mut nw, &mut nbool, &mut pool,
                                                        &mut cl, &mut g, &mut ht, &mut hx, &mut va, &mut vb, &mut vc, &mut vd,
@@ -1720,7 +1799,9 @@ fn main() -> I32 {
                                         let sy: I64 = pend[j];
                                         scope.push(sy);
                                         scope.push(sbind[sy]);
+                                        scope.push(spos[sy]);
                                         sbind[sy] = pend[j + 1];
+                                        spos[sy] = cb;
                                         j = j + 2;
                                     }
                                     @invariant(true)
@@ -1733,12 +1814,53 @@ fn main() -> I32 {
                                     } else {
                                         @invariant(true)
                                         while scope.len() > fa[f] {
+                                            let op: I64 = scope.pop();
                                             let old: I64 = scope.pop();
                                             let sy: I64 = scope.pop();
                                             sbind[sy] = old;
+                                            spos[sy] = op;
                                         }
                                     }
-                                } else if vs.len() != hh + 1 {
+                                } else if kind == 6 {
+                                    // a call: its arguments' number and sorts
+                                    // checked, its parameters bound to them in
+                                    // a new context, its body read next
+                                    let fi: I64 = fop[f];
+                                    let off: I64 = fpar[fi];
+                                    let m: I64 = fnp[fi];
+                                    if vs.len() != hh + m {
+                                        err = 1;
+                                    } else {
+                                        let mut q: I64 = 0;
+                                        @invariant(q >= 0)
+                                        while q < m {
+                                            let a: I64 = vs[hh + q];
+                                            if nw[a] != par[off + 3 * q + 1] || nbool[a] != par[off + 3 * q + 2] {
+                                                err = 1;
+                                            }
+                                            q = q + 1;
+                                        }
+                                    }
+                                    if err == 0 {
+                                        enb = scope.len();
+                                        let mut q: I64 = 0;
+                                        @invariant(q >= 0)
+                                        while q < m {
+                                            let sy: I64 = par[off + 3 * q];
+                                            scope.push(sy);
+                                            scope.push(sbind[sy]);
+                                            scope.push(spos[sy]);
+                                            sbind[sy] = vs[hh + q];
+                                            spos[sy] = enb;
+                                            q = q + 1;
+                                        }
+                                        @invariant(true)
+                                        while vs.len() > hh {
+                                            vs.pop();
+                                        }
+                                        efi = fi;
+                                    }
+                                } else if kind == 7 || vs.len() != hh + 1 {
                                     err = 1;
                                 }
                                 fk.pop();
@@ -1748,6 +1870,12 @@ fn main() -> I32 {
                                 fb.pop();
                                 fs.pop();
                                 tt = tt + 1;
+                                if efi >= 0 {
+                                    push_frame(7, hh, efi, enb, tt, cb, &mut fk, &mut fh, &mut fop, &mut fa, &mut fb, &mut fs);
+                                    cb = enb;
+                                    inbody = inbody + 1;
+                                    tt = fbody[efi];
+                                }
                                 if err == 0 && atom < 0 && fk.len() == base {
                                     fin = 1;
                                 }
@@ -1761,8 +1889,10 @@ fn main() -> I32 {
                                 atom = mk1(1, 1, &mut noff, &mut nw, &mut nbool, &mut pool);
                             } else if o == 26 {
                                 atom = mk1(1, 0 - 1, &mut noff, &mut nw, &mut nbool, &mut pool);
-                            } else if sbind[sy] >= 0 {
+                            } else if sbind[sy] >= 0 && spos[sy] >= cb {
                                 atom = sbind[sy];
+                            } else if gbind[sy] >= 0 {
+                                atom = gbind[sy];
                             } else {
                                 err = 1;
                             }
@@ -1785,10 +1915,14 @@ fn main() -> I32 {
                             if nf <= base || fk[nf - 1] != 5 || vs.len() != fh[nf - 1] + 1 {
                                 err = 1;
                             } else if sop[tsym[tt]] == 27 {
-                                if tt + 1 >= ntok || tk[tt + 1] != 3 || sbind[tsym[tt + 1]] >= 0 {
+                                if np > 0 || inbody > 0 {
+                                    // a name inside a function's body
+                                    err = 3;
+                                } else if tt + 1 >= ntok || tk[tt + 1] != 3 || sbind[tsym[tt + 1]] >= 0
+                                    || gbind[tsym[tt + 1]] >= 0 || fdef[tsym[tt + 1]] >= 0 {
                                     err = 1;
                                 } else {
-                                    sbind[tsym[tt + 1]] = vs[vs.len() - 1];
+                                    gbind[tsym[tt + 1]] = vs[vs.len() - 1];
                                     tt = tt + 2;
                                 }
                             } else {
@@ -1806,6 +1940,51 @@ fn main() -> I32 {
                                 fin = 1;
                             }
                         }
+                        // A body read to its end (its one term's node on the
+                        // value stack): its names go out of scope, the
+                        // caller's context comes back, and reading goes on
+                        // after the call. Its node may end a body too.
+                        let mut more: I64 = 1;
+                        @invariant(true)
+                        while more == 1 && err == 0 && fin == 0 {
+                            more = 0;
+                            let f: I64 = fk.len() - 1;
+                            let mut done: I64 = 0;
+                            if f >= base {
+                                if fk[f] == 7 && vs.len() == fh[f] + 1 {
+                                    done = 1;
+                                }
+                            }
+                            if done == 1 {
+                                let r: I64 = vs[vs.len() - 1];
+                                let fi: I64 = fop[f];
+                                if nw[r] != frw[fi] || nbool[r] != frb[fi] {
+                                    err = 1;
+                                }
+                                @invariant(true)
+                                while scope.len() > fa[f] {
+                                    let op: I64 = scope.pop();
+                                    let old: I64 = scope.pop();
+                                    let sy: I64 = scope.pop();
+                                    sbind[sy] = old;
+                                    spos[sy] = op;
+                                }
+                                cb = fs[f];
+                                tt = fb[f];
+                                inbody = inbody - 1;
+                                fk.pop();
+                                fh.pop();
+                                fop.pop();
+                                fa.pop();
+                                fb.pop();
+                                fs.pop();
+                                if fk.len() == base {
+                                    fin = 1;
+                                } else {
+                                    more = 1;
+                                }
+                            }
+                        }
                     }
                 }
                 if err == 0 {
@@ -1818,12 +1997,28 @@ fn main() -> I32 {
                         } else {
                             roots.push(pool[noff[r]]);
                         }
-                    } else if nbool[r] != srt[1] || nw[r] != srt[0] || sbind[dsym] >= 0 {
+                    } else if nbool[r] != srt[1] || nw[r] != srt[0] || gbind[dsym] >= 0 || fdef[dsym] >= 0 || sop[dsym] != 0 {
                         err = 1;
+                    } else if np > 0 {
+                        fdef[dsym] = fbody.len();
+                        fbody.push(body);
+                        fpar.push(pstart);
+                        fnp.push(np);
+                        frw.push(srt[0]);
+                        frb.push(srt[1]);
                     } else {
-                        sbind[dsym] = r;
+                        gbind[dsym] = r;
                     }
                     t = tt + 1;
+                }
+                // a definition's parameters go out of scope
+                @invariant(true)
+                while scope.len() > 2 {
+                    let op: I64 = scope.pop();
+                    let old: I64 = scope.pop();
+                    let sy: I64 = scope.pop();
+                    sbind[sy] = old;
+                    spos[sy] = op;
                 }
             } else if cmd == 4 || cmd == 5 {
                 // (declare-fun NAME () SORT), (declare-const NAME SORT)
@@ -1844,7 +2039,7 @@ fn main() -> I32 {
                 if err == 0 {
                     let nx: I64 = sort_at(tt, &tk, &tsym, &sop, &ts, &te, &b, &mut srt);
                     let sy: I64 = tsym[t + 2];
-                    if nx < 0 || nx >= ntok || tk[nx] != 2 || sbind[sy] >= 0 || sop[sy] != 0 {
+                    if nx < 0 || nx >= ntok || tk[nx] != 2 || gbind[sy] >= 0 || fdef[sy] >= 0 || sop[sy] != 0 {
                         err = 1;
                     } else {
                         va.clear();
@@ -1854,7 +2049,7 @@ fn main() -> I32 {
                             va.push(newvar(&mut g));
                             k = k + 1;
                         }
-                        sbind[sy] = mk(srt[1], &va, &mut noff, &mut nw, &mut nbool, &mut pool);
+                        gbind[sy] = mk(srt[1], &va, &mut noff, &mut nw, &mut nbool, &mut pool);
                         decl.push(sy);
                         t = nx + 1;
                     }
@@ -1946,7 +2141,7 @@ fn main() -> I32 {
         @invariant(i >= 0)
         while i < decl.len() {
             let sy: I64 = decl[i];
-            let nd: I64 = sbind[sy];
+            let nd: I64 = gbind[sy];
             if nbool[nd] == 1 {
                 out.push(48);
             } else {
