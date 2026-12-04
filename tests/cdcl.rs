@@ -50,6 +50,23 @@ enum Answer {
 /// Solve `clauses` over `nv` variables and check the answer: a model
 /// against every clause, a proof with the checker. Panics on anything else.
 fn solve(nv: usize, clauses: &[Vec<i64>]) -> Answer {
+    solve_counting(nv, clauses).0
+}
+
+/// `solve`, and the number of conflicts the solver reports.
+fn solve_counting(nv: usize, clauses: &[Vec<i64>]) -> (Answer, u64) {
+    let (answer, out) = solve_output(nv, clauses);
+    let conflicts = out
+        .lines()
+        .find_map(|l| l.strip_prefix("c conflicts "))
+        .and_then(|t| t.split_whitespace().next())
+        .and_then(|t| t.parse().ok())
+        .unwrap_or_else(|| panic!("no conflict count: {out}"));
+    (answer, conflicts)
+}
+
+/// `solve`, and what the solver printed.
+fn solve_output(nv: usize, clauses: &[Vec<i64>]) -> (Answer, String) {
     let dir = pinned::scratch("cdcl_run");
     let mut cnf = format!("p cnf {} {}\n", nv, clauses.len());
     for c in clauses {
@@ -94,7 +111,7 @@ fn solve(nv: usize, clauses: &[Vec<i64>]) -> Answer {
         other => panic!("exit {other:?}: {out}\n{cnf}"),
     };
     let _ = std::fs::remove_dir_all(&dir);
-    answer
+    (answer, out)
 }
 
 /// Whether some assignment satisfies `clauses`, by trying all of them.
@@ -256,4 +273,243 @@ fn proofs_with_deleted_clauses_check() {
         }
     }
     panic!("fewer than two unsatisfiable formulas in twelve");
+}
+
+/// A random 3-SAT formula over `nv` variables every clause of which the
+/// assignment `planted` (variable v true when planted[v - 1]) satisfies.
+fn planted_3sat(rng: &mut Rng, planted: &[bool], m: usize) -> Vec<Vec<i64>> {
+    let nv = planted.len();
+    let mut f = Vec::new();
+    while f.len() < m {
+        let c = random_3sat(rng, nv, 1).pop().unwrap();
+        if c.iter().any(|&x| planted[x.unsigned_abs() as usize - 1] == (x > 0)) {
+            f.push(c);
+        }
+    }
+    f
+}
+
+/// Lucky phases: before any search the solver decides every variable true
+/// in order (then false, then both in reverse), each decision propagated, a
+/// decision that meets a conflict flipped. Formulas with a model these tries
+/// find are answered with no conflict. The formulas here are made so that
+/// each part is needed (checked against builds with it taken out, on these
+/// same formulas): planted all-true formulas take the old solver, which
+/// starts every variable false, thousands of conflicts; in the second kind
+/// a try without the flip meets a conflict in either order, and the search
+/// needs conflicts. The model is still checked against every clause.
+#[test]
+fn lucky_phases_find_simple_models_without_search() {
+    let mut rng = Rng(0x5eed1ac5);
+    let nv = 300;
+    for k in 0..3 {
+        let f = planted_3sat(&mut rng, &vec![true; nv], nv * 4);
+        let (a, conflicts) = solve_counting(nv, &f);
+        assert_eq!((a, conflicts), (Answer::Sat, 0), "all-true formula {k}");
+    }
+    for k in 0..3 {
+        // All true but 25 variables v at 30, 34, .., 126, each with a later
+        // helper a (150..174), and 25 variables w at 200, 204, .., 296, each
+        // with an earlier helper b (1..25); (-v a) (-v -a) and (-w b) (-w -b)
+        // force them false. In order 1..V, b is set first and propagates w
+        // false, but v comes before its a, so deciding v true is a
+        // conflict; from V down to 1 it is the other way round.
+        let mut planted = vec![true; nv];
+        let mut f = Vec::new();
+        for j in 0..25 {
+            let (v, a, w, b) = (30 + 4 * j, 150 + j, 200 + 4 * j, 1 + j);
+            planted[v - 1] = false;
+            planted[w - 1] = false;
+            f.push(vec![-(v as i64), a as i64]);
+            f.push(vec![-(v as i64), -(a as i64)]);
+            f.push(vec![-(w as i64), b as i64]);
+            f.push(vec![-(w as i64), -(b as i64)]);
+        }
+        f.extend(planted_3sat(&mut rng, &planted, nv * 4));
+        let (a, conflicts) = solve_counting(nv, &f);
+        assert_eq!((a, conflicts), (Answer::Sat, 0), "formula {k} with flips");
+    }
+}
+
+/// Tseitin clauses of gates, as a bit-blaster writes them.
+struct Circuit {
+    nv: i64,
+    clauses: Vec<Vec<i64>>,
+}
+impl Circuit {
+    fn var(&mut self) -> i64 {
+        self.nv += 1;
+        self.nv
+    }
+    fn and(&mut self, x: i64, y: i64) -> i64 {
+        let z = self.var();
+        self.clauses.extend([vec![-z, x], vec![-z, y], vec![z, -x, -y]]);
+        z
+    }
+    fn or(&mut self, x: i64, y: i64) -> i64 {
+        let z = self.var();
+        self.clauses.extend([vec![z, -x], vec![z, -y], vec![-z, x, y]]);
+        z
+    }
+    fn xor(&mut self, x: i64, y: i64) -> i64 {
+        let z = self.var();
+        self.clauses.extend([vec![-z, x, y], vec![-z, -x, -y], vec![z, -x, y], vec![z, x, -y]]);
+        z
+    }
+    /// Four variables whose first, `p`, must be `value`, though no clause
+    /// of length one or two says so: setting `p` the other way leaves a
+    /// conflict whichever way `q` is set next. The lucky phases decide
+    /// variables in order, each one way and then the other, so the one
+    /// that reaches `p` first with the wrong value fails; `p` comes first
+    /// in the order of variable numbers, or last if `last` is set.
+    fn must_be(&mut self, value: bool, last: bool) {
+        let mut v: Vec<i64> = (0..4).map(|_| self.var()).collect();
+        if last {
+            v.reverse();
+        }
+        let (p, q, y, z) = (v[0], v[1], v[2], v[3]);
+        let l = if value { p } else { -p };
+        self.clauses.extend([vec![l, -q, y], vec![l, -q, -y], vec![l, q, z], vec![l, q, -z]]);
+    }
+    /// A ripple-carry adder: the sum's bits, bit 0 first.
+    fn add(&mut self, a: &[i64], b: &[i64]) -> Vec<i64> {
+        let mut carry = 0;
+        let mut sum = Vec::new();
+        for i in 0..a.len() {
+            let p = self.xor(a[i], b[i]);
+            if carry == 0 {
+                sum.push(p);
+                carry = self.and(a[i], b[i]);
+            } else {
+                sum.push(self.xor(p, carry));
+                let g = self.and(a[i], b[i]);
+                let t = self.and(p, carry);
+                carry = self.or(g, t);
+            }
+        }
+        sum
+    }
+}
+
+fn eliminated(out: &str) -> u64 {
+    out.lines()
+        .find_map(|l| l.strip_prefix("c eliminated "))
+        .and_then(|t| t.split_whitespace().next())
+        .and_then(|t| t.parse().ok())
+        .unwrap_or(0)
+}
+
+/// Bounded variable elimination on what a bit-blaster makes: adders of
+/// AND, OR and XOR gates. a + b = b + a for every a and b, so the miter
+/// (some bit of the two sums differs) is unsatisfiable, and its proof,
+/// with a lemma for every resolvent, must check; a + b = K for a constant
+/// K is satisfiable, and the model, in which the eliminated gates got
+/// their values from the deleted clauses, must make every clause true
+/// (`solve` checks both). Gates must actually be eliminated. The lucky
+/// phases would find the sum's model before any elimination, so four
+/// `must_be` gadgets, one against each of their orders, defeat them.
+#[test]
+fn eliminated_variables_keep_proofs_and_models() {
+    let mut rng = Rng(0xb1a57ed);
+    for w in [4, 8, 12, 16] {
+        let mut c = Circuit { nv: 0, clauses: Vec::new() };
+        let a: Vec<i64> = (0..w).map(|_| c.var()).collect();
+        let b: Vec<i64> = (0..w).map(|_| c.var()).collect();
+        let s1 = c.add(&a, &b);
+        let s2 = c.add(&b, &a);
+        let diffs: Vec<i64> = (0..w).map(|i| c.xor(s1[i], s2[i])).collect();
+        c.clauses.push(diffs);
+        let (answer, out) = solve_output(c.nv as usize, &c.clauses);
+        assert_eq!(answer, Answer::Unsat, "width {w}: {out}");
+        assert!(eliminated(&out) > 0, "width {w}: nothing eliminated: {out}");
+
+        let mut c = Circuit { nv: 0, clauses: Vec::new() };
+        c.must_be(false, false);
+        c.must_be(true, false);
+        let a: Vec<i64> = (0..w).map(|_| c.var()).collect();
+        let b: Vec<i64> = (0..w).map(|_| c.var()).collect();
+        let s = c.add(&a, &b);
+        let k = rng.next();
+        for (i, &x) in s.iter().enumerate() {
+            c.clauses.push(vec![if (k >> i) & 1 == 1 { x } else { -x }]);
+        }
+        c.must_be(true, true);
+        c.must_be(false, true);
+        let (answer, out) = solve_output(c.nv as usize, &c.clauses);
+        assert_eq!(answer, Answer::Sat, "width {w}: {out}");
+        assert!(eliminated(&out) > 0, "width {w}: nothing eliminated: {out}");
+    }
+}
+
+/// Elimination runs again during the search (every 2,000 more conflicts
+/// than the last time, at level 0, with a larger bound), after learnt
+/// clauses and units have changed the formula; learnt clauses with an
+/// eliminated variable are deleted. Random 3-SAT near the threshold takes
+/// enough conflicts for several passes; each answer's proof or model is
+/// checked as always, and some formula must have had more than one pass.
+#[test]
+fn elimination_repeats_during_the_search() {
+    let mut rng = Rng(0x5ea5c4);
+    let mut most = 0;
+    for _ in 0..8 {
+        let nv = 200 + rng.below(40) as usize;
+        let f = random_3sat(&mut rng, nv, nv * 426 / 100);
+        let (_, out) = solve_output(nv, &f);
+        most = most.max(out.lines().filter(|l| l.starts_with("c eliminated ")).count());
+    }
+    assert!(most > 1, "no formula had a second elimination pass");
+}
+
+/// Failed-literal probing: after elimination, each root of the graph of
+/// two-literal clauses (a literal from which something follows and which
+/// nothing implies) is set alone and propagated; a conflict learns a unit.
+/// Here (-r a), (-r b) and (-a -b): r -> a -> -b and r -> b, so r alone
+/// is a conflict, and r is otherwise only
+/// in clauses (r x y z), one for each three of a pool of twelve variables:
+/// r is in 222 clauses and each pool variable in 55, too many for any of
+/// them to be eliminated, so r stays a root and probing must find the
+/// conflict. With r false the rest is 220 random three-literal clauses
+/// over the pool (almost surely unsatisfiable; the answer is not asserted),
+/// or, when every clause agrees with a planted assignment, satisfiable.
+/// Proofs and models are checked by `solve`.
+#[test]
+fn probing_finds_failed_literals() {
+    let mut rng = Rng(0x9f0be);
+    for planted in [false, true] {
+        let mut c = Circuit { nv: 0, clauses: Vec::new() };
+        c.must_be(false, false);
+        c.must_be(true, false);
+        let r = c.var();
+        let a = c.var();
+        let b = c.var();
+        let pool: Vec<i64> = (0..12).map(|_| c.var()).collect();
+        let want: Vec<bool> = (0..12).map(|_| rng.below(2) == 1).collect();
+        c.clauses.extend([vec![-r, a], vec![-r, b], vec![-a, -b]]);
+        for i in 0..12 {
+            for j in i + 1..12 {
+                for k in j + 1..12 {
+                    let mut t: Vec<i64> = [i, j, k]
+                        .iter()
+                        .map(|&q| if rng.below(2) == 1 { pool[q] } else { -pool[q] })
+                        .collect();
+                    if planted && [i, j, k].iter().zip(&t).all(|(&q, &x)| (x > 0) != want[q]) {
+                        t[0] = -t[0];
+                    }
+                    c.clauses.push(vec![r, t[0], t[1], t[2]]);
+                }
+            }
+        }
+        c.must_be(true, true);
+        c.must_be(false, true);
+        let (answer, out) = solve_output(c.nv as usize, &c.clauses);
+        if planted {
+            assert_eq!(answer, Answer::Sat, "{out}");
+        }
+        let conflicts: u64 = out
+            .lines()
+            .filter_map(|l| l.strip_prefix("c probed "))
+            .filter_map(|t| t.split(", ").nth(1)?.split_whitespace().next()?.parse::<u64>().ok())
+            .sum();
+        assert!(conflicts > 0, "planted {planted}: probing found nothing: {out}");
+    }
 }

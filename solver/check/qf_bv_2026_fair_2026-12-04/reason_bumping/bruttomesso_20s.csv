@@ -1,0 +1,445 @@
+build,file,answer,seconds
+ours-2 without probing,ext_con_012_001_0128,unsat,0.03
+ours,ext_con_012_001_0128,unsat,0.04
+ours-2 without probing,ext_con_008_064_0512,unsat,0.06
+"ours-2, no phase saving on probe conflicts",ext_con_008_064_0512,unsat,0.07
+ours-2,ext_con_008_064_0512,unsat,0.08
+ours-2 without probing,ext_con_012_001_0512,unsat,0.08
+ours,ext_con_012_001_0512,unsat,0.15
+ours,ext_con_008_064_0512,unsat,0.21
+ours-2 without probing,ext_con_012_001_1024,unsat,0.19
+ours,ext_con_012_001_1024,unsat,0.82
+ours-2,ext_con_012_001_0128,unsat,4.16
+ours-2 without probing,ext_con_012_004_0128,unsat,0.02
+"ours-2, no phase saving on probe conflicts",ext_con_012_001_0128,unsat,4.2
+ours,ext_con_016_004_0128,unsat,0.05
+ours-2,ext_con_012_001_0512,timeout,20.01
+ours-2 without probing,ext_con_016_004_0128,unsat,0.03
+"ours-2, no phase saving on probe conflicts",ext_con_012_001_0512,timeout,20.01
+ours-2,ext_con_012_001_1024,timeout,20.02
+ours,ext_con_016_004_0256,unsat,0.1
+"ours-2, no phase saving on probe conflicts",ext_con_012_001_1024,timeout,20.02
+ours-2 without probing,ext_con_016_004_0256,unsat,0.13
+ours,ext_con_012_004_0128,timeout,20.02
+ours-2,ext_con_012_004_0128,timeout,20.02
+ours-2 without probing,ext_con_016_016_0064,unsat,0.02
+"ours-2, no phase saving on probe conflicts",ext_con_012_004_0128,timeout,20.01
+ours-2,ext_con_016_004_0128,timeout,20.02
+ours,ext_con_016_032_0512,unsat,0.39
+ours-2 without probing,ext_con_016_032_0512,unsat,0.09
+ours-2,ext_con_016_016_0064,unsat,12.07
+ours,ext_con_020_016_0512,unsat,0.46
+"ours-2, no phase saving on probe conflicts",ext_con_016_016_0064,unsat,12.16
+ours-2 without probing,ext_con_020_016_0512,unsat,0.25
+ours,ext_con_016_016_0064,unsat,14.22
+ours,ext_con_020_064_0512,unsat,0.67
+"ours-2, no phase saving on probe conflicts",ext_con_016_004_0128,timeout,20.01
+ours-2,ext_con_016_004_0256,timeout,20.02
+ours-2 without probing,ext_con_020_064_0512,unsat,0.14
+"ours-2, no phase saving on probe conflicts",ext_con_016_004_0256,timeout,20.03
+ours,ext_con_024_001_1024,unsat,2.06
+ours-2 without probing,ext_con_024_001_1024,unsat,0.91
+ours-2,ext_con_016_032_0512,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_016_032_0512,timeout,20.02
+ours-2,ext_con_020_016_0512,timeout,20.02
+ours-2 without probing,ext_con_024_032_0256,unsat,0.06
+"ours-2, no phase saving on probe conflicts",ext_con_020_016_0512,timeout,20.02
+ours-2,ext_con_020_064_0512,timeout,20.01
+ours,ext_con_024_256_1024,unsat,4.52
+ours-2 without probing,ext_con_024_256_1024,unsat,0.81
+"ours-2, no phase saving on probe conflicts",ext_con_020_064_0512,timeout,20.02
+ours-2,ext_con_024_001_1024,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_024_001_1024,timeout,20.02
+ours-2 without probing,ext_con_028_001_0128,unsat,0.06
+ours,ext_con_024_032_0256,timeout,20.02
+ours-2,ext_con_024_032_0256,timeout,20.02
+ours,ext_con_028_001_0512,unsat,0.58
+ours-2 without probing,ext_con_028_001_0512,unsat,0.22
+ours,ext_con_028_001_0128,unsat,10.5
+"ours-2, no phase saving on probe conflicts",ext_con_024_032_0256,timeout,20.02
+ours-2,ext_con_024_256_1024,timeout,20.02
+ours-2 without probing,ext_con_028_008_0064,unsat,0.03
+"ours-2, no phase saving on probe conflicts",ext_con_024_256_1024,timeout,20.01
+ours-2,ext_con_028_001_0128,timeout,20.01
+"ours-2, no phase saving on probe conflicts",ext_con_028_001_0128,timeout,20.01
+ours-2 without probing,ext_con_028_064_0256,unsat,0.08
+ours-2,ext_con_028_001_0512,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_028_001_0512,timeout,20.02
+ours,ext_con_032_002_1024,unsat,3.37
+ours,ext_con_028_008_0064,unsat,18.73
+ours-2 without probing,ext_con_032_002_1024,unsat,2.77
+ours-2,ext_con_028_008_0064,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_028_008_0064,timeout,20.01
+ours-2 without probing,ext_con_032_016_0128,unsat,0.05
+ours,ext_con_028_064_0256,timeout,20.01
+ours-2,ext_con_028_064_0256,timeout,20.02
+ours,ext_con_032_032_0512,unsat,1.62
+ours-2 without probing,ext_con_032_032_0512,unsat,0.25
+"ours-2, no phase saving on probe conflicts",ext_con_028_064_0256,timeout,20.02
+ours-2,ext_con_032_002_1024,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_032_002_1024,timeout,20.02
+ours,ext_con_032_016_0128,timeout,20.02
+ours-2,ext_con_032_016_0128,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_032_016_0128,timeout,20.02
+ours-2,ext_con_032_032_0512,timeout,20.02
+ours-2 without probing,ext_con_036_064_0256,unsat,0.2
+"ours-2, no phase saving on probe conflicts",ext_con_032_032_0512,timeout,20.02
+ours-2 without probing,ext_con_036_008_0064,unsat,12.65
+ours,ext_con_036_008_0064,timeout,20.01
+ours-2 without probing,ext_con_036_128_1024,unsat,0.77
+ours-2,ext_con_036_008_0064,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_036_008_0064,timeout,20.02
+ours,ext_con_036_064_0256,timeout,20.01
+ours-2,ext_con_036_064_0256,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_036_064_0256,timeout,20.01
+ours,ext_con_036_128_1024,timeout,20.01
+ours-2,ext_con_036_128_1024,timeout,20.02
+ours-2 without probing,ext_con_040_008_0256,unsat,0.21
+"ours-2, no phase saving on probe conflicts",ext_con_036_128_1024,timeout,20.02
+ours,ext_con_040_008_0064,timeout,20.01
+ours,ext_con_040_016_0512,unsat,2.17
+ours-2 without probing,ext_con_040_016_0512,unsat,0.39
+ours-2,ext_con_040_008_0064,timeout,20.02
+ours-2 without probing,ext_con_040_008_0064,unsat,19.72
+"ours-2, no phase saving on probe conflicts",ext_con_040_008_0064,timeout,20.02
+ours-2 without probing,ext_con_040_256_1024,unsat,4.61
+ours,ext_con_040_008_0256,timeout,20.02
+ours-2,ext_con_040_008_0256,timeout,20.02
+ours,ext_con_040_256_1024,unsat,10.0
+ours,ext_con_044_004_0256,unsat,0.5
+ours-2 without probing,ext_con_044_004_0256,unsat,1.34
+"ours-2, no phase saving on probe conflicts",ext_con_040_008_0256,timeout,20.02
+ours-2,ext_con_040_016_0512,timeout,20.02
+ours-2 without probing,ext_con_044_008_0256,unsat,0.24
+"ours-2, no phase saving on probe conflicts",ext_con_040_016_0512,timeout,20.02
+ours-2,ext_con_040_256_1024,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_040_256_1024,timeout,20.02
+ours-2,ext_con_044_004_0256,timeout,20.02
+ours-2 without probing,ext_con_044_016_0512,unsat,0.73
+"ours-2, no phase saving on probe conflicts",ext_con_044_004_0256,timeout,20.01
+ours-2,ext_con_048_008_0032,unsat,0.08
+ours-2 without probing,ext_con_048_008_0032,unsat,0.08
+"ours-2, no phase saving on probe conflicts",ext_con_048_008_0032,unsat,0.09
+ours,ext_con_048_008_0032,unsat,1.01
+ours,ext_con_044_008_0256,timeout,20.02
+ours-2,ext_con_044_008_0256,timeout,20.01
+ours-2 without probing,ext_con_048_008_0128,unsat,0.09
+"ours-2, no phase saving on probe conflicts",ext_con_044_008_0256,timeout,20.02
+ours,ext_con_048_008_0256,unsat,4.35
+ours,ext_con_044_016_0512,timeout,20.02
+ours-2 without probing,ext_con_048_008_0256,unsat,0.21
+ours,ext_con_048_016_0512,unsat,3.47
+ours-2,ext_con_044_016_0512,timeout,20.02
+ours-2 without probing,ext_con_048_016_0512,unsat,0.77
+"ours-2, no phase saving on probe conflicts",ext_con_044_016_0512,timeout,20.02
+ours,ext_con_048_008_0128,timeout,20.02
+ours-2,ext_con_048_008_0128,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_048_008_0128,timeout,20.02
+ours-2 without probing,ext_con_048_032_0512,unsat,1.22
+ours-2,ext_con_048_008_0256,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_048_008_0256,timeout,20.02
+ours-2 without probing,ext_con_048_064_0256,unsat,0.22
+ours-2,ext_con_048_016_0512,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_048_016_0512,timeout,20.02
+ours,ext_con_048_032_0512,timeout,20.01
+ours-2,ext_con_048_032_0512,timeout,20.03
+"ours-2, no phase saving on probe conflicts",ext_con_048_032_0512,timeout,20.02
+ours,ext_con_048_064_0256,timeout,20.02
+ours-2,ext_con_048_064_0256,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_048_064_0256,timeout,20.02
+ours-2 without probing,ext_con_052_004_0512,unsat,7.31
+ours,ext_con_056_002_0032,unsat,1.02
+ours-2,ext_con_056_002_0032,unsat,0.12
+ours-2 without probing,ext_con_056_002_0032,unsat,0.09
+"ours-2, no phase saving on probe conflicts",ext_con_056_002_0032,unsat,0.12
+ours,ext_con_052_004_0512,timeout,20.02
+ours-2 without probing,ext_con_052_256_1024,unsat,5.67
+ours-2,ext_con_052_004_0512,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_052_004_0512,timeout,20.02
+ours,ext_con_052_256_1024,timeout,20.02
+ours-2,ext_con_052_256_1024,timeout,20.03
+ours-2 without probing,ext_con_060_004_0128,unsat,3.91
+"ours-2, no phase saving on probe conflicts",ext_con_052_256_1024,timeout,20.02
+ours,ext_con_060_001_0128,timeout,20.01
+ours-2,ext_con_060_001_0128,timeout,20.02
+ours-2 without probing,ext_con_060_001_0128,timeout,20.02
+ours-2 without probing,ext_con_060_004_0256,unsat,2.75
+"ours-2, no phase saving on probe conflicts",ext_con_060_001_0128,timeout,20.02
+ours,ext_con_060_004_0128,timeout,20.01
+ours-2,ext_con_060_004_0128,timeout,20.02
+ours-2 without probing,ext_con_060_256_1024,unsat,4.41
+"ours-2, no phase saving on probe conflicts",ext_con_060_004_0128,timeout,20.02
+ours,ext_con_060_004_0256,timeout,20.01
+ours-2,ext_con_060_004_0256,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_060_004_0256,timeout,20.01
+ours,ext_con_060_256_1024,timeout,20.01
+ours-2,ext_con_060_256_1024,timeout,20.02
+ours-2 without probing,ext_con_064_001_1024,unsat,8.15
+"ours-2, no phase saving on probe conflicts",ext_con_060_256_1024,timeout,20.02
+ours,ext_con_064_001_1024,timeout,20.02
+ours-2,ext_con_064_001_1024,timeout,20.02
+"ours-2, no phase saving on probe conflicts",ext_con_064_001_1024,timeout,20.02
+ours,ext_con_064_016_0128,timeout,20.01
+ours,lfsr_002_047_112,unsat,1.27
+ours-2,lfsr_002_047_112,unsat,0.64
+ours-2,ext_con_064_016_0128,timeout,20.02
+ours-2 without probing,lfsr_002_047_112,unsat,0.42
+ours-2 without probing,ext_con_064_016_0128,timeout,20.03
+ours,lfsr_002_095_064,unsat,0.32
+"ours-2, no phase saving on probe conflicts",lfsr_002_047_112,unsat,0.64
+ours-2 without probing,lfsr_002_095_064,unsat,0.17
+ours-2,lfsr_002_095_064,unsat,0.34
+ours,lfsr_002_111_032,unsat,0.13
+"ours-2, no phase saving on probe conflicts",lfsr_002_095_064,unsat,0.33
+ours-2 without probing,lfsr_002_111_032,unsat,0.07
+ours-2,lfsr_002_111_032,unsat,0.23
+ours,lfsr_002_015_128,unsat,11.85
+"ours-2, no phase saving on probe conflicts",lfsr_002_111_032,unsat,0.23
+"ours-2, no phase saving on probe conflicts",ext_con_064_016_0128,timeout,20.02
+ours-2,lfsr_002_015_128,unsat,11.5
+ours-2 without probing,lfsr_002_015_128,unsat,10.35
+ours-2 without probing,lfsr_004_047_064,unsat,0.69
+ours-2,lfsr_004_047_064,unsat,0.9
+"ours-2, no phase saving on probe conflicts",lfsr_004_047_064,unsat,0.89
+"ours-2, no phase saving on probe conflicts",lfsr_002_015_128,unsat,10.25
+ours,lfsr_004_047_064,unsat,5.57
+ours-2,lfsr_004_015_064,unsat,16.98
+ours,lfsr_004_015_064,timeout,20.02
+ours-2 without probing,lfsr_004_015_064,timeout,20.02
+"ours-2, no phase saving on probe conflicts",lfsr_004_015_064,timeout,20.02
+ours,lfsr_004_063_128,timeout,20.01
+ours,lfsr_004_111_016,unsat,0.61
+ours-2,lfsr_004_063_128,timeout,20.02
+ours-2 without probing,lfsr_004_111_016,unsat,0.2
+ours-2,lfsr_004_111_016,unsat,0.4
+"ours-2, no phase saving on probe conflicts",lfsr_004_111_016,unsat,0.4
+ours-2 without probing,lfsr_004_063_128,timeout,20.02
+ours,lfsr_004_127_016,unsat,0.56
+ours-2 without probing,lfsr_004_127_016,unsat,0.24
+ours-2,lfsr_004_127_016,unsat,0.4
+"ours-2, no phase saving on probe conflicts",lfsr_004_127_016,unsat,0.4
+ours,lfsr_004_095_096,unsat,9.07
+"ours-2, no phase saving on probe conflicts",lfsr_004_063_128,timeout,20.01
+ours-2,lfsr_004_127_032,unsat,0.97
+ours-2 without probing,lfsr_004_127_032,unsat,0.73
+"ours-2, no phase saving on probe conflicts",lfsr_004_127_032,unsat,0.98
+ours,lfsr_004_127_032,unsat,1.88
+ours-2 without probing,lfsr_004_127_048,unsat,0.94
+ours-2,lfsr_004_127_048,unsat,1.29
+"ours-2, no phase saving on probe conflicts",lfsr_004_127_048,unsat,1.32
+ours,lfsr_004_127_048,unsat,4.87
+ours-2 without probing,lfsr_004_095_096,unsat,12.85
+ours-2,lfsr_004_095_096,timeout,20.02
+"ours-2, no phase saving on probe conflicts",lfsr_004_095_096,timeout,20.01
+ours-2,lfsr_008_031_112,unsat,11.71
+ours,lfsr_004_143_128,timeout,20.02
+ours-2,lfsr_004_143_128,timeout,20.02
+ours-2 without probing,lfsr_004_143_128,timeout,20.03
+"ours-2, no phase saving on probe conflicts",lfsr_004_143_128,timeout,20.02
+ours,lfsr_008_063_032,unsat,3.91
+ours-2,lfsr_008_063_032,unsat,2.84
+ours-2 without probing,lfsr_008_063_032,unsat,2.95
+"ours-2, no phase saving on probe conflicts",lfsr_008_063_032,unsat,2.68
+ours,lfsr_008_031_112,timeout,20.02
+"ours-2, no phase saving on probe conflicts",lfsr_008_031_112,unsat,11.55
+ours-2,lfsr_008_143_016,unsat,9.26
+"ours-2, no phase saving on probe conflicts",lfsr_008_143_016,unsat,9.13
+ours-2 without probing,lfsr_008_031_112,timeout,20.01
+ours-2 without probing,lfsr_008_143_016,unsat,9.65
+ours,lfsr_008_143_016,unsat,17.53
+ours,lfsr_008_143_080,timeout,20.02
+ours-2,lfsr_008_143_080,timeout,20.03
+ours-2 without probing,lfsr_008_143_080,timeout,20.03
+"ours-2, no phase saving on probe conflicts",lfsr_008_143_080,timeout,20.02
+ours,lfsr_008_159_096,timeout,20.02
+ours-2,lfsr_008_159_096,timeout,20.03
+ours-2 without probing,lfsr_008_159_096,timeout,20.02
+"ours-2, no phase saving on probe conflicts",lfsr_008_159_096,timeout,20.02
+ours,lfsr_008_159_112,timeout,20.02
+ours-2,lfsr_008_159_112,timeout,20.03
+ours-2 without probing,lfsr_008_159_112,timeout,20.02
+ours,simple_processors_008_002_0008,unsat,1.77
+ours-2,simple_processors_008_002_0008,unsat,1.91
+"ours-2, no phase saving on probe conflicts",simple_processors_008_002_0008,unsat,2.85
+"ours-2, no phase saving on probe conflicts",lfsr_008_159_112,timeout,20.02
+ours-2 without probing,simple_processors_008_002_0008,unsat,6.81
+ours,simple_processors_006_005_0008,timeout,20.01
+ours-2,simple_processors_006_005_0008,timeout,20.02
+ours-2 without probing,simple_processors_006_005_0008,timeout,20.02
+ours,simple_processors_008_003_0004,unsat,1.61
+ours-2 without probing,simple_processors_008_003_0004,unsat,2.84
+ours-2,simple_processors_008_003_0004,unsat,3.45
+"ours-2, no phase saving on probe conflicts",simple_processors_008_003_0004,unsat,3.48
+"ours-2, no phase saving on probe conflicts",simple_processors_006_005_0008,timeout,20.02
+ours,simple_processors_008_002_0032,timeout,20.02
+ours-2 without probing,simple_processors_008_002_0032,unsat,16.54
+ours-2,simple_processors_008_002_0032,timeout,20.02
+"ours-2, no phase saving on probe conflicts",simple_processors_008_002_0032,timeout,20.02
+ours,simple_processors_008_004_0008,timeout,20.02
+ours-2,simple_processors_008_004_0008,timeout,20.02
+ours-2 without probing,simple_processors_008_004_0008,timeout,20.02
+"ours-2, no phase saving on probe conflicts",simple_processors_008_004_0008,timeout,20.02
+ours,simple_processors_008_004_0016,timeout,20.02
+ours-2,simple_processors_008_004_0016,timeout,20.02
+ours-2 without probing,simple_processors_008_004_0016,timeout,20.02
+"ours-2, no phase saving on probe conflicts",simple_processors_008_004_0016,timeout,20.01
+ours,simple_processors_008_005_0008,timeout,20.01
+ours-2,simple_processors_008_005_0008,timeout,20.02
+ours-2 without probing,simple_processors_008_005_0008,timeout,20.02
+"ours-2, no phase saving on probe conflicts",simple_processors_008_005_0008,timeout,20.02
+ours,simple_processors_008_006_0008,timeout,20.02
+ours-2,simple_processors_008_006_0008,timeout,20.02
+ours-2 without probing,simple_processors_008_006_0008,timeout,20.01
+"ours-2, no phase saving on probe conflicts",simple_processors_008_006_0008,timeout,20.02
+ours,simple_processors_008_007_0008,timeout,20.02
+ours-2,simple_processors_008_007_0008,timeout,20.02
+ours-2 without probing,simple_processors_008_007_0008,timeout,20.02
+"ours-2, no phase saving on probe conflicts",simple_processors_008_007_0008,timeout,20.02
+"ours-2, probing from the second round",ext_con_012_001_0128,unsat,0.03
+"ours-2, probing from the second round",ext_con_012_004_0128,unsat,0.03
+"ours-2, probing from the second round",ext_con_016_016_0064,unsat,0.03
+"ours-2, probing from the second round",ext_con_016_004_0128,unsat,0.03
+"ours-2, probing from the second round",ext_con_008_064_0512,unsat,0.06
+"ours-2, probing from the second round",ext_con_012_001_0512,unsat,0.83
+"ours-2, probing from the second round",ext_con_012_001_1024,unsat,9.81
+"ours-2, probing from the second round",ext_con_016_004_0256,timeout,20.03
+"ours-2, probing from the second round",ext_con_016_032_0512,timeout,20.01
+"ours-2, probing from the second round",ext_con_020_016_0512,timeout,20.02
+"ours-2, probing from the second round",ext_con_020_064_0512,timeout,20.02
+"ours-2, probing from the second round",ext_con_024_001_1024,timeout,20.02
+"ours-2, probing from the second round",ext_con_024_032_0256,timeout,20.01
+"ours-2, probing from the second round",ext_con_024_256_1024,timeout,20.02
+"ours-2, probing from the second round",ext_con_028_008_0064,unsat,7.71
+"ours-2, probing from the second round",ext_con_028_001_0128,timeout,20.01
+"ours-2, probing from the second round",ext_con_036_008_0064,unsat,18.02
+"ours-2, probing from the second round",ext_con_028_001_0512,timeout,20.02
+"ours-2, probing from the second round",ext_con_032_016_0128,timeout,20.01
+"ours-2, probing from the second round",ext_con_028_064_0256,timeout,20.01
+"ours-2, probing from the second round",ext_con_032_002_1024,timeout,20.02
+"ours-2, probing from the second round",ext_con_032_032_0512,timeout,20.01
+"ours-2, probing from the second round",ext_con_036_064_0256,timeout,20.02
+"ours-2, probing from the second round",ext_con_036_128_1024,timeout,20.03
+"ours-2, probing from the second round",ext_con_048_008_0032,unsat,0.09
+"ours-2, probing from the second round",ext_con_040_008_0064,unsat,19.47
+"ours-2, probing from the second round",ext_con_040_008_0256,timeout,20.02
+"ours-2, probing from the second round",ext_con_044_004_0256,timeout,20.01
+"ours-2, probing from the second round",ext_con_040_016_0512,timeout,20.01
+"ours-2, probing from the second round",ext_con_040_256_1024,timeout,20.01
+"ours-2, probing from the second round",ext_con_044_008_0256,timeout,20.01
+"ours-2, probing from the second round",ext_con_044_016_0512,timeout,20.02
+"ours-2, probing from the second round",ext_con_056_002_0032,unsat,0.09
+"ours-2, probing from the second round",ext_con_048_008_0128,timeout,20.02
+"ours-2, probing from the second round",ext_con_048_008_0256,timeout,20.02
+"ours-2, probing from the second round",ext_con_048_016_0512,timeout,20.02
+"ours-2, probing from the second round",ext_con_048_064_0256,timeout,20.01
+"ours-2, probing from the second round",ext_con_052_004_0512,timeout,20.01
+"ours-2, probing from the second round",ext_con_048_032_0512,timeout,20.02
+"ours-2, probing from the second round",ext_con_052_256_1024,timeout,20.01
+"ours-2, probing from the second round",lfsr_002_047_112,unsat,0.41
+"ours-2, probing from the second round",lfsr_002_095_064,unsat,0.17
+"ours-2, probing from the second round",lfsr_002_111_032,unsat,0.08
+"ours-2, probing from the second round",ext_con_060_001_0128,timeout,20.02
+"ours-2, probing from the second round",lfsr_004_047_064,unsat,0.72
+"ours-2, probing from the second round",ext_con_060_004_0128,timeout,20.02
+"ours-2, probing from the second round",lfsr_002_015_128,unsat,12.65
+"ours-2, probing from the second round",lfsr_004_111_016,unsat,0.21
+"ours-2, probing from the second round",lfsr_004_127_016,unsat,0.24
+"ours-2, probing from the second round",lfsr_004_127_032,unsat,0.84
+"ours-2, probing from the second round",lfsr_004_127_048,unsat,0.88
+"ours-2, probing from the second round",ext_con_060_004_0256,timeout,20.02
+"ours-2, probing from the second round",ext_con_060_256_1024,timeout,20.03
+"ours-2, probing from the second round",ext_con_064_016_0128,timeout,20.03
+"ours-2, probing from the second round",ext_con_064_001_1024,timeout,20.03
+"ours-2, probing from the second round",lfsr_004_015_064,timeout,20.01
+"ours-2, probing from the second round",lfsr_008_063_032,unsat,3.06
+"ours-2, probing from the second round",lfsr_008_143_016,unsat,6.42
+"ours-2, probing from the second round",lfsr_004_063_128,timeout,20.02
+"ours-2, probing from the second round",lfsr_004_095_096,timeout,20.02
+"ours-2, probing from the second round",lfsr_004_143_128,timeout,20.02
+"ours-2, probing from the second round",simple_processors_008_002_0008,unsat,6.5
+"ours-2, probing from the second round",lfsr_008_031_112,timeout,20.02
+"ours-2, probing from the second round",lfsr_008_143_080,timeout,20.03
+"ours-2, probing from the second round",lfsr_008_159_096,timeout,20.02
+"ours-2, probing from the second round",simple_processors_008_003_0004,unsat,6.13
+"ours-2, probing from the second round",lfsr_008_159_112,timeout,20.03
+"ours-2, probing from the second round",simple_processors_006_005_0008,timeout,20.01
+"ours-2, probing from the second round",simple_processors_008_002_0032,timeout,20.01
+"ours-2, probing from the second round",simple_processors_008_004_0008,timeout,20.02
+"ours-2, probing from the second round",simple_processors_008_004_0016,timeout,20.02
+"ours-2, probing from the second round",simple_processors_008_005_0008,timeout,20.02
+"ours-2, probing from the second round",simple_processors_008_006_0008,timeout,20.02
+"ours-2, probing from the second round",simple_processors_008_007_0008,timeout,20.02
+ours-3,ext_con_016_016_0064,unsat,0.03
+ours-3,ext_con_012_004_0128,unsat,0.04
+ours-3,ext_con_016_004_0128,unsat,0.05
+ours-3,ext_con_008_064_0512,unsat,0.07
+ours-3,ext_con_016_032_0512,unsat,0.1
+ours-3,ext_con_012_001_0128,unsat,0.15
+ours-3,ext_con_012_001_0512,unsat,0.15
+ours-3,ext_con_020_064_0512,unsat,0.1
+ours-3,ext_con_016_004_0256,unsat,0.16
+ours-3,ext_con_028_008_0064,unsat,0.07
+ours-3,ext_con_028_001_0128,unsat,0.11
+ours-3,ext_con_020_016_0512,unsat,0.27
+ours-3,ext_con_012_001_1024,unsat,0.37
+ours-3,ext_con_032_032_0512,unsat,0.29
+ours-3,ext_con_036_008_0064,unsat,0.11
+ours-3,ext_con_024_032_0256,unsat,0.79
+ours-3,ext_con_032_016_0128,unsat,1.89
+ours-3,ext_con_040_008_0064,unsat,0.32
+ours-3,ext_con_040_008_0256,unsat,0.24
+ours-3,ext_con_040_016_0512,unsat,0.79
+ours-3,ext_con_032_002_1024,unsat,4.83
+ours-3,ext_con_044_004_0256,unsat,0.43
+ours-3,ext_con_028_001_0512,unsat,5.48
+ours-3,ext_con_044_008_0256,unsat,0.24
+ours-3,ext_con_048_008_0032,unsat,0.05
+ours-3,ext_con_044_016_0512,unsat,0.52
+ours-3,ext_con_048_008_0256,unsat,0.27
+ours-3,ext_con_048_008_0128,unsat,0.65
+ours-3,ext_con_048_016_0512,unsat,0.65
+ours-3,ext_con_048_032_0512,unsat,5.32
+ours-3,ext_con_024_256_1024,unsat,12.14
+ours-3,ext_con_036_128_1024,unsat,11.68
+ours-3,ext_con_056_002_0032,unsat,0.07
+ours-3,ext_con_052_004_0512,unsat,1.51
+ours-3,ext_con_060_001_0128,unsat,0.81
+ours-3,ext_con_060_004_0128,unsat,0.72
+ours-3,ext_con_060_004_0256,unsat,1.03
+ours-3,ext_con_024_001_1024,timeout,20.02
+ours-3,ext_con_028_064_0256,timeout,20.01
+ours-3,ext_con_036_064_0256,timeout,20.02
+ours-3,lfsr_002_047_112,unsat,1.68
+ours-3,ext_con_064_001_1024,unsat,8.18
+ours-3,lfsr_002_095_064,unsat,0.44
+ours-3,lfsr_002_111_032,unsat,0.23
+ours-3,lfsr_004_047_064,unsat,0.58
+ours-3,ext_con_040_256_1024,timeout,20.03
+ours-3,ext_con_064_016_0128,unsat,3.99
+ours-3,lfsr_004_111_016,unsat,0.49
+ours-3,lfsr_004_127_016,unsat,0.78
+ours-3,lfsr_004_127_032,unsat,1.4
+ours-3,ext_con_048_064_0256,timeout,20.02
+ours-3,lfsr_004_127_048,unsat,2.85
+ours-3,ext_con_052_256_1024,timeout,20.03
+ours-3,lfsr_004_015_064,unsat,9.47
+ours-3,lfsr_004_095_096,unsat,9.1
+ours-3,lfsr_002_015_128,unsat,13.05
+ours-3,ext_con_060_256_1024,timeout,20.03
+ours-3,lfsr_008_063_032,unsat,1.95
+ours-3,lfsr_004_063_128,unsat,11.02
+ours-3,lfsr_008_143_016,unsat,7.95
+ours-3,simple_processors_008_002_0008,unsat,10.28
+ours-3,lfsr_004_143_128,timeout,20.03
+ours-3,simple_processors_008_003_0004,unsat,3.69
+ours-3,lfsr_008_031_112,timeout,20.02
+ours-3,lfsr_008_143_080,timeout,20.03
+ours-3,lfsr_008_159_096,timeout,20.03
+ours-3,lfsr_008_159_112,timeout,20.02
+ours-3,simple_processors_006_005_0008,timeout,20.02
+ours-3,simple_processors_008_002_0032,unsat,16.96
+ours-3,simple_processors_008_004_0008,timeout,20.01
+ours-3,simple_processors_008_004_0016,timeout,20.02
+ours-3,simple_processors_008_005_0008,timeout,20.01
+ours-3,simple_processors_008_006_0008,timeout,20.01
+ours-3,simple_processors_008_007_0008,timeout,20.02

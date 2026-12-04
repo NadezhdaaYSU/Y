@@ -112,19 +112,60 @@ target/release/Y solver/cdcl.ysu -o cdcl
 ./lrat_check FORMULA.cnf PROOF.lrat   # after exit 20: s UNSATISFIABLE
 ```
 
-- Two watched literals (linked lists of watch slots), VSIDS on a binary
-  heap, phase saving, first-UIP learning with recursive minimization (a
-  literal goes when its reason's other literals are in the clause, at level
-  0, or removable in turn), restarts when the learnt clauses' average LBD
-  over about the last 32 conflicts passes 1.25 times its long-run average
-  (at least 50 conflicts apart, as in Glucose), and
-  deletion of about half the learnt clauses by LBD (never a reason, never
-  LBD 2 or less) every 2000 + 300k conflicts.
+- Two watched literals (linked lists of watch slots), phase saving,
+  first-UIP learning with recursive minimization (a literal goes when its
+  reason's other literals are in the clause, at level 0, or removable in
+  turn), and deletion of about half the learnt clauses by LBD (never a
+  reason, never LBD 2 or less) every 2000 + 300k conflicts.
+- **Lucky phases** before any search: every variable true in variable
+  order, then false, then both from the last variable down, each decision
+  propagated and flipped if it meets a conflict. Bit-blasted problems are
+  often satisfied this way. A failed try is undone and adds nothing to the
+  proof.
+- **Two search modes**, switched back and forth as CaDiCaL does. Focused:
+  variables in a move-to-front queue (the variables of each conflict move
+  to the end the search starts from, in the order they were last moved),
+  restarts when the learnt clauses' average LBD over about the last 32
+  conflicts passes 1.25 times its long-run average (at least 2 conflicts
+  apart, as in CaDiCaL).
+  Stable: VSIDS on a binary heap, Luby restarts, target phases (the
+  longest conflict-free assignment so far). In both, the variables in the
+  reasons of the learnt clause's literals are bumped as well (in stable
+  mode their reasons' too), unless that adds more than 10 per literal of
+  the clause: CaDiCaL's reason-side bumping. Without it, both CaDiCaL
+  and `cdcl` got lost on a `bruttomesso` problem once its failed
+  literals were known (`check/qf_bv_2026_fair_2026-12-04/`). After 1000,
+  2000, 3000, ...
+  more conflicts the saved phases are reset (rephasing: to the initial
+  ones, their inverse, each flipped, random ones, or the best ones seen).
+- **Simplification** at level 0 before the search and again during it
+  (2000 * n conflicts after the n-th time, each time with a budget of
+  steps tied to the propagations since):
+  - clauses with a true literal deleted, false literals removed;
+  - bounded variable elimination: variables in at most 48 clauses,
+    fewest occurrences first (a heap, rescored as clauses change),
+    eliminated when no resolvent is longer than 24 literals and there are
+    no more resolvents than the clauses they replace plus a bound (0
+    before the search, then 1, 4, 9, 16); a resolvent one literal shorter
+    than one of its two clauses replaces that clause (strengthening);
+  - learnt clauses holding an eliminated variable deleted;
+  - failed-literal probing on the roots of the two-literal-clause graph,
+    each probe a decision made at level 0 and then undone, until every
+    root is tried or the budget runs out; a probe that meets a conflict
+    learns the negated literal through the usual conflict analysis.
 - Proofs: each learnt clause is a RUP lemma whose hints are the level-0
   units it uses, then the reasons of the literals removed by minimization
-  and of those resolved away, in trail order, then the conflict. Each literal fixed at level 0 gets its own unit
-  lemma first. Deleted clauses get deletion lines. The proof is collected in
-  a byte vector and appended to the file about every MiB.
+  and of those resolved away, in trail order, then the conflict. Each
+  literal fixed at level 0 gets its own unit lemma first. A cleaned clause
+  is a lemma whose hints are the units of its removed literals, then the
+  clause. A resolvent's hints are its two clauses; a strengthened clause's
+  are the other clause, then the clause it replaces. Deleted clauses get
+  deletion lines. The proof is collected in a byte vector and appended to
+  the file about every MiB.
+- Models: an eliminated variable's clauses are kept aside when deleted.
+  After the search they are replayed, last eliminated first, each variable
+  set so that its clauses hold. Then every clause of the formula, deleted
+  or not, is checked against the model before it is printed.
 - It refuses a formula whose clauses do not match its header, and stops at
   `%` (SATLIB's files end with `%` and `0`; read as a clause, that `0` made
   a satisfiable formula unsatisfiable).
@@ -141,7 +182,33 @@ flipped, a removed literal's reason left out of the hints or out of trail
 order, a failed minimization keeping its marks, and more) each fail these
 tests.
 
+For what came after, it also checks:
+
+- lucky phases: planted formulas, answered with no conflict at all;
+- elimination: adder circuits as a bit-blaster writes them (a + b = b + a
+  is unsatisfiable, a + b = K satisfiable, with small gadgets that defeat
+  every lucky phase), widths 4 to 16, something must be eliminated;
+- elimination again during the search: random 3-SAT near the threshold,
+  some formula must have more than one pass;
+- probing: a formula made so that only probing finds its failed literal
+  (its variables are in too many clauses to be eliminated).
+
+Thirteen deliberate breaks of the simplification were tried: the model
+rebuilt in the wrong order or not at all, an eliminated variable kept
+with the wrong sign for the rebuild,
+a resolvent or strengthened clause given one hint, strengthening off by
+one or of the wrong clause, a cleaned clause given a wrong hint, no
+elimination, no probing, the wrong literal probed, no second pass. Twelve
+fail the tests. The thirteenth, keeping learnt clauses that hold an
+eliminated variable, cannot make an answer wrong: such a clause follows
+from the formula, so the final model satisfies it, and the model is
+checked against every clause anyway; deleting them only keeps eliminated
+variables out of the search.
+
 ## Speed against CaDiCaL
+
+(The solver of commit 4d7c5de, before lucky phases, simplification and
+the two search modes.)
 
 `check/vs_cadical.py`, raw output in `check/vs_cadical_2026-12-02.txt`
 (Ryzen 9 9950X, one core per run, no other load, one run each; CaDiCaL
@@ -246,6 +313,14 @@ shows the CNF has no model; that the CNF says what the problem says rests
 on `bvblast.ysu` and its tests. Lean's `bv_decide` has a proved
 bit-blaster, and so does not trust this step.
 
+On all 2,540 QF_BV problems of SMT-COMP 2026, run on one machine beside
+six of that year's entries (their submissions, from Zenodo) under the
+same limits (60 s, 6 GB, 4 at a time), the files solved were: Bitwuzla-MachBV 2,467, Bitwuzla 2,461, Yices2 2,422
+(with 3 wrong answers, as in the competition), Z3-GEX 2,341, cvc5 2,313,
+ours 2,303 (no wrong answer, all 1,148 UNSAT proofs checked), bv_decide
+2,048. The solver of commit 5047b15 solved 2,186. Setup, raw results and
+scripts: `check/qf_bv_2026_fair_2026-12-04/`.
+
 On a sample of 290 SMT-LIB 2025 QF_BV problems (at most 6 from each of the
 56 families), 60 s each: ours solved 161, z3 5.0.0 199, with no wrong
 answer and all 98 UNSAT proofs checked. z3 wins mostly by rewriting terms
@@ -257,10 +332,10 @@ Setup, raw results and scripts: `check/qf_bv_sample_2026-12-03/`.
 - Text LRAT only (no binary LRAT).
 - Clause ids index a dense table, so memory grows with the largest id.
 - Each RAT step scans every live clause.
-- Deleted clauses' memory is not reused; no inprocessing (vivification,
-  subsumption), no binary LRAT.
-- Clause shrinking, target phases and rephasing, inprocessing: where
-  CaDiCaL's lead on structured formulas comes from.
+- Deleted clauses' memory is not reused, and elimination writes many
+  new clauses: 15 of the 2,540 problems above run out of 6 GB.
+- No subsumption, vivification, equivalent-literal substitution,
+  clause shrinking or local search, all of which CaDiCaL has.
 - The checker's speed against `lrat-check` or `cake_lpr` is not recorded.
 - The bit-blaster: no uninterpreted functions, no `push`/`pop`, no
   incremental solving, no word-level simplification before blasting (z3

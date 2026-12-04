@@ -1,0 +1,18 @@
+# CaDiCaL 3.1.0, cadical -q --plain OPTION FILE, one run each, 20 s limit, 2026-12-04.
+# FILE: bruttomesso/core/ext_con_024_032_0256 as bvblast writes it, plus the 154 unit
+# clauses ours-2 learns on it in its first 3 s. Exit 20: unsat; 124: out of time.
+# Seconds with a decimal comma (the shell's locale).
+(none)                   exit 20   0,07s
+--lucky=false            exit 20   0,07s
+--stabilize=false        exit 20   0,20s
+--stabilizeonly=true     exit 20   0,05s
+--walk=false             exit 20   0,07s
+--rephase=0              exit 124  20,00s
+--target=0               exit 20   0,08s
+--chrono=0               exit 20   0,17s
+--shrink=0               exit 20   0,25s
+--minimize=false         exit 20   0,07s
+--restart=false          exit 20   0,40s
+--reluctant=0            exit 20   0,07s
+--phase=0                exit 20   0,08s
+--bumpreason=false       exit 124  20,00s
