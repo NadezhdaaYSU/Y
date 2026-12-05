@@ -6,8 +6,12 @@
 // assertions are, prints `c variables V clauses C` and exits 0. MAP, if
 // given, gets a line per declared constant in the order declared: its width
 // (0 for a Bool), the literal of each bit (bit 0 first), then its name, so
-// a model of the CNF gives the constants' values. Each
-// bit-vector term is a vector of literals (bit 0 first), each operation a
+// a model of the CNF gives the constants' values. The problem is read into
+// word-level terms, simplified by the rules (see "the rules" and
+// "simplify"; `-raw` before the file names turns them off, `-smt` prints
+// the terms after the rules as SMT-LIB instead of writing CNF, `-smt1` the
+// same without the values put in). Then each bit-vector term an assertion
+// needs is a vector of literals (bit 0 first), each operation a
 // circuit of gates in Tseitin form, folded when an input is constant and
 // shared when the same two-input gate is asked for twice. A problem outside
 // what it handles exits 3 (`unsupported: ...`), a malformed or ill-sorted
@@ -753,82 +757,1446 @@ fn vshift(x: &Vec<I64>, y: &Vec<I64>, kind: I64, out: &mut Vec<I64>, cur: &mut V
     }
 }
 
-// ---- terms: node n's literals are pool[noff[n] .. noff[n] + nw[n]] ----
+// ---- word-level terms ----
+//
+// Every term is made once (a hash table finds it again) and, with the
+// rules on, simplified by local rules as it is made; only the terms an
+// assertion needs are bit-blasted, at the end. Term n's fields are
+// tm[9 * n + k]: k 0 its operator, 1 its width (1 for a Bool), 2 whether
+// it is a Bool, 3 where its arguments start in ta, 4 their number, 5 and
+// 6 the indices ia and ib, 7 val, 8 a memo that is not part of the term
+// (an extract's simplified form; -1 none). Operators:
+//   1 a constant: val its value, or, wider than 64 bits, its bits (0 or
+//     1, bit 0 first) in ta;  2 a declared constant (ia its symbol);
+//   30 not, 31 and (no argument true, false or an and, none twice, in
+//     increasing order), 35 =, 37 ite;
+//   40 bvnot, 41 bvand, 42 bvor, 43 bvxor, 47 bvneg, 48 bvadd, 49 bvsub,
+//   50 bvmul, 51 bvudiv, 52 bvurem, 53 bvsdiv, 54 bvsrem, 55 bvsmod,
+//   56 bvshl, 57 bvlshr, 58 bvashr, 59 concat (two arguments, the first
+//   the high bits), 61 bvult, 65 bvslt, 70 extract (ia high, ib low),
+//   72 sign_extend (ia the bits added);
+//   80 a sum mod 2^w, w <= 64: val plus each coefficient times its term;
+//     the terms (no constant and no sum among them) in increasing order,
+//     then their coefficients (non-zero mod 2^w).
+// With the rules on, bvadd, bvsub, bvneg and bvmul by a constant at
+// widths up to 64 are sums, and the other operators of SMT-LIB are
+// written with these. Term 0 is a placeholder: its ia is 1 when the
+// rules are on. With them off a term is still made only once, but
+// nothing is simplified.
 
-fn ld(n: I64, noff: &Vec<I64>, nw: &Vec<I64>, pool: &Vec<I64>, out: &mut Vec<I64>) {
-    out.clear();
-    let o: I64 = noff[n];
+fn wmask(w: I64) -> I64 {
+    if w >= 64 {
+        return 0 - 1;
+    }
+    return (1 << w) - 1;
+}
+
+// 2^63, the top bit of a 64-bit word (a literal 1 is 32 bits wide).
+fn topbit() -> I64 {
+    let one: I64 = 1;
+    return one << 63;
+}
+
+fn rules_on(tm: &Vec<I64>) -> bool {
+    return tm[5] == 1;
+}
+
+fn top(tm: &Vec<I64>, n: I64) -> I64 {
+    return tm[9 * n];
+}
+
+fn twd(tm: &Vec<I64>, n: I64) -> I64 {
+    return tm[9 * n + 1];
+}
+
+fn tbo(tm: &Vec<I64>, n: I64) -> I64 {
+    return tm[9 * n + 2];
+}
+
+fn tna(tm: &Vec<I64>, n: I64) -> I64 {
+    return tm[9 * n + 4];
+}
+
+fn tia(tm: &Vec<I64>, n: I64) -> I64 {
+    return tm[9 * n + 5];
+}
+
+fn tib(tm: &Vec<I64>, n: I64) -> I64 {
+    return tm[9 * n + 6];
+}
+
+fn tval(tm: &Vec<I64>, n: I64) -> I64 {
+    return tm[9 * n + 7];
+}
+
+// Argument i of term n, and coefficient i of a sum.
+fn targ(tm: &Vec<I64>, ta: &Vec<I64>, n: I64, i: I64) -> I64 {
+    return ta[tm[9 * n + 3] + i];
+}
+
+fn tcf(tm: &Vec<I64>, ta: &Vec<I64>, n: I64, i: I64) -> I64 {
+    return ta[tm[9 * n + 3] + tm[9 * n + 4] + i];
+}
+
+// How many entries of ta a term of operator op, width w and na arguments
+// holds.
+fn rlen(op: I64, w: I64, na: I64) -> I64 {
+    if op == 80 {
+        return 2 * na;
+    }
+    if op == 1 && w > 64 {
+        return w;
+    }
+    return na;
+}
+
+fn thash(op: I64, w: I64, isb: I64, ia: I64, ib: I64, val: I64, v: &Vec<I64>, s: I64, m: I64) -> I64 {
+    let mut h: I64 = hmix(op, 2 * w + isb, ia);
+    h = hmix(h, ib, val);
     let mut i: I64 = 0;
     @invariant(i >= 0)
-    while i < nw[n] {
-        out.push(pool[o + i]);
+    while i < m {
+        h = hmix(i, h, v[s + i]);
         i = i + 1;
     }
+    return h;
 }
 
-// A new node of the literals in src (isbool 1: a Bool, 0: a bit-vector).
-fn mk(isbool: I64, src: &Vec<I64>, noff: &mut Vec<I64>, nw: &mut Vec<I64>, nbool: &mut Vec<I64>, pool: &mut Vec<I64>) -> I64 {
-    let id: I64 = nw.len();
-    noff.push(pool.len());
-    nw.push(src.len());
-    nbool.push(isbool);
-    let mut i: I64 = 0;
-    @invariant(i >= 0)
-    while i < src.len() {
-        pool.push(src[i]);
-        i = i + 1;
-    }
-    return id;
-}
-
-fn mk1(isbool: I64, l: I64, noff: &mut Vec<I64>, nw: &mut Vec<I64>, nbool: &mut Vec<I64>, pool: &mut Vec<I64>) -> I64 {
-    let id: I64 = nw.len();
-    noff.push(pool.len());
-    nw.push(1);
-    nbool.push(isbool);
-    pool.push(l);
-    return id;
-}
-
-// Whether the arguments vs[h..] are all Bool.
-fn all_bool(vs: &Vec<I64>, h: I64, nbool: &Vec<I64>) -> I64 {
-    let mut ok: I64 = 1;
-    let mut i: I64 = h;
+fn cut(sc: &mut Vec<I64>, s: I64) {
     @invariant(true)
-    while i < vs.len() {
-        if nbool[vs[i]] != 1 {
-            ok = 0;
+    while sc.len() > s {
+        sc.pop();
+    }
+}
+
+// The term (op, w, isb, na arguments, ia, ib, val) whose entries in ta
+// would be sc[s..]: the one made before, or a new one. th: slots holding
+// a term's id + 1, open addressing.
+fn tget(op: I64, w: I64, isb: I64, na: I64, ia: I64, ib: I64, val: I64, sc: &Vec<I64>, s: I64,
+        tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let m: I64 = rlen(op, w, na);
+    let mask: I64 = th.len() - 1;
+    let mut i: I64 = thash(op, w, isb, ia, ib, val, sc, s, m) & mask;
+    @invariant(true)
+    while th[i] != 0 {
+        let n: I64 = th[i] - 1;
+        let f: I64 = 9 * n;
+        if tm[f] == op && tm[f + 1] == w && tm[f + 2] == isb && tm[f + 4] == na && tm[f + 5] == ia
+            && tm[f + 6] == ib && tm[f + 7] == val {
+            let o: I64 = tm[f + 3];
+            let mut k: I64 = 0;
+            @invariant(k >= 0)
+            while k < m && ta[o + k] == sc[s + k] {
+                k = k + 1;
+            }
+            if k == m {
+                return n;
+            }
+        }
+        i = (i + 1) & mask;
+    }
+    let n: I64 = tm.len() / 9;
+    tm.push(op);
+    tm.push(w);
+    tm.push(isb);
+    tm.push(ta.len());
+    tm.push(na);
+    tm.push(ia);
+    tm.push(ib);
+    tm.push(val);
+    tm.push(0 - 1);
+    let mut k: I64 = 0;
+    @invariant(k >= 0)
+    while k < m {
+        ta.push(sc[s + k]);
+        k = k + 1;
+    }
+    th[i] = n + 1;
+    if 2 * (n + 1) > th.len() {
+        // twice the slots, every term put back (term 0 is never looked up)
+        let sz: I64 = 2 * th.len();
+        th.clear();
+        k = 0;
+        @invariant(k >= 0)
+        while k < sz {
+            th.push(0);
+            k = k + 1;
+        }
+        let m2: I64 = sz - 1;
+        let mut t: I64 = 1;
+        @invariant(t >= 1)
+        while t <= n {
+            let f: I64 = 9 * t;
+            let mut j: I64 = thash(tm[f], tm[f + 1], tm[f + 2], tm[f + 5], tm[f + 6], tm[f + 7], ta, tm[f + 3],
+                                   rlen(tm[f], tm[f + 1], tm[f + 4])) & m2;
+            @invariant(true)
+            while th[j] != 0 {
+                j = (j + 1) & m2;
+            }
+            th[j] = t + 1;
+            t = t + 1;
+        }
+    }
+    return n;
+}
+
+fn tget1(op: I64, w: I64, isb: I64, a: I64, ia: I64, ib: I64,
+         sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let s: I64 = sc.len();
+    sc.push(a);
+    let r: I64 = tget(op, w, isb, 1, ia, ib, 0, sc, s, tm, ta, th);
+    cut(sc, s);
+    return r;
+}
+
+fn tget2(op: I64, w: I64, isb: I64, a: I64, b: I64,
+         sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let s: I64 = sc.len();
+    sc.push(a);
+    sc.push(b);
+    let r: I64 = tget(op, w, isb, 2, 0, 0, 0, sc, s, tm, ta, th);
+    cut(sc, s);
+    return r;
+}
+
+// The same with the two arguments in increasing order (a commutative op).
+fn tget2c(op: I64, w: I64, isb: I64, a: I64, b: I64,
+          sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    if a > b {
+        return tget2(op, w, isb, b, a, sc, tm, ta, th);
+    }
+    return tget2(op, w, isb, a, b, sc, tm, ta, th);
+}
+
+// ---- constants ----
+
+// The constant v of width w <= 64 (a Bool with isb).
+fn mkc(w: I64, isb: I64, v: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let s: I64 = sc.len();
+    return tget(1, w, isb, 0, 0, 0, v & wmask(w), sc, s, tm, ta, th);
+}
+
+// The constant of the w bits sc[s..s + w] (0 or 1, bit 0 first); sc is
+// cut back to s.
+fn mkcb(w: I64, s: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let mut r: I64 = 0;
+    if w <= 64 {
+        let mut v: I64 = 0;
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < w {
+            if sc[s + i] != 0 {
+                v = v | (1 << i);
+            }
+            i = i + 1;
+        }
+        r = tget(1, w, 0, 0, 0, 0, v, sc, s, tm, ta, th);
+    } else {
+        r = tget(1, w, 0, 0, 0, 0, 0, sc, s, tm, ta, th);
+    }
+    cut(sc, s);
+    return r;
+}
+
+// w zeros, or w ones.
+fn mkfill(w: I64, one: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let s: I64 = sc.len();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < w {
+        sc.push(one);
+        i = i + 1;
+    }
+    return mkcb(w, s, sc, tm, ta, th);
+}
+
+// The constant whose bits are the literals l (1 true, -1 false), as the
+// input's constants are read.
+fn mkclits(l: &Vec<I64>, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let s: I64 = sc.len();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < l.len() {
+        if l[i] == 1 {
+            sc.push(1);
+        } else {
+            sc.push(0);
         }
         i = i + 1;
     }
-    return ok;
+    return mkcb(l.len(), s, sc, tm, ta, th);
+}
+
+fn isc(tm: &Vec<I64>, n: I64) -> bool {
+    return tm[9 * n] == 1;
+}
+
+// Bit i of the constant n.
+fn cbit(tm: &Vec<I64>, ta: &Vec<I64>, n: I64, i: I64) -> I64 {
+    if tm[9 * n + 1] <= 64 {
+        return (tm[9 * n + 7] >> i) & 1;
+    }
+    return ta[tm[9 * n + 3] + i];
+}
+
+// Whether n is a constant of all zeros, or all ones.
+fn czero(tm: &Vec<I64>, ta: &Vec<I64>, n: I64) -> bool {
+    if tm[9 * n] != 1 {
+        return false;
+    }
+    let w: I64 = tm[9 * n + 1];
+    if w <= 64 {
+        return tm[9 * n + 7] == 0;
+    }
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < w {
+        if ta[tm[9 * n + 3] + i] != 0 {
+            return false;
+        }
+        i = i + 1;
+    }
+    return true;
+}
+
+fn cones(tm: &Vec<I64>, ta: &Vec<I64>, n: I64) -> bool {
+    if tm[9 * n] != 1 {
+        return false;
+    }
+    let w: I64 = tm[9 * n + 1];
+    if w <= 64 {
+        return tm[9 * n + 7] == wmask(w);
+    }
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < w {
+        if ta[tm[9 * n + 3] + i] != 1 {
+            return false;
+        }
+        i = i + 1;
+    }
+    return true;
+}
+
+// a < b for constants of one width, unsigned.
+fn cult(tm: &Vec<I64>, ta: &Vec<I64>, a: I64, b: I64) -> bool {
+    let w: I64 = tm[9 * a + 1];
+    if w <= 64 {
+        let flip: I64 = topbit();
+        return (tm[9 * a + 7] ^ flip) < (tm[9 * b + 7] ^ flip);
+    }
+    let mut i: I64 = w - 1;
+    @invariant(true)
+    while i >= 0 {
+        let x: I64 = cbit(tm, ta, a, i);
+        let y: I64 = cbit(tm, ta, b, i);
+        if x != y {
+            return x < y;
+        }
+        i = i - 1;
+    }
+    return false;
+}
+
+// The value of a constant read as a shift amount: itself, or w if it is
+// w or more.
+fn camount(tm: &Vec<I64>, ta: &Vec<I64>, n: I64, w: I64) -> I64 {
+    let mut v: I64 = 0;
+    let mut i: I64 = tm[9 * n + 1] - 1;
+    @invariant(true)
+    while i >= 0 {
+        if cbit(tm, ta, n, i) == 1 {
+            if i >= 40 {
+                return w;
+            }
+            v = v + (1 << i);
+        }
+        i = i - 1;
+    }
+    if v > w {
+        return w;
+    }
+    return v;
+}
+
+// Whether the coefficient c (reduced mod 2^w) is in 1 .. 2^(w-1).
+fn lowhalf(c: I64, w: I64) -> bool {
+    if w == 64 {
+        return c >= 1 || c == topbit();
+    }
+    return c >= 1 && c <= (1 << (w - 1));
+}
+
+// The inverse of an odd c mod 2^64 (Newton's iteration).
+fn oddinv(c: I64) -> I64 {
+    let mut x: I64 = c;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < 6 {
+        x = x * (2 - c * x);
+        i = i + 1;
+    }
+    return x;
+}
+
+// The number of 0 bits below the lowest 1 of c != 0.
+fn ctz(c: I64) -> I64 {
+    let mut x: I64 = c;
+    let mut k: I64 = 0;
+    @invariant(k >= 0)
+    while k < 64 && x % 2 == 0 {
+        x = x / 2;
+        k = k + 1;
+    }
+    return k;
+}
+
+// ---- sorting scratch ----
+
+// sc[s..s + n] in increasing order (heapsort).
+fn sort1(sc: &mut Vec<I64>, s: I64, n: I64) {
+    let mut start: I64 = n / 2;
+    let mut end: I64 = n;
+    @invariant(true)
+    while end > 1 {
+        if start > 0 {
+            start = start - 1;
+        } else {
+            end = end - 1;
+            let t: I64 = sc[s];
+            sc[s] = sc[s + end];
+            sc[s + end] = t;
+        }
+        let mut r: I64 = start;
+        let half: I64 = end / 2;
+        @invariant(true)
+        while r < half {
+            let mut c: I64 = 2 * r + 1;
+            if c + 1 < end && sc[s + c + 1] > sc[s + c] {
+                c = c + 1;
+            }
+            if sc[s + c] > sc[s + r] {
+                let t: I64 = sc[s + r];
+                sc[s + r] = sc[s + c];
+                sc[s + c] = t;
+                r = c;
+            } else {
+                r = end;
+            }
+        }
+    }
+}
+
+// The pairs sc[s + 2i], sc[s + 2i + 1], i < n, in increasing order of
+// their first entries (heapsort).
+fn sort2(sc: &mut Vec<I64>, s: I64, n: I64) {
+    let mut start: I64 = n / 2;
+    let mut end: I64 = n;
+    @invariant(true)
+    while end > 1 {
+        if start > 0 {
+            start = start - 1;
+        } else {
+            end = end - 1;
+            let t: I64 = sc[s];
+            let u: I64 = sc[s + 1];
+            sc[s] = sc[s + 2 * end];
+            sc[s + 1] = sc[s + 2 * end + 1];
+            sc[s + 2 * end] = t;
+            sc[s + 2 * end + 1] = u;
+        }
+        let mut r: I64 = start;
+        let half: I64 = end / 2;
+        @invariant(true)
+        while r < half {
+            let mut c: I64 = 2 * r + 1;
+            if c + 1 < end && sc[s + 2 * c + 2] > sc[s + 2 * c] {
+                c = c + 1;
+            }
+            if sc[s + 2 * c] > sc[s + 2 * r] {
+                let t: I64 = sc[s + 2 * r];
+                let u: I64 = sc[s + 2 * r + 1];
+                sc[s + 2 * r] = sc[s + 2 * c];
+                sc[s + 2 * r + 1] = sc[s + 2 * c + 1];
+                sc[s + 2 * c] = t;
+                sc[s + 2 * c + 1] = u;
+                r = c;
+            } else {
+                r = end;
+            }
+        }
+    }
+}
+
+// Whether x is among the n increasing values sc[s..s + n].
+fn bfind(sc: &Vec<I64>, s: I64, n: I64, x: I64) -> bool {
+    let mut lo: I64 = 0;
+    let mut hi: I64 = n;
+    @invariant(true)
+    while lo < hi {
+        let mid: I64 = (lo + hi) / 2;
+        if sc[s + mid] < x {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo < n && sc[s + lo] == x;
+}
+
+// ---- sums ----
+
+// Pushes the pairs (term, coefficient) of c * t onto sc and returns the
+// constant part: a constant is all constant, a sum's pairs and constant
+// scaled by c, ~x is -x - 1.
+fn lin_push(t: I64, c: I64, sc: &mut Vec<I64>, tm: &Vec<I64>, ta: &Vec<I64>) -> I64 {
+    let op: I64 = top(tm, t);
+    if op == 1 {
+        return c * tval(tm, t);
+    }
+    if op == 80 {
+        let n: I64 = tna(tm, t);
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < n {
+            sc.push(targ(tm, ta, t, i));
+            sc.push(c * tcf(tm, ta, t, i));
+            i = i + 1;
+        }
+        return c * tval(tm, t);
+    }
+    if op == 40 {
+        return lin_push(targ(tm, ta, t, 0), 0 - c, sc, tm, ta) - c;
+    }
+    sc.push(t);
+    sc.push(c);
+    return 0;
+}
+
+// The pairs at sc[s..] in increasing order of term, the same term's
+// coefficients added, those 0 mod 2^w dropped, coefficients reduced mod
+// 2^w; sc cut to them. Their number.
+fn lin_norm(s: I64, w: I64, sc: &mut Vec<I64>) -> I64 {
+    let n: I64 = (sc.len() - s) / 2;
+    sort2(sc, s, n);
+    let m: I64 = wmask(w);
+    let mut o: I64 = 0;
+    let mut i: I64 = 0;
+    @invariant(true)
+    while i < n {
+        let t: I64 = sc[s + 2 * i];
+        let mut c: I64 = sc[s + 2 * i + 1];
+        let mut j: I64 = i + 1;
+        @invariant(true)
+        while j < n && sc[s + 2 * j] == t {
+            c = c + sc[s + 2 * j + 1];
+            j = j + 1;
+        }
+        c = c & m;
+        if c != 0 {
+            sc[s + 2 * o] = t;
+            sc[s + 2 * o + 1] = c;
+            o = o + 1;
+        }
+        i = j;
+    }
+    cut(sc, s + 2 * o);
+    return o;
+}
+
+// The sum k + the n normalized pairs at sc[s..] (left in place).
+fn lin_make(w: I64, s: I64, n: I64, k: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let m: I64 = wmask(w);
+    if n == 0 {
+        return mkc(w, 0, k, sc, tm, ta, th);
+    }
+    if n == 1 && (sc[s + 1] & m) == 1 && (k & m) == 0 {
+        return sc[s];
+    }
+    let e: I64 = sc.len();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < n {
+        let t: I64 = sc[s + 2 * i];
+        sc.push(t);
+        i = i + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < n {
+        let c: I64 = sc[s + 2 * i + 1] & m;
+        sc.push(c);
+        i = i + 1;
+    }
+    let r: I64 = tget(80, w, 0, n, 0, 0, k & m, sc, e, tm, ta, th);
+    cut(sc, e);
+    return r;
+}
+
+// c * t, t of width w <= 64, as a sum.
+fn mk_scale(t: I64, c: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, t);
+    let s: I64 = sc.len();
+    let k: I64 = lin_push(t, c, sc, tm, ta);
+    let n: I64 = lin_norm(s, w, sc);
+    let r: I64 = lin_make(w, s, n, k, sc, tm, ta, th);
+    cut(sc, s);
+    return r;
+}
+
+// ---- the rules ----
+//
+// Each mk_ function makes a term of the operator it is named for from
+// terms already made, applying the rules first when they are on. Every
+// rule rewrites to a term equal to the original for every value of the
+// declared constants; sc is left as it was found.
+
+fn mk_true(v: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    return mkc(1, 1, v, sc, tm, ta, th);
+}
+
+fn mk_not(a: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    if rules_on(tm) {
+        if isc(tm, a) {
+            return mkc(1, 1, 1 - tval(tm, a), sc, tm, ta, th);
+        }
+        if top(tm, a) == 30 {
+            return targ(tm, ta, a, 0);
+        }
+    }
+    return tget1(30, 1, 1, a, 0, 0, sc, tm, ta, th);
+}
+
+// The and of the Bools sc[s..]; sc cut back to s.
+fn mk_andn(s: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let e: I64 = sc.len();
+    let mut r: I64 = 0;
+    if rules_on(tm) == false {
+        if e - s == 1 {
+            r = sc[s];
+        } else {
+            r = tget(31, 1, 1, e - s, 0, 0, 0, sc, s, tm, ta, th);
+        }
+        cut(sc, s);
+        return r;
+    }
+    // flattened (an and's own arguments are no ands), true dropped
+    let mut fal: I64 = 0;
+    let mut i: I64 = s;
+    @invariant(true)
+    while i < e {
+        let a: I64 = sc[i];
+        if top(tm, a) == 31 {
+            let mut j: I64 = 0;
+            let lim1: I64 = tna(tm, a);
+            @invariant(j >= 0)
+            while j < lim1 {
+                let x: I64 = targ(tm, ta, a, j);
+                sc.push(x);
+                j = j + 1;
+            }
+        } else if isc(tm, a) {
+            if tval(tm, a) == 0 {
+                fal = 1;
+            }
+        } else {
+            sc.push(a);
+        }
+        i = i + 1;
+    }
+    let mut n: I64 = sc.len() - e;
+    if fal == 0 {
+        sort1(sc, e, n);
+        let mut o: I64 = 0;
+        i = 0;
+        @invariant(i >= 0)
+        while i < n {
+            if o == 0 || sc[e + o - 1] != sc[e + i] {
+                sc[e + o] = sc[e + i];
+                o = o + 1;
+            }
+            i = i + 1;
+        }
+        n = o;
+        cut(sc, e + n);
+        // x and not x
+        i = 0;
+        @invariant(i >= 0)
+        while i < n && fal == 0 {
+            let a: I64 = sc[e + i];
+            if top(tm, a) == 30 && bfind(sc, e, n, targ(tm, ta, a, 0)) {
+                fal = 1;
+            }
+            i = i + 1;
+        }
+    }
+    if fal == 1 {
+        r = mkc(1, 1, 0, sc, tm, ta, th);
+    } else if n == 0 {
+        r = mkc(1, 1, 1, sc, tm, ta, th);
+    } else if n == 1 {
+        r = sc[e];
+    } else {
+        r = tget(31, 1, 1, n, 0, 0, 0, sc, e, tm, ta, th);
+    }
+    cut(sc, s);
+    return r;
+}
+
+fn mk_and2(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let s: I64 = sc.len();
+    sc.push(a);
+    sc.push(b);
+    return mk_andn(s, sc, tm, ta, th);
+}
+
+fn mk_or2(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let na: I64 = mk_not(a, sc, tm, ta, th);
+    let nb: I64 = mk_not(b, sc, tm, ta, th);
+    let r: I64 = mk_and2(na, nb, sc, tm, ta, th);
+    return mk_not(r, sc, tm, ta, th);
+}
+
+fn mk_ite(c: I64, a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    if rules_on(tm) {
+        if isc(tm, c) {
+            if tval(tm, c) == 1 {
+                return a;
+            }
+            return b;
+        }
+        if a == b {
+            return a;
+        }
+        if top(tm, c) == 30 {
+            return mk_ite(targ(tm, ta, c, 0), b, a, sc, tm, ta, th);
+        }
+        if tbo(tm, a) == 1 {
+            if isc(tm, a) && isc(tm, b) {
+                if tval(tm, a) == 1 {
+                    return c;
+                }
+                return mk_not(c, sc, tm, ta, th);
+            }
+            if isc(tm, a) {
+                if tval(tm, a) == 1 {
+                    return mk_or2(c, b, sc, tm, ta, th);
+                }
+                let nc: I64 = mk_not(c, sc, tm, ta, th);
+                return mk_and2(nc, b, sc, tm, ta, th);
+            }
+            if isc(tm, b) {
+                if tval(tm, b) == 1 {
+                    let nc: I64 = mk_not(c, sc, tm, ta, th);
+                    return mk_or2(nc, a, sc, tm, ta, th);
+                }
+                return mk_and2(c, a, sc, tm, ta, th);
+            }
+        }
+    }
+    let s: I64 = sc.len();
+    sc.push(c);
+    sc.push(a);
+    sc.push(b);
+    let r: I64 = tget(37, twd(tm, a), tbo(tm, a), 3, 0, 0, 0, sc, s, tm, ta, th);
+    cut(sc, s);
+    return r;
+}
+
+// a = b, both Bools or bit-vectors of one width.
+fn mk_eq(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    if rules_on(tm) == false {
+        return tget2(35, 1, 1, a, b, sc, tm, ta, th);
+    }
+    if a == b {
+        return mkc(1, 1, 1, sc, tm, ta, th);
+    }
+    if tbo(tm, a) == 1 {
+        if isc(tm, a) && isc(tm, b) {
+            return mkc(1, 1, 0, sc, tm, ta, th);
+        }
+        if isc(tm, a) {
+            if tval(tm, a) == 1 {
+                return b;
+            }
+            return mk_not(b, sc, tm, ta, th);
+        }
+        if isc(tm, b) {
+            if tval(tm, b) == 1 {
+                return a;
+            }
+            return mk_not(a, sc, tm, ta, th);
+        }
+        if top(tm, a) == 30 && top(tm, b) == 30 {
+            return mk_eq(targ(tm, ta, a, 0), targ(tm, ta, b, 0), sc, tm, ta, th);
+        }
+        if (top(tm, a) == 30 && targ(tm, ta, a, 0) == b) || (top(tm, b) == 30 && targ(tm, ta, b, 0) == a) {
+            return mkc(1, 1, 0, sc, tm, ta, th);
+        }
+        return tget2c(35, 1, 1, a, b, sc, tm, ta, th);
+    }
+    if isc(tm, a) && isc(tm, b) {
+        return mkc(1, 1, 0, sc, tm, ta, th);
+    }
+    let w: I64 = twd(tm, a);
+    if w <= 64 && (top(tm, a) == 80 || top(tm, b) == 80) {
+        // a - b = sum c_i t_i + k = 0, written canonically
+        let m: I64 = wmask(w);
+        let s: I64 = sc.len();
+        let k: I64 = lin_push(a, 1, sc, tm, ta) + lin_push(b, 0 - 1, sc, tm, ta);
+        let n: I64 = lin_norm(s, w, sc);
+        if n == 0 {
+            cut(sc, s);
+            if (k & m) == 0 {
+                return mkc(1, 1, 1, sc, tm, ta, th);
+            }
+            return mkc(1, 1, 0, sc, tm, ta, th);
+        }
+        if n == 1 {
+            // c t = -k: with c = 2^z c', c' odd, there is no t unless 2^z
+            // divides -k, and then the low w - z bits of t are fixed
+            let t: I64 = sc[s];
+            let c: I64 = sc[s + 1] & m;
+            cut(sc, s);
+            let rhs: I64 = (0 - k) & m;
+            let z: I64 = ctz(c);
+            if (rhs & wmask(z)) != 0 {
+                return mkc(1, 1, 0, sc, tm, ta, th);
+            }
+            if z == 0 {
+                let v: I64 = mkc(w, 0, rhs * oddinv(c), sc, tm, ta, th);
+                return mk_eqf(t, v, sc, tm, ta, th);
+            }
+            let w2: I64 = w - z;
+            let c2: I64 = (c >> z) & wmask(w2);
+            let v2: I64 = mkc(w2, 0, ((rhs >> z) & wmask(w2)) * oddinv(c2), sc, tm, ta, th);
+            let t2: I64 = mk_extract(t, w2 - 1, 0, sc, tm, ta, th);
+            return mk_eq(t2, v2, sc, tm, ta, th);
+        }
+        // the terms with a coefficient in 1 .. 2^(w-1) on the left, the
+        // others negated on the right with -k
+        let e: I64 = sc.len();
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < n {
+            let c: I64 = sc[s + 2 * i + 1];
+            if lowhalf(c, w) {
+                let t: I64 = sc[s + 2 * i];
+                sc.push(t);
+                sc.push(c);
+            }
+            i = i + 1;
+        }
+        let e2: I64 = sc.len();
+        i = 0;
+        @invariant(i >= 0)
+        while i < n {
+            let c: I64 = sc[s + 2 * i + 1];
+            if lowhalf(c, w) == false {
+                let t: I64 = sc[s + 2 * i];
+                sc.push(t);
+                sc.push(0 - c);
+            }
+            i = i + 1;
+        }
+        let e3: I64 = sc.len();
+        let l: I64 = lin_make(w, e, (e2 - e) / 2, 0, sc, tm, ta, th);
+        let r: I64 = lin_make(w, e2, (e3 - e2) / 2, 0 - k, sc, tm, ta, th);
+        cut(sc, s);
+        return mk_eqf(l, r, sc, tm, ta, th);
+    }
+    return mk_eqf(a, b, sc, tm, ta, th);
+}
+
+// a = b for bit-vectors, without the sums' rule.
+fn mk_eqf(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    if a == b {
+        return mkc(1, 1, 1, sc, tm, ta, th);
+    }
+    if isc(tm, a) && isc(tm, b) {
+        return mkc(1, 1, 0, sc, tm, ta, th);
+    }
+    let oa: I64 = top(tm, a);
+    let ob: I64 = top(tm, b);
+    if (oa == 59 && (ob == 59 || ob == 1)) || (ob == 59 && oa == 1) {
+        // a concat against a concat or a constant: the parts apart
+        let mut x: I64 = a;
+        if oa != 59 {
+            x = b;
+        }
+        let w: I64 = twd(tm, a);
+        let m: I64 = twd(tm, targ(tm, ta, x, 1));
+        let ah: I64 = mk_extract(a, w - 1, m, sc, tm, ta, th);
+        let bh: I64 = mk_extract(b, w - 1, m, sc, tm, ta, th);
+        let hi: I64 = mk_eq(ah, bh, sc, tm, ta, th);
+        let al: I64 = mk_extract(a, m - 1, 0, sc, tm, ta, th);
+        let bl: I64 = mk_extract(b, m - 1, 0, sc, tm, ta, th);
+        let lo: I64 = mk_eq(al, bl, sc, tm, ta, th);
+        return mk_and2(hi, lo, sc, tm, ta, th);
+    }
+    if oa == 40 && ob == 40 {
+        return mk_eq(targ(tm, ta, a, 0), targ(tm, ta, b, 0), sc, tm, ta, th);
+    }
+    if oa == 40 && ob == 1 {
+        let nb: I64 = mk_bvnot(b, sc, tm, ta, th);
+        return mk_eq(targ(tm, ta, a, 0), nb, sc, tm, ta, th);
+    }
+    if ob == 40 && oa == 1 {
+        let na: I64 = mk_bvnot(a, sc, tm, ta, th);
+        return mk_eq(na, targ(tm, ta, b, 0), sc, tm, ta, th);
+    }
+    return tget2c(35, 1, 1, a, b, sc, tm, ta, th);
+}
+
+fn mk_bvnot(a: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a);
+    if rules_on(tm) {
+        let op: I64 = top(tm, a);
+        if op == 1 {
+            let s: I64 = sc.len();
+            let mut i: I64 = 0;
+            @invariant(i >= 0)
+            while i < w {
+                sc.push(1 - cbit(tm, ta, a, i));
+                i = i + 1;
+            }
+            return mkcb(w, s, sc, tm, ta, th);
+        }
+        if op == 40 {
+            return targ(tm, ta, a, 0);
+        }
+        if op == 59 {
+            let h: I64 = mk_bvnot(targ(tm, ta, a, 0), sc, tm, ta, th);
+            let l: I64 = mk_bvnot(targ(tm, ta, a, 1), sc, tm, ta, th);
+            return mk_concat(h, l, sc, tm, ta, th);
+        }
+    }
+    return tget1(40, w, 0, a, 0, 0, sc, tm, ta, th);
+}
+
+// bvand (41), bvor (42), bvxor (43).
+fn mk_bitw(op: I64, a0: I64, b0: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a0);
+    if rules_on(tm) == false {
+        return tget2(op, w, 0, a0, b0, sc, tm, ta, th);
+    }
+    let mut a: I64 = a0;
+    let mut b: I64 = b0;
+    if isc(tm, a) {
+        a = b0;
+        b = a0;
+    }
+    if isc(tm, a) {
+        // both constants
+        let s: I64 = sc.len();
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < w {
+            let x: I64 = cbit(tm, ta, a, i);
+            let y: I64 = cbit(tm, ta, b, i);
+            if op == 41 {
+                sc.push(x & y);
+            } else if op == 42 {
+                sc.push(x | y);
+            } else {
+                sc.push(x ^ y);
+            }
+            i = i + 1;
+        }
+        return mkcb(w, s, sc, tm, ta, th);
+    }
+    if isc(tm, b) {
+        if czero(tm, ta, b) {
+            if op == 41 {
+                return b;
+            }
+            return a;
+        }
+        if cones(tm, ta, b) {
+            if op == 41 {
+                return a;
+            }
+            if op == 42 {
+                return b;
+            }
+            return mk_bvnot(a, sc, tm, ta, th);
+        }
+    }
+    if a == b {
+        if op == 43 {
+            return mkfill(w, 0, sc, tm, ta, th);
+        }
+        return a;
+    }
+    if (top(tm, a) == 40 && targ(tm, ta, a, 0) == b) || (top(tm, b) == 40 && targ(tm, ta, b, 0) == a) {
+        if op == 41 {
+            return mkfill(w, 0, sc, tm, ta, th);
+        }
+        return mkfill(w, 1, sc, tm, ta, th);
+    }
+    let oa: I64 = top(tm, a);
+    let ob: I64 = top(tm, b);
+    if (oa == 59 && (ob == 59 || ob == 1)) || (ob == 59 && oa == 59) {
+        // over a concat's parts
+        let m: I64 = twd(tm, targ(tm, ta, a, 1));
+        let ah: I64 = mk_extract(a, w - 1, m, sc, tm, ta, th);
+        let bh: I64 = mk_extract(b, w - 1, m, sc, tm, ta, th);
+        let hi: I64 = mk_bitw(op, ah, bh, sc, tm, ta, th);
+        let al: I64 = mk_extract(a, m - 1, 0, sc, tm, ta, th);
+        let bl: I64 = mk_extract(b, m - 1, 0, sc, tm, ta, th);
+        let lo: I64 = mk_bitw(op, al, bl, sc, tm, ta, th);
+        return mk_concat(hi, lo, sc, tm, ta, th);
+    }
+    return tget2c(op, w, 0, a, b, sc, tm, ta, th);
+}
+
+fn mk_neg(a: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a);
+    if rules_on(tm) && w <= 64 {
+        return mk_scale(a, 0 - 1, sc, tm, ta, th);
+    }
+    return tget1(47, w, 0, a, 0, 0, sc, tm, ta, th);
+}
+
+fn mk_add(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a);
+    if rules_on(tm) == false {
+        return tget2(48, w, 0, a, b, sc, tm, ta, th);
+    }
+    if w <= 64 {
+        let s: I64 = sc.len();
+        let k: I64 = lin_push(a, 1, sc, tm, ta) + lin_push(b, 1, sc, tm, ta);
+        let n: I64 = lin_norm(s, w, sc);
+        let r: I64 = lin_make(w, s, n, k, sc, tm, ta, th);
+        cut(sc, s);
+        return r;
+    }
+    if czero(tm, ta, a) {
+        return b;
+    }
+    if czero(tm, ta, b) {
+        return a;
+    }
+    return tget2c(48, w, 0, a, b, sc, tm, ta, th);
+}
+
+fn mk_sub(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a);
+    if rules_on(tm) == false {
+        return tget2(49, w, 0, a, b, sc, tm, ta, th);
+    }
+    if w <= 64 {
+        let s: I64 = sc.len();
+        let k: I64 = lin_push(a, 1, sc, tm, ta) + lin_push(b, 0 - 1, sc, tm, ta);
+        let n: I64 = lin_norm(s, w, sc);
+        let r: I64 = lin_make(w, s, n, k, sc, tm, ta, th);
+        cut(sc, s);
+        return r;
+    }
+    if czero(tm, ta, b) {
+        return a;
+    }
+    if a == b {
+        return mkfill(w, 0, sc, tm, ta, th);
+    }
+    return tget2(49, w, 0, a, b, sc, tm, ta, th);
+}
+
+fn mk_mul(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a);
+    if rules_on(tm) == false {
+        return tget2(50, w, 0, a, b, sc, tm, ta, th);
+    }
+    if w <= 64 {
+        if isc(tm, a) {
+            return mk_scale(b, tval(tm, a), sc, tm, ta, th);
+        }
+        if isc(tm, b) {
+            return mk_scale(a, tval(tm, b), sc, tm, ta, th);
+        }
+        // (ca x)(cb y) = (ca cb)(x y)
+        let mut ca: I64 = 1;
+        let mut x: I64 = a;
+        if top(tm, a) == 80 && tval(tm, a) == 0 && tna(tm, a) == 1 {
+            ca = tcf(tm, ta, a, 0);
+            x = targ(tm, ta, a, 0);
+        }
+        let mut cb: I64 = 1;
+        let mut y: I64 = b;
+        if top(tm, b) == 80 && tval(tm, b) == 0 && tna(tm, b) == 1 {
+            cb = tcf(tm, ta, b, 0);
+            y = targ(tm, ta, b, 0);
+        }
+        let p: I64 = tget2c(50, w, 0, x, y, sc, tm, ta, th);
+        if ((ca * cb) & wmask(w)) != 1 {
+            return mk_scale(p, ca * cb, sc, tm, ta, th);
+        }
+        return p;
+    }
+    if czero(tm, ta, a) {
+        return a;
+    }
+    if czero(tm, ta, b) {
+        return b;
+    }
+    return tget2c(50, w, 0, a, b, sc, tm, ta, th);
+}
+
+// bvudiv (51), bvurem (52).
+fn mk_div(op: I64, a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a);
+    if rules_on(tm) && isc(tm, b) {
+        if czero(tm, ta, b) {
+            // SMT-LIB: x / 0 is all ones, x mod 0 is x
+            if op == 51 {
+                return mkfill(w, 1, sc, tm, ta, th);
+            }
+            return a;
+        }
+        if w <= 64 {
+            let v: I64 = tval(tm, b);
+            if (v & (v - 1)) == 0 {
+                let z: I64 = ctz(v);
+                if z == 0 {
+                    if op == 51 {
+                        return a;
+                    }
+                    return mkc(w, 0, 0, sc, tm, ta, th);
+                }
+                if op == 51 {
+                    let hi: I64 = mkc(z, 0, 0, sc, tm, ta, th);
+                    let lo: I64 = mk_extract(a, w - 1, z, sc, tm, ta, th);
+                    return mk_concat(hi, lo, sc, tm, ta, th);
+                }
+                let hi: I64 = mkfill(w - z, 0, sc, tm, ta, th);
+                let lo: I64 = mk_extract(a, z - 1, 0, sc, tm, ta, th);
+                return mk_concat(hi, lo, sc, tm, ta, th);
+            }
+            if isc(tm, a) && tval(tm, a) >= 0 && v >= 0 {
+                if op == 51 {
+                    return mkc(w, 0, tval(tm, a) / v, sc, tm, ta, th);
+                }
+                return mkc(w, 0, tval(tm, a) % v, sc, tm, ta, th);
+            }
+        }
+    }
+    return tget2(op, w, 0, a, b, sc, tm, ta, th);
+}
+
+// bvshl (56), bvlshr (57), bvashr (58).
+fn mk_shift(op: I64, a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a);
+    if rules_on(tm) && isc(tm, b) {
+        let s: I64 = camount(tm, ta, b, w);
+        if s == 0 {
+            return a;
+        }
+        if s >= w {
+            if op == 58 {
+                let sg: I64 = mk_extract(a, w - 1, w - 1, sc, tm, ta, th);
+                return mk_sext(sg, w - 1, sc, tm, ta, th);
+            }
+            return mkfill(w, 0, sc, tm, ta, th);
+        }
+        if op == 56 {
+            let hi: I64 = mk_extract(a, w - 1 - s, 0, sc, tm, ta, th);
+            let lo: I64 = mkfill(s, 0, sc, tm, ta, th);
+            return mk_concat(hi, lo, sc, tm, ta, th);
+        }
+        let lo: I64 = mk_extract(a, w - 1, s, sc, tm, ta, th);
+        if op == 57 {
+            let hi: I64 = mkfill(s, 0, sc, tm, ta, th);
+            return mk_concat(hi, lo, sc, tm, ta, th);
+        }
+        return mk_sext(lo, s, sc, tm, ta, th);
+    }
+    return tget2(op, w, 0, a, b, sc, tm, ta, th);
+}
+
+fn mk_concat(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let wa: I64 = twd(tm, a);
+    let wb: I64 = twd(tm, b);
+    if rules_on(tm) {
+        let oa: I64 = top(tm, a);
+        let ob: I64 = top(tm, b);
+        if oa == 59 {
+            // to the right: concat(x, concat(y, b))
+            let r: I64 = mk_concat(targ(tm, ta, a, 1), b, sc, tm, ta, th);
+            return mk_concat(targ(tm, ta, a, 0), r, sc, tm, ta, th);
+        }
+        if oa == 1 && ob == 1 {
+            let s: I64 = sc.len();
+            let mut i: I64 = 0;
+            @invariant(i >= 0)
+            while i < wb {
+                sc.push(cbit(tm, ta, b, i));
+                i = i + 1;
+            }
+            i = 0;
+            @invariant(i >= 0)
+            while i < wa {
+                sc.push(cbit(tm, ta, a, i));
+                i = i + 1;
+            }
+            return mkcb(wa + wb, s, sc, tm, ta, th);
+        }
+        if oa == 1 && ob == 59 && isc(tm, targ(tm, ta, b, 0)) {
+            let c: I64 = mk_concat(a, targ(tm, ta, b, 0), sc, tm, ta, th);
+            return mk_concat(c, targ(tm, ta, b, 1), sc, tm, ta, th);
+        }
+        if oa == 70 {
+            let x: I64 = targ(tm, ta, a, 0);
+            if ob == 70 && targ(tm, ta, b, 0) == x && tib(tm, a) == tia(tm, b) + 1 {
+                return mk_extract(x, tia(tm, a), tib(tm, b), sc, tm, ta, th);
+            }
+            if ob == 59 {
+                let b0: I64 = targ(tm, ta, b, 0);
+                if top(tm, b0) == 70 && targ(tm, ta, b0, 0) == x && tib(tm, a) == tia(tm, b0) + 1 {
+                    let e: I64 = mk_extract(x, tia(tm, a), tib(tm, b0), sc, tm, ta, th);
+                    return mk_concat(e, targ(tm, ta, b, 1), sc, tm, ta, th);
+                }
+            }
+        }
+    }
+    return tget2(59, wa + wb, 0, a, b, sc, tm, ta, th);
+}
+
+// Bits h down to l of a.
+fn mk_extract(a: I64, h: I64, l: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a);
+    let key: I64 = tget1(70, h - l + 1, 0, a, h, l, sc, tm, ta, th);
+    if rules_on(tm) == false {
+        return key;
+    }
+    if tm[9 * key + 8] >= 0 {
+        return tm[9 * key + 8];
+    }
+    let op: I64 = top(tm, a);
+    let mut r: I64 = key;
+    if l == 0 && h == w - 1 {
+        r = a;
+    } else if op == 1 {
+        let s: I64 = sc.len();
+        let mut i: I64 = l;
+        @invariant(true)
+        while i <= h {
+            sc.push(cbit(tm, ta, a, i));
+            i = i + 1;
+        }
+        r = mkcb(h - l + 1, s, sc, tm, ta, th);
+    } else if op == 70 {
+        r = mk_extract(targ(tm, ta, a, 0), h + tib(tm, a), l + tib(tm, a), sc, tm, ta, th);
+    } else if op == 59 {
+        let x: I64 = targ(tm, ta, a, 0);
+        let y: I64 = targ(tm, ta, a, 1);
+        let m: I64 = twd(tm, y);
+        if l >= m {
+            r = mk_extract(x, h - m, l - m, sc, tm, ta, th);
+        } else if h < m {
+            r = mk_extract(y, h, l, sc, tm, ta, th);
+        } else {
+            let p: I64 = mk_extract(x, h - m, 0, sc, tm, ta, th);
+            let q: I64 = mk_extract(y, m - 1, l, sc, tm, ta, th);
+            r = mk_concat(p, q, sc, tm, ta, th);
+        }
+    } else if op == 72 {
+        let x: I64 = targ(tm, ta, a, 0);
+        let wx: I64 = twd(tm, x);
+        if h < wx {
+            r = mk_extract(x, h, l, sc, tm, ta, th);
+        } else if l >= wx {
+            let sg: I64 = mk_extract(x, wx - 1, wx - 1, sc, tm, ta, th);
+            r = mk_sext(sg, h - l, sc, tm, ta, th);
+        } else {
+            let p: I64 = mk_extract(x, wx - 1, l, sc, tm, ta, th);
+            r = mk_sext(p, h - wx + 1, sc, tm, ta, th);
+        }
+    } else if op == 40 {
+        let p: I64 = mk_extract(targ(tm, ta, a, 0), h, l, sc, tm, ta, th);
+        r = mk_bvnot(p, sc, tm, ta, th);
+    } else if (op == 41 || op == 42 || op == 43) && (top(tm, targ(tm, ta, a, 0)) == 1 || top(tm, targ(tm, ta, a, 1)) == 1) {
+        // Into an ite, an and, or or xor only when an argument is a
+        // constant, and never into a sum (the low bits of a sum are the sum
+        // of the low bits, but the sum is usually needed at full width
+        // too): pushed into every such term, each bit range taken of a
+        // shared tree made a copy of it. picorv32_mutCY (mux trees) took
+        // 5.7 GB and 15 s against 115 MB and 0.35 s; servers_slapd_a_vc149789
+        // (MD5 rounds: sums under rotations) gave 7.9M variables against
+        // 0.96M; over 343 files of SMT-COMP 2026 QF_BV the CNFs had 11% more
+        // variables in all, and fewer on only 6 files (by 13% at most).
+        let p: I64 = mk_extract(targ(tm, ta, a, 0), h, l, sc, tm, ta, th);
+        let q: I64 = mk_extract(targ(tm, ta, a, 1), h, l, sc, tm, ta, th);
+        r = mk_bitw(op, p, q, sc, tm, ta, th);
+    } else if op == 37 && (top(tm, targ(tm, ta, a, 1)) == 1 || top(tm, targ(tm, ta, a, 2)) == 1) {
+        let p: I64 = mk_extract(targ(tm, ta, a, 1), h, l, sc, tm, ta, th);
+        let q: I64 = mk_extract(targ(tm, ta, a, 2), h, l, sc, tm, ta, th);
+        r = mk_ite(targ(tm, ta, a, 0), p, q, sc, tm, ta, th);
+    } else if l == 0 && (op == 50 || op == 48 || op == 49) {
+        let p: I64 = mk_extract(targ(tm, ta, a, 0), h, 0, sc, tm, ta, th);
+        let q: I64 = mk_extract(targ(tm, ta, a, 1), h, 0, sc, tm, ta, th);
+        if op == 50 {
+            r = mk_mul(p, q, sc, tm, ta, th);
+        } else if op == 48 {
+            r = mk_add(p, q, sc, tm, ta, th);
+        } else {
+            r = mk_sub(p, q, sc, tm, ta, th);
+        }
+    } else if l == 0 && op == 47 {
+        let p: I64 = mk_extract(targ(tm, ta, a, 0), h, 0, sc, tm, ta, th);
+        r = mk_neg(p, sc, tm, ta, th);
+    }
+    tm[9 * key + 8] = r;
+    return r;
+}
+
+fn mk_sext(a: I64, n: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, a);
+    if rules_on(tm) {
+        if n == 0 {
+            return a;
+        }
+        if isc(tm, a) {
+            let s: I64 = sc.len();
+            let mut i: I64 = 0;
+            @invariant(i >= 0)
+            while i < w {
+                sc.push(cbit(tm, ta, a, i));
+                i = i + 1;
+            }
+            let sg: I64 = cbit(tm, ta, a, w - 1);
+            i = 0;
+            @invariant(i >= 0)
+            while i < n {
+                sc.push(sg);
+                i = i + 1;
+            }
+            return mkcb(w + n, s, sc, tm, ta, th);
+        }
+        if top(tm, a) == 72 {
+            return mk_sext(targ(tm, ta, a, 0), tia(tm, a) + n, sc, tm, ta, th);
+        }
+    }
+    return tget1(72, w + n, 0, a, n, 0, sc, tm, ta, th);
+}
+
+// a < b unsigned.
+fn mk_ult(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    if rules_on(tm) {
+        let w: I64 = twd(tm, a);
+        if a == b {
+            return mkc(1, 1, 0, sc, tm, ta, th);
+        }
+        if isc(tm, a) && isc(tm, b) {
+            if cult(tm, ta, a, b) {
+                return mkc(1, 1, 1, sc, tm, ta, th);
+            }
+            return mkc(1, 1, 0, sc, tm, ta, th);
+        }
+        if czero(tm, ta, b) || cones(tm, ta, a) {
+            return mkc(1, 1, 0, sc, tm, ta, th);
+        }
+        if czero(tm, ta, a) {
+            let e: I64 = mk_eq(b, a, sc, tm, ta, th);
+            return mk_not(e, sc, tm, ta, th);
+        }
+        if cones(tm, ta, b) {
+            let e: I64 = mk_eq(a, b, sc, tm, ta, th);
+            return mk_not(e, sc, tm, ta, th);
+        }
+        if isc(tm, b) && w <= 64 && tval(tm, b) == 1 {
+            let z: I64 = mkc(w, 0, 0, sc, tm, ta, th);
+            return mk_eq(a, z, sc, tm, ta, th);
+        }
+        let oa: I64 = top(tm, a);
+        let ob: I64 = top(tm, b);
+        if oa == 59 && ob == 59 && targ(tm, ta, a, 0) == targ(tm, ta, b, 0) {
+            return mk_ult(targ(tm, ta, a, 1), targ(tm, ta, b, 1), sc, tm, ta, th);
+        }
+        // a constant high part on one side, a constant or one of the
+        // same width on the other: the high parts decide unless equal
+        let mut m: I64 = 0 - 1;
+        if oa == 59 && isc(tm, targ(tm, ta, a, 0)) {
+            if ob == 1 {
+                m = twd(tm, targ(tm, ta, a, 1));
+            } else if ob == 59 && isc(tm, targ(tm, ta, b, 0)) && twd(tm, targ(tm, ta, b, 1)) == twd(tm, targ(tm, ta, a, 1)) {
+                m = twd(tm, targ(tm, ta, a, 1));
+            }
+        } else if ob == 59 && isc(tm, targ(tm, ta, b, 0)) && oa == 1 {
+            m = twd(tm, targ(tm, ta, b, 1));
+        }
+        if m > 0 {
+            let ah: I64 = mk_extract(a, w - 1, m, sc, tm, ta, th);
+            let bh: I64 = mk_extract(b, w - 1, m, sc, tm, ta, th);
+            if cult(tm, ta, ah, bh) {
+                return mkc(1, 1, 1, sc, tm, ta, th);
+            }
+            if cult(tm, ta, bh, ah) {
+                return mkc(1, 1, 0, sc, tm, ta, th);
+            }
+            let al: I64 = mk_extract(a, m - 1, 0, sc, tm, ta, th);
+            let bl: I64 = mk_extract(b, m - 1, 0, sc, tm, ta, th);
+            return mk_ult(al, bl, sc, tm, ta, th);
+        }
+    }
+    return tget2(61, 1, 1, a, b, sc, tm, ta, th);
+}
+
+// a < b signed.
+fn mk_slt(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    if rules_on(tm) {
+        let w: I64 = twd(tm, a);
+        if a == b {
+            return mkc(1, 1, 0, sc, tm, ta, th);
+        }
+        if isc(tm, a) && isc(tm, b) && w <= 64 {
+            let mut x: I64 = tval(tm, a);
+            let mut y: I64 = tval(tm, b);
+            if w < 64 {
+                x = (x << (64 - w)) >> (64 - w);
+                y = (y << (64 - w)) >> (64 - w);
+            }
+            if x < y {
+                return mkc(1, 1, 1, sc, tm, ta, th);
+            }
+            return mkc(1, 1, 0, sc, tm, ta, th);
+        }
+    }
+    return tget2(65, 1, 1, a, b, sc, tm, ta, th);
+}
+
+// ---- the input's operators ----
+
+// Whether the arguments vs[h..] are all Bool.
+fn all_bool(vs: &Vec<I64>, h: I64, tm: &Vec<I64>) -> bool {
+    let mut i: I64 = h;
+    @invariant(true)
+    while i < vs.len() {
+        if tbo(tm, vs[i]) != 1 {
+            return false;
+        }
+        i = i + 1;
+    }
+    return true;
 }
 
 // The width the arguments vs[h..] share, all bit-vectors; -1 if they do not.
-fn bv_width(vs: &Vec<I64>, h: I64, nbool: &Vec<I64>, nw: &Vec<I64>) -> I64 {
-    let w: I64 = nw[vs[h]];
-    let mut ok: bool = true;
+fn bv_width(vs: &Vec<I64>, h: I64, tm: &Vec<I64>) -> I64 {
+    let w: I64 = twd(tm, vs[h]);
     let mut i: I64 = h;
     @invariant(true)
     while i < vs.len() {
-        if nbool[vs[i]] != 0 || nw[vs[i]] != w {
-            ok = false;
+        if tbo(tm, vs[i]) != 0 || twd(tm, vs[i]) != w {
+            return 0 - 1;
         }
         i = i + 1;
     }
-    if ok {
-        return w;
-    }
-    return 0 - 1;
+    return w;
 }
 
-// The node of operator op (indices pa, pb) on the arguments vs[h..]; -1 if
-// they have the wrong number or sorts. va to vi: scratch words.
-fn build(op: I64, pa: I64, pb: I64, vs: &Vec<I64>, h: I64,
-         noff: &mut Vec<I64>, nw: &mut Vec<I64>, nbool: &mut Vec<I64>, pool: &mut Vec<I64>,
-         cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>,
-         va: &mut Vec<I64>, vb: &mut Vec<I64>, vc: &mut Vec<I64>, vd: &mut Vec<I64>, ve: &mut Vec<I64>,
-         vf: &mut Vec<I64>, vg: &mut Vec<I64>, vh: &mut Vec<I64>, vi: &mut Vec<I64>) -> I64 {
+// The term of the input's operator op (indices pa, pb) on the arguments
+// vs[h..]; -1 if they have the wrong number or sorts.
+fn mk_app(op: I64, pa: I64, pb: I64, vs: &Vec<I64>, h: I64,
+          sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
     let na: I64 = vs.len() - h;
     if na < 1 {
         return 0 - 1;
@@ -836,68 +2204,69 @@ fn build(op: I64, pa: I64, pb: I64, vs: &Vec<I64>, h: I64,
     let a0: I64 = vs[h];
     // Boolean connectives
     if op == 30 {
-        if na != 1 || all_bool(vs, h, nbool) == 0 {
+        if na != 1 || all_bool(vs, h, tm) == false {
             return 0 - 1;
         }
-        return mk1(1, 0 - pool[noff[a0]], noff, nw, nbool, pool);
+        return mk_not(a0, sc, tm, ta, th);
     }
     if op == 31 || op == 32 {
-        if all_bool(vs, h, nbool) == 0 {
+        if all_bool(vs, h, tm) == false {
             return 0 - 1;
         }
-        va.clear();
+        let s: I64 = sc.len();
         let mut i: I64 = h;
         @invariant(true)
         while i < vs.len() {
-            let l: I64 = pool[noff[vs[i]]];
             if op == 31 {
-                va.push(l);
+                sc.push(vs[i]);
             } else {
-                va.push(0 - l);
+                let x: I64 = mk_not(vs[i], sc, tm, ta, th);
+                sc.push(x);
             }
             i = i + 1;
         }
-        let r: I64 = and_n(va, vb, cl, g, ht, hx);
+        let r: I64 = mk_andn(s, sc, tm, ta, th);
         if op == 31 {
-            return mk1(1, r, noff, nw, nbool, pool);
+            return r;
         }
-        return mk1(1, 0 - r, noff, nw, nbool, pool);
+        return mk_not(r, sc, tm, ta, th);
     }
     if op == 33 || op == 34 {
-        if na < 2 || all_bool(vs, h, nbool) == 0 {
+        if na < 2 || all_bool(vs, h, tm) == false {
             return 0 - 1;
         }
         if op == 33 {
             // left to right
-            let mut r: I64 = pool[noff[a0]];
+            let mut r: I64 = a0;
             let mut i: I64 = h + 1;
             @invariant(true)
             while i < vs.len() {
-                r = xor2(r, pool[noff[vs[i]]], cl, g, ht, hx);
+                let e: I64 = mk_eq(r, vs[i], sc, tm, ta, th);
+                r = mk_not(e, sc, tm, ta, th);
                 i = i + 1;
             }
-            return mk1(1, r, noff, nw, nbool, pool);
+            return r;
         }
         // a1 => (a2 => ... an): from the right
-        let mut r: I64 = pool[noff[vs[vs.len() - 1]]];
+        let mut r: I64 = vs[vs.len() - 1];
         let mut i: I64 = vs.len() - 2;
         @invariant(true)
         while i >= h {
-            r = or2(0 - pool[noff[vs[i]]], r, cl, g, ht, hx);
+            let nx: I64 = mk_not(vs[i], sc, tm, ta, th);
+            r = mk_or2(nx, r, sc, tm, ta, th);
             i = i - 1;
         }
-        return mk1(1, r, noff, nw, nbool, pool);
+        return r;
     }
     if op == 35 || op == 36 {
         // =, chained; distinct, pairwise
         if na < 2 {
             return 0 - 1;
         }
-        let isb: I64 = all_bool(vs, h, nbool);
-        if isb == 0 && bv_width(vs, h, nbool, nw) < 0 {
+        if all_bool(vs, h, tm) == false && bv_width(vs, h, tm) < 0 {
             return 0 - 1;
         }
-        vc.clear();
+        let s: I64 = sc.len();
         let mut i: I64 = h;
         @invariant(true)
         while i < vs.len() - 1 {
@@ -905,208 +2274,893 @@ fn build(op: I64, pa: I64, pb: I64, vs: &Vec<I64>, h: I64,
             @invariant(true)
             while j < vs.len() {
                 if op == 36 || j == i + 1 {
-                    ld(vs[i], noff, nw, pool, va);
-                    ld(vs[j], noff, nw, pool, vb);
-                    let e: I64 = veq(va, vb, vd, ve, cl, g, ht, hx);
+                    let e: I64 = mk_eq(vs[i], vs[j], sc, tm, ta, th);
                     if op == 35 {
-                        vc.push(e);
+                        sc.push(e);
                     } else {
-                        vc.push(0 - e);
+                        let ne: I64 = mk_not(e, sc, tm, ta, th);
+                        sc.push(ne);
                     }
                 }
                 j = j + 1;
             }
             i = i + 1;
         }
-        return mk1(1, and_n(vc, vd, cl, g, ht, hx), noff, nw, nbool, pool);
+        return mk_andn(s, sc, tm, ta, th);
     }
     if op == 37 {
-        if na != 3 || nbool[a0] != 1 || nbool[vs[h + 1]] != nbool[vs[h + 2]] || nw[vs[h + 1]] != nw[vs[h + 2]] {
+        if na != 3 || tbo(tm, a0) != 1 || tbo(tm, vs[h + 1]) != tbo(tm, vs[h + 2]) || twd(tm, vs[h + 1]) != twd(tm, vs[h + 2]) {
             return 0 - 1;
         }
-        ld(vs[h + 1], noff, nw, pool, va);
-        ld(vs[h + 2], noff, nw, pool, vb);
-        vmux(pool[noff[a0]], va, vb, vc, cl, g, ht, hx);
-        return mk(nbool[vs[h + 1]], vc, noff, nw, nbool, pool);
+        return mk_ite(a0, vs[h + 1], vs[h + 2], sc, tm, ta, th);
     }
     // Everything else takes bit-vectors.
-    if nbool[a0] != 0 {
+    if tbo(tm, a0) != 0 {
         return 0 - 1;
     }
-    let w: I64 = nw[a0];
+    let w: I64 = twd(tm, a0);
     if op == 40 || op == 47 {
         if na != 1 {
             return 0 - 1;
         }
-        ld(a0, noff, nw, pool, va);
-        if op == 47 {
-            vneg(va, vb, cl, g, ht, hx);
-        } else {
-            vb.clear();
-            let mut i: I64 = 0;
-            @invariant(i >= 0)
-            while i < w {
-                vb.push(0 - va[i]);
-                i = i + 1;
-            }
+        if op == 40 {
+            return mk_bvnot(a0, sc, tm, ta, th);
         }
-        return mk(0, vb, noff, nw, nbool, pool);
+        return mk_neg(a0, sc, tm, ta, th);
     }
     if op == 59 {
         // concat: the first argument the most significant
-        va.clear();
-        let mut i: I64 = vs.len() - 1;
-        @invariant(true)
-        while i >= h {
-            if nbool[vs[i]] != 0 {
-                return 0 - 1;
-            }
-            let o: I64 = noff[vs[i]];
-            let mut k: I64 = 0;
-            @invariant(k >= 0)
-            while k < nw[vs[i]] {
-                va.push(pool[o + k]);
-                k = k + 1;
-            }
-            i = i - 1;
-        }
         if na < 2 {
             return 0 - 1;
         }
-        return mk(0, va, noff, nw, nbool, pool);
+        let mut i: I64 = h;
+        @invariant(true)
+        while i < vs.len() {
+            if tbo(tm, vs[i]) != 0 {
+                return 0 - 1;
+            }
+            i = i + 1;
+        }
+        let mut r: I64 = vs[vs.len() - 1];
+        i = vs.len() - 2;
+        @invariant(true)
+        while i >= h {
+            r = mk_concat(vs[i], r, sc, tm, ta, th);
+            i = i - 1;
+        }
+        return r;
     }
     if op >= 70 && op <= 75 {
         if na != 1 {
             return 0 - 1;
         }
-        ld(a0, noff, nw, pool, va);
-        vb.clear();
-        let mut i: I64 = 0;
         if op == 70 {
             // (_ extract pa pb): bits pb to pa
             if pb < 0 || pb > pa || pa >= w {
                 return 0 - 1;
             }
-            i = pb;
-            @invariant(true)
-            while i <= pa {
-                vb.push(va[i]);
-                i = i + 1;
-            }
-        } else if op == 71 || op == 72 {
-            @invariant(i >= 0)
-            while i < w {
-                vb.push(va[i]);
-                i = i + 1;
-            }
-            let mut f: I64 = 0 - 1;
-            if op == 72 {
-                f = va[w - 1];
-            }
-            i = 0;
-            @invariant(i >= 0)
-            while i < pa {
-                vb.push(f);
-                i = i + 1;
-            }
-        } else if op == 73 || op == 74 {
-            let k: I64 = pa % w;
-            @invariant(i >= 0)
-            while i < w {
-                if op == 73 {
-                    vb.push(va[(i - k + w) % w]);
-                } else {
-                    vb.push(va[(i + k) % w]);
-                }
-                i = i + 1;
-            }
-        } else {
-            if pa < 1 {
-                return 0 - 1;
-            }
-            let total: I64 = pa * w;
-            @invariant(i >= 0)
-            while i < total {
-                vb.push(va[i % w]);
-                i = i + 1;
-            }
+            return mk_extract(a0, pa, pb, sc, tm, ta, th);
         }
-        return mk(0, vb, noff, nw, nbool, pool);
+        if op == 71 {
+            if pa == 0 {
+                return a0;
+            }
+            let z: I64 = mkfill(pa, 0, sc, tm, ta, th);
+            return mk_concat(z, a0, sc, tm, ta, th);
+        }
+        if op == 72 {
+            if pa == 0 {
+                return a0;
+            }
+            return mk_sext(a0, pa, sc, tm, ta, th);
+        }
+        if op == 73 || op == 74 {
+            // rotate_left by k: bit i is bit i - k mod w of a
+            let mut k: I64 = pa % w;
+            if op == 74 {
+                k = (w - k) % w;
+            }
+            if k == 0 {
+                return a0;
+            }
+            let hi: I64 = mk_extract(a0, w - 1 - k, 0, sc, tm, ta, th);
+            let lo: I64 = mk_extract(a0, w - 1, w - k, sc, tm, ta, th);
+            return mk_concat(hi, lo, sc, tm, ta, th);
+        }
+        if pa < 1 {
+            return 0 - 1;
+        }
+        let mut r: I64 = a0;
+        let mut i: I64 = 1;
+        @invariant(i >= 1)
+        while i < pa {
+            r = mk_concat(a0, r, sc, tm, ta, th);
+            i = i + 1;
+        }
+        return r;
     }
-    if bv_width(vs, h, nbool, nw) < 0 || na < 2 {
+    if bv_width(vs, h, tm) < 0 || na < 2 {
         return 0 - 1;
     }
     if op == 41 || op == 42 || op == 43 || op == 48 || op == 49 || op == 50 {
         // and, or, xor, add, sub, mul: left to right
-        ld(a0, noff, nw, pool, va);
+        let mut r: I64 = a0;
         let mut j: I64 = h + 1;
         @invariant(true)
         while j < vs.len() {
-            ld(vs[j], noff, nw, pool, vb);
-            vc.clear();
-            if op == 48 || op == 49 {
-                // a - b = a + ~b + 1
-                let mut cin: I64 = 0 - 1;
-                if op == 49 {
-                    cin = 1;
-                }
-                vadd(va, vb, op - 48, cin, vc, cl, g, ht, hx);
+            if op == 48 {
+                r = mk_add(r, vs[j], sc, tm, ta, th);
+            } else if op == 49 {
+                r = mk_sub(r, vs[j], sc, tm, ta, th);
             } else if op == 50 {
-                vmul(va, vb, vc, cl, g, ht, hx);
+                r = mk_mul(r, vs[j], sc, tm, ta, th);
             } else {
-                let mut i: I64 = 0;
-                @invariant(i >= 0)
-                while i < w {
-                    if op == 41 {
-                        vc.push(and2(va[i], vb[i], cl, g, ht, hx));
-                    } else if op == 42 {
-                        vc.push(or2(va[i], vb[i], cl, g, ht, hx));
-                    } else {
-                        vc.push(xor2(va[i], vb[i], cl, g, ht, hx));
-                    }
-                    i = i + 1;
-                }
-            }
-            va.clear();
-            let mut i: I64 = 0;
-            @invariant(i >= 0)
-            while i < w {
-                va.push(vc[i]);
-                i = i + 1;
+                r = mk_bitw(op, r, vs[j], sc, tm, ta, th);
             }
             j = j + 1;
         }
-        return mk(0, va, noff, nw, nbool, pool);
+        return r;
     }
     // The rest take exactly two.
     if na != 2 {
         return 0 - 1;
     }
     let a1: I64 = vs[h + 1];
-    ld(a0, noff, nw, pool, va);
-    ld(a1, noff, nw, pool, vb);
     if op == 44 || op == 45 || op == 46 {
-        vc.clear();
+        let r: I64 = mk_bitw(op - 3, a0, a1, sc, tm, ta, th);
+        return mk_bvnot(r, sc, tm, ta, th);
+    }
+    if op == 51 || op == 52 {
+        return mk_div(op, a0, a1, sc, tm, ta, th);
+    }
+    if op >= 53 && op <= 55 {
+        return tget2(op, w, 0, a0, a1, sc, tm, ta, th);
+    }
+    if op >= 56 && op <= 58 {
+        return mk_shift(op, a0, a1, sc, tm, ta, th);
+    }
+    if op == 60 {
+        let e: I64 = mk_eq(a0, a1, sc, tm, ta, th);
+        let one: I64 = mkc(1, 0, 1, sc, tm, ta, th);
+        let zero: I64 = mkc(1, 0, 0, sc, tm, ta, th);
+        return mk_ite(e, one, zero, sc, tm, ta, th);
+    }
+    if op >= 61 && op <= 68 {
+        // ult ule ugt uge slt sle sgt sge: from a < b
+        let k: I64 = (op - 61) % 4;
+        let mut x: I64 = a0;
+        let mut y: I64 = a1;
+        if k == 1 || k == 2 {
+            x = a1;
+            y = a0;
+        }
+        let mut r: I64 = 0;
+        if op >= 65 {
+            r = mk_slt(x, y, sc, tm, ta, th);
+        } else {
+            r = mk_ult(x, y, sc, tm, ta, th);
+        }
+        if k == 1 || k == 3 {
+            return mk_not(r, sc, tm, ta, th);
+        }
+        return r;
+    }
+    return 0 - 1;
+}
+
+// ---- assertions of a declared constant's value ----
+
+// Grows the per-term arrays to every term made so far.
+fn grow(tm: &Vec<I64>, nm: &mut Vec<I64>, vsub: &mut Vec<I64>, mark: &mut Vec<I64>) {
+    let nt: I64 = tm.len() / 9;
+    @invariant(true)
+    while nm.len() < nt {
+        nm.push(0 - 1);
+    }
+    @invariant(true)
+    while vsub.len() < nt {
+        vsub.push(0 - 1);
+    }
+    @invariant(true)
+    while mark.len() < nt {
+        mark.push(0);
+    }
+}
+
+// Whether x is reached from t within 1024 steps of the search (each term
+// taken off the stack a step, a term met again included), values not
+// followed. Only a hint for which constant to give a value to (x = t with
+// x in t would be dropped by drop_cycles anyway); a term too large to
+// search is taken not to hold x. mark[0] holds the last stamp used (term 0
+// is the placeholder, never visited).
+fn near(x: I64, t: I64, mark: &mut Vec<I64>, stk: &mut Vec<I64>, tm: &Vec<I64>, ta: &Vec<I64>) -> bool {
+    mark[0] = mark[0] + 1;
+    let stamp: I64 = mark[0];
+    let base: I64 = stk.len();
+    stk.push(t);
+    let mut found: I64 = 0;
+    let mut seen: I64 = 0;
+    @invariant(seen >= 0 && seen <= 1024)
+    while seen < 1024 && found == 0 && stk.len() > base {
+        let n: I64 = stk.pop();
+        seen = seen + 1;
+        if mark[n] != stamp {
+            mark[n] = stamp;
+            if n == x {
+                found = 1;
+            } else if top(tm, n) != 1 && top(tm, n) != 2 {
+                let mut i: I64 = 0;
+                let lim3: I64 = tna(tm, n);
+                @invariant(i >= 0)
+                while i < lim3 {
+                    stk.push(targ(tm, ta, n, i));
+                    i = i + 1;
+                }
+            }
+        }
+    }
+    cut(stk, base);
+    return found == 1;
+}
+
+// Takes away values given this round (the constants in newv) until no
+// value leads back to its own constant, and returns how many it took. A
+// depth-first search from each constant in newv, a constant's value its
+// only child: reaching a term still on the search path closes a cycle,
+// which passes through a constant with a value (a term is made after its
+// arguments, so terms alone cannot form one); the one nearest the top of
+// the path loses its value, and the search leaves that value (its terms go
+// back to unvisited, to be searched again if reached another way). Each
+// term is searched about once, so a round costs time in proportion to the
+// terms reached. (Checking each value against the values given before it
+// walked their whole chain each time: laby_22_22_08.lp, 876k equalities,
+// did not finish its first round in 300 s.) Gray marks a term on the
+// path, black one searched with nothing left on a cycle.
+fn drop_cycles(newv: &Vec<I64>, vsub: &mut Vec<I64>, mark: &mut Vec<I64>, stk: &mut Vec<I64>, tm: &Vec<I64>, ta: &Vec<I64>) -> I64 {
+    let gray: I64 = mark[0] + 1;
+    let black: I64 = mark[0] + 2;
+    mark[0] = mark[0] + 2;
+    let base: I64 = stk.len();
+    let mut dropped: I64 = 0;
+    let mut r: I64 = 0;
+    @invariant(r >= 0)
+    while r < newv.len() {
+        let x: I64 = newv[r];
+        if mark[x] != gray && mark[x] != black {
+            mark[x] = gray;
+            stk.push(x);
+            stk.push(0);
+            @invariant(true)
+            while stk.len() > base {
+                let n: I64 = stk[stk.len() - 2];
+                let i: I64 = stk[stk.len() - 1];
+                let op: I64 = top(tm, n);
+                let mut nc: I64 = 0;
+                if op == 2 {
+                    if vsub[n] >= 0 {
+                        nc = 1;
+                    }
+                } else if op != 1 {
+                    nc = tna(tm, n);
+                }
+                if i < nc {
+                    let last: I64 = stk.len() - 1;
+                    stk[last] = i + 1;
+                    let mut c: I64 = 0;
+                    if op == 2 {
+                        c = vsub[n];
+                    } else {
+                        c = targ(tm, ta, n, i);
+                    }
+                    if mark[c] == gray {
+                        let mut j: I64 = stk.len() - 2;
+                        let mut hunt: I64 = 1;
+                        @invariant(true)
+                        while hunt == 1 && j >= base {
+                            let u: I64 = stk[j];
+                            if top(tm, u) == 2 && vsub[u] >= 0 {
+                                hunt = 0;
+                            } else {
+                                j = j - 2;
+                            }
+                        }
+                        if j < base {
+                            // cannot happen (see above); fail closed: no
+                            // value from this round is kept
+                            let mut q: I64 = 0;
+                            @invariant(q >= 0)
+                            while q < newv.len() {
+                                vsub[newv[q]] = 0 - 1;
+                                q = q + 1;
+                            }
+                            cut(stk, base);
+                            return newv.len();
+                        }
+                        vsub[stk[j]] = 0 - 1;
+                        dropped = dropped + 1;
+                        let keep: I64 = j + 2;
+                        @invariant(true)
+                        while stk.len() > keep {
+                            stk.pop();
+                            let u: I64 = stk.pop();
+                            mark[u] = 0;
+                        }
+                    } else if mark[c] != black {
+                        mark[c] = gray;
+                        stk.push(c);
+                        stk.push(0);
+                    }
+                } else {
+                    mark[n] = black;
+                    stk.pop();
+                    stk.pop();
+                }
+            }
+        }
+        r = r + 1;
+    }
+    return dropped;
+}
+
+// Term r made again from the bottom up with the rules, each declared
+// constant with a value in vsub replaced by that value (made again too);
+// nm: what each term became (-1 not yet).
+fn rebuild(r: I64, nm: &mut Vec<I64>, vsub: &Vec<I64>, stk: &mut Vec<I64>,
+           sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let base: I64 = stk.len();
+    stk.push(r);
+    @invariant(true)
+    while stk.len() > base {
+        let n: I64 = stk[stk.len() - 1];
+        if nm[n] >= 0 {
+            stk.pop();
+        } else {
+            let op: I64 = top(tm, n);
+            if op == 1 {
+                nm[n] = n;
+                stk.pop();
+            } else if op == 2 {
+                let v: I64 = vsub[n];
+                if v < 0 {
+                    nm[n] = n;
+                    stk.pop();
+                } else if nm[v] >= 0 {
+                    nm[n] = nm[v];
+                    stk.pop();
+                } else {
+                    stk.push(v);
+                }
+            } else {
+                let na: I64 = tna(tm, n);
+                let mut more: I64 = 0;
+                let mut i: I64 = 0;
+                @invariant(i >= 0)
+                while i < na {
+                    let a: I64 = targ(tm, ta, n, i);
+                    if nm[a] < 0 {
+                        stk.push(a);
+                        more = 1;
+                    }
+                    i = i + 1;
+                }
+                if more == 0 {
+                    let x: I64 = nm[targ(tm, ta, n, 0)];
+                    let mut y: I64 = 0 - 1;
+                    let mut z: I64 = 0 - 1;
+                    if na > 1 {
+                        y = nm[targ(tm, ta, n, 1)];
+                    }
+                    if na > 2 {
+                        z = nm[targ(tm, ta, n, 2)];
+                    }
+                    let mut res: I64 = 0;
+                    if op == 30 {
+                        res = mk_not(x, sc, tm, ta, th);
+                    } else if op == 31 {
+                        let s: I64 = sc.len();
+                        i = 0;
+                        @invariant(i >= 0)
+                        while i < na {
+                            let q: I64 = nm[targ(tm, ta, n, i)];
+                            sc.push(q);
+                            i = i + 1;
+                        }
+                        res = mk_andn(s, sc, tm, ta, th);
+                    } else if op == 35 {
+                        res = mk_eq(x, y, sc, tm, ta, th);
+                    } else if op == 37 {
+                        res = mk_ite(x, y, z, sc, tm, ta, th);
+                    } else if op == 40 {
+                        res = mk_bvnot(x, sc, tm, ta, th);
+                    } else if op >= 41 && op <= 43 {
+                        res = mk_bitw(op, x, y, sc, tm, ta, th);
+                    } else if op == 47 {
+                        res = mk_neg(x, sc, tm, ta, th);
+                    } else if op == 48 {
+                        res = mk_add(x, y, sc, tm, ta, th);
+                    } else if op == 49 {
+                        res = mk_sub(x, y, sc, tm, ta, th);
+                    } else if op == 50 {
+                        res = mk_mul(x, y, sc, tm, ta, th);
+                    } else if op == 51 || op == 52 {
+                        res = mk_div(op, x, y, sc, tm, ta, th);
+                    } else if op >= 53 && op <= 55 {
+                        res = tget2(op, twd(tm, n), 0, x, y, sc, tm, ta, th);
+                    } else if op >= 56 && op <= 58 {
+                        res = mk_shift(op, x, y, sc, tm, ta, th);
+                    } else if op == 59 {
+                        res = mk_concat(x, y, sc, tm, ta, th);
+                    } else if op == 61 {
+                        res = mk_ult(x, y, sc, tm, ta, th);
+                    } else if op == 65 {
+                        res = mk_slt(x, y, sc, tm, ta, th);
+                    } else if op == 70 {
+                        res = mk_extract(x, tia(tm, n), tib(tm, n), sc, tm, ta, th);
+                    } else if op == 72 {
+                        res = mk_sext(x, tia(tm, n), sc, tm, ta, th);
+                    } else {
+                        // a sum
+                        let w: I64 = twd(tm, n);
+                        let s: I64 = sc.len();
+                        let mut k: I64 = tval(tm, n);
+                        i = 0;
+                        @invariant(i >= 0)
+                        while i < na {
+                            k = k + lin_push(nm[targ(tm, ta, n, i)], tcf(tm, ta, n, i), sc, tm, ta);
+                            i = i + 1;
+                        }
+                        let np: I64 = lin_norm(s, w, sc);
+                        res = lin_make(w, s, np, k, sc, tm, ta, th);
+                        cut(sc, s);
+                    }
+                    nm[n] = res;
+                    stk.pop();
+                }
+            }
+        }
+    }
+    return nm[r];
+}
+
+// The assertions split at their ands, true ones dropped; just false if
+// one is false.
+fn flatten(roots: &mut Vec<I64>, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) {
+    let s: I64 = sc.len();
+    let mut fal: I64 = 0;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < roots.len() {
+        let r: I64 = roots[i];
+        if top(tm, r) == 31 {
+            let mut j: I64 = 0;
+            let lim4: I64 = tna(tm, r);
+            @invariant(j >= 0)
+            while j < lim4 {
+                let x: I64 = targ(tm, ta, r, j);
+                sc.push(x);
+                j = j + 1;
+            }
+        } else if isc(tm, r) {
+            if tval(tm, r) == 0 {
+                fal = 1;
+            }
+        } else {
+            sc.push(r);
+        }
+        i = i + 1;
+    }
+    roots.clear();
+    if fal == 1 {
+        let f: I64 = mkc(1, 1, 0, sc, tm, ta, th);
+        roots.push(f);
+    } else {
+        i = s;
+        @invariant(true)
+        while i < sc.len() {
+            roots.push(sc[i]);
+            i = i + 1;
+        }
+    }
+    cut(sc, s);
+}
+
+// Rounds of: the assertions flattened; for each assertion x (a Bool
+// declared constant), not x, x = t or t = x (x not near t, see near), or
+// a = b with a sum in which x has an odd coefficient and is near none of
+// the other terms (solved for x), x gets that value in vsub; values that
+// lead back to their own constant taken away again (drop_cycles); then
+// every assertion, and every term in track, made again with the values
+// in. Until a round keeps nothing.
+fn simplify(roots: &mut Vec<I64>, track: &mut Vec<I64>, nm: &mut Vec<I64>, vsub: &mut Vec<I64>, mark: &mut Vec<I64>,
+            stk: &mut Vec<I64>, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) {
+    let mut round: I64 = 0;
+    let mut go: I64 = 1;
+    @invariant(true)
+    while go == 1 && round < 100 {
+        flatten(roots, sc, tm, ta, th);
+        grow(tm, nm, vsub, mark);
+        let mut found: I64 = 0;
+        let mut newv: Vec<I64> = Vec::new();
         let mut i: I64 = 0;
         @invariant(i >= 0)
-        while i < w {
-            if op == 44 {
-                vc.push(0 - and2(va[i], vb[i], cl, g, ht, hx));
-            } else if op == 45 {
-                vc.push(0 - or2(va[i], vb[i], cl, g, ht, hx));
-            } else {
-                vc.push(0 - xor2(va[i], vb[i], cl, g, ht, hx));
+        while i < roots.len() {
+            let r: I64 = roots[i];
+            let op: I64 = top(tm, r);
+            if op == 2 {
+                if vsub[r] < 0 {
+                    vsub[r] = mkc(1, 1, 1, sc, tm, ta, th);
+                    grow(tm, nm, vsub, mark);
+                    newv.push(r);
+                    found = found + 1;
+                }
+            } else if op == 30 {
+                let x: I64 = targ(tm, ta, r, 0);
+                if top(tm, x) == 2 && vsub[x] < 0 {
+                    vsub[x] = mkc(1, 1, 0, sc, tm, ta, th);
+                    grow(tm, nm, vsub, mark);
+                    newv.push(x);
+                    found = found + 1;
+                }
+            } else if op == 35 {
+                let a: I64 = targ(tm, ta, r, 0);
+                let b: I64 = targ(tm, ta, r, 1);
+                if top(tm, a) == 2 && vsub[a] < 0 && near(a, b, mark, stk, tm, ta) == false {
+                    vsub[a] = b;
+                    newv.push(a);
+                    found = found + 1;
+                } else if top(tm, b) == 2 && vsub[b] < 0 && near(b, a, mark, stk, tm, ta) == false {
+                    vsub[b] = a;
+                    newv.push(b);
+                    found = found + 1;
+                } else if tbo(tm, a) == 0 && twd(tm, a) <= 64 && (top(tm, a) == 80 || top(tm, b) == 80) {
+                    // c x + rest + k = 0 with c odd: x = -(rest + k) / c
+                    let w: I64 = twd(tm, a);
+                    let s: I64 = sc.len();
+                    let k: I64 = lin_push(a, 1, sc, tm, ta) + lin_push(b, 0 - 1, sc, tm, ta);
+                    let n: I64 = lin_norm(s, w, sc);
+                    let mut j: I64 = 0;
+                    let mut pick: I64 = 0 - 1;
+                    @invariant(j >= 0)
+                    while j < n && pick < 0 {
+                        let x: I64 = sc[s + 2 * j];
+                        let c: I64 = sc[s + 2 * j + 1];
+                        if top(tm, x) == 2 && vsub[x] < 0 && (c & 1) == 1 {
+                            let mut ok: I64 = 1;
+                            let mut q: I64 = 0;
+                            @invariant(q >= 0)
+                            while q < n && ok == 1 {
+                                if q != j && near(x, sc[s + 2 * q], mark, stk, tm, ta) {
+                                    ok = 0;
+                                }
+                                q = q + 1;
+                            }
+                            if ok == 1 {
+                                pick = j;
+                            }
+                        }
+                        j = j + 1;
+                    }
+                    if pick >= 0 {
+                        let x: I64 = sc[s + 2 * pick];
+                        let ci: I64 = 0 - oddinv(sc[s + 2 * pick + 1]);
+                        let e: I64 = sc.len();
+                        j = 0;
+                        @invariant(j >= 0)
+                        while j < n {
+                            if j != pick {
+                                let t: I64 = sc[s + 2 * j];
+                                let c: I64 = sc[s + 2 * j + 1] * ci;
+                                sc.push(t);
+                                sc.push(c);
+                            }
+                            j = j + 1;
+                        }
+                        let v: I64 = lin_make(w, e, n - 1, k * ci, sc, tm, ta, th);
+                        grow(tm, nm, vsub, mark);
+                        vsub[x] = v;
+                        newv.push(x);
+                        found = found + 1;
+                    }
+                    cut(sc, s);
+                }
             }
             i = i + 1;
         }
-        return mk(0, vc, noff, nw, nbool, pool);
+        grow(tm, nm, vsub, mark);
+        found = found - drop_cycles(&newv, vsub, mark, stk, tm, ta);
+        if found == 0 {
+            go = 0;
+        } else {
+            let nt: I64 = nm.len();
+            i = 0;
+            @invariant(i >= 0)
+            while i < nt {
+                nm[i] = 0 - 1;
+                i = i + 1;
+            }
+            i = 0;
+            @invariant(i >= 0)
+            while i < roots.len() {
+                roots[i] = rebuild(roots[i], nm, vsub, stk, sc, tm, ta, th);
+                i = i + 1;
+            }
+            i = 0;
+            @invariant(i >= 0)
+            while i < track.len() {
+                track[i] = rebuild(track[i], nm, vsub, stk, sc, tm, ta, th);
+                i = i + 1;
+            }
+            round = round + 1;
+        }
+    }
+    flatten(roots, sc, tm, ta, th);
+}
+
+// ---- bit-blasting the terms ----
+
+// bm[n]: where term n's literals (bit 0 first) start in lp; -1 not yet.
+fn ldt(n: I64, tm: &Vec<I64>, bm: &Vec<I64>, lp: &Vec<I64>, out: &mut Vec<I64>) {
+    out.clear();
+    let o: I64 = bm[n];
+    let w: I64 = twd(tm, n);
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < w {
+        out.push(lp[o + i]);
+        i = i + 1;
+    }
+}
+
+fn vcopy(x: &Vec<I64>, out: &mut Vec<I64>) {
+    out.clear();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < x.len() {
+        out.push(x[i]);
+        i = i + 1;
+    }
+}
+
+// The literals of term n, its arguments already blasted, into vj.
+fn blast_node(n: I64, tm: &Vec<I64>, ta: &Vec<I64>, bm: &Vec<I64>, lp: &Vec<I64>,
+              cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>,
+              va: &mut Vec<I64>, vb: &mut Vec<I64>, vc: &mut Vec<I64>, vd: &mut Vec<I64>, ve: &mut Vec<I64>,
+              vf: &mut Vec<I64>, vg: &mut Vec<I64>, vh: &mut Vec<I64>, vi: &mut Vec<I64>, vj: &mut Vec<I64>,
+              sm: I64, si: I64) {
+    let op: I64 = top(tm, n);
+    let w: I64 = twd(tm, n);
+    vj.clear();
+    if op == 1 {
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < w {
+            if cbit(tm, ta, n, i) == 1 {
+                vj.push(1);
+            } else {
+                vj.push(0 - 1);
+            }
+            i = i + 1;
+        }
+        return;
+    }
+    if op == 2 {
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < w {
+            vj.push(newvar(g));
+            i = i + 1;
+        }
+        return;
+    }
+    let na: I64 = tna(tm, n);
+    if op == 31 {
+        va.clear();
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < na {
+            va.push(lp[bm[targ(tm, ta, n, i)]]);
+            i = i + 1;
+        }
+        vj.push(and_n(va, vb, cl, g, ht, hx));
+        return;
+    }
+    let a0: I64 = targ(tm, ta, n, 0);
+    ldt(a0, tm, bm, lp, va);
+    if op == 30 {
+        vj.push(0 - va[0]);
+        return;
+    }
+    if op == 40 {
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < w {
+            vj.push(0 - va[i]);
+            i = i + 1;
+        }
+        return;
+    }
+    if op == 47 {
+        vneg(va, vj, cl, g, ht, hx);
+        return;
+    }
+    if op == 70 {
+        let mut i: I64 = tib(tm, n);
+        let lim5: I64 = tia(tm, n);
+        @invariant(true)
+        while i <= lim5 {
+            vj.push(va[i]);
+            i = i + 1;
+        }
+        return;
+    }
+    if op == 72 {
+        let w0: I64 = va.len();
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < w {
+            if i < w0 {
+                vj.push(va[i]);
+            } else {
+                vj.push(va[w0 - 1]);
+            }
+            i = i + 1;
+        }
+        return;
+    }
+    if op == 80 {
+        // val + sum of c_i t_i: each c_i in signed digits (+-2^j, no two
+        // next to each other), -(t << j) as ~(t << j) + 1 with the 1s
+        // gathered into the constant, which goes in as the last adder's
+        // carry when it is 1. With sm >= 0 (see find_sub), the sum sm,
+        // already blasted, plus c_si t_si and the difference of the constants.
+        let m: I64 = wmask(w);
+        let mut kk: I64 = tval(tm, n);
+        let mut have: I64 = 0;
+        let mut pend: I64 = 0;
+        if sm >= 0 {
+            ldt(sm, tm, bm, lp, vc);
+            have = 1;
+            kk = kk - tval(tm, sm);
+        }
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < na {
+            if sm < 0 || i == si {
+                ldt(targ(tm, ta, n, i), tm, bm, lp, va);
+                let mut cc: I64 = tcf(tm, ta, n, i) & m;
+                let mut j: I64 = 0;
+                @invariant(j >= 0)
+                while cc != 0 && j < w {
+                    if (cc & 1) == 1 {
+                        let d: I64 = 2 - (cc & 3);
+                        ve.clear();
+                        let mut p: I64 = 0;
+                        @invariant(p >= 0)
+                        while p < w {
+                            if p < j {
+                                ve.push(0 - d);
+                            } else {
+                                ve.push(d * va[p - j]);
+                            }
+                            p = p + 1;
+                        }
+                        if d < 0 {
+                            kk = kk + 1;
+                        }
+                        if pend == 1 {
+                            if have == 0 {
+                                vcopy(vd, vc);
+                                have = 1;
+                            } else {
+                                vadd(vc, vd, 0, 0 - 1, vf, cl, g, ht, hx);
+                                vcopy(vf, vc);
+                            }
+                        }
+                        vcopy(ve, vd);
+                        pend = 1;
+                        cc = cc - d;
+                    }
+                    cc = (cc >> 1) & wmask(63);
+                    j = j + 1;
+                }
+            }
+            i = i + 1;
+        }
+        kk = kk & m;
+        vg.clear();
+        if have == 0 {
+            if kk == 0 {
+                vcopy(vd, vj);
+                return;
+            }
+            i = 0;
+            @invariant(i >= 0)
+            while i < w {
+                if ((kk >> i) & 1) == 1 {
+                    vg.push(1);
+                } else {
+                    vg.push(0 - 1);
+                }
+                i = i + 1;
+            }
+            vadd(vd, vg, 0, 0 - 1, vj, cl, g, ht, hx);
+            return;
+        }
+        let mut cin: I64 = 0 - 1;
+        if kk == 1 {
+            cin = 1;
+            kk = 0;
+        }
+        vadd(vc, vd, 0, cin, vf, cl, g, ht, hx);
+        if kk == 0 {
+            vcopy(vf, vj);
+            return;
+        }
+        i = 0;
+        @invariant(i >= 0)
+        while i < w {
+            if ((kk >> i) & 1) == 1 {
+                vg.push(1);
+            } else {
+                vg.push(0 - 1);
+            }
+            i = i + 1;
+        }
+        vadd(vf, vg, 0, 0 - 1, vj, cl, g, ht, hx);
+        return;
+    }
+    let a1: I64 = targ(tm, ta, n, 1);
+    ldt(a1, tm, bm, lp, vb);
+    if op == 37 {
+        let c: I64 = va[0];
+        ldt(targ(tm, ta, n, 2), tm, bm, lp, vc);
+        vmux(c, vb, vc, vj, cl, g, ht, hx);
+        return;
+    }
+    if op == 35 {
+        if tbo(tm, a0) == 1 {
+            vj.push(0 - xor2(va[0], vb[0], cl, g, ht, hx));
+        } else {
+            vj.push(veq(va, vb, vc, vd, cl, g, ht, hx));
+        }
+        return;
+    }
+    if op == 41 || op == 42 || op == 43 {
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < w {
+            if op == 41 {
+                vj.push(and2(va[i], vb[i], cl, g, ht, hx));
+            } else if op == 42 {
+                vj.push(or2(va[i], vb[i], cl, g, ht, hx));
+            } else {
+                vj.push(xor2(va[i], vb[i], cl, g, ht, hx));
+            }
+            i = i + 1;
+        }
+        return;
+    }
+    if op == 48 {
+        vadd(va, vb, 0, 0 - 1, vj, cl, g, ht, hx);
+        return;
+    }
+    if op == 49 {
+        // a - b = a + ~b + 1
+        vadd(va, vb, 1, 1, vj, cl, g, ht, hx);
+        return;
+    }
+    if op == 50 {
+        vmul(va, vb, vj, cl, g, ht, hx);
+        return;
     }
     if op == 51 || op == 52 {
         vudivrem(va, vb, vc, vd, ve, vf, cl, g, ht, hx);
         if op == 51 {
-            return mk(0, vc, noff, nw, nbool, pool);
+            vcopy(vc, vj);
+        } else {
+            vcopy(vd, vj);
         }
-        return mk(0, vd, noff, nw, nbool, pool);
+        return;
     }
     if op >= 53 && op <= 55 {
         // signed: on the magnitudes, then the signs (SMT-LIB's definitions)
@@ -1119,13 +3173,13 @@ fn build(op: I64, pa: I64, pb: I64, vs: &Vec<I64>, h: I64,
         vudivrem(vd, ve, vf, vg, vh, vi, cl, g, ht, hx);
         if op == 53 {
             vneg(vf, vc, cl, g, ht, hx);
-            vmux(xor2(ms, mt, cl, g, ht, hx), vc, vf, vh, cl, g, ht, hx);
-            return mk(0, vh, noff, nw, nbool, pool);
+            vmux(xor2(ms, mt, cl, g, ht, hx), vc, vf, vj, cl, g, ht, hx);
+            return;
         }
         if op == 54 {
             vneg(vg, vc, cl, g, ht, hx);
-            vmux(ms, vc, vg, vh, cl, g, ht, hx);
-            return mk(0, vh, noff, nw, nbool, pool);
+            vmux(ms, vc, vg, vj, cl, g, ht, hx);
+            return;
         }
         // bvsmod: u = |s| mod |t|; u if u = 0 or both signs 0, -u + t if
         // only s is negative, u + t if only t is, -u if both are.
@@ -1143,42 +3197,462 @@ fn build(op: I64, pa: I64, pb: I64, vs: &Vec<I64>, h: I64,
         let s3: I64 = and2(0 - ms, mt, cl, g, ht, hx);
         let s2: I64 = and2(ms, 0 - mt, cl, g, ht, hx);
         let s1: I64 = and2(0 - ms, 0 - mt, cl, g, ht, hx);
-        vh.clear();
         i = 0;
         @invariant(i >= 0)
         while i < w {
             let x3: I64 = mux(s3, ve[i], vc[i], cl, g, ht, hx);
             let x2: I64 = mux(s2, vd[i], x3, cl, g, ht, hx);
             let x1: I64 = mux(s1, vg[i], x2, cl, g, ht, hx);
-            vh.push(mux(uz, vg[i], x1, cl, g, ht, hx));
+            vj.push(mux(uz, vg[i], x1, cl, g, ht, hx));
             i = i + 1;
         }
-        return mk(0, vh, noff, nw, nbool, pool);
+        return;
     }
     if op >= 56 && op <= 58 {
-        vshift(va, vb, op - 56, vc, vd, ve, vf, cl, g, ht, hx);
-        return mk(0, vc, noff, nw, nbool, pool);
+        vshift(va, vb, op - 56, vj, vc, vd, ve, cl, g, ht, hx);
+        return;
     }
-    if op == 60 {
-        return mk1(0, veq(va, vb, vc, vd, cl, g, ht, hx), noff, nw, nbool, pool);
-    }
-    if op >= 61 && op <= 68 {
-        // ult ule ugt uge slt sle sgt sge
-        let sg: I64 = (op - 61) / 4;
-        let k: I64 = (op - 61) % 4;
-        let mut r: I64 = 0;
-        if k == 0 {
-            r = vlt(va, vb, sg, cl, g, ht, hx);
-        } else if k == 1 {
-            r = 0 - vlt(vb, va, sg, cl, g, ht, hx);
-        } else if k == 2 {
-            r = vlt(vb, va, sg, cl, g, ht, hx);
-        } else {
-            r = 0 - vlt(va, vb, sg, cl, g, ht, hx);
+    if op == 59 {
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < vb.len() {
+            vj.push(vb[i]);
+            i = i + 1;
         }
-        return mk1(1, r, noff, nw, nbool, pool);
+        i = 0;
+        @invariant(i >= 0)
+        while i < va.len() {
+            vj.push(va[i]);
+            i = i + 1;
+        }
+        return;
     }
-    return 0 - 1;
+    if op == 61 {
+        vj.push(vlt(va, vb, 0, cl, g, ht, hx));
+        return;
+    }
+    // 65
+    vj.push(vlt(va, vb, 1, cl, g, ht, hx));
+}
+
+// ---- sums blasted from shorter sums ----
+//
+// A sum whose pairs (term, coefficient) are another sum's and one more is
+// blasted as that sum plus the one term and the difference of their
+// constants: one adder, not one a term. A chain of partial sums, each used
+// on its own, was otherwise blasted in full each time: in Sage2/bench_13659
+// of SMT-COMP 2026's QF_BV, 136 sums of up to 347 terms each add a term to
+// another (at the front, so in increasing order of term they share no first
+// adders), 490,818 variables against 88,920 for its bvadds as written.
+
+// A hash of the pair (t, c): splitmix64's finalizer.
+fn phash(t: I64, c: I64) -> I64 {
+    let mut z: I64 = t * 7046029254386353131 + c * 4354685564936845319 + 1;
+    z = (z ^ ((z >> 30) & wmask(34))) * (0 - 4658895280553007687);
+    z = (z ^ ((z >> 27) & wmask(37))) * (0 - 7723592293110705685);
+    return z ^ ((z >> 31) & wmask(33));
+}
+
+// Sum n's key: of its width and its pairs, not its constant; a sum of
+// hashes, so that one pair's can be taken off.
+fn skey(n: I64, tm: &Vec<I64>, ta: &Vec<I64>) -> I64 {
+    let mut k: I64 = phash(0 - 1, twd(tm, n));
+    let mut i: I64 = 0;
+    let lim: I64 = tna(tm, n);
+    @invariant(i >= 0)
+    while i < lim {
+        k = k + phash(targ(tm, ta, n, i), tcf(tm, ta, n, i));
+        i = i + 1;
+    }
+    return k;
+}
+
+fn slot(k: I64, size: I64) -> I64 {
+    let r: I64 = k % size;
+    if r < 0 {
+        return r + size;
+    }
+    return r;
+}
+
+// sk[n]: sum n's key (0 for other terms); st: every sum, by key, in an
+// open-addressing table with more slots than sums (-1 empty).
+fn sum_table(tm: &Vec<I64>, ta: &Vec<I64>, sk: &mut Vec<I64>, st: &mut Vec<I64>) {
+    let nt: I64 = tm.len() / 9;
+    sk.clear();
+    st.clear();
+    let mut ns: I64 = 0;
+    let mut n: I64 = 0;
+    @invariant(n >= 0)
+    while n < nt {
+        if top(tm, n) == 80 {
+            sk.push(skey(n, tm, ta));
+            ns = ns + 1;
+        } else {
+            sk.push(0);
+        }
+        n = n + 1;
+    }
+    let size: I64 = 2 * ns + 1;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < size {
+        st.push(0 - 1);
+        i = i + 1;
+    }
+    n = 0;
+    @invariant(n >= 0)
+    while n < nt {
+        if top(tm, n) == 80 {
+            let mut h: I64 = slot(sk[n], size);
+            @invariant(true)
+            while st[h] >= 0 {
+                h = h + 1;
+                if h == size {
+                    h = 0;
+                }
+            }
+            st[h] = n;
+        }
+        n = n + 1;
+    }
+}
+
+// Whether sum m has sum n's width and pairs but n's pair i.
+fn same_but(n: I64, i: I64, m: I64, tm: &Vec<I64>, ta: &Vec<I64>) -> bool {
+    if twd(tm, m) != twd(tm, n) || tna(tm, m) != tna(tm, n) - 1 {
+        return false;
+    }
+    let mut same: I64 = 1;
+    let mut j: I64 = 0;
+    let lim: I64 = tna(tm, m);
+    @invariant(j >= 0)
+    while j < lim && same == 1 {
+        let mut jn: I64 = j;
+        if j >= i {
+            jn = j + 1;
+        }
+        if targ(tm, ta, m, j) != targ(tm, ta, n, jn) || tcf(tm, ta, m, j) != tcf(tm, ta, n, jn) {
+            same = 0;
+        }
+        j = j + 1;
+    }
+    return same == 1;
+}
+
+// sub[2 n]: a sum with sum n's pairs but one, -1 if none; sub[2 n + 1]:
+// the index of the one. Sums of fewer than 2 terms are not looked for.
+fn find_sub(n: I64, tm: &Vec<I64>, ta: &Vec<I64>, sk: &Vec<I64>, st: &Vec<I64>, sub: &mut Vec<I64>) {
+    sub[2 * n] = 0 - 1;
+    sub[2 * n + 1] = 0 - 1;
+    let na: I64 = tna(tm, n);
+    let size: I64 = st.len();
+    let mut found: I64 = 0;
+    let mut i: I64 = 0;
+    if na < 2 {
+        found = 1;
+    }
+    @invariant(i >= 0)
+    while i < na && found == 0 {
+        let want: I64 = sk[n] - phash(targ(tm, ta, n, i), tcf(tm, ta, n, i));
+        let mut h: I64 = slot(want, size);
+        @invariant(true)
+        while st[h] >= 0 && found == 0 {
+            let m: I64 = st[h];
+            if sk[m] == want && same_but(n, i, m, tm, ta) {
+                sub[2 * n] = m;
+                sub[2 * n + 1] = i;
+                found = 1;
+            }
+            h = h + 1;
+            if h == size {
+                h = 0;
+            }
+        }
+        i = i + 1;
+    }
+}
+
+// Term r and every term it needs blasted (an explicit stack, stk).
+fn blast(r: I64, tm: &Vec<I64>, ta: &Vec<I64>, bm: &mut Vec<I64>, lp: &mut Vec<I64>, stk: &mut Vec<I64>,
+         cl: &mut Vec<I64>, g: &mut Vec<I64>, ht: &mut Vec<I64>, hx: &mut Vec<I64>,
+         va: &mut Vec<I64>, vb: &mut Vec<I64>, vc: &mut Vec<I64>, vd: &mut Vec<I64>, ve: &mut Vec<I64>,
+         vf: &mut Vec<I64>, vg: &mut Vec<I64>, vh: &mut Vec<I64>, vi: &mut Vec<I64>, vj: &mut Vec<I64>,
+         sk: &Vec<I64>, st: &Vec<I64>, sub: &mut Vec<I64>) -> I64 {
+    let nt: I64 = tm.len() / 9;
+    @invariant(true)
+    while bm.len() < nt {
+        bm.push(0 - 1);
+    }
+    @invariant(true)
+    while sub.len() < 2 * nt {
+        sub.push(0 - 2);
+    }
+    let base: I64 = stk.len();
+    stk.push(r);
+    @invariant(true)
+    while stk.len() > base {
+        let n: I64 = stk[stk.len() - 1];
+        if bm[n] >= 0 {
+            stk.pop();
+        } else {
+            let op: I64 = top(tm, n);
+            let mut more: I64 = 0;
+            if op == 80 {
+                // a shorter sum first (it has fewer terms: no cycle)
+                if sub[2 * n] == 0 - 2 {
+                    find_sub(n, tm, ta, sk, st, sub);
+                }
+                let m: I64 = sub[2 * n];
+                if m >= 0 && bm[m] < 0 {
+                    stk.push(m);
+                    more = 1;
+                }
+            }
+            if op != 1 && op != 2 {
+                let mut i: I64 = 0;
+                let lim6: I64 = tna(tm, n);
+                @invariant(i >= 0)
+                while i < lim6 {
+                    let a: I64 = targ(tm, ta, n, i);
+                    if bm[a] < 0 {
+                        stk.push(a);
+                        more = 1;
+                    }
+                    i = i + 1;
+                }
+            }
+            if more == 0 {
+                let mut sm: I64 = 0 - 1;
+                let mut si: I64 = 0 - 1;
+                if op == 80 {
+                    sm = sub[2 * n];
+                    si = sub[2 * n + 1];
+                }
+                blast_node(n, tm, ta, bm, lp, cl, g, ht, hx, va, vb, vc, vd, ve, vf, vg, vh, vi, vj, sm, si);
+                bm[n] = lp.len();
+                let mut i: I64 = 0;
+                @invariant(i >= 0)
+                while i < vj.len() {
+                    lp.push(vj[i]);
+                    i = i + 1;
+                }
+                stk.pop();
+            }
+        }
+    }
+    return bm[r];
+}
+
+// ---- the terms as SMT-LIB (for checking the rules against another solver) ----
+
+fn print_ref(n: I64, tm: &Vec<I64>, ta: &Vec<I64>) {
+    let op: I64 = top(tm, n);
+    if op == 1 {
+        if tbo(tm, n) == 1 {
+            if tval(tm, n) == 1 {
+                print("true");
+            } else {
+                print("false");
+            }
+        } else {
+            print("#b");
+            let mut i: I64 = twd(tm, n) - 1;
+            @invariant(true)
+            while i >= 0 {
+                print_int(cbit(tm, ta, n, i));
+                i = i - 1;
+            }
+        }
+    } else if op == 2 {
+        print("v");
+        print_int(n);
+    } else {
+        print("t");
+        print_int(n);
+    }
+}
+
+fn print_sort(n: I64, tm: &Vec<I64>) {
+    if tbo(tm, n) == 1 {
+        print("Bool");
+    } else {
+        print("(_ BitVec ");
+        print_int(twd(tm, n));
+        print(")");
+    }
+}
+
+fn print_opname(op: I64) {
+    if op == 30 {
+        print("not");
+    } else if op == 31 {
+        print("and");
+    } else if op == 35 {
+        print("=");
+    } else if op == 37 {
+        print("ite");
+    } else if op == 40 {
+        print("bvnot");
+    } else if op == 41 {
+        print("bvand");
+    } else if op == 42 {
+        print("bvor");
+    } else if op == 43 {
+        print("bvxor");
+    } else if op == 47 {
+        print("bvneg");
+    } else if op == 48 {
+        print("bvadd");
+    } else if op == 49 {
+        print("bvsub");
+    } else if op == 50 {
+        print("bvmul");
+    } else if op == 51 {
+        print("bvudiv");
+    } else if op == 52 {
+        print("bvurem");
+    } else if op == 53 {
+        print("bvsdiv");
+    } else if op == 54 {
+        print("bvsrem");
+    } else if op == 55 {
+        print("bvsmod");
+    } else if op == 56 {
+        print("bvshl");
+    } else if op == 57 {
+        print("bvlshr");
+    } else if op == 58 {
+        print("bvashr");
+    } else if op == 59 {
+        print("concat");
+    } else if op == 61 {
+        print("bvult");
+    } else {
+        print("bvslt");
+    }
+}
+
+// The assertions roots, and every term they need, as an SMT-LIB problem
+// on standard output: a declared constant n as vN (all of them, in the
+// order declared), any other term as tN.
+fn print_smt(roots: &Vec<I64>, tm: &Vec<I64>, ta: &Vec<I64>, stk: &mut Vec<I64>) {
+    let nt: I64 = tm.len() / 9;
+    let mut seen: Vec<I64> = Vec::new();
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < nt {
+        seen.push(0);
+        i = i + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < roots.len() {
+        stk.push(roots[i]);
+        i = i + 1;
+    }
+    @invariant(true)
+    while stk.len() > 0 {
+        let n: I64 = stk.pop();
+        if seen[n] == 0 {
+            seen[n] = 1;
+            let op: I64 = top(tm, n);
+            if op != 1 && op != 2 {
+                let na: I64 = tna(tm, n);
+                let mut j: I64 = 0;
+                @invariant(j >= 0)
+                while j < na {
+                    stk.push(targ(tm, ta, n, j));
+                    j = j + 1;
+                }
+            }
+        }
+    }
+    println("(set-logic QF_BV)");
+    i = 1;
+    @invariant(i >= 1)
+    while i < nt {
+        if seen[i] == 1 || top(tm, i) == 2 {
+            let op: I64 = top(tm, i);
+            if op == 2 {
+                print("(declare-fun v");
+                print_int(i);
+                print(" () ");
+                print_sort(i, tm);
+                println(")");
+            } else if op != 1 {
+                print("(define-fun t");
+                print_int(i);
+                print(" () ");
+                print_sort(i, tm);
+                print(" ");
+                let na: I64 = tna(tm, i);
+                if op == 70 {
+                    print("((_ extract ");
+                    print_int(tia(tm, i));
+                    print(" ");
+                    print_int(tib(tm, i));
+                    print(") ");
+                    print_ref(targ(tm, ta, i, 0), tm, ta);
+                    print(")");
+                } else if op == 72 {
+                    print("((_ sign_extend ");
+                    print_int(tia(tm, i));
+                    print(") ");
+                    print_ref(targ(tm, ta, i, 0), tm, ta);
+                    print(")");
+                } else if op == 80 {
+                    // val + sum of c_j * t_j
+                    let w: I64 = twd(tm, i);
+                    print("(bvadd #b");
+                    let mut k: I64 = w - 1;
+                    @invariant(true)
+                    while k >= 0 {
+                        print_int((tval(tm, i) >> k) & 1);
+                        k = k - 1;
+                    }
+                    let mut j: I64 = 0;
+                    @invariant(j >= 0)
+                    while j < na {
+                        print(" (bvmul #b");
+                        k = w - 1;
+                        @invariant(true)
+                        while k >= 0 {
+                            print_int((tcf(tm, ta, i, j) >> k) & 1);
+                            k = k - 1;
+                        }
+                        print(" ");
+                        print_ref(targ(tm, ta, i, j), tm, ta);
+                        print(")");
+                        j = j + 1;
+                    }
+                    print(")");
+                } else {
+                    print("(");
+                    print_opname(op);
+                    let mut j: I64 = 0;
+                    @invariant(j >= 0)
+                    while j < na {
+                        print(" ");
+                        print_ref(targ(tm, ta, i, j), tm, ta);
+                        j = j + 1;
+                    }
+                    print(")");
+                }
+                println(")");
+            }
+        }
+        i = i + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < roots.len() {
+        print("(assert ");
+        print_ref(roots[i], tm, ta);
+        println(")");
+        i = i + 1;
+    }
+    println("(check-sat)");
 }
 
 // ---- constants and input ----
@@ -1343,12 +3817,33 @@ fn push_frame(k: I64, h: I64, o: I64, a: I64, bb: I64, s: I64, fk: &mut Vec<I64>
 }
 
 fn main() -> I32 {
-    if args_len() != 2 && args_len() != 3 {
-        println("usage: bvblast PROBLEM.smt2 FORMULA.cnf [MAP]");
+    // -raw first: every term as written, no rules and no values put in;
+    // -smt: the problem after the rules, as SMT-LIB on standard output,
+    // instead of the CNF; -smt1: the same without the values put in
+    let mut ai: I64 = 0;
+    let mut rules: I64 = 1;
+    let mut smt: I64 = 0;
+    if args_len() >= 1 {
+        let f: Vec<U8> = arg(0);
+        if f.len() == 4 && (f[0] as I64) == 45 && (f[1] as I64) == 114 && (f[2] as I64) == 97 && (f[3] as I64) == 119 {
+            rules = 0;
+            ai = 1;
+        }
+        if f.len() >= 4 && (f[0] as I64) == 45 && (f[1] as I64) == 115 && (f[2] as I64) == 109 && (f[3] as I64) == 116 {
+            smt = 1;
+            if f.len() == 5 {
+                smt = 2;
+            }
+            ai = 1;
+        }
+    }
+    let nargs: I64 = args_len() - ai;
+    if nargs != 2 && nargs != 3 {
+        println("usage: bvblast [-raw] PROBLEM.smt2 FORMULA.cnf [MAP]");
         return 2;
     }
-    let name: Vec<U8> = arg(0);
-    let oname: Vec<U8> = arg(1);
+    let name: Vec<U8> = arg(ai);
+    let oname: Vec<U8> = arg(ai + 1);
     let b: Vec<U8> = read_file(&name);
     let n: I64 = b.len();
 
@@ -1541,11 +4036,25 @@ fn main() -> I32 {
     let mut frb: Vec<I64> = Vec::new();
     let mut par: Vec<I64> = Vec::new();
 
-    // Nodes, clauses, the gate table, scratch words.
-    let mut noff: Vec<I64> = Vec::new();
-    let mut nw: Vec<I64> = Vec::new();
-    let mut nbool: Vec<I64> = Vec::new();
-    let mut pool: Vec<I64> = Vec::new();
+    // Terms (term 0 the placeholder holding whether the rules are on),
+    // their table, scratch; clauses, the gate table, scratch words.
+    let mut tm: Vec<I64> = Vec::new();
+    i = 0;
+    @invariant(i >= 0)
+    while i < 9 {
+        tm.push(0);
+        i = i + 1;
+    }
+    tm[5] = rules;
+    let mut ta: Vec<I64> = Vec::new();
+    let mut th: Vec<I64> = Vec::new();
+    i = 0;
+    @invariant(i >= 0)
+    while i < 65536 {
+        th.push(0);
+        i = i + 1;
+    }
+    let mut sc: Vec<I64> = Vec::new();
     let mut cl: Vec<I64> = Vec::new();
     let mut g: Vec<I64> = Vec::new();
     g.push(2);
@@ -1568,6 +4077,7 @@ fn main() -> I32 {
     let mut vg: Vec<I64> = Vec::new();
     let mut vh: Vec<I64> = Vec::new();
     let mut vi: Vec<I64> = Vec::new();
+    let mut vj: Vec<I64> = Vec::new();
     let mut dg: Vec<I64> = Vec::new();
     let mut srt: Vec<I64> = Vec::new();
 
@@ -1639,12 +4149,11 @@ fn main() -> I32 {
                                 if nx < 0 || nx >= ntok || tk[nx] != 2 || sop[sy] != 0 || sbind[sy] >= 0 {
                                     err = 1;
                                 } else {
-                                    va.clear();
-                                    let mut k: I64 = 0;
-                                    @invariant(k >= 0)
-                                    while k < srt[0] {
-                                        va.push(0 - 1);
-                                        k = k + 1;
+                                    let mut z0: I64 = 0;
+                                    if srt[1] == 1 {
+                                        z0 = mkc(1, 1, 0, &mut sc, &mut tm, &mut ta, &mut th);
+                                    } else {
+                                        z0 = mkfill(srt[0], 0, &mut sc, &mut tm, &mut ta, &mut th);
                                     }
                                     par.push(sy);
                                     par.push(srt[0]);
@@ -1652,7 +4161,7 @@ fn main() -> I32 {
                                     scope.push(sy);
                                     scope.push(sbind[sy]);
                                     scope.push(spos[sy]);
-                                    sbind[sy] = mk(srt[1], &va, &mut noff, &mut nw, &mut nbool, &mut pool);
+                                    sbind[sy] = z0;
                                     spos[sy] = cb;
                                     np = np + 1;
                                     pp = nx + 1;
@@ -1717,7 +4226,7 @@ fn main() -> I32 {
                                         } else if const_dec(&b, s0 + 2, e0, w, &mut va, &mut dg) != 0 {
                                             err = 1;
                                         } else {
-                                            atom = mk(0, &va, &mut noff, &mut nw, &mut nbool, &mut pool);
+                                            atom = mkclits(&va, &mut sc, &mut tm, &mut ta, &mut th);
                                             tt = tt + 5;
                                         }
                                     }
@@ -1772,9 +4281,7 @@ fn main() -> I32 {
                                 let mut efi: I64 = 0 - 1;
                                 let mut enb: I64 = 0;
                                 if kind == 1 {
-                                    let r: I64 = build(fop[f], fa[f], fb[f], &vs, hh, &mut noff, &mut nw, &mut nbool, &mut pool,
-                                                       &mut cl, &mut g, &mut ht, &mut hx, &mut va, &mut vb, &mut vc, &mut vd,
-                                                       &mut ve, &mut vf, &mut vg, &mut vh, &mut vi);
+                                    let r: I64 = mk_app(fop[f], fa[f], fb[f], &vs, hh, &mut sc, &mut tm, &mut ta, &mut th);
                                     if r < 0 {
                                         err = 1;
                                     } else {
@@ -1835,7 +4342,7 @@ fn main() -> I32 {
                                         @invariant(q >= 0)
                                         while q < m {
                                             let a: I64 = vs[hh + q];
-                                            if nw[a] != par[off + 3 * q + 1] || nbool[a] != par[off + 3 * q + 2] {
+                                            if twd(&tm, a) != par[off + 3 * q + 1] || tbo(&tm, a) != par[off + 3 * q + 2] {
                                                 err = 1;
                                             }
                                             q = q + 1;
@@ -1886,9 +4393,9 @@ fn main() -> I32 {
                             if nf > base && fk[nf - 1] == 3 {
                                 err = 1;
                             } else if o == 25 {
-                                atom = mk1(1, 1, &mut noff, &mut nw, &mut nbool, &mut pool);
+                                atom = mkc(1, 1, 1, &mut sc, &mut tm, &mut ta, &mut th);
                             } else if o == 26 {
-                                atom = mk1(1, 0 - 1, &mut noff, &mut nw, &mut nbool, &mut pool);
+                                atom = mkc(1, 1, 0, &mut sc, &mut tm, &mut ta, &mut th);
                             } else if sbind[sy] >= 0 && spos[sy] >= cb {
                                 atom = sbind[sy];
                             } else if gbind[sy] >= 0 {
@@ -1907,7 +4414,7 @@ fn main() -> I32 {
                             if e1 != 0 {
                                 err = 1;
                             } else {
-                                atom = mk(0, &va, &mut noff, &mut nw, &mut nbool, &mut pool);
+                                atom = mkclits(&va, &mut sc, &mut tm, &mut ta, &mut th);
                             }
                             tt = tt + 1;
                         } else if k == 7 {
@@ -1958,7 +4465,7 @@ fn main() -> I32 {
                             if done == 1 {
                                 let r: I64 = vs[vs.len() - 1];
                                 let fi: I64 = fop[f];
-                                if nw[r] != frw[fi] || nbool[r] != frb[fi] {
+                                if twd(&tm, r) != frw[fi] || tbo(&tm, r) != frb[fi] {
                                     err = 1;
                                 }
                                 @invariant(true)
@@ -1992,12 +4499,12 @@ fn main() -> I32 {
                     if tt >= ntok || tk[tt] != 2 {
                         err = 1;
                     } else if cmd == 7 {
-                        if nbool[r] != 1 {
+                        if tbo(&tm, r) != 1 {
                             err = 1;
                         } else {
-                            roots.push(pool[noff[r]]);
+                            roots.push(r);
                         }
-                    } else if nbool[r] != srt[1] || nw[r] != srt[0] || gbind[dsym] >= 0 || fdef[dsym] >= 0 || sop[dsym] != 0 {
+                    } else if tbo(&tm, r) != srt[1] || twd(&tm, r) != srt[0] || gbind[dsym] >= 0 || fdef[dsym] >= 0 || sop[dsym] != 0 {
                         err = 1;
                     } else if np > 0 {
                         fdef[dsym] = fbody.len();
@@ -2042,14 +4549,8 @@ fn main() -> I32 {
                     if nx < 0 || nx >= ntok || tk[nx] != 2 || gbind[sy] >= 0 || fdef[sy] >= 0 || sop[sy] != 0 {
                         err = 1;
                     } else {
-                        va.clear();
-                        let mut k: I64 = 0;
-                        @invariant(k >= 0)
-                        while k < srt[0] {
-                            va.push(newvar(&mut g));
-                            k = k + 1;
-                        }
-                        gbind[sy] = mk(srt[1], &va, &mut noff, &mut nw, &mut nbool, &mut pool);
+                        let s0: I64 = sc.len();
+                        gbind[sy] = tget(2, srt[0], srt[1], 0, sy, 0, 0, &sc, s0, &mut tm, &mut ta, &mut th);
                         decl.push(sy);
                         t = nx + 1;
                     }
@@ -2083,9 +4584,56 @@ fn main() -> I32 {
         return err as I32;
     }
 
+    // With the rules on, values of declared constants put in; then the
+    // assertions blasted, and (for the map) the declared constants' terms.
+    let mut track: Vec<I64> = Vec::new();
+    if nargs == 3 {
+        i = 0;
+        @invariant(i >= 0)
+        while i < decl.len() {
+            track.push(gbind[decl[i]]);
+            i = i + 1;
+        }
+    }
+    let mut stk: Vec<I64> = Vec::new();
+    if rules == 1 && smt != 2 {
+        let mut nm: Vec<I64> = Vec::new();
+        let mut vsub: Vec<I64> = Vec::new();
+        let mut mark: Vec<I64> = Vec::new();
+        simplify(&mut roots, &mut track, &mut nm, &mut vsub, &mut mark, &mut stk, &mut sc, &mut tm, &mut ta, &mut th);
+    }
+    if smt > 0 {
+        print_smt(&roots, &tm, &ta, &mut stk);
+        return 0;
+    }
+    let mut bm: Vec<I64> = Vec::new();
+    let mut lp: Vec<I64> = Vec::new();
+    let mut rl: Vec<I64> = Vec::new();
+    let mut sk: Vec<I64> = Vec::new();
+    let mut st: Vec<I64> = Vec::new();
+    let mut sub: Vec<I64> = Vec::new();
+    sum_table(&tm, &ta, &mut sk, &mut st);
+    i = 0;
+    @invariant(i >= 0)
+    while i < roots.len() {
+        let o: I64 = blast(roots[i], &tm, &ta, &mut bm, &mut lp, &mut stk, &mut cl, &mut g, &mut ht, &mut hx,
+                           &mut va, &mut vb, &mut vc, &mut vd, &mut ve, &mut vf, &mut vg, &mut vh, &mut vi, &mut vj,
+                           &sk, &st, &mut sub);
+        rl.push(lp[o]);
+        i = i + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < track.len() {
+        let o: I64 = blast(track[i], &tm, &ta, &mut bm, &mut lp, &mut stk, &mut cl, &mut g, &mut ht, &mut hx,
+                           &mut va, &mut vb, &mut vc, &mut vd, &mut ve, &mut vf, &mut vg, &mut vh, &mut vi, &mut vj,
+                           &sk, &st, &mut sub);
+        i = i + 1;
+    }
+
     // DIMACS: the true variable, the assertions, then the gates' clauses.
     let nvars: I64 = g[0] - 1;
-    let ncl: I64 = g[1] + 1 + roots.len();
+    let ncl: I64 = g[1] + 1 + rl.len();
     let mut out: Vec<U8> = Vec::new();
     out.push(112);
     out.push(32);
@@ -2103,8 +4651,8 @@ fn main() -> I32 {
     out.push(10);
     i = 0;
     @invariant(i >= 0)
-    while i < roots.len() {
-        put_int(&mut out, roots[i]);
+    while i < rl.len() {
+        put_int(&mut out, rl[i]);
         out.push(32);
         out.push(48);
         out.push(10);
@@ -2135,23 +4683,24 @@ fn main() -> I32 {
     print(" clauses ");
     print_int(ncl);
     println("");
-    if args_len() == 3 {
+    if nargs == 3 {
         out.clear();
         i = 0;
         @invariant(i >= 0)
         while i < decl.len() {
             let sy: I64 = decl[i];
-            let nd: I64 = gbind[sy];
-            if nbool[nd] == 1 {
+            let nd: I64 = track[i];
+            if tbo(&tm, nd) == 1 {
                 out.push(48);
             } else {
-                put_int(&mut out, nw[nd]);
+                put_int(&mut out, twd(&tm, nd));
             }
             let mut k: I64 = 0;
+            let lim7: I64 = twd(&tm, nd);
             @invariant(k >= 0)
-            while k < nw[nd] {
+            while k < lim7 {
                 out.push(32);
-                put_int(&mut out, pool[noff[nd] + k]);
+                put_int(&mut out, lp[bm[nd] + k]);
                 k = k + 1;
             }
             out.push(32);
@@ -2164,7 +4713,7 @@ fn main() -> I32 {
             out.push(10);
             i = i + 1;
         }
-        let mname: Vec<U8> = arg(2);
+        let mname: Vec<U8> = arg(ai + 2);
         write_file(&mname, &out);
     }
     return 0;

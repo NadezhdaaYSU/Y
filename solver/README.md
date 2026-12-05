@@ -236,6 +236,8 @@ shrinks 42% of learnt literals, among much else).
 ```sh
 target/release/Y solver/bvblast.ysu -o bvblast
 ./bvblast PROBLEM.smt2 FORMULA.cnf MAP   # then cdcl and lrat_check as above
+./bvblast -raw PROBLEM.smt2 FORMULA.cnf  # without the word-level rules
+./bvblast -smt PROBLEM.smt2 FORMULA.cnf  # the terms after the rules, as SMT-LIB
 ```
 
 It turns an SMT-LIB 2 QF_BV problem into CNF that is satisfiable exactly
@@ -263,11 +265,16 @@ so a model of the CNF gives the constants' values.
   a function called before its definition (so none calls itself),
   `:named` inside a function's body, `push`/`pop`, `check-sat-assuming`,
   more than one `check-sat`, an assertion after it, none at all.
-- **How:** each term is a vector of literals; each operator a circuit of
-  Tseitin gates (AND, XOR, multiplexer). A gate with a constant input is
-  folded, and the same gate asked for twice is made once (a hash table),
-  so a ground term makes no clauses at all. Adders ripple; multiplication
-  adds shifted rows; division restores (dividing by 0 gives all ones and
+- **How:** the problem is read into word-level terms, each made once (a
+  hash table finds it again) and simplified by the rules below as it is
+  made. Then only the terms the assertions need are bit-blasted: each a
+  vector of literals, each operator a circuit of Tseitin gates (AND, XOR,
+  multiplexer). A gate with a constant input is folded, and the same gate
+  asked for twice is made once (a hash table), so a ground term makes no
+  clauses at all. Adders ripple; a product by a constant is a sum of
+  signed digits (plus or minus 2^j, no two next to each other), so a
+  coefficient such as 2^63 - 1 costs one adder; other products add
+  shifted rows; division restores (dividing by 0 gives all ones and
   the dividend, as SMT-LIB defines it); the signed forms follow SMT-LIB's
   definitions on the magnitudes; shifts are a barrel of `log2(w)` stages
   plus "some higher bit set". Terms are parsed with an explicit stack, so
@@ -275,57 +282,157 @@ so a model of the CNF gives the constants' values.
   at its definition with every parameter 0 (so a malformed body is refused
   even if it is never called; constant inputs make no clauses), then again
   at each call with the parameters bound to the arguments. 3,000 nested
-  `let`s of 64-bit operations (including division) make 11.4 million
-  variables and 48.7 million clauses in 4.8 s.
+  `let`s of 64-bit operations (including division) made 11.4 million
+  variables and 48.7 million clauses in 4.8 s at commit 230dd78, before
+  the rules.
+
+### The word-level rules
+
+Every rule rewrites a term to one equal to it for every value of the
+declared constants. They are on unless `-raw` is given; with `-raw` each
+term is blasted as written.
+
+- **Sums.** At widths up to 64, `bvadd`, `bvsub`, `bvneg` and `bvmul` by a
+  constant make one sum mod 2^w: a constant plus each term times its
+  coefficient, the terms in a fixed order, no coefficient 0. So `x + y - x`
+  is `y`, `~x` in a sum is `-x - 1`, and `(3 x)(5 y)` is `15 (x y)`. Wider
+  terms stay `bvadd`, `bvsub`, `bvneg` and `bvmul`.
+- **Equalities.** `a = b` of sums becomes one normal form of `a - b = 0`.
+  `c t = k` with `c = 2^z c'`, `c'` odd, is false unless `2^z` divides `k`;
+  otherwise it fixes the low `w - z` bits of `t`. A concat against a
+  concat or a constant is split into its parts.
+- **Comparisons.** When the high bits of both sides are constants, they
+  decide unless they are equal.
+- **Bits.** Shifts and rotations by a constant, and division or remainder
+  by a power of 2, become extract and concat. An extract goes through
+  concat, sign_extend and other extracts. It goes into `ite`, `bvand`,
+  `bvor` and `bvxor` only when an arm or operand is a constant, and never
+  into a sum: pushed into every such term, each bit range taken of a
+  shared tree made a copy of the tree, and picorv32_mutCY took 5.7 GB and
+  15 s against 115 MB and 0.35 s, servers_slapd_a_vc149789 7.9 million
+  variables against 0.96 million.
+- **Booleans and constants.** `and` is flattened and sorted, `x and not x`
+  is false, `not not x` is `x`, and operators on constants are folded.
+
+**Values put in.** Then come rounds. An assertion that is a Bool constant
+`x`, or `not x`, or `x = t`, gives `x` a value. So does `a = b` when a
+declared constant `x` has an odd coefficient in it: it is solved for `x`
+with the inverse of that coefficient mod 2^w. Every assertion is then made
+again with the values in, until a round finds nothing new (100 rounds at
+most). A value must not lead back to its own constant (`x = y + 1` and
+`y = x + 1`), so after each round one depth-first search (`drop_cycles`)
+finds such cycles and takes one value off each. Taking a value off is
+always sound, since the equality it came from is still asserted. A search
+of 1,024 steps (`near`) only hints which constant should get the value.
+MAP still gives every declared constant's value, those put in included.
+On laby_22_22_08.lp (876,000 equalities), checking each value against the
+ones before it did not finish its first round in 300 s; with the one
+search a round, the whole file is blasted in 4.4 s.
+
+**Sums blasted from shorter sums.** A sum whose pairs (term, coefficient)
+are another sum's plus one is blasted as that sum plus the one term.
+Otherwise partial sums, each used on its own, each got a full chain of
+adders: Sage2/bench_13659 gave 490,818 variables without this, 46,338
+with it, and 88,920 for its `bvadd`s as written.
+
+`-smt` prints the terms after the rules as SMT-LIB, to check the rules
+with another solver and to count terms (a copy of a shared tree does not
+show in the CNF, since its gates are shared, but it does show here).
+`-smt1` prints them without the values put in.
+
+### Tests
 
 `tests/bvblast.rs` checks it against an evaluator of the SMT-LIB
-semantics written in the test (Rust, independent of the Y code):
+semantics written in the test (Rust, independent of the Y code). Every
+case runs twice, with the rules and with `-raw`; every UNSAT proof must
+pass `lrat_check`, and every model must make every clause true:
 
 - 250 random ground terms of every operator, widths 1 to 64: each equal to
   its value is satisfiable, and different from it unsatisfiable;
 - 300 random formulas over at most 12 bits of constants (Bool and
   bit-vectors, `let`s that shadow other `let`s and declared names,
   `:named`, n-ary forms): the answer is the one trying every assignment
-  gives, every UNSAT proof passes `lrat_check`, and every model, read back
-  through MAP, makes every assertion true;
+  gives, and every model, read back through MAP, makes every assertion
+  true;
 - 200 random formulas of the same kind with 1 to 3 functions defined
   first (parameters of both sorts, often named as a declared constant or a
   `let`'s name; bodies with `let`s and calls of earlier functions): calls
   in assertions, in arguments and inside `let`s that hide a declared
   constant the body may use, decided the same way;
+- 400 random formulas made for the rules, decided the same way: sums with
+  a term repeated or negated, products by 0, 1, all ones, powers of two
+  and the top bit, shifts and divisions by constants, extracts of sums,
+  products and concats, extensions, comparisons, and `x = t` for a
+  declared `x` (values put in);
 - 94 hand-written cases: `let` scoping, names, commands skipped and
   refused, malformed input, `(_ bvN W)` past 64 bits, division by zero in
   all five forms, shifts by the width or more, a 100-bit shift, n-ary
   `bvsub`, `=`, `distinct` and `=>`; for functions, which names a body
   sees (a parameter hiding a declared name, the caller's `let`s hidden,
   one body's names not left to the next call), argument order, calls in
-  calls, and each way a definition or a call is refused.
+  calls, and each way a definition or a call is refused;
+- 83 hand-written cases for the rules, each answer checked with z3 5.0.0
+  first: values that come back to their own constant, coefficients with
+  negative signed digits and 2^63, odd and even coefficients solved for,
+  shifts by constants with high bits set, divisions by 1 and 2^63, terms
+  past 64 bits (which stay operators, not sums), bits taken out of a
+  bitwise term with a constant, sums blasted from shorter sums with
+  constants and coefficients that differ; a model from either mode, its
+  values asserted, must be satisfiable through the other;
+- three size checks, since some breaks keep every answer right but make
+  far larger CNFs: a product by a sparse constant costs at most twice a
+  plain adder; ite, bitwise and sum trees of 8 leaves read through 57
+  windows of 8 bits make at most 4 terms a window (counted in `-smt`'s
+  output), and a ring `x_i = x_(i+1) + 1` of 8 leaves fewer than 64
+  variables; 40 partial sums cost at most twice their `bvadd`s as
+  written.
 
-74 deliberate breaks each fail these tests: 47 in the operators and
-scoping (a wrong carry, borrow, sign, fold, Tseitin clause, hash key or
-`let` scope, among others) and 27 in functions (a body seeing the caller's
-`let`s, a name's scope or context not restored after a body, an argument's
-number or sort unchecked, parameters bound in the wrong order, among
-others).
+170 deliberate breaks, made one at a time, were run against these
+tests. 74 are the bit-blaster's from before the rules (a wrong carry,
+borrow, sign, fold, Tseitin clause, hash key or `let` scope; a body seeing
+the caller's `let`s, an argument's number or sort unchecked, among
+others), moved to where that code is now. 96 are in the rules (a sign in
+a sum, a normal form, an inverse, the bits an extract or shift takes, a
+value put in or rebuilt, a signed digit, the cycle search, the reuse of a
+shorter sum, an extract pushed into every ite, among others). 167 fail
+the tests. The other 3 are in `drop_cycles`: the search for the value to
+take off starting one place too low, terms left marked after a value is
+taken off, and the count of values taken off not subtracted. None can
+make an answer wrong, since taking a value off is always sound: they take
+off more values or add rounds, and a cycle the first left in place would
+make the rebuild run out of memory, not answer.
 
 What is trusted grows: the bit-blaster is tested, not proved. An LRAT proof
 shows the CNF has no model; that the CNF says what the problem says rests
 on `bvblast.ysu` and its tests. Lean's `bv_decide` has a proved
 bit-blaster, and so does not trust this step.
 
+### Measured
+
 On all 2,540 QF_BV problems of SMT-COMP 2026, run on one machine beside
 six of that year's entries (their submissions, from Zenodo) under the
 same limits (60 s, 6 GB, 4 at a time), the files solved were: Bitwuzla-MachBV 2,467, Bitwuzla 2,461, Yices2 2,422
 (with 3 wrong answers, as in the competition), Z3-GEX 2,341, cvc5 2,313,
 ours 2,303 (no wrong answer, all 1,148 UNSAT proofs checked), bv_decide
-2,048. The solver of commit 5047b15 solved 2,186. Setup, raw results and
-scripts: `check/qf_bv_2026_fair_2026-12-04/`.
+2,048. The solver of commit 5047b15 solved 2,186. This was before the
+word-level rules. Setup, raw results and scripts:
+`check/qf_bv_2026_fair_2026-12-04/`.
+
+On 344 of those problems (300 at random and the 51 that 6f5f3b7 lost to
+Bitwuzla, 7 in both), every file was blasted with the rules and with
+`-raw`, in at most 6.9 s. With the rules the CNFs have 0.451 of the
+variables and 0.551 of the clauses in all (0.262 and 0.325 on the files
+picked at random); 310 files are smaller, 23 the same and 11 larger (see
+Not yet). On the 51 lost files, 30 s each, `cdcl` answers 10 with the
+rules against 1 without, and CaDiCaL 26 against 17 on the same CNFs, with
+no wrong answer and no two answers that disagree. Setup, raw results and
+scripts: `check/qf_bv_rules_2026-12-05/`.
 
 On a sample of 290 SMT-LIB 2025 QF_BV problems (at most 6 from each of the
-56 families), 60 s each: ours solved 161, z3 5.0.0 199, with no wrong
-answer and all 98 UNSAT proofs checked. z3 wins mostly by rewriting terms
-at the word level before any search, which this bit-blaster does not do.
-Setup, raw results and scripts: `check/qf_bv_sample_2026-12-03/`.
+56 families), 60 s each, before the rules: ours solved 161, z3 5.0.0 199,
+with no wrong answer and all 98 UNSAT proofs checked. z3 won mostly by
+rewriting terms at the word level before any search. Setup, raw results
+and scripts: `check/qf_bv_sample_2026-12-03/`.
 
 ## Not yet
 
@@ -338,5 +445,14 @@ Setup, raw results and scripts: `check/qf_bv_sample_2026-12-03/`.
   clause shrinking or local search, all of which CaDiCaL has.
 - The checker's speed against `lrat-check` or `cake_lpr` is not recorded.
 - The bit-blaster: no uninterpreted functions, no `push`/`pop`, no
-  incremental solving, no word-level simplification before blasting (z3
-  and Bitwuzla rewrite a great deal first), no proof that it is right.
+  incremental solving, no proof that it is right. Its word-level rules are
+  far fewer than z3's or Bitwuzla's.
+- A sum is blasted flat, so it loses the sharing it had as written. A
+  polynomial in Horner form (`(x 113 + y) 113 + z`, Sage2/bench_5116)
+  becomes coefficients such as `113^k` mod 2^32, of 10.5 signed digits on
+  average, where a Horner step costs 3 adders; sums built of shared sums
+  blast those sums again inside each one (servers_slapd_a_vc149789). 11
+  of the 344 files above make a larger CNF with the rules than without,
+  at most 2.14 times.
+- The SAT search: on the CNFs of the 51 files above, made with the rules,
+  CaDiCaL answers 17 in 30 s that `cdcl` does not.

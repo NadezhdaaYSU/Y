@@ -1,0 +1,78 @@
+files 344
+raw exit codes {'0': 344}
+rules exit codes {'0': 344}
+all          344 files: variables 138346661 -> 62381197 (0.451), clauses 511970182 -> 281971534 (0.551)
+random only  293 files: variables 96670217 -> 25321108 (0.262), clauses 330970733 -> 107432847 (0.325)
+51 lost       51 files: variables 41676444 -> 37060089 (0.889), clauses 180999449 -> 174538687 (0.964)
+rules fewer variables on 310 same on 23 more on 11
+  more: Sage2/bench_5116.smt2                                                      37563 ->     80483 (2.14)
+  more: spear/openldap_v2.3.35/servers_slapd_a_vc149789.smt2                      493882 ->    947218 (1.92)
+  more: Sage2/bench_11736.smt2                                                     19204 ->     32891 (1.71)
+  more: Sage2/bench_11124.smt2                                                     60066 ->     91920 (1.53)
+  more: Sage2/bench_10946.smt2                                                     15796 ->     23705 (1.50)
+  more: brummayerbiere3/isqrtadd.smt2                                               4259 ->      6163 (1.45)
+  more: Sage2/bench_6633.smt2                                                     203314 ->    243400 (1.20)
+  more: sage/app7/bench_4875.smt2                                                   4046 ->      4730 (1.17)
+  more: Sage2/bench_11677.smt2                                                      3083 ->      3335 (1.08)
+  more: Sage2/bench_8562.smt2                                                      56882 ->     60044 (1.06)
+  more: Sage2/bench_10144.smt2                                                    223950 ->    227711 (1.02)
+raw seconds in all 42.7, slowest: brummayerbiere4/unconstrained09.smt2 6.542 s 6068 MB, mcm/184.smt2 2.890 s 2020 MB, asp/Labyrinth/laby_22_22_08.lp.smt2 2.258 s 1935 MB
+rules seconds in all 33.1, slowest: brummayerbiere4/unconstrained09.smt2 6.917 s 6068 MB, asp/Labyrinth/laby_22_22_08.lp.smt2 4.422 s 2190 MB, mcm/184.smt2 2.513 s 1784 MB
+family                                   files     raw vars   rules vars  ratio
+Sage2                                       96     19535687      6845395  0.350
+sage                                        69     41354793       309810  0.007
+20221012-MCMPC                              50       332342       278027  0.837
+spear                                       25      5741363      3611028  0.629
+bruttomesso                                 15      1017744      1000700  0.983
+20190311-bv-term-small-rw-Noetzli           12        38894        21726  0.559
+asp                                         10      6864802      3897893  0.568
+log-slicing                                 10      3263766      1607758  0.493
+float                                        8      2848408      2399189  0.842
+uclid                                        8     10646266       366548  0.034
+20210312-Bouvier                             7      3653880      3653880  1.000
+mcm                                          7      9091930      5833637  0.642
+20230221-oisc-gurtner                        6      3125545      2151022  0.688
+20210219-Sydr                                4       120639        85537  0.709
+brummayerbiere2                              3       542310       542310  1.000
+pspace                                       3       442581       400415  0.905
+20220315-ecrw                                2      7078914      7078914  1.000
+brummayerbiere3                              2         5868         7772  1.324
+2019-Wolf-fmbench                            1       399779       148605  0.372
+20221214-p4dfa-XiaoqiChen                    1       550904       471794  0.856
+20230224-grsbits-truby                       1        96063        90752  0.945
+20230321-UltimateAutomizerSvcomp2023         1         7223         5457  0.756
+bmc-bv-svcomp14                              1        94837        85388  0.900
+brummayerbiere4                              1     21485590     21485590  1.000
+wienand-cav2008                              1         6533         2050  0.314
+
+solve rows 204 files 51
+answers against the file's status: wrong 0 []
+files where two answers disagree: 0 []
+files with no known status: 2
+raw   cadical answered 17 of 51 (sat 3, unsat 14), seconds on those 106.7
+raw   ours    answered  1 of 51 (sat 0, unsat 1), seconds on those 28.3
+rules cadical answered 26 of 51 (sat 7, unsat 19), seconds on those 211.6
+rules ours    answered 10 of 51 (sat 5, unsat 5), seconds on those 77.8
+ours with the rules, not without: ['2019-Wolf-fmbench/2019A/picorv32_mutCY_QF_BV_NONINCR.smt2', '20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_618.smt2', '20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_619.smt2', '20210219-Sydr/master/jasper/predicate_82.smt2', 'Sage2/bench_12069.smt2', 'Sage2/bench_12155.smt2', 'Sage2/bench_13633.smt2', 'Sage2/bench_15866.smt2', 'Sage2/bench_16197.smt2']
+ours without the rules, not with: []
+CaDiCaL on our rules CNF, not ours on it: 17
+ours on the rules CNF, not CaDiCaL: ['2019-Wolf-fmbench/2019A/picorv32_mutCY_QF_BV_NONINCR.smt2']
+family                                   files ours raw ours rules CaDiCaL raw CaDiCaL rules
+Sage2                                        8        0          5           2             6
+20190311-bv-term-small-rw-Noetzli            4        0          2           2             4
+20210312-Bouvier                             4        0          0           0             0
+20230221-oisc-gurtner                        4        0          0           0             1
+bruttomesso                                  4        0          0           4             4
+log-slicing                                  4        0          0           2             3
+mcm                                          4        1          1           3             3
+float                                        3        0          0           0             1
+pspace                                       3        0          0           0             0
+20220315-ecrw                                2        0          0           0             0
+asp                                          2        0          0           2             2
+brummayerbiere2                              2        0          0           0             0
+brummayerbiere3                              2        0          0           1             1
+2019-Wolf-fmbench                            1        0          1           0             0
+20210219-Sydr                                1        0          1           1             1
+20230224-grsbits-truby                       1        0          0           0             0
+brummayerbiere4                              1        0          0           0             0
+wienand-cav2008                              1        0          0           0             0

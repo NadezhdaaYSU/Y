@@ -282,3 +282,51 @@ fn arithmetic_on_booleans_is_done_at_a_real_width() {
         }
     }
 }
+
+#[test]
+fn a_literal_shifted_past_its_width_is_refused() {
+    // An integer literal shifted by a literal is typed i32 whatever the
+    // context, so `let m: I64 = 1 << 63;` became `shl i32 1, 63`, which is
+    // poison: clang folded it to whatever it liked and the program ran. The
+    // solver's bit-blaster built 2^63 this way and answered UNSAT on a
+    // satisfiable problem. The backend now refuses the shift; the same value
+    // through a typed local is still built, and runs.
+    for (name, src) in [
+        ("shl63", "fn main() -> I32 {\n    let m: I64 = 1 << 63;\n    if m < 0 {\n        return 1;\n    }\n    return 2;\n}\n"),
+        ("shl32", "fn main() -> I32 {\n    let m: I64 = 1 << 32;\n    return (m >> 32) as I32;\n}\n"),
+        ("shr40", "fn main() -> I32 {\n    let m: I64 = 5 >> 40;\n    return m as I32;\n}\n"),
+    ] {
+        let dir = std::env::temp_dir().join(format!("y_intw_{}_{}", std::process::id(), name));
+        std::fs::create_dir_all(&dir).expect("temp dir");
+        let path = dir.join(format!("{}.ysu", name));
+        std::fs::write(&path, src).expect("write source");
+        let out = Command::new(env!("CARGO_BIN_EXE_Y"))
+            .arg(&path)
+            .arg("--emit-llvm")
+            .current_dir(PathBuf::from(env!("CARGO_MANIFEST_DIR")))
+            .output()
+            .expect("run Y");
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(!out.status.success(), "`{name}` was accepted:\n{src}\n{text}");
+        assert!(
+            text.contains("[LLVM host backend]") && text.contains("is undefined"),
+            "`{name}` was refused, but not for the shift:\n{text}"
+        );
+    }
+    for (src, want) in [
+        ("let one: I64 = 1;\n    let m: I64 = one << 63;\n    if m < 0 {\n        return 1;\n    }\n    return 2;", 1),
+        ("let one: I64 = 1;\n    let m: I64 = one << 33;\n    return (m >> 30) as I32;", 8),
+        ("return 1 << 4;", 16),
+        ("return (1 << 31) >> 31;", 255),
+    ] {
+        let program = format!("fn main() -> I32 {{\n    {src}\n}}\n");
+        match run_program("typed_shift", &program) {
+            Some(v) => assert_eq!(v, want, "in:\n{program}"),
+            None => eprintln!("SKIP typed_shift: could not build (clang missing?)"),
+        }
+    }
+}

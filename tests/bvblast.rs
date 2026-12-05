@@ -5,7 +5,10 @@
 //! their value, random formulas over a few small constants are decided by
 //! trying every assignment, and every SAT answer's model (read back through
 //! the bit-blaster's map of constants to literals) must make the problem's
-//! assertions true.
+//! assertions true. Every problem goes through the bit-blaster twice: with
+//! its word-level rules and the values of declared constants put in (the
+//! default), and with `-raw` (every term blasted as written), so the rules
+//! and the circuits are both checked.
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
@@ -59,11 +62,20 @@ enum Outcome {
     Sat(Vec<(String, u32, u64)>),
 }
 
-fn run(smt: &str) -> Outcome {
+/// The pipeline's answer with the rules on, and with `-raw`.
+fn run(smt: &str) -> [Outcome; 2] {
+    [run_mode(smt, false), run_mode(smt, true)]
+}
+
+fn run_mode(smt: &str, raw: bool) -> Outcome {
     let dir = pinned::scratch("bvblast_run");
     let (p, f, m, l) = (dir.join("p.smt2"), dir.join("f.cnf"), dir.join("m.txt"), dir.join("p.lrat"));
     std::fs::write(&p, smt).unwrap();
-    let r = Command::new(blaster()).arg(&p).arg(&f).arg(&m).output().unwrap();
+    let mut cmd = Command::new(blaster());
+    if raw {
+        cmd.arg("-raw");
+    }
+    let r = cmd.arg(&p).arg(&f).arg(&m).output().unwrap();
     let out = String::from_utf8_lossy(&r.stdout).to_string();
     let code = r.status.code().unwrap_or(-1);
     if code != 0 {
@@ -104,6 +116,9 @@ fn run(smt: &str) -> Outcome {
                     let mut v = 0u64;
                     for (i, x) in rest[..n].iter().enumerate() {
                         if lit(x.parse().unwrap()) {
+                            // values here are u64: a case with a wider
+                            // constant must fix the bits above 63 to 0
+                            assert!(i < 64, "bit {i} of {} set in the model\n{smt}", rest[n]);
                             v |= 1 << i;
                         }
                     }
@@ -671,8 +686,12 @@ fn ground_terms_have_their_values() {
         let c = T::Const(w, v, 0, 0);
         let eq = T::App("=", vec![t.clone(), c.clone()]);
         let ne = T::App("distinct", vec![t, c]);
-        assert_eq!(run(&smt(&[], &[], &[eq])), Outcome::Sat(vec![]), "term {k}");
-        assert_eq!(run(&smt(&[], &[], &[ne])), Outcome::Unsat, "term {k}");
+        for (mode, o) in run(&smt(&[], &[], &[eq])).into_iter().enumerate() {
+            assert_eq!(o, Outcome::Sat(vec![]), "term {k}, mode {mode}");
+        }
+        for (mode, o) in run(&smt(&[], &[], &[ne])).into_iter().enumerate() {
+            assert_eq!(o, Outcome::Unsat, "term {k}, mode {mode}");
+        }
     }
     for op in BIN.iter().chain(CMP.iter()).chain(
         ["bvnot", "bvneg", "concat", "extract", "zero_extend", "sign_extend", "rotate_left", "rotate_right", "repeat", "ite", "let"]
@@ -718,25 +737,24 @@ fn decide(k: usize, vars: &[(String, u32)], bits: u32, asserts: &[T], text: &str
             break;
         }
     }
-    match run(text) {
-        Outcome::Sat(model) => {
-            assert!(any, "formula {k}: SAT, but no assignment works\n{text}");
-            let mut env = Vec::new();
-            for (n, w) in vars {
-                let bare = n.trim_matches('|');
-                let (_, mw, x) = model.iter().find(|(m, _, _)| m == bare).unwrap_or_else(|| panic!("{n} not in the map"));
-                assert_eq!(mw, w, "{n}'s width in the map");
-                env.push((n.clone(), if *w == 0 { Val::B(*x == 1) } else { Val::V(*w, *x) }));
+    for (mode, o) in run(text).into_iter().enumerate() {
+        match o {
+            Outcome::Sat(model) => {
+                assert!(any, "formula {k}, mode {mode}: SAT, but no assignment works\n{text}");
+                let mut env = Vec::new();
+                for (n, w) in vars {
+                    let bare = n.trim_matches('|');
+                    let (_, mw, x) = model.iter().find(|(m, _, _)| m == bare).unwrap_or_else(|| panic!("{n} not in the map"));
+                    assert_eq!(mw, w, "{n}'s width in the map");
+                    env.push((n.clone(), if *w == 0 { Val::B(*x == 1) } else { Val::V(*w, *x) }));
+                }
+                assert!(holds(asserts, &mut env), "formula {k}, mode {mode}: the model {model:?} makes an assertion false\n{text}");
             }
-            assert!(holds(asserts, &mut env), "formula {k}: the model {model:?} makes an assertion false\n{text}");
-            true
+            Outcome::Unsat => assert!(!any, "formula {k}, mode {mode}: UNSAT, but an assignment works\n{text}"),
+            Outcome::Refused(c) => panic!("formula {k}, mode {mode}: refused with {c}\n{text}"),
         }
-        Outcome::Unsat => {
-            assert!(!any, "formula {k}: UNSAT, but an assignment works\n{text}");
-            false
-        }
-        Outcome::Refused(c) => panic!("formula {k}: refused with {c}\n{text}"),
     }
+    any
 }
 
 /// Random formulas over at most 12 bits of constants: the answer is the one
@@ -803,12 +821,15 @@ fn random_formulas_with_functions() {
 }
 
 fn answer(text: &str) -> &'static str {
-    match run(text) {
+    let say = |o: &Outcome| match o {
         Outcome::Sat(_) => "sat",
         Outcome::Unsat => "unsat",
         Outcome::Refused(1) => "malformed",
         Outcome::Refused(_) => "unsupported",
-    }
+    };
+    let [a, b] = run(text);
+    assert_eq!(say(&a), say(&b), "with and without the rules\n{text}");
+    say(&a)
 }
 
 #[test]
@@ -919,4 +940,480 @@ fn scoping_names_and_commands() {
     }
     let r = Command::new(blaster()).output().unwrap();
     assert_eq!(r.status.code(), Some(2), "no arguments");
+}
+
+/// Terms of the shapes the word-level rules rewrite, at widths up to 64
+/// over declared constants of at most 6 bits: sums with a term repeated or
+/// negated (x + c x, ~x + x), products by 0, 1, all ones, powers of two,
+/// the top bit; shifts and divisions by constants; concats with constant
+/// high parts and extracts of sums, products and concats; zero and sign
+/// extensions; comparisons of such terms, and x = t for a declared x (the
+/// values put in).
+struct RGen<'a> {
+    rng: &'a mut Rng,
+    vars: Vec<(String, u32)>,
+}
+
+impl RGen<'_> {
+    fn special(&mut self, w: u32) -> T {
+        let v = match self.rng.below(8) {
+            0 => 0,
+            1 => 1,
+            2 => mask(w),
+            3 => 1u64 << self.rng.below(w as u64),
+            4 => 1u64 << (w - 1),
+            5 => mask(w) - 1,
+            _ => self.rng.next() & mask(w),
+        };
+        T::Const(w, v, 2, 0)
+    }
+
+    /// A term of width w built up from the declared constants.
+    fn leaf(&mut self, w: u32) -> T {
+        let same: Vec<String> = self.vars.iter().filter(|(_, x)| *x == w).map(|(n, _)| n.clone()).collect();
+        if !same.is_empty() && self.rng.chance(60) {
+            return T::Sym(self.rng.pick(&same).clone());
+        }
+        let narrow: Vec<(String, u32)> = self.vars.iter().filter(|(_, x)| *x > 0 && *x < w).cloned().collect();
+        if !narrow.is_empty() && self.rng.chance(75) {
+            let (n, x) = self.rng.pick(&narrow).clone();
+            return match self.rng.below(3) {
+                0 => T::Idx("zero_extend", w - x, 0, Box::new(T::Sym(n))),
+                1 => T::Idx("sign_extend", w - x, 0, Box::new(T::Sym(n))),
+                _ => {
+                    let c = self.special(w - x);
+                    T::App("concat", vec![c, T::Sym(n)])
+                }
+            };
+        }
+        let wide: Vec<(String, u32)> = self.vars.iter().filter(|(_, x)| *x > w).cloned().collect();
+        if !wide.is_empty() && self.rng.chance(60) {
+            let (n, x) = self.rng.pick(&wide).clone();
+            let j = self.rng.below((x - w + 1) as u64) as u32;
+            return T::Idx("extract", j + w - 1, j, Box::new(T::Sym(n)));
+        }
+        self.special(w)
+    }
+
+    fn bv(&mut self, w: u32, d: u32) -> T {
+        if d == 0 || self.rng.chance(10) {
+            return self.leaf(w);
+        }
+        let r = self.rng.below(100);
+        if r < 14 {
+            // a sum in which a term comes back, scaled or complemented
+            let t = self.bv(w, d - 1);
+            let c = self.special(w);
+            let u = self.bv(w, d - 1);
+            match self.rng.below(4) {
+                0 => T::App("bvadd", vec![t.clone(), T::App("bvmul", vec![c, t]), u]),
+                1 => T::App("bvadd", vec![T::App("bvnot", vec![t.clone()]), u, t]),
+                2 => T::App("bvsub", vec![T::App("bvadd", vec![t.clone(), u]), t]),
+                _ => T::App("bvadd", vec![T::App("bvneg", vec![t.clone()]), c, t]),
+            }
+        } else if r < 26 {
+            let op = *self.rng.pick(&["bvadd", "bvsub", "bvmul", "bvand", "bvor", "bvxor"]);
+            T::App(op, vec![self.bv(w, d - 1), self.bv(w, d - 1)])
+        } else if r < 34 {
+            let c = self.special(w);
+            let t = self.bv(w, d - 1);
+            if self.rng.chance(50) { T::App("bvmul", vec![c, t]) } else { T::App("bvmul", vec![t, c]) }
+        } else if r < 42 {
+            let op = *self.rng.pick(&["bvshl", "bvlshr", "bvashr"]);
+            let k = self.rng.below(w as u64 + 2) & mask(w);
+            T::App(op, vec![self.bv(w, d - 1), T::Const(w, k, 2, 0)])
+        } else if r < 48 {
+            let op = *self.rng.pick(&["bvudiv", "bvurem"]);
+            let c = self.special(w);
+            T::App(op, vec![self.bv(w, d - 1), c])
+        } else if r < 58 && w >= 2 {
+            let w1 = 1 + self.rng.below((w - 1) as u64) as u32;
+            let hi = if self.rng.chance(40) { self.special(w1) } else { self.bv(w1, d - 1) };
+            T::App("concat", vec![hi, self.bv(w - w1, d - 1)])
+        } else if r < 70 {
+            // the low or middle bits of a wider sum, product, concat or extension
+            let w2 = (w + 1 + self.rng.below(12) as u32).min(64);
+            if w2 <= w {
+                return self.bv(w, d - 1);
+            }
+            let j = if self.rng.chance(60) { 0 } else { self.rng.below((w2 - w + 1) as u64) as u32 };
+            T::Idx("extract", j + w - 1, j, Box::new(self.bv(w2, d - 1)))
+        } else if r < 76 && w >= 2 {
+            let k = 1 + self.rng.below((w - 1) as u64) as u32;
+            let op = if self.rng.chance(50) { "zero_extend" } else { "sign_extend" };
+            T::Idx(op, k, 0, Box::new(self.bv(w - k, d - 1)))
+        } else if r < 82 {
+            T::App(if self.rng.chance(50) { "bvnot" } else { "bvneg" }, vec![self.bv(w, d - 1)])
+        } else if r < 90 {
+            T::App("ite", vec![self.boolean(d - 1), self.bv(w, d - 1), self.bv(w, d - 1)])
+        } else {
+            let op = if self.rng.chance(50) { "rotate_left" } else { "rotate_right" };
+            let k = self.rng.below(2 * w as u64 + 1) as u32;
+            T::Idx(op, k, 0, Box::new(self.bv(w, d - 1)))
+        }
+    }
+
+    fn width(&mut self) -> u32 {
+        *self.rng.pick(&[1, 2, 3, 5, 8, 8, 12, 16, 16, 31, 32, 32, 33, 63, 64, 64])
+    }
+
+    fn boolean(&mut self, d: u32) -> T {
+        if d == 0 || self.rng.chance(6) {
+            let bs: Vec<String> = self.vars.iter().filter(|(_, x)| *x == 0).map(|(n, _)| n.clone()).collect();
+            if !bs.is_empty() && self.rng.chance(70) {
+                return T::Sym(self.rng.pick(&bs).clone());
+            }
+            return T::Bool(self.rng.chance(50));
+        }
+        let r = self.rng.below(100);
+        if r < 50 {
+            let w = self.width();
+            let op = if self.rng.chance(45) { "=" } else if self.rng.chance(10) { "distinct" } else { *self.rng.pick(&CMP) };
+            T::App(op, vec![self.bv(w, d - 1), self.bv(w, d - 1)])
+        } else if r < 62 {
+            T::App("not", vec![self.boolean(d - 1)])
+        } else if r < 90 {
+            let op = *self.rng.pick(&["and", "or", "xor", "=>", "="]);
+            T::App(op, vec![self.boolean(d - 1), self.boolean(d - 1)])
+        } else {
+            T::App("ite", vec![self.boolean(d - 1), self.boolean(d - 1), self.boolean(d - 1)])
+        }
+    }
+
+    /// x = t for a declared x (t at times holding x), or a formula.
+    fn assertion(&mut self) -> T {
+        if self.rng.chance(40) {
+            let (n, w) = self.rng.pick(&self.vars).clone();
+            let d = 1 + self.rng.below(3) as u32;
+            let t = if w == 0 { self.boolean(d) } else { self.bv(w, d) };
+            if self.rng.chance(50) { T::App("=", vec![T::Sym(n), t]) } else { T::App("=", vec![t, T::Sym(n)]) }
+        } else {
+            let d = 2 + self.rng.below(3) as u32;
+            self.boolean(d)
+        }
+    }
+}
+
+/// Random formulas made for the rules (RGen) over at most 12 bits of
+/// constants: the answer is the one trying every assignment gives, and a
+/// model (values put in included, read back through the map) makes every
+/// assertion true, with the rules and with -raw.
+#[test]
+fn random_formulas_for_the_rules() {
+    let mut rng = Rng(0x6a09e667f3bcc909);
+    let (mut sat, mut unsat) = (0, 0);
+    for k in 0..400 {
+        let mut vars = Vec::new();
+        let mut bits = 0;
+        let nv = 1 + rng.below(4);
+        for i in 0..nv {
+            let w = if rng.chance(15) { 0 } else { 1 + rng.below(6) as u32 };
+            if bits + w.max(1) > 12 {
+                break;
+            }
+            bits += w.max(1);
+            vars.push((format!("x{i}"), w));
+        }
+        let mut g = RGen { rng: &mut rng, vars: vars.clone() };
+        let na = 1 + g.rng.below(4);
+        let asserts: Vec<T> = (0..na).map(|_| g.assertion()).collect();
+        let text = smt(&vars, &[], &asserts);
+        if decide(k, &vars, bits, &asserts, &text) {
+            sat += 1;
+        } else {
+            unsat += 1;
+        }
+    }
+    eprintln!("{sat} sat, {unsat} unsat");
+    assert!(sat > 80 && unsat > 80, "{sat} sat, {unsat} unsat");
+}
+
+/// Cases for the rules, each answer checked with z3 5.0.0 when written:
+/// a Bool asserted and then reached by the cycle check, coefficients with
+/// a negative signed digit above bit 0 (6, -2, -4) and 2^63, constants
+/// ordered across the top bit, odd and even coefficients solved for, values
+/// put in that come back to their own constant, shifts by constants with
+/// bits 35 and 40 set, divisions by 1 and 2^63, constant high parts, low and
+/// high bits of sums and products, sign extensions, joined extracts, bits
+/// taken out of a bitwise term with a constant, a sum blasted as a shorter
+/// sum plus one term (constants and coefficients that differ; the constant
+/// written first, since (bvadd x y #x03) also leaves x + y as a term, with
+/// constant 0, and that sum would be the one used), and the
+/// Boolean rules; products of scaled terms ((3 x) y, and coefficients
+/// whose product is 0 mod 2^w); and terms wider than 64 bits, which stay
+/// bvneg, bvadd, bvsub and bvmul nodes rather than sums: the low bits of
+/// such a negation, and each of the four rebuilt after values are put in.
+/// The random formulas reach none of these (their terms are at most 64
+/// bits, their products are by constants). A model from either mode, its
+/// values asserted, must be satisfiable through the other mode.
+#[test]
+fn rules_cases() {
+    for (what, body, want) in [
+        ("a Bool asserted, then met by the cycle check", "(declare-fun b () Bool)(declare-fun x () (_ BitVec 4))(assert b)(assert (= x (ite b #x1 #x2)))(assert (bvult x #x1))", "unsat"),
+        ("... and satisfiable", "(declare-fun b () Bool)(declare-fun x () (_ BitVec 4))(assert b)(assert (= x (ite b #x1 #x2)))(assert (bvult x #x2))", "sat"),
+        ("not b asserted, then met by the cycle check", "(declare-fun b () Bool)(declare-fun x () (_ BitVec 4))(assert (not b))(assert (= x (ite b #x1 #x2)))(assert (= x #x1))", "unsat"),
+        ("... and satisfiable", "(declare-fun b () Bool)(declare-fun x () (_ BitVec 4))(assert (not b))(assert (= x (ite b #x1 #x2)))(assert (= x #x2))", "sat"),
+        ("6 x is even", "(declare-const x (_ BitVec 3))(declare-const y (_ BitVec 3))(assert (= y (bvmul x #b110)))(assert (= ((_ extract 0 0) y) #b1))", "unsat"),
+        ("6 x put in for y", "(declare-const x (_ BitVec 2))(declare-const y (_ BitVec 3))(assert (= y (bvmul (concat #b1 x) #b110)))(assert (= x #b11))(assert (= y #b010))", "sat"),
+        ("... and not another value", "(declare-const x (_ BitVec 2))(declare-const y (_ BitVec 3))(assert (= y (bvmul (concat #b1 x) #b110)))(assert (= x #b11))(assert (= y #b011))", "unsat"),
+        ("-2 x - 4 y", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (= z (bvsub (bvneg (bvadd x x)) (bvmul y #x04))))(assert (= x #x03))(assert (= y #x05))(assert (not (= z #xe6)))", "unsat"),
+        ("2^63 against 2^63 - 1", "(declare-const x (_ BitVec 64))(assert (bvult x #x8000000000000000))(assert (bvult #x7fffffffffffffff x))", "unsat"),
+        ("constants ordered with the top bit", "(assert (bvult #x8000000000000000 #x7fffffffffffffff))", "unsat"),
+        ("... the other way", "(assert (bvult #x7fffffffffffffff #x8000000000000000))", "sat"),
+        ("a coefficient of 2^63", "(declare-const x (_ BitVec 64))(declare-const y (_ BitVec 64))(assert (= (bvmul x #x8000000000000000) (bvadd y #x0000000000000001)))(assert (= ((_ extract 0 0) y) #b1))", "sat"),
+        ("... makes y odd", "(declare-const x (_ BitVec 64))(declare-const y (_ BitVec 64))(assert (= (bvmul x #x8000000000000000) (bvadd y #x0000000000000001)))(assert (= ((_ extract 0 0) y) #b0))", "unsat"),
+        ("3 x + y = 5 solved for x", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(assert (= (bvadd (bvmul x #x03) y) #x05))(assert (= y #x02))(assert (not (= x #x01)))", "unsat"),
+        ("... and x = 1", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(assert (= (bvadd (bvmul x #x03) y) #x05))(assert (= y #x02))(assert (= x #x01))", "sat"),
+        ("4 x = 6 has no x", "(declare-const x (_ BitVec 8))(assert (= (bvmul x #x04) #x06))", "unsat"),
+        ("4 x = 8 fixes 6 bits of x", "(declare-const x (_ BitVec 8))(assert (= (bvmul x #x04) #x08))(assert (not (= ((_ extract 5 0) x) #b000010)))", "unsat"),
+        ("... not the top 2", "(declare-const x (_ BitVec 8))(assert (= (bvmul x #x04) #x08))(assert (= ((_ extract 7 6) x) #b11))", "sat"),
+        ("x = y + 1 and y = x + 1", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (= x (bvadd y #x1)))(assert (= y (bvadd x #x1)))", "unsat"),
+        ("x = y + 1 and y = x - 1", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (= x (bvadd y #x1)))(assert (= y (bvsub x #x1)))", "sat"),
+        ("x = x + 1", "(declare-const x (_ BitVec 4))(assert (= x (bvadd x #x1)))", "unsat"),
+        ("x = 3 x", "(declare-const x (_ BitVec 4))(assert (= x (bvmul x #x3)))(assert (not (= x #x0)))(assert (not (= x #x8)))", "unsat"),
+        ("... 8 too", "(declare-const x (_ BitVec 4))(assert (= x (bvmul x #x3)))(assert (= x #x8))", "sat"),
+        ("x = ~x", "(declare-const x (_ BitVec 4))(assert (= x (bvnot x)))", "unsat"),
+        ("a chain of three put in", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(assert (= z (bvadd y #x1)))(assert (= y (bvmul x #x3)))(assert (= x #x5))(assert (not (= z #x0)))", "unsat"),
+        ("a shift by 2^40", "(declare-const x (_ BitVec 64))(assert (not (= (bvlshr x #x0000010000000000) #x0000000000000000)))", "unsat"),
+        ("a shift by 2^35", "(declare-const x (_ BitVec 64))(assert (not (= (bvshl x #x0000000800000000) #x0000000000000000)))", "unsat"),
+        ("an arithmetic shift by 2^35", "(declare-const x (_ BitVec 64))(assert (bvslt x #x0000000000000000))(assert (not (= (bvashr x #x0000000800000000) #xffffffffffffffff)))", "unsat"),
+        ("a shift by 63", "(declare-const x (_ BitVec 64))(assert (not (= (bvlshr x #x000000000000003f) ((_ zero_extend 63) ((_ extract 63 63) x)))))", "unsat"),
+        ("an arithmetic shift by 3", "(declare-const x (_ BitVec 8))(assert (not (= (bvashr x #x03) ((_ sign_extend 3) ((_ extract 7 3) x)))))", "unsat"),
+        ("bvudiv by 2^63", "(declare-const x (_ BitVec 64))(assert (not (= (bvudiv x #x8000000000000000) ((_ zero_extend 63) ((_ extract 63 63) x)))))", "unsat"),
+        ("bvurem by 2^63", "(declare-const x (_ BitVec 64))(assert (not (= (bvurem x #x8000000000000000) (concat #b0 ((_ extract 62 0) x)))))", "unsat"),
+        ("bvudiv by 1 and bvurem by 1", "(declare-const x (_ BitVec 8))(assert (or (not (= (bvudiv x #x01) x)) (not (= (bvurem x #x01) #x00))))", "unsat"),
+        ("constants divided", "(assert (not (and (= (bvudiv #xc8 #x07) #x1c) (= (bvurem #xc8 #x07) #x04))))", "unsat"),
+        ("a constant high part decides", "(declare-const x (_ BitVec 4))(assert (bvult (concat #x1 x) (concat #x0 x)))", "unsat"),
+        ("... unless the high parts are equal", "(declare-const x (_ BitVec 4))(assert (bvult (concat #x0 x) #x0f))(assert (= x #xf))", "unsat"),
+        ("a common high part", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(assert (bvult (concat x y) (concat x z)))(assert (= y #x7))(assert (= z #x7))", "unsat"),
+        ("x < 1 is x = 0", "(declare-const x (_ BitVec 8))(assert (bvult x #x01))(assert (not (= x #x00)))", "unsat"),
+        ("the high nibble of 17 x", "(declare-const x (_ BitVec 8))(assert (not (= ((_ extract 7 4) (bvmul x #x11)) (bvadd ((_ extract 7 4) x) ((_ extract 3 0) x)))))", "unsat"),
+        ("the low bits of a product", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(assert (not (= ((_ extract 3 0) (bvmul x y)) (bvmul ((_ extract 3 0) x) ((_ extract 3 0) y)))))", "unsat"),
+        ("... not the high bits", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(assert (not (= ((_ extract 7 4) (bvmul x y)) (bvmul ((_ extract 7 4) x) ((_ extract 7 4) y)))))", "sat"),
+        ("the middle of a sign extension", "(declare-const x (_ BitVec 4))(assert (not (= ((_ extract 7 2) ((_ sign_extend 4) x)) ((_ sign_extend 4) ((_ extract 3 2) x)))))", "unsat"),
+        ("a sign extension of a sign extension", "(declare-const x (_ BitVec 3))(assert (not (= ((_ sign_extend 2) ((_ sign_extend 3) x)) ((_ sign_extend 5) x))))", "unsat"),
+        ("adjacent extracts joined", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(assert (= (concat ((_ extract 7 4) x) ((_ extract 3 0) y)) x))(assert (not (= ((_ extract 3 0) x) ((_ extract 3 0) y))))", "unsat"),
+        ("bitwise over a concat", "(declare-const x (_ BitVec 4))(assert (not (= (bvand (concat #x3 x) #x5f) (concat #x1 x))))", "unsat"),
+        ("the middle of x xor a constant", "(declare-const x (_ BitVec 8))(assert (not (= ((_ extract 5 2) (bvxor x #x5a)) (bvxor ((_ extract 5 2) x) #x6))))", "unsat"),
+        ("... is 0 when those bits are 6", "(declare-const x (_ BitVec 8))(assert (= ((_ extract 5 2) (bvxor x #x5a)) #x0))(assert (= ((_ extract 1 0) x) #b11))", "sat"),
+        ("the middle of x or a constant", "(declare-const x (_ BitVec 8))(assert (not (= ((_ extract 5 2) (bvor x #x5a)) (bvor ((_ extract 5 2) x) #x6))))", "unsat"),
+        ("... can be 14", "(declare-const x (_ BitVec 8))(assert (= ((_ extract 5 2) (bvor x #x5a)) #xe))(assert (= ((_ extract 7 6) x) #b10))", "sat"),
+        ("a sum blasted from a shorter one: the constants differ", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (bvult (bvadd #x03 x y) #x10))(assert (bvult z #x02))(assert (bvult #x12 (bvadd #x05 x y z)))", "unsat"),
+        ("... and 18 is reached", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (bvult (bvadd #x03 x y) #x10))(assert (bvult z #x02))(assert (bvult #x11 (bvadd #x05 x y z)))", "sat"),
+        ("... the term added has coefficient 5", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (bvult (bvadd #x03 x (bvmul y #x03)) #x10))(assert (bvult z #x02))(assert (bvult #x16 (bvadd #x05 x (bvmul y #x03) (bvmul z #x05))))", "unsat"),
+        ("... and 22 is reached", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (bvult (bvadd #x03 x (bvmul y #x03)) #x10))(assert (bvult z #x02))(assert (bvult #x15 (bvadd #x05 x (bvmul y #x03) (bvmul z #x05))))", "sat"),
+        ("x and not x", "(declare-const x (_ BitVec 4))(assert (not (= (bvand x (bvnot x)) #x0)))", "unsat"),
+        ("x or not x", "(declare-const x (_ BitVec 4))(assert (not (= (bvor x (bvnot x)) #xf)))", "unsat"),
+        ("x xor all ones", "(declare-const x (_ BitVec 4))(assert (not (= (bvxor x #xf) (bvnot x))))", "unsat"),
+        ("~x + x is all ones", "(declare-const x (_ BitVec 16))(assert (not (= (bvadd (bvnot x) x) #xffff)))", "unsat"),
+        ("~x = c", "(declare-const x (_ BitVec 4))(assert (= (bvnot x) #x5))(assert (not (= x #xa)))", "unsat"),
+        ("a Bool and its negation", "(declare-const p Bool)(declare-const q Bool)(assert (and p q (not p)))", "unsat"),
+        ("ite of a negated condition", "(declare-const p Bool)(declare-const x (_ BitVec 4))(assert (= x (ite (not p) #x1 #x2)))(assert p)(assert (= x #x1))", "unsat"),
+        ("a Bool ite with a constant arm", "(declare-const p Bool)(declare-const q Bool)(assert (ite p true q))(assert (not p))(assert (not q))", "unsat"),
+        ("signed constants", "(assert (not (and (bvslt #x80 #x7f) (bvslt #xff #x00) (not (bvslt #x00 #xff)))))", "unsat"),
+        ("a 72-bit sum is not folded", "(declare-const x (_ BitVec 72))(assert (not (= (bvsub (bvadd x #x000000000000000001) x) #x000000000000000001)))", "unsat"),
+        ("(3 x) y is 3 (x y)", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(assert (not (= (bvmul (bvmul x #x03) y) (bvmul #x03 (bvmul x y)))))", "unsat"),
+        ("y (3 x) is 3 (x y)", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(assert (not (= (bvmul y (bvmul x #x03)) (bvmul #x03 (bvmul x y)))))", "unsat"),
+        ("(3 x)(5 y) at x = 2, y = 7", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (= z (bvmul (bvmul x #x03) (bvmul y #x05))))(assert (= x #x02))(assert (= y #x07))(assert (= z #xd2))", "sat"),
+        ("(12 x)(12 y) is 0 at 4 bits", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (not (= (bvmul (bvmul x #xc) (bvmul y #xc)) #x0)))", "unsat"),
+        ("(12 x)(6 y) at x = y = 1", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (= x #x1))(assert (= y #x1))(assert (= (bvmul (bvmul x #xc) (bvmul y #x6)) #x8))", "sat"),
+        ("the low byte of -x at 72 bits", "(declare-const x (_ BitVec 72))(assert (= ((_ extract 7 0) (bvneg x)) #x01))(assert (= ((_ extract 7 0) x) #x01))", "unsat"),
+        ("... is 1 when x ends in ff", "(declare-const x (_ BitVec 72))(assert (= ((_ extract 7 0) (bvneg x)) #x01))(assert (= ((_ extract 7 0) x) #xff))(assert (= ((_ extract 71 8) x) #x0000000000000000))", "sat"),
+        ("ite p q true is (not p) or q", "(declare-fun p () Bool)(declare-fun q () Bool)(assert (ite p q true))(assert p)(assert (not q))", "unsat"),
+        ("... true when p is false", "(declare-fun p () Bool)(declare-fun q () Bool)(assert (ite p q true))(assert (not q))", "sat"),
+        ("ite p q false is p and q", "(declare-fun p () Bool)(declare-fun q () Bool)(assert (ite p q false))(assert (not p))", "unsat"),
+        ("ite p false q is (not p) and q", "(declare-fun p () Bool)(declare-fun q () Bool)(assert (ite p false q))(assert p)", "unsat"),
+        ("... and q when p is false", "(declare-fun p () Bool)(declare-fun q () Bool)(assert (ite p false q))(assert q)", "sat"),
+        ("72-bit y - x after both are put in", "(declare-const x (_ BitVec 72))(declare-const y (_ BitVec 72))(assert (= x #x000000000000000005))(assert (= y #x000000000000000007))(assert (not (= (bvsub y x) #x000000000000000002)))", "unsat"),
+        ("... is 2", "(declare-const x (_ BitVec 72))(declare-const y (_ BitVec 72))(assert (= x #x000000000000000005))(assert (= y #x000000000000000007))(assert (= (bvsub y x) #x000000000000000002))", "sat"),
+        ("72-bit y - x = 2 after x is put in", "(declare-const x (_ BitVec 72))(declare-const y (_ BitVec 72))(assert (= x #x000000000000000005))(assert (= (bvsub y x) #x000000000000000002))(assert (not (= y #x000000000000000007)))", "unsat"),
+        ("72-bit -x after x is put in", "(declare-const x (_ BitVec 72))(assert (= x #x000000000000000005))(assert (not (= (bvneg x) #xfffffffffffffffffb)))", "unsat"),
+        ("72-bit x + y after both are put in", "(declare-const x (_ BitVec 72))(declare-const y (_ BitVec 72))(assert (= x #x000000000000000005))(assert (= y #x000000000000000007))(assert (not (= (bvadd x y) #x00000000000000000c)))", "unsat"),
+        ("an extract into an ite with a constant arm", "(declare-const p Bool)(declare-const x (_ BitVec 8))(assert (not (= ((_ extract 3 0) (ite p #xa5 x)) (ite p #x5 ((_ extract 3 0) x)))))", "unsat"),
+        ("... and its value when p is false", "(declare-const p Bool)(declare-const x (_ BitVec 8))(assert (= ((_ extract 7 4) (ite p #xa5 x)) #x3))(assert (= x #x3c))", "sat"),
+        ("72-bit x y after both are put in", "(declare-const x (_ BitVec 72))(declare-const y (_ BitVec 72))(assert (= x #x000000000000000005))(assert (= y #x000000000000000007))(assert (not (= (bvmul x y) #x000000000000000023)))", "unsat"),
+    ] {
+        let text = format!("(set-logic QF_BV)\n{body}\n(check-sat)\n");
+        let [rules, raw] = run(&text);
+        for (o, check_raw) in [(&rules, true), (&raw, false)] {
+            match o {
+                Outcome::Sat(vals) => {
+                    assert_eq!(want, "sat", "{what}: sat\n{text}");
+                    let mut fixed = format!("(set-logic QF_BV)\n{body}\n");
+                    for (name, w, v) in vals {
+                        if *w == 0 {
+                            fixed += &format!("(assert (= {name} {}))", if v & 1 == 1 { "true" } else { "false" });
+                        } else {
+                            fixed += &format!("(assert (= {name} #b{:0width$b}))", v, width = *w as usize);
+                        }
+                    }
+                    fixed += "\n(check-sat)\n";
+                    assert!(
+                        matches!(run_mode(&fixed, check_raw), Outcome::Sat(_)),
+                        "{what}: the model {vals:?} does not satisfy the problem\n{text}"
+                    );
+                }
+                Outcome::Unsat => assert_eq!(want, "unsat", "{what}: unsat\n{text}"),
+                Outcome::Refused(c) => panic!("{what}: refused with exit {c}\n{text}"),
+            }
+        }
+    }
+}
+
+/// A product by a constant is blasted as a sum of signed digits (+-2^j, no
+/// two next to each other), so a coefficient such as 2^63 - 1, 3, 7, 0xf0,
+/// -1 or -3 costs one adder at most: the CNF for x c < x at 64 bits must be
+/// no larger than twice the one `-raw` makes for x + y < x (a plain ripple
+/// adder; with the rules x + y is a sum of coefficients 1 and 1, which goes
+/// through the same digits and so cannot be the yardstick). Answers alone
+/// cannot check the digits: any sign chosen for an odd remainder gives the
+/// same sum mod 2^64, only with up to 64 digits (about 30 times the
+/// clauses here).
+#[test]
+fn products_by_sparse_constants_stay_small() {
+    let clauses = |assertion: &str, raw: bool| -> usize {
+        let dir = pinned::scratch("bvblast_size");
+        let (p, f) = (dir.join("p.smt2"), dir.join("f.cnf"));
+        let text = format!("(set-logic QF_BV)(declare-const x (_ BitVec 64))(declare-const y (_ BitVec 64))(assert {assertion})(check-sat)\n");
+        std::fs::write(&p, text).unwrap();
+        let mut cmd = Command::new(blaster());
+        if raw {
+            cmd.arg("-raw");
+        }
+        let r = cmd.arg(&p).arg(&f).output().unwrap();
+        assert_eq!(r.status.code(), Some(0), "bvblast refused {assertion}");
+        let cnf = std::fs::read_to_string(&f).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        let h: Vec<&str> = cnf.lines().next().unwrap_or("").split_whitespace().collect();
+        assert!(h.len() == 4 && h[0] == "p" && h[1] == "cnf", "no CNF header for {assertion}");
+        h[3].parse().unwrap()
+    };
+    let one_sum = clauses("(bvult (bvadd x y) x)", true);
+    for c in ["7fffffffffffffff", "0000000000000003", "0000000000000007", "00000000000000f0", "ffffffffffffffff", "fffffffffffffffd"] {
+        let n = clauses(&format!("(bvult (bvmul x #x{c}) x)"), false);
+        assert!(n <= 2 * one_sum, "x * #x{c}: {n} clauses, one sum {one_sum}");
+    }
+}
+
+/// An extract is pushed into an ite or a bitwise term only when an arm or
+/// an operand is a constant, and never into a sum: pushed into every such
+/// term, each bit range taken of a shared tree made a copy of the tree. The
+/// CNF does not show the copies (their gates are the same gates, made once)
+/// but the term graph does: picorv32_mutCY of SMT-COMP 2026 took 5.7 GB and
+/// 15 s against 115 MB and 0.35 s. Counted in the `-smt` output, one
+/// define-fun per term, 56 more 8-bit windows of an 8-leaf tree may add a
+/// few terms each (an extract, an equality; 3.1 when written), not a copy of
+/// the tree (17.1 when pushed into every ite or every bitwise term). And in
+/// a ring x0 = x1 + 1, ..., x7 = x0 + 1 the values come back to their own
+/// constant: one value must be taken away and the other seven put in, which
+/// leaves no 64-bit term (taking every value away kept 2,033 variables). In
+/// x = y + (x and z) the value y + (x and z) would come back to x, so y is
+/// solved for instead (y = x - (x and z)), which leaves nothing either (636
+/// variables when x was given the value and it was then taken away).
+#[test]
+fn shared_trees_and_rings_stay_small() {
+    let blast = |text: &str, smt: bool| -> String {
+        let dir = pinned::scratch("bvblast_terms");
+        let (p, f) = (dir.join("p.smt2"), dir.join("f.cnf"));
+        std::fs::write(&p, text).unwrap();
+        let mut cmd = Command::new(blaster());
+        if smt {
+            cmd.arg("-smt");
+        }
+        let r = cmd.arg(&p).arg(&f).output().unwrap();
+        assert_eq!(r.status.code(), Some(0), "bvblast refused\n{text}");
+        let out = if smt { String::from_utf8_lossy(&r.stdout).to_string() } else { std::fs::read_to_string(&f).unwrap() };
+        let _ = std::fs::remove_dir_all(&dir);
+        out
+    };
+    let decls = || {
+        let mut d = String::from("(set-logic QF_BV)(declare-const y (_ BitVec 64))");
+        for i in 0..8 {
+            d += &format!("(declare-const x{i} (_ BitVec 64))");
+        }
+        for i in 0..7 {
+            d += &format!("(declare-const c{i} Bool)");
+        }
+        d
+    };
+    for kind in ["ite", "bitwise", "sum"] {
+        let mut terms = Vec::new();
+        for windows in [1, 57] {
+            let mut tree: Vec<String> = (0..8).map(|i| format!("x{i}")).collect();
+            let mut k = 0;
+            while tree.len() > 1 {
+                let mut up = Vec::new();
+                for pair in tree.chunks(2) {
+                    let (a, b) = (&pair[0], &pair[1]);
+                    up.push(match kind {
+                        "ite" => format!("(ite c{k} {a} {b})"),
+                        "bitwise" => format!("({} {a} {b})", ["bvxor", "bvand", "bvor"][k % 3]),
+                        _ => format!("(bvadd {a} {b})"),
+                    });
+                    k += 1;
+                }
+                tree = up;
+            }
+            let mut text = decls();
+            text += &format!("(define-fun m () (_ BitVec 64) {})(assert (bvult m y))(assert (or false", tree[0]);
+            for i in 0..windows {
+                text += &format!(" (= ((_ extract {} {i}) m) #x5a)", i + 7);
+            }
+            text += "))(check-sat)\n";
+            terms.push(blast(&text, true).matches("(define-fun t").count());
+        }
+        assert!(terms[1] <= terms[0] + 4 * 56, "{kind}: {} terms for 1 window, {} for 57", terms[0], terms[1]);
+    }
+    let mut ring = decls();
+    for i in 0..8 {
+        ring += &format!("(assert (= x{i} (bvadd x{} #x0000000000000001)))", (i + 1) % 8);
+    }
+    ring += "(check-sat)\n";
+    let around = decls() + "(assert (= x0 (bvadd x1 (bvand x0 x2))))(check-sat)\n";
+    for (what, text) in [("the ring", ring), ("x = y + (x and z)", around)] {
+        let cnf = blast(&text, false);
+        let h: Vec<&str> = cnf.lines().next().unwrap_or("").split_whitespace().collect();
+        assert!(h.len() == 4 && h[0] == "p" && h[1] == "cnf", "no CNF header for {what}");
+        let vars: usize = h[2].parse().unwrap();
+        assert!(vars < 64, "{what} kept {vars} variables");
+    }
+}
+
+/// A sum with another sum's terms and one more is blasted as that sum plus
+/// the one term. Partial sums each used on their own, the chain growing at
+/// the front (so, in increasing order of term, they share no first adders):
+/// x38 + x39, x37 + x38 + x39, ..., x0 + ... + x39, each compared with y.
+/// With the rules the CNF must be no larger than twice the one `-raw` makes
+/// from the nested bvadds as written (the same size when written; 12.8
+/// times when each sum was blasted in full).
+#[test]
+fn partial_sums_share_their_adders() {
+    let mut text = String::from("(set-logic QF_BV)(declare-const y (_ BitVec 32))");
+    for i in 0..40 {
+        text += &format!("(declare-const x{i} (_ BitVec 32))");
+    }
+    let mut t = String::from("x39");
+    for k in (0..39).rev() {
+        t = format!("(bvadd x{k} {t})");
+        text += &format!("(define-fun s{k} () (_ BitVec 32) {t})(assert (bvult s{k} y))");
+    }
+    text += "(check-sat)\n";
+    let clauses = |raw: bool| -> usize {
+        let dir = pinned::scratch("bvblast_chain");
+        let (p, f) = (dir.join("p.smt2"), dir.join("f.cnf"));
+        std::fs::write(&p, &text).unwrap();
+        let mut cmd = Command::new(blaster());
+        if raw {
+            cmd.arg("-raw");
+        }
+        let r = cmd.arg(&p).arg(&f).output().unwrap();
+        assert_eq!(r.status.code(), Some(0), "bvblast refused the chain");
+        let cnf = std::fs::read_to_string(&f).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        let h: Vec<&str> = cnf.lines().next().unwrap_or("").split_whitespace().collect();
+        assert!(h.len() == 4 && h[0] == "p" && h[1] == "cnf", "no CNF header for the chain");
+        h[3].parse().unwrap()
+    };
+    let (raw, rules) = (clauses(true), clauses(false));
+    assert!(rules <= 2 * raw, "the chain: {rules} clauses with the rules, {raw} without");
 }

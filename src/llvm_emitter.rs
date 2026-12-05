@@ -6762,6 +6762,25 @@ representation, and whether that is lossless depends on the expression.",
                 let l = self.emit_expr(left, None, None);
                 let r = self.emit_expr(right, None, None);
                 let (l, r, ty) = self.promote_binary_values(op, left, right, &l, &r);
+                // A literal shifted by a literal is 32 bits wide whatever the
+                // context's type, and LLVM's shl/lshr/ashr by the width or
+                // more give poison: `let m: I64 = 1 << 63;` compiled to
+                // garbage. Such a shift is refused, not compiled. (A typed
+                // value shifted too far keeps LLVM's poison contract;
+                // tests/llvm_rotates.rs pins that.)
+                if matches!(op, BinaryOp::Shl | BinaryOp::Shr) {
+                    if let (Expr::IntLit(..), Expr::IntLit(k, _)) = (&**left, &**right) {
+                        if matches!(ty.as_str(), "i8" | "i16" | "i32" | "i64") {
+                            let bits = Self::int_bits(&ty) as i64;
+                            if *k < 0 || *k >= bits {
+                                self.emit_errors.push(format!(
+                                    "[LLVM host backend] a shift by {} of a {}-bit value is undefined; give the shifted value a wider type first (for example `let one: I64 = 1;` then `one << {}`)",
+                                    k, bits, k
+                                ));
+                            }
+                        }
+                    }
+                }
                 let unsigned = self.binary_is_unsigned(op, left, right);
                 let tmp = self.fresh_tmp();
 
