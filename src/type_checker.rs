@@ -3055,11 +3055,60 @@ so the stored value is tested and a value outside the range stops the program"
         } else if *lhs == SemanticType::Unknown { rhs.clone() } else { lhs.clone() }
     }
 
+    /// What the print built-ins take, unless the program defines a function
+    /// of that name. Nothing checked them before: `print_int("hi")` built
+    /// and printed part of the string's address, `print_int` of a `U64` at
+    /// 2^63 or more printed it negative, `print_int()` printed whatever its
+    /// register held, `println("a", "b")` printed only `a`, `println()`
+    /// printed nothing, and `println(x)` of a number reached clang as an
+    /// integer where a pointer goes, which clang refused with a message
+    /// about IR.
+    fn print_builtin_takes(name: &str) -> Option<&'static str> {
+        match name {
+            "print" | "println" => Some("one string (a literal, a `String` or a `&String`; `print_int` prints an integer)"),
+            "print_int" => Some(
+                "one integer that a signed 64-bit print shows as it is: a signed integer, an unsigned one of at \
+                 most 32 bits (a `U64` of 2^63 or more would print negative), or an `F32` or `F64`, whose fraction \
+                 it drops",
+            ),
+            _ => None,
+        }
+    }
+
+    /// A value this checker cannot type passes to `print` and `println` (a
+    /// `String_new` result is one, and `&s` of it a reference to one; a
+    /// number there still fails at clang rather than print), but not to
+    /// `print_int`: `print_int(String_new("hi"))` printed an address. A
+    /// float passes to `print_int`, which drops its fraction (`fptosi`):
+    /// programs print exact whole-number floats that way, `@ZeroDrift`
+    /// totals among them.
+    fn print_argument_ok(name: &str, ty: &SemanticType) -> bool {
+        let string = |t: &SemanticType| matches!(t, SemanticType::Primitive(p) if p == "String");
+        match (name, ty) {
+            (_, SemanticType::Unknown) => name != "print_int",
+            ("print" | "println", SemanticType::Reference { inner, .. }) => {
+                string(inner) || **inner == SemanticType::Unknown
+            }
+            ("print" | "println", t) => string(t),
+            ("print_int", SemanticType::Primitive(p)) => {
+                (Self::is_integer_primitive(p) && !matches!(p.as_str(), "U64" | "u64" | "usize"))
+                    || matches!(p.as_str(), "F32" | "F64" | "f32" | "f64")
+            }
+            _ => false,
+        }
+    }
+
     fn check_named_call(&mut self, name: &str, args: &[Expr], span: &Span) -> SemanticType {
         if self.lookup_var(name).is_some() {
             self.errors.push(format!("Line {}: `{}` is a variable, not callable.", span.line, name));
         }
         let signature = self.functions.get(name).cloned();
+        let print_takes = if signature.is_none() { Self::print_builtin_takes(name) } else { None };
+        if let Some(takes) = print_takes {
+            if args.len() != 1 {
+                self.errors.push(format!("Line {}: `{}` takes {}, got {} arguments.", span.line, name, takes, args.len()));
+            }
+        }
         if let Some(sig) = &signature {
             if args.len() != sig.params.len() {
                 self.errors.push(format!("Line {}: function `{}` expects {} argument(s), got {}.",
@@ -3106,6 +3155,15 @@ so the stored value is tested and a value outside the range stops the program"
             let expected = signature.as_ref().and_then(|s| s.params.get(i));
             let actual = self.check_expr_with_expected(arg, expected.or(exact_params.get(i)));
             self.reject_transfer_escape(&actual, &arg.span(), "as a function argument");
+            if let Some(takes) = print_takes {
+                if actual == SemanticType::Unknown && !Self::print_argument_ok(name, &actual) {
+                    self.errors.push(format!("Line {}: `{}` takes {}, and this argument's type is not known here: \
+                        give it one with a typed `let` first.", arg.span().line, name, takes));
+                } else if !Self::print_argument_ok(name, &actual) {
+                    self.errors.push(format!("Line {}: `{}` takes {}, not `{}`.", arg.span().line, name, takes,
+                        Self::semantic_type_name(&actual)));
+                }
+            }
             if let Some(expected) = expected {
                 // A `&mut T` where a `&T` is expected: the same address (a
                 // typed vector's handle), through which the callee only
