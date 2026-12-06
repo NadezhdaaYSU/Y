@@ -1,0 +1,116 @@
+files 344
+raw exit codes {'0': 344}
+rules exit codes {'0': 344}
+forms exit codes {'0': 344}
+blasted in all three modes: 344
+all          344 files:
+   vars    raw   138346661  rules    62381197 (0.451 of raw)  forms    58705596 (0.424 of raw, 0.941 of rules)
+   clauses raw   511970182  rules   281971534 (0.551 of raw)  forms   269436809 (0.526 of raw, 0.956 of rules)
+random only  293 files:
+   vars    raw    96670217  rules    25321108 (0.262 of raw)  forms    22367246 (0.231 of raw, 0.883 of rules)
+   clauses raw   330970733  rules   107432847 (0.325 of raw)  forms    97352918 (0.294 of raw, 0.906 of rules)
+51 lost       51 files:
+   vars    raw    41676444  rules    37060089 (0.889 of raw)  forms    36338350 (0.872 of raw, 0.981 of rules)
+   clauses raw   180999449  rules   174538687 (0.964 of raw)  forms   172083891 (0.951 of raw, 0.986 of rules)
+forms against rules by vars: fewer on 159, same on 177, more on 8
+forms against rules by clauses: fewer on 159, same on 177, more on 8
+forms against raw by vars: more on 0
+largest gains, forms against rules (clauses):
+  Sage2/bench_6633.smt2                                                     834460 ->     94834 (0.114)
+  Sage2/bench_10946.smt2                                                     79149 ->     15886 (0.201)
+  spear/openldap_v2.3.35/servers_slapd_a_vc149789.smt2                     3225010 ->    820250 (0.254)
+  Sage2/bench_11124.smt2                                                    310654 ->    104282 (0.336)
+  Sage2/bench_5116.smt2                                                     271761 ->     92421 (0.340)
+  Sage2/bench_10144.smt2                                                    770085 ->    305248 (0.396)
+  Sage2/bench_6883.smt2                                                     806448 ->    336272 (0.417)
+  Sage2/bench_11736.smt2                                                    110864 ->     47259 (0.426)
+forms larger than rules (clauses):
+  sage/app9/bench_2961.smt2                                                  83888 ->     90089 (1.0739); vars    22091 ->    23492 (1.0634)
+  sage/app9/bench_2972.smt2                                                  81914 ->     87778 (1.0716); vars    21631 ->    22946 (1.0608)
+  sage/app8/bench_224.smt2                                                   79229 ->     84510 (1.0667); vars    21019 ->    22234 (1.0578)
+  sage/app9/bench_3007.smt2                                                  74730 ->     78923 (1.0561); vars    19928 ->    20838 (1.0457)
+  Sage2/bench_3310.smt2                                                     250485 ->    250985 (1.0020); vars    67354 ->    67521 (1.0025)
+  20230221-oisc-gurtner/SRLI-SAFE-64-64.smt2                                407152 ->    407636 (1.0012); vars    95101 ->    95263 (1.0017)
+  asp/SchurNumbers/20.14.schur.lp.smt2                                      124422 ->    124432 (1.0001); vars    33093 ->    33094 (1.0000)
+  asp/SchurNumbers/15.10.schur.lp.smt2                                      140465 ->    140472 (1.0000); vars    36686 ->    36687 (1.0000)
+the files larger with the rules than raw (vars): raw, rules, forms
+  Sage2/bench_5116.smt2                                                      37563     80483     27477 (0.731 of raw)
+  spear/openldap_v2.3.35/servers_slapd_a_vc149789.smt2                      493882    947218    240775 (0.488 of raw)
+  Sage2/bench_11736.smt2                                                     19204     32891     14115 (0.735 of raw)
+  Sage2/bench_11124.smt2                                                     60066     91920     30949 (0.515 of raw)
+  Sage2/bench_10946.smt2                                                     15796     23705      5085 (0.322 of raw)
+  brummayerbiere3/isqrtadd.smt2                                               4259      6163      4259 (1.000 of raw)
+  Sage2/bench_6633.smt2                                                     203314    243400     29697 (0.146 of raw)
+  sage/app7/bench_4875.smt2                                                   4046      4730      3902 (0.964 of raw)
+  Sage2/bench_11677.smt2                                                      3083      3335      3023 (0.981 of raw)
+  Sage2/bench_8562.smt2                                                      56882     60044     30303 (0.533 of raw)
+  Sage2/bench_10144.smt2                                                    223950    227711     90407 (0.404 of raw)
+forms larger than raw (vars):
+raw seconds in all 46.9, slowest: brummayerbiere4/unconstrained09.smt2 6.853 s 6067 MB, mcm/184.smt2 3.616 s 2069 MB, asp/Labyrinth/laby_22_22_08.lp.smt2 2.744 s 2185 MB
+rules seconds in all 35.1, slowest: brummayerbiere4/unconstrained09.smt2 6.990 s 6068 MB, asp/Labyrinth/laby_22_22_08.lp.smt2 4.714 s 2199 MB, mcm/184.smt2 2.938 s 1781 MB
+forms seconds in all 41.9, slowest: brummayerbiere4/unconstrained09.smt2 7.147 s 6068 MB, asp/Labyrinth/laby_22_22_08.lp.smt2 6.066 s 2625 MB, mcm/184.smt2 3.221 s 1870 MB
+family                                   files  raw clauses        rules        forms forms/rules
+Sage2                                       96     68224461     24198227     16399220  0.678
+sage                                        69    140438967      1095184      1044744  0.954
+20221012-MCMPC                              50      1197853      1040175      1007506  0.969
+spear                                       25     20647445     15829562     13404617  0.847
+bruttomesso                                 15      3031392      2997259      2997259  1.000
+20190311-bv-term-small-rw-Noetzli           12       133060        75743        75743  1.000
+asp                                         10     22161744     18122165     18122182  1.000
+log-slicing                                 10      8701442      4551676      4551676  1.000
+float                                        8     11604001      9988584      9673621  0.968
+uclid                                        8     30949765       959014       862397  0.899
+20210312-Bouvier                             7     14175401     14175401     14175401  1.000
+mcm                                          7     35535614     25029683     25029683  1.000
+20230221-oisc-gurtner                        6     13208118     23546855     21835683  0.927
+20210219-Sydr                                4       488354       299077       245040  0.819
+brummayerbiere2                              3      1803694      1803694      1803694  1.000
+pspace                                       3      1433068      1327659      1327659  1.000
+20220315-ecrw                                2     34048023     34048023     34048023  1.000
+brummayerbiere3                              2        22165        29137        22165  0.761
+2019-Wolf-fmbench                            1      1750452       735761       735761  1.000
+20221214-p4dfa-XiaoqiChen                    1      2159475      1933615      1892431  0.979
+20230224-grsbits-truby                       1       320610       307027       304363  0.991
+20230321-UltimateAutomizerSvcomp2023         1        24265        18399        18399  1.000
+bmc-bv-svcomp14                              1       363633       327113       327041  1.000
+brummayerbiere4                              1     99525722     99525722     99525722  1.000
+wienand-cav2008                              1        21458         6779         6779  1.000
+
+solve rows 204 files 51
+answers against the file's status: wrong 0 []
+files where two answers disagree: 0 []
+files with no known status: 2
+rules cadical answered 25 of 51 (sat 7, unsat 18), seconds on those 194.1
+rules ours    answered  9 of 51 (sat 4, unsat 5), seconds on those 56.4
+forms cadical answered 26 of 51 (sat 6, unsat 20), seconds on those 185.1
+forms ours    answered  9 of 51 (sat 2, unsat 7), seconds on those 51.6
+ours with the forms, not without: ['Sage2/bench_10946.smt2', 'Sage2/bench_4375.smt2']
+ours without the forms, not with: ['Sage2/bench_12155.smt2', 'Sage2/bench_15866.smt2']
+cadical with the forms, not without: ['Sage2/bench_4375.smt2', 'log-slicing/bvslt_13916.smt2']
+cadical without the forms, not with: ['float/test_v7_r7_vr5_c1_s19694.smt2']
+CaDiCaL on the forms CNF, not ours on it: 17
+ours on the forms CNF, not CaDiCaL on it: []
+family                                   files   ours rules   ours forms cadical rules cadical forms
+Sage2                                        8            5            5            6            7
+20190311-bv-term-small-rw-Noetzli            4            2            2            4            4
+20210312-Bouvier                             4            0            0            0            0
+20230221-oisc-gurtner                        4            0            0            1            1
+bruttomesso                                  4            0            0            4            4
+log-slicing                                  4            0            0            2            3
+mcm                                          4            1            1            3            3
+float                                        3            0            0            1            0
+pspace                                       3            0            0            0            0
+20220315-ecrw                                2            0            0            0            0
+asp                                          2            0            0            2            2
+brummayerbiere2                              2            0            0            0            0
+brummayerbiere3                              2            0            0            1            1
+2019-Wolf-fmbench                            1            0            0            0            0
+20210219-Sydr                                1            1            1            1            1
+20230224-grsbits-truby                       1            0            0            0            0
+brummayerbiere4                              1            0            0            0            0
+wienand-cav2008                              1            0            0            0            0
+
+check rows 344
+answers {'-': 57, 'unsat': 137, 'sat': 150}
+verdicts {'ok': 344}
+sat answers with status sat 99, unknown status 51; unsat answers with status unsat 137, unknown status 0

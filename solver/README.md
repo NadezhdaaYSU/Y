@@ -238,6 +238,7 @@ target/release/Y solver/bvblast.ysu -o bvblast
 ./bvblast PROBLEM.smt2 FORMULA.cnf MAP   # then cdcl and lrat_check as above
 ./bvblast -raw PROBLEM.smt2 FORMULA.cnf  # without the word-level rules
 ./bvblast -smt PROBLEM.smt2 FORMULA.cnf  # the terms after the rules, as SMT-LIB
+./bvblast -forms PROBLEM.smt2 FORMULA.cnf  # every sum by its form (for the tests)
 ```
 
 It turns an SMT-LIB 2 QF_BV problem into CNF that is satisfiable exactly
@@ -329,11 +330,49 @@ On laby_22_22_08.lp (876,000 equalities), checking each value against the
 ones before it did not finish its first round in 300 s; with the one
 search a round, the whole file is blasted in 4.4 s.
 
-**Sums blasted from shorter sums.** A sum whose pairs (term, coefficient)
-are another sum's plus one is blasted as that sum plus the one term.
-Otherwise partial sums, each used on its own, each got a full chain of
-adders: Sage2/bench_13659 gave 490,818 variables without this, 46,338
-with it, and 88,920 for its `bvadd`s as written.
+**Sums as written.** A flat sum can lose the sharing it had as written. A
+polynomial in Horner form (`(x 113 + y) 113 + z`, Sage2/bench_5116)
+becomes coefficients such as `113^k` mod 2^32, of 10.5 signed digits on
+average, where a Horner step costs 3 adders. Sums built of shared sums
+blast those sums again inside each one (servers_slapd_a_vc149789). So a
+sum made of other sums (`a + b`, `c a`, or a sum with values put in) also
+keeps that form, and an equality of sums also keeps `a = b` as written. A
+form only points to terms older than its sum.
+
+**The ways a term is blasted.** A sum may be blasted term by term; from a
+sum with the same pairs (term, coefficient), plus the difference of the
+constants; from a sum with its pairs but one, plus that term; or by its
+form. An equality may be blasted as made or as written. Partial sums each
+used on its own otherwise each get a full chain of adders: Sage2/bench_13659
+gave 490,818 variables without the third way, 46,338 with it, and 88,920
+for its `bvadd`s as written. `decide` picks one way for each term the
+assertions need. It counts the cost in half cells: an adder's bit with
+two inputs that are not constant costs 2, with one 1, with none 0 (its
+gates fold), and it follows how many low bits of each term may be other
+than 0 (a zero-extended byte has 8). It changes one term's way at a time
+and keeps a change only if all the terms then needed cost less, in at most
+three rounds. One term at a time cannot leave a sum that two equalities
+share, so the search runs four times: from every equality as made and as
+written, each with newer sums offered and without. The one that costs
+least is kept. Every way is sound: the choice only decides how large the
+CNF is. A row of a negative signed digit (in a product by a constant) is
+now subtracted in an adder of its own, `x + ~(t << j) + 1`, so the `j`
+cells below the row fold. Before, the 1s went into the constant, and
+those cells did not fold.
+
+**Cycles.** Every way goes to older terms, except a sum blasted from a
+newer sum with its pairs but one. Such ways are needed: partial sums
+written out in full are made longest first, so the sum one shorter is
+newer (39 of them made 421,903 clauses when only older sums were looked
+at, 32,878 with newer ones). A newer sum can lead back to its own sum:
+`s = n + x` from `n`, with `n` by its form `s - x`. `break_cycle` searches
+depth first from the assertions; at a cycle, it blasts the first such sum
+on it term by term, and it repeats until there is no cycle. A search is
+counted again after its cycles are broken: counted before,
+sage/app12/bench_5585 made 1.20 times the clauses. A cycle that could not
+be broken would exit 3, which has not happened. A cycle left in place
+would make the blaster run out of memory, never write a wrong CNF, since a
+term is blasted only after every term its way needs.
 
 `-smt` prints the terms after the rules as SMT-LIB, to check the rules
 with another solver and to count terms (a copy of a shared tree does not
@@ -344,8 +383,11 @@ show in the CNF, since its gates are shared, but it does show here).
 
 `tests/bvblast.rs` checks it against an evaluator of the SMT-LIB
 semantics written in the test (Rust, independent of the Y code). Every
-case runs twice, with the rules and with `-raw`; every UNSAT proof must
-pass `lrat_check`, and every model must make every clause true:
+case runs three times: with the rules, with `-raw`, and with `-forms`
+(every sum that has a form blasted by it and every equality as written,
+so each form's value is checked, not only the forms chosen). The three
+answers must agree, every UNSAT proof must pass `lrat_check`, and every
+model must make every clause true:
 
 - 250 random ground terms of every operator, widths 1 to 64: each equal to
   its value is satisfiable, and different from it unsatisfiable;
@@ -371,36 +413,85 @@ pass `lrat_check`, and every model must make every clause true:
   sees (a parameter hiding a declared name, the caller's `let`s hidden,
   one body's names not left to the next call), argument order, calls in
   calls, and each way a definition or a call is refused;
-- 83 hand-written cases for the rules, each answer checked with z3 5.0.0
-  first: values that come back to their own constant, coefficients with
-  negative signed digits and 2^63, odd and even coefficients solved for,
-  shifts by constants with high bits set, divisions by 1 and 2^63, terms
-  past 64 bits (which stay operators, not sums), bits taken out of a
-  bitwise term with a constant, sums blasted from shorter sums with
-  constants and coefficients that differ; a model from either mode, its
-  values asserted, must be satisfiable through the other;
-- three size checks, since some breaks keep every answer right but make
+- 110 hand-written cases for the rules, each answer checked with z3
+  5.0.0 first: values that come back to their own constant, coefficients
+  with negative signed digits and 2^63, odd and even coefficients solved
+  for, shifts by constants with high bits set, divisions by 1 and 2^63,
+  terms past 64 bits (which stay operators, not sums), bits taken out of
+  a bitwise term with a constant, sums blasted from shorter sums with
+  constants and coefficients that differ; for the forms, `x = -x + y + x
+  + 1`, products such as `15 x + 3` and `y - 7 x + 2 z`, the same pairs
+  in other orders, pairs plus one, sums of two sums, Horner forms equal
+  with a byte given a value, one Horner form against two, comparisons of
+  sums given values, and the cycle above; a model from the rules or from
+  `-forms`, its values asserted, must be satisfiable through `-raw`, and
+  one from `-raw` through the rules;
+- five size tests, since some breaks keep every answer right but make
   far larger CNFs: a product by a sparse constant costs at most twice a
   plain adder; ite, bitwise and sum trees of 8 leaves read through 57
   windows of 8 bits make at most 4 terms a window (counted in `-smt`'s
   output), and a ring `x_i = x_(i+1) + 1` of 8 leaves fewer than 64
   variables; 40 partial sums cost at most twice their `bvadd`s as
-  written.
+  written, and the same sums each written out in full at most a quarter
+  of theirs; Horner forms equal, against a third, with a byte given a
+  value, one long against two short, and trees of 16 sums (as functions
+  and as declared constants) are no larger than with `-raw`; 6 sums with
+  the same pairs in other orders cost at most 1.5 times one;
+  `(x + y) + (x + z)` costs less with the rules than with `-forms` (so
+  `-forms` is not the default under another name); a running sum with
+  the term `s3 - t` made but not asserted is no larger than without it
+  (the cycle above, counted before it was broken, made 3,264 clauses
+  against 1,550); and 12 problems made in the shape of Sage2's pointer
+  arithmetic (running sums of bytes and words, Horner steps, differences
+  that cancel) may not have more clauses than they had when the test was
+  written, so any growth fails the test and must be explained.
 
-170 deliberate breaks, made one at a time, were run against these
-tests. 74 are the bit-blaster's from before the rules (a wrong carry,
-borrow, sign, fold, Tseitin clause, hash key or `let` scope; a body seeing
-the caller's `let`s, an argument's number or sort unchecked, among
-others), moved to where that code is now. 96 are in the rules (a sign in
-a sum, a normal form, an inverse, the bits an extract or shift takes, a
-value put in or rebuilt, a signed digit, the cycle search, the reuse of a
-shorter sum, an extract pushed into every ite, among others). 167 fail
-the tests. The other 3 are in `drop_cycles`: the search for the value to
-take off starting one place too low, terms left marked after a value is
-taken off, and the count of values taken off not subtracted. None can
-make an answer wrong, since taking a value off is always sound: they take
-off more values or add rounds, and a cycle the first left in place would
-make the rebuild run out of memory, not answer.
+236 deliberate breaks, made one at a time, were run against these tests.
+165 are those of commit efa8917 that still apply, moved to where that
+code is now: 73 from before the rules (a wrong carry, borrow, sign, fold,
+Tseitin clause, hash key or `let` scope; a body seeing the caller's
+`let`s, an argument's number or sort unchecked, among others) and 92 in
+the rules (a sign in a sum, a normal form, an inverse, the bits an
+extract or shift takes, a value put in or rebuilt, the cycle search, the
+reuse of a shorter sum, among others). The other 5 of its 170 were in the
+code that blasted a sum's signed digits, which this rewrote. 71 are new:
+in the forms, the ways, their costs, the cycle search and the rows of
+signed digits (a form over newer terms, a coefficient or constant
+dropped, a sum with the same pairs not looked for, a newer sum offered
+where only older ones may be, a cell's cost, a cycle not found or not
+counted again, a row's sign or carry, among others). 220 fail the tests
+(2 of them because Y refuses to build them, as before).
+16 do not:
+
+- 3 in `drop_cycles`, as before: the search for the value to take off
+  starting one place too low, terms left marked after a value is taken
+  off, and the count of values taken off not subtracted. None can make an
+  answer wrong, since taking a value off is always sound: they take off
+  more values or add rounds, and a cycle the first left in place would
+  make the rebuild run out of memory, not answer.
+- 2 in `same_pairs` (the coefficients, or the last pair, not compared):
+  a sum is only looked for among sums with the same hash key, which
+  covers the same pairs, so these show only on a hash collision. The
+  check is there for that case.
+- 2 that change nothing: a constant's coefficient dropped when a form is
+  made (it is 1 whenever the term is a constant), and a form's constant
+  dropped when it is made again (a form whose terms are all constants is
+  never used).
+- 8 that only choose other ways, so only the size of the CNF changes. On
+  341 of the 344 files of the record below (the 3 left out take seconds
+  or gigabytes to blast), against this commit: a carry bit not counted
+  after an add makes 20 files larger, at most 1.24 times
+  (Sage2/bench_9557), with 0.32% more clauses in all; the terms already
+  needed counted in a way's cost, 23 larger, at most 1.012 times, 0.01%
+  fewer in all; a form set over one already set, 3 larger, at most 1.006
+  times. The other 5 change no file: an old way's uses taken off before
+  the new way's are added, a subtracted row that costs nothing, the low
+  bits an extract drops not taken off its count, and a term off the
+  cycle, or not the newer sum, picked to break a cycle.
+- 1 in `main`: cycles not broken after `-forms`. Only `-forms` can reach
+  it, since the ways `decide` keeps have no cycle, and no test makes a
+  cycle there. A cycle left would make the blaster run out of memory, not
+  write a wrong CNF.
 
 What is trusted grows: the bit-blaster is tested, not proved. An LRAT proof
 shows the CNF has no model; that the CNF says what the problem says rests
@@ -422,11 +513,26 @@ On 344 of those problems (300 at random and the 51 that 6f5f3b7 lost to
 Bitwuzla, 7 in both), every file was blasted with the rules and with
 `-raw`, in at most 6.9 s. With the rules the CNFs have 0.451 of the
 variables and 0.551 of the clauses in all (0.262 and 0.325 on the files
-picked at random); 310 files are smaller, 23 the same and 11 larger (see
-Not yet). On the 51 lost files, 30 s each, `cdcl` answers 10 with the
-rules against 1 without, and CaDiCaL 26 against 17 on the same CNFs, with
-no wrong answer and no two answers that disagree. Setup, raw results and
-scripts: `check/qf_bv_rules_2026-12-05/`.
+picked at random); 310 files are smaller, 23 the same and 11 larger, at
+most 2.14 times (flat sums, see Sums as written). On the 51 lost files,
+30 s each, `cdcl` answers 10 with the rules against 1 without, and
+CaDiCaL 26 against 17 on the same CNFs, with no wrong answer and no two
+answers that disagree. Setup, raw results and scripts:
+`check/qf_bv_rules_2026-12-05/`.
+
+On the same 344 problems, sums blasted by the ways they were written
+give 0.941 of the variables and 0.956 of the clauses of the rules alone
+(0.883 and 0.906 on the files picked at random; 0.424 and 0.526 of
+`-raw`). 159 files are smaller, 177 the same and 8 larger, at most 1.074
+times; none is larger than with `-raw`, so the 11 above are fixed
+(Sage2/bench_5116 80,483 variables to 27,477, servers_slapd_a_vc149789
+947,218 to 240,775). Every file was blasted in at most 7.1 s. On the 51
+lost files, 30 s each, `cdcl` answers 9 both ways (2 gained, 2 lost; it
+answers the 2 lost in 31.6 and 69.4 s given 300 s) and CaDiCaL 26
+against 25. On all 344 CNFs, CaDiCaL gave 150 models in 10 s: each made
+every clause true, and each, read back through the map, made z3 find the
+original problem satisfiable; its 137 UNSAT answers all match the files'
+status. Setup, raw results and scripts: `check/qf_bv_forms_2026-12-05/`.
 
 On a sample of 290 SMT-LIB 2025 QF_BV problems (at most 6 from each of the
 56 families), 60 s each, before the rules: ours solved 161, z3 5.0.0 199,
@@ -447,12 +553,14 @@ and scripts: `check/qf_bv_sample_2026-12-03/`.
 - The bit-blaster: no uninterpreted functions, no `push`/`pop`, no
   incremental solving, no proof that it is right. Its word-level rules are
   far fewer than z3's or Bitwuzla's.
-- A sum is blasted flat, so it loses the sharing it had as written. A
-  polynomial in Horner form (`(x 113 + y) 113 + z`, Sage2/bench_5116)
-  becomes coefficients such as `113^k` mod 2^32, of 10.5 signed digits on
-  average, where a Horner step costs 3 adders; sums built of shared sums
-  blast those sums again inside each one (servers_slapd_a_vc149789). 11
-  of the 344 files above make a larger CNF with the rules than without,
-  at most 2.14 times.
-- The SAT search: on the CNFs of the 51 files above, made with the rules,
-  CaDiCaL answers 17 in 30 s that `cdcl` does not.
+- The ways of blasting a sum are chosen by a count of adder cells, an
+  estimate. 8 of the 344 files above make a larger CNF than with the rules
+  alone, at most 1.074 times (four sage/app8 and app9 files); why the
+  estimate misses there is not known yet. 20230221-oisc-gurtner has more
+  clauses with the rules than with `-raw` (1.65 times with the forms),
+  though fewer variables.
+- The SAT search: on the CNFs of the 51 files above, CaDiCaL answers 17
+  in 30 s that `cdcl` does not, and `cdcl` none that CaDiCaL does not.
+  A smaller CNF does not always help `cdcl`: two satisfiable Sage2 files
+  with 0.60 of the clauses took it 31.6 and 69.4 s, against 15.5 and
+  9.1 s before.

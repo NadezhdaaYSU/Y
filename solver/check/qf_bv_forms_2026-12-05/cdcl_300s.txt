@@ -1,0 +1,8 @@
+cdcl (6f5f3b7) on the CNFs this commit's bvblast makes for the two files it
+lost with the forms in the 30 s solving run; 2026-12-06, 05:21 to 05:22 (UTC+3),
+after the record's runs, the same machine, each pinned with taskset to one
+CPU (8 and 12), nice 10, 5 GB, 300 s of wall clock, the proof to /dev/null.
+
+file                     variables  clauses  answer          seconds
+Sage2/bench_12155.smt2   168714     699862   s SATISFIABLE   31.59
+Sage2/bench_15866.smt2   168621     699473   s SATISFIABLE   69.44

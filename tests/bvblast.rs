@@ -62,18 +62,21 @@ enum Outcome {
     Sat(Vec<(String, u32, u64)>),
 }
 
-/// The pipeline's answer with the rules on, and with `-raw`.
-fn run(smt: &str) -> [Outcome; 2] {
-    [run_mode(smt, false), run_mode(smt, true)]
+/// The pipeline's answer with the rules on, with `-raw`, and with
+/// `-forms` (the rules, every sum that has a form blasted by it and every
+/// equality as written, so each form's value is checked, not only those
+/// chosen for a smaller CNF).
+fn run(smt: &str) -> [Outcome; 3] {
+    [run_mode(smt, ""), run_mode(smt, "-raw"), run_mode(smt, "-forms")]
 }
 
-fn run_mode(smt: &str, raw: bool) -> Outcome {
+fn run_mode(smt: &str, flag: &str) -> Outcome {
     let dir = pinned::scratch("bvblast_run");
     let (p, f, m, l) = (dir.join("p.smt2"), dir.join("f.cnf"), dir.join("m.txt"), dir.join("p.lrat"));
     std::fs::write(&p, smt).unwrap();
     let mut cmd = Command::new(blaster());
-    if raw {
-        cmd.arg("-raw");
+    if !flag.is_empty() {
+        cmd.arg(flag);
     }
     let r = cmd.arg(&p).arg(&f).arg(&m).output().unwrap();
     let out = String::from_utf8_lossy(&r.stdout).to_string();
@@ -827,8 +830,9 @@ fn answer(text: &str) -> &'static str {
         Outcome::Refused(1) => "malformed",
         Outcome::Refused(_) => "unsupported",
     };
-    let [a, b] = run(text);
+    let [a, b, c] = run(text);
     assert_eq!(say(&a), say(&b), "with and without the rules\n{text}");
+    assert_eq!(say(&a), say(&c), "with the rules and with -forms\n{text}");
     say(&a)
 }
 
@@ -1232,10 +1236,37 @@ fn rules_cases() {
         ("an extract into an ite with a constant arm", "(declare-const p Bool)(declare-const x (_ BitVec 8))(assert (not (= ((_ extract 3 0) (ite p #xa5 x)) (ite p #x5 ((_ extract 3 0) x)))))", "unsat"),
         ("... and its value when p is false", "(declare-const p Bool)(declare-const x (_ BitVec 8))(assert (= ((_ extract 7 4) (ite p #xa5 x)) #x3))(assert (= x #x3c))", "sat"),
         ("72-bit x y after both are put in", "(declare-const x (_ BitVec 72))(declare-const y (_ BitVec 72))(assert (= x #x000000000000000005))(assert (= y #x000000000000000007))(assert (not (= (bvmul x y) #x000000000000000023)))", "unsat"),
+        ("x = -x + y + x + 1, a value inside its own sum as written", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (= x (bvadd (bvneg x) y x #x1)))(assert (= y #x3))(assert (not (= x #x4)))", "unsat"),
+        ("... and x = 4", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (= x (bvadd (bvneg x) y x #x1)))(assert (= y #x3))(assert (= x #x4))", "sat"),
+        ("... with y left free", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (= x (bvadd (bvneg x) y x #x1)))(assert (bvult x y))", "sat"),
+        ("15 x + 3 = 78 only at x = 5", "(declare-const x (_ BitVec 8))(assert (bvult (bvadd (bvmul x #x0f) #x03) #x4f))(assert (bvult #x4d (bvadd (bvmul x #x0f) #x03)))(assert (not (= x #x05)))", "unsat"),
+        ("... and there", "(declare-const x (_ BitVec 8))(assert (bvult (bvadd (bvmul x #x0f) #x03) #x4f))(assert (bvult #x4d (bvadd (bvmul x #x0f) #x03)))", "sat"),
+        ("-7 x = 35 only at x = -5", "(declare-const x (_ BitVec 8))(assert (bvult (bvmul x #xf9) #x24))(assert (bvult #x22 (bvmul x #xf9)))(assert (not (= x #xfb)))", "unsat"),
+        ("... and there", "(declare-const x (_ BitVec 8))(assert (bvult (bvmul x #xf9) #x24))(assert (bvult #x22 (bvmul x #xf9)))", "sat"),
+        ("y - 7 x + 2 z, negative rows after a positive one", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (bvult (bvadd (bvsub y (bvmul x #x07)) (bvmul z #x02)) #x02))(assert (bvult #x7f x))(assert (bvult y #x10))(assert (bvult z #x08))", "sat"),
+        ("... odd when y is odd", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (= (bvadd (bvsub y (bvmul x #x07)) (bvmul z #x02)) #x00))(assert (= ((_ extract 0 0) y) #b1))(assert (= ((_ extract 0 0) x) #b0))", "unsat"),
+        ("sums with the same pairs in other orders", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (bvult (bvadd x (bvmul y #x03) z #x01) #x03))(assert (bvult #x06 (bvadd z x (bvmul y #x03) #x05)))", "unsat"),
+        ("... and a value they both allow", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (bvult (bvadd x (bvmul y #x03) z #x01) #x03))(assert (bvult #x03 (bvadd z x (bvmul y #x03) #x05)))", "sat"),
+        ("a sum of another's pairs and one more", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (bvult (bvadd x y #x01) #x01))(assert (bvult z #x02))(assert (bvult #x05 (bvadd x y z #x07)))", "sat"),
+        ("... not above 7", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (bvult (bvadd x y #x01) #x01))(assert (bvult z #x02))(assert (bvult #x07 (bvadd x y z #x07)))", "unsat"),
+        ("a sum of two sums", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(declare-const w (_ BitVec 8))(define-fun s1 () (_ BitVec 8) (bvadd x y))(define-fun s2 () (_ BitVec 8) (bvadd z w))(assert (bvult s1 #x02))(assert (bvult s2 #x02))(assert (bvult #x03 (bvadd s1 s2 #x01)))", "unsat"),
+        ("... and 3", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(declare-const w (_ BitVec 8))(define-fun s1 () (_ BitVec 8) (bvadd x y))(define-fun s2 () (_ BitVec 8) (bvadd z w))(assert (bvult s1 #x02))(assert (bvult s2 #x02))(assert (bvult #x02 (bvadd s1 s2 #x01)))", "sat"),
+        ("two Horner forms equal, a = c + 3", "(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const c (_ BitVec 8))(declare-const d (_ BitVec 8))(assert (= (bvadd (bvmul ((_ zero_extend 8) a) #x0071) ((_ zero_extend 8) b)) (bvadd (bvmul ((_ zero_extend 8) c) #x0071) ((_ zero_extend 8) d))))(assert (= a (bvadd c #x03)))", "unsat"),
+        ("... a = c + 2", "(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const c (_ BitVec 8))(declare-const d (_ BitVec 8))(assert (= (bvadd (bvmul ((_ zero_extend 8) a) #x0071) ((_ zero_extend 8) b)) (bvadd (bvmul ((_ zero_extend 8) c) #x0071) ((_ zero_extend 8) d))))(assert (= a (bvadd c #x02)))", "sat"),
+        ("one Horner form against two, a and e above c and d < 224", "(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const c (_ BitVec 8))(declare-const d (_ BitVec 8))(declare-const e (_ BitVec 8))(declare-const f (_ BitVec 8))(assert (= (bvadd (bvmul ((_ zero_extend 8) a) #x0071) ((_ zero_extend 8) b)) (bvadd (bvmul ((_ zero_extend 8) c) #x0071) ((_ zero_extend 8) d))))(assert (= (bvadd (bvmul ((_ zero_extend 8) e) #x0071) ((_ zero_extend 8) f)) (bvadd (bvmul ((_ zero_extend 8) c) #x0071) ((_ zero_extend 8) d))))(assert (bvult c a))(assert (bvult c e))(assert (not (= a e)))(assert (bvult d #xe0))", "unsat"),
+        ("... two of them differing", "(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const c (_ BitVec 8))(declare-const d (_ BitVec 8))(declare-const e (_ BitVec 8))(declare-const f (_ BitVec 8))(assert (= (bvadd (bvmul ((_ zero_extend 8) a) #x0071) ((_ zero_extend 8) b)) (bvadd (bvmul ((_ zero_extend 8) c) #x0071) ((_ zero_extend 8) d))))(assert (= (bvadd (bvmul ((_ zero_extend 8) e) #x0071) ((_ zero_extend 8) f)) (bvadd (bvmul ((_ zero_extend 8) c) #x0071) ((_ zero_extend 8) d))))(assert (not (= a c)))(assert (not (= e c)))", "sat"),
+        ("x - (y + z) < 34, the sum given the value 8", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (= y #x03))(assert (= z #x05))(assert (bvult (bvsub x (bvadd y z)) #x22))(assert (bvult x #x08))", "unsat"),
+        ("... and x = 8 or 9", "(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (= y #x03))(assert (= z #x05))(assert (bvult (bvsub x (bvadd y z)) #x22))(assert (bvult x #x0a))", "sat"),
+        ("y + 3 z + x < 34, y given a sum and z the value 5", "(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (= y (bvadd a b)))(assert (= z #x05))(assert (bvult (bvadd y (bvmul z #x03) x) #x22))(assert (bvult #x12 (bvadd a b x)))(assert (bvult (bvadd a b x) #x1d))", "unsat"),
+        ("... and a + b + x = 18", "(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const x (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (= y (bvadd a b)))(assert (= z #x05))(assert (bvult (bvadd y (bvmul z #x03) x) #x22))(assert (bvult #x11 (bvadd a b x)))(assert (bvult (bvadd a b x) #x1d))", "sat"),
+        ("y - z < 34, y given a sum and z the value 5", "(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (= y (bvadd a b)))(assert (= z #x05))(assert (bvult (bvsub y z) #x22))(assert (bvult (bvadd a b) #x05))", "unsat"),
+        ("... and a + b = 5", "(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const y (_ BitVec 8))(declare-const z (_ BitVec 8))(assert (= y (bvadd a b)))(assert (= z #x05))(assert (bvult (bvsub y z) #x22))(assert (bvult (bvadd a b) #x06))", "sat"),
+        ("s = x + a + b + c from n = s - x, n by its form s - x: a cycle, broken", "(declare-const x (_ BitVec 8))(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const c (_ BitVec 8))(assert (bvult (bvadd x c a b) #x04))(assert (bvult #x07 (bvsub (bvadd x c a b) x)))(assert (bvult (bvsub (bvadd x c a b) x) #x10))(assert (bvult x #x02))", "unsat"),
+        ("... and s = 8 or 9", "(declare-const x (_ BitVec 8))(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const c (_ BitVec 8))(assert (bvult (bvadd x c a b) #x0a))(assert (bvult #x07 (bvsub (bvadd x c a b) x)))(assert (bvult (bvsub (bvadd x c a b) x) #x10))(assert (bvult x #x02))", "sat"),
     ] {
         let text = format!("(set-logic QF_BV)\n{body}\n(check-sat)\n");
-        let [rules, raw] = run(&text);
-        for (o, check_raw) in [(&rules, true), (&raw, false)] {
+        let [rules, raw, forms] = run(&text);
+        for (o, check_raw) in [(&rules, true), (&raw, false), (&forms, true)] {
             match o {
                 Outcome::Sat(vals) => {
                     assert_eq!(want, "sat", "{what}: sat\n{text}");
@@ -1249,7 +1280,7 @@ fn rules_cases() {
                     }
                     fixed += "\n(check-sat)\n";
                     assert!(
-                        matches!(run_mode(&fixed, check_raw), Outcome::Sat(_)),
+                        matches!(run_mode(&fixed, if check_raw { "-raw" } else { "" }), Outcome::Sat(_)),
                         "{what}: the model {vals:?} does not satisfy the problem\n{text}"
                     );
                 }
@@ -1416,4 +1447,246 @@ fn partial_sums_share_their_adders() {
     };
     let (raw, rules) = (clauses(true), clauses(false));
     assert!(rules <= 2 * raw, "the chain: {rules} clauses with the rules, {raw} without");
+    // the same partial sums each written out in full: the longest is made
+    // first, so each is blasted from a newer sum one term shorter
+    let mut text = String::from("(set-logic QF_BV)(declare-const y (_ BitVec 32))");
+    for i in 0..40 {
+        text += &format!("(declare-const x{i} (_ BitVec 32))");
+    }
+    for k in 0..39 {
+        let terms: Vec<String> = (k..40).map(|i| format!("x{i}")).collect();
+        text += &format!("(assert (bvult (bvadd {}) y))", terms.join(" "));
+    }
+    text += "(check-sat)\n";
+    let (raw, rules) = (cnf_clauses(&text, "-raw"), cnf_clauses(&text, ""));
+    assert!(4 * rules <= raw, "the sums written in full: {rules} clauses with the rules, {raw} without");
+}
+
+// The clauses of text's CNF, with the rules (flag ""), without (-raw) or
+// with every form used (-forms).
+fn cnf_clauses(text: &str, flag: &str) -> usize {
+    let dir = pinned::scratch("bvblast_forms");
+    let (p, f) = (dir.join("p.smt2"), dir.join("f.cnf"));
+    std::fs::write(&p, text).unwrap();
+    let mut cmd = Command::new(blaster());
+    if !flag.is_empty() {
+        cmd.arg(flag);
+    }
+    let r = cmd.arg(&p).arg(&f).output().unwrap();
+    assert_eq!(r.status.code(), Some(0), "bvblast refused\n{text}");
+    let cnf = std::fs::read_to_string(&f).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    let h: Vec<&str> = cnf.lines().next().unwrap_or("").split_whitespace().collect();
+    assert!(h.len() == 4 && h[0] == "p" && h[1] == "cnf", "no CNF header\n{text}");
+    h[3].parse().unwrap()
+}
+
+// h = 113 h + byte over bytes lo..hi, at 32 bits (Sage2's hash).
+fn horner(lo: usize, hi: usize) -> String {
+    let mut t = format!("((_ zero_extend 24) b{lo})");
+    for i in lo + 1..hi {
+        t = format!("(bvadd (bvmul {t} (_ bv113 32)) ((_ zero_extend 24) b{i}))");
+    }
+    t
+}
+
+#[test]
+fn sums_keep_the_sharing_they_were_written_with() {
+    // Sums written as Horner forms or as sums of shared sums, whose flat
+    // forms cost more than they do as written: with the rules the CNF is
+    // no larger than without (before the forms were kept, about 1.5 to 2
+    // times larger).
+    let bytes = |n: usize| -> String { (0..n).map(|i| format!("(declare-const b{i} (_ BitVec 8))")).collect() };
+    let one = format!("(set-logic QF_BV){}(assert (= {} {}))(check-sat)\n", bytes(38), horner(0, 8), horner(8, 38));
+    let two = format!(
+        "(set-logic QF_BV){}(define-fun c () (_ BitVec 32) {})(assert (not (= {} c)))(assert (not (= {} c)))(check-sat)\n",
+        bytes(38),
+        horner(0, 5),
+        horner(5, 35),
+        horner(35, 38)
+    );
+    // a byte given a value: the sums are made again, and their forms too
+    let given = format!(
+        "(set-logic QF_BV){}(declare-const y (_ BitVec 8))(assert (= {} {}))(assert (= b3 (bvadd y #x01)))(check-sat)\n",
+        bytes(38),
+        horner(0, 8),
+        horner(8, 38)
+    );
+    // one long form against two short ones (Sage2/bench_11124): a search
+    // from the equalities as made alone keeps both flat
+    let long = format!(
+        "(set-logic QF_BV){}(define-fun l () (_ BitVec 32) {})(assert (not (= {} l)))(assert (not (= l {})))(check-sat)\n",
+        bytes(48),
+        horner(0, 40),
+        horner(40, 43),
+        horner(43, 48)
+    );
+    let mut cases = vec![
+        ("two Horner forms equal", one),
+        ("two Horner forms against a third", two),
+        ("two Horner forms equal, a byte given a value", given),
+        ("a long Horner form against two short ones", long),
+    ];
+    for spear in [false, true] {
+        let mut text = String::from("(set-logic QF_BV)(declare-const y (_ BitVec 32))");
+        let mut cur: Vec<String> = (0..16).map(|i| format!("x{i}")).collect();
+        for x in &cur {
+            text += &format!("(declare-const {x} (_ BitVec 32))");
+        }
+        let mut k = 0;
+        while cur.len() > 1 {
+            let mut next = Vec::new();
+            for p in cur.chunks(2) {
+                let name = format!("s{k}");
+                k += 1;
+                if spear {
+                    text += &format!("(declare-const {name} (_ BitVec 32))(assert (= {name} (bvadd {} {})))", p[0], p[1]);
+                } else {
+                    text += &format!("(define-fun {name} () (_ BitVec 32) (bvadd {} {}))", p[0], p[1]);
+                }
+                text += &format!("(assert (bvult {name} y))");
+                next.push(name);
+            }
+            cur = next;
+        }
+        text += "(check-sat)\n";
+        cases.push((if spear { "a tree of sums, each a declared constant" } else { "a tree of sums" }, text));
+    }
+    for (what, text) in &cases {
+        let (raw, rules) = (cnf_clauses(text, "-raw"), cnf_clauses(text, ""));
+        assert!(rules <= raw, "{what}: {rules} clauses with the rules, {raw} without");
+    }
+    // Sums with the same pairs written in other orders and with other
+    // constants are blasted as one sum and an adder each.
+    let sums = |count: usize| -> String {
+        let mut text = String::from("(set-logic QF_BV)(declare-const y (_ BitVec 32))");
+        for i in 0..12 {
+            text += &format!("(declare-const x{i} (_ BitVec 32))");
+        }
+        for j in 0..count {
+            let order: Vec<usize> = (0..12).map(|i| (i * 5 + j * 7) % 12).collect();
+            let mut t = format!("(bvmul x{} (_ bv{} 32))", order[0], 2 * order[0] + 3);
+            for &i in &order[1..] {
+                t = format!("(bvadd {t} (bvmul x{i} (_ bv{} 32)))", 2 * i + 3);
+            }
+            text += &format!("(assert (bvult (bvadd {t} (_ bv{} 32)) y))", 7 * j + 1);
+        }
+        text + "(check-sat)\n"
+    };
+    let (one, six, six_raw) = (cnf_clauses(&sums(1), ""), cnf_clauses(&sums(6), ""), cnf_clauses(&sums(6), "-raw"));
+    assert!(2 * six <= 3 * one, "6 sums with the same pairs: {six} clauses, one {one} (raw: {six_raw})");
+    // (x + y) + (x + z) costs less flat (2 x + y + z) than as written:
+    // the rules blast it flat, -forms as written, so -forms is not the
+    // default under another name (the tests' runs with -forms check the
+    // forms' values).
+    let text = "(set-logic QF_BV)(declare-const x (_ BitVec 32))(declare-const y (_ BitVec 32))(declare-const z (_ BitVec 32))(declare-const w (_ BitVec 32))(assert (bvult (bvadd (bvadd x y) (bvadd x z)) w))(check-sat)\n";
+    let (rules, forms) = (cnf_clauses(text, ""), cnf_clauses(text, "-forms"));
+    assert!(rules < forms, "(x + y) + (x + z): {rules} clauses with the rules, {forms} with -forms");
+    // A running sum and a term nothing asserts, s3 - t (in the shape of
+    // sage/app12/bench_5585): the search that offers newer sums finds ways
+    // that come back to their own sum, and once the cycle is broken it
+    // costs more than it seemed to (148 half cells before, 412 after,
+    // against 197 for the others), so it must be priced again. The term
+    // nobody needs leaves the CNF as it was (priced before breaking: 3,264
+    // clauses against 1,550).
+    let chain = |unused: bool| -> String {
+        let mut text = String::from("(set-logic QF_BV)(declare-const t (_ BitVec 32))");
+        for k in 1..4 {
+            text += &format!("(declare-const a{k} (_ BitVec 16))(declare-const b{k} (_ BitVec 16))");
+        }
+        text += "(define-fun s0 () (_ BitVec 32) (bvadd t (_ bv4 32)))";
+        for k in 1..4 {
+            let mut e = format!(
+                "(bvadd s{} (_ bv{} 32) ((_ zero_extend 16) a{k}) ((_ zero_extend 16) b{k}))",
+                k - 1,
+                50 + 3 * k
+            );
+            if k < 3 {
+                e = format!("(bvadd {e} (_ bv4 32))");
+            }
+            text += &format!("(define-fun s{k} () (_ BitVec 32) {e})");
+        }
+        if unused {
+            text += "(define-fun d () (_ BitVec 32) (bvsub s3 t))";
+        }
+        text + "(assert (= s3 (_ bv11151 32)))(assert (not (= s0 (_ bv4294967295 32))))(check-sat)\n"
+    };
+    let (with, without) = (cnf_clauses(&chain(true), ""), cnf_clauses(&chain(false), ""));
+    assert!(with <= without, "a running sum: {with} clauses with s3 - t made, {without} without");
+}
+
+// Pointer arithmetic in the shape of Sage2's: running sums of zero-extended
+// bytes and words with constants, negations, Horner steps and differences
+// that cancel, each a define-fun, then comparisons of them.
+fn pointer_sums(seed: u64) -> String {
+    const CONSTS: [u64; 7] = [4, 46, 3200, 4294967294, 4294967292, 1, 113];
+    const MULS: [u64; 4] = [113, 111, 110, 99];
+    let mut r = Rng(seed * 2654435761 + 1);
+    let mut out = String::from("(set-logic QF_BV)");
+    let mut pool: Vec<String> = Vec::new();
+    for i in 0..6 {
+        out += &format!("(declare-const b{i} (_ BitVec 8))");
+        pool.push(format!("((_ zero_extend 24) b{i})"));
+    }
+    for i in 0..4 {
+        out += &format!("(declare-const w{i} (_ BitVec 16))");
+        pool.push(format!("((_ zero_extend 16) w{i})"));
+    }
+    // a recent term 7 times in 10
+    fn any(r: &mut Rng, pool: &[String]) -> String {
+        if r.below(100) < 70 {
+            pool[pool.len() - 1 - r.below(pool.len().min(8) as u64) as usize].clone()
+        } else {
+            r.pick(pool).clone()
+        }
+    }
+    for k in 0..60 {
+        let c = r.below(100);
+        let a = any(&mut r, &pool);
+        let t = if c < 30 {
+            let b = any(&mut r, &pool);
+            format!("(bvadd {a} {b})")
+        } else if c < 50 {
+            format!("(bvadd {a} (_ bv{} 32))", r.pick(&CONSTS))
+        } else if c < 65 {
+            format!("(bvmul (_ bv4294967295 32) {a})")
+        } else if c < 80 {
+            let m = *r.pick(&MULS);
+            let b = any(&mut r, &pool);
+            format!("(bvadd (bvmul {a} (_ bv{m} 32)) {b})")
+        } else {
+            let b = any(&mut r, &pool);
+            format!("(bvsub {a} {b})")
+        };
+        out += &format!("(define-fun t{k} () (_ BitVec 32) {t})");
+        pool.push(format!("t{k}"));
+    }
+    for _ in 0..8 {
+        let a = any(&mut r, &pool);
+        let b = if r.below(2) == 0 { any(&mut r, &pool) } else { format!("(_ bv{} 32)", r.below(4096)) };
+        let op = *r.pick(&["bvult", "bvuge", "=", "distinct"]);
+        out += &format!("(assert ({op} {a} {b}))");
+    }
+    if r.below(2) == 0 {
+        let (i, j) = (r.below(6), r.below(6));
+        out += &format!("(assert (= b{i} (bvadd b{j} #x01)))");
+    }
+    out + "(check-sat)\n"
+}
+
+#[test]
+fn pointer_sums_keep_their_size() {
+    // Which way each sum is blasted is chosen by a cost model, and a break
+    // in it keeps every answer right while the CNF grows. These are the
+    // clauses the rules made for 12 such problems when this test was
+    // written; a change that makes one larger has to mean it and lower the
+    // number here. (Three are decided by the rules: 2 clauses. Number 9
+    // was 12,982 before sums were blasted from newer sums; that change saves
+    // 421,903 - 32,878 clauses in partial_sums_share_their_adders.)
+    let pinned = [2, 22861, 18893, 9574, 31123, 2, 6610, 39885, 18078, 13133, 2, 15903];
+    for (seed, &most) in pinned.iter().enumerate() {
+        let text = pointer_sums(seed as u64);
+        let n = cnf_clauses(&text, "");
+        assert!(n <= most, "pointer sums {seed}: {n} clauses, at most {most} before\n{text}");
+    }
 }
