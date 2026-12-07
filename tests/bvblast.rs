@@ -1264,29 +1264,36 @@ fn rules_cases() {
         ("s = x + a + b + c from n = s - x, n by its form s - x: a cycle, broken", "(declare-const x (_ BitVec 8))(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const c (_ BitVec 8))(assert (bvult (bvadd x c a b) #x04))(assert (bvult #x07 (bvsub (bvadd x c a b) x)))(assert (bvult (bvsub (bvadd x c a b) x) #x10))(assert (bvult x #x02))", "unsat"),
         ("... and s = 8 or 9", "(declare-const x (_ BitVec 8))(declare-const a (_ BitVec 8))(declare-const b (_ BitVec 8))(declare-const c (_ BitVec 8))(assert (bvult (bvadd x c a b) #x0a))(assert (bvult #x07 (bvsub (bvadd x c a b) x)))(assert (bvult (bvsub (bvadd x c a b) x) #x10))(assert (bvult x #x02))", "sat"),
     ] {
-        let text = format!("(set-logic QF_BV)\n{body}\n(check-sat)\n");
-        let [rules, raw, forms] = run(&text);
-        for (o, check_raw) in [(&rules, true), (&raw, false), (&forms, true)] {
-            match o {
-                Outcome::Sat(vals) => {
-                    assert_eq!(want, "sat", "{what}: sat\n{text}");
-                    let mut fixed = format!("(set-logic QF_BV)\n{body}\n");
-                    for (name, w, v) in vals {
-                        if *w == 0 {
-                            fixed += &format!("(assert (= {name} {}))", if v & 1 == 1 { "true" } else { "false" });
-                        } else {
-                            fixed += &format!("(assert (= {name} #b{:0width$b}))", v, width = *w as usize);
-                        }
+        check_case(what, body, want);
+    }
+}
+
+/// One hand-written case through the three modes: each answer must be
+/// `want`, and a model from the rules or -forms, its values asserted, must
+/// be satisfiable through -raw, and one from -raw through the rules.
+fn check_case(what: &str, body: &str, want: &str) {
+    let text = format!("(set-logic QF_BV)\n{body}\n(check-sat)\n");
+    let [rules, raw, forms] = run(&text);
+    for (o, check_raw) in [(&rules, true), (&raw, false), (&forms, true)] {
+        match o {
+            Outcome::Sat(vals) => {
+                assert_eq!(want, "sat", "{what}: sat\n{text}");
+                let mut fixed = format!("(set-logic QF_BV)\n{body}\n");
+                for (name, w, v) in vals {
+                    if *w == 0 {
+                        fixed += &format!("(assert (= {name} {}))", if v & 1 == 1 { "true" } else { "false" });
+                    } else {
+                        fixed += &format!("(assert (= {name} #b{:0width$b}))", v, width = *w as usize);
                     }
-                    fixed += "\n(check-sat)\n";
-                    assert!(
-                        matches!(run_mode(&fixed, if check_raw { "-raw" } else { "" }), Outcome::Sat(_)),
-                        "{what}: the model {vals:?} does not satisfy the problem\n{text}"
-                    );
                 }
-                Outcome::Unsat => assert_eq!(want, "unsat", "{what}: unsat\n{text}"),
-                Outcome::Refused(c) => panic!("{what}: refused with exit {c}\n{text}"),
+                fixed += "\n(check-sat)\n";
+                assert!(
+                    matches!(run_mode(&fixed, if check_raw { "-raw" } else { "" }), Outcome::Sat(_)),
+                    "{what}: the model {vals:?} does not satisfy the problem\n{text}"
+                );
             }
+            Outcome::Unsat => assert_eq!(want, "unsat", "{what}: unsat\n{text}"),
+            Outcome::Refused(c) => panic!("{what}: refused with exit {c}\n{text}"),
         }
     }
 }
@@ -1688,5 +1695,258 @@ fn pointer_sums_keep_their_size() {
         let text = pointer_sums(seed as u64);
         let n = cnf_clauses(&text, "");
         assert!(n <= most, "pointer sums {seed}: {n} clauses, at most {most} before\n{text}");
+    }
+}
+
+/// Products and shifts as factors: with the rules, a product of two terms
+/// that are not constants, or a bvshl by a term that is not a constant, gets
+/// a key (its coefficient and the multisets of its factors and of its shift
+/// amounts: x << s is x times 2^s mod 2^w, which is 0 for s >= w), and the
+/// first term made with a key stands for every later one. Each answer
+/// checked with z3 5.0.0 when written: groupings and orders of one product
+/// ((s t) << u against s (t << u) and t (s << u), x (y z) against z (x y),
+/// an n-ary bvmul, shifts swapped, shifts on both sides), coefficients
+/// carried through shifts and products (and a product of them that is 0 mod
+/// 2^w), a constant shifted by a term, values put in first (wienand's
+/// commute); and look-alikes that must stay apart: a shift is not a product
+/// by its amount, two shifts are not one by the sum of the amounts (u + v
+/// may wrap), a right shift is not a factor, multiplicities count, a
+/// coefficient is part of the key; 1-bit terms; and 72-bit shifts, which
+/// get no key. At 4 bits, since without the rules a solver must prove such
+/// identities the hard way (x (y z) = z (x y) at 8 bits takes cdcl over 120
+/// s with -raw).
+#[test]
+fn products_as_factors_cases() {
+    for (what, body, want) in [
+        ("(s t) << u = s (t << u)", "(declare-const s (_ BitVec 4))(declare-const t (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvshl (bvmul s t) u) (bvmul s (bvshl t u)))))", "unsat"),
+        ("(s t) << u = t (s << u)", "(declare-const s (_ BitVec 4))(declare-const t (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvshl (bvmul s t) u) (bvmul t (bvshl s u)))))", "unsat"),
+        ("x (y z) = z (x y)", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(assert (not (= (bvmul x (bvmul y z)) (bvmul z (bvmul x y)))))", "unsat"),
+        ("(bvmul x y z) = x (z y), n-ary", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(assert (not (= (bvmul x y z) (bvmul x (bvmul z y)))))", "unsat"),
+        ("(x << u) << v = (x << v) << u", "(declare-const x (_ BitVec 4))(declare-const u (_ BitVec 4))(declare-const v (_ BitVec 4))(assert (not (= (bvshl (bvshl x u) v) (bvshl (bvshl x v) u))))", "unsat"),
+        ("(x << u) (y << v) = ((x y) << v) << u", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const u (_ BitVec 4))(declare-const v (_ BitVec 4))(assert (not (= (bvmul (bvshl x u) (bvshl y v)) (bvshl (bvshl (bvmul x y) v) u))))", "unsat"),
+        ("((3 x) << u) (5 y) = 15 ((x y) << u)", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvmul (bvshl (bvmul #x3 x) u) (bvmul #x5 y)) (bvmul #xf (bvshl (bvmul x y) u)))))", "unsat"),
+        ("((8 x) << u) (2 y) = 0", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvmul (bvshl (bvmul #x8 x) u) (bvmul #x2 y)) #x0)))", "unsat"),
+        ("((4 x) << u) ((4 y) << v) = 0, the coefficients of two keys", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const u (_ BitVec 4))(declare-const v (_ BitVec 4))(assert (not (= (bvmul (bvshl (bvmul #x4 x) u) (bvshl (bvmul #x4 y) v)) #x0)))", "unsat"),
+        ("... ((4 x) << u) ((2 y) << v) not always 0", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const u (_ BitVec 4))(declare-const v (_ BitVec 4))(assert (not (= (bvmul (bvshl (bvmul #x4 x) u) (bvshl (bvmul #x2 y) v)) #x0)))", "sat"),
+        ("... (8 x) << u is not always 0","(declare-const x (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvshl (bvmul #x8 x) u) #x0)))", "sat"),
+        ("(3 << u) x = 3 (x << u)", "(declare-const x (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvmul (bvshl #x3 u) x) (bvmul #x3 (bvshl x u)))))", "unsat"),
+        ("0 << u = 0", "(declare-const u (_ BitVec 4))(assert (not (= (bvshl #x0 u) #x0)))", "unsat"),
+        ("p = a b and q = p c put in, q = c (b a)", "(declare-const a (_ BitVec 4))(declare-const b (_ BitVec 4))(declare-const c (_ BitVec 4))(declare-const p (_ BitVec 4))(declare-const q (_ BitVec 4))(assert (= p (bvmul a b)))(assert (= q (bvmul p c)))(assert (not (= q (bvmul c (bvmul b a)))))", "unsat"),
+        ("... and q = 6 with a = 1, b = 2, c = 3", "(declare-const a (_ BitVec 4))(declare-const b (_ BitVec 4))(declare-const c (_ BitVec 4))(declare-const p (_ BitVec 4))(declare-const q (_ BitVec 4))(assert (= p (bvmul a b)))(assert (= q (bvmul p c)))(assert (= a #x1))(assert (= b #x2))(assert (= c #x3))(assert (= q (bvmul c (bvmul b a))))", "sat"),
+        ("(x + 1) y is not x y: a sum with a constant is a factor of its own", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (not (= (bvmul (bvadd x #x1) y) (bvmul x y))))", "sat"),
+        ("(x + 1) << u is not x << u", "(declare-const x (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvshl (bvadd x #x1) u) (bvshl x u))))", "sat"),
+        ("x << u is not x u","(declare-const x (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvshl x u) (bvmul x u))))", "sat"),
+        ("(x << u) << v is not x << (u + v) when u + v wraps", "(declare-const x (_ BitVec 4))(declare-const u (_ BitVec 4))(declare-const v (_ BitVec 4))(assert (not (= (bvshl (bvshl x u) v) (bvshl x (bvadd u v)))))", "sat"),
+        ("... but is when u + v does not wrap", "(declare-const x (_ BitVec 4))(declare-const u (_ BitVec 4))(declare-const v (_ BitVec 4))(assert (bvult u #x8))(assert (bvult v #x8))(assert (not (= (bvshl (bvshl x u) v) (bvshl x (bvadd u v)))))", "unsat"),
+        ("(x y) >> u is not x (y >> u)", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvlshr (bvmul x y) u) (bvmul x (bvlshr y u)))))", "sat"),
+        ("(x y) >>a u is not x (y >>a u)", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvashr (bvmul x y) u) (bvmul x (bvashr y u)))))", "sat"),
+        ("x x y is not x y y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (not (= (bvmul (bvmul x x) y) (bvmul x (bvmul y y)))))", "sat"),
+        ("(x << u) << u is not x << u", "(declare-const x (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvshl (bvshl x u) u) (bvshl x u))))", "sat"),
+        ("((3 x) << u) y is not (x y) << u", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvmul (bvshl (bvmul #x3 x) u) y) (bvshl (bvmul x y) u))))", "sat"),
+        ("x (y << u) is not y (x << v)", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const u (_ BitVec 4))(declare-const v (_ BitVec 4))(assert (not (= (bvmul x (bvshl y u)) (bvmul y (bvshl x v)))))", "sat"),
+        ("1 bit: (x y) << u = x (y << u)", "(declare-const x (_ BitVec 1))(declare-const y (_ BitVec 1))(declare-const u (_ BitVec 1))(assert (not (= (bvshl (bvmul x y) u) (bvmul x (bvshl y u)))))", "unsat"),
+        ("72 bits: 5 << u is 10 at u = 1", "(declare-const u (_ BitVec 72))(assert (= u #x000000000000000001))(assert (not (= (bvshl #x000000000000000005 u) #x00000000000000000a)))", "unsat"),
+        ("... and a u for 10", "(declare-const u (_ BitVec 72))(assert (= (bvshl #x000000000000000005 u) #x00000000000000000a))", "sat"),
+        ("72 bits: (x << u) y with values", "(declare-const x (_ BitVec 72))(declare-const y (_ BitVec 72))(declare-const u (_ BitVec 72))(assert (= x #x000000000000000003))(assert (= y #x000000000000000007))(assert (= u #x000000000000000002))(assert (not (= (bvmul (bvshl x u) y) #x000000000000000054)))", "unsat"),
+    ] {
+        check_case(what, body, want);
+    }
+}
+
+/// Two rules met in SMT-COMP's Noetzli rewrite checks, each answer checked
+/// with z3 5.0.0 when written: absorption (y | (x & y) = y and y & (x | y)
+/// = y, either way round), and a factor or shift amount ~s, s a sum, entered
+/// in a product's key as the sum -s - 1 (x ~(-y) meets x (y - 1)); and
+/// look-alikes that must stay apart (y | (x & z), y & (x & y), y | (x | y)
+/// and y ^ (x & y) are not y; x ~(-y) is neither x y nor x (y + 1)).
+#[test]
+fn absorption_and_complemented_sums_cases() {
+    for (what, body, want) in [
+        ("x ~(-y) = x (y - 1)", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvmul x (bvnot (bvneg y))) (bvmul x (bvsub y #x1)))))", "unsat"),
+        ("... x ~(-y) is not x y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(assert (not (= (bvmul x (bvnot (bvneg y))) (bvmul x y))))", "sat"),
+        ("... x ~(-y) is not x (y + 1)", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvmul x (bvnot (bvneg y))) (bvmul x (bvadd y #x1)))))", "sat"),
+        ("x ~(y + z) = x (-y - z - 1)", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvmul (bvnot (bvadd y z)) x) (bvmul x (bvsub (bvneg (bvadd y z)) #x1)))))", "unsat"),
+        ("x << ~(-u) = x << (u - 1)", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvshl x (bvnot (bvneg u))) (bvshl x (bvsub u #x1)))))", "unsat"),
+        ("~(-y) << u = (y - 1) << u", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvshl (bvnot (bvneg y)) u) (bvshl (bvsub y #x1) u))))", "unsat"),
+        ("y | (x & y) = y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvor y (bvand x y)) y)))", "unsat"),
+        ("(x & y) | y = y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvor (bvand x y) y) y)))", "unsat"),
+        ("y & (y | x) = y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvand y (bvor y x)) y)))", "unsat"),
+        ("(x | y) & y = y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvand (bvor x y) y) y)))", "unsat"),
+        ("x (y | (x & y)) = x y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvmul x (bvor y (bvand x y))) (bvmul x y))))", "unsat"),
+        ("y | (x & z) is not y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvor y (bvand x z)) y)))", "sat"),
+        ("y & (x & y) is not y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvand y (bvand x y)) y)))", "sat"),
+        ("y | (x | y) is not y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvor y (bvor x y)) y)))", "sat"),
+        ("y ^ (x & y) is not y", "(declare-const x (_ BitVec 4))(declare-const y (_ BitVec 4))(declare-const z (_ BitVec 4))(declare-const u (_ BitVec 4))(assert (not (= (bvxor y (bvand x y)) y)))", "sat"),
+    ] {
+        check_case(what, body, want);
+    }
+}
+
+/// The product of the factors fs shifted by each amount in ss, put
+/// together in a random grouping and order: each step joins two parts left
+/// (bvmul, the operands in either order), three of them (an n-ary bvmul),
+/// or shifts one part by an amount left.
+fn regroup(rng: &mut Rng, fs: &[T], ss: &[T]) -> T {
+    let mut parts: Vec<T> = fs.to_vec();
+    let mut amounts: Vec<T> = ss.to_vec();
+    while parts.len() > 1 || !amounts.is_empty() {
+        if parts.len() > 1 && (amounts.is_empty() || rng.chance(60)) {
+            let a = parts.swap_remove(rng.below(parts.len() as u64) as usize);
+            let b = parts.swap_remove(rng.below(parts.len() as u64) as usize);
+            if !parts.is_empty() && rng.chance(15) {
+                let c = parts.swap_remove(rng.below(parts.len() as u64) as usize);
+                parts.push(T::App("bvmul", vec![a, b, c]));
+            } else if rng.chance(50) {
+                parts.push(T::App("bvmul", vec![a, b]));
+            } else {
+                parts.push(T::App("bvmul", vec![b, a]));
+            }
+        } else {
+            let p = parts.swap_remove(rng.below(parts.len() as u64) as usize);
+            let s = amounts.swap_remove(rng.below(amounts.len() as u64) as usize);
+            parts.push(T::App("bvshl", vec![p, s]));
+        }
+    }
+    parts.pop().unwrap()
+}
+
+/// A factor for regroup: a leaf of the rules' generator (a declared
+/// constant, an extension or extract of one, or a constant such as 0, 1,
+/// 2^(w-1) or all ones), a small term, or a constant (a coefficient).
+fn factor(g: &mut RGen, w: u32) -> T {
+    match g.rng.below(10) {
+        0..=5 => g.leaf(w),
+        6 | 7 => g.bv(w, 1),
+        _ => g.special(w),
+    }
+}
+
+/// Random products regrouped, over at most 12 bits of constants, at widths
+/// 1 to 6: two groupings of one product (`not (= A B)`, always UNSAT), a
+/// grouping against one of a product changed in one place (a factor
+/// replaced, a shift amount added, one turned into a factor, a constant
+/// factor added, a constant added to a factor; mostly SAT), or a grouping
+/// equal to a leaf (models read back through the map). Shift amounts are
+/// leaves, whose values may reach w. Each answer is the one trying every
+/// assignment gives, with the rules, with -raw and with -forms.
+#[test]
+fn random_regrouped_products() {
+    let mut rng = Rng(0xbb67ae8584caa73b);
+    let (mut sat, mut unsat) = (0, 0);
+    for k in 0..300 {
+        let (vars, bits) = random_vars(&mut rng);
+        let mut g = RGen { rng: &mut rng, vars: vars.clone() };
+        let w = 1 + g.rng.below(6) as u32;
+        let nf = 1 + g.rng.below(4) as usize;
+        let ns = g.rng.below(3) as usize;
+        let fs: Vec<T> = (0..nf).map(|_| factor(&mut g, w)).collect();
+        let ss: Vec<T> = (0..ns).map(|_| g.leaf(w)).collect();
+        let a = regroup(g.rng, &fs, &ss);
+        let kind = g.rng.below(10);
+        let assertion = if kind < 5 {
+            let b = regroup(g.rng, &fs, &ss);
+            T::App("not", vec![T::App("=", vec![a, b])])
+        } else if kind < 8 {
+            let (mut fs2, mut ss2) = (fs.clone(), ss.clone());
+            match g.rng.below(5) {
+                0 => {
+                    let i = g.rng.below(nf as u64) as usize;
+                    fs2[i] = factor(&mut g, w);
+                }
+                1 => ss2.push(g.leaf(w)),
+                4 => {
+                    let i = g.rng.below(nf as u64) as usize;
+                    let c = g.special(w);
+                    fs2[i] = T::App("bvadd", vec![fs2[i].clone(), c]);
+                }
+                2 if !ss2.is_empty() => {
+                    let i = g.rng.below(ss2.len() as u64) as usize;
+                    let s = ss2.remove(i);
+                    fs2.push(s);
+                }
+                _ => fs2.push(g.special(w)),
+            }
+            let b = regroup(g.rng, &fs2, &ss2);
+            T::App("not", vec![T::App("=", vec![a, b])])
+        } else {
+            T::App("=", vec![a, g.leaf(w)])
+        };
+        let asserts = vec![assertion];
+        let text = smt(&vars, &[], &asserts);
+        if decide(k, &vars, bits, &asserts, &text) {
+            sat += 1;
+        } else {
+            unsat += 1;
+        }
+    }
+    eprintln!("{sat} sat, {unsat} unsat");
+    assert!(sat > 40 && unsat > 120, "{sat} sat, {unsat} unsat");
+}
+
+/// The keys make equal products one term without changing how a product
+/// is blasted, so at 32 bits these are false before anything is blasted (at
+/// most 2 clauses with the rules; with -raw, when written, the number
+/// given): (s t) << u = s (t << u), written either way round (21,011; the
+/// term made second is a product in one, a shift in the other), s (t u) =
+/// u (s t) (37,895), (s << u) << v = (s << v) << u (4,127; -raw makes no
+/// keys), ((3 s) << u)((5 t) << v) = ((5 s) << u)((3 t) << v) (26,101: the
+/// key holds s and t, not 3 s and 5 t) and ((0x10001 s) << u)((0x10001 t)
+/// << v) = ((0x20001 s) << u)(t << v) (24,822: the key's coefficient is
+/// taken mod 2^32), and likewise s ~(-t) = s (t - 1) and ~(-t) s, s <<
+/// ~(-u) = s << (u - 1), ~(-t) << u = (t - 1) << u, s (t | (s & t)) = s t,
+/// absorption at the top, with the absorbed term either argument, and a
+/// product or a shift whose value is 0 because of its coefficient alone,
+/// ((4 s) << u)((2^30 t) << v) = 0 and 0 << u = 0 (994 and 30 with -raw:
+/// written as a product or a shift, each would be correct but blasted);
+/// one product as written costs what it costs with -raw (10,743 clauses
+/// each way, when written); and two groupings of one product in two assertions cost one (at most 0.6 times
+/// -raw's: 11,061 against 21,485 and 19,503 against 38,369 when written).
+/// Answers alone cannot see a key that is never found: every answer stays
+/// right, only larger.
+#[test]
+fn products_as_factors_stay_small() {
+    let d = "(declare-const s (_ BitVec 32))(declare-const t (_ BitVec 32))(declare-const u (_ BitVec 32))(declare-const v (_ BitVec 32))(declare-const w (_ BitVec 32))";
+    let size = |a: &str, flag: &str| cnf_clauses(&format!("(set-logic QF_BV){d}{a}(check-sat)\n"), flag);
+    for a in [
+        "(assert (not (= (bvshl (bvmul s t) u) (bvmul s (bvshl t u)))))",
+        "(assert (not (= (bvmul s (bvshl t u)) (bvshl (bvmul s t) u))))",
+        "(assert (not (= (bvmul s (bvmul t u)) (bvmul u (bvmul s t)))))",
+        "(assert (not (= (bvshl (bvshl s u) v) (bvshl (bvshl s v) u))))",
+        "(assert (not (= (bvmul (bvshl (bvmul #x00000003 s) u) (bvshl (bvmul #x00000005 t) v)) (bvmul (bvshl (bvmul #x00000005 s) u) (bvshl (bvmul #x00000003 t) v)))))",
+        "(assert (not (= (bvmul (bvshl (bvmul #x00010001 s) u) (bvshl (bvmul #x00010001 t) v)) (bvmul (bvshl (bvmul #x00020001 s) u) (bvshl t v)))))",
+    ] {
+        let (n, raw) = (size(a, ""), size(a, "-raw"));
+        assert!(n <= 2 && raw > 2_000, "{a}: {n} clauses, -raw {raw}");
+    }
+    for a in [
+        "(assert (not (= (bvmul s (bvnot (bvneg t))) (bvmul s (bvsub t #x00000001)))))",
+        "(assert (not (= (bvshl s (bvnot (bvneg u))) (bvshl s (bvsub u #x00000001)))))",
+        "(assert (not (= (bvmul s (bvor t (bvand s t))) (bvmul s t))))",
+        "(assert (not (= (bvand t (bvor t s)) t)))",
+        "(assert (not (= (bvmul (bvnot (bvneg t)) s) (bvmul s (bvsub t #x00000001)))))",
+        "(assert (not (= (bvshl (bvnot (bvneg t)) u) (bvshl (bvsub t #x00000001) u))))",
+        "(assert (not (= (bvor (bvand s t) t) t)))",
+        "(assert (not (= (bvand (bvor s t) t) t)))",
+        "(assert (not (= (bvor t (bvand t s)) t)))",
+        "(assert (not (= (bvor (bvand s t) s) s)))",
+        "(assert (not (= (bvand (bvor s t) s) s)))",
+        "(assert (not (= (bvor s (bvand s t)) s)))",
+        "(assert (not (= (bvand s (bvor t s)) s)))",
+        "(assert (not (= (bvmul (bvshl (bvmul #x00000004 s) u) (bvshl (bvmul #x40000000 t) v)) #x00000000)))",
+        "(assert (not (= (bvshl #x00000000 u) #x00000000)))",
+    ] {
+        let n = size(a, "");
+        assert!(n <= 2, "{a}: {n} clauses");
+    }
+    for a in ["(assert (bvult (bvshl (bvmul s t) u) s))", "(assert (bvult s (bvmul s (bvshl t u))))"] {
+        let (n, raw) = (size(a, ""), size(a, "-raw"));
+        assert!(n <= raw && raw > 5_000, "{a}: {n} clauses, -raw {raw}");
+    }
+    for a in [
+        "(assert (bvult (bvshl (bvmul s t) u) v))(assert (bvult w (bvmul s (bvshl t u))))",
+        "(assert (bvult (bvmul s (bvmul t u)) v))(assert (bvult w (bvmul u (bvmul s t))))",
+    ] {
+        let (n, raw) = (size(a, ""), size(a, "-raw"));
+        assert!(10 * n <= 6 * raw, "{a}: {n} clauses, -raw {raw}");
     }
 }

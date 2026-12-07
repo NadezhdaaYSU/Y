@@ -1858,6 +1858,16 @@ fn mk_bitw(op: I64, a0: I64, b0: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: 
         let lo: I64 = mk_bitw(op, al, bl, sc, tm, ta, th);
         return mk_concat(hi, lo, sc, tm, ta, th);
     }
+    if op == 41 || op == 42 {
+        // absorption: a | (x & a) = a and a & (x | a) = a, either way round
+        let dual: I64 = 83 - op;
+        if ob == dual && (targ(tm, ta, b, 0) == a || targ(tm, ta, b, 1) == a) {
+            return a;
+        }
+        if oa == dual && (targ(tm, ta, a, 0) == b || targ(tm, ta, a, 1) == b) {
+            return b;
+        }
+    }
     return tget2c(op, w, 0, a, b, sc, tm, ta, th);
 }
 
@@ -1915,6 +1925,106 @@ fn mk_sub(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64
     return tget2(49, w, 0, a, b, sc, tm, ta, th);
 }
 
+// ---- products as factors ----
+//
+// With the rules on, at widths up to 64, every product of two terms that
+// are not constants and every bvshl by a term that is not a constant gets
+// a key: a term of op 83 holding its normal form, a coefficient c (val) and
+// the multiset of its factors (entry 2 t for term t) and of the amounts it
+// is shifted by (2 s + 1), in increasing order. Its value is c times the
+// product of the factors times 2^s for each amount s, mod 2^w, where 2^s
+// mod 2^w is 0 for s >= w, as bvshl gives. Products mod 2^w commute and
+// associate, so two terms with one key are equal for every value of the
+// declared constants, and the first term made with a key (the key's memo)
+// stands for each later one: (s t) << u and s (t << u) become one term,
+// and so do x (y z) and z (x y). The term kept is as it was written, so it
+// costs what it did to blast. A factor or amount ~s, s a sum, is entered as
+// the sum -s - 1 (pfac). A product's or a shift's memo is its key. A
+// key of more than 32 entries is not made, so a long chain of products
+// costs no more than linear time.
+
+// The normal form of t pushed onto sc (its entries, in no order); returns
+// its coefficient (not reduced).
+fn pnf_push(t: I64, sc: &mut Vec<I64>, tm: &Vec<I64>, ta: &Vec<I64>) -> I64 {
+    if top(tm, t) == 1 {
+        return tval(tm, t);
+    }
+    let mut c: I64 = 1;
+    let mut u: I64 = t;
+    if top(tm, t) == 80 && tval(tm, t) == 0 && tna(tm, t) == 1 {
+        c = tcf(tm, ta, t, 0);
+        u = targ(tm, ta, t, 0);
+    }
+    let op: I64 = top(tm, u);
+    let k: I64 = tm[9 * u + 8];
+    if (op == 50 || op == 56) && k >= 0 && top(tm, k) == 83 {
+        let n: I64 = tna(tm, k);
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < n {
+            sc.push(targ(tm, ta, k, i));
+            i = i + 1;
+        }
+        return c * tval(tm, k);
+    }
+    sc.push(2 * u);
+    return c;
+}
+
+// The term that stands for t in a key: for ~s, s a sum, the sum -s - 1
+// (made if new; nothing blasts it unless it is used), so a product of ~s
+// meets one of that sum as written (x ~(-y) and x (y - 1)); else t.
+fn pfac(t: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    if top(tm, t) == 40 && top(tm, targ(tm, ta, t, 0)) == 80 && twd(tm, t) <= 64 {
+        let w: I64 = twd(tm, t);
+        let s: I64 = sc.len();
+        let k: I64 = lin_push(t, 1, sc, tm, ta);
+        let n: I64 = lin_norm(s, w, sc);
+        let r: I64 = lin_make(w, s, n, k, sc, tm, ta, th);
+        cut(sc, s);
+        return r;
+    }
+    return t;
+}
+
+// The key of width w, coefficient c and the entries sc[s..] (sorted here),
+// or -1 if there are more than 32 entries.
+fn pkey(w: I64, c: I64, s: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
+    let n: I64 = sc.len() - s;
+    if n > 32 {
+        return 0 - 1;
+    }
+    let e: I64 = sc.len();
+    let mut i: I64 = s + 1;
+    @invariant(true)
+    while i < e {
+        let x: I64 = sc[i];
+        let mut j: I64 = i;
+        @invariant(true)
+        while j > s && sc[j - 1] > x {
+            sc[j] = sc[j - 1];
+            j = j - 1;
+        }
+        sc[j] = x;
+        i = i + 1;
+    }
+    return tget(83, w, 0, n, 0, 0, c & wmask(w), sc, s, tm, ta, th);
+}
+
+// Term p, just made with key k (-1 none), becomes k's stand-in if k has
+// none.
+fn pkeep(p: I64, k: I64, tm: &mut Vec<I64>) {
+    if k < 0 {
+        return;
+    }
+    if tm[9 * k + 8] < 0 {
+        tm[9 * k + 8] = p;
+    }
+    if tm[9 * p + 8] < 0 {
+        tm[9 * p + 8] = k;
+    }
+}
+
 fn mk_mul(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64>, th: &mut Vec<I64>) -> I64 {
     let w: I64 = twd(tm, a);
     if rules_on(tm) == false {
@@ -1940,7 +2050,24 @@ fn mk_mul(a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &mut Vec<I64
             cb = tcf(tm, ta, b, 0);
             y = targ(tm, ta, b, 0);
         }
-        let p: I64 = tget2c(50, w, 0, x, y, sc, tm, ta, th);
+        let fx: I64 = pfac(x, sc, tm, ta, th);
+        let fy: I64 = pfac(y, sc, tm, ta, th);
+        let s: I64 = sc.len();
+        let cx: I64 = pnf_push(fx, sc, tm, ta);
+        let cy: I64 = pnf_push(fy, sc, tm, ta);
+        if ((cx * cy) & wmask(w)) == 0 {
+            cut(sc, s);
+            return mkc(w, 0, 0, sc, tm, ta, th);
+        }
+        let k: I64 = pkey(w, cx * cy, s, sc, tm, ta, th);
+        cut(sc, s);
+        let mut p: I64 = 0 - 1;
+        if k >= 0 && tm[9 * k + 8] >= 0 {
+            p = tm[9 * k + 8];
+        } else {
+            p = tget2c(50, w, 0, x, y, sc, tm, ta, th);
+            pkeep(p, k, tm);
+        }
         if ((ca * cb) & wmask(w)) != 1 {
             return mk_scale(p, ca * cb, sc, tm, ta, th);
         }
@@ -2022,6 +2149,26 @@ fn mk_shift(op: I64, a: I64, b: I64, sc: &mut Vec<I64>, tm: &mut Vec<I64>, ta: &
             return mk_concat(hi, lo, sc, tm, ta, th);
         }
         return mk_sext(lo, s, sc, tm, ta, th);
+    }
+    if op == 56 && rules_on(tm) && w <= 64 {
+        // a << b with b not a constant: a times 2^b
+        let fa: I64 = pfac(a, sc, tm, ta, th);
+        let fb: I64 = pfac(b, sc, tm, ta, th);
+        let s: I64 = sc.len();
+        let c: I64 = pnf_push(fa, sc, tm, ta);
+        if (c & wmask(w)) == 0 {
+            cut(sc, s);
+            return mkc(w, 0, 0, sc, tm, ta, th);
+        }
+        sc.push(2 * fb + 1);
+        let k: I64 = pkey(w, c, s, sc, tm, ta, th);
+        cut(sc, s);
+        if k >= 0 && tm[9 * k + 8] >= 0 {
+            return tm[9 * k + 8];
+        }
+        let p: I64 = tget2(56, w, 0, a, b, sc, tm, ta, th);
+        pkeep(p, k, tm);
+        return p;
     }
     return tget2(op, w, 0, a, b, sc, tm, ta, th);
 }

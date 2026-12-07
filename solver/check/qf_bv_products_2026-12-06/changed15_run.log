@@ -1,0 +1,122 @@
+start 2026-12-07 16:52:21 (sober and steam not running)
+round 1 head 2026-12-07 16:52:21
+   1/15 ours sat        7.31s cad -        model ok non-incremental/QF_BV/float/sin2.c.125.smt2
+   2/15 ours timeout   60.16s cad unsat     non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2
+   3/15 ours memout    20.88s cad timeout   non-incremental/QF_BV/float/sin2.c.75.smt2
+   4/15 ours timeout   60.15s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2
+   5/15 ours timeout   60.16s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2
+   6/15 ours timeout   60.08s cad unsat     non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2
+   7/15 ours memout    56.45s cad timeout   non-incremental/QF_BV/float/gaussian.c.175.smt2
+   8/15 ours timeout   60.06s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2
+   9/15 ours timeout   60.09s cad timeout   non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2
+  10/15 ours timeout   60.09s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2
+  11/15 ours sat       53.07s cad -        model ok non-incremental/QF_BV/float/sqrt.c.15.smt2
+  12/15 ours sat       17.29s cad -        model ok non-incremental/QF_BV/float/newton.4.1.i.smt2
+  13/15 ours timeout   60.16s cad timeout   non-incremental/QF_BV/float/newton.6.3.i.smt2
+  14/15 ours timeout   60.08s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2
+  15/15 ours timeout   60.07s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2
+done 2026-12-07 16:58
+round 1 keys 2026-12-07 16:58:21
+   1/15 ours unsat      0.10s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2
+   2/15 ours unsat      0.10s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2
+   3/15 ours unsat      0.10s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2
+   4/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2
+   5/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2
+   6/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2
+   7/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2
+   8/15 ours sat        7.43s cad -        model ok non-incremental/QF_BV/float/sin2.c.125.smt2
+   9/15 ours unsat      0.02s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2
+  10/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2
+  11/15 ours timeout   60.04s cad sat       non-incremental/QF_BV/float/newton.6.3.i.smt2
+  12/15 ours sat        3.20s cad -        model ok non-incremental/QF_BV/float/newton.4.1.i.smt2
+  13/15 ours memout    23.00s cad timeout   non-incremental/QF_BV/float/sin2.c.75.smt2
+  14/15 ours sat       48.72s cad -        model ok non-incremental/QF_BV/float/sqrt.c.15.smt2
+  15/15 ours timeout   60.06s cad timeout   non-incremental/QF_BV/float/gaussian.c.175.smt2
+done 2026-12-07 17:00
+round 2 head 2026-12-07 17:00:02
+   1/15 ours sat        7.22s cad -        model ok non-incremental/QF_BV/float/sin2.c.125.smt2
+   2/15 ours timeout   60.22s cad unsat     non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2
+   3/15 ours memout    17.63s cad timeout   non-incremental/QF_BV/float/sin2.c.75.smt2
+   4/15 ours timeout   60.00s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2
+   5/15 ours timeout   60.02s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2
+   6/15 ours timeout   60.07s cad unsat     non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2
+   7/15 ours memout    55.22s cad timeout   non-incremental/QF_BV/float/gaussian.c.175.smt2
+   8/15 ours timeout   60.05s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2
+   9/15 ours timeout   60.08s cad timeout   non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2
+  10/15 ours timeout   60.08s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2
+  11/15 ours sat       53.17s cad -        model ok non-incremental/QF_BV/float/sqrt.c.15.smt2
+  12/15 ours sat       16.96s cad -        model ok non-incremental/QF_BV/float/newton.4.1.i.smt2
+  13/15 ours timeout   60.16s cad timeout   non-incremental/QF_BV/float/newton.6.3.i.smt2
+  14/15 ours timeout   60.07s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2
+  15/15 ours timeout   60.09s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2
+done 2026-12-07 17:06
+round 2 keys 2026-12-07 17:06:02
+   1/15 ours unsat      0.04s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2
+   2/15 ours unsat      0.04s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2
+   3/15 ours unsat      0.04s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2
+   4/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2
+   5/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2
+   6/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2
+   7/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2
+   8/15 ours sat        7.33s cad -        model ok non-incremental/QF_BV/float/sin2.c.125.smt2
+   9/15 ours unsat      0.02s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2
+  10/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2
+  11/15 ours timeout   60.05s cad sat       non-incremental/QF_BV/float/newton.6.3.i.smt2
+  12/15 ours sat        3.45s cad -        model ok non-incremental/QF_BV/float/newton.4.1.i.smt2
+  13/15 ours memout    23.53s cad timeout   non-incremental/QF_BV/float/sin2.c.75.smt2
+  14/15 ours sat       50.12s cad -        model ok non-incremental/QF_BV/float/sqrt.c.15.smt2
+  15/15 ours timeout   60.10s cad timeout   non-incremental/QF_BV/float/gaussian.c.175.smt2
+done 2026-12-07 17:07
+round 3 head 2026-12-07 17:07:42
+   1/15 ours sat        7.17s cad -        model ok non-incremental/QF_BV/float/sin2.c.125.smt2
+   2/15 ours timeout   60.19s cad unsat     non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2
+   3/15 ours memout    19.09s cad timeout   non-incremental/QF_BV/float/sin2.c.75.smt2
+   4/15 ours timeout   60.19s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2
+   5/15 ours timeout   60.19s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2
+   6/15 ours timeout   60.08s cad unsat     non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2
+   7/15 ours memout    57.04s cad timeout   non-incremental/QF_BV/float/gaussian.c.175.smt2
+   8/15 ours timeout   60.06s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2
+   9/15 ours timeout   60.06s cad timeout   non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2
+  10/15 ours timeout   60.06s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2
+  11/15 ours sat       52.16s cad -        model ok non-incremental/QF_BV/float/sqrt.c.15.smt2
+  12/15 ours sat       15.33s cad -        model ok non-incremental/QF_BV/float/newton.4.1.i.smt2
+  13/15 ours timeout   60.16s cad timeout   non-incremental/QF_BV/float/newton.6.3.i.smt2
+  14/15 ours timeout   60.08s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2
+  15/15 ours timeout   60.07s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2
+done 2026-12-07 17:13
+round 3 keys 2026-12-07 17:13:42
+   1/15 ours unsat      0.02s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2
+   2/15 ours unsat      0.02s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2
+   3/15 ours unsat      0.02s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2
+   4/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2
+   5/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2
+   6/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2
+   7/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2
+   8/15 ours sat        7.13s cad -        model ok non-incremental/QF_BV/float/sin2.c.125.smt2
+   9/15 ours unsat      0.02s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2
+  10/15 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2
+  11/15 ours timeout   60.12s cad sat       non-incremental/QF_BV/float/newton.6.3.i.smt2
+  12/15 ours sat        3.29s cad -        model ok non-incremental/QF_BV/float/newton.4.1.i.smt2
+  13/15 ours memout    22.70s cad timeout   non-incremental/QF_BV/float/sin2.c.75.smt2
+  14/15 ours sat       48.82s cad -        model ok non-incremental/QF_BV/float/sqrt.c.15.smt2
+  15/15 ours timeout   60.21s cad timeout   non-incremental/QF_BV/float/gaussian.c.175.smt2
+done 2026-12-07 17:15
+peaks 2026-12-07 17:15:22
+{'cnf': '20221214-p4dfa-XiaoqiChen__Composition__compose.s4._bit8_na6_nr4_paired.smt2.cnf', 'build': 'fixed', 'answer': 'timeout', 'seconds': '60.08', 'peak_gib': '2.74', 'oom_kill': '0', 'rounds': 11, 'start': '2026-12-07 17:15:22'}
+{'cnf': 'mcm__183.smt2.cnf', 'build': 'fixed', 'answer': 'timeout', 'seconds': '60.08', 'peak_gib': '3.49', 'oom_kill': '0', 'rounds': 11, 'start': '2026-12-07 17:15:22'}
+{'cnf': '20230221-oisc-gurtner__SRLI-SAFE-1024-1024.smt2.cnf', 'build': 'fixed', 'answer': 'timeout', 'seconds': '60.08', 'peak_gib': '7.83', 'oom_kill': '0', 'rounds': 1, 'start': '2026-12-07 17:15:22'}
+{'cnf': 'float__sin2.c.75.smt2.cnf', 'build': 'head', 'answer': 'exit -9', 'seconds': '34.78', 'peak_gib': '10.00', 'oom_kill': '0', 'rounds': 7, 'start': '2026-12-07 17:16:22'}
+{'cnf': 'mcm__184.smt2.cnf', 'build': 'fixed', 'answer': 'timeout', 'seconds': '60.07', 'peak_gib': '4.34', 'oom_kill': '0', 'rounds': 2, 'start': '2026-12-07 17:16:22'}
+{'cnf': 'float__sin2.c.75.smt2.cnf', 'build': 'fixed', 'answer': 'timeout', 'seconds': '60.07', 'peak_gib': '4.06', 'oom_kill': '0', 'rounds': 11, 'start': '2026-12-07 17:16:22'}
+{'cnf': '20221214-p4dfa-XiaoqiChen__Composition__compose.s4._bit8_na6_nr4_paired.smt2.cnf', 'build': 'head', 'answer': 'timeout', 'seconds': '60.11', 'peak_gib': '8.48', 'oom_kill': '0', 'rounds': 11, 'start': '2026-12-07 17:16:57'}
+{'cnf': 'float__gaussian.c.175.smt2.cnf', 'build': 'fixed', 'answer': 'timeout', 'seconds': '60.08', 'peak_gib': '3.68', 'oom_kill': '0', 'rounds': 5, 'start': '2026-12-07 17:17:22'}
+{'cnf': 'mcm__184.smt2.cnf', 'build': 'head', 'answer': 'timeout', 'seconds': '60.09', 'peak_gib': '6.20', 'oom_kill': '0', 'rounds': 2, 'start': '2026-12-07 17:17:22'}
+{'cnf': 'brummayerbiere4__unconstrained09.smt2.cnf', 'build': 'fixed', 'answer': 'sat', 'seconds': '11.26', 'peak_gib': '10.00', 'oom_kill': '0', 'rounds': 0, 'start': '2026-12-07 17:18:22'}
+{'cnf': 'mcm__181.smt2.cnf', 'build': 'fixed', 'answer': 'timeout', 'seconds': '60.07', 'peak_gib': '2.22', 'oom_kill': '0', 'rounds': 16, 'start': '2026-12-07 17:17:57'}
+{'cnf': 'brummayerbiere4__unconstrained09.smt2.cnf', 'build': 'head', 'answer': 'exit -9', 'seconds': '4.25', 'peak_gib': '10.00', 'oom_kill': '0', 'rounds': 0, 'start': '2026-12-07 17:18:57'}
+{'cnf': 'mcm__183.smt2.cnf', 'build': 'head', 'answer': 'timeout', 'seconds': '59.55', 'peak_gib': '9.96', 'oom_kill': '0', 'rounds': 10, 'start': '2026-12-07 17:18:22'}
+{'cnf': 'mcm__181.smt2.cnf', 'build': 'head', 'answer': 'timeout', 'seconds': '60.14', 'peak_gib': '8.31', 'oom_kill': '0', 'rounds': 15, 'start': '2026-12-07 17:18:34'}
+{'cnf': '20230221-oisc-gurtner__SRLI-SAFE-1024-1024.smt2.cnf', 'build': 'head', 'answer': 'timeout', 'seconds': '60.13', 'peak_gib': '9.44', 'oom_kill': '0', 'rounds': 1, 'start': '2026-12-07 17:19:01'}
+{'cnf': 'float__gaussian.c.175.smt2.cnf', 'build': 'head', 'answer': 'timeout', 'seconds': '60.11', 'peak_gib': '7.31', 'oom_kill': '0', 'rounds': 5, 'start': '2026-12-07 17:19:22'}
+done 2026-12-07 17:20
+end 2026-12-07 17:20:22

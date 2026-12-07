@@ -1,0 +1,10 @@
+file,family,status,ours,ours_s,where,blast_s,vars,clauses,check,cadical,cadical_s,bitwuzla_machbv,bitwuzla,cvc5,start
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.023,cdcl,0.016,65,2,proof ok,,,unsat,unsat,timeout,2026-12-06 22:40:10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.015,cdcl,0.008,65,2,proof ok,,,unsat,unsat,timeout,2026-12-06 22:40:10
+non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2,wienand-cav2008,unsat,unsat,0.015,cdcl,0.007,1345,4394,proof ok,,,unsat,unsat,unsat,2026-12-06 22:40:10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.015,cdcl,0.008,65,2,proof ok,,,unsat,unsat,timeout,2026-12-06 22:40:10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.015,cdcl,0.007,65,2,proof ok,,,unsat,unsat,timeout,2026-12-06 22:40:10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.015,cdcl,0.007,65,2,proof ok,,,unsat,unsat,timeout,2026-12-06 22:40:10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.015,cdcl,0.008,65,2,proof ok,,,unsat,unsat,timeout,2026-12-06 22:40:10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.015,cdcl,0.007,65,2,proof ok,,,unsat,unsat,timeout,2026-12-06 22:40:10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.015,cdcl,0.007,65,2,proof ok,,,unsat,unsat,timeout,2026-12-06 22:40:10

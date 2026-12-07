@@ -1,0 +1,11 @@
+small9 start 2026-12-06 22:40:10 CPU 31, beside the step-2 ablation
+   1/9 ours unsat      0.02s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2
+   2/9 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2
+   3/9 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2
+   4/9 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2
+   5/9 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2
+   6/9 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2
+   7/9 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2
+   8/9 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2
+   9/9 ours unsat      0.01s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2
+done 2026-12-06 22:40

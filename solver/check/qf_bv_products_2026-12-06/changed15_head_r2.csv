@@ -1,0 +1,16 @@
+file,family,status,ours,ours_s,where,blast_s,vars,clauses,check,cadical,cadical_s,bitwuzla_machbv,bitwuzla,cvc5,start
+non-incremental/QF_BV/float/sin2.c.125.smt2,float,unknown,sat,7.22,cdcl,3.717,6005545,27453674,model ok,,,memout,timeout,timeout,2026-12-07 17:00:02
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2,20190311-bv-term-small-rw-Noetzli,unsat,timeout,60.216,cdcl,0.032,5794,19173,,unsat,0.064,unsat,unsat,timeout,2026-12-07 17:00:02
+non-incremental/QF_BV/float/sin2.c.75.smt2,float,unknown,memout,17.629,cdcl,1.615,3605343,16479720,,timeout,58.548,timeout,timeout,unknown,2026-12-07 17:00:33
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2,20190311-bv-term-small-rw-Noetzli,unknown,timeout,60.002,cdcl,0.032,6325,22002,,timeout,60.053,unsat,unsat,timeout,2026-12-07 17:00:02
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2,20190311-bv-term-small-rw-Noetzli,unknown,timeout,60.019,cdcl,0.032,6130,21002,,timeout,60.046,unsat,unsat,timeout,2026-12-07 17:00:02
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2,20190311-bv-term-small-rw-Noetzli,unsat,timeout,60.067,cdcl,0.016,5683,18836,,unsat,2.033,unsat,unsat,timeout,2026-12-07 17:01:02
+non-incremental/QF_BV/float/gaussian.c.175.smt2,float,sat,memout,55.223,cdcl,19.829,4320129,16366960,,timeout,40.282,timeout,timeout,memout,2026-12-07 17:02:02
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2,20190311-bv-term-small-rw-Noetzli,unknown,timeout,60.052,cdcl,0.008,6164,21107,,timeout,60.05,unsat,unsat,timeout,2026-12-07 17:01:49
+non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2,wienand-cav2008,unsat,timeout,60.08,cdcl,0.032,2050,6779,,timeout,60.049,unsat,unsat,unsat,2026-12-07 17:02:02
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2,20190311-bv-term-small-rw-Noetzli,unknown,timeout,60.08,cdcl,0.032,6164,21107,,timeout,60.048,unsat,unsat,timeout,2026-12-07 17:02:04
+non-incremental/QF_BV/float/sqrt.c.15.smt2,float,sat,sat,53.172,cdcl,0.364,865156,3893518,model ok,,,sat,sat,timeout,2026-12-07 17:04:04
+non-incremental/QF_BV/float/newton.4.1.i.smt2,float,sat,sat,16.96,cdcl,0.032,64805,259825,model ok,,,sat,sat,sat,2026-12-07 17:04:58
+non-incremental/QF_BV/float/newton.6.3.i.smt2,float,sat,timeout,60.162,cdcl,0.114,194119,778501,,timeout,60.049,sat,timeout,sat,2026-12-07 17:03:37
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2,20190311-bv-term-small-rw-Noetzli,unknown,timeout,60.068,cdcl,0.016,6325,22002,,timeout,60.05,unsat,unsat,timeout,2026-12-07 17:03:49
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2,20190311-bv-term-small-rw-Noetzli,unknown,timeout,60.092,cdcl,0.032,6064,20776,,timeout,60.053,unsat,unsat,timeout,2026-12-07 17:04:02

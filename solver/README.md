@@ -328,8 +328,22 @@ term is blasted as written.
   shared tree made a copy of the tree, and picorv32_mutCY took 5.7 GB and
   15 s against 115 MB and 0.35 s, servers_slapd_a_vc149789 7.9 million
   variables against 0.96 million.
+- **Products as factors.** At widths up to 64, a product of two terms
+  that are not constants, and a `bvshl` by a term that is not a constant,
+  get a key: a coefficient and the multisets of the factors and of the
+  shift amounts (`x << s` is `x` times `2^s` mod `2^w`, which is 0 for
+  `s >= w`, as `bvshl` gives). Products mod `2^w` commute and associate,
+  so terms with one key are equal, and the first made stands for the
+  rest: `(s t) << u` and `s (t << u)` become one term, and so do
+  `x (y z)` and `z (x y)`. The term kept is the one as written, so it
+  costs what it did to blast; equal terms only merge. A factor or amount
+  `~s`, `s` a sum, is entered as the sum `-s - 1`. A key holds at most 32
+  entries. With absorption (below), 9 problems of SMT-COMP 2026 (eight
+  Noetzli rewrite checks and wienand's commute08) went from 60 s timeouts
+  to UNSAT in at most 0.023 s, every proof checked (see Measured).
 - **Booleans and constants.** `and` is flattened and sorted, `x and not x`
   is false, `not not x` is `x`, and operators on constants are folded.
+  Absorption: `y | (x & y)` and `y & (x | y)` are `y`.
 
 **Values put in.** Then come rounds. An assertion that is a Bool constant
 `x`, or `not x`, or `x = t`, gives `x` a value. So does `a = b` when a
@@ -442,7 +456,21 @@ model must make every clause true:
   sums given values, and the cycle above; a model from the rules or from
   `-forms`, its values asserted, must be satisfiable through `-raw`, and
   one from `-raw` through the rules;
-- five size tests, since some breaks keep every answer right but make
+- 45 hand-written cases for products as factors and absorption, each
+  answer checked with z3 5.0.0 first, mostly at 4 bits: products regrouped
+  and reordered, shifts swapped, coefficients moved between factors,
+  products 0 by their coefficients alone, values put into a product, `~s`
+  of a sum in a factor and in an amount, and absorption either way round;
+  and look-alikes that are not equal: `x << u` against `x u`, a shift by
+  `u + v` that wraps, `lshr` and `ashr`, a factor twice against once,
+  `(x + 1) y` against `x y`, `x ~(-y)` against `x y`, `y | (x & z)` and
+  `y ^ (x & y)` against `y`; 1-bit and 72-bit cases;
+- 300 random products regrouped, widths 1 to 6, decided by trying every
+  assignment: two groupings of one product (UNSAT), a grouping against a
+  product changed in one place (a factor replaced or plus a constant, a
+  shift amount added or turned into a factor, a constant factor added), or
+  a grouping equal to a leaf (78 SAT and 222 UNSAT when written);
+- six size tests, since some breaks keep every answer right but make
   far larger CNFs: a product by a sparse constant costs at most twice a
   plain adder; ite, bitwise and sum trees of 8 leaves read through 57
   windows of 8 bits make at most 4 terms a window (counted in `-smt`'s
@@ -460,7 +488,15 @@ model must make every clause true:
   against 1,550); and 12 problems made in the shape of Sage2's pointer
   arithmetic (running sums of bytes and words, Horner steps, differences
   that cancel) may not have more clauses than they had when the test was
-  written, so any growth fails the test and must be explained.
+  written, so any growth fails the test and must be explained; for
+  products as factors, at 32 bits, 21 assertions that are false whatever
+  the values (6 regroupings, swaps and coefficients that wrap mod 2^32,
+  each 2,000 clauses or more with `-raw`; `~s` of a sum in factors and
+  amounts; absorption with the absorbed term either argument; a product
+  and a shift 0 by their coefficients alone, 994 and 30 clauses with
+  `-raw`) must cost at most 2 clauses, one product as written no more
+  than with `-raw`, and two groupings of one product in two assertions
+  at most 0.6 times `-raw`.
 
 236 deliberate breaks, made one at a time, were run against these tests.
 165 are those of commit efa8917 that still apply, moved to where that
@@ -509,6 +545,31 @@ counted again, a row's sign or carry, among others). 220 fail the tests
   cycle there. A cycle left would make the blaster run out of memory, not
   write a wrong CNF.
 
+For products as factors, 40 more breaks were made, one at a time: a
+coefficient dropped or not taken mod 2^w, an amount entered as a factor,
+entries not sorted, no key, a stand-in never set or never looked up,
+keys for right shifts, past 64 bits or with `-raw`, a sum with a
+constant read as a scaled term, absorption giving the wrong side, with
+the same operator or looking at one argument only, `~s` entered as `-s`,
+among others. A first pass of 25 left 11 alive, one of them unsound
+(`x + 1` read as `x`: the tests then had no factor `x + c`); tests were
+added for 5 of them. All 40 against those tests: 31 fail and 9 do not;
+tests were added for 3 more, which now fail them. The 6 left cannot make
+an answer wrong:
+
+- no cap on a key's entries: only time (a key of n entries is sorted in
+  n^2 steps);
+- the width left out of a key: every key holds a term of its own width,
+  so keys of two widths never match;
+- a zero coefficient in a shift giving the shifted term: the coefficient
+  is 0 only when that term is the constant 0, the value it would give;
+- the key's operator not checked when a product's key is read: a
+  product's memo is only ever set to its key;
+- `~s` entered as a sum past 64 bits too: no sum is made past 64 bits, so
+  the check it removes never fails;
+- `~t` entered as `-t - 1` for any `t`, not only a sum: true for every
+  `t`, a wider rule, not a wrong one.
+
 What is trusted grows: the bit-blaster is tested, not proved. An LRAT proof
 shows the CNF has no model; that the CNF says what the problem says rests
 on `bvblast.ysu` and its tests. Lean's `bv_decide` has a proved
@@ -549,6 +610,16 @@ against 25. On all 344 CNFs, CaDiCaL gave 150 models in 10 s: each made
 every clause true, and each, read back through the map, made z3 find the
 original problem satisfiable; its 137 UNSAT answers all match the files'
 status. Setup, raw results and scripts: `check/qf_bv_forms_2026-12-05/`.
+
+On 499 of those problems (the 344 above and the 237 that 6f5f3b7 left
+unsolved in the fair race, 82 in both), products as factors and
+absorption change the CNF of 15 and leave 483 the same, byte for byte (1
+runs out of 8 GB either way). 8 Noetzli files fall from about 20,000
+clauses to 2 and wienand's commute08 from 6,779 to 4,394; these 9 are now
+UNSAT in at most 0.023 s, every proof checked, where they ran out of 60 s
+before. In 6 float files only absorption changes anything, by under
+0.01%: 5 are smaller and 1 has 4 clauses more. Setup, raw results and
+scripts: `check/qf_bv_products_2026-12-06/`.
 
 On a sample of 290 SMT-LIB 2025 QF_BV problems (at most 6 from each of the
 56 families), 60 s each, before the rules: ours solved 161, z3 5.0.0 199,
