@@ -1,0 +1,91 @@
+# Trials for a test problem, 2026-12-07 (UTC+3), each line one problem: conflicts of cdcl
+# "base" (ca0bd80's cdcl.ysu) and "T" (with the tie rule), run on CPUs 16-19 with taskset and
+# timeout only: not in a memory-capped systemd scope (each run under 3 s); CNFs from bvblast of
+# 234ce4a; proofs written to /dev/null, answers not checked (all problems are made satisfiable).
+
+## 19:40:42 factoring: ../factor_cnf.py W N for two semiprimes N of W bits each (semis.txt below,
+## random.seed(7), primes of W/2 bits); lines: W N build answer conflicts propagations
+12 1763 base s SATISFIABLE c conflicts 275 propagations 28197
+12 1763 T s SATISFIABLE c conflicts 60 propagations 10653
+12 2773 base s SATISFIABLE c conflicts 65 propagations 10872
+12 2773 T s SATISFIABLE c conflicts 239 propagations 28092
+14 4757 base s SATISFIABLE c conflicts 145 propagations 24305
+14 4757 T s SATISFIABLE c conflicts 164 propagations 27757
+14 7313 base s SATISFIABLE c conflicts 404 propagations 54820
+14 7313 T s SATISFIABLE c conflicts 452 propagations 69168
+16 43739 base s SATISFIABLE c conflicts 1068 propagations 162947
+16 43739 T s SATISFIABLE c conflicts 273 propagations 70269
+16 30551 base s SATISFIABLE c conflicts 786 propagations 129969
+16 30551 T s SATISFIABLE c conflicts 536 propagations 105224
+18 90653 base s SATISFIABLE c conflicts 1026 propagations 184893
+18 90653 T s SATISFIABLE c conflicts 1101 propagations 182134
+18 118301 base s SATISFIABLE c conflicts 260 propagations 66662
+18 118301 T s SATISFIABLE c conflicts 586 propagations 163687
+
+## 19:41:17 planted terms: bash try.sh "1 2" "6 16 6 3" "8 16 8 3" "8 32 6 3" "10 32 8 3" "12 16 12 3" "8 32 8 4"
+## (gen_planted.py SEED N W M D; in brackets the CNF's variables and clauses)
+p_6_16_6_3_1 (1449 4815) base=370 T=311
+p_6_16_6_3_2 (539 1665) base=15 T=22
+p_8_16_8_3_1 (2185 7254) base=547 T=730
+p_8_16_8_3_2 (1288 4191) base=122 T=168
+p_8_32_6_3_1 (4220 13897) base=2000 T=561
+p_8_32_6_3_2 (4889 16046) base=1186 T=1261
+p_10_32_8_3_1 (12218 40609) base=1522 T=2553
+p_10_32_8_3_2 (2356 7531) base=367 T=77
+p_12_16_12_3_1 (2771 9132) base=311 T=425
+p_12_16_12_3_2 (2450 8018) base=279 T=272
+p_8_32_8_4_1 (14793 49468) base=1835 T=1237
+p_8_32_8_4_2 (10905 36327) base=2957 T=1274
+
+## 19:42:00 Sage2's shape, comparisons only: gen_sage.py before EQ was added (the same generator
+## without the `if r.randrange(1000) < E` line, so the same seeds made other problems);
+## CFG "K M P". Every one was answered with 0 conflicts by both builds. The times printed 0,0
+## (a comma-decimal locale broke printf; LC_ALL=C was added to try2.sh after this).
+s_16_40_300_1 (88757 299674) base=0 T=0
+s_16_40_300_2 (81008 273432) base=0 T=0
+s_32_80_300_1 (135980 460171) base=0 T=0
+s_32_80_300_2 (152228 513983) base=0 T=0
+s_32_80_600_1 (274379 922248) base=0 T=0
+s_32_80_600_2 (306714 1030861) base=0 T=0
+s_64_160_300_1 (313696 1060131) base=0 T=0
+s_64_160_300_2 (311051 1051106) base=0 T=0
+
+## 19:42:18 Sage2's shape with equalities: bash try2.sh "1 2" "8 20 300 300" "16 40 300 300" "16 40 500 500" "32 60 300 400"
+s_8_20_300_300_1 (42018 141581) base=0/0.0s T=0/0.0s
+s_8_20_300_300_2 (14230 48180) base=0/0.0s T=0/0.0s
+s_16_40_300_300_1 (62580 211186) base=2905/0.3s T=1300/0.2s
+s_16_40_300_300_2 (28702 97061) base=892/0.0s T=1002/0.0s
+s_16_40_500_500_1 (98191 328930) base=0/0.1s T=0/0.1s
+s_16_40_500_500_2 (63624 213413) base=0/0.0s T=0/0.0s
+s_32_60_300_400_1 (96576 324934) base=14785/1.1s T=1265/0.2s
+s_32_60_300_400_2 (50283 168772) base=710/0.1s T=450/0.1s
+
+## 19:42:26 bash try2.sh "3 4 5 6 7 8" "32 60 300 400" "32 80 300 400" "48 90 300 400"
+s_32_60_300_400_3 (97303 327197) base=7476/1.0s T=1291/0.3s
+s_32_60_300_400_4 (92628 311486) base=3745/0.3s T=1205/0.2s
+s_32_60_300_400_5 (90142 303067) base=680/0.1s T=746/0.1s
+s_32_60_300_400_6 (95421 320541) base=3508/0.2s T=1166/0.1s
+s_32_60_300_400_7 (98327 330121) base=2503/0.6s T=1019/0.4s
+s_32_60_300_400_8 (95059 319276) base=3382/0.3s T=1100/0.2s
+s_32_80_300_400_3 (121209 409135) base=2758/0.3s T=3816/0.3s
+s_32_80_300_400_4 (131198 442124) base=9319/0.6s T=2465/0.3s
+s_32_80_300_400_5 (134478 453046) base=4791/0.3s T=1229/0.2s
+s_32_80_300_400_6 (127231 428346) base=759/0.1s T=1014/0.1s
+s_32_80_300_400_7 (121888 410456) base=2027/0.6s T=1899/0.6s
+s_32_80_300_400_8 (109065 367563) base=543/0.2s T=635/0.1s
+s_48_90_300_400_3 (125520 422127) base=18087/1.3s T=1060/0.2s
+s_48_90_300_400_4 (141055 474884) base=8133/0.8s T=1045/0.3s
+s_48_90_300_400_5 (127054 426416) base=141/0.1s T=218/0.1s
+s_48_90_300_400_6 (133691 449038) base=30470/2.6s T=2865/0.5s
+s_48_90_300_400_7 (156204 524676) base=11333/1.5s T=1786/0.9s
+s_48_90_300_400_8 (108482 364628) base=31578/1.7s T=1128/0.3s
+
+## semis.txt (W N)
+12 1763
+12 2773
+14 4757
+14 7313
+16 43739
+16 30551
+18 90653
+18 118301

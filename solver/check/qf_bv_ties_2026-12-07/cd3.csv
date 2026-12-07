@@ -1,0 +1,9 @@
+cnf,build,answer,seconds,conflicts,propagations
+Sage2__bench_2689,T,sat,1.34,9112,6961595
+Sage2__bench_2689,S_tie,sat,1.66,8013,7640485
+Sage2__bench_8817,S_tie,sat,0.47,6402,2696881
+Sage2__bench_5001,S_tie,sat,2.23,5215,10246084
+Sage2__bench_8817,T,sat,0.89,14793,9734025
+Sage2__bench_5001,T,sat,3.06,14163,26663672
+mcm__38,S_tie,unsat,9.22,182182,75427328
+mcm__38,T,unsat,14.39,298023,112905275

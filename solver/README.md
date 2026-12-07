@@ -129,7 +129,15 @@ target/release/Y solver/cdcl.ysu -o cdcl
   conflicts passes 1.25 times its long-run average (at least 2 conflicts
   apart, as in CaDiCaL).
   Stable: VSIDS on a binary heap, Luby restarts, target phases (the
-  longest conflict-free assignment so far). In both, the variables in the
+  longest conflict-free assignment so far). Of two variables with the
+  same activity the heap puts the one with the smaller index higher, as
+  CaDiCaL does. Most variables are never bumped and keep activity 0, and
+  the bit-blaster numbers a problem's inputs first, so inputs are decided
+  before the gates that compute from them. Before, ties stayed in the
+  order of the heap's array (at the start 1, then n, n - 1, ...): on
+  SMT-COMP's Sage2/bench_2689 the solver needed 2,016,466 conflicts
+  (73.5 s) against 9,112 (1.34 s) now, and Sage2/bench_8817 took more
+  than 300 s against 0.89 s (`check/qf_bv_ties_2026-12-07/`). In both, the variables in the
   reasons of the learnt clause's literals are bumped as well (in stable
   mode their reasons' too), unless that adds more than 10 per literal of
   the clause: CaDiCaL's reason-side bumping. Without it, both CaDiCaL
@@ -191,7 +199,23 @@ For what came after, it also checks:
 - elimination again during the search: random 3-SAT near the threshold,
   some formula must have more than one pass;
 - probing: a formula made so that only probing finds its failed literal
-  (its variables are in too many clauses to be eliminated).
+  (its variables are in too many clauses to be eliminated);
+- the tie rule of stable mode: 16 problems shaped like Sage2's (32-bit
+  words read from bytes, sums and products of words, equalities to a
+  planted value and comparisons that hold there), blasted by `bvblast`,
+  each SAT with a model true in every clause, and the median of their
+  conflict counts at most 4,000 (2,054 when the test was written, 14,617
+  with ties broken the old way). The median, not the sum: one problem
+  moves tenfold either way when decisions change.
+
+Ten deliberate breaks of the tie rule were tried, one at a time; nine
+fail that test. The tenth, sifting down past an equal child whatever its
+index, differs from the rule only when the variable sinking has the
+smaller index; its median is 2,072, and on four SMT-COMP CNFs it needs
+fewer conflicts on two and up to 13 times more on the others. No break
+of the tie rule can make an answer wrong: the heap stays ordered by
+activity, only the choice among equals changes, and every answer is
+checked.
 
 Thirteen deliberate breaks of the simplification were tried: the model
 rebuilt in the wrong order or not at all, an eliminated variable kept
@@ -662,4 +686,10 @@ and scripts: `check/qf_bv_sample_2026-12-03/`.
   down to about what `cdcl` has still answers 41. On 7 of these CNFs
   `cdcl` propagates at 0.30 to 1.04 times that cut-down CaDiCaL's rate but
   needs 1.8 to 220 times its conflicts: the gap is the order of the
-  search, not its speed per step.
+  search, not its speed per step. Most of that order was the tie rule of
+  stable mode (above): with it `cdcl` answers 17 of the 65 in 60 s, all
+  among the 41 of cut-down CaDiCaL, which still answers 24 more (8
+  bruttomesso, 5 pspace, 5 log-slicing); full CaDiCaL answers all 65.
+  On 499 problems chosen around our losses, the solver with the rule
+  answers 355, ours-3 of the race 262, cvc5 369 and Bitwuzla-MachBV 427
+  (`check/qf_bv_ties_2026-12-07/`).

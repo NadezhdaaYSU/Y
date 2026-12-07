@@ -160,6 +160,14 @@ fn enqueue(l: I64, r: I64, lv: &mut Vec<I32>, level: &mut Vec<I32>, reason: &mut
     trail.push(l as I32);
 }
 
+// The decision heap of stable phases: the variable of highest activity on
+// top, and of two with the same activity the one with the smaller index,
+// as in CaDiCaL. The tie matters: most variables are never bumped, so their
+// activity stays 0, and a bit-blaster numbers the problem's inputs first.
+// Without the tie rule the last variable moved to the top on a pop stays
+// there, so equal variables were decided from the highest index down, the
+// gates before the inputs they compute: on SMT-COMP's Sage2/bench_2689,
+// 2,016,466 conflicts against 9,112 with the rule.
 fn heap_up(heap: &mut Vec<I32>, pos: &mut Vec<I32>, act: &Vec<F64>, i0: I64) {
     let mut i: I64 = i0;
     let v: I64 = heap[i] as I64;
@@ -167,7 +175,7 @@ fn heap_up(heap: &mut Vec<I32>, pos: &mut Vec<I32>, act: &Vec<F64>, i0: I64) {
     while i > 0 {
         let par: I64 = (i - 1) / 2;
         let pv: I64 = heap[par] as I64;
-        if act[pv] >= act[v] {
+        if act[pv] > act[v] || (act[pv] == act[v] && pv < v) {
             break;
         }
         heap[i] = pv as I32;
@@ -189,12 +197,14 @@ fn heap_down(heap: &mut Vec<I32>, pos: &mut Vec<I32>, act: &Vec<F64>, i0: I64) {
             break;
         }
         if ch + 1 < n {
-            if act[heap[ch + 1] as I64] > act[heap[ch] as I64] {
+            let ca: I64 = heap[ch + 1] as I64;
+            let cb: I64 = heap[ch] as I64;
+            if act[ca] > act[cb] || (act[ca] == act[cb] && ca < cb) {
                 ch = ch + 1;
             }
         }
         let cv: I64 = heap[ch] as I64;
-        if act[cv] <= act[v] {
+        if act[cv] < act[v] || (act[cv] == act[v] && cv > v) {
             break;
         }
         heap[i] = cv as I32;

@@ -1,0 +1,13 @@
+cnf,build,answer,seconds,conflicts,propagations
+Sage2__bench_2689,T1,sat,1.52,14185,6956199
+Sage2__bench_2689,T8,sat,2.47,8121,13953180
+Sage2__bench_5001,T1,sat,2.67,18290,21920323
+Sage2__bench_5001,T2,sat,4.51,39778,30497269
+Sage2__bench_5001,T8,sat,2.82,31927,27784865
+Sage2__bench_2689,T2,sat,7.71,41593,31512701
+Sage2__bench_8817,T1,sat,0.95,12491,9375687
+Sage2__bench_8817,T2,sat,4.59,149792,31406909
+Sage2__bench_8817,T8,sat,4.81,192491,33505980
+mcm__38,T1,unsat,10.35,250500,71982342
+mcm__38,T8,unsat,13.08,267037,94222672
+mcm__38,T2,unsat,15.56,326971,122174600

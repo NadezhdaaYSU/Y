@@ -1,0 +1,9 @@
+cnf,build,answer,seconds,conflicts,propagations
+Sage2__bench_2689,F,sat,6.41,69206,38107701
+Sage2__bench_5001,S,timeout,120.01,,
+Sage2__bench_2689,S,timeout,120.01,,
+Sage2__bench_5001,F,timeout,120.01,,
+mcm__38,S,unsat,110.61,1478731,796071555
+Sage2__bench_8817,S,timeout,120.01,,
+Sage2__bench_8817,F,timeout,120.01,,
+mcm__38,F,timeout,120.01,,

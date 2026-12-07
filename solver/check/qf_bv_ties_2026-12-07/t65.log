@@ -1,0 +1,65 @@
+Sage2__bench_10339 T timeout 60.01  
+20230221-oisc-gurtner__SRL-SAFE-32-1024 T timeout 60.01  
+bruttomesso__core__ext_con_040_256_1024 T timeout 60.01  
+mcm__38 T unsat 15.03 298023 112905275
+bruttomesso__simple_processor__simple_processors_008_004_0008 T unsat 57.80 1581662 158986181
+brummayerbiere3__minxor016 T timeout 60.01  
+Sage2__bench_7315 T timeout 60.01  
+asp__Fastfood__a3.3.2.asp T timeout 60.01  
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672 T timeout 60.01  
+20230221-oisc-gurtner__SRLI-SAFE-28-1024 T timeout 60.01  
+bruttomesso__simple_processor__simple_processors_008_007_0008 T timeout 60.01  
+pspace__ndist.a.26986 T timeout 60.01  
+log-slicing__bvslt_18374 T timeout 60.02  
+Sage2__bench_10094 T unsat 38.07 1017173 31733688
+Sage2__bench_14977 T unsat 29.31 1577862 115914982
+bruttomesso__lfsr__lfsr_008_159_112 T timeout 60.01  
+bruttomesso__simple_processor__simple_processors_008_005_0008 T timeout 60.01  
+20230221-oisc-gurtner__SRLI-SAFE-64-64 T timeout 60.01  
+pspace__ndist.a.22495 T timeout 60.01  
+float__mul_03_30_4 T timeout 60.01  
+bruttomesso__lfsr__lfsr_008_143_080 T timeout 60.01  
+log-slicing__bvshl_0559 T timeout 60.01  
+mcm__85 T sat 22.29 174496 212991392
+log-slicing__bvshl_0983 T timeout 60.01  
+log-slicing__bvlshr_0917 T timeout 60.01  
+Sage2__bench_14882 T sat 16.47 598529 131457994
+bruttomesso__simple_processor__simple_processors_008_006_0008 T timeout 60.01  
+log-slicing__bvslt_5000 T unsat 52.16 273022 676056087
+log-slicing__bvashr_0273 T timeout 60.01  
+Sage2__bench_15770 T unsat 28.17 1577862 115914982
+bruttomesso__core__ext_con_060_256_1024 T timeout 60.01  
+bruttomesso__lfsr__lfsr_004_143_128 T timeout 60.01  
+pspace__ndist.a.26487 T timeout 60.02  
+Sage2__bench_5001 T sat 2.93 14163 26663672
+log-slicing__bvsrem_13 T timeout 60.01  
+log-slicing__bvashr_0457 T timeout 60.01  
+log-slicing__bvsmod_12 T timeout 60.01  
+Sage2__bench_2689 T sat 1.24 9112 6961595
+Sage2__bench_11092 T sat 2.20 2925 7315700
+fft__Sz512_15128_0 T timeout 60.01  
+log-slicing__bvlshr_1246 T timeout 60.02  
+Sage2__bench_8817 T sat 0.91 14793 9734025
+bruttomesso__core__ext_con_052_256_1024 T timeout 60.01  
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426 T timeout 60.01  
+pspace__ndist.a.27485 T timeout 60.04  
+log-slicing__bvlshr_0541 T timeout 60.01  
+log-slicing__bvlshr_0682 T timeout 60.01  
+bruttomesso__simple_processor__simple_processors_006_005_0008 T timeout 60.01  
+pspace__ndist.a.20998 T timeout 60.03  
+Sage2__bench_11275 T sat 22.40 668565 165999858
+log-slicing__bvashr_0503 T timeout 60.01  
+log-slicing__bvult_16967 T timeout 60.01  
+log-slicing__bvashr_0319 T timeout 60.01  
+log-slicing__bvlshr_1293 T timeout 60.01  
+Sage2__bench_16251 T unsat 27.41 1577862 115914982
+log-slicing__bvurem_13 T timeout 60.01  
+log-slicing__bvshl_0930 T timeout 60.01  
+Sage2__bench_8458 T sat 22.59 601690 102403618
+Sage2__bench_15866 T sat 29.63 764398 191514050
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15 T timeout 60.01  
+log-slicing__bvslt_13916 T timeout 60.01  
+Sage2__bench_1975 T timeout 60.01  
+brummayerbiere3__isqrtadd T timeout 60.01  
+mcm__49 T unsat 28.88 377200 222501550
+bruttomesso__simple_processor__simple_processors_008_004_0016 T timeout 60.01  

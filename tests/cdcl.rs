@@ -602,3 +602,135 @@ fn memory_stays_bounded_over_simplification_rounds() {
     assert_eq!(c.status.code(), Some(0), "the proof did not check: {}", String::from_utf8_lossy(&c.stdout));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A problem shaped like SMT-COMP's Sage2 family: `words` 32-bit words, each
+/// read little-endian from four 8-bit inputs, and `m` assertions about sums
+/// of up to two words and products `(a - b) c` of three: `eq_pm` per mille
+/// are equalities to the value at a random planted assignment, the rest
+/// `bvule` comparisons ordered so that they hold there. So it is SAT.
+fn sage_like(rng: &mut Rng, words: usize, m: usize, prod_pm: u64, eq_pm: u64) -> String {
+    let bytes: Vec<u64> = (0..4 * words).map(|_| rng.below(256)).collect();
+    let val = |j: usize| bytes[4 * j] | bytes[4 * j + 1] << 8 | bytes[4 * j + 2] << 16 | bytes[4 * j + 3] << 24;
+    let word = |j: usize| {
+        let zx = |i: usize| format!("((_ zero_extend 24) x{i})");
+        format!(
+            "(bvadd (bvadd (bvadd {} (bvshl {} (_ bv8 32))) (bvshl {} (_ bv16 32))) (bvshl {} (_ bv24 32)))",
+            zx(4 * j),
+            zx(4 * j + 1),
+            zx(4 * j + 2),
+            zx(4 * j + 3)
+        )
+    };
+    let term = |rng: &mut Rng| -> (String, u64) {
+        let w = words as u64;
+        if rng.below(1000) < prod_pm {
+            let (a, c, d) = (rng.below(w) as usize, rng.below(w) as usize, rng.below(w) as usize);
+            let t = format!("(bvmul (bvadd {} (bvmul (_ bv4294967295 32) {})) {})", word(a), word(c), word(d));
+            return (t, (val(a).wrapping_sub(val(c)).wrapping_mul(val(d))) & 0xffff_ffff);
+        }
+        let a = rng.below(w) as usize;
+        if rng.below(2) == 0 {
+            let b = rng.below(w) as usize;
+            return (format!("(bvadd {} {})", word(a), word(b)), (val(a) + val(b)) & 0xffff_ffff);
+        }
+        (word(a), val(a))
+    };
+    let mut s = String::from("(set-logic QF_BV)\n");
+    for i in 0..4 * words {
+        s.push_str(&format!("(declare-fun x{i} () (_ BitVec 8))\n"));
+    }
+    for _ in 0..m {
+        let (a, av) = term(rng);
+        let (c, cv) = term(rng);
+        if rng.below(1000) < eq_pm {
+            s.push_str(&format!("(assert (= {a} (_ bv{av} 32)))\n"));
+        } else if av <= cv {
+            s.push_str(&format!("(assert (bvule {a} {c}))\n"));
+        } else {
+            s.push_str(&format!("(assert (bvule {c} {a}))\n"));
+        }
+    }
+    s.push_str("(check-sat)\n");
+    s
+}
+
+/// Of two variables with the same activity, a stable phase decides the one
+/// with the smaller index first, as CaDiCaL does. Most variables are never
+/// bumped and keep activity 0, and the bit-blaster numbers the problem's
+/// inputs first, so this decides inputs before the gates computing from
+/// them. With the heap breaking ties the other way (the last variable moved
+/// to the top on a pop staying there), the solver took 2,016,466 conflicts
+/// on SMT-COMP's Sage2/bench_2689 against 9,112, and 300 s did not suffice
+/// for Sage2/bench_8817 (0.9 s with the rule).
+///
+/// The 16 problems here have that shape (`sage_like`), blasted by
+/// `bvblast`: each must be SAT with its model true in every clause, and the
+/// median of their conflict counts may be at most 4,000, about twice the
+/// 2,054 when this test was written. The median, not the sum: a change of
+/// decisions moves single problems up or down tenfold. With ties broken the
+/// other way the median was 14,617; with only sifting up past an equal
+/// parent, whatever its index, 7,908.
+#[test]
+fn stable_decisions_take_the_smaller_index_of_equal_activities() {
+    let bvblast = build("bvblast");
+    let mut counts: Vec<u64> = Vec::new();
+    for seed in 1..=16u64 {
+        let mut rng = Rng(0x9e37_79b9_7f4a_7c15 ^ seed);
+        let smt = sage_like(&mut rng, 64, 120, 300, 400);
+        let dir = pinned::scratch("cdcl_ties");
+        let (f, cnf, map) = (dir.join("f.smt2"), dir.join("f.cnf"), dir.join("f.map"));
+        std::fs::write(&f, &smt).unwrap();
+        let r = Command::new(&bvblast).arg(&f).arg(&cnf).arg(&map).output().unwrap();
+        assert!(r.status.success(), "bvblast: {}", String::from_utf8_lossy(&r.stdout));
+        let text = std::fs::read_to_string(&cnf).unwrap();
+        let mut nv = 0usize;
+        let mut clauses: Vec<Vec<i64>> = Vec::new();
+        let mut cur: Vec<i64> = Vec::new();
+        for line in text.lines() {
+            if let Some(h) = line.strip_prefix("p cnf ") {
+                nv = h.split_whitespace().next().unwrap().parse().unwrap();
+            } else if !line.starts_with('c') {
+                for t in line.split_whitespace() {
+                    let x: i64 = t.parse().unwrap();
+                    if x == 0 {
+                        clauses.push(std::mem::take(&mut cur));
+                    } else {
+                        cur.push(x);
+                    }
+                }
+            }
+        }
+        // the model checked with an array: `solve`'s check is quadratic
+        let r = Command::new(solver()).arg(&cnf).arg(dir.join("p.lrat")).output().unwrap();
+        let out = String::from_utf8_lossy(&r.stdout).to_string();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(r.status.code(), Some(10), "seed {seed}: a planted problem, SAT: {out}");
+        let mut value = vec![0i8; nv + 1];
+        for t in out.lines().filter(|l| l.starts_with('v')).flat_map(|l| l.split_whitespace().skip(1)) {
+            let x: i64 = t.parse().unwrap();
+            if x != 0 {
+                let v = x.unsigned_abs() as usize;
+                assert_eq!(value[v], 0, "seed {seed}: variable {v} twice in the model");
+                value[v] = if x > 0 { 1 } else { -1 };
+            }
+        }
+        assert!(value[1..].iter().all(|&b| b != 0), "seed {seed}: a variable missing from the model");
+        for c in &clauses {
+            assert!(
+                c.iter().any(|&x| value[x.unsigned_abs() as usize] == if x > 0 { 1 } else { -1 }),
+                "seed {seed}: clause {c:?} false in the model"
+            );
+        }
+        let conflicts: u64 = out
+            .lines()
+            .find_map(|l| l.strip_prefix("c conflicts "))
+            .and_then(|t| t.split_whitespace().next())
+            .and_then(|t| t.parse().ok())
+            .unwrap_or_else(|| panic!("no conflict count: {out}"));
+        counts.push(conflicts);
+    }
+    let mut sorted = counts.clone();
+    sorted.sort();
+    let median = (sorted[7] + sorted[8]) / 2;
+    assert!(median <= 4_000, "median {median} conflicts, more than 4,000: {counts:?}");
+}
