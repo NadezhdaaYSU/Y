@@ -1,0 +1,12 @@
+brummayerbiere3__minxor016.smt2.cnf
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+Sage2__bench_8817.smt2.cnf
+Sage2__bench_2689.smt2.cnf
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+log-slicing__bvslt_5000.smt2.cnf
+Sage2__bench_5001.smt2.cnf
+Sage2__bench_11092.smt2.cnf
+mcm__85.smt2.cnf
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+mcm__38.smt2.cnf

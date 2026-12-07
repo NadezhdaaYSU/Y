@@ -205,6 +205,22 @@ from the formula, so the final model satisfies it, and the model is
 checked against every clause anyway; deleting them only keeps eliminated
 variables out of the search.
 
+Y frees a vector only when told to, so each simplification round's work
+space (occurrence lists and their counts, marks, each candidate's clause
+and resolvent lists, the elimination heap, positions, scores and flags,
+the counts of two-literal clauses) is freed when the round ends, and the
+file's bytes, its list of numbers and the marks used while reading once
+the clauses are made. Before, every round added to the solver's size: on
+mcm/181 it peaked at 8.31 GiB in 60 s, now at 2.22 GiB. A test needs each
+of these frees: a formula made to need them (a 50 MB comment, one clause
+naming one literal 4,000,000 times, 2,000,000 units, 1,000,000
+two-literal clauses, and random 3-SAT that takes 18 rounds) must be
+answered within 836,000 KB of address space, about 10% more than the
+solver needs, and its proof checked. Of 20 breaks, each one `free` left
+out, 11 fail it; the 9 left keep memory made once while reading, or
+bounded by the elimination limits, or 4 bytes a candidate a round
+(`check/qf_bv_memory_2026-12-07/`).
+
 ## Speed against CaDiCaL
 
 (The solver of commit 4d7c5de, before lucky phases, simplification and
@@ -546,7 +562,12 @@ and scripts: `check/qf_bv_sample_2026-12-03/`.
 - Clause ids index a dense table, so memory grows with the largest id.
 - Each RAT step scans every live clause.
 - Deleted clauses' memory is not reused, and elimination writes many
-  new clauses: 15 of the 2,540 problems above run out of 6 GB.
+  new clauses. In the fair race 15 of the 2,540 problems ran out of
+  6 GB. On the 8 CNFs where `cdcl` itself ran out
+  (`check/qf_bv_gap_2026-12-06/`), freeing each round's work space
+  brought 6 down to 2.2 to 4.3 GiB in 60 s (they now run out of time,
+  as CaDiCaL does on them); the other 2 are CNFs of 1.3 and 2.7 GB and
+  still need more than 6 GB.
 - No subsumption, vivification, equivalent-literal substitution,
   clause shrinking or local search, all of which CaDiCaL has.
 - The checker's speed against `lrat-check` or `cake_lpr` is not recorded.
@@ -563,4 +584,11 @@ and scripts: `check/qf_bv_sample_2026-12-03/`.
   in 30 s that `cdcl` does not, and `cdcl` none that CaDiCaL does not.
   A smaller CNF does not always help `cdcl`: two satisfiable Sage2 files
   with 0.60 of the clauses took it 31.6 and 69.4 s, against 15.5 and
-  9.1 s before.
+  9.1 s before. Of the 237 problems 6f5f3b7 left unsolved, CaDiCaL answers
+  65 on our CNF in the time `cdcl` had (`check/qf_bv_gap_2026-12-06/`).
+  Turning CaDiCaL's features off one at a time, only elimination (18 of
+  the 65) and stable mode (11) cost much, and `cdcl` has both; CaDiCaL cut
+  down to about what `cdcl` has still answers 41. On 7 of these CNFs
+  `cdcl` propagates at 0.30 to 1.04 times that cut-down CaDiCaL's rate but
+  needs 1.8 to 220 times its conflicts: the gap is the order of the
+  search, not its speed per step.

@@ -1,0 +1,61 @@
+Raw output of the loop breaks.sh writes down, run 2026-12-06 from 20:38 to at most 20:41
+(UTC+3), on CPU 31 at nice 15, beside the Step 2 ablation of ../qf_bv_gap_2026-12-06/ (which
+ran on CPUs 0-15). The source of 234ce4a (before the fix) first, as the control, then each
+break: the fixed solver/cdcl.ysu with one `NAME.free();` line removed (each break file was
+checked, 2026-12-07, to be byte for byte what breaks.sh's sed makes).
+
+== HEAD
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (278867) panicked at tests/cdcl.rs:598:5:
+== no b.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (279229) panicked at tests/cdcl.rs:598:5:
+== no nums.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (279589) panicked at tests/cdcl.rs:598:5:
+== no mark.free()
+test memory_stays_bounded_over_simplification_rounds ... ok
+== no oh.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (280902) panicked at tests/cdcl.rs:598:5:
+== no on.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (281281) panicked at tests/cdcl.rs:598:5:
+== no oc.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (281674) panicked at tests/cdcl.rs:598:5:
+== no ocnt.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (282084) panicked at tests/cdcl.rs:598:5:
+== no rmark.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (282470) panicked at tests/cdcl.rs:598:5:
+== no pcl.free()
+test memory_stays_bounded_over_simplification_rounds ... ok
+== no ncl.free()
+test memory_stays_bounded_over_simplification_rounds ... ok
+== no rbuf.free()
+test memory_stays_bounded_over_simplification_rounds ... ok
+== no rlen.free()
+test memory_stays_bounded_over_simplification_rounds ... ok
+== no rpa.free()
+test memory_stays_bounded_over_simplification_rounds ... ok
+== no rpb.free()
+test memory_stays_bounded_over_simplification_rounds ... ok
+== no eheap.free()
+test memory_stays_bounded_over_simplification_rounds ... ok
+== no epos.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (287729) panicked at tests/cdcl.rs:598:5:
+== no escore.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (288155) panicked at tests/cdcl.rs:598:5:
+== no etst.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (288531) panicked at tests/cdcl.rs:598:5:
+== no etouch.free()
+test memory_stays_bounded_over_simplification_rounds ... ok
+== no bocc.free()
+test memory_stays_bounded_over_simplification_rounds ... FAILED
+thread 'memory_stays_bounded_over_simplification_rounds' (289449) panicked at tests/cdcl.rs:598:5:
+restored

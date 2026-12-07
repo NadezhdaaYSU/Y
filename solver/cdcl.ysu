@@ -456,7 +456,7 @@ fn main() -> I32 {
     let pname: Vec<U8> = arg(1);
     let mut out: Vec<U8> = Vec::new();
     write_file(&pname, &out);
-    let b: Vec<U8> = read_file(&name);
+    let mut b: Vec<U8> = read_file(&name);
     let n: I64 = b.len();
 
     // DIMACS: `p cnf V C`, then C clauses; `c` lines are comments, and a
@@ -528,6 +528,9 @@ fn main() -> I32 {
             }
         }
     }
+    // Y frees a vector only when told to: the file's bytes are not needed
+    // past this point.
+    b.free();
     if bad == 1 || nv < 0 || nv >= 1073741824 || nc < 0 {
         println("c a malformed formula, no `p cnf` header, or too many variables");
         return 1;
@@ -755,6 +758,8 @@ fn main() -> I32 {
         }
     }
     g[1] = id + 1;
+    nums.free();
+    mark.free();
     if empty > 0 {
         lem.clear();
         hints.clear();
@@ -2109,6 +2114,24 @@ fn main() -> I32 {
                 simp_n = simp_n + 1;
                 simp_next = g[2] + 2000 * simp_n;
                 simp_prop = g[4];
+                // this round's work space, made again by the next round
+                oh.free();
+                on.free();
+                oc.free();
+                ocnt.free();
+                rmark.free();
+                pcl.free();
+                ncl.free();
+                rbuf.free();
+                rlen.free();
+                rpa.free();
+                rpb.free();
+                eheap.free();
+                epos.free();
+                escore.free();
+                etst.free();
+                etouch.free();
+                bocc.free();
                 print("c eliminated ");
                 print_int(nelim);
                 print(" variables, ");

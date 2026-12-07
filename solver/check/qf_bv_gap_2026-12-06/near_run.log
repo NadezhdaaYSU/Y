@@ -1,0 +1,912 @@
+start 2026-12-06 23:32:59 (sober and steam not running)
+    1/910 default                  unsat      3.42s log-slicing__bvshl_0559.smt2.cnf
+    2/910 near cdcl + hyper binaries unsat      4.82s mcm__38.smt2.cnf
+    3/910 near cdcl + trail reuse  unsat     41.76s Sage2__bench_16251.smt2.cnf
+    4/910 near cdcl                sat        8.26s Sage2__bench_11275.smt2.cnf
+    5/910 near cdcl + shrink       timeout   60.06s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+    6/910 near cdcl + ELS + BIG    timeout   60.06s log-slicing__bvslt_13916.smt2.cnf
+    7/910 near cdcl + hyper binaries timeout   60.06s log-slicing__bvult_16967.smt2.cnf
+    8/910 near cdcl + tier2        unsat     30.09s Sage2__bench_16251.smt2.cnf
+    9/910 near cdcl + gates in BVE timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+   10/910 near cdcl + BVE limits   unsat      8.62s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+   11/910 near cdcl                timeout   60.05s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+   12/910 default                  unsat      1.97s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+   13/910 near cdcl + vivify       timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+   14/910 near cdcl + ELS + BIG    unsat     45.15s Sage2__bench_14977.smt2.cnf
+   15/910 near cdcl + vivify       unsat     16.78s log-slicing__bvurem_13.smt2.cnf
+   16/910 near cdcl + trail reuse  unsat     24.49s pspace__ndist.a.27485.smt2.cnf
+   17/910 near cdcl + congruence + sweep unsat      9.97s Sage2__bench_7315.smt2.cnf
+   18/910 default                  unsat     29.19s log-slicing__bvslt_13916.smt2.cnf
+   19/910 near cdcl + chrono       unsat     15.63s log-slicing__bvurem_13.smt2.cnf
+   20/910 near cdcl + ELS + BIG    sat       10.62s Sage2__bench_11092.smt2.cnf
+   21/910 near cdcl + hyper binaries sat        6.29s Sage2__bench_5001.smt2.cnf
+   22/910 near cdcl + subsume      unsat     13.63s Sage2__bench_15770.smt2.cnf
+   23/910 near cdcl + walk         timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+   24/910 near cdcl + subsume      sat        6.27s Sage2__bench_11275.smt2.cnf
+   25/910 near cdcl + hyper binaries timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+   26/910 near cdcl + walk         timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+   27/910 near cdcl + vivify       unsat      3.72s Sage2__bench_10094.smt2.cnf
+   28/910 near cdcl + walk         sat       28.84s Sage2__bench_8458.smt2.cnf
+   29/910 near cdcl + tier2        unsat     41.95s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+   30/910 near cdcl + BVE limits   unsat     15.77s pspace__ndist.a.20998.smt2.cnf
+   31/910 near cdcl + BVE limits   timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+   32/910 near cdcl + ELS + BIG    sat        3.92s Sage2__bench_2689.smt2.cnf
+   33/910 near cdcl + ELS + BIG    unsat     44.71s Sage2__bench_15770.smt2.cnf
+   34/910 near cdcl + vivify       unsat     18.68s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+   35/910 near cdcl + hyper binaries sat        2.87s Sage2__bench_2689.smt2.cnf
+   36/910 near cdcl + chrono       unsat      3.72s pspace__ndist.a.26487.smt2.cnf
+   37/910 near cdcl + trail reuse  unsat     23.63s pspace__ndist.a.26986.smt2.cnf
+   38/910 near cdcl + gates in BVE unsat     11.87s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+   39/910 near cdcl + subsume      unsat     45.66s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+   40/910 near cdcl + gates in BVE sat       28.53s Sage2__bench_8458.smt2.cnf
+   41/910 near cdcl + vivify       unsat     51.85s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+   42/910 near cdcl + subsume      unsat     36.14s log-slicing__bvashr_0319.smt2.cnf
+   43/910 near cdcl + gates in BVE timeout   60.04s log-slicing__bvlshr_0541.smt2.cnf
+   44/910 near cdcl + tier2        unsat     35.34s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+   45/910 near cdcl + congruence + sweep unsat     21.01s brummayerbiere3__isqrtadd.smt2.cnf
+   46/910 near cdcl + walk         unsat     15.62s pspace__ndist.a.22495.smt2.cnf
+   47/910 near cdcl + hyper binaries unsat     26.30s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+   48/910 near cdcl + walk         timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+   49/910 near cdcl                timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+   50/910 near cdcl + trail reuse  timeout   60.05s Sage2__bench_1975.smt2.cnf
+   51/910 near cdcl + tier2        unsat     27.64s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+   52/910 near cdcl                timeout   60.06s log-slicing__bvlshr_0917.smt2.cnf
+   53/910 near cdcl + chrono       unsat     55.77s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+   54/910 near cdcl + trail reuse  timeout   60.06s log-slicing__bvult_16967.smt2.cnf
+   55/910 near cdcl + vivify       timeout   59.80s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+   56/910 near cdcl + congruence + sweep unsat      1.41s log-slicing__bvashr_0319.smt2.cnf
+   57/910 default                  unsat      7.22s log-slicing__bvlshr_1246.smt2.cnf
+   58/910 near cdcl + trail reuse  timeout   59.79s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+   59/910 near cdcl + trail reuse  unsat     40.44s Sage2__bench_15770.smt2.cnf
+   60/910 near cdcl + congruence + sweep unsat      5.00s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+   61/910 near cdcl + chrono       unsat      0.27s brummayerbiere3__minxor016.smt2.cnf
+   62/910 near cdcl + congruence + sweep unsat      1.77s log-slicing__bvlshr_0682.smt2.cnf
+   63/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvashr_0503.smt2.cnf
+   64/910 near cdcl + shrink       timeout   60.06s asp__Fastfood__a3.3.2.asp.smt2.cnf
+   65/910 default                  sat       33.94s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+   66/910 near cdcl + walk         unsat      0.27s brummayerbiere3__minxor016.smt2.cnf
+   67/910 near cdcl                unsat     42.29s Sage2__bench_16251.smt2.cnf
+   68/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+   69/910 near cdcl + gates in BVE timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+   70/910 near cdcl                unsat     11.27s Sage2__bench_7315.smt2.cnf
+   71/910 near cdcl + walk         timeout   60.05s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+   72/910 near cdcl + subsume      timeout   60.05s log-slicing__bvashr_0457.smt2.cnf
+   73/910 near cdcl + BVE limits   unsat      3.57s Sage2__bench_10094.smt2.cnf
+   74/910 default                  unsat      8.32s Sage2__bench_16251.smt2.cnf
+   75/910 near cdcl + tier2        unsat      5.57s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+   76/910 near cdcl + subsume      timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+   77/910 default                  unsat     12.37s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+   78/910 near cdcl + congruence + sweep unsat     53.01s asp__Fastfood__a3.3.2.asp.smt2.cnf
+   79/910 near cdcl + ELS + BIG    timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+   80/910 default                  unsat      5.07s log-slicing__bvslt_5000.smt2.cnf
+   81/910 near cdcl + shrink       timeout   60.05s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+   82/910 near cdcl + congruence + sweep unsat     25.04s pspace__ndist.a.26487.smt2.cnf
+   83/910 near cdcl                unsat     39.53s Sage2__bench_15770.smt2.cnf
+   84/910 near cdcl + walk         unsat     31.14s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+   85/910 near cdcl + trail reuse  sat        6.17s Sage2__bench_15866.smt2.cnf
+   86/910 near cdcl + ELS + BIG    timeout   60.06s Sage2__bench_1975.smt2.cnf
+   87/910 near cdcl + gates in BVE unsat     35.24s Sage2__bench_16251.smt2.cnf
+   88/910 near cdcl + congruence + sweep sat        7.37s Sage2__bench_15866.smt2.cnf
+   89/910 near cdcl + ELS + BIG    unsat     14.72s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+   90/910 near cdcl + BVE limits   unsat     37.39s Sage2__bench_14977.smt2.cnf
+   91/910 near cdcl                timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+   92/910 near cdcl + hyper binaries unsat     29.14s float__mul_03_30_4.smt2.cnf
+   93/910 near cdcl + walk         unsat     45.40s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+   94/910 near cdcl + tier2        unsat      8.50s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+   95/910 default                  sat        6.32s Sage2__bench_8817.smt2.cnf
+   96/910 near cdcl + ELS + BIG    unsat      3.92s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+   97/910 near cdcl + vivify       unsat     14.01s log-slicing__bvslt_5000.smt2.cnf
+   98/910 near cdcl + walk         timeout   60.04s Sage2__bench_1975.smt2.cnf
+   99/910 near cdcl + subsume      unsat     41.75s float__mul_03_30_4.smt2.cnf
+  100/910 default                  unsat     51.76s log-slicing__bvult_16967.smt2.cnf
+  101/910 near cdcl + tier2        unsat     30.39s Sage2__bench_15770.smt2.cnf
+  102/910 near cdcl + shrink       unsat     18.18s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  103/910 near cdcl + BVE limits   unsat     38.94s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  104/910 near cdcl + tier2        unsat      7.54s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  105/910 near cdcl + chrono       unsat     11.67s Sage2__bench_7315.smt2.cnf
+  106/910 near cdcl + hyper binaries timeout   59.55s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  107/910 near cdcl + tier2        unsat     23.77s pspace__ndist.a.26986.smt2.cnf
+  108/910 near cdcl + tier2        timeout   60.05s log-slicing__bvashr_0457.smt2.cnf
+  109/910 near cdcl + trail reuse  sat        4.72s Sage2__bench_5001.smt2.cnf
+  110/910 near cdcl + trail reuse  unsat      9.54s Sage2__bench_10339.smt2.cnf
+  111/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+  112/910 near cdcl + walk         timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  113/910 near cdcl + hyper binaries unsat     11.97s log-slicing__bvsrem_13.smt2.cnf
+  114/910 default                  unsat      6.37s pspace__ndist.a.20998.smt2.cnf
+  115/910 near cdcl + gates in BVE timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  116/910 near cdcl + vivify       timeout   59.56s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  117/910 near cdcl + shrink       unsat      4.07s Sage2__bench_10094.smt2.cnf
+  118/910 near cdcl + vivify       unsat     32.09s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  119/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  120/910 near cdcl + BVE limits   timeout   59.81s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  121/910 near cdcl                unsat     12.37s log-slicing__bvsrem_13.smt2.cnf
+  122/910 near cdcl                unsat      3.62s Sage2__bench_10094.smt2.cnf
+  123/910 near cdcl + trail reuse  timeout   60.05s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  124/910 near cdcl + chrono       timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  125/910 near cdcl + ELS + BIG    unsat     17.38s pspace__ndist.a.20998.smt2.cnf
+  126/910 near cdcl + BVE limits   unsat     11.87s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  127/910 near cdcl + BVE limits   timeout   60.05s Sage2__bench_1975.smt2.cnf
+  128/910 near cdcl + trail reuse  sat        8.32s Sage2__bench_8817.smt2.cnf
+  129/910 near cdcl + gates in BVE sat        3.67s Sage2__bench_2689.smt2.cnf
+  130/910 near cdcl + vivify       timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  131/910 near cdcl + subsume      unsat     42.85s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  132/910 near cdcl + vivify       unsat     38.94s Sage2__bench_15770.smt2.cnf
+  133/910 near cdcl + trail reuse  unsat     43.15s log-slicing__bvashr_0319.smt2.cnf
+  134/910 near cdcl + walk         timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  135/910 near cdcl + ELS + BIG    timeout   60.04s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  136/910 near cdcl + hyper binaries unsat     43.74s Sage2__bench_15770.smt2.cnf
+  137/910 near cdcl + subsume      unsat      3.71s Sage2__bench_10094.smt2.cnf
+  138/910 near cdcl + tier2        unsat     17.18s log-slicing__bvsmod_12.smt2.cnf
+  139/910 near cdcl                unsat     22.93s pspace__ndist.a.27485.smt2.cnf
+  140/910 near cdcl                timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  141/910 near cdcl + trail reuse  timeout   60.05s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  142/910 default                  unsat      6.17s pspace__ndist.a.26487.smt2.cnf
+  143/910 near cdcl + shrink       unsat     42.95s float__mul_03_30_4.smt2.cnf
+  144/910 near cdcl                unsat     42.10s log-slicing__bvashr_0319.smt2.cnf
+  145/910 near cdcl + BVE limits   unsat     24.23s log-slicing__bvashr_0273.smt2.cnf
+  146/910 near cdcl + vivify       unsat     26.19s brummayerbiere3__isqrtadd.smt2.cnf
+  147/910 near cdcl + trail reuse  timeout   59.80s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  148/910 default                  sat       11.67s Sage2__bench_5001.smt2.cnf
+  149/910 near cdcl + congruence + sweep unsat      3.50s Sage2__bench_10094.smt2.cnf
+  150/910 default                  sat       11.51s Sage2__bench_15866.smt2.cnf
+  151/910 near cdcl + congruence + sweep unsat     17.93s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  152/910 near cdcl + hyper binaries unsat     11.97s Sage2__bench_7315.smt2.cnf
+  153/910 near cdcl + subsume      unsat     20.52s log-slicing__bvurem_13.smt2.cnf
+  154/910 near cdcl + subsume      unsat     16.83s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  155/910 near cdcl + shrink       sat        8.37s Sage2__bench_8817.smt2.cnf
+  156/910 near cdcl + walk         timeout   59.55s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  157/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  158/910 near cdcl + walk         unsat     21.18s log-slicing__bvashr_0273.smt2.cnf
+  159/910 near cdcl + subsume      timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  160/910 near cdcl + ELS + BIG    sat       34.89s Sage2__bench_8458.smt2.cnf
+  161/910 near cdcl + vivify       unsat     17.33s pspace__ndist.a.22495.smt2.cnf
+  162/910 near cdcl                unsat     15.79s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  163/910 near cdcl + chrono       timeout   60.05s log-slicing__bvashr_0457.smt2.cnf
+  164/910 near cdcl + subsume      unsat      8.51s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  165/910 near cdcl + vivify       unsat     35.34s log-slicing__bvashr_0319.smt2.cnf
+  166/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  167/910 near cdcl + gates in BVE timeout   60.05s log-slicing__bvashr_0503.smt2.cnf
+  168/910 near cdcl + congruence + sweep timeout   60.05s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  169/910 near cdcl + ELS + BIG    unsat     58.51s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  170/910 near cdcl + trail reuse  sat       38.28s Sage2__bench_8458.smt2.cnf
+  171/910 near cdcl + gates in BVE unsat     22.80s brummayerbiere3__isqrtadd.smt2.cnf
+  172/910 near cdcl + congruence + sweep unsat      2.72s log-slicing__bvashr_0503.smt2.cnf
+  173/910 near cdcl + tier2        unsat      3.42s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  174/910 near cdcl + congruence + sweep sat       30.94s Sage2__bench_14882.smt2.cnf
+  175/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvslt_13916.smt2.cnf
+  176/910 default                  unsat      0.28s brummayerbiere3__minxor016.smt2.cnf
+  177/910 near cdcl + chrono       unsat      5.47s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  178/910 default                  unsat     19.98s pspace__ndist.a.26986.smt2.cnf
+  179/910 near cdcl + walk         timeout   60.04s mcm__85.smt2.cnf
+  180/910 near cdcl + walk         unsat     12.93s Sage2__bench_10339.smt2.cnf
+  181/910 near cdcl + vivify       unsat     16.18s pspace__ndist.a.20998.smt2.cnf
+  182/910 near cdcl + ELS + BIG    timeout   60.06s fft__Sz512_15128_0.smt2.cnf
+  183/910 near cdcl + tier2        timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+  184/910 near cdcl                sat        7.72s Sage2__bench_15866.smt2.cnf
+  185/910 near cdcl + tier2        sat        3.22s Sage2__bench_14882.smt2.cnf
+  186/910 near cdcl + vivify       unsat     13.93s log-slicing__bvsmod_12.smt2.cnf
+  187/910 near cdcl + walk         unsat     53.55s Sage2__bench_16251.smt2.cnf
+  188/910 near cdcl + trail reuse  unsat     14.01s log-slicing__bvsrem_13.smt2.cnf
+  189/910 near cdcl + hyper binaries timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  190/910 near cdcl + hyper binaries unsat     16.23s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  191/910 near cdcl + chrono       sat        2.92s Sage2__bench_8817.smt2.cnf
+  192/910 near cdcl + ELS + BIG    timeout   60.06s mcm__85.smt2.cnf
+  193/910 near cdcl + tier2        timeout   59.55s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  194/910 near cdcl + congruence + sweep unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+  195/910 near cdcl + trail reuse  unsat      9.12s mcm__49.smt2.cnf
+  196/910 near cdcl + chrono       unsat     18.48s log-slicing__bvashr_0273.smt2.cnf
+  197/910 near cdcl + vivify       unsat     11.92s log-slicing__bvsrem_13.smt2.cnf
+  198/910 default                  unsat     54.04s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  199/910 near cdcl + trail reuse  sat        6.26s Sage2__bench_11275.smt2.cnf
+  200/910 near cdcl + shrink       unsat     12.32s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  201/910 near cdcl + congruence + sweep unsat     32.59s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  202/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvashr_0503.smt2.cnf
+  203/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvashr_0457.smt2.cnf
+  204/910 near cdcl + subsume      unsat     14.63s mcm__38.smt2.cnf
+  205/910 near cdcl + BVE limits   unsat     23.58s pspace__ndist.a.27485.smt2.cnf
+  206/910 near cdcl + subsume      timeout   60.05s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  207/910 near cdcl + vivify       sat        2.97s Sage2__bench_8817.smt2.cnf
+  208/910 near cdcl + vivify       sat        3.62s Sage2__bench_14882.smt2.cnf
+  209/910 near cdcl + shrink       unsat     22.02s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  210/910 near cdcl + chrono       timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  211/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  212/910 near cdcl + subsume      timeout   60.06s log-slicing__bvult_16967.smt2.cnf
+  213/910 near cdcl + chrono       unsat     32.56s float__mul_03_30_4.smt2.cnf
+  214/910 near cdcl + ELS + BIG    timeout   60.06s log-slicing__bvslt_18374.smt2.cnf
+  215/910 near cdcl + subsume      unsat     14.48s log-slicing__bvsmod_12.smt2.cnf
+  216/910 near cdcl + shrink       timeout   60.04s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  217/910 near cdcl + ELS + BIG    timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  218/910 near cdcl                timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+  219/910 near cdcl + gates in BVE sat        1.72s Sage2__bench_14882.smt2.cnf
+  220/910 near cdcl + walk         timeout   60.04s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  221/910 near cdcl + hyper binaries unsat     16.73s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  222/910 near cdcl + shrink       unsat      0.41s brummayerbiere3__minxor016.smt2.cnf
+  223/910 near cdcl + BVE limits   unsat     26.38s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  224/910 near cdcl + subsume      unsat     24.89s pspace__ndist.a.27485.smt2.cnf
+  225/910 near cdcl + walk         unsat     15.83s log-slicing__bvslt_5000.smt2.cnf
+  226/910 near cdcl + BVE limits   timeout   60.05s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  227/910 near cdcl + walk         sat       12.51s Sage2__bench_14882.smt2.cnf
+  228/910 near cdcl + tier2        timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  229/910 near cdcl + shrink       unsat     35.34s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  230/910 near cdcl + tier2        unsat     19.43s log-slicing__bvurem_13.smt2.cnf
+  231/910 near cdcl + walk         sat       12.37s Sage2__bench_11275.smt2.cnf
+  232/910 near cdcl + vivify       unsat     29.75s float__mul_03_30_4.smt2.cnf
+  233/910 default                  unsat      2.97s log-slicing__bvashr_0457.smt2.cnf
+  234/910 near cdcl                sat       39.70s Sage2__bench_8458.smt2.cnf
+  235/910 near cdcl + shrink       unsat     17.51s log-slicing__bvurem_13.smt2.cnf
+  236/910 near cdcl + BVE limits   unsat     36.94s Sage2__bench_15770.smt2.cnf
+  237/910 near cdcl                timeout   60.05s log-slicing__bvslt_13916.smt2.cnf
+  238/910 near cdcl + gates in BVE timeout   60.06s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  239/910 default                  unsat      2.12s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  240/910 near cdcl + walk         unsat      7.92s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  241/910 near cdcl + hyper binaries unsat      9.32s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  242/910 near cdcl + trail reuse  sat       32.28s mcm__85.smt2.cnf
+  243/910 near cdcl + BVE limits   sat        8.82s Sage2__bench_11092.smt2.cnf
+  244/910 near cdcl + subsume      unsat      3.78s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  245/910 near cdcl + gates in BVE unsat     27.05s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  246/910 near cdcl + ELS + BIG    timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  247/910 near cdcl + congruence + sweep unsat     18.02s pspace__ndist.a.22495.smt2.cnf
+  248/910 near cdcl + vivify       timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+  249/910 near cdcl + gates in BVE unsat     18.93s pspace__ndist.a.20998.smt2.cnf
+  250/910 near cdcl + shrink       unsat     14.26s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  251/910 near cdcl + congruence + sweep unsat      7.67s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  252/910 near cdcl + congruence + sweep unsat     24.68s pspace__ndist.a.26986.smt2.cnf
+  253/910 near cdcl + chrono       unsat      1.92s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  254/910 near cdcl + vivify       unsat     38.02s Sage2__bench_14977.smt2.cnf
+  255/910 near cdcl + chrono       unsat     23.83s brummayerbiere3__isqrtadd.smt2.cnf
+  256/910 near cdcl + shrink       unsat     23.52s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  257/910 near cdcl + BVE limits   unsat     18.13s pspace__ndist.a.22495.smt2.cnf
+  258/910 near cdcl + BVE limits   unsat     15.33s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  259/910 default                  unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  260/910 near cdcl + subsume      unsat     37.69s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  261/910 near cdcl + congruence + sweep unsat     10.62s log-slicing__bvsmod_12.smt2.cnf
+  262/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+  263/910 near cdcl + trail reuse  timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  264/910 near cdcl + hyper binaries unsat     35.24s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  265/910 near cdcl + chrono       timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+  266/910 near cdcl + congruence + sweep unsat     30.68s float__mul_03_30_4.smt2.cnf
+  267/910 near cdcl + tier2        sat        4.67s Sage2__bench_8817.smt2.cnf
+  268/910 near cdcl + tier2        unsat     56.51s float__mul_03_30_4.smt2.cnf
+  269/910 near cdcl + walk         timeout   60.05s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  270/910 near cdcl + chrono       timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+  271/910 near cdcl + trail reuse  timeout   60.04s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  272/910 default                  unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  273/910 near cdcl + trail reuse  unsat     17.27s pspace__ndist.a.20998.smt2.cnf
+  274/910 default                  unsat      9.42s log-slicing__bvshl_0983.smt2.cnf
+  275/910 near cdcl + vivify       unsat      0.27s brummayerbiere3__minxor016.smt2.cnf
+  276/910 near cdcl + subsume      unsat     12.07s Sage2__bench_10339.smt2.cnf
+  277/910 near cdcl + ELS + BIG    unsat     18.68s pspace__ndist.a.22495.smt2.cnf
+  278/910 near cdcl + tier2        unsat     10.13s mcm__49.smt2.cnf
+  279/910 near cdcl + chrono       timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  280/910 near cdcl + vivify       sat        8.51s Sage2__bench_11275.smt2.cnf
+  281/910 near cdcl + gates in BVE timeout   60.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  282/910 near cdcl + BVE limits   unsat     27.52s pspace__ndist.a.26487.smt2.cnf
+  283/910 near cdcl + ELS + BIG    unsat     19.77s log-slicing__bvashr_0273.smt2.cnf
+  284/910 near cdcl + trail reuse  timeout   60.06s log-slicing__bvlshr_1246.smt2.cnf
+  285/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  286/910 near cdcl + vivify       unsat     18.68s Sage2__bench_7315.smt2.cnf
+  287/910 near cdcl + BVE limits   unsat     11.12s Sage2__bench_10339.smt2.cnf
+  288/910 near cdcl + shrink       unsat     11.83s Sage2__bench_10339.smt2.cnf
+  289/910 near cdcl                unsat     12.93s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  290/910 near cdcl + trail reuse  unsat     18.68s pspace__ndist.a.22495.smt2.cnf
+  291/910 near cdcl + vivify       unsat     42.95s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  292/910 near cdcl + BVE limits   unsat     16.13s log-slicing__bvsmod_12.smt2.cnf
+  293/910 near cdcl + gates in BVE timeout   60.06s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  294/910 near cdcl + trail reuse  unsat     11.04s Sage2__bench_7315.smt2.cnf
+  295/910 near cdcl + chrono       unsat     47.04s Sage2__bench_16251.smt2.cnf
+  296/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvslt_13916.smt2.cnf
+  297/910 near cdcl + tier2        timeout   60.06s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  298/910 near cdcl + trail reuse  unsat     40.70s Sage2__bench_14977.smt2.cnf
+  299/910 near cdcl + BVE limits   unsat      8.26s mcm__49.smt2.cnf
+  300/910 near cdcl + subsume      timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  301/910 near cdcl + BVE limits   sat       23.89s Sage2__bench_14882.smt2.cnf
+  302/910 near cdcl + subsume      unsat     35.00s Sage2__bench_1975.smt2.cnf
+  303/910 near cdcl + subsume      timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  304/910 near cdcl + trail reuse  sat        4.87s Sage2__bench_14882.smt2.cnf
+  305/910 near cdcl + trail reuse  sat       13.51s Sage2__bench_11092.smt2.cnf
+  306/910 near cdcl + congruence + sweep unsat     18.23s log-slicing__bvslt_5000.smt2.cnf
+  307/910 near cdcl + BVE limits   unsat      5.12s mcm__38.smt2.cnf
+  308/910 near cdcl + hyper binaries timeout   60.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  309/910 near cdcl + subsume      timeout   60.06s log-slicing__bvslt_13916.smt2.cnf
+  310/910 near cdcl + vivify       unsat     14.23s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  311/910 near cdcl                sat        6.82s Sage2__bench_11092.smt2.cnf
+  312/910 near cdcl + walk         timeout   59.81s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  313/910 near cdcl + gates in BVE unsat     51.62s pspace__ndist.a.26986.smt2.cnf
+  314/910 default                  unsat      4.57s Sage2__bench_10094.smt2.cnf
+  315/910 near cdcl + ELS + BIG    unsat     10.62s Sage2__bench_10339.smt2.cnf
+  316/910 default                  unsat      8.87s log-slicing__bvsmod_12.smt2.cnf
+  317/910 near cdcl + vivify       unsat      6.01s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  318/910 near cdcl + vivify       sat        5.97s Sage2__bench_11092.smt2.cnf
+  319/910 near cdcl                timeout   59.80s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  320/910 near cdcl + shrink       timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+  321/910 near cdcl + walk         timeout   60.05s log-slicing__bvashr_0503.smt2.cnf
+  322/910 near cdcl + shrink       unsat     14.76s pspace__ndist.a.20998.smt2.cnf
+  323/910 near cdcl + shrink       timeout   60.04s log-slicing__bvshl_0930.smt2.cnf
+  324/910 near cdcl + trail reuse  timeout   60.04s log-slicing__bvlshr_0917.smt2.cnf
+  325/910 near cdcl + walk         unsat     48.90s Sage2__bench_15770.smt2.cnf
+  326/910 near cdcl + walk         unsat      8.67s mcm__49.smt2.cnf
+  327/910 near cdcl + shrink       timeout   60.06s log-slicing__bvlshr_1246.smt2.cnf
+  328/910 near cdcl + hyper binaries unsat     22.24s pspace__ndist.a.26487.smt2.cnf
+  329/910 near cdcl + subsume      timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+  330/910 near cdcl + vivify       timeout   59.81s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  331/910 near cdcl                unsat     18.98s pspace__ndist.a.20998.smt2.cnf
+  332/910 near cdcl + chrono       unsat     12.07s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  333/910 near cdcl + trail reuse  unsat     14.26s log-slicing__bvslt_5000.smt2.cnf
+  334/910 near cdcl + ELS + BIG    unsat     11.37s Sage2__bench_7315.smt2.cnf
+  335/910 near cdcl + gates in BVE unsat      0.25s brummayerbiere3__minxor016.smt2.cnf
+  336/910 near cdcl + subsume      timeout   60.04s log-slicing__bvashr_0503.smt2.cnf
+  337/910 near cdcl + hyper binaries sat       40.19s Sage2__bench_8458.smt2.cnf
+  338/910 near cdcl + tier2        timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  339/910 near cdcl + tier2        unsat      4.37s Sage2__bench_10094.smt2.cnf
+  340/910 default                  unsat     26.74s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  341/910 near cdcl + shrink       unsat     26.52s brummayerbiere3__isqrtadd.smt2.cnf
+  342/910 near cdcl + gates in BVE timeout   60.04s log-slicing__bvslt_18374.smt2.cnf
+  343/910 near cdcl + gates in BVE sat        9.47s Sage2__bench_11092.smt2.cnf
+  344/910 near cdcl + tier2        unsat     14.01s Sage2__bench_10339.smt2.cnf
+  345/910 near cdcl + shrink       unsat     20.43s pspace__ndist.a.26487.smt2.cnf
+  346/910 near cdcl + hyper binaries sat       12.37s mcm__85.smt2.cnf
+  347/910 near cdcl + BVE limits   timeout   60.04s log-slicing__bvshl_0930.smt2.cnf
+  348/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+  349/910 near cdcl + congruence + sweep unsat      5.92s log-slicing__bvlshr_1246.smt2.cnf
+  350/910 near cdcl + subsume      sat        2.72s Sage2__bench_2689.smt2.cnf
+  351/910 near cdcl + chrono       timeout   59.79s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  352/910 near cdcl + gates in BVE timeout   60.04s Sage2__bench_1975.smt2.cnf
+  353/910 near cdcl + subsume      unsat     12.62s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  354/910 near cdcl + walk         unsat     53.20s Sage2__bench_14977.smt2.cnf
+  355/910 near cdcl + subsume      unsat     24.68s pspace__ndist.a.26986.smt2.cnf
+  356/910 near cdcl + ELS + BIG    timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  357/910 near cdcl + ELS + BIG    timeout   59.56s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  358/910 near cdcl                timeout   60.06s log-slicing__bvlshr_1246.smt2.cnf
+  359/910 near cdcl + chrono       unsat     59.67s log-slicing__bvslt_13916.smt2.cnf
+  360/910 near cdcl + congruence + sweep unsat     18.39s pspace__ndist.a.20998.smt2.cnf
+  361/910 near cdcl + ELS + BIG    unsat     43.79s Sage2__bench_16251.smt2.cnf
+  362/910 near cdcl + chrono       timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  363/910 near cdcl + walk         unsat     26.89s pspace__ndist.a.27485.smt2.cnf
+  364/910 near cdcl + tier2        timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  365/910 near cdcl + hyper binaries unsat     24.68s pspace__ndist.a.27485.smt2.cnf
+  366/910 near cdcl + hyper binaries unsat     13.98s log-slicing__bvsmod_12.smt2.cnf
+  367/910 near cdcl + tier2        unsat     23.48s pspace__ndist.a.27485.smt2.cnf
+  368/910 near cdcl + gates in BVE timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  369/910 near cdcl                unsat     16.76s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  370/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+  371/910 near cdcl + vivify       sat       33.70s Sage2__bench_8458.smt2.cnf
+  372/910 near cdcl                unsat     26.79s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  373/910 near cdcl + trail reuse  unsat     23.48s pspace__ndist.a.26487.smt2.cnf
+  374/910 near cdcl + shrink       unsat     24.64s pspace__ndist.a.27485.smt2.cnf
+  375/910 near cdcl + chrono       unsat     14.32s log-slicing__bvsmod_12.smt2.cnf
+  376/910 near cdcl + trail reuse  unsat     11.27s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  377/910 near cdcl + gates in BVE sat       34.34s mcm__85.smt2.cnf
+  378/910 near cdcl + gates in BVE unsat     46.95s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  379/910 near cdcl + shrink       unsat     38.74s Sage2__bench_16251.smt2.cnf
+  380/910 near cdcl + trail reuse  unsat     19.38s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  381/910 near cdcl + vivify       unsat      6.77s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  382/910 near cdcl + trail reuse  unsat     23.64s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  383/910 near cdcl + congruence + sweep sat       10.17s Sage2__bench_5001.smt2.cnf
+  384/910 near cdcl + gates in BVE sat        2.37s Sage2__bench_8817.smt2.cnf
+  385/910 near cdcl + trail reuse  timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  386/910 near cdcl + BVE limits   sat        7.51s Sage2__bench_11275.smt2.cnf
+  387/910 default                  unsat      9.42s log-slicing__bvsrem_13.smt2.cnf
+  388/910 near cdcl + subsume      unsat      0.21s brummayerbiere3__minxor016.smt2.cnf
+  389/910 near cdcl + shrink       sat        5.12s Sage2__bench_11092.smt2.cnf
+  390/910 default                  unsat      8.26s Sage2__bench_15770.smt2.cnf
+  391/910 near cdcl + congruence + sweep unsat      4.42s log-slicing__bvlshr_0917.smt2.cnf
+  392/910 near cdcl + trail reuse  unsat      9.22s Sage2__bench_10094.smt2.cnf
+  393/910 near cdcl + walk         unsat     13.88s Sage2__bench_7315.smt2.cnf
+  394/910 near cdcl + ELS + BIG    unsat     20.43s pspace__ndist.a.26986.smt2.cnf
+  395/910 near cdcl + walk         sat        6.62s Sage2__bench_11092.smt2.cnf
+  396/910 near cdcl + gates in BVE unsat     16.68s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  397/910 near cdcl + subsume      timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+  398/910 near cdcl + subsume      timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  399/910 near cdcl + trail reuse  unsat      9.87s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  400/910 near cdcl + shrink       timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  401/910 near cdcl + subsume      unsat     43.75s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  402/910 near cdcl + gates in BVE timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+  403/910 near cdcl + ELS + BIG    timeout   60.05s log-slicing__bvashr_0503.smt2.cnf
+  404/910 near cdcl                unsat     41.39s Sage2__bench_14977.smt2.cnf
+  405/910 near cdcl + tier2        sat       33.59s Sage2__bench_8458.smt2.cnf
+  406/910 near cdcl + walk         timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  407/910 near cdcl                unsat     34.15s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  408/910 near cdcl + chrono       sat       22.27s Sage2__bench_11092.smt2.cnf
+  409/910 near cdcl + shrink       unsat     11.76s mcm__49.smt2.cnf
+  410/910 near cdcl + ELS + BIG    timeout   59.80s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  411/910 near cdcl + walk         sat        4.12s Sage2__bench_8817.smt2.cnf
+  412/910 near cdcl + subsume      sat       10.57s fft__Sz512_15128_0.smt2.cnf
+  413/910 near cdcl + hyper binaries unsat     40.45s log-slicing__bvashr_0319.smt2.cnf
+  414/910 near cdcl + tier2        timeout   60.06s log-slicing__bvult_16967.smt2.cnf
+  415/910 near cdcl + walk         unsat      3.67s Sage2__bench_10094.smt2.cnf
+  416/910 near cdcl + chrono       unsat     17.38s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  417/910 near cdcl + ELS + BIG    unsat      6.47s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  418/910 near cdcl + subsume      unsat     25.94s brummayerbiere3__isqrtadd.smt2.cnf
+  419/910 near cdcl + walk         unsat     30.03s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  420/910 near cdcl + chrono       unsat     13.07s log-slicing__bvsrem_13.smt2.cnf
+  421/910 near cdcl + gates in BVE unsat     10.77s log-slicing__bvurem_13.smt2.cnf
+  422/910 near cdcl + tier2        timeout   60.04s Sage2__bench_1975.smt2.cnf
+  423/910 near cdcl + BVE limits   unsat     11.12s log-slicing__bvsrem_13.smt2.cnf
+  424/910 near cdcl + ELS + BIG    sat        6.87s Sage2__bench_5001.smt2.cnf
+  425/910 near cdcl + shrink       timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  426/910 near cdcl + congruence + sweep timeout   60.04s log-slicing__bvult_16967.smt2.cnf
+  427/910 near cdcl + vivify       unsat     22.23s log-slicing__bvashr_0273.smt2.cnf
+  428/910 near cdcl + hyper binaries sat        6.07s Sage2__bench_14882.smt2.cnf
+  429/910 near cdcl + shrink       unsat     20.08s log-slicing__bvsmod_12.smt2.cnf
+  430/910 near cdcl + tier2        unsat     31.81s log-slicing__bvashr_0319.smt2.cnf
+  431/910 near cdcl                unsat     24.18s brummayerbiere3__isqrtadd.smt2.cnf
+  432/910 near cdcl + BVE limits   unsat     16.23s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  433/910 near cdcl + subsume      unsat     18.93s pspace__ndist.a.22495.smt2.cnf
+  434/910 near cdcl + tier2        timeout   59.80s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  435/910 near cdcl + ELS + BIG    unsat     16.14s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  436/910 near cdcl + chrono       timeout   60.06s log-slicing__bvlshr_0917.smt2.cnf
+  437/910 near cdcl + congruence + sweep timeout   59.55s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  438/910 near cdcl + shrink       sat        5.22s Sage2__bench_5001.smt2.cnf
+  439/910 near cdcl + walk         unsat     39.34s log-slicing__bvashr_0319.smt2.cnf
+  440/910 near cdcl + subsume      unsat     12.37s log-slicing__bvsrem_13.smt2.cnf
+  441/910 default                  unsat      1.21s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  442/910 near cdcl + BVE limits   sat        6.97s Sage2__bench_15866.smt2.cnf
+  443/910 near cdcl + ELS + BIG    timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+  444/910 near cdcl + shrink       unsat     17.34s pspace__ndist.a.22495.smt2.cnf
+  445/910 near cdcl + trail reuse  unsat     14.12s log-slicing__bvsmod_12.smt2.cnf
+  446/910 near cdcl + congruence + sweep sat       35.39s Sage2__bench_8458.smt2.cnf
+  447/910 near cdcl + subsume      unsat     13.62s Sage2__bench_16251.smt2.cnf
+  448/910 near cdcl                timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+  449/910 default                  unsat      0.46s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  450/910 near cdcl + chrono       sat       46.20s mcm__85.smt2.cnf
+  451/910 near cdcl + BVE limits   unsat     13.22s log-slicing__bvslt_5000.smt2.cnf
+  452/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  453/910 near cdcl + hyper binaries timeout   60.06s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  454/910 near cdcl + chrono       unsat      1.21s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  455/910 near cdcl + trail reuse  unsat     25.74s log-slicing__bvashr_0273.smt2.cnf
+  456/910 near cdcl + ELS + BIG    timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  457/910 near cdcl + tier2        unsat     23.94s pspace__ndist.a.26487.smt2.cnf
+  458/910 near cdcl + gates in BVE unsat     27.05s log-slicing__bvashr_0319.smt2.cnf
+  459/910 near cdcl + walk         sat       13.51s Sage2__bench_5001.smt2.cnf
+  460/910 near cdcl + BVE limits   sat       13.37s Sage2__bench_5001.smt2.cnf
+  461/910 near cdcl + ELS + BIG    unsat     10.51s log-slicing__bvslt_5000.smt2.cnf
+  462/910 near cdcl + shrink       unsat     42.28s log-slicing__bvashr_0319.smt2.cnf
+  463/910 near cdcl + BVE limits   unsat      0.36s brummayerbiere3__minxor016.smt2.cnf
+  464/910 near cdcl                unsat     39.53s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  465/910 default                  unsat     12.67s mcm__49.smt2.cnf
+  466/910 near cdcl + congruence + sweep timeout   59.79s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  467/910 near cdcl + ELS + BIG    unsat     12.01s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  468/910 near cdcl + shrink       sat        8.12s Sage2__bench_15866.smt2.cnf
+  469/910 near cdcl + gates in BVE sat        8.42s Sage2__bench_15866.smt2.cnf
+  470/910 near cdcl + tier2        sat        1.21s mcm__85.smt2.cnf
+  471/910 near cdcl + tier2        unsat     15.04s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  472/910 near cdcl + shrink       sat       16.73s Sage2__bench_8458.smt2.cnf
+  473/910 near cdcl + congruence + sweep unsat     14.22s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  474/910 near cdcl                unsat     31.94s float__mul_03_30_4.smt2.cnf
+  475/910 near cdcl + tier2        timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+  476/910 near cdcl + subsume      unsat     17.88s pspace__ndist.a.20998.smt2.cnf
+  477/910 near cdcl + ELS + BIG    unsat      9.62s log-slicing__bvsrem_13.smt2.cnf
+  478/910 near cdcl + congruence + sweep sat       10.12s Sage2__bench_11092.smt2.cnf
+  479/910 near cdcl + subsume      timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  480/910 near cdcl + walk         timeout   60.06s log-slicing__bvslt_13916.smt2.cnf
+  481/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  482/910 near cdcl + tier2        timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+  483/910 near cdcl + ELS + BIG    sat       17.01s Sage2__bench_15866.smt2.cnf
+  484/910 near cdcl + congruence + sweep sat        4.29s Sage2__bench_2689.smt2.cnf
+  485/910 near cdcl + BVE limits   unsat     38.89s Sage2__bench_16251.smt2.cnf
+  486/910 near cdcl                unsat     15.92s log-slicing__bvurem_13.smt2.cnf
+  487/910 near cdcl + hyper binaries timeout   60.05s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  488/910 near cdcl + ELS + BIG    unsat     33.84s float__mul_03_30_4.smt2.cnf
+  489/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+  490/910 near cdcl + walk         timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  491/910 near cdcl + congruence + sweep unsat      5.67s mcm__38.smt2.cnf
+  492/910 default                  unsat     10.76s log-slicing__bvlshr_0917.smt2.cnf
+  493/910 near cdcl + vivify       sat        7.92s Sage2__bench_15866.smt2.cnf
+  494/910 near cdcl                sat        5.25s Sage2__bench_5001.smt2.cnf
+  495/910 default                  unsat      5.54s pspace__ndist.a.27485.smt2.cnf
+  496/910 near cdcl + tier2        timeout   60.05s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  497/910 near cdcl + chrono       unsat      9.82s mcm__49.smt2.cnf
+  498/910 near cdcl + tier2        timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+  499/910 near cdcl + vivify       timeout   60.05s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  500/910 near cdcl + vivify       timeout   60.04s log-slicing__bvashr_0457.smt2.cnf
+  501/910 near cdcl + ELS + BIG    unsat      0.46s brummayerbiere3__minxor016.smt2.cnf
+  502/910 near cdcl + walk         unsat     22.52s pspace__ndist.a.26986.smt2.cnf
+  503/910 near cdcl                timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  504/910 near cdcl + trail reuse  unsat     11.92s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  505/910 near cdcl + BVE limits   unsat     43.29s log-slicing__bvashr_0319.smt2.cnf
+  506/910 near cdcl + gates in BVE unsat     15.26s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  507/910 near cdcl + shrink       sat       21.88s fft__Sz512_15128_0.smt2.cnf
+  508/910 near cdcl + vivify       timeout   60.05s log-slicing__bvslt_13916.smt2.cnf
+  509/910 near cdcl + subsume      sat       11.01s Sage2__bench_14882.smt2.cnf
+  510/910 near cdcl + shrink       unsat     14.55s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  511/910 near cdcl + subsume      sat       13.12s mcm__85.smt2.cnf
+  512/910 near cdcl + subsume      sat       33.75s Sage2__bench_8458.smt2.cnf
+  513/910 near cdcl                unsat     19.23s pspace__ndist.a.22495.smt2.cnf
+  514/910 near cdcl + walk         unsat     41.90s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  515/910 near cdcl + shrink       sat       10.51s mcm__85.smt2.cnf
+  516/910 near cdcl + ELS + BIG    timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+  517/910 default                  unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  518/910 near cdcl + chrono       sat        5.72s Sage2__bench_11275.smt2.cnf
+  519/910 near cdcl + chrono       unsat      6.17s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  520/910 near cdcl + vivify       sat       47.76s mcm__85.smt2.cnf
+  521/910 near cdcl + chrono       sat       35.14s Sage2__bench_8458.smt2.cnf
+  522/910 default                  unsat     38.05s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  523/910 near cdcl + shrink       unsat     12.12s Sage2__bench_7315.smt2.cnf
+  524/910 near cdcl + ELS + BIG    unsat      6.42s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  525/910 near cdcl + gates in BVE unsat     32.94s Sage2__bench_10339.smt2.cnf
+  526/910 near cdcl + shrink       unsat     13.73s log-slicing__bvslt_5000.smt2.cnf
+  527/910 near cdcl                unsat      8.01s mcm__49.smt2.cnf
+  528/910 near cdcl + subsume      timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  529/910 near cdcl + BVE limits   unsat      6.37s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  530/910 default                  sat       10.62s Sage2__bench_11275.smt2.cnf
+  531/910 near cdcl + ELS + BIG    timeout   60.06s log-slicing__bvlshr_0682.smt2.cnf
+  532/910 near cdcl + tier2        unsat     13.42s Sage2__bench_7315.smt2.cnf
+  533/910 near cdcl + BVE limits   sat        2.42s Sage2__bench_2689.smt2.cnf
+  534/910 default                  sat       49.20s Sage2__bench_8458.smt2.cnf
+  535/910 near cdcl + congruence + sweep unsat      8.37s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  536/910 near cdcl + hyper binaries unsat     16.76s pspace__ndist.a.22495.smt2.cnf
+  537/910 near cdcl + walk         timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  538/910 near cdcl + vivify       timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  539/910 near cdcl + shrink       timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  540/910 near cdcl + trail reuse  unsat     15.26s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  541/910 near cdcl + gates in BVE unsat     11.62s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  542/910 near cdcl + gates in BVE unsat     36.00s Sage2__bench_15770.smt2.cnf
+  543/910 near cdcl + tier2        sat       10.53s Sage2__bench_15866.smt2.cnf
+  544/910 near cdcl + hyper binaries unsat     15.68s pspace__ndist.a.20998.smt2.cnf
+  545/910 near cdcl + vivify       timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  546/910 near cdcl + tier2        unsat      4.12s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  547/910 near cdcl + subsume      timeout   60.05s log-slicing__bvlshr_0682.smt2.cnf
+  548/910 near cdcl + shrink       unsat     27.09s log-slicing__bvashr_0273.smt2.cnf
+  549/910 near cdcl + trail reuse  timeout   59.55s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  550/910 near cdcl + gates in BVE unsat     30.09s Sage2__bench_7315.smt2.cnf
+  551/910 near cdcl + BVE limits   unsat     12.37s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  552/910 near cdcl + gates in BVE unsat     15.92s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  553/910 near cdcl + tier2        unsat     12.42s log-slicing__bvsrem_13.smt2.cnf
+  554/910 near cdcl + congruence + sweep unsat      8.12s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  555/910 near cdcl + gates in BVE unsat      4.02s mcm__38.smt2.cnf
+  556/910 near cdcl + gates in BVE unsat     58.76s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  557/910 near cdcl + tier2        timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  558/910 near cdcl + vivify       sat        6.12s Sage2__bench_5001.smt2.cnf
+  559/910 near cdcl + ELS + BIG    timeout   60.06s log-slicing__bvashr_0457.smt2.cnf
+  560/910 near cdcl + BVE limits   sat       21.48s mcm__85.smt2.cnf
+  561/910 near cdcl + congruence + sweep unsat      1.42s log-slicing__bvashr_0273.smt2.cnf
+  562/910 near cdcl + BVE limits   timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  563/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvslt_13916.smt2.cnf
+  564/910 near cdcl + gates in BVE unsat     14.38s log-slicing__bvslt_5000.smt2.cnf
+  565/910 near cdcl + walk         unsat     15.26s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  566/910 near cdcl + ELS + BIG    unsat     21.18s pspace__ndist.a.26487.smt2.cnf
+  567/910 near cdcl + subsume      sat        3.67s Sage2__bench_5001.smt2.cnf
+  568/910 near cdcl + chrono       unsat      2.77s pspace__ndist.a.22495.smt2.cnf
+  569/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  570/910 near cdcl + ELS + BIG    unsat      5.17s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  571/910 near cdcl + shrink       timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  572/910 near cdcl + shrink       unsat      8.04s mcm__38.smt2.cnf
+  573/910 near cdcl                sat        3.12s Sage2__bench_14882.smt2.cnf
+  574/910 near cdcl + trail reuse  unsat      8.01s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  575/910 near cdcl + hyper binaries unsat     26.34s log-slicing__bvashr_0273.smt2.cnf
+  576/910 near cdcl + gates in BVE unsat     50.55s pspace__ndist.a.22495.smt2.cnf
+  577/910 near cdcl + chrono       timeout   60.06s log-slicing__bvlshr_0682.smt2.cnf
+  578/910 near cdcl + walk         timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+  579/910 near cdcl + congruence + sweep unsat      1.50s log-slicing__bvshl_0559.smt2.cnf
+  580/910 near cdcl + gates in BVE timeout   59.81s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  581/910 near cdcl + hyper binaries unsat     42.54s Sage2__bench_14977.smt2.cnf
+  582/910 near cdcl + vivify       timeout   60.06s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  583/910 near cdcl + tier2        unsat     16.76s pspace__ndist.a.22495.smt2.cnf
+  584/910 near cdcl + chrono       timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  585/910 near cdcl + chrono       unsat      5.72s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  586/910 near cdcl + tier2        unsat     20.38s log-slicing__bvashr_0273.smt2.cnf
+  587/910 near cdcl + BVE limits   timeout   60.06s log-slicing__bvashr_0503.smt2.cnf
+  588/910 near cdcl + walk         unsat     47.07s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  589/910 default                  sat       34.78s fft__Sz512_15128_0.smt2.cnf
+  590/910 default                  unsat      8.42s Sage2__bench_14977.smt2.cnf
+  591/910 near cdcl + tier2        sat       11.47s Sage2__bench_11275.smt2.cnf
+  592/910 near cdcl + hyper binaries unsat     43.76s Sage2__bench_16251.smt2.cnf
+  593/910 near cdcl + subsume      sat        3.12s Sage2__bench_8817.smt2.cnf
+  594/910 near cdcl + shrink       timeout   59.81s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  595/910 near cdcl + hyper binaries timeout   60.06s fft__Sz512_15128_0.smt2.cnf
+  596/910 near cdcl + chrono       unsat     43.20s Sage2__bench_15770.smt2.cnf
+  597/910 default                  unsat     49.55s log-slicing__bvlshr_1293.smt2.cnf
+  598/910 default                  unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  599/910 near cdcl + chrono       unsat      3.97s Sage2__bench_10094.smt2.cnf
+  600/910 near cdcl                unsat     10.97s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  601/910 near cdcl + ELS + BIG    unsat     25.49s pspace__ndist.a.27485.smt2.cnf
+  602/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+  603/910 near cdcl + walk         timeout   60.06s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  604/910 near cdcl + chrono       sat       43.75s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  605/910 near cdcl + ELS + BIG    timeout   60.06s log-slicing__bvult_16967.smt2.cnf
+  606/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  607/910 near cdcl + walk         unsat     16.08s log-slicing__bvurem_13.smt2.cnf
+  608/910 near cdcl + congruence + sweep unsat     13.12s log-slicing__bvurem_13.smt2.cnf
+  609/910 default                  unsat      1.87s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  610/910 near cdcl + hyper binaries unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+  611/910 near cdcl + hyper binaries unsat     22.73s pspace__ndist.a.26986.smt2.cnf
+  612/910 near cdcl + chrono       unsat     34.28s log-slicing__bvashr_0319.smt2.cnf
+  613/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+  614/910 near cdcl + chrono       unsat     44.00s Sage2__bench_14977.smt2.cnf
+  615/910 near cdcl + hyper binaries unsat      3.57s Sage2__bench_10094.smt2.cnf
+  616/910 near cdcl + chrono       unsat     32.74s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  617/910 default                  unsat     15.79s Sage2__bench_10339.smt2.cnf
+  618/910 near cdcl + hyper binaries unsat     11.26s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  619/910 near cdcl + shrink       timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  620/910 default                  unsat     12.67s pspace__ndist.a.22495.smt2.cnf
+  621/910 near cdcl + ELS + BIG    unsat      7.17s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  622/910 near cdcl + hyper binaries unsat     16.13s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  623/910 near cdcl + tier2        unsat     25.74s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  624/910 near cdcl + vivify       timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+  625/910 near cdcl + subsume      sat        5.87s Sage2__bench_11092.smt2.cnf
+  626/910 default                  unsat     14.88s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  627/910 default                  unsat     15.29s Sage2__bench_7315.smt2.cnf
+  628/910 near cdcl + shrink       unsat     38.95s Sage2__bench_14977.smt2.cnf
+  629/910 near cdcl + gates in BVE unsat      8.57s mcm__49.smt2.cnf
+  630/910 near cdcl + chrono       unsat      3.67s pspace__ndist.a.26986.smt2.cnf
+  631/910 near cdcl                unsat      6.27s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  632/910 default                  unsat     14.57s log-slicing__bvashr_0503.smt2.cnf
+  633/910 default                  sat       10.12s mcm__85.smt2.cnf
+  634/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvlshr_0682.smt2.cnf
+  635/910 near cdcl                unsat     25.23s log-slicing__bvashr_0273.smt2.cnf
+  636/910 near cdcl + gates in BVE unsat     33.03s pspace__ndist.a.27485.smt2.cnf
+  637/910 default                  unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  638/910 near cdcl + congruence + sweep unsat      7.47s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  639/910 near cdcl + congruence + sweep timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  640/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  641/910 near cdcl + tier2        unsat     29.99s Sage2__bench_14977.smt2.cnf
+  642/910 near cdcl + chrono       timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+  643/910 near cdcl + vivify       unsat     36.90s Sage2__bench_16251.smt2.cnf
+  644/910 near cdcl + vivify       sat       53.91s fft__Sz512_15128_0.smt2.cnf
+  645/910 near cdcl + vivify       unsat      4.72s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  646/910 near cdcl + congruence + sweep unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  647/910 near cdcl + hyper binaries sat        7.87s Sage2__bench_11275.smt2.cnf
+  648/910 near cdcl + vivify       unsat     37.14s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  649/910 near cdcl + tier2        timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  650/910 near cdcl + chrono       timeout   60.05s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  651/910 near cdcl + chrono       sat       10.67s Sage2__bench_14882.smt2.cnf
+  652/910 near cdcl + walk         timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+  653/910 near cdcl + hyper binaries timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  654/910 near cdcl + gates in BVE timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  655/910 near cdcl + walk         unsat      4.87s mcm__38.smt2.cnf
+  656/910 near cdcl + trail reuse  unsat     32.03s float__mul_03_30_4.smt2.cnf
+  657/910 near cdcl + gates in BVE timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+  658/910 near cdcl + hyper binaries sat        3.00s Sage2__bench_8817.smt2.cnf
+  659/910 near cdcl + vivify       unsat      8.04s mcm__49.smt2.cnf
+  660/910 near cdcl + vivify       unsat     24.44s pspace__ndist.a.26986.smt2.cnf
+  661/910 near cdcl + tier2        timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  662/910 near cdcl                timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  663/910 near cdcl + congruence + sweep unsat     26.04s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  664/910 near cdcl + gates in BVE timeout   60.06s log-slicing__bvlshr_0682.smt2.cnf
+  665/910 near cdcl + subsume      sat       43.29s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  666/910 default                  unsat     45.10s float__mul_03_30_4.smt2.cnf
+  667/910 near cdcl + congruence + sweep unsat      2.53s log-slicing__bvlshr_0541.smt2.cnf
+  668/910 near cdcl + walk         unsat     15.01s pspace__ndist.a.20998.smt2.cnf
+  669/910 near cdcl + BVE limits   timeout   60.05s log-slicing__bvlshr_0682.smt2.cnf
+  670/910 near cdcl + hyper binaries unsat     13.51s Sage2__bench_10339.smt2.cnf
+  671/910 near cdcl + vivify       timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  672/910 near cdcl + chrono       timeout   60.06s log-slicing__bvashr_0503.smt2.cnf
+  673/910 default                  unsat     48.16s log-slicing__bvslt_18374.smt2.cnf
+  674/910 near cdcl + shrink       sat       51.41s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  675/910 near cdcl                timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  676/910 near cdcl + congruence + sweep unsat     40.86s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  677/910 near cdcl + chrono       sat       37.28s fft__Sz512_15128_0.smt2.cnf
+  678/910 near cdcl + congruence + sweep unsat      8.01s log-slicing__bvsrem_13.smt2.cnf
+  679/910 near cdcl + gates in BVE sat        6.72s Sage2__bench_5001.smt2.cnf
+  680/910 default                  unsat      4.92s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  681/910 default                  unsat     24.99s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  682/910 near cdcl + ELS + BIG    unsat      9.87s log-slicing__bvsmod_12.smt2.cnf
+  683/910 near cdcl + vivify       timeout   60.06s log-slicing__bvshl_0559.smt2.cnf
+  684/910 near cdcl + tier2        timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  685/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  686/910 near cdcl + vivify       timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  687/910 default                  unsat     10.76s mcm__38.smt2.cnf
+  688/910 near cdcl                timeout   60.05s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  689/910 near cdcl + subsume      timeout   59.80s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  690/910 default                  unsat      3.22s log-slicing__bvlshr_0541.smt2.cnf
+  691/910 near cdcl + congruence + sweep sat        2.97s Sage2__bench_8817.smt2.cnf
+  692/910 near cdcl + gates in BVE unsat     40.15s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  693/910 near cdcl + BVE limits   unsat     25.49s pspace__ndist.a.26986.smt2.cnf
+  694/910 near cdcl                timeout   60.06s log-slicing__bvashr_0503.smt2.cnf
+  695/910 near cdcl + BVE limits   timeout   59.55s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  696/910 near cdcl + hyper binaries unsat     38.54s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  697/910 near cdcl + congruence + sweep timeout   60.05s log-slicing__bvslt_13916.smt2.cnf
+  698/910 near cdcl + shrink       timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  699/910 near cdcl + congruence + sweep timeout   60.05s Sage2__bench_1975.smt2.cnf
+  700/910 near cdcl + congruence + sweep unsat     23.93s pspace__ndist.a.27485.smt2.cnf
+  701/910 near cdcl + ELS + BIG    sat       11.01s Sage2__bench_14882.smt2.cnf
+  702/910 default                  unsat     36.04s brummayerbiere3__isqrtadd.smt2.cnf
+  703/910 near cdcl + tier2        unsat      6.50s mcm__38.smt2.cnf
+  704/910 near cdcl + BVE limits   timeout   60.04s log-slicing__bvshl_0559.smt2.cnf
+  705/910 near cdcl + subsume      unsat     10.57s Sage2__bench_7315.smt2.cnf
+  706/910 near cdcl + ELS + BIG    timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  707/910 near cdcl + subsume      unsat     13.76s Sage2__bench_14977.smt2.cnf
+  708/910 near cdcl + trail reuse  unsat     39.90s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  709/910 near cdcl + shrink       sat        2.97s Sage2__bench_2689.smt2.cnf
+  710/910 default                  unsat      4.50s log-slicing__bvlshr_0682.smt2.cnf
+  711/910 near cdcl + congruence + sweep unsat     37.94s Sage2__bench_15770.smt2.cnf
+  712/910 near cdcl + shrink       timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  713/910 near cdcl + chrono       unsat      5.17s mcm__38.smt2.cnf
+  714/910 near cdcl + congruence + sweep unsat      9.92s mcm__49.smt2.cnf
+  715/910 near cdcl + chrono       timeout   60.05s Sage2__bench_1975.smt2.cnf
+  716/910 near cdcl + BVE limits   unsat     17.98s log-slicing__bvurem_13.smt2.cnf
+  717/910 near cdcl + chrono       unsat      2.47s pspace__ndist.a.20998.smt2.cnf
+  718/910 near cdcl + shrink       unsat     23.98s pspace__ndist.a.26986.smt2.cnf
+  719/910 near cdcl + congruence + sweep unsat      1.47s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  720/910 near cdcl + vivify       timeout   60.05s Sage2__bench_1975.smt2.cnf
+  721/910 near cdcl + vivify       unsat     23.88s pspace__ndist.a.27485.smt2.cnf
+  722/910 near cdcl + subsume      timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  723/910 near cdcl + gates in BVE timeout   60.05s log-slicing__bvslt_13916.smt2.cnf
+  724/910 near cdcl + shrink       sat        4.87s Sage2__bench_14882.smt2.cnf
+  725/910 near cdcl + walk         timeout   60.05s log-slicing__bvashr_0457.smt2.cnf
+  726/910 near cdcl                sat        2.78s Sage2__bench_2689.smt2.cnf
+  727/910 near cdcl + chrono       sat        2.82s Sage2__bench_2689.smt2.cnf
+  728/910 near cdcl                unsat     24.23s pspace__ndist.a.26487.smt2.cnf
+  729/910 near cdcl + vivify       sat        2.47s Sage2__bench_2689.smt2.cnf
+  730/910 near cdcl + hyper binaries sat        5.72s Sage2__bench_11092.smt2.cnf
+  731/910 near cdcl + walk         unsat     16.04s log-slicing__bvsmod_12.smt2.cnf
+  732/910 near cdcl + tier2        unsat     30.74s brummayerbiere3__isqrtadd.smt2.cnf
+  733/910 near cdcl + chrono       unsat      7.87s log-slicing__bvslt_5000.smt2.cnf
+  734/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvashr_0457.smt2.cnf
+  735/910 near cdcl + ELS + BIG    unsat      7.47s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  736/910 near cdcl                sat       49.46s mcm__85.smt2.cnf
+  737/910 near cdcl + trail reuse  timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+  738/910 near cdcl                unsat     14.98s log-slicing__bvslt_5000.smt2.cnf
+  739/910 near cdcl + BVE limits   sat       30.94s Sage2__bench_8458.smt2.cnf
+  740/910 near cdcl                timeout   60.06s log-slicing__bvult_16967.smt2.cnf
+  741/910 near cdcl + shrink       timeout   60.06s Sage2__bench_1975.smt2.cnf
+  742/910 near cdcl + walk         unsat     26.14s pspace__ndist.a.26487.smt2.cnf
+  743/910 near cdcl + walk         unsat     13.76s log-slicing__bvsrem_13.smt2.cnf
+  744/910 near cdcl + BVE limits   unsat     23.94s brummayerbiere3__isqrtadd.smt2.cnf
+  745/910 near cdcl + chrono       unsat      2.42s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  746/910 near cdcl + vivify       unsat     11.01s Sage2__bench_10339.smt2.cnf
+  747/910 near cdcl + vivify       timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  748/910 near cdcl                unsat      0.28s brummayerbiere3__minxor016.smt2.cnf
+  749/910 near cdcl + trail reuse  timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  750/910 default                  sat        6.37s Sage2__bench_2689.smt2.cnf
+  751/910 near cdcl + chrono       unsat     14.18s Sage2__bench_10339.smt2.cnf
+  752/910 near cdcl + tier2        timeout   60.05s log-slicing__bvashr_0503.smt2.cnf
+  753/910 near cdcl + hyper binaries unsat     15.93s log-slicing__bvslt_5000.smt2.cnf
+  754/910 near cdcl + shrink       timeout   60.04s log-slicing__bvashr_0503.smt2.cnf
+  755/910 near cdcl + ELS + BIG    unsat      5.27s mcm__38.smt2.cnf
+  756/910 near cdcl + gates in BVE unsat     37.50s Sage2__bench_14977.smt2.cnf
+  757/910 near cdcl + shrink       unsat     26.27s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  758/910 default                  unsat     17.52s log-slicing__bvurem_13.smt2.cnf
+  759/910 near cdcl + BVE limits   timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  760/910 near cdcl + trail reuse  timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  761/910 near cdcl + walk         sat       42.76s fft__Sz512_15128_0.smt2.cnf
+  762/910 near cdcl + tier2        timeout   60.05s log-slicing__bvslt_13916.smt2.cnf
+  763/910 default                  unsat      5.67s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  764/910 near cdcl + tier2        sat        6.76s Sage2__bench_11092.smt2.cnf
+  765/910 near cdcl + chrono       unsat     10.76s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  766/910 near cdcl + chrono       unsat      4.07s pspace__ndist.a.27485.smt2.cnf
+  767/910 default                  unsat      1.16s log-slicing__bvashr_0273.smt2.cnf
+  768/910 near cdcl + ELS + BIG    sat       13.38s Sage2__bench_11275.smt2.cnf
+  769/910 near cdcl + chrono       timeout   60.06s log-slicing__bvlshr_0541.smt2.cnf
+  770/910 near cdcl + gates in BVE unsat     10.54s log-slicing__bvsrem_13.smt2.cnf
+  771/910 near cdcl + ELS + BIG    timeout   60.05s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  772/910 near cdcl + trail reuse  sat        3.17s Sage2__bench_2689.smt2.cnf
+  773/910 near cdcl + subsume      sat        7.92s Sage2__bench_15866.smt2.cnf
+  774/910 near cdcl + subsume      unsat     16.43s log-slicing__bvslt_5000.smt2.cnf
+  775/910 near cdcl + congruence + sweep unsat     41.45s Sage2__bench_14977.smt2.cnf
+  776/910 near cdcl + ELS + BIG    unsat      3.57s Sage2__bench_10094.smt2.cnf
+  777/910 near cdcl                unsat     16.18s log-slicing__bvsmod_12.smt2.cnf
+  778/910 near cdcl + shrink       unsat     45.51s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  779/910 near cdcl + tier2        sat       11.43s Sage2__bench_5001.smt2.cnf
+  780/910 near cdcl + congruence + sweep sat       17.18s mcm__85.smt2.cnf
+  781/910 near cdcl + gates in BVE timeout   60.06s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  782/910 default                  unsat     10.32s log-slicing__bvshl_0930.smt2.cnf
+  783/910 near cdcl + gates in BVE unsat     19.93s log-slicing__bvashr_0273.smt2.cnf
+  784/910 near cdcl                timeout   60.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  785/910 near cdcl + shrink       timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  786/910 near cdcl + BVE limits   unsat     39.15s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  787/910 near cdcl + congruence + sweep unsat      3.47s log-slicing__bvshl_0930.smt2.cnf
+  788/910 near cdcl + BVE limits   unsat     12.68s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  789/910 near cdcl + shrink       unsat     44.66s Sage2__bench_15770.smt2.cnf
+  790/910 near cdcl + subsume      unsat     26.54s pspace__ndist.a.26487.smt2.cnf
+  791/910 near cdcl                timeout   59.56s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  792/910 near cdcl + congruence + sweep unsat     12.17s Sage2__bench_10339.smt2.cnf
+  793/910 near cdcl + BVE limits   sat        2.07s Sage2__bench_8817.smt2.cnf
+  794/910 near cdcl + chrono       unsat     12.13s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  795/910 near cdcl + tier2        unsat      0.42s brummayerbiere3__minxor016.smt2.cnf
+  796/910 near cdcl                timeout   60.06s log-slicing__bvlshr_0682.smt2.cnf
+  797/910 near cdcl + walk         sat       13.38s Sage2__bench_15866.smt2.cnf
+  798/910 near cdcl + gates in BVE unsat     52.55s pspace__ndist.a.26487.smt2.cnf
+  799/910 near cdcl                unsat      5.12s mcm__38.smt2.cnf
+  800/910 near cdcl + subsume      unsat     29.44s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  801/910 near cdcl + hyper binaries unsat     23.77s brummayerbiere3__isqrtadd.smt2.cnf
+  802/910 near cdcl + tier2        timeout   60.06s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  803/910 default                  sat       19.52s Sage2__bench_14882.smt2.cnf
+  804/910 near cdcl + subsume      timeout   60.07s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  805/910 near cdcl + congruence + sweep unsat      2.62s log-slicing__bvashr_0457.smt2.cnf
+  806/910 near cdcl + vivify       timeout   60.07s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  807/910 near cdcl + shrink       timeout   60.05s log-slicing__bvashr_0457.smt2.cnf
+  808/910 near cdcl + walk         timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+  809/910 near cdcl + BVE limits   unsat     35.74s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  810/910 near cdcl + trail reuse  unsat      0.36s brummayerbiere3__minxor016.smt2.cnf
+  811/910 near cdcl + hyper binaries unsat     18.53s log-slicing__bvurem_13.smt2.cnf
+  812/910 near cdcl + chrono       unsat     22.43s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  813/910 near cdcl + tier2        timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  814/910 near cdcl + trail reuse  unsat     24.69s brummayerbiere3__isqrtadd.smt2.cnf
+  815/910 near cdcl + hyper binaries timeout   60.05s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  816/910 near cdcl + congruence + sweep timeout   60.05s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  817/910 near cdcl + congruence + sweep unsat      6.22s log-slicing__bvlshr_1293.smt2.cnf
+  818/910 near cdcl + shrink       timeout   59.79s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  819/910 near cdcl + subsume      timeout   60.05s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  820/910 near cdcl + vivify       unsat     24.08s pspace__ndist.a.26487.smt2.cnf
+  821/910 near cdcl + tier2        unsat     30.09s log-slicing__bvslt_5000.smt2.cnf
+  822/910 near cdcl + congruence + sweep timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  823/910 near cdcl + vivify       timeout   60.05s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  824/910 near cdcl + gates in BVE timeout   60.05s log-slicing__bvashr_0457.smt2.cnf
+  825/910 near cdcl + walk         timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+  826/910 near cdcl + BVE limits   unsat     40.95s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  827/910 near cdcl + subsume      unsat     19.27s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  828/910 near cdcl + gates in BVE sat       11.37s Sage2__bench_11275.smt2.cnf
+  829/910 near cdcl + ELS + BIG    unsat     13.62s log-slicing__bvurem_13.smt2.cnf
+  830/910 near cdcl + BVE limits   unsat     11.17s Sage2__bench_7315.smt2.cnf
+  831/910 near cdcl + trail reuse  unsat      4.32s mcm__38.smt2.cnf
+  832/910 default                  sat       15.55s Sage2__bench_11092.smt2.cnf
+  833/910 near cdcl + congruence + sweep unsat     41.20s Sage2__bench_16251.smt2.cnf
+  834/910 near cdcl + BVE limits   timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  835/910 near cdcl + vivify       unsat      8.12s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  836/910 near cdcl + tier2        unsat     15.18s pspace__ndist.a.20998.smt2.cnf
+  837/910 near cdcl + chrono       unsat      4.92s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  838/910 near cdcl + hyper binaries timeout   60.06s log-slicing__bvashr_0457.smt2.cnf
+  839/910 near cdcl + shrink       timeout   60.06s log-slicing__bvslt_13916.smt2.cnf
+  840/910 near cdcl + ELS + BIG    unsat     24.49s brummayerbiere3__isqrtadd.smt2.cnf
+  841/910 near cdcl + vivify       timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+  842/910 near cdcl + tier2        sat        3.02s Sage2__bench_2689.smt2.cnf
+  843/910 near cdcl + hyper binaries timeout   60.06s log-slicing__bvlshr_1293.smt2.cnf
+  844/910 near cdcl + subsume      unsat     28.74s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  845/910 near cdcl + trail reuse  unsat     16.43s log-slicing__bvurem_13.smt2.cnf
+  846/910 near cdcl + gates in BVE timeout   60.06s log-slicing__bvshl_0559.smt2.cnf
+  847/910 near cdcl + congruence + sweep sat       29.75s fft__Sz512_15128_0.smt2.cnf
+  848/910 near cdcl                sat        3.42s Sage2__bench_8817.smt2.cnf
+  849/910 near cdcl + gates in BVE unsat      5.72s Sage2__bench_10094.smt2.cnf
+  850/910 near cdcl + gates in BVE sat       51.91s fft__Sz512_15128_0.smt2.cnf
+  851/910 near cdcl + gates in BVE unsat     38.35s float__mul_03_30_4.smt2.cnf
+  852/910 near cdcl + walk         unsat     13.26s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  853/910 near cdcl + BVE limits   timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  854/910 near cdcl + hyper binaries unsat     10.17s mcm__49.smt2.cnf
+  855/910 near cdcl + chrono       sat        6.42s Sage2__bench_5001.smt2.cnf
+  856/910 near cdcl                unsat     10.76s Sage2__bench_10339.smt2.cnf
+  857/910 near cdcl + walk         unsat     19.52s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  858/910 near cdcl + walk         unsat      5.72s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  859/910 near cdcl + walk         timeout   60.05s log-slicing__bvlshr_0682.smt2.cnf
+  860/910 near cdcl + gates in BVE timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  861/910 near cdcl + ELS + BIG    timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+  862/910 near cdcl                unsat     38.53s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  863/910 near cdcl + BVE limits   unsat     30.75s float__mul_03_30_4.smt2.cnf
+  864/910 near cdcl + congruence + sweep sat       10.92s Sage2__bench_11275.smt2.cnf
+  865/910 near cdcl + vivify       timeout   60.05s log-slicing__bvashr_0503.smt2.cnf
+  866/910 near cdcl + gates in BVE unsat     15.18s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  867/910 near cdcl + hyper binaries timeout   59.80s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  868/910 near cdcl + trail reuse  unsat     41.82s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  869/910 near cdcl + hyper binaries unsat     44.54s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  870/910 near cdcl                timeout   60.06s log-slicing__bvslt_18374.smt2.cnf
+  871/910 near cdcl + congruence + sweep unsat      3.50s log-slicing__bvshl_0983.smt2.cnf
+  872/910 near cdcl + hyper binaries timeout   60.06s Sage2__bench_1975.smt2.cnf
+  873/910 default                  unsat      2.92s log-slicing__bvashr_0319.smt2.cnf
+  874/910 near cdcl + shrink       sat        7.72s Sage2__bench_11275.smt2.cnf
+  875/910 near cdcl                timeout   60.06s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  876/910 near cdcl                timeout   60.05s Sage2__bench_1975.smt2.cnf
+  877/910 near cdcl                timeout   60.06s fft__Sz512_15128_0.smt2.cnf
+  878/910 near cdcl + gates in BVE timeout   59.56s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  879/910 near cdcl                unsat     23.23s pspace__ndist.a.26986.smt2.cnf
+  880/910 near cdcl + ELS + BIG    unsat     34.95s log-slicing__bvashr_0319.smt2.cnf
+  881/910 near cdcl + ELS + BIG    timeout   60.05s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  882/910 near cdcl + chrono       timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  883/910 near cdcl + tier2        timeout   60.05s log-slicing__bvlshr_0682.smt2.cnf
+  884/910 near cdcl + walk         unsat     27.99s brummayerbiere3__isqrtadd.smt2.cnf
+  885/910 near cdcl + shrink       timeout   60.05s log-slicing__bvlshr_0682.smt2.cnf
+  886/910 near cdcl + gates in BVE unsat     11.43s log-slicing__bvsmod_12.smt2.cnf
+  887/910 near cdcl + vivify       unsat      5.12s mcm__38.smt2.cnf
+  888/910 near cdcl + ELS + BIG    timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+  889/910 near cdcl + hyper binaries sat        7.62s Sage2__bench_15866.smt2.cnf
+  890/910 near cdcl + hyper binaries timeout   60.05s log-slicing__bvlshr_0682.smt2.cnf
+  891/910 near cdcl                timeout   60.06s log-slicing__bvashr_0457.smt2.cnf
+  892/910 near cdcl + congruence + sweep unsat      8.92s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  893/910 near cdcl + shrink       unsat     12.27s log-slicing__bvsrem_13.smt2.cnf
+  894/910 near cdcl + gates in BVE timeout   60.04s log-slicing__bvshl_0983.smt2.cnf
+  895/910 near cdcl + vivify       timeout   60.05s log-slicing__bvlshr_0682.smt2.cnf
+  896/910 near cdcl + subsume      unsat     26.14s log-slicing__bvashr_0273.smt2.cnf
+  897/910 near cdcl + trail reuse  unsat     32.94s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  898/910 near cdcl + chrono       sat        4.54s Sage2__bench_15866.smt2.cnf
+  899/910 near cdcl + walk         sat        2.72s Sage2__bench_2689.smt2.cnf
+  900/910 near cdcl + ELS + BIG    unsat     11.93s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  901/910 near cdcl + ELS + BIG    unsat     17.48s mcm__49.smt2.cnf
+  902/910 near cdcl + subsume      unsat      9.47s mcm__49.smt2.cnf
+  903/910 near cdcl + hyper binaries unsat      6.72s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  904/910 near cdcl + tier2        timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+  905/910 near cdcl                unsat      9.26s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  906/910 near cdcl + walk         unsat     35.09s float__mul_03_30_4.smt2.cnf
+  907/910 near cdcl + ELS + BIG    sat        2.32s Sage2__bench_8817.smt2.cnf
+  908/910 near cdcl + shrink       timeout   60.06s log-slicing__bvlshr_0917.smt2.cnf
+  909/910 default                  unsat     36.15s Sage2__bench_1975.smt2.cnf
+  910/910 near cdcl + subsume      timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+done 2026-12-07 01:31

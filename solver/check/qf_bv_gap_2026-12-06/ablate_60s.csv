@@ -1,0 +1,1886 @@
+cnf,variant,flags,budget,answer,seconds,start
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- eagersubsume,--eagersubsume=false,59.886,unsat,2.117,2026-12-06 20:15:30
+log-slicing__bvslt_5000.smt2.cnf,- rephase,--rephase=0,59.936,unsat,4.419,2026-12-06 20:15:30
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- subsume,--subsume=false,59.936,unsat,4.468,2026-12-06 20:15:35
+log-slicing__bvshl_0983.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,10.377,2026-12-06 20:15:30
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,11.511,2026-12-06 20:15:32
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- chrono,--chrono=0,59.968,unsat,0.414,2026-12-06 20:15:44
+pspace__ndist.a.27485.smt2.cnf,- subsume,--subsume=false,59.936,unsat,19.772,2026-12-06 20:15:30
+pspace__ndist.a.26986.smt2.cnf,- lucky,--lucky=false,59.936,unsat,19.548,2026-12-06 20:15:39
+log-slicing__bvlshr_0917.smt2.cnf,- otfs,--otfs=false,59.936,unsat,11.292,2026-12-06 20:15:50
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- shrink,--shrink=0,59.886,unsat,2.216,2026-12-06 20:16:01
+Sage2__bench_2689.smt2.cnf,- chrono,--chrono=0,59.749,sat,8.622,2026-12-06 20:15:59
+log-slicing__bvashr_0319.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,2.867,2026-12-06 20:16:07
+Sage2__bench_2689.smt2.cnf,- lucky,--lucky=false,59.749,sat,6.72,2026-12-06 20:16:03
+log-slicing__bvlshr_0541.smt2.cnf,- sweep,--sweep=false,59.968,unsat,3.617,2026-12-06 20:16:10
+log-slicing__bvlshr_1246.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,6.505,2026-12-06 20:16:10
+mcm__49.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,37.8,2026-12-06 20:15:41
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- flush,--flush=false,59.936,unsat,5.168,2026-12-06 20:16:14
+Sage2__bench_2689.smt2.cnf,- probe,--probe=false,59.749,sat,6.42,2026-12-06 20:16:19
+log-slicing__bvlshr_0917.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,11.777,2026-12-06 20:16:18
+log-slicing__bvslt_18374.smt2.cnf,- factor (BVA),--factor=false,59.886,unsat,47.794,2026-12-06 20:15:44
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,default,,59.886,unsat,1.866,2026-12-06 20:16:32
+log-slicing__bvshl_0983.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,8.62,2026-12-06 20:16:34
+log-slicing__bvurem_13.smt2.cnf,- congruence,--congruence=false,59.968,unsat,17.514,2026-12-06 20:16:25
+brummayerbiere3__minxor016.smt2.cnf,- transred,--transred=false,59.968,unsat,0.314,2026-12-06 20:16:43
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,0.164,2026-12-06 20:16:43
+pspace__ndist.a.26986.smt2.cnf,default,,59.936,unsat,19.127,2026-12-06 20:16:30
+log-slicing__bvlshr_1293.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,20.634,2026-12-06 20:16:49
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,0.5,2026-12-06 20:17:10
+Sage2__bench_11092.smt2.cnf,- stabilize,--stabilize=false,59.499,timeout,59.548,2026-12-06 20:16:17
+Sage2__bench_1975.smt2.cnf,default again,,59.968,unsat,38.291,2026-12-06 20:16:43
+Sage2__bench_15770.smt2.cnf,- transred,--transred=false,59.936,unsat,9.22,2026-12-06 20:17:16
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- otfs,--otfs=false,59.968,unsat,0.414,2026-12-06 20:17:25
+log-slicing__bvlshr_1246.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,7.869,2026-12-06 20:17:22
+log-slicing__bvshl_0983.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,10.875,2026-12-06 20:17:26
+log-slicing__bvslt_18374.smt2.cnf,- reluctant,--reluctant=false,59.886,timeout,60.059,2026-12-06 20:16:42
+brummayerbiere3__isqrtadd.smt2.cnf,- transred,--transred=false,59.968,unsat,32.19,2026-12-06 20:17:10
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- backbone,--backbone=0,59.886,unsat,2.066,2026-12-06 20:17:43
+log-slicing__bvashr_0457.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,6.419,2026-12-06 20:17:43
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- lucky,--lucky=false,59.984,unsat,0.114,2026-12-06 20:17:49
+log-slicing__bvshl_0983.smt2.cnf,default,,59.936,unsat,9.673,2026-12-06 20:17:45
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- stabilize,--stabilize=false,59.886,unsat,2.217,2026-12-06 20:17:54
+log-slicing__bvshl_0559.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,3.667,2026-12-06 20:17:56
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,0.464,2026-12-06 20:18:00
+log-slicing__bvurem_13.smt2.cnf,- otfs,--otfs=false,59.968,unsat,17.131,2026-12-06 20:17:49
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,0.252,2026-12-06 20:18:06
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- otfs,--otfs=false,59.886,unsat,1.251,2026-12-06 20:18:06
+Sage2__bench_5001.smt2.cnf,- factor (BVA),--factor=false,59.285,sat,11.225,2026-12-06 20:18:01
+Sage2__bench_11092.smt2.cnf,- minimize,--minimize=false,59.499,sat,37.651,2026-12-06 20:17:37
+Sage2__bench_15770.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,12.294,2026-12-06 20:18:08
+Sage2__bench_16251.smt2.cnf,- rephase,--rephase=0,59.968,unsat,8.221,2026-12-06 20:18:12
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,0.364,2026-12-06 20:18:20
+log-slicing__bvashr_0273.smt2.cnf,- target,--target=0,59.984,unsat,1.315,2026-12-06 20:18:20
+log-slicing__bvashr_0457.smt2.cnf,- subsume,--subsume=false,59.968,unsat,1.752,2026-12-06 20:18:22
+Sage2__bench_1975.smt2.cnf,- deduplicate,--deduplicate=false,59.968,timeout,60.056,2026-12-06 20:17:29
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- lucky,--lucky=false,59.968,unsat,0.414,2026-12-06 20:18:30
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- elim,--elim=false --fastelim=false,59.886,unsat,5.97,2026-12-06 20:18:30
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,unsat,22.519,2026-12-06 20:18:20
+brummayerbiere3__minxor016.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,0.314,2026-12-06 20:18:43
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- flush,--flush=false,59.936,unsat,29.69,2026-12-06 20:18:14
+pspace__ndist.a.26487.smt2.cnf,- ternary,--ternary=false,59.936,unsat,5.287,2026-12-06 20:18:43
+log-slicing__bvashr_0457.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,3.003,2026-12-06 20:18:48
+log-slicing__bvlshr_1246.smt2.cnf,default again,,59.936,unsat,8.273,2026-12-06 20:18:44
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,0.501,2026-12-06 20:18:52
+Sage2__bench_5001.smt2.cnf,- deduplicate,--deduplicate=false,59.285,sat,7.622,2026-12-06 20:18:51
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- minimize,--minimize=false,59.968,unsat,0.258,2026-12-06 20:18:59
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- shrink,--shrink=0,59.484,sat,38.599,2026-12-06 20:18:36
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- deduplicate,--deduplicate=false,59.886,unsat,1.315,2026-12-06 20:19:15
+Sage2__bench_8817.smt2.cnf,- eagersubsume,--eagersubsume=false,59.75,sat,6.069,2026-12-06 20:19:16
+log-slicing__bvslt_13916.smt2.cnf,- subsume,--subsume=false,59.936,unsat,23.087,2026-12-06 20:18:59
+float__mul_03_30_4.smt2.cnf,- stabilize,--stabilize=false,59.968,timeout,60.048,2026-12-06 20:18:23
+pspace__ndist.a.20998.smt2.cnf,- transred,--transred=false,59.936,unsat,6.12,2026-12-06 20:19:22
+Sage2__bench_10339.smt2.cnf,- otfs,--otfs=false,59.968,unsat,12.424,2026-12-06 20:19:23
+brummayerbiere3__minxor016.smt2.cnf,default again,,59.968,unsat,0.254,2026-12-06 20:19:36
+log-slicing__bvlshr_1246.smt2.cnf,- shrink,--shrink=0,59.936,unsat,45.153,2026-12-06 20:18:53
+Sage2__bench_16251.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,16.38,2026-12-06 20:19:38
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,26.739,2026-12-06 20:19:28
+Sage2__bench_8817.smt2.cnf,- lucky,--lucky=false,59.75,sat,12.292,2026-12-06 20:19:55
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- subsume,--subsume=false,59.968,unsat,0.664,2026-12-06 20:20:07
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- eagersubsume,--eagersubsume=false,59.786,unsat,33.44,2026-12-06 20:19:36
+log-slicing__bvlshr_0682.smt2.cnf,- otfs,--otfs=false,59.968,unsat,5.117,2026-12-06 20:20:08
+log-slicing__bvurem_13.smt2.cnf,- vivify,--vivify=false,59.968,unsat,20.299,2026-12-06 20:19:54
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- tier recompute,--recomputetier=0,59.886,unsat,1.916,2026-12-06 20:20:13
+Sage2__bench_15866.smt2.cnf,- reluctant,--reluctant=false,59.686,sat,6.521,2026-12-06 20:20:10
+log-slicing__bvlshr_1246.smt2.cnf,- otfs,--otfs=false,59.936,unsat,6.419,2026-12-06 20:20:15
+fft__Sz512_15128_0.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,timeout,60.049,2026-12-06 20:19:22
+Sage2__bench_5001.smt2.cnf,- sweep,--sweep=false,59.285,sat,10.174,2026-12-06 20:20:22
+mcm__85.smt2.cnf,default again,,59.968,sat,12.29,2026-12-06 20:20:21
+log-slicing__bvslt_13916.smt2.cnf,- minimize,--minimize=false,59.936,unsat,22.552,2026-12-06 20:20:15
+mcm__85.smt2.cnf,- reluctant,--reluctant=false,59.968,sat,5.67,2026-12-06 20:20:38
+Sage2__bench_7315.smt2.cnf,- transred,--transred=false,59.968,unsat,28.276,2026-12-06 20:20:16
+brummayerbiere3__minxor016.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,0.508,2026-12-06 20:20:44
+log-slicing__bvurem_13.smt2.cnf,default,,59.968,unsat,17.013,2026-12-06 20:20:32
+pspace__ndist.a.22495.smt2.cnf,- transred,--transred=false,59.936,unsat,11.923,2026-12-06 20:20:43
+log-slicing__bvashr_0273.smt2.cnf,- reluctant,--reluctant=false,59.984,unsat,1.815,2026-12-06 20:20:55
+Sage2__bench_2689.smt2.cnf,- decompose (ELS),--decompose=false,59.749,sat,5.419,2026-12-06 20:20:57
+Sage2__bench_14882.smt2.cnf,- ternary,--ternary=false,59.886,sat,13.576,2026-12-06 20:20:49
+Sage2__bench_10094.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,7.82,2026-12-06 20:21:02
+log-slicing__bvslt_18374.smt2.cnf,- vivify,--vivify=false,59.886,unsat,39.785,2026-12-06 20:20:33
+log-slicing__bvsrem_13.smt2.cnf,- otfs,--otfs=false,59.968,unsat,8.919,2026-12-06 20:21:10
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- flush,--flush=false,59.968,unsat,0.414,2026-12-06 20:21:19
+log-slicing__bvlshr_1246.smt2.cnf,default,,59.936,unsat,7.67,2026-12-06 20:21:13
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- lucky,--lucky=false,59.786,unsat,20.227,2026-12-06 20:21:03
+Sage2__bench_10094.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,4.066,2026-12-06 20:21:20
+log-slicing__bvlshr_1246.smt2.cnf,- subsume,--subsume=false,59.936,unsat,4.018,2026-12-06 20:21:23
+Sage2__bench_14977.smt2.cnf,- vivify,--vivify=false,59.968,unsat,9.038,2026-12-06 20:21:21
+brummayerbiere3__minxor016.smt2.cnf,- minimize,--minimize=false,59.968,unsat,0.314,2026-12-06 20:21:30
+mcm__85.smt2.cnf,- factor (BVA),--factor=false,59.968,sat,10.622,2026-12-06 20:21:24
+log-slicing__bvsrem_13.smt2.cnf,- vivify,--vivify=false,59.968,unsat,9.871,2026-12-06 20:21:27
+mcm__38.smt2.cnf,- ternary,--ternary=false,59.968,unsat,10.722,2026-12-06 20:21:34
+fft__Sz512_15128_0.smt2.cnf,- bumpreason,--bumpreason=false,59.968,timeout,60.048,2026-12-06 20:20:45
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- stabilize,--stabilize=false,59.886,unsat,1.016,2026-12-06 20:21:45
+mcm__49.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,17.015,2026-12-06 20:21:30
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- otfs,--otfs=false,59.886,unsat,2.315,2026-12-06 20:21:47
+pspace__ndist.a.27485.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,5.568,2026-12-06 20:21:45
+log-slicing__bvashr_0503.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,5.617,2026-12-06 20:21:51
+log-slicing__bvashr_0273.smt2.cnf,- elim,--elim=false --fastelim=false,59.984,unsat,24.384,2026-12-06 20:21:37
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- probe,--probe=false,59.984,unsat,0.064,2026-12-06 20:22:01
+pspace__ndist.a.26487.smt2.cnf,- congruence,--congruence=false,59.936,unsat,5.317,2026-12-06 20:21:56
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,16.476,2026-12-06 20:21:46
+log-slicing__bvlshr_0541.smt2.cnf,- transred,--transred=false,59.968,unsat,3.215,2026-12-06 20:22:02
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- lucky,--lucky=false,59.936,unsat,6.169,2026-12-06 20:22:01
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- backbone,--backbone=0,59.968,unsat,0.314,2026-12-06 20:22:08
+brummayerbiere3__isqrtadd.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,29.737,2026-12-06 20:21:49
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- deduplicate,--deduplicate=false,59.886,unsat,5.255,2026-12-06 20:22:19
+Sage2__bench_7315.smt2.cnf,- congruence,--congruence=false,59.968,unsat,19.577,2026-12-06 20:22:06
+Sage2__bench_5001.smt2.cnf,- minimize,--minimize=false,59.285,sat,8.721,2026-12-06 20:22:24
+brummayerbiere3__minxor016.smt2.cnf,- chrono,--chrono=0,59.968,unsat,0.266,2026-12-06 20:22:33
+log-slicing__bvslt_13916.smt2.cnf,default,,59.936,unsat,25.63,2026-12-06 20:22:08
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,4.318,2026-12-06 20:22:33
+Sage2__bench_15866.smt2.cnf,- decompose (ELS),--decompose=false,59.686,sat,4.504,2026-12-06 20:22:34
+log-slicing__bvlshr_0917.smt2.cnf,- minimize,--minimize=false,59.936,unsat,7.169,2026-12-06 20:22:38
+fft__Sz512_15128_0.smt2.cnf,- probe,--probe=false,59.968,sat,28.886,2026-12-06 20:22:25
+mcm__38.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,12.323,2026-12-06 20:22:45
+brummayerbiere3__minxor016.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,0.314,2026-12-06 20:22:57
+Sage2__bench_11092.smt2.cnf,- deduplicate,--deduplicate=false,59.499,timeout,59.544,2026-12-06 20:22:01
+Sage2__bench_14882.smt2.cnf,default,,59.886,sat,16.627,2026-12-06 20:22:54
+brummayerbiere3__isqrtadd.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,34.648,2026-12-06 20:22:38
+Sage2__bench_8817.smt2.cnf,- reluctant,--reluctant=false,59.75,sat,5.669,2026-12-06 20:23:11
+log-slicing__bvashr_0319.smt2.cnf,- ternary,--ternary=false,59.968,unsat,2.716,2026-12-06 20:23:16
+Sage2__bench_7315.smt2.cnf,- subsume,--subsume=false,59.968,unsat,41.998,2026-12-06 20:22:58
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- rephase,--rephase=0,59.968,unsat,0.714,2026-12-06 20:23:40
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- vivify,--vivify=false,59.968,unsat,0.314,2026-12-06 20:23:40
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,default again,,59.936,unsat,27.136,2026-12-06 20:23:19
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,0.464,2026-12-06 20:23:46
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- transred,--transred=false,59.886,unsat,56.015,2026-12-06 20:23:01
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- rephase,--rephase=0,59.936,unsat,26.437,2026-12-06 20:23:41
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- tier recompute,--recomputetier=0,59.886,unsat,2.366,2026-12-06 20:24:07
+fft__Sz512_15128_0.smt2.cnf,- vivify,--vivify=false,59.968,timeout,60.059,2026-12-06 20:23:13
+Sage2__bench_14977.smt2.cnf,- lucky,--lucky=false,59.968,unsat,7.872,2026-12-06 20:24:09
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,0.504,2026-12-06 20:24:17
+pspace__ndist.a.22495.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,12.721,2026-12-06 20:24:13
+Sage2__bench_15770.smt2.cnf,- lucky,--lucky=false,59.936,unsat,7.57,2026-12-06 20:24:25
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- vivify,--vivify=false,59.484,sat,54.715,2026-12-06 20:23:47
+Sage2__bench_15770.smt2.cnf,- otfs,--otfs=false,59.936,unsat,12.01,2026-12-06 20:24:41
+float__mul_03_30_4.smt2.cnf,- probe,--probe=false,59.968,unsat,59.068,2026-12-06 20:23:57
+log-slicing__bvshl_0930.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,9.121,2026-12-06 20:24:56
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- rephase,--rephase=0,59.968,unsat,0.501,2026-12-06 20:25:05
+Sage2__bench_10339.smt2.cnf,- sweep,--sweep=false,59.968,unsat,13.975,2026-12-06 20:24:53
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- backbone,--backbone=0,59.886,unsat,1.215,2026-12-06 20:25:07
+log-slicing__bvashr_0457.smt2.cnf,- otfs,--otfs=false,59.968,unsat,3.917,2026-12-06 20:25:09
+pspace__ndist.a.22495.smt2.cnf,- otfs,--otfs=false,59.936,unsat,4.418,2026-12-06 20:25:13
+Sage2__bench_11092.smt2.cnf,- otfs,--otfs=false,59.499,timeout,59.553,2026-12-06 20:24:18
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- backbone,--backbone=0,59.886,unsat,1.915,2026-12-06 20:25:17
+log-slicing__bvlshr_0917.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,9.573,2026-12-06 20:25:17
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- all inprocessing,--inprocessing=false,59.484,timeout,59.552,2026-12-06 20:24:33
+log-slicing__bvsrem_13.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,9.222,2026-12-06 20:25:27
+Sage2__bench_15770.smt2.cnf,default,,59.936,unsat,8.12,2026-12-06 20:25:33
+pspace__ndist.a.20998.smt2.cnf,default,,59.936,unsat,7.121,2026-12-06 20:25:36
+log-slicing__bvashr_0273.smt2.cnf,- tier recompute,--recomputetier=0,59.984,unsat,1.165,2026-12-06 20:25:43
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,0.614,2026-12-06 20:25:44
+Sage2__bench_2689.smt2.cnf,- factor (BVA),--factor=false,59.749,sat,6.42,2026-12-06 20:25:41
+log-slicing__bvlshr_0541.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,3.253,2026-12-06 20:25:45
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,0.314,2026-12-06 20:25:48
+log-slicing__bvlshr_0541.smt2.cnf,- lucky,--lucky=false,59.968,unsat,2.616,2026-12-06 20:25:47
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,0.364,2026-12-06 20:25:50
+Sage2__bench_2689.smt2.cnf,- subsume,--subsume=false,59.749,sat,8.371,2026-12-06 20:25:49
+Sage2__bench_8817.smt2.cnf,- stabilize,--stabilize=false,59.75,timeout,59.802,2026-12-06 20:25:06
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- deduplicate,--deduplicate=false,59.786,unsat,48.704,2026-12-06 20:25:19
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- subsume,--subsume=false,59.886,unsat,2.365,2026-12-06 20:26:05
+Sage2__bench_11275.smt2.cnf,- congruence,--congruence=false,59.686,sat,7.72,2026-12-06 20:26:08
+brummayerbiere3__minxor016.smt2.cnf,- shrink,--shrink=0,59.968,unsat,0.252,2026-12-06 20:26:15
+brummayerbiere3__isqrtadd.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,33.525,2026-12-06 20:25:50
+log-slicing__bvashr_0503.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,11.973,2026-12-06 20:26:16
+log-slicing__bvashr_0457.smt2.cnf,- backbone,--backbone=0,59.968,unsat,3.003,2026-12-06 20:26:28
+log-slicing__bvult_16967.smt2.cnf,- stabilize,--stabilize=false,59.886,timeout,60.046,2026-12-06 20:25:57
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,0.364,2026-12-06 20:26:57
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- probe,--probe=false,59.886,unsat,38.531,2026-12-06 20:26:24
+Sage2__bench_14882.smt2.cnf,- chrono,--chrono=0,59.886,sat,6.068,2026-12-06 20:26:57
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- chrono,--chrono=0,59.968,unsat,0.364,2026-12-06 20:27:03
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,2.283,2026-12-06 20:27:02
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- target,--target=0,59.968,unsat,0.25,2026-12-06 20:27:04
+Sage2__bench_8458.smt2.cnf,- minimize,--minimize=false,59.586,timeout,59.797,2026-12-06 20:26:08
+Sage2__bench_2689.smt2.cnf,- minimize,--minimize=false,59.749,sat,6.868,2026-12-06 20:27:08
+log-slicing__bvshl_0930.smt2.cnf,- congruence,--congruence=false,59.968,unsat,19.514,2026-12-06 20:27:05
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- chrono,--chrono=0,59.886,unsat,11.258,2026-12-06 20:27:14
+log-slicing__bvlshr_1246.smt2.cnf,- minimize,--minimize=false,59.936,unsat,4.217,2026-12-06 20:27:24
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- ternary,--ternary=false,59.886,unsat,1.965,2026-12-06 20:27:28
+Sage2__bench_1975.smt2.cnf,- target,--target=0,59.968,timeout,60.045,2026-12-06 20:26:31
+Sage2__bench_5001.smt2.cnf,- stabilize,--stabilize=false,59.285,sat,22.379,2026-12-06 20:27:30
+Sage2__bench_16251.smt2.cnf,- chrono,--chrono=0,59.968,unsat,7.92,2026-12-06 20:27:53
+Sage2__bench_1975.smt2.cnf,- reluctant,--reluctant=false,59.968,timeout,60.052,2026-12-06 20:27:04
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- shrink,--shrink=0,59.886,unsat,43.102,2026-12-06 20:27:26
+Sage2__bench_11092.smt2.cnf,- backbone,--backbone=0,59.499,sat,17.081,2026-12-06 20:28:04
+mcm__49.smt2.cnf,- subsume,--subsume=false,59.936,unsat,12.26,2026-12-06 20:28:09
+Sage2__bench_8817.smt2.cnf,- ternary,--ternary=false,59.75,sat,5.756,2026-12-06 20:28:21
+Sage2__bench_8458.smt2.cnf,- chrono,--chrono=0,59.586,sat,57.364,2026-12-06 20:27:31
+Sage2__bench_15770.smt2.cnf,- backbone,--backbone=0,59.936,unsat,9.265,2026-12-06 20:28:21
+log-slicing__bvshl_0983.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,11.121,2026-12-06 20:28:27
+log-slicing__bvlshr_0917.smt2.cnf,- flush,--flush=false,59.936,unsat,10.374,2026-12-06 20:28:28
+Sage2__bench_10094.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,6.17,2026-12-06 20:28:38
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- deduplicate,--deduplicate=false,59.984,unsat,2.316,2026-12-06 20:28:45
+Sage2__bench_14882.smt2.cnf,- otfs,--otfs=false,59.886,sat,19.58,2026-12-06 20:28:30
+pspace__ndist.a.26487.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,12.012,2026-12-06 20:28:47
+log-slicing__bvult_16967.smt2.cnf,- eagersubsume,--eagersubsume=false,59.886,unsat,59.049,2026-12-06 20:28:01
+pspace__ndist.a.26986.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,7.972,2026-12-06 20:28:59
+Sage2__bench_16251.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,12.925,2026-12-06 20:29:07
+Sage2__bench_16251.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,4.918,2026-12-06 20:29:20
+pspace__ndist.a.22495.smt2.cnf,- probe,--probe=false,59.936,unsat,4.468,2026-12-06 20:29:25
+float__mul_03_30_4.smt2.cnf,- congruence,--congruence=false,59.968,unsat,56.262,2026-12-06 20:28:38
+pspace__ndist.a.20998.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,14.627,2026-12-06 20:29:29
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- deduplicate,--deduplicate=false,59.886,unsat,45.457,2026-12-06 20:29:00
+Sage2__bench_10094.smt2.cnf,- flush,--flush=false,59.968,unsat,4.567,2026-12-06 20:29:45
+mcm__85.smt2.cnf,- chrono,--chrono=0,59.968,timeout,60.046,2026-12-06 20:28:50
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- transred,--transred=false,59.984,unsat,2.216,2026-12-06 20:29:50
+log-slicing__bvlshr_0541.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,5.521,2026-12-06 20:29:52
+log-slicing__bvshl_0930.smt2.cnf,- vivify,--vivify=false,59.968,unsat,14.044,2026-12-06 20:29:44
+log-slicing__bvlshr_1246.smt2.cnf,- backbone,--backbone=0,59.936,unsat,7.507,2026-12-06 20:29:58
+Sage2__bench_11275.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.686,sat,11.722,2026-12-06 20:29:58
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- shrink,--shrink=0,59.886,unsat,1.665,2026-12-06 20:30:09
+fft__Sz512_15128_0.smt2.cnf,- chrono,--chrono=0,59.968,sat,39.547,2026-12-06 20:29:34
+log-slicing__bvslt_13916.smt2.cnf,- target,--target=0,59.936,unsat,24.38,2026-12-06 20:29:50
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,0.464,2026-12-06 20:30:14
+log-slicing__bvurem_13.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,27.77,2026-12-06 20:30:05
+Sage2__bench_8817.smt2.cnf,default again,,59.75,sat,5.118,2026-12-06 20:30:33
+log-slicing__bvlshr_0682.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,5.535,2026-12-06 20:30:38
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- vivify,--vivify=false,59.936,unsat,9.322,2026-12-06 20:30:44
+Sage2__bench_14882.smt2.cnf,- elim,--elim=false --fastelim=false,59.886,sat,39.733,2026-12-06 20:30:14
+float__mul_03_30_4.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,43.247,2026-12-06 20:30:15
+fft__Sz512_15128_0.smt2.cnf,- subsume,--subsume=false,59.968,timeout,60.047,2026-12-06 20:30:11
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- target,--target=0,59.984,unsat,0.064,2026-12-06 20:31:11
+brummayerbiere3__isqrtadd.smt2.cnf,- subsume,--subsume=false,59.968,unsat,25.834,2026-12-06 20:30:58
+log-slicing__bvult_16967.smt2.cnf,- otfs,--otfs=false,59.886,unsat,46.702,2026-12-06 20:30:53
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- eagersubsume,--eagersubsume=false,59.886,unsat,1.215,2026-12-06 20:31:40
+log-slicing__bvsrem_13.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,27.52,2026-12-06 20:31:24
+brummayerbiere3__minxor016.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,0.266,2026-12-06 20:31:51
+float__mul_03_30_4.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,59.01,2026-12-06 20:30:53
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- shrink,--shrink=0,59.984,unsat,2.267,2026-12-06 20:31:52
+pspace__ndist.a.20998.smt2.cnf,- otfs,--otfs=false,59.936,unsat,7.17,2026-12-06 20:31:52
+log-slicing__bvlshr_0917.smt2.cnf,- shrink,--shrink=0,59.936,unsat,19.631,2026-12-06 20:31:41
+Sage2__bench_1975.smt2.cnf,- tier recompute,--recomputetier=0,59.968,timeout,60.046,2026-12-06 20:31:11
+Sage2__bench_11275.smt2.cnf,- factor (BVA),--factor=false,59.686,sat,11.724,2026-12-06 20:32:00
+log-slicing__bvashr_0457.smt2.cnf,- lucky,--lucky=false,59.968,unsat,4.262,2026-12-06 20:32:11
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- otfs,--otfs=false,59.936,unsat,14.725,2026-12-06 20:32:11
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- minimize,--minimize=false,59.936,unsat,10.821,2026-12-06 20:32:16
+log-slicing__bvlshr_0682.smt2.cnf,- lucky,--lucky=false,59.968,unsat,10.76,2026-12-06 20:32:26
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,0.501,2026-12-06 20:32:37
+mcm__85.smt2.cnf,- probe,--probe=false,59.968,sat,42.252,2026-12-06 20:32:01
+mcm__38.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,17.478,2026-12-06 20:32:26
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- reluctant,--reluctant=false,59.886,unsat,3.716,2026-12-06 20:32:43
+Sage2__bench_11275.smt2.cnf,default again,,59.686,sat,12.512,2026-12-06 20:32:38
+brummayerbiere3__minxor016.smt2.cnf,default,,59.968,unsat,0.282,2026-12-06 20:32:50
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- otfs,--otfs=false,59.968,unsat,0.464,2026-12-06 20:32:51
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- stabilize,--stabilize=false,59.936,timeout,60.046,2026-12-06 20:31:54
+log-slicing__bvashr_0273.smt2.cnf,- rephase,--rephase=0,59.984,unsat,1.565,2026-12-06 20:32:54
+pspace__ndist.a.26986.smt2.cnf,- transred,--transred=false,59.936,unsat,17.796,2026-12-06 20:32:43
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- transred,--transred=false,59.968,unsat,3.466,2026-12-06 20:33:01
+Sage2__bench_15866.smt2.cnf,- shrink,--shrink=0,59.686,sat,13.725,2026-12-06 20:32:51
+fft__Sz512_15128_0.smt2.cnf,- ternary,--ternary=false,59.968,sat,9.671,2026-12-06 20:32:55
+log-slicing__bvashr_0319.smt2.cnf,- chrono,--chrono=0,59.968,unsat,2.033,2026-12-06 20:33:04
+Sage2__bench_5001.smt2.cnf,default,,59.285,sat,12.374,2026-12-06 20:33:05
+log-slicing__bvshl_0983.smt2.cnf,- sweep,--sweep=false,59.936,unsat,9.172,2026-12-06 20:33:17
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- tier recompute,--recomputetier=0,59.886,unsat,46.82,2026-12-06 20:32:47
+brummayerbiere3__isqrtadd.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,34.137,2026-12-06 20:33:05
+log-slicing__bvashr_0319.smt2.cnf,default,,59.968,unsat,2.716,2026-12-06 20:33:39
+Sage2__bench_5001.smt2.cnf,- vivify,--vivify=false,59.285,sat,12.327,2026-12-06 20:33:42
+log-slicing__bvslt_13916.smt2.cnf,- rephase,--rephase=0,59.936,unsat,37.094,2026-12-06 20:33:26
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- chrono,--chrono=0,59.786,timeout,59.801,2026-12-06 20:33:06
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- transred,--transred=false,59.886,unsat,1.915,2026-12-06 20:34:06
+log-slicing__bvlshr_0682.smt2.cnf,- target,--target=0,59.968,unsat,3.166,2026-12-06 20:34:08
+Sage2__bench_8458.smt2.cnf,- target,--target=0,59.586,timeout,59.802,2026-12-06 20:33:34
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- vivify,--vivify=false,59.936,unsat,24.833,2026-12-06 20:34:11
+log-slicing__bvlshr_1293.smt2.cnf,- probe,--probe=false,59.936,unsat,43.536,2026-12-06 20:33:54
+log-slicing__bvshl_0930.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,9.013,2026-12-06 20:34:36
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,15.512,2026-12-06 20:34:34
+log-slicing__bvashr_0503.smt2.cnf,- flush,--flush=false,59.968,unsat,14.124,2026-12-06 20:34:38
+Sage2__bench_8817.smt2.cnf,- decompose (ELS),--decompose=false,59.75,sat,5.869,2026-12-06 20:34:52
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- probe,--probe=false,59.886,unsat,1.365,2026-12-06 20:34:58
+log-slicing__bvshl_0983.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,timeout,60.049,2026-12-06 20:34:03
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,27.035,2026-12-06 20:34:45
+float__mul_03_30_4.smt2.cnf,- target,--target=0,59.968,unsat,43.288,2026-12-06 20:34:49
+asp__Fastfood__a3.3.2.asp.smt2.cnf,default,,59.886,unsat,39.597,2026-12-06 20:34:59
+brummayerbiere3__minxor016.smt2.cnf,- subsume,--subsume=false,59.968,unsat,0.314,2026-12-06 20:35:39
+log-slicing__bvult_16967.smt2.cnf,- subsume,--subsume=false,59.886,unsat,55.212,2026-12-06 20:35:03
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- target,--target=0,59.968,unsat,0.664,2026-12-06 20:35:59
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,0.364,2026-12-06 20:35:59
+pspace__ndist.a.26487.smt2.cnf,default again,,59.936,unsat,5.919,2026-12-06 20:36:00
+Sage2__bench_2689.smt2.cnf,- stabilize,--stabilize=false,59.749,timeout,59.802,2026-12-06 20:35:12
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- transred,--transred=false,59.886,unsat,1.767,2026-12-06 20:36:12
+log-slicing__bvashr_0273.smt2.cnf,default,,59.984,unsat,1.016,2026-12-06 20:36:14
+log-slicing__bvshl_0930.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,10.422,2026-12-06 20:36:06
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,0.464,2026-12-06 20:36:16
+float__mul_03_30_4.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,46.539,2026-12-06 20:35:39
+log-slicing__bvashr_0503.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,14.073,2026-12-06 20:36:15
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- rephase,--rephase=0,59.886,unsat,2.115,2026-12-06 20:36:29
+Sage2__bench_1975.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,timeout,60.049,2026-12-06 20:35:32
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- bumpreason,--bumpreason=false,59.886,unsat,5.719,2026-12-06 20:36:33
+log-slicing__bvashr_0503.smt2.cnf,- subsume,--subsume=false,59.968,unsat,7.421,2026-12-06 20:36:38
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,13.076,2026-12-06 20:36:46
+log-slicing__bvslt_18374.smt2.cnf,default,,59.886,unsat,50.259,2026-12-06 20:36:16
+log-slicing__bvsmod_12.smt2.cnf,- reluctant,--reluctant=false,59.984,unsat,10.171,2026-12-06 20:36:59
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- lucky,--lucky=false,59.886,unsat,3.217,2026-12-06 20:37:07
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- target,--target=0,59.886,unsat,2.002,2026-12-06 20:37:10
+log-slicing__bvlshr_0917.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,7.512,2026-12-06 20:37:12
+Sage2__bench_8458.smt2.cnf,- vivify,--vivify=false,59.586,timeout,59.804,2026-12-06 20:36:26
+Sage2__bench_11275.smt2.cnf,- bumpreason,--bumpreason=false,59.686,sat,9.321,2026-12-06 20:37:19
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- lucky,--lucky=false,59.968,unsat,0.414,2026-12-06 20:37:29
+Sage2__bench_11092.smt2.cnf,- elim,--elim=false --fastelim=false,59.499,timeout,59.549,2026-12-06 20:36:31
+pspace__ndist.a.27485.smt2.cnf,- congruence,--congruence=false,59.936,unsat,5.167,2026-12-06 20:37:29
+log-slicing__bvurem_13.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,25.832,2026-12-06 20:37:09
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.886,unsat,1.215,2026-12-06 20:37:34
+log-slicing__bvlshr_0917.smt2.cnf,- ternary,--ternary=false,59.936,unsat,9.258,2026-12-06 20:37:36
+log-slicing__bvsmod_12.smt2.cnf,- minimize,--minimize=false,59.984,unsat,11.79,2026-12-06 20:37:35
+pspace__ndist.a.26487.smt2.cnf,default,,59.936,unsat,6.368,2026-12-06 20:37:45
+pspace__ndist.a.22495.smt2.cnf,- flush,--flush=false,59.936,unsat,13.476,2026-12-06 20:37:47
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- stabilize,--stabilize=false,59.786,unsat,43.598,2026-12-06 20:37:25
+log-slicing__bvslt_18374.smt2.cnf,- subsume,--subsume=false,59.886,unsat,54.155,2026-12-06 20:37:30
+Sage2__bench_10339.smt2.cnf,default,,59.968,unsat,15.426,2026-12-06 20:38:09
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- eagersubsume,--eagersubsume=false,59.886,unsat,1.865,2026-12-06 20:38:24
+Sage2__bench_10094.smt2.cnf,- minimize,--minimize=false,59.968,unsat,8.507,2026-12-06 20:38:26
+Sage2__bench_11092.smt2.cnf,- reluctant,--reluctant=false,59.499,sat,13.325,2026-12-06 20:38:24
+log-slicing__bvsmod_12.smt2.cnf,- shrink,--shrink=0,59.984,unsat,9.319,2026-12-06 20:38:35
+log-slicing__bvsmod_12.smt2.cnf,- chrono,--chrono=0,59.984,unsat,8.169,2026-12-06 20:38:38
+Sage2__bench_1975.smt2.cnf,- lucky,--lucky=false,59.968,timeout,60.047,2026-12-06 20:37:51
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- chrono,--chrono=0,59.886,unsat,5.868,2026-12-06 20:38:46
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- sweep,--sweep=false,59.936,unsat,8.17,2026-12-06 20:38:44
+pspace__ndist.a.26487.smt2.cnf,- transred,--transred=false,59.936,unsat,5.668,2026-12-06 20:38:52
+brummayerbiere3__minxor016.smt2.cnf,- ternary,--ternary=false,59.968,unsat,0.258,2026-12-06 20:38:57
+log-slicing__bvslt_5000.smt2.cnf,- lucky,--lucky=false,59.936,unsat,6.506,2026-12-06 20:38:52
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- otfs,--otfs=false,59.484,timeout,59.544,2026-12-06 20:38:00
+Sage2__bench_14977.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,8.82,2026-12-06 20:38:51
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- vivify,--vivify=false,59.886,unsat,1.715,2026-12-06 20:39:00
+Sage2__bench_14977.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,8.038,2026-12-06 20:38:58
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- rephase,--rephase=0,59.886,unsat,2.816,2026-12-06 20:39:06
+Sage2__bench_11275.smt2.cnf,- ternary,--ternary=false,59.686,sat,11.024,2026-12-06 20:38:59
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,13.324,2026-12-06 20:39:00
+mcm__38.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,12.125,2026-12-06 20:39:01
+Sage2__bench_8817.smt2.cnf,- shrink,--shrink=0,59.75,sat,4.868,2026-12-06 20:39:10
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- rephase,--rephase=0,59.984,unsat,3.502,2026-12-06 20:39:13
+pspace__ndist.a.22495.smt2.cnf,- shrink,--shrink=0,59.936,unsat,5.667,2026-12-06 20:39:13
+pspace__ndist.a.20998.smt2.cnf,- probe,--probe=false,59.936,unsat,4.167,2026-12-06 20:39:19
+log-slicing__bvshl_0559.smt2.cnf,- otfs,--otfs=false,59.936,unsat,5.257,2026-12-06 20:39:23
+log-slicing__bvurem_13.smt2.cnf,- backbone,--backbone=0,59.968,unsat,17.173,2026-12-06 20:39:15
+log-slicing__bvlshr_0682.smt2.cnf,- flush,--flush=false,59.968,unsat,4.817,2026-12-06 20:39:28
+log-slicing__bvlshr_0541.smt2.cnf,- otfs,--otfs=false,59.968,unsat,1.915,2026-12-06 20:39:32
+pspace__ndist.a.22495.smt2.cnf,- subsume,--subsume=false,59.936,unsat,4.003,2026-12-06 20:39:34
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,0.564,2026-12-06 20:39:38
+Sage2__bench_15770.smt2.cnf,- ternary,--ternary=false,59.936,unsat,7.92,2026-12-06 20:39:33
+pspace__ndist.a.20998.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,5.918,2026-12-06 20:39:41
+Sage2__bench_5001.smt2.cnf,- probe,--probe=false,59.285,sat,9.319,2026-12-06 20:39:38
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- ternary,--ternary=false,59.886,unsat,1.965,2026-12-06 20:39:47
+float__mul_03_30_4.smt2.cnf,- flush,--flush=false,59.968,unsat,43.313,2026-12-06 20:39:09
+log-slicing__bvsrem_13.smt2.cnf,- probe,--probe=false,59.968,unsat,11.873,2026-12-06 20:39:49
+Sage2__bench_8817.smt2.cnf,- subsume,--subsume=false,59.75,sat,13.124,2026-12-06 20:39:52
+Sage2__bench_1975.smt2.cnf,- shrink,--shrink=0,59.968,unsat,54.288,2026-12-06 20:39:17
+Sage2__bench_11092.smt2.cnf,- shrink,--shrink=0,59.499,sat,17.428,2026-12-06 20:40:01
+brummayerbiere3__isqrtadd.smt2.cnf,default,,59.968,unsat,34.94,2026-12-06 20:39:48
+Sage2__bench_16251.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,9.222,2026-12-06 20:40:18
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- bumpreason,--bumpreason=false,59.786,unsat,31.489,2026-12-06 20:40:05
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- subsume,--subsume=false,59.936,unsat,18.677,2026-12-06 20:40:23
+pspace__ndist.a.22495.smt2.cnf,default again,,59.936,unsat,13.769,2026-12-06 20:40:28
+brummayerbiere3__minxor016.smt2.cnf,- vivify,--vivify=false,59.968,unsat,0.266,2026-12-06 20:40:41
+pspace__ndist.a.22495.smt2.cnf,- target,--target=0,59.936,unsat,7.32,2026-12-06 20:40:41
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- vivify,--vivify=false,59.968,unsat,0.464,2026-12-06 20:40:49
+log-slicing__bvslt_13916.smt2.cnf,- sweep,--sweep=false,59.936,unsat,38.946,2026-12-06 20:40:11
+mcm__49.smt2.cnf,- backbone,--backbone=0,59.936,unsat,16.626,2026-12-06 20:40:37
+Sage2__bench_10339.smt2.cnf,- target,--target=0,59.968,unsat,13.276,2026-12-06 20:40:49
+log-slicing__bvashr_0503.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,2.466,2026-12-06 20:41:02
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- backbone,--backbone=0,59.968,unsat,0.364,2026-12-06 20:41:05
+pspace__ndist.a.26487.smt2.cnf,- vivify,--vivify=false,59.936,unsat,17.878,2026-12-06 20:40:53
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- otfs,--otfs=false,59.984,unsat,0.114,2026-12-06 20:41:11
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- decompose (ELS),--decompose=false,59.886,unsat,2.116,2026-12-06 20:41:11
+brummayerbiere3__isqrtadd.smt2.cnf,- ternary,--ternary=false,59.968,unsat,34.789,2026-12-06 20:40:42
+Sage2__bench_10094.smt2.cnf,default again,,59.968,unsat,4.617,2026-12-06 20:41:13
+Sage2__bench_7315.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,17.824,2026-12-06 20:41:16
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- minimize,--minimize=false,59.886,unsat,45.196,2026-12-06 20:40:50
+log-slicing__bvslt_5000.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,5.119,2026-12-06 20:41:35
+Sage2__bench_11275.smt2.cnf,- stabilize,--stabilize=false,59.686,sat,22.883,2026-12-06 20:41:18
+log-slicing__bvashr_0503.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,3.534,2026-12-06 20:41:41
+log-slicing__bvslt_18374.smt2.cnf,- transred,--transred=false,59.886,unsat,48.001,2026-12-06 20:41:05
+fft__Sz512_15128_0.smt2.cnf,- tier recompute,--recomputetier=0,59.968,sat,10.921,2026-12-06 20:41:44
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,0.364,2026-12-06 20:41:55
+log-slicing__bvurem_13.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,16.074,2026-12-06 20:41:40
+log-slicing__bvlshr_0682.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,5.254,2026-12-06 20:41:53
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,14.625,2026-12-06 20:41:58
+float__mul_03_30_4.smt2.cnf,- vivify,--vivify=false,59.968,unsat,53.606,2026-12-06 20:41:34
+float__mul_03_30_4.smt2.cnf,- otfs,--otfs=false,59.968,unsat,39.302,2026-12-06 20:41:56
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- flush,--flush=false,59.968,unsat,0.414,2026-12-06 20:42:35
+Sage2__bench_14977.smt2.cnf,- probe,--probe=false,59.968,unsat,9.288,2026-12-06 20:42:28
+Sage2__bench_15866.smt2.cnf,- congruence,--congruence=false,59.686,sat,5.869,2026-12-06 20:42:35
+log-slicing__bvlshr_1293.smt2.cnf,- backbone,--backbone=0,59.936,unsat,49.038,2026-12-06 20:41:57
+Sage2__bench_11275.smt2.cnf,- tier recompute,--recomputetier=0,59.686,sat,13.758,2026-12-06 20:42:41
+log-slicing__bvslt_13916.smt2.cnf,- ternary,--ternary=false,59.936,unsat,20.88,2026-12-06 20:42:37
+log-slicing__bvlshr_1293.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,47.141,2026-12-06 20:42:13
+mcm__49.smt2.cnf,- minimize,--minimize=false,59.936,unsat,22.383,2026-12-06 20:42:46
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- rephase,--rephase=0,59.786,unsat,18.771,2026-12-06 20:42:58
+log-slicing__bvurem_13.smt2.cnf,- lucky,--lucky=false,59.968,unsat,18.518,2026-12-06 20:43:00
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,unsat,10.274,2026-12-06 20:43:17
+log-slicing__bvshl_0983.smt2.cnf,- otfs,--otfs=false,59.936,unsat,11.97,2026-12-06 20:43:19
+log-slicing__bvslt_18374.smt2.cnf,- target,--target=0,59.886,unsat,49.602,2026-12-06 20:42:55
+mcm__49.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,16.475,2026-12-06 20:43:31
+log-slicing__bvshl_0983.smt2.cnf,- rephase,--rephase=0,59.936,unsat,6.004,2026-12-06 20:43:47
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- chrono,--chrono=0,59.936,unsat,12.67,2026-12-06 20:43:45
+log-slicing__bvult_16967.smt2.cnf,- bumpreason,--bumpreason=false,59.886,timeout,60.047,2026-12-06 20:43:08
+Sage2__bench_16251.smt2.cnf,- otfs,--otfs=false,59.968,unsat,12.474,2026-12-06 20:44:08
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,0.414,2026-12-06 20:44:20
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- all inprocessing,--inprocessing=false,59.984,timeout,60.052,2026-12-06 20:43:27
+log-slicing__bvashr_0319.smt2.cnf,- lucky,--lucky=false,59.968,unsat,2.816,2026-12-06 20:44:27
+Sage2__bench_15866.smt2.cnf,- sweep,--sweep=false,59.686,sat,10.673,2026-12-06 20:44:21
+log-slicing__bvashr_0457.smt2.cnf,- flush,--flush=false,59.968,unsat,3.117,2026-12-06 20:44:32
+Sage2__bench_8458.smt2.cnf,- subsume,--subsume=false,59.586,sat,44.204,2026-12-06 20:43:57
+log-slicing__bvslt_5000.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,4.968,2026-12-06 20:44:41
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- flush,--flush=false,59.936,unsat,15.323,2026-12-06 20:44:35
+Sage2__bench_1975.smt2.cnf,- subsume,--subsume=false,59.968,timeout,60.05,2026-12-06 20:43:53
+log-slicing__bvsrem_13.smt2.cnf,- rephase,--rephase=0,59.968,unsat,8.82,2026-12-06 20:44:46
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,default,,59.886,unsat,4.467,2026-12-06 20:44:55
+Sage2__bench_15770.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,9.009,2026-12-06 20:45:00
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- lucky,--lucky=false,59.886,unsat,1.251,2026-12-06 20:45:09
+mcm__85.smt2.cnf,- shrink,--shrink=0,59.968,sat,22.933,2026-12-06 20:44:50
+pspace__ndist.a.20998.smt2.cnf,- flush,--flush=false,59.936,unsat,6.756,2026-12-06 20:45:13
+log-slicing__bvslt_18374.smt2.cnf,default again,,59.886,unsat,50.056,2026-12-06 20:44:30
+mcm__85.smt2.cnf,- backbone,--backbone=0,59.968,sat,10.823,2026-12-06 20:45:20
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- bumpreason,--bumpreason=false,59.484,sat,39.566,2026-12-06 20:44:53
+Sage2__bench_16251.smt2.cnf,default again,,59.968,unsat,8.723,2026-12-06 20:45:31
+mcm__85.smt2.cnf,- vivify,--vivify=false,59.968,sat,24.687,2026-12-06 20:45:20
+Sage2__bench_2689.smt2.cnf,- all inprocessing,--inprocessing=false,59.749,sat,3.769,2026-12-06 20:45:45
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- backbone,--backbone=0,59.936,unsat,15.177,2026-12-06 20:45:39
+log-slicing__bvult_16967.smt2.cnf,- ternary,--ternary=false,59.886,unsat,57.82,2026-12-06 20:45:10
+log-slicing__bvslt_18374.smt2.cnf,- otfs,--otfs=false,59.886,unsat,44.353,2026-12-06 20:45:33
+log-slicing__bvshl_0983.smt2.cnf,- lucky,--lucky=false,59.936,unsat,11.923,2026-12-06 20:46:08
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- chrono,--chrono=0,59.936,unsat,5.068,2026-12-06 20:46:20
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- otfs,--otfs=false,59.968,unsat,0.501,2026-12-06 21:46:43
+log-slicing__bvshl_0559.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,1.533,2026-12-06 21:46:43
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- rephase,--rephase=0,59.936,unsat,7.872,2026-12-06 21:46:43
+pspace__ndist.a.27485.smt2.cnf,- rephase,--rephase=0,59.936,unsat,5.869,2026-12-06 21:46:45
+Sage2__bench_15866.smt2.cnf,- deduplicate,--deduplicate=false,59.686,sat,11.126,2026-12-06 21:46:43
+pspace__ndist.a.22495.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,13.179,2026-12-06 21:46:51
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- subsume,--subsume=false,59.968,unsat,0.464,2026-12-06 21:47:04
+Sage2__bench_7315.smt2.cnf,default,,59.968,unsat,15.178,2026-12-06 21:47:04
+Sage2__bench_10339.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,21.482,2026-12-06 21:47:20
+log-slicing__bvult_16967.smt2.cnf,- congruence,--congruence=false,59.886,unsat,59.268,2026-12-06 21:46:43
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,default,,59.968,unsat,0.314,2026-12-06 21:47:42
+log-slicing__bvslt_18374.smt2.cnf,- lucky,--lucky=false,59.886,timeout,60.053,2026-12-06 21:46:51
+mcm__85.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,timeout,60.056,2026-12-06 21:46:54
+Sage2__bench_10339.smt2.cnf,- rephase,--rephase=0,59.968,unsat,13.225,2026-12-06 21:47:41
+log-slicing__bvlshr_0917.smt2.cnf,- rephase,--rephase=0,59.936,unsat,2.666,2026-12-06 21:47:54
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,3.253,2026-12-06 21:47:57
+log-slicing__bvsmod_12.smt2.cnf,- tier recompute,--recomputetier=0,59.984,unsat,8.874,2026-12-06 21:47:54
+Sage2__bench_10339.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,15.375,2026-12-06 21:47:51
+log-slicing__bvlshr_0917.smt2.cnf,- chrono,--chrono=0,59.936,unsat,24.019,2026-12-06 21:47:42
+log-slicing__bvshl_0983.smt2.cnf,- chrono,--chrono=0,59.936,unsat,12.575,2026-12-06 21:48:06
+float__mul_03_30_4.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,39.748,2026-12-06 21:48:03
+log-slicing__bvlshr_0541.smt2.cnf,default,,59.968,unsat,3.317,2026-12-06 21:48:43
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- elim,--elim=false --fastelim=false,59.886,unsat,2.366,2026-12-06 21:48:46
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- stabilize,--stabilize=false,59.484,sat,48.795,2026-12-06 21:48:06
+log-slicing__bvslt_18374.smt2.cnf,- chrono,--chrono=0,59.886,timeout,60.053,2026-12-06 21:48:00
+pspace__ndist.a.20998.smt2.cnf,default again,,59.936,unsat,7.121,2026-12-06 21:48:55
+log-slicing__bvsrem_13.smt2.cnf,- minimize,--minimize=false,59.968,unsat,11.425,2026-12-06 21:49:02
+Sage2__bench_11275.smt2.cnf,- minimize,--minimize=false,59.686,sat,25.772,2026-12-06 21:48:49
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- all inprocessing,--inprocessing=false,59.886,timeout,60.055,2026-12-06 21:48:19
+pspace__ndist.a.26487.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,6.369,2026-12-06 21:49:14
+Sage2__bench_15866.smt2.cnf,- bumpreason,--bumpreason=false,59.686,sat,8.322,2026-12-06 21:49:14
+Sage2__bench_8817.smt2.cnf,- backbone,--backbone=0,59.75,sat,13.763,2026-12-06 21:49:22
+pspace__ndist.a.26487.smt2.cnf,- otfs,--otfs=false,59.936,unsat,6.009,2026-12-06 21:49:36
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,12.375,2026-12-06 21:49:42
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- all inprocessing,--inprocessing=false,59.886,unsat,33.593,2026-12-06 21:49:21
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- sweep,--sweep=false,59.968,unsat,0.282,2026-12-06 21:49:54
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- vivify,--vivify=false,59.984,unsat,0.064,2026-12-06 21:49:55
+Sage2__bench_10339.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,38.701,2026-12-06 21:49:19
+pspace__ndist.a.20998.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,4.868,2026-12-06 21:49:55
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- elim,--elim=false --fastelim=false,59.484,timeout,59.557,2026-12-06 21:49:00
+mcm__49.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,12.512,2026-12-06 21:49:54
+log-slicing__bvslt_5000.smt2.cnf,default,,59.936,unsat,4.968,2026-12-06 21:50:07
+log-slicing__bvurem_13.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,17.879,2026-12-06 21:50:00
+log-slicing__bvurem_13.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,20.078,2026-12-06 21:49:58
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- target,--target=0,59.968,unsat,0.364,2026-12-06 21:50:18
+log-slicing__bvshl_0559.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,4.035,2026-12-06 21:50:17
+Sage2__bench_11092.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.499,sat,15.978,2026-12-06 21:50:12
+pspace__ndist.a.26986.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,19.181,2026-12-06 21:50:28
+Sage2__bench_5001.smt2.cnf,- bumpreason,--bumpreason=false,59.285,sat,6.87,2026-12-06 21:50:47
+log-slicing__bvashr_0457.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,timeout,60.053,2026-12-06 21:50:00
+brummayerbiere3__minxor016.smt2.cnf,- backbone,--backbone=0,59.968,unsat,0.266,2026-12-06 21:51:00
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- elim,--elim=false --fastelim=false,59.984,unsat,0.064,2026-12-06 21:51:00
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- vivify,--vivify=false,59.886,unsat,47.653,2026-12-06 21:50:18
+Sage2__bench_5001.smt2.cnf,- flush,--flush=false,59.285,sat,12.262,2026-12-06 21:50:54
+Sage2__bench_10339.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,15.727,2026-12-06 21:51:00
+Sage2__bench_15770.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,12.826,2026-12-06 21:51:06
+mcm__38.smt2.cnf,- sweep,--sweep=false,59.968,unsat,12.76,2026-12-06 21:51:06
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- deduplicate,--deduplicate=false,59.984,unsat,0.064,2026-12-06 21:51:19
+Sage2__bench_8458.smt2.cnf,- stabilize,--stabilize=false,59.586,timeout,59.805,2026-12-06 21:50:21
+log-slicing__bvlshr_1246.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,5.819,2026-12-06 21:51:19
+log-slicing__bvashr_0503.smt2.cnf,- otfs,--otfs=false,59.968,unsat,4.468,2026-12-06 21:51:21
+Sage2__bench_15866.smt2.cnf,default again,,59.686,sat,10.173,2026-12-06 21:51:18
+brummayerbiere3__minxor016.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,0.614,2026-12-06 21:51:29
+log-slicing__bvlshr_0682.smt2.cnf,- sweep,--sweep=false,59.968,unsat,4.918,2026-12-06 21:51:25
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.984,unsat,0.064,2026-12-06 21:51:30
+log-slicing__bvlshr_1246.smt2.cnf,- ternary,--ternary=false,59.936,unsat,6.92,2026-12-06 21:51:29
+mcm__38.smt2.cnf,- flush,--flush=false,59.968,unsat,10.259,2026-12-06 21:51:30
+log-slicing__bvlshr_0541.smt2.cnf,- shrink,--shrink=0,59.968,unsat,5.118,2026-12-06 21:51:40
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- shrink,--shrink=0,59.984,unsat,0.064,2026-12-06 21:51:45
+log-slicing__bvslt_13916.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,29.439,2026-12-06 21:51:16
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- otfs,--otfs=false,59.886,unsat,55.559,2026-12-06 21:51:26
+log-slicing__bvslt_13916.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,36.994,2026-12-06 21:51:45
+log-slicing__bvlshr_1293.smt2.cnf,- flush,--flush=false,59.936,unsat,47.851,2026-12-06 21:51:36
+Sage2__bench_8817.smt2.cnf,- sweep,--sweep=false,59.75,sat,4.318,2026-12-06 21:52:22
+Sage2__bench_8817.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.75,sat,5.787,2026-12-06 21:52:21
+Sage2__bench_16251.smt2.cnf,- transred,--transred=false,59.968,unsat,8.471,2026-12-06 21:52:26
+log-slicing__bvashr_0319.smt2.cnf,- minimize,--minimize=false,59.968,unsat,5.218,2026-12-06 21:52:35
+log-slicing__bvlshr_1246.smt2.cnf,- congruence,--congruence=false,59.936,timeout,60.057,2026-12-06 21:51:45
+log-slicing__bvult_16967.smt2.cnf,- probe,--probe=false,59.886,unsat,47.002,2026-12-06 21:52:24
+log-slicing__bvlshr_1293.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,32.026,2026-12-06 21:52:40
+log-slicing__bvashr_0319.smt2.cnf,- vivify,--vivify=false,59.968,unsat,2.416,2026-12-06 21:53:12
+Sage2__bench_14977.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,7.755,2026-12-06 21:53:11
+brummayerbiere3__isqrtadd.smt2.cnf,- congruence,--congruence=false,59.968,unsat,35.993,2026-12-06 21:52:45
+Sage2__bench_15770.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,8.37,2026-12-06 21:53:15
+log-slicing__bvult_16967.smt2.cnf,- elim,--elim=false --fastelim=false,59.886,timeout,60.047,2026-12-06 21:52:27
+Sage2__bench_10094.smt2.cnf,- otfs,--otfs=false,59.968,unsat,4.617,2026-12-06 21:53:23
+Sage2__bench_11275.smt2.cnf,- all inprocessing,--inprocessing=false,59.686,sat,10.723,2026-12-06 21:53:21
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,unsat,39.146,2026-12-06 21:53:19
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- congruence,--congruence=false,59.886,unsat,4.968,2026-12-06 21:53:58
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- eagersubsume,--eagersubsume=false,59.484,sat,37.698,2026-12-06 21:53:32
+Sage2__bench_1975.smt2.cnf,- otfs,--otfs=false,59.968,unsat,45.454,2026-12-06 21:53:27
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- rephase,--rephase=0,59.484,sat,49.106,2026-12-06 21:53:28
+Sage2__bench_14977.smt2.cnf,- shrink,--shrink=0,59.968,unsat,9.219,2026-12-06 21:54:17
+log-slicing__bvurem_13.smt2.cnf,- flush,--flush=false,59.968,unsat,17.23,2026-12-06 21:54:10
+pspace__ndist.a.26487.smt2.cnf,- chrono,--chrono=0,59.936,unsat,29.188,2026-12-06 21:54:03
+log-slicing__bvashr_0503.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,7.218,2026-12-06 21:54:26
+pspace__ndist.a.20998.smt2.cnf,- congruence,--congruence=false,59.936,unsat,6.818,2026-12-06 21:54:33
+Sage2__bench_16251.smt2.cnf,- subsume,--subsume=false,59.968,unsat,23.036,2026-12-06 21:54:27
+mcm__38.smt2.cnf,default again,,59.968,unsat,10.974,2026-12-06 21:54:40
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- vivify,--vivify=false,59.786,unsat,24.389,2026-12-06 21:54:32
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- sweep,--sweep=false,59.786,unsat,47.601,2026-12-06 21:54:13
+log-slicing__bvsrem_13.smt2.cnf,- backbone,--backbone=0,59.968,unsat,11.423,2026-12-06 21:54:50
+log-slicing__bvashr_0503.smt2.cnf,- minimize,--minimize=false,59.968,unsat,8.17,2026-12-06 21:54:56
+Sage2__bench_15866.smt2.cnf,- backbone,--backbone=0,59.686,sat,19.533,2026-12-06 21:54:51
+Sage2__bench_11275.smt2.cnf,- probe,--probe=false,59.686,sat,13.426,2026-12-06 21:55:00
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- otfs,--otfs=false,59.936,unsat,23.637,2026-12-06 21:55:01
+mcm__85.smt2.cnf,- ternary,--ternary=false,59.968,sat,23.738,2026-12-06 21:55:05
+log-slicing__bvshl_0930.smt2.cnf,- subsume,--subsume=false,59.968,unsat,5.818,2026-12-06 21:55:25
+Sage2__bench_14882.smt2.cnf,- minimize,--minimize=false,59.886,sat,19.18,2026-12-06 21:55:14
+pspace__ndist.a.27485.smt2.cnf,- transred,--transred=false,59.936,unsat,5.536,2026-12-06 21:55:28
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,1.166,2026-12-06 21:55:33
+log-slicing__bvslt_13916.smt2.cnf,- probe,--probe=false,59.936,unsat,30.139,2026-12-06 21:55:10
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,10.373,2026-12-06 21:55:34
+pspace__ndist.a.26986.smt2.cnf,- shrink,--shrink=0,59.936,unsat,7.42,2026-12-06 21:55:41
+Sage2__bench_14882.smt2.cnf,- factor (BVA),--factor=false,59.886,sat,17.98,2026-12-06 21:55:31
+Sage2__bench_11275.smt2.cnf,- chrono,--chrono=0,59.686,sat,11.973,2026-12-06 21:55:44
+log-slicing__bvsrem_13.smt2.cnf,- lucky,--lucky=false,59.968,unsat,10.971,2026-12-06 21:55:48
+log-slicing__bvshl_0559.smt2.cnf,- flush,--flush=false,59.936,unsat,3.317,2026-12-06 21:55:56
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- eagersubsume,--eagersubsume=false,59.886,unsat,4.918,2026-12-06 21:56:00
+mcm__49.smt2.cnf,- target,--target=0,59.936,unsat,12.761,2026-12-06 21:55:59
+log-slicing__bvlshr_1293.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,24.084,2026-12-06 21:55:49
+Sage2__bench_5001.smt2.cnf,- eagersubsume,--eagersubsume=false,59.285,sat,9.172,2026-12-06 21:56:04
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- tier recompute,--recomputetier=0,59.886,unsat,5.218,2026-12-06 21:56:12
+Sage2__bench_5001.smt2.cnf,default again,,59.285,sat,12.478,2026-12-06 21:56:14
+Sage2__bench_15866.smt2.cnf,- elim,--elim=false --fastelim=false,59.686,sat,14.93,2026-12-06 21:56:13
+log-slicing__bvashr_0319.smt2.cnf,- probe,--probe=false,59.968,unsat,2.752,2026-12-06 21:56:26
+Sage2__bench_10339.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,14.427,2026-12-06 21:56:17
+log-slicing__bvlshr_0541.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,2.866,2026-12-06 21:56:29
+log-slicing__bvlshr_0541.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,timeout,60.055,2026-12-06 21:55:34
+log-slicing__bvashr_0457.smt2.cnf,- chrono,--chrono=0,59.968,unsat,10.172,2026-12-06 21:56:32
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,0.468,2026-12-06 21:56:42
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- deduplicate,--deduplicate=false,59.886,unsat,1.965,2026-12-06 21:56:42
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,12.224,2026-12-06 21:56:34
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- congruence,--congruence=false,59.484,sat,41.6,2026-12-06 21:56:31
+log-slicing__bvlshr_1293.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,30.641,2026-12-06 21:56:44
+brummayerbiere3__isqrtadd.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,48.041,2026-12-06 21:56:28
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- deduplicate,--deduplicate=false,59.886,unsat,2.165,2026-12-06 21:57:15
+Sage2__bench_5001.smt2.cnf,- rephase,--rephase=0,59.285,sat,6.757,2026-12-06 21:57:13
+Sage2__bench_14977.smt2.cnf,- backbone,--backbone=0,59.968,unsat,8.872,2026-12-06 21:57:17
+log-slicing__bvult_16967.smt2.cnf,default,,59.886,unsat,49.958,2026-12-06 21:56:46
+Sage2__bench_11275.smt2.cnf,- backbone,--backbone=0,59.686,sat,17.73,2026-12-06 21:57:20
+Sage2__bench_15866.smt2.cnf,- subsume,--subsume=false,59.686,sat,19.231,2026-12-06 21:57:36
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,49.209,2026-12-06 21:57:16
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- minimize,--minimize=false,59.786,unsat,30.443,2026-12-06 21:57:37
+log-slicing__bvashr_0503.smt2.cnf,default again,,59.968,unsat,14.627,2026-12-06 21:57:55
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,8.421,2026-12-06 21:58:08
+pspace__ndist.a.20998.smt2.cnf,- sweep,--sweep=false,59.936,unsat,3.417,2026-12-06 21:58:16
+Sage2__bench_15866.smt2.cnf,- vivify,--vivify=false,59.686,sat,10.674,2026-12-06 21:58:10
+log-slicing__bvashr_0457.smt2.cnf,- shrink,--shrink=0,59.968,unsat,1.615,2026-12-06 21:58:21
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- vivify,--vivify=false,59.786,timeout,59.806,2026-12-06 21:57:26
+log-slicing__bvashr_0319.smt2.cnf,- otfs,--otfs=false,59.968,unsat,2.002,2026-12-06 21:58:26
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,0.501,2026-12-06 21:58:28
+log-slicing__bvurem_13.smt2.cnf,- rephase,--rephase=0,59.968,unsat,14.077,2026-12-06 21:58:20
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- transred,--transred=false,59.936,unsat,13.876,2026-12-06 21:58:22
+log-slicing__bvashr_0273.smt2.cnf,- shrink,--shrink=0,59.984,unsat,1.665,2026-12-06 21:58:36
+log-slicing__bvshl_0983.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,10.172,2026-12-06 21:58:28
+log-slicing__bvslt_13916.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,unsat,34.28,2026-12-06 21:58:05
+Sage2__bench_15770.smt2.cnf,- flush,--flush=false,59.936,unsat,8.57,2026-12-06 21:58:39
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- probe,--probe=false,59.786,unsat,24.737,2026-12-06 21:58:38
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- chrono,--chrono=0,59.984,unsat,0.114,2026-12-06 21:59:03
+fft__Sz512_15128_0.smt2.cnf,- lucky,--lucky=false,59.968,sat,34.541,2026-12-06 21:58:34
+pspace__ndist.a.26986.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,8.371,2026-12-06 21:59:03
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- chrono,--chrono=0,59.968,unsat,0.414,2026-12-06 21:59:11
+log-slicing__bvslt_5000.smt2.cnf,- otfs,--otfs=false,59.936,unsat,4.667,2026-12-06 21:59:08
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- congruence,--congruence=false,59.786,unsat,14.927,2026-12-06 21:59:12
+Sage2__bench_11275.smt2.cnf,- sweep,--sweep=false,59.686,sat,11.725,2026-12-06 21:59:26
+fft__Sz512_15128_0.smt2.cnf,- rephase,--rephase=0,59.968,timeout,60.054,2026-12-06 21:58:39
+log-slicing__bvashr_0273.smt2.cnf,- factor (BVA),--factor=false,59.984,unsat,1.033,2026-12-06 21:59:39
+pspace__ndist.a.22495.smt2.cnf,- sweep,--sweep=false,59.936,unsat,4.011,2026-12-06 21:59:38
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- vivify,--vivify=false,59.968,unsat,0.364,2026-12-06 21:59:42
+log-slicing__bvslt_18374.smt2.cnf,- ternary,--ternary=false,59.886,unsat,57.67,2026-12-06 21:58:48
+mcm__38.smt2.cnf,- transred,--transred=false,59.968,unsat,12.676,2026-12-06 21:59:40
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- tier recompute,--recomputetier=0,59.786,unsat,17.08,2026-12-06 21:59:46
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- transred,--transred=false,59.936,unsat,22.02,2026-12-06 21:59:43
+log-slicing__bvult_16967.smt2.cnf,- minimize,--minimize=false,59.886,unsat,51.61,2026-12-06 21:59:13
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- probe,--probe=false,59.936,unsat,5.918,2026-12-06 22:00:05
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,21.579,2026-12-06 21:59:52
+pspace__ndist.a.20998.smt2.cnf,- subsume,--subsume=false,59.936,unsat,11.472,2026-12-06 22:00:03
+log-slicing__bvlshr_0682.smt2.cnf,- congruence,--congruence=false,59.968,unsat,12.924,2026-12-06 22:00:14
+Sage2__bench_10094.smt2.cnf,- chrono,--chrono=0,59.968,unsat,5.77,2026-12-06 22:00:27
+pspace__ndist.a.26986.smt2.cnf,- chrono,--chrono=0,59.936,unsat,29.587,2026-12-06 22:00:14
+Sage2__bench_8817.smt2.cnf,- minimize,--minimize=false,59.75,sat,13.794,2026-12-06 22:00:33
+log-slicing__bvlshr_1293.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,42.649,2026-12-06 22:00:05
+Sage2__bench_11092.smt2.cnf,- ternary,--ternary=false,59.499,sat,16.327,2026-12-06 22:00:44
+log-slicing__bvslt_18374.smt2.cnf,- minimize,--minimize=false,59.886,timeout,60.05,2026-12-06 22:00:11
+Sage2__bench_14882.smt2.cnf,- subsume,--subsume=false,59.886,sat,14.527,2026-12-06 22:01:00
+Sage2__bench_8817.smt2.cnf,- chrono,--chrono=0,59.75,sat,4.468,2026-12-06 22:01:11
+log-slicing__bvlshr_1293.smt2.cnf,- transred,--transred=false,59.936,unsat,32.341,2026-12-06 22:00:46
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- shrink,--shrink=0,59.886,unsat,2.917,2026-12-06 22:01:19
+Sage2__bench_11092.smt2.cnf,- chrono,--chrono=0,59.499,sat,11.874,2026-12-06 22:01:15
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- otfs,--otfs=false,59.936,unsat,6.469,2026-12-06 22:01:22
+log-slicing__bvsrem_13.smt2.cnf,- ternary,--ternary=false,59.968,unsat,9.172,2026-12-06 22:01:26
+Sage2__bench_15866.smt2.cnf,- rephase,--rephase=0,59.686,sat,11.26,2026-12-06 22:01:28
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- target,--target=0,59.984,unsat,2.116,2026-12-06 22:01:39
+fft__Sz512_15128_0.smt2.cnf,- otfs,--otfs=false,59.968,timeout,60.052,2026-12-06 22:00:47
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- probe,--probe=false,59.786,unsat,40.0,2026-12-06 22:01:15
+Sage2__bench_15770.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,unsat,16.126,2026-12-06 22:01:47
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- shrink,--shrink=0,59.786,unsat,18.518,2026-12-06 22:01:55
+brummayerbiere3__isqrtadd.smt2.cnf,- target,--target=0,59.968,unsat,33.192,2026-12-06 22:01:41
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- sweep,--sweep=false,59.886,unsat,40.784,2026-12-06 22:01:36
+log-slicing__bvashr_0503.smt2.cnf,- vivify,--vivify=false,59.968,unsat,12.974,2026-12-06 22:02:03
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,16.08,2026-12-06 22:02:16
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- otfs,--otfs=false,59.786,unsat,24.936,2026-12-06 22:02:15
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,default again,,59.936,unsat,12.722,2026-12-06 22:02:40
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,default again,,59.786,unsat,51.462,2026-12-06 22:02:14
+brummayerbiere3__isqrtadd.smt2.cnf,- backbone,--backbone=0,59.968,unsat,36.444,2026-12-06 22:02:32
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,0.414,2026-12-06 22:03:09
+pspace__ndist.a.26986.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,20.133,2026-12-06 22:02:52
+log-slicing__bvashr_0457.smt2.cnf,default,,59.968,unsat,3.167,2026-12-06 22:03:12
+log-slicing__bvslt_18374.smt2.cnf,- stabilize,--stabilize=false,59.886,timeout,60.054,2026-12-06 22:02:16
+log-slicing__bvashr_0273.smt2.cnf,- decompose (ELS),--decompose=false,59.984,unsat,1.365,2026-12-06 22:03:16
+log-slicing__bvshl_0559.smt2.cnf,- rephase,--rephase=0,59.936,unsat,1.315,2026-12-06 22:03:18
+Sage2__bench_14882.smt2.cnf,- tier recompute,--recomputetier=0,59.886,sat,9.374,2026-12-06 22:03:19
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- factor (BVA),--factor=false,59.786,unsat,26.054,2026-12-06 22:03:09
+log-slicing__bvsmod_12.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.984,unsat,9.259,2026-12-06 22:03:28
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- lucky,--lucky=false,59.886,unsat,55.664,2026-12-06 22:03:05
+Sage2__bench_8458.smt2.cnf,- factor (BVA),--factor=false,59.586,sat,52.208,2026-12-06 22:03:16
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,default again,,59.968,unsat,0.414,2026-12-06 22:04:08
+mcm__85.smt2.cnf,- transred,--transred=false,59.968,sat,33.529,2026-12-06 22:03:35
+brummayerbiere3__isqrtadd.smt2.cnf,- chrono,--chrono=0,59.968,unsat,37.396,2026-12-06 22:03:38
+Sage2__bench_14882.smt2.cnf,default again,,59.886,sat,16.629,2026-12-06 22:04:01
+log-slicing__bvsrem_13.smt2.cnf,- transred,--transred=false,59.968,unsat,9.221,2026-12-06 22:04:09
+Sage2__bench_15866.smt2.cnf,- otfs,--otfs=false,59.686,sat,8.871,2026-12-06 22:04:15
+mcm__38.smt2.cnf,- target,--target=0,59.968,unsat,10.789,2026-12-06 22:04:18
+log-slicing__bvashr_0457.smt2.cnf,- probe,--probe=false,59.968,unsat,2.615,2026-12-06 22:04:29
+log-slicing__bvashr_0319.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,1.365,2026-12-06 22:04:32
+brummayerbiere3__minxor016.smt2.cnf,- sweep,--sweep=false,59.968,unsat,0.25,2026-12-06 22:04:33
+log-slicing__bvlshr_0917.smt2.cnf,- congruence,--congruence=false,59.936,unsat,27.833,2026-12-06 22:04:08
+Sage2__bench_14977.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,15.726,2026-12-06 22:04:24
+mcm__38.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,11.073,2026-12-06 22:04:36
+log-slicing__bvshl_0559.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,5.567,2026-12-06 22:04:47
+mcm__49.smt2.cnf,- probe,--probe=false,59.936,unsat,15.043,2026-12-06 22:04:40
+pspace__ndist.a.26487.smt2.cnf,- shrink,--shrink=0,59.936,unsat,7.256,2026-12-06 22:04:53
+log-slicing__bvsmod_12.smt2.cnf,- factor (BVA),--factor=false,59.984,unsat,9.371,2026-12-06 22:04:55
+log-slicing__bvslt_18374.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.886,unsat,47.349,2026-12-06 22:04:17
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,default again,,59.936,unsat,5.167,2026-12-06 22:05:00
+Sage2__bench_1975.smt2.cnf,- flush,--flush=false,59.968,unsat,37.527,2026-12-06 22:04:33
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- lucky,--lucky=false,59.968,unsat,0.664,2026-12-06 22:05:11
+pspace__ndist.a.20998.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,6.969,2026-12-06 22:05:05
+pspace__ndist.a.20998.smt2.cnf,- rephase,--rephase=0,59.936,unsat,7.97,2026-12-06 22:05:05
+mcm__85.smt2.cnf,- otfs,--otfs=false,59.968,sat,10.507,2026-12-06 22:05:04
+Sage2__bench_10094.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,10.972,2026-12-06 22:05:12
+Sage2__bench_14882.smt2.cnf,- rephase,--rephase=0,59.886,sat,8.969,2026-12-06 22:05:15
+Sage2__bench_7315.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,13.517,2026-12-06 22:05:13
+pspace__ndist.a.26986.smt2.cnf,- otfs,--otfs=false,59.936,unsat,6.257,2026-12-06 22:05:24
+Sage2__bench_10094.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,4.216,2026-12-06 22:05:27
+Sage2__bench_15866.smt2.cnf,- lucky,--lucky=false,59.686,sat,8.969,2026-12-06 22:05:30
+log-slicing__bvashr_0319.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,1.965,2026-12-06 22:05:39
+log-slicing__bvashr_0503.smt2.cnf,default,,59.968,unsat,14.474,2026-12-06 22:05:31
+pspace__ndist.a.27485.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,5.969,2026-12-06 22:05:41
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- minimize,--minimize=false,59.984,unsat,2.466,2026-12-06 22:05:45
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- lucky,--lucky=false,59.936,unsat,16.924,2026-12-06 22:05:48
+float__mul_03_30_4.smt2.cnf,- rephase,--rephase=0,59.968,unsat,44.746,2026-12-06 22:05:23
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- reluctant,--reluctant=false,59.886,timeout,60.052,2026-12-06 22:05:11
+log-slicing__bvashr_0457.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,3.166,2026-12-06 22:06:11
+log-slicing__bvsrem_13.smt2.cnf,- congruence,--congruence=false,59.968,unsat,10.273,2026-12-06 22:06:07
+fft__Sz512_15128_0.smt2.cnf,default,,59.968,sat,38.044,2026-12-06 22:05:47
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- bumpreason,--bumpreason=false,59.886,unsat,2.366,2026-12-06 22:06:25
+Sage2__bench_11275.smt2.cnf,- lucky,--lucky=false,59.686,sat,10.524,2026-12-06 22:06:18
+Sage2__bench_2689.smt2.cnf,- eagersubsume,--eagersubsume=false,59.749,sat,5.969,2026-12-06 22:06:28
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- bumpreason,--bumpreason=false,59.886,unsat,1.315,2026-12-06 22:06:34
+log-slicing__bvashr_0273.smt2.cnf,- deduplicate,--deduplicate=false,59.984,unsat,1.001,2026-12-06 22:06:35
+pspace__ndist.a.26487.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,10.872,2026-12-06 22:06:27
+log-slicing__bvlshr_1293.smt2.cnf,- ternary,--ternary=false,59.936,unsat,41.285,2026-12-06 22:06:15
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- otfs,--otfs=false,59.886,unsat,1.915,2026-12-06 22:06:56
+float__mul_03_30_4.smt2.cnf,- backbone,--backbone=0,59.968,timeout,60.049,2026-12-06 22:06:05
+log-slicing__bvashr_0273.smt2.cnf,- probe,--probe=false,59.984,unsat,1.064,2026-12-06 22:07:05
+pspace__ndist.a.22495.smt2.cnf,- congruence,--congruence=false,59.936,unsat,12.724,2026-12-06 22:06:58
+brummayerbiere3__isqrtadd.smt2.cnf,- minimize,--minimize=false,59.968,unsat,35.187,2026-12-06 22:06:38
+pspace__ndist.a.22495.smt2.cnf,- ternary,--ternary=false,59.936,unsat,8.821,2026-12-06 22:07:06
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,3.166,2026-12-06 22:07:13
+log-slicing__bvshl_0983.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,10.873,2026-12-06 22:07:10
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- shrink,--shrink=0,59.968,unsat,0.501,2026-12-06 22:07:21
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- probe,--probe=false,59.968,unsat,0.314,2026-12-06 22:07:22
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- eagersubsume,--eagersubsume=false,59.886,unsat,46.901,2026-12-06 22:06:36
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,0.464,2026-12-06 22:07:23
+log-slicing__bvlshr_0917.smt2.cnf,- target,--target=0,59.936,unsat,13.622,2026-12-06 22:07:15
+Sage2__bench_8817.smt2.cnf,- vivify,--vivify=false,59.75,sat,5.468,2026-12-06 22:07:28
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- factor (BVA),--factor=false,59.984,unsat,0.064,2026-12-06 22:07:34
+log-slicing__bvurem_13.smt2.cnf,- probe,--probe=false,59.968,unsat,16.176,2026-12-06 22:07:24
+Sage2__bench_14977.smt2.cnf,- transred,--transred=false,59.968,unsat,8.757,2026-12-06 22:07:34
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- chrono,--chrono=0,59.968,unsat,0.282,2026-12-06 22:07:43
+Sage2__bench_11275.smt2.cnf,- flush,--flush=false,59.686,sat,10.622,2026-12-06 22:07:40
+log-slicing__bvsrem_13.smt2.cnf,- flush,--flush=false,59.968,unsat,9.322,2026-12-06 22:07:43
+float__mul_03_30_4.smt2.cnf,- subsume,--subsume=false,59.968,unsat,35.989,2026-12-06 22:07:16
+log-slicing__bvlshr_0917.smt2.cnf,- lucky,--lucky=false,59.936,unsat,8.22,2026-12-06 22:07:52
+brummayerbiere3__minxor016.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,0.314,2026-12-06 22:08:01
+Sage2__bench_16251.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,9.119,2026-12-06 22:08:01
+log-slicing__bvashr_0319.smt2.cnf,- sweep,--sweep=false,59.968,unsat,2.752,2026-12-06 22:08:10
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- congruence,--congruence=false,59.936,unsat,27.183,2026-12-06 22:07:52
+log-slicing__bvshl_0559.smt2.cnf,- lucky,--lucky=false,59.936,unsat,2.215,2026-12-06 22:08:19
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- lucky,--lucky=false,59.968,unsat,0.614,2026-12-06 22:08:22
+log-slicing__bvslt_18374.smt2.cnf,- elim,--elim=false --fastelim=false,59.886,timeout,60.044,2026-12-06 22:07:22
+log-slicing__bvlshr_1293.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,37.643,2026-12-06 22:07:51
+Sage2__bench_10094.smt2.cnf,- congruence,--congruence=false,59.968,unsat,8.22,2026-12-06 22:08:22
+Sage2__bench_16251.smt2.cnf,- congruence,--congruence=false,59.968,unsat,7.787,2026-12-06 22:08:28
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- all inprocessing,--inprocessing=false,59.886,unsat,1.251,2026-12-06 22:08:36
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- subsume,--subsume=false,59.936,unsat,15.793,2026-12-06 22:08:22
+log-slicing__bvsmod_12.smt2.cnf,- congruence,--congruence=false,59.984,unsat,10.122,2026-12-06 22:08:30
+log-slicing__bvlshr_0541.smt2.cnf,- rephase,--rephase=0,59.968,unsat,3.366,2026-12-06 22:08:37
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- factor (BVA),--factor=false,59.984,unsat,2.165,2026-12-06 22:08:41
+Sage2__bench_14882.smt2.cnf,- shrink,--shrink=0,59.886,sat,3.567,2026-12-06 22:08:41
+Sage2__bench_14882.smt2.cnf,- probe,--probe=false,59.886,sat,8.37,2026-12-06 22:08:38
+log-slicing__bvslt_5000.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,5.418,2026-12-06 22:08:44
+log-slicing__bvlshr_0917.smt2.cnf,default,,59.936,unsat,11.323,2026-12-06 22:08:43
+mcm__85.smt2.cnf,default,,59.968,sat,11.072,2026-12-06 22:08:50
+log-slicing__bvlshr_0917.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,11.073,2026-12-06 22:09:01
+fft__Sz512_15128_0.smt2.cnf,- minimize,--minimize=false,59.968,timeout,60.055,2026-12-06 22:08:13
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,default,,59.968,unsat,0.414,2026-12-06 22:09:13
+log-slicing__bvlshr_0917.smt2.cnf,- subsume,--subsume=false,59.936,unsat,3.617,2026-12-06 22:09:12
+log-slicing__bvsrem_13.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,9.621,2026-12-06 22:09:15
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- vivify,--vivify=false,59.936,unsat,12.291,2026-12-06 22:09:13
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- sweep,--sweep=false,59.968,unsat,1.001,2026-12-06 22:09:25
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- bumpreason,--bumpreason=false,59.886,unsat,51.71,2026-12-06 22:08:46
+mcm__49.smt2.cnf,- lucky,--lucky=false,59.936,unsat,15.928,2026-12-06 22:09:26
+Sage2__bench_1975.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,27.237,2026-12-06 22:09:26
+Sage2__bench_1975.smt2.cnf,- transred,--transred=false,59.968,timeout,60.051,2026-12-06 22:08:54
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- otfs,--otfs=false,59.786,unsat,32.342,2026-12-06 22:09:53
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,0.364,2026-12-06 22:10:25
+brummayerbiere3__isqrtadd.smt2.cnf,- vivify,--vivify=false,59.968,unsat,33.807,2026-12-06 22:09:54
+float__mul_03_30_4.smt2.cnf,- chrono,--chrono=0,59.968,unsat,51.045,2026-12-06 22:09:38
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- elim,--elim=false --fastelim=false,59.786,unsat,51.858,2026-12-06 22:09:42
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,5.368,2026-12-06 22:10:29
+log-slicing__bvlshr_0917.smt2.cnf,- vivify,--vivify=false,59.936,unsat,9.872,2026-12-06 22:10:28
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- reluctant,--reluctant=false,59.886,unsat,2.216,2026-12-06 22:10:38
+Sage2__bench_11092.smt2.cnf,- decompose (ELS),--decompose=false,59.499,sat,13.544,2026-12-06 22:10:34
+mcm__38.smt2.cnf,- congruence,--congruence=false,59.968,unsat,13.726,2026-12-06 22:10:40
+log-slicing__bvlshr_1246.smt2.cnf,- flush,--flush=false,59.936,unsat,8.22,2026-12-06 22:10:48
+Sage2__bench_11092.smt2.cnf,- bumpreason,--bumpreason=false,59.499,sat,36.194,2026-12-06 22:10:26
+log-slicing__bvashr_0457.smt2.cnf,- ternary,--ternary=false,59.968,unsat,3.166,2026-12-06 22:11:02
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,0.414,2026-12-06 22:11:05
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- factor (BVA),--factor=false,59.484,sat,36.344,2026-12-06 22:10:34
+log-slicing__bvshl_0983.smt2.cnf,- minimize,--minimize=false,59.936,unsat,19.281,2026-12-06 22:10:54
+log-slicing__bvsrem_13.smt2.cnf,- target,--target=0,59.968,unsat,9.722,2026-12-06 22:11:05
+Sage2__bench_14977.smt2.cnf,- sweep,--sweep=false,59.968,unsat,7.256,2026-12-06 22:11:15
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,28.489,2026-12-06 22:10:56
+pspace__ndist.a.27485.smt2.cnf,- probe,--probe=false,59.936,unsat,6.52,2026-12-06 22:11:22
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- congruence,--congruence=false,59.984,unsat,7.219,2026-12-06 22:11:29
+log-slicing__bvurem_13.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,16.528,2026-12-06 22:11:25
+log-slicing__bvult_16967.smt2.cnf,- chrono,--chrono=0,59.886,timeout,60.052,2026-12-06 22:11:10
+mcm__85.smt2.cnf,- congruence,--congruence=false,59.968,sat,57.715,2026-12-06 22:11:13
+log-slicing__bvashr_0273.smt2.cnf,- ternary,--ternary=false,59.984,unsat,1.115,2026-12-06 22:12:10
+fft__Sz512_15128_0.smt2.cnf,- reluctant,--reluctant=false,59.968,sat,44.953,2026-12-06 22:11:41
+mcm__49.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,18.522,2026-12-06 22:12:11
+log-slicing__bvshl_0559.smt2.cnf,- chrono,--chrono=0,59.936,unsat,2.866,2026-12-06 22:12:30
+float__mul_03_30_4.smt2.cnf,- sweep,--sweep=false,59.968,timeout,60.058,2026-12-06 22:11:36
+mcm__38.smt2.cnf,- backbone,--backbone=0,59.968,unsat,11.074,2026-12-06 22:12:33
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- congruence,--congruence=false,59.968,unsat,0.364,2026-12-06 22:12:44
+Sage2__bench_5001.smt2.cnf,- reluctant,--reluctant=false,59.285,sat,7.507,2026-12-06 22:12:44
+Sage2__bench_14977.smt2.cnf,- rephase,--rephase=0,59.968,unsat,8.673,2026-12-06 22:12:52
+mcm__85.smt2.cnf,- deduplicate,--deduplicate=false,59.968,timeout,60.054,2026-12-06 22:12:11
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- tier recompute,--recomputetier=0,59.786,unsat,54.668,2026-12-06 22:12:26
+pspace__ndist.a.22495.smt2.cnf,default,,59.936,unsat,13.175,2026-12-06 22:13:11
+log-slicing__bvshl_0983.smt2.cnf,- subsume,--subsume=false,59.936,unsat,3.918,2026-12-06 22:13:21
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- subsume,--subsume=false,59.984,unsat,0.114,2026-12-06 22:13:25
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,default again,,59.886,unsat,5.254,2026-12-06 22:13:25
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,6.619,2026-12-06 22:13:24
+log-slicing__bvurem_13.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,54.612,2026-12-06 22:12:36
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- ternary,--ternary=false,59.984,unsat,2.252,2026-12-06 22:13:31
+Sage2__bench_11275.smt2.cnf,- reluctant,--reluctant=false,59.686,sat,9.76,2026-12-06 22:13:30
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,15.879,2026-12-06 22:13:31
+pspace__ndist.a.27485.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,timeout,60.054,2026-12-06 22:13:00
+Sage2__bench_8817.smt2.cnf,- tier recompute,--recomputetier=0,59.75,sat,3.817,2026-12-06 22:14:00
+log-slicing__bvslt_5000.smt2.cnf,- transred,--transred=false,59.936,unsat,5.418,2026-12-06 22:14:04
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,default again,,59.886,unsat,1.215,2026-12-06 22:14:10
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,29.491,2026-12-06 22:13:46
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- factor (BVA),--factor=false,59.886,unsat,43.036,2026-12-06 22:13:33
+pspace__ndist.a.26487.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,5.869,2026-12-06 22:14:16
+brummayerbiere3__minxor016.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,0.315,2026-12-06 22:14:22
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- chrono,--chrono=0,59.886,unsat,43.252,2026-12-06 22:13:40
+Sage2__bench_7315.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,9.972,2026-12-06 22:14:16
+pspace__ndist.a.26986.smt2.cnf,- probe,--probe=false,59.936,unsat,6.219,2026-12-06 22:14:22
+Sage2__bench_8817.smt2.cnf,- factor (BVA),--factor=false,59.75,sat,5.668,2026-12-06 22:14:26
+Sage2__bench_16251.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,9.508,2026-12-06 22:14:28
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- chrono,--chrono=0,59.936,unsat,10.924,2026-12-06 22:14:32
+brummayerbiere3__isqrtadd.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,34.282,2026-12-06 22:14:11
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- transred,--transred=false,59.786,unsat,22.019,2026-12-06 22:14:23
+log-slicing__bvlshr_0682.smt2.cnf,- shrink,--shrink=0,59.968,unsat,3.317,2026-12-06 22:14:45
+brummayerbiere3__minxor016.smt2.cnf,- otfs,--otfs=false,59.968,unsat,0.266,2026-12-06 22:14:49
+log-slicing__bvslt_5000.smt2.cnf,- minimize,--minimize=false,59.936,unsat,5.668,2026-12-06 22:14:45
+Sage2__bench_10094.smt2.cnf,- sweep,--sweep=false,59.968,unsat,7.87,2026-12-06 22:14:49
+Sage2__bench_5001.smt2.cnf,- transred,--transred=false,59.285,sat,8.171,2026-12-06 22:14:51
+log-slicing__bvsmod_12.smt2.cnf,- all inprocessing,--inprocessing=false,59.984,unsat,21.268,2026-12-06 22:14:38
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- lucky,--lucky=false,59.984,unsat,2.066,2026-12-06 22:14:59
+Sage2__bench_2689.smt2.cnf,- flush,--flush=false,59.749,sat,6.419,2026-12-06 22:14:57
+Sage2__bench_14977.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,9.04,2026-12-06 22:15:01
+Sage2__bench_2689.smt2.cnf,- vivify,--vivify=false,59.749,sat,6.772,2026-12-06 22:15:10
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- minimize,--minimize=false,59.886,unsat,2.415,2026-12-06 22:15:17
+Sage2__bench_14882.smt2.cnf,- eagersubsume,--eagersubsume=false,59.886,sat,32.09,2026-12-06 22:14:59
+float__mul_03_30_4.smt2.cnf,- minimize,--minimize=false,59.968,unsat,50.405,2026-12-06 22:14:43
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.886,unsat,1.915,2026-12-06 22:15:31
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- eagersubsume,--eagersubsume=false,59.786,unsat,34.039,2026-12-06 22:15:03
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,0.414,2026-12-06 22:15:37
+log-slicing__bvashr_0457.smt2.cnf,default again,,59.968,unsat,3.166,2026-12-06 22:15:38
+Sage2__bench_14882.smt2.cnf,- backbone,--backbone=0,59.886,sat,22.579,2026-12-06 22:15:41
+log-slicing__bvslt_18374.smt2.cnf,- flush,--flush=false,59.886,unsat,50.456,2026-12-06 22:15:19
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- stabilize,--stabilize=false,59.886,unsat,41.699,2026-12-06 22:15:33
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- rephase,--rephase=0,59.968,unsat,1.064,2026-12-06 22:16:15
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- ternary,--ternary=false,59.936,unsat,14.823,2026-12-06 22:16:03
+mcm__38.smt2.cnf,- rephase,--rephase=0,59.968,unsat,7.505,2026-12-06 22:16:16
+log-slicing__bvult_16967.smt2.cnf,- reluctant,--reluctant=false,59.886,timeout,60.051,2026-12-06 22:15:33
+Sage2__bench_11275.smt2.cnf,default,,59.686,sat,11.37,2026-12-06 22:16:23
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- minimize,--minimize=false,59.984,unsat,0.064,2026-12-06 22:16:35
+log-slicing__bvslt_5000.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,5.218,2026-12-06 22:16:33
+log-slicing__bvshl_0930.smt2.cnf,- lucky,--lucky=false,59.968,unsat,30.776,2026-12-06 22:16:10
+log-slicing__bvslt_13916.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,29.688,2026-12-06 22:16:18
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- ternary,--ternary=false,59.968,unsat,0.364,2026-12-06 22:16:48
+log-slicing__bvshl_0930.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,10.759,2026-12-06 22:16:38
+log-slicing__bvshl_0930.smt2.cnf,default again,,59.968,unsat,10.471,2026-12-06 22:16:41
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,default,,59.886,unsat,2.166,2026-12-06 22:16:49
+Sage2__bench_10339.smt2.cnf,- congruence,--congruence=false,59.968,unsat,18.179,2026-12-06 22:16:35
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,14.227,2026-12-06 22:16:53
+Sage2__bench_7315.smt2.cnf,- chrono,--chrono=0,59.968,unsat,16.075,2026-12-06 22:16:51
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- ternary,--ternary=false,59.968,unsat,0.464,2026-12-06 22:17:07
+log-slicing__bvslt_13916.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,29.038,2026-12-06 22:16:48
+Sage2__bench_7315.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,14.725,2026-12-06 22:17:08
+Sage2__bench_2689.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.749,sat,6.369,2026-12-06 22:17:22
+Sage2__bench_14977.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,13.122,2026-12-06 22:17:29
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- backbone,--backbone=0,59.786,unsat,29.337,2026-12-06 22:17:17
+log-slicing__bvsrem_13.smt2.cnf,- chrono,--chrono=0,59.968,unsat,9.369,2026-12-06 22:17:42
+log-slicing__bvlshr_0541.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,timeout,60.053,2026-12-06 22:16:51
+log-slicing__bvlshr_0917.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,5.254,2026-12-06 22:17:47
+Sage2__bench_1975.smt2.cnf,- bumpreason,--bumpreason=false,59.968,timeout,60.049,2026-12-06 22:17:07
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- bumpreason,--bumpreason=false,59.886,unsat,2.002,2026-12-06 22:18:07
+Sage2__bench_14882.smt2.cnf,- transred,--transred=false,59.886,sat,22.485,2026-12-06 22:17:52
+Sage2__bench_1975.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,24.771,2026-12-06 22:17:51
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- congruence,--congruence=false,59.886,unsat,1.966,2026-12-06 22:18:16
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- sweep,--sweep=false,59.968,unsat,0.364,2026-12-06 22:18:18
+pspace__ndist.a.27485.smt2.cnf,default again,,59.936,unsat,5.868,2026-12-06 22:18:14
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- shrink,--shrink=0,59.886,unsat,5.27,2026-12-06 22:18:18
+log-slicing__bvlshr_1246.smt2.cnf,- rephase,--rephase=0,59.936,unsat,10.372,2026-12-06 22:18:24
+log-slicing__bvlshr_1293.smt2.cnf,- otfs,--otfs=false,59.936,unsat,21.431,2026-12-06 22:18:20
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- congruence,--congruence=false,59.786,unsat,54.051,2026-12-06 22:17:51
+Sage2__bench_5001.smt2.cnf,- chrono,--chrono=0,59.285,sat,12.073,2026-12-06 22:18:34
+log-slicing__bvlshr_1246.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,4.504,2026-12-06 22:18:45
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- minimize,--minimize=false,59.936,unsat,7.006,2026-12-06 22:18:46
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- otfs,--otfs=false,59.886,unsat,4.504,2026-12-06 22:18:50
+log-slicing__bvshl_0930.smt2.cnf,- flush,--flush=false,59.968,unsat,10.259,2026-12-06 22:18:53
+float__mul_03_30_4.smt2.cnf,- transred,--transred=false,59.968,unsat,55.354,2026-12-06 22:18:09
+Sage2__bench_7315.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,14.475,2026-12-06 22:18:54
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- backbone,--backbone=0,59.936,unsat,5.668,2026-12-06 22:19:03
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,0.564,2026-12-06 22:19:09
+Sage2__bench_8817.smt2.cnf,- rephase,--rephase=0,59.75,sat,6.419,2026-12-06 22:19:05
+log-slicing__bvurem_13.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,17.178,2026-12-06 22:19:09
+Sage2__bench_8458.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.586,sat,49.319,2026-12-06 22:18:42
+Sage2__bench_11092.smt2.cnf,- eagersubsume,--eagersubsume=false,59.499,sat,20.18,2026-12-06 22:19:11
+log-slicing__bvashr_0273.smt2.cnf,- stabilize,--stabilize=false,59.984,unsat,1.465,2026-12-06 22:19:31
+log-slicing__bvlshr_0917.smt2.cnf,- probe,--probe=false,59.936,unsat,10.821,2026-12-06 22:19:26
+log-slicing__bvlshr_0682.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,5.754,2026-12-06 22:19:33
+Sage2__bench_7315.smt2.cnf,- shrink,--shrink=0,59.968,unsat,18.676,2026-12-06 22:19:31
+mcm__38.smt2.cnf,- subsume,--subsume=false,59.968,unsat,15.26,2026-12-06 22:19:37
+pspace__ndist.a.27485.smt2.cnf,- vivify,--vivify=false,59.936,unsat,5.918,2026-12-06 22:19:52
+Sage2__bench_1975.smt2.cnf,- vivify,--vivify=false,59.968,timeout,60.044,2026-12-06 22:19:09
+Sage2__bench_15866.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.686,sat,12.173,2026-12-06 22:19:58
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- ternary,--ternary=false,59.484,sat,38.642,2026-12-06 22:19:38
+Sage2__bench_2689.smt2.cnf,- bumpreason,--bumpreason=false,59.749,sat,8.257,2026-12-06 22:20:09
+mcm__85.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,sat,9.171,2026-12-06 22:20:10
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- decompose (ELS),--decompose=false,59.886,unsat,15.727,2026-12-06 22:20:17
+Sage2__bench_11092.smt2.cnf,- flush,--flush=false,59.499,sat,15.877,2026-12-06 22:20:18
+log-slicing__bvshl_0930.smt2.cnf,- transred,--transred=false,59.968,unsat,14.227,2026-12-06 22:20:19
+Sage2__bench_2689.smt2.cnf,default again,,59.749,sat,6.67,2026-12-06 22:20:33
+Sage2__bench_15866.smt2.cnf,- all inprocessing,--inprocessing=false,59.686,sat,8.47,2026-12-06 22:20:34
+log-slicing__bvslt_5000.smt2.cnf,- probe,--probe=false,59.936,unsat,6.418,2026-12-06 22:20:42
+log-slicing__bvashr_0503.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,timeout,60.047,2026-12-06 22:19:50
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- elim,--elim=false --fastelim=false,59.886,unsat,3.668,2026-12-06 22:20:49
+pspace__ndist.a.27485.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,5.755,2026-12-06 22:20:50
+log-slicing__bvashr_0503.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,14.375,2026-12-06 22:20:55
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,default,,59.936,unsat,31.588,2026-12-06 22:20:40
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- probe,--probe=false,59.936,unsat,9.007,2026-12-06 22:21:10
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- otfs,--otfs=false,59.968,unsat,0.364,2026-12-06 22:21:19
+log-slicing__bvashr_0503.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,timeout,60.047,2026-12-06 22:20:33
+log-slicing__bvlshr_0682.smt2.cnf,- transred,--transred=false,59.968,unsat,5.118,2026-12-06 22:21:33
+Sage2__bench_11092.smt2.cnf,- subsume,--subsume=false,59.499,sat,20.514,2026-12-06 22:21:19
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- target,--target=0,59.484,timeout,59.547,2026-12-06 22:20:52
+log-slicing__bvshl_0559.smt2.cnf,- transred,--transred=false,59.936,unsat,3.417,2026-12-06 22:21:52
+Sage2__bench_15866.smt2.cnf,- eagersubsume,--eagersubsume=false,59.686,sat,16.628,2026-12-06 22:21:39
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,23.931,2026-12-06 22:21:40
+log-slicing__bvult_16967.smt2.cnf,- target,--target=0,59.886,timeout,60.052,2026-12-06 22:21:11
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,default,,59.984,unsat,0.114,2026-12-06 22:22:11
+Sage2__bench_14882.smt2.cnf,- lucky,--lucky=false,59.886,sat,20.27,2026-12-06 22:21:55
+Sage2__bench_15866.smt2.cnf,- transred,--transred=false,59.686,sat,18.983,2026-12-06 22:22:11
+Sage2__bench_14882.smt2.cnf,- reluctant,--reluctant=false,59.886,sat,21.784,2026-12-06 22:22:30
+log-slicing__bvslt_13916.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,37.694,2026-12-06 22:22:15
+pspace__ndist.a.26986.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,timeout,60.055,2026-12-06 22:21:55
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- decompose (ELS),--decompose=false,59.484,sat,53.911,2026-12-06 22:22:04
+pspace__ndist.a.27485.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,5.668,2026-12-06 22:22:53
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- vivify,--vivify=false,59.984,unsat,2.252,2026-12-06 22:22:59
+Sage2__bench_10094.smt2.cnf,- ternary,--ternary=false,59.968,unsat,4.416,2026-12-06 22:23:01
+Sage2__bench_7315.smt2.cnf,- rephase,--rephase=0,59.968,unsat,16.761,2026-12-06 22:22:52
+Sage2__bench_10339.smt2.cnf,- vivify,--vivify=false,59.968,unsat,15.512,2026-12-06 22:22:57
+Sage2__bench_15770.smt2.cnf,- rephase,--rephase=0,59.936,unsat,8.17,2026-12-06 22:23:06
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- decompose (ELS),--decompose=false,59.886,unsat,1.865,2026-12-06 22:23:13
+Sage2__bench_15770.smt2.cnf,- congruence,--congruence=false,59.936,unsat,7.788,2026-12-06 22:23:14
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- elim,--elim=false --fastelim=false,59.786,unsat,14.474,2026-12-06 22:23:09
+pspace__ndist.a.26487.smt2.cnf,- probe,--probe=false,59.936,unsat,6.119,2026-12-06 22:23:23
+Sage2__bench_16251.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,8.12,2026-12-06 22:23:21
+pspace__ndist.a.26487.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,18.629,2026-12-06 22:23:15
+Sage2__bench_14977.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,6.919,2026-12-06 22:23:30
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- vivify,--vivify=false,59.968,unsat,0.504,2026-12-06 22:23:37
+log-slicing__bvslt_5000.smt2.cnf,default again,,59.936,unsat,5.218,2026-12-06 22:23:33
+mcm__49.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,15.176,2026-12-06 22:23:39
+fft__Sz512_15128_0.smt2.cnf,- sweep,--sweep=false,59.968,timeout,60.047,2026-12-06 22:22:55
+log-slicing__bvashr_0319.smt2.cnf,- flush,--flush=false,59.968,unsat,2.967,2026-12-06 22:23:55
+log-slicing__bvlshr_1246.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,14.725,2026-12-06 22:23:54
+Sage2__bench_10094.smt2.cnf,- backbone,--backbone=0,59.968,unsat,4.166,2026-12-06 22:24:09
+Sage2__bench_11092.smt2.cnf,- all inprocessing,--inprocessing=false,59.499,sat,7.37,2026-12-06 22:24:13
+float__mul_03_30_4.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,timeout,60.048,2026-12-06 22:23:29
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,default again,,59.484,sat,37.646,2026-12-06 22:23:58
+log-slicing__bvslt_18374.smt2.cnf,- shrink,--shrink=0,59.886,timeout,60.043,2026-12-06 22:23:37
+log-slicing__bvashr_0457.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,2.784,2026-12-06 22:24:37
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- lucky,--lucky=false,59.886,unsat,1.965,2026-12-06 22:24:40
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- backbone,--backbone=0,59.936,unsat,12.759,2026-12-06 22:24:29
+log-slicing__bvashr_0457.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,2.509,2026-12-06 22:24:42
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- subsume,--subsume=false,59.968,unsat,0.364,2026-12-06 22:24:44
+log-slicing__bvlshr_0917.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,10.622,2026-12-06 22:24:36
+fft__Sz512_15128_0.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,sat,35.743,2026-12-06 22:24:20
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,0.414,2026-12-06 22:24:56
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- lucky,--lucky=false,59.786,unsat,13.011,2026-12-06 22:24:45
+log-slicing__bvshl_0930.smt2.cnf,- rephase,--rephase=0,59.968,unsat,18.764,2026-12-06 22:24:42
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- stabilize,--stabilize=false,59.886,unsat,5.504,2026-12-06 22:25:01
+mcm__38.smt2.cnf,- lucky,--lucky=false,59.968,unsat,22.984,2026-12-06 22:24:47
+mcm__49.smt2.cnf,- vivify,--vivify=false,59.936,unsat,14.075,2026-12-06 22:24:56
+log-slicing__bvshl_0559.smt2.cnf,- ternary,--ternary=false,59.936,unsat,4.417,2026-12-06 22:25:10
+mcm__49.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,17.73,2026-12-06 22:24:58
+pspace__ndist.a.26487.smt2.cnf,- subsume,--subsume=false,59.936,unsat,11.674,2026-12-06 22:25:06
+log-slicing__bvsrem_13.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,9.322,2026-12-06 22:25:10
+log-slicing__bvlshr_0541.smt2.cnf,- probe,--probe=false,59.968,unsat,3.51,2026-12-06 22:25:18
+log-slicing__bvlshr_0917.smt2.cnf,- transred,--transred=false,59.936,unsat,10.071,2026-12-06 22:25:15
+log-slicing__bvshl_0930.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,9.921,2026-12-06 22:25:15
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,6.418,2026-12-06 22:25:22
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.886,unsat,5.036,2026-12-06 22:25:25
+Sage2__bench_14977.smt2.cnf,- ternary,--ternary=false,59.968,unsat,7.668,2026-12-06 22:25:30
+Sage2__bench_7315.smt2.cnf,- lucky,--lucky=false,59.968,unsat,22.046,2026-12-06 22:25:19
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,3.366,2026-12-06 22:25:38
+log-slicing__bvashr_0503.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,3.565,2026-12-06 22:25:41
+log-slicing__bvslt_13916.smt2.cnf,- vivify,--vivify=false,59.936,unsat,21.517,2026-12-06 22:25:25
+log-slicing__bvurem_13.smt2.cnf,- minimize,--minimize=false,59.968,unsat,21.268,2026-12-06 22:25:28
+Sage2__bench_5001.smt2.cnf,- ternary,--ternary=false,59.285,sat,12.875,2026-12-06 22:25:49
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,6.787,2026-12-06 22:26:02
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- transred,--transred=false,59.786,unsat,30.526,2026-12-06 22:25:44
+Sage2__bench_14977.smt2.cnf,- otfs,--otfs=false,59.968,unsat,12.724,2026-12-06 22:26:09
+log-slicing__bvshl_0930.smt2.cnf,default,,59.968,unsat,9.758,2026-12-06 22:26:15
+log-slicing__bvshl_0559.smt2.cnf,- vivify,--vivify=false,59.936,unsat,4.535,2026-12-06 22:26:22
+brummayerbiere3__isqrtadd.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,49.539,2026-12-06 22:25:41
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,12.672,2026-12-06 22:26:25
+pspace__ndist.a.20998.smt2.cnf,- minimize,--minimize=false,59.936,unsat,8.006,2026-12-06 22:26:30
+Sage2__bench_16251.smt2.cnf,- minimize,--minimize=false,59.968,unsat,7.821,2026-12-06 22:26:37
+fft__Sz512_15128_0.smt2.cnf,- transred,--transred=false,59.968,timeout,60.048,2026-12-06 22:25:47
+brummayerbiere3__minxor016.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,0.25,2026-12-06 22:26:47
+log-slicing__bvlshr_0682.smt2.cnf,- probe,--probe=false,59.968,unsat,5.118,2026-12-06 22:26:45
+log-slicing__bvlshr_0682.smt2.cnf,- chrono,--chrono=0,59.968,unsat,5.968,2026-12-06 22:26:47
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- congruence,--congruence=false,59.968,unsat,0.314,2026-12-06 22:26:53
+log-slicing__bvslt_13916.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,36.642,2026-12-06 22:26:26
+pspace__ndist.a.27485.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,6.068,2026-12-06 22:27:03
+log-slicing__bvashr_0273.smt2.cnf,- congruence,--congruence=false,59.984,unsat,2.917,2026-12-06 22:27:09
+Sage2__bench_5001.smt2.cnf,- tier recompute,--recomputetier=0,59.285,sat,20.129,2026-12-06 22:26:53
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- target,--target=0,59.886,unsat,2.366,2026-12-06 22:27:14
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- sweep,--sweep=false,59.936,unsat,7.069,2026-12-06 22:27:12
+mcm__38.smt2.cnf,- shrink,--shrink=0,59.968,unsat,8.369,2026-12-06 22:27:16
+pspace__ndist.a.22495.smt2.cnf,- rephase,--rephase=0,59.936,unsat,10.172,2026-12-06 22:27:19
+pspace__ndist.a.20998.smt2.cnf,- shrink,--shrink=0,59.936,unsat,5.368,2026-12-06 22:27:29
+Sage2__bench_7315.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,44.498,2026-12-06 22:26:50
+Sage2__bench_8458.smt2.cnf,- tier recompute,--recomputetier=0,59.586,timeout,59.799,2026-12-06 22:26:38
+log-slicing__bvashr_0319.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,1.753,2026-12-06 22:27:38
+Sage2__bench_11092.smt2.cnf,default again,,59.499,sat,15.877,2026-12-06 22:27:24
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- flush,--flush=false,59.886,unsat,5.786,2026-12-06 22:27:40
+Sage2__bench_2689.smt2.cnf,- shrink,--shrink=0,59.749,sat,11.824,2026-12-06 22:27:35
+Sage2__bench_11092.smt2.cnf,- factor (BVA),--factor=false,59.499,sat,17.928,2026-12-06 22:27:34
+mcm__38.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,10.473,2026-12-06 22:27:46
+Sage2__bench_10339.smt2.cnf,- flush,--flush=false,59.968,unsat,15.327,2026-12-06 22:27:47
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- sweep,--sweep=false,59.786,unsat,26.834,2026-12-06 22:27:40
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- flush,--flush=false,59.886,unsat,2.165,2026-12-06 22:28:07
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- probe,--probe=false,59.936,unsat,19.23,2026-12-06 22:27:52
+pspace__ndist.a.22495.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,12.425,2026-12-06 22:28:02
+Sage2__bench_15770.smt2.cnf,default again,,59.936,unsat,8.17,2026-12-06 22:28:14
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- shrink,--shrink=0,59.968,unsat,0.714,2026-12-06 22:28:23
+log-slicing__bvsrem_13.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,15.513,2026-12-06 22:28:12
+pspace__ndist.a.20998.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,4.367,2026-12-06 22:28:27
+Sage2__bench_15770.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,8.922,2026-12-06 22:28:32
+asp__Fastfood__a3.3.2.asp.smt2.cnf,default again,,59.886,unsat,37.192,2026-12-06 22:28:09
+log-slicing__bvurem_13.smt2.cnf,- subsume,--subsume=false,59.968,unsat,15.175,2026-12-06 22:28:40
+Sage2__bench_1975.smt2.cnf,- probe,--probe=false,59.968,timeout,60.051,2026-12-06 22:27:56
+Sage2__bench_1975.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,36.026,2026-12-06 22:28:23
+Sage2__bench_10094.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,4.503,2026-12-06 22:28:56
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- transred,--transred=false,59.968,unsat,7.618,2026-12-06 22:28:59
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,11.72,2026-12-06 22:28:56
+log-slicing__bvashr_0319.smt2.cnf,- congruence,--congruence=false,59.968,unsat,4.817,2026-12-06 22:29:07
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- minimize,--minimize=false,59.968,unsat,1.465,2026-12-06 22:29:12
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,default again,,59.886,unsat,1.915,2026-12-06 22:29:13
+brummayerbiere3__isqrtadd.smt2.cnf,- otfs,--otfs=false,59.968,unsat,32.484,2026-12-06 22:28:46
+pspace__ndist.a.26986.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,18.927,2026-12-06 22:29:01
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- backbone,--backbone=0,59.984,unsat,0.064,2026-12-06 22:29:20
+log-slicing__bvshl_0559.smt2.cnf,- minimize,--minimize=false,59.936,unsat,6.754,2026-12-06 22:29:15
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- probe,--probe=false,59.968,unsat,0.364,2026-12-06 22:29:22
+pspace__ndist.a.27485.smt2.cnf,- target,--target=0,59.936,unsat,5.718,2026-12-06 22:29:20
+log-slicing__bvslt_5000.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,5.467,2026-12-06 22:29:22
+log-slicing__bvlshr_0917.smt2.cnf,default again,,59.936,unsat,10.722,2026-12-06 22:29:26
+brummayerbiere3__isqrtadd.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,32.29,2026-12-06 22:29:19
+Sage2__bench_14977.smt2.cnf,- minimize,--minimize=false,59.968,unsat,7.788,2026-12-06 22:29:51
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- minimize,--minimize=false,59.936,unsat,25.484,2026-12-06 22:29:36
+log-slicing__bvlshr_0541.smt2.cnf,- flush,--flush=false,59.968,unsat,3.216,2026-12-06 22:30:02
+fft__Sz512_15128_0.smt2.cnf,- shrink,--shrink=0,59.968,timeout,60.049,2026-12-06 22:29:07
+Sage2__bench_7315.smt2.cnf,- ternary,--ternary=false,59.968,unsat,15.473,2026-12-06 22:29:59
+Sage2__bench_10094.smt2.cnf,default,,59.968,unsat,4.667,2026-12-06 22:30:14
+mcm__85.smt2.cnf,- sweep,--sweep=false,59.968,sat,18.928,2026-12-06 22:30:05
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- lucky,--lucky=false,59.886,unsat,1.767,2026-12-06 22:30:24
+Sage2__bench_8458.smt2.cnf,- elim,--elim=false --fastelim=false,59.586,timeout,59.795,2026-12-06 22:29:28
+log-slicing__bvsmod_12.smt2.cnf,default again,,59.984,unsat,9.421,2026-12-06 22:30:26
+Sage2__bench_7315.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,17.378,2026-12-06 22:30:19
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- ternary,--ternary=false,59.936,unsat,5.566,2026-12-06 22:30:35
+Sage2__bench_14977.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,9.071,2026-12-06 22:30:36
+log-slicing__bvshl_0983.smt2.cnf,- transred,--transred=false,59.936,unsat,10.759,2026-12-06 22:30:41
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- flush,--flush=false,59.886,unsat,51.007,2026-12-06 22:30:07
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- reluctant,--reluctant=false,59.786,unsat,35.06,2026-12-06 22:30:28
+log-slicing__bvashr_0503.smt2.cnf,- congruence,--congruence=false,59.968,unsat,17.427,2026-12-06 22:30:46
+log-slicing__bvlshr_0541.smt2.cnf,- ternary,--ternary=false,59.968,unsat,3.268,2026-12-06 22:31:03
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- rephase,--rephase=0,59.936,unsat,17.227,2026-12-06 22:30:51
+log-slicing__bvlshr_0917.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,3.784,2026-12-06 22:31:06
+mcm__49.smt2.cnf,- ternary,--ternary=false,59.936,unsat,15.511,2026-12-06 22:31:03
+Sage2__bench_11275.smt2.cnf,- rephase,--rephase=0,59.686,sat,10.575,2026-12-06 22:31:18
+pspace__ndist.a.26986.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,20.299,2026-12-06 22:31:10
+log-slicing__bvashr_0457.smt2.cnf,- congruence,--congruence=false,59.968,unsat,7.669,2026-12-06 22:31:29
+log-slicing__bvslt_5000.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,7.419,2026-12-06 22:31:30
+log-slicing__bvlshr_0682.smt2.cnf,- rephase,--rephase=0,59.968,unsat,4.968,2026-12-06 22:31:38
+log-slicing__bvlshr_0917.smt2.cnf,- backbone,--backbone=0,59.936,unsat,9.789,2026-12-06 22:31:36
+mcm__38.smt2.cnf,default,,59.968,unsat,10.371,2026-12-06 22:31:43
+log-slicing__bvashr_0273.smt2.cnf,- flush,--flush=false,59.984,unsat,1.032,2026-12-06 22:31:53
+Sage2__bench_7315.smt2.cnf,- otfs,--otfs=false,59.968,unsat,12.071,2026-12-06 22:31:46
+fft__Sz512_15128_0.smt2.cnf,- stabilize,--stabilize=false,59.968,timeout,60.045,2026-12-06 22:30:58
+brummayerbiere3__minxor016.smt2.cnf,- congruence,--congruence=false,59.968,unsat,0.25,2026-12-06 22:31:58
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- factor (BVA),--factor=false,59.886,unsat,4.918,2026-12-06 22:31:58
+log-slicing__bvshl_0930.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,timeout,60.053,2026-12-06 22:31:09
+log-slicing__bvshl_0983.smt2.cnf,- congruence,--congruence=false,59.936,unsat,30.992,2026-12-06 22:32:03
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,0.364,2026-12-06 22:32:34
+pspace__ndist.a.26986.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,29.989,2026-12-06 22:32:09
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- chrono,--chrono=0,59.484,sat,51.712,2026-12-06 22:31:54
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- factor (BVA),--factor=false,59.786,unsat,55.161,2026-12-06 22:31:59
+Sage2__bench_11275.smt2.cnf,- eagersubsume,--eagersubsume=false,59.686,sat,15.044,2026-12-06 22:32:46
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,0.532,2026-12-06 22:33:01
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- backbone,--backbone=0,59.968,unsat,0.714,2026-12-06 22:33:01
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,30.278,2026-12-06 22:32:35
+log-slicing__bvlshr_1293.smt2.cnf,- subsume,--subsume=false,59.936,unsat,9.221,2026-12-06 22:33:02
+Sage2__bench_11092.smt2.cnf,- vivify,--vivify=false,59.499,sat,16.229,2026-12-06 22:33:05
+log-slicing__bvshl_0559.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,3.285,2026-12-06 22:33:21
+log-slicing__bvlshr_1293.smt2.cnf,default,,59.936,unsat,50.292,2026-12-06 22:32:39
+Sage2__bench_10094.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,11.026,2026-12-06 22:33:24
+log-slicing__bvlshr_0682.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,6.771,2026-12-06 22:33:29
+mcm__38.smt2.cnf,- chrono,--chrono=0,59.968,unsat,8.972,2026-12-06 22:33:36
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- elim,--elim=false --fastelim=false,59.886,timeout,60.049,2026-12-06 22:32:54
+mcm__85.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,sat,10.422,2026-12-06 22:33:45
+pspace__ndist.a.26487.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,6.169,2026-12-06 22:33:54
+log-slicing__bvult_16967.smt2.cnf,- factor (BVA),--factor=false,59.886,unsat,50.826,2026-12-06 22:33:11
+Sage2__bench_15770.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,8.506,2026-12-06 22:33:55
+pspace__ndist.a.26986.smt2.cnf,- sweep,--sweep=false,59.936,unsat,5.519,2026-12-06 22:34:04
+Sage2__bench_15770.smt2.cnf,- shrink,--shrink=0,59.936,unsat,9.172,2026-12-06 22:34:02
+Sage2__bench_10094.smt2.cnf,- lucky,--lucky=false,59.968,unsat,5.218,2026-12-06 22:34:11
+Sage2__bench_11092.smt2.cnf,- sweep,--sweep=false,59.499,sat,17.928,2026-12-06 22:34:00
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- chrono,--chrono=0,59.936,unsat,45.036,2026-12-06 22:33:35
+log-slicing__bvsmod_12.smt2.cnf,- backbone,--backbone=0,59.984,unsat,10.471,2026-12-06 22:34:17
+pspace__ndist.a.20998.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,6.669,2026-12-06 22:34:27
+log-slicing__bvsmod_12.smt2.cnf,- lucky,--lucky=false,59.984,unsat,8.82,2026-12-06 22:34:34
+log-slicing__bvult_16967.smt2.cnf,default again,,59.886,timeout,60.046,2026-12-06 22:34:09
+brummayerbiere3__minxor016.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,0.314,2026-12-06 22:35:09
+log-slicing__bvlshr_0682.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,4.917,2026-12-06 22:35:10
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- ternary,--ternary=false,59.984,unsat,0.114,2026-12-06 22:35:14
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- subsume,--subsume=false,59.936,timeout,60.045,2026-12-06 22:34:18
+mcm__38.smt2.cnf,- stabilize,--stabilize=false,59.968,timeout,60.052,2026-12-06 22:34:20
+Sage2__bench_8458.smt2.cnf,- congruence,--congruence=false,59.586,sat,41.948,2026-12-06 22:34:43
+log-slicing__bvslt_5000.smt2.cnf,- shrink,--shrink=0,59.936,unsat,4.285,2026-12-06 22:35:20
+log-slicing__bvlshr_1246.smt2.cnf,- target,--target=0,59.936,unsat,3.916,2026-12-06 22:35:24
+log-slicing__bvurem_13.smt2.cnf,- chrono,--chrono=0,59.968,unsat,16.762,2026-12-06 22:35:18
+Sage2__bench_14977.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,13.012,2026-12-06 22:35:25
+log-slicing__bvashr_0503.smt2.cnf,- chrono,--chrono=0,59.968,unsat,10.29,2026-12-06 22:35:28
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- minimize,--minimize=false,59.786,unsat,38.643,2026-12-06 22:35:35
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- all inprocessing,--inprocessing=false,59.786,timeout,59.801,2026-12-06 22:35:15
+log-slicing__bvashr_0503.smt2.cnf,- sweep,--sweep=false,59.968,unsat,12.009,2026-12-06 22:36:14
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,default again,,59.968,unsat,0.504,2026-12-06 22:36:26
+log-slicing__bvurem_13.smt2.cnf,- ternary,--ternary=false,59.968,unsat,20.328,2026-12-06 22:36:13
+log-slicing__bvult_16967.smt2.cnf,- rephase,--rephase=0,59.886,unsat,56.555,2026-12-06 22:35:39
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- transred,--transred=false,59.886,unsat,1.465,2026-12-06 22:36:34
+Sage2__bench_1975.smt2.cnf,- ternary,--ternary=false,59.968,timeout,60.051,2026-12-06 22:35:38
+Sage2__bench_8817.smt2.cnf,- deduplicate,--deduplicate=false,59.75,sat,4.666,2026-12-06 22:36:38
+brummayerbiere3__minxor016.smt2.cnf,- target,--target=0,59.968,unsat,0.25,2026-12-06 22:36:42
+log-slicing__bvsrem_13.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,9.171,2026-12-06 22:36:35
+pspace__ndist.a.26986.smt2.cnf,- backbone,--backbone=0,59.936,unsat,21.43,2026-12-06 22:36:27
+Sage2__bench_15770.smt2.cnf,- vivify,--vivify=false,59.936,unsat,8.87,2026-12-06 22:36:43
+log-slicing__bvshl_0930.smt2.cnf,- probe,--probe=false,59.968,unsat,11.322,2026-12-06 22:36:48
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- decompose (ELS),--decompose=false,59.886,unsat,1.365,2026-12-06 22:37:00
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,0.516,2026-12-06 22:37:01
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- bumpreason,--bumpreason=false,59.984,unsat,2.366,2026-12-06 22:37:02
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- target,--target=0,59.786,unsat,23.882,2026-12-06 22:36:44
+brummayerbiere3__isqrtadd.smt2.cnf,- probe,--probe=false,59.968,unsat,36.529,2026-12-06 22:36:35
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,default,,59.968,unsat,0.504,2026-12-06 22:37:12
+Sage2__bench_2689.smt2.cnf,- transred,--transred=false,59.749,sat,6.418,2026-12-06 22:37:12
+pspace__ndist.a.27485.smt2.cnf,- otfs,--otfs=false,59.936,unsat,5.77,2026-12-06 22:37:19
+log-slicing__bvurem_13.smt2.cnf,default again,,59.968,unsat,16.376,2026-12-06 22:37:08
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- stabilize,--stabilize=false,59.886,unsat,1.915,2026-12-06 22:37:24
+log-slicing__bvlshr_1293.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,10.507,2026-12-06 22:37:25
+log-slicing__bvslt_5000.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,9.118,2026-12-06 22:37:26
+log-slicing__bvslt_13916.smt2.cnf,- congruence,--congruence=false,59.936,unsat,47.201,2026-12-06 22:37:04
+log-slicing__bvshl_0983.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,timeout,60.048,2026-12-06 22:36:52
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- flush,--flush=false,59.984,unsat,2.215,2026-12-06 22:37:51
+log-slicing__bvashr_0319.smt2.cnf,- transred,--transred=false,59.968,unsat,2.783,2026-12-06 22:37:53
+Sage2__bench_10094.smt2.cnf,- vivify,--vivify=false,59.968,unsat,4.504,2026-12-06 22:37:52
+log-slicing__bvashr_0273.smt2.cnf,- subsume,--subsume=false,59.984,unsat,0.965,2026-12-06 22:37:56
+log-slicing__bvsmod_12.smt2.cnf,- stabilize,--stabilize=false,59.984,unsat,7.72,2026-12-06 22:37:56
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- stabilize,--stabilize=false,59.786,unsat,31.689,2026-12-06 22:37:35
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- shrink,--shrink=0,59.968,unsat,0.614,2026-12-06 22:38:07
+log-slicing__bvashr_0457.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,2.916,2026-12-06 22:38:07
+mcm__38.smt2.cnf,- probe,--probe=false,59.968,unsat,14.325,2026-12-06 22:37:57
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- sweep,--sweep=false,59.886,unsat,1.165,2026-12-06 22:38:10
+log-slicing__bvlshr_0541.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,3.253,2026-12-06 22:38:11
+log-slicing__bvlshr_0541.smt2.cnf,- backbone,--backbone=0,59.968,unsat,3.366,2026-12-06 22:38:15
+Sage2__bench_8458.smt2.cnf,- lucky,--lucky=false,59.586,sat,49.305,2026-12-06 22:37:36
+Sage2__bench_7315.smt2.cnf,- probe,--probe=false,59.968,unsat,21.329,2026-12-06 22:38:04
+Sage2__bench_2689.smt2.cnf,- deduplicate,--deduplicate=false,59.749,sat,7.17,2026-12-06 22:38:25
+log-slicing__bvshl_0983.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,10.724,2026-12-06 22:38:32
+Sage2__bench_10094.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,4.918,2026-12-06 22:38:43
+Sage2__bench_8458.smt2.cnf,- otfs,--otfs=false,59.586,timeout,59.804,2026-12-06 22:38:12
+Sage2__bench_8458.smt2.cnf,default,,59.586,sat,55.512,2026-12-06 22:38:18
+log-slicing__bvult_16967.smt2.cnf,- sweep,--sweep=false,59.886,unsat,52.578,2026-12-06 22:38:25
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- factor (BVA),--factor=false,59.886,unsat,1.866,2026-12-06 22:39:18
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- rephase,--rephase=0,59.968,unsat,0.364,2026-12-06 22:39:20
+mcm__49.smt2.cnf,- rephase,--rephase=0,59.936,unsat,10.222,2026-12-06 22:39:11
+Sage2__bench_8817.smt2.cnf,- all inprocessing,--inprocessing=false,59.75,sat,3.116,2026-12-06 22:39:22
+mcm__85.smt2.cnf,- lucky,--lucky=false,59.968,sat,8.571,2026-12-06 22:39:20
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,default,,59.968,unsat,0.464,2026-12-06 22:39:29
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- otfs,--otfs=false,59.984,unsat,2.216,2026-12-06 22:39:29
+pspace__ndist.a.27485.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,5.536,2026-12-06 22:39:31
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- congruence,--congruence=false,59.886,unsat,1.165,2026-12-06 22:39:37
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- rephase,--rephase=0,59.936,unsat,20.878,2026-12-06 22:39:25
+mcm__85.smt2.cnf,- bumpreason,--bumpreason=false,59.968,timeout,60.05,2026-12-06 22:38:48
+log-slicing__bvslt_5000.smt2.cnf,- target,--target=0,59.936,unsat,5.117,2026-12-06 22:39:46
+log-slicing__bvurem_13.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,18.73,2026-12-06 22:39:38
+log-slicing__bvsrem_13.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,9.368,2026-12-06 22:39:48
+float__mul_03_30_4.smt2.cnf,default again,,59.968,unsat,46.148,2026-12-06 22:39:14
+mcm__49.smt2.cnf,- congruence,--congruence=false,59.936,unsat,11.273,2026-12-06 22:39:51
+Sage2__bench_10094.smt2.cnf,- rephase,--rephase=0,59.968,unsat,7.069,2026-12-06 22:39:57
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- flush,--flush=false,59.984,unsat,0.114,2026-12-06 22:40:04
+log-slicing__bvshl_0559.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,3.216,2026-12-06 22:40:02
+Sage2__bench_15770.smt2.cnf,- chrono,--chrono=0,59.936,unsat,8.37,2026-12-06 22:39:57
+Sage2__bench_8817.smt2.cnf,- transred,--transred=false,59.75,sat,7.471,2026-12-06 22:40:04
+log-slicing__bvshl_0983.smt2.cnf,default again,,59.936,unsat,9.759,2026-12-06 22:40:05
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,6.538,2026-12-06 22:40:15
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,default again,,59.984,unsat,2.033,2026-12-06 22:40:21
+log-slicing__bvshl_0930.smt2.cnf,- target,--target=0,59.968,unsat,13.076,2026-12-06 22:40:11
+log-slicing__bvlshr_0682.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,2.666,2026-12-06 22:40:24
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- decompose (ELS),--decompose=false,59.786,unsat,18.179,2026-12-06 22:40:26
+pspace__ndist.a.27485.smt2.cnf,default,,59.936,unsat,5.669,2026-12-06 22:40:44
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- backbone,--backbone=0,59.886,unsat,59.912,2026-12-06 22:40:00
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,default,,59.968,unsat,0.464,2026-12-06 22:41:00
+Sage2__bench_8458.smt2.cnf,- decompose (ELS),--decompose=false,59.586,sat,40.249,2026-12-06 22:40:24
+Sage2__bench_10094.smt2.cnf,- shrink,--shrink=0,59.968,unsat,4.817,2026-12-06 22:41:00
+mcm__85.smt2.cnf,- decompose (ELS),--decompose=false,59.968,timeout,60.047,2026-12-06 22:40:05
+log-slicing__bvashr_0319.smt2.cnf,- backbone,--backbone=0,59.968,unsat,2.716,2026-12-06 22:41:05
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- probe,--probe=false,59.984,unsat,2.116,2026-12-06 22:41:05
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- chrono,--chrono=0,59.886,unsat,10.123,2026-12-06 22:41:07
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- reluctant,--reluctant=false,59.786,unsat,15.877,2026-12-06 22:41:08
+float__mul_03_30_4.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,43.949,2026-12-06 22:40:50
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- flush,--flush=false,59.968,unsat,0.464,2026-12-06 22:41:34
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- minimize,--minimize=false,59.886,unsat,1.365,2026-12-06 22:41:34
+pspace__ndist.a.26986.smt2.cnf,default again,,59.936,unsat,19.229,2026-12-06 22:41:17
+brummayerbiere3__isqrtadd.smt2.cnf,- lucky,--lucky=false,59.968,unsat,33.191,2026-12-06 22:41:05
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,5.217,2026-12-06 22:41:38
+pspace__ndist.a.26487.smt2.cnf,- target,--target=0,59.936,unsat,11.372,2026-12-06 22:41:36
+Sage2__bench_15866.smt2.cnf,- ternary,--ternary=false,59.686,sat,9.972,2026-12-06 22:41:47
+log-slicing__bvsmod_12.smt2.cnf,- bumpreason,--bumpreason=false,59.984,unsat,11.016,2026-12-06 22:41:57
+brummayerbiere3__isqrtadd.smt2.cnf,default again,,59.968,unsat,34.64,2026-12-06 22:41:37
+mcm__38.smt2.cnf,- otfs,--otfs=false,59.968,unsat,10.372,2026-12-06 22:42:08
+log-slicing__bvlshr_1246.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,timeout,60.052,2026-12-06 22:41:23
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- flush,--flush=false,59.968,unsat,0.5,2026-12-06 22:42:24
+log-slicing__bvslt_5000.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,9.97,2026-12-06 22:42:19
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- factor (BVA),--factor=false,59.886,unsat,1.215,2026-12-06 22:42:29
+log-slicing__bvslt_13916.smt2.cnf,- transred,--transred=false,59.936,unsat,28.274,2026-12-06 22:42:11
+log-slicing__bvlshr_1293.smt2.cnf,- vivify,--vivify=false,59.936,timeout,60.05,2026-12-06 22:41:43
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- lucky,--lucky=false,59.936,unsat,13.171,2026-12-06 22:42:43
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.984,unsat,2.165,2026-12-06 22:42:56
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- sweep,--sweep=false,59.984,unsat,20.833,2026-12-06 22:42:40
+pspace__ndist.a.20998.smt2.cnf,- lucky,--lucky=false,59.936,unsat,4.467,2026-12-06 22:42:59
+Sage2__bench_2689.smt2.cnf,- congruence,--congruence=false,59.749,sat,4.618,2026-12-06 22:43:03
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- sweep,--sweep=false,59.968,unsat,0.364,2026-12-06 22:43:08
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,0.314,2026-12-06 22:43:08
+Sage2__bench_8458.smt2.cnf,- transred,--transred=false,59.586,timeout,59.793,2026-12-06 22:42:24
+fft__Sz512_15128_0.smt2.cnf,- backbone,--backbone=0,59.968,timeout,60.052,2026-12-06 22:42:30
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.484,sat,35.194,2026-12-06 22:43:00
+Sage2__bench_1975.smt2.cnf,default,,59.968,unsat,37.896,2026-12-06 22:43:08
+Sage2__bench_11092.smt2.cnf,- probe,--probe=false,59.499,sat,26.023,2026-12-06 22:43:24
+Sage2__bench_16251.smt2.cnf,default,,59.968,unsat,8.508,2026-12-06 22:43:50
+pspace__ndist.a.26986.smt2.cnf,- subsume,--subsume=false,59.936,unsat,33.085,2026-12-06 22:43:46
+mcm__85.smt2.cnf,- tier recompute,--recomputetier=0,59.968,sat,51.154,2026-12-06 22:43:36
+log-slicing__bvlshr_1293.smt2.cnf,- congruence,--congruence=false,59.936,timeout,60.052,2026-12-06 22:43:30
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- backbone,--backbone=0,59.886,unsat,4.317,2026-12-06 22:44:27
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- transred,--transred=false,59.886,unsat,4.668,2026-12-06 22:44:30
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- congruence,--congruence=false,59.936,unsat,15.477,2026-12-06 22:44:19
+log-slicing__bvashr_0503.smt2.cnf,- target,--target=0,59.968,unsat,7.92,2026-12-06 22:44:35
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- vivify,--vivify=false,59.886,unsat,2.259,2026-12-06 22:44:43
+mcm__49.smt2.cnf,- shrink,--shrink=0,59.936,unsat,12.574,2026-12-06 22:44:35
+mcm__38.smt2.cnf,- vivify,--vivify=false,59.968,unsat,16.676,2026-12-06 22:44:31
+log-slicing__bvlshr_0541.smt2.cnf,- vivify,--vivify=false,59.968,unsat,3.285,2026-12-06 22:44:45
+log-slicing__bvashr_0319.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,1.215,2026-12-06 22:44:48
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,default again,,59.886,unsat,1.865,2026-12-06 22:44:49
+mcm__85.smt2.cnf,- stabilize,--stabilize=false,59.968,sat,55.007,2026-12-06 22:43:58
+Sage2__bench_16251.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,8.273,2026-12-06 22:44:48
+log-slicing__bvsmod_12.smt2.cnf,- deduplicate,--deduplicate=false,59.984,unsat,9.92,2026-12-06 22:44:51
+mcm__49.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,14.875,2026-12-06 22:44:47
+log-slicing__bvshl_0559.smt2.cnf,- target,--target=0,59.936,unsat,8.169,2026-12-06 22:44:57
+log-slicing__bvurem_13.smt2.cnf,- shrink,--shrink=0,59.968,unsat,16.676,2026-12-06 22:45:02
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- subsume,--subsume=false,59.886,unsat,1.415,2026-12-06 22:45:19
+log-slicing__bvashr_0273.smt2.cnf,- all inprocessing,--inprocessing=false,59.984,unsat,31.026,2026-12-06 22:45:05
+Sage2__bench_7315.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,26.182,2026-12-06 22:45:20
+log-slicing__bvult_16967.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.886,unsat,55.453,2026-12-06 22:44:53
+Sage2__bench_15770.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,8.07,2026-12-06 22:45:49
+fft__Sz512_15128_0.smt2.cnf,- congruence,--congruence=false,59.968,timeout,60.043,2026-12-06 22:45:01
+Sage2__bench_11092.smt2.cnf,default,,59.499,sat,15.678,2026-12-06 22:45:46
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- target,--target=0,59.936,unsat,30.189,2026-12-06 22:45:36
+Sage2__bench_15866.smt2.cnf,- stabilize,--stabilize=false,59.686,sat,17.83,2026-12-06 22:46:02
+Sage2__bench_15866.smt2.cnf,- target,--target=0,59.686,sat,14.076,2026-12-06 22:46:06
+pspace__ndist.a.26487.smt2.cnf,- backbone,--backbone=0,59.936,unsat,6.005,2026-12-06 22:46:20
+log-slicing__bvslt_13916.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,26.788,2026-12-06 22:46:01
+Sage2__bench_16251.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,8.013,2026-12-06 22:46:20
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,0.282,2026-12-06 22:46:28
+log-slicing__bvlshr_0541.smt2.cnf,- target,--target=0,59.968,unsat,3.567,2026-12-06 22:46:28
+Sage2__bench_8458.smt2.cnf,- probe,--probe=false,59.586,sat,46.598,2026-12-06 22:45:57
+mcm__49.smt2.cnf,- otfs,--otfs=false,59.936,unsat,17.928,2026-12-06 22:46:28
+Sage2__bench_10339.smt2.cnf,- ternary,--ternary=false,59.968,unsat,15.827,2026-12-06 22:46:31
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- shrink,--shrink=0,59.968,unsat,0.214,2026-12-06 22:46:47
+log-slicing__bvashr_0319.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,2.665,2026-12-06 22:46:47
+Sage2__bench_16251.smt2.cnf,- ternary,--ternary=false,59.968,unsat,7.971,2026-12-06 22:46:44
+log-slicing__bvslt_13916.smt2.cnf,- backbone,--backbone=0,59.936,unsat,29.638,2026-12-06 22:46:26
+Sage2__bench_14977.smt2.cnf,- subsume,--subsume=false,59.968,unsat,22.33,2026-12-06 22:46:51
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,28.553,2026-12-06 22:46:46
+Sage2__bench_7315.smt2.cnf,- minimize,--minimize=false,59.968,unsat,26.335,2026-12-06 22:46:56
+brummayerbiere3__isqrtadd.smt2.cnf,- sweep,--sweep=false,59.968,unsat,37.044,2026-12-06 22:46:50
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- reluctant,--reluctant=false,59.886,unsat,2.465,2026-12-06 22:47:27
+log-slicing__bvslt_13916.smt2.cnf,- chrono,--chrono=0,59.936,timeout,60.048,2026-12-06 22:47:14
+fft__Sz512_15128_0.smt2.cnf,- decompose (ELS),--decompose=false,59.968,timeout,60.052,2026-12-06 22:47:14
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- stabilize,--stabilize=false,59.984,unsat,0.114,2026-12-06 22:48:14
+log-slicing__bvslt_18374.smt2.cnf,- backbone,--backbone=0,59.886,timeout,60.051,2026-12-06 22:47:22
+mcm__38.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,10.623,2026-12-06 22:48:15
+log-slicing__bvslt_18374.smt2.cnf,- decompose (ELS),--decompose=false,59.886,timeout,60.05,2026-12-06 22:47:30
+Sage2__bench_10339.smt2.cnf,- probe,--probe=false,59.968,unsat,18.477,2026-12-06 22:48:14
+log-slicing__bvlshr_0917.smt2.cnf,- sweep,--sweep=false,59.936,unsat,10.423,2026-12-06 22:48:22
+Sage2__bench_10339.smt2.cnf,default again,,59.968,unsat,15.176,2026-12-06 22:48:30
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- ternary,--ternary=false,59.886,unsat,1.267,2026-12-06 22:48:45
+mcm__49.smt2.cnf,default,,59.936,unsat,14.177,2026-12-06 22:48:32
+Sage2__bench_11092.smt2.cnf,- rephase,--rephase=0,59.499,sat,24.236,2026-12-06 22:48:25
+log-slicing__bvashr_0457.smt2.cnf,- minimize,--minimize=false,59.968,unsat,4.004,2026-12-06 22:48:46
+Sage2__bench_10094.smt2.cnf,- subsume,--subsume=false,59.968,unsat,5.505,2026-12-06 22:48:47
+Sage2__bench_2689.smt2.cnf,- sweep,--sweep=false,59.749,sat,6.47,2026-12-06 22:48:50
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- chrono,--chrono=0,59.984,unsat,2.216,2026-12-06 22:48:57
+log-slicing__bvsmod_12.smt2.cnf,- flush,--flush=false,59.984,unsat,9.222,2026-12-06 22:48:52
+Sage2__bench_14882.smt2.cnf,- vivify,--vivify=false,59.886,sat,30.643,2026-12-06 22:48:49
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- probe,--probe=false,59.484,sat,54.161,2026-12-06 22:48:33
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- target,--target=0,59.936,unsat,30.242,2026-12-06 22:48:59
+Sage2__bench_10339.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,15.176,2026-12-06 22:49:20
+Sage2__bench_10339.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,18.98,2026-12-06 22:49:27
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,default,,59.786,unsat,53.294,2026-12-06 22:49:01
+log-slicing__bvslt_5000.smt2.cnf,- sweep,--sweep=false,59.936,unsat,6.118,2026-12-06 22:49:55
+log-slicing__bvslt_13916.smt2.cnf,- otfs,--otfs=false,59.936,unsat,32.139,2026-12-06 22:49:29
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- ternary,--ternary=false,59.968,unsat,0.314,2026-12-06 22:50:01
+log-slicing__bvlshr_1293.smt2.cnf,- lucky,--lucky=false,59.936,unsat,39.529,2026-12-06 22:49:35
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- rephase,--rephase=0,59.968,unsat,0.414,2026-12-06 22:50:15
+log-slicing__bvshl_0559.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,6.117,2026-12-06 22:50:15
+Sage2__bench_8458.smt2.cnf,- rephase,--rephase=0,59.586,sat,38.741,2026-12-06 22:49:46
+log-slicing__bvlshr_0541.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,3.117,2026-12-06 22:50:21
+brummayerbiere3__isqrtadd.smt2.cnf,- rephase,--rephase=0,59.968,unsat,31.275,2026-12-06 22:50:01
+fft__Sz512_15128_0.smt2.cnf,- target,--target=0,59.968,timeout,60.035,2026-12-06 22:50:01
+log-slicing__bvashr_0319.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,42.648,2026-12-06 22:50:24
+pspace__ndist.a.22495.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,12.474,2026-12-06 22:51:07
+fft__Sz512_15128_0.smt2.cnf,- deduplicate,--deduplicate=false,59.968,timeout,60.053,2026-12-06 22:50:24
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- stabilize,--stabilize=false,59.984,unsat,2.033,2026-12-06 22:51:24
+log-slicing__bvashr_0319.smt2.cnf,default again,,59.968,unsat,2.768,2026-12-06 22:51:27
+pspace__ndist.a.26487.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,timeout,60.049,2026-12-06 22:50:32
+pspace__ndist.a.26986.smt2.cnf,- rephase,--rephase=0,59.936,unsat,6.755,2026-12-06 22:51:32
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- shrink,--shrink=0,59.936,unsat,12.925,2026-12-06 22:51:29
+log-slicing__bvult_16967.smt2.cnf,- backbone,--backbone=0,59.886,unsat,53.825,2026-12-06 22:51:01
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- flush,--flush=false,59.886,unsat,1.415,2026-12-06 22:51:55
+log-slicing__bvlshr_0541.smt2.cnf,- chrono,--chrono=0,59.968,unsat,4.818,2026-12-06 22:51:57
+log-slicing__bvlshr_0541.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,2.966,2026-12-06 22:52:02
+Sage2__bench_11092.smt2.cnf,- lucky,--lucky=false,59.499,sat,26.137,2026-12-06 22:51:42
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- decompose (ELS),--decompose=false,59.786,timeout,59.803,2026-12-06 22:51:20
+Sage2__bench_10094.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,3.616,2026-12-06 22:52:19
+log-slicing__bvlshr_1293.smt2.cnf,- shrink,--shrink=0,59.936,unsat,20.775,2026-12-06 22:52:04
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- all inprocessing,--inprocessing=false,59.886,unsat,1.915,2026-12-06 22:52:25
+log-slicing__bvashr_0319.smt2.cnf,- shrink,--shrink=0,59.968,unsat,1.465,2026-12-06 22:52:27
+pspace__ndist.a.22495.smt2.cnf,- minimize,--minimize=false,59.936,timeout,60.05,2026-12-06 22:51:39
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- probe,--probe=false,59.936,unsat,41.152,2026-12-06 22:52:08
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- sweep,--sweep=false,59.886,unsat,4.004,2026-12-06 22:52:49
+Sage2__bench_7315.smt2.cnf,default again,,59.968,unsat,15.428,2026-12-06 22:52:39
+log-slicing__bvashr_0273.smt2.cnf,- chrono,--chrono=0,59.984,unsat,2.752,2026-12-06 22:52:53
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- subsume,--subsume=false,59.886,unsat,4.968,2026-12-06 22:52:56
+pspace__ndist.a.26986.smt2.cnf,- congruence,--congruence=false,59.936,unsat,19.682,2026-12-06 22:52:54
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,13.542,2026-12-06 22:53:01
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- sweep,--sweep=false,59.984,unsat,0.064,2026-12-06 22:53:15
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- minimize,--minimize=false,59.968,unsat,0.464,2026-12-06 22:53:15
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- transred,--transred=false,59.484,sat,54.666,2026-12-06 22:52:23
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- elim,--elim=false --fastelim=false,59.886,unsat,3.967,2026-12-06 22:53:18
+log-slicing__bvlshr_0541.smt2.cnf,- congruence,--congruence=false,59.968,unsat,9.04,2026-12-06 22:53:15
+Sage2__bench_10339.smt2.cnf,- backbone,--backbone=0,59.968,unsat,12.175,2026-12-06 22:53:14
+log-slicing__bvslt_18374.smt2.cnf,- eagersubsume,--eagersubsume=false,59.886,timeout,60.055,2026-12-06 22:52:29
+Sage2__bench_14882.smt2.cnf,- bumpreason,--bumpreason=false,59.886,sat,16.878,2026-12-06 22:53:22
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- otfs,--otfs=false,59.936,unsat,21.018,2026-12-06 22:53:29
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- tier recompute,--recomputetier=0,59.484,sat,55.659,2026-12-06 22:53:26
+log-slicing__bvslt_18374.smt2.cnf,- congruence,--congruence=false,59.886,unsat,58.613,2026-12-06 22:53:24
+fft__Sz512_15128_0.smt2.cnf,- factor (BVA),--factor=false,59.968,sat,34.943,2026-12-06 22:53:50
+log-slicing__bvult_16967.smt2.cnf,- deduplicate,--deduplicate=false,59.886,unsat,46.9,2026-12-06 22:53:38
+log-slicing__bvashr_0457.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,3.256,2026-12-06 22:54:23
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- decompose (ELS),--decompose=false,59.984,unsat,2.315,2026-12-06 22:54:25
+pspace__ndist.a.22495.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,4.217,2026-12-06 22:54:27
+Sage2__bench_16251.smt2.cnf,- vivify,--vivify=false,59.968,unsat,8.971,2026-12-06 22:54:26
+log-slicing__bvsrem_13.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,12.924,2026-12-06 22:54:25
+pspace__ndist.a.27485.smt2.cnf,- minimize,--minimize=false,59.936,unsat,5.868,2026-12-06 22:54:35
+pspace__ndist.a.26487.smt2.cnf,- minimize,--minimize=false,59.936,unsat,5.756,2026-12-06 22:54:38
+mcm__49.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,16.013,2026-12-06 22:54:31
+log-slicing__bvslt_13916.smt2.cnf,default again,,59.936,unsat,28.185,2026-12-06 22:54:22
+log-slicing__bvslt_5000.smt2.cnf,- chrono,--chrono=0,59.936,unsat,9.772,2026-12-06 22:54:41
+Sage2__bench_2689.smt2.cnf,- backbone,--backbone=0,59.749,sat,5.786,2026-12-06 22:54:51
+log-slicing__bvsrem_13.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,10.072,2026-12-06 22:54:50
+mcm__38.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,13.261,2026-12-06 22:54:47
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,default again,,59.984,unsat,0.064,2026-12-06 22:55:00
+Sage2__bench_16251.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,7.006,2026-12-06 22:55:01
+log-slicing__bvsmod_12.smt2.cnf,- decompose (ELS),--decompose=false,59.984,unsat,9.758,2026-12-06 22:55:08
+log-slicing__bvlshr_0682.smt2.cnf,- backbone,--backbone=0,59.968,unsat,5.168,2026-12-06 22:55:17
+pspace__ndist.a.20998.smt2.cnf,- backbone,--backbone=0,59.936,unsat,7.121,2026-12-06 22:55:22
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- all inprocessing,--inprocessing=false,59.786,timeout,59.807,2026-12-06 22:54:44
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- eagersubsume,--eagersubsume=false,59.984,unsat,2.115,2026-12-06 22:55:44
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- shrink,--shrink=0,59.968,unsat,0.364,2026-12-06 22:55:46
+log-slicing__bvslt_5000.smt2.cnf,- backbone,--backbone=0,59.936,unsat,5.067,2026-12-06 22:55:46
+Sage2__bench_8458.smt2.cnf,- shrink,--shrink=0,59.586,sat,56.015,2026-12-06 22:54:57
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- flush,--flush=false,59.786,unsat,53.258,2026-12-06 22:55:00
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,default,,59.936,unsat,5.068,2026-12-06 22:55:53
+log-slicing__bvlshr_1246.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,7.22,2026-12-06 22:55:53
+mcm__38.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,10.373,2026-12-06 22:55:51
+log-slicing__bvshl_0559.smt2.cnf,- probe,--probe=false,59.936,unsat,5.286,2026-12-06 22:56:00
+Sage2__bench_14977.smt2.cnf,- flush,--flush=false,59.968,unsat,8.257,2026-12-06 22:55:58
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- transred,--transred=false,59.936,unsat,5.118,2026-12-06 22:56:02
+log-slicing__bvlshr_1293.smt2.cnf,default again,,59.936,unsat,47.045,2026-12-06 22:55:30
+pspace__ndist.a.26986.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,19.517,2026-12-06 22:56:06
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- minimize,--minimize=false,59.936,unsat,22.483,2026-12-06 22:56:06
+log-slicing__bvurem_13.smt2.cnf,- target,--target=0,59.968,unsat,16.878,2026-12-06 22:56:17
+log-slicing__bvsmod_12.smt2.cnf,- ternary,--ternary=false,59.984,unsat,10.473,2026-12-06 22:56:28
+log-slicing__bvslt_13916.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,35.056,2026-12-06 22:56:07
+Sage2__bench_10339.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,11.474,2026-12-06 22:56:34
+log-slicing__bvsrem_13.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,10.01,2026-12-06 22:56:39
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- flush,--flush=false,59.484,sat,32.642,2026-12-06 22:56:25
+pspace__ndist.a.26487.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,5.619,2026-12-06 22:56:58
+log-slicing__bvurem_13.smt2.cnf,- transred,--transred=false,59.968,unsat,18.299,2026-12-06 22:56:49
+Sage2__bench_8817.smt2.cnf,- congruence,--congruence=false,59.75,sat,5.419,2026-12-06 22:57:07
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,3.018,2026-12-06 22:57:13
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,35.029,2026-12-06 22:56:42
+log-slicing__bvashr_0503.smt2.cnf,- lucky,--lucky=false,59.968,unsat,15.763,2026-12-06 22:57:04
+Sage2__bench_16251.smt2.cnf,- lucky,--lucky=false,59.968,unsat,7.571,2026-12-06 22:57:17
+log-slicing__bvsmod_12.smt2.cnf,- eagersubsume,--eagersubsume=false,59.984,unsat,9.221,2026-12-06 22:57:19
+Sage2__bench_8817.smt2.cnf,- probe,--probe=false,59.75,sat,9.423,2026-12-06 22:57:25
+log-slicing__bvult_16967.smt2.cnf,- lucky,--lucky=false,59.886,unsat,51.161,2026-12-06 22:56:45
+brummayerbiere3__minxor016.smt2.cnf,- rephase,--rephase=0,59.968,unsat,0.282,2026-12-06 22:57:36
+pspace__ndist.a.20998.smt2.cnf,- vivify,--vivify=false,59.936,unsat,10.525,2026-12-06 22:57:34
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- vivify,--vivify=false,59.886,unsat,3.617,2026-12-06 22:57:45
+pspace__ndist.a.27485.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,5.319,2026-12-06 22:57:48
+brummayerbiere3__minxor016.smt2.cnf,- probe,--probe=false,59.968,unsat,0.25,2026-12-06 22:57:53
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,18.129,2026-12-06 22:57:36
+Sage2__bench_8817.smt2.cnf,default,,59.75,sat,5.536,2026-12-06 22:57:54
+log-slicing__bvlshr_1246.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,7.969,2026-12-06 22:57:55
+log-slicing__bvsmod_12.smt2.cnf,- sweep,--sweep=false,59.984,unsat,10.722,2026-12-06 22:57:59
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- rephase,--rephase=0,59.786,timeout,59.802,2026-12-06 22:57:16
+mcm__49.smt2.cnf,- transred,--transred=false,59.936,unsat,15.225,2026-12-06 22:58:03
+fft__Sz512_15128_0.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,sat,17.627,2026-12-06 22:58:10
+float__mul_03_30_4.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,timeout,60.041,2026-12-06 22:57:29
+log-slicing__bvslt_5000.smt2.cnf,- subsume,--subsume=false,59.936,unsat,7.37,2026-12-06 22:58:29
+Sage2__bench_11275.smt2.cnf,- subsume,--subsume=false,59.686,sat,16.178,2026-12-06 22:58:28
+Sage2__bench_11275.smt2.cnf,- vivify,--vivify=false,59.686,sat,10.421,2026-12-06 22:58:44
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- vivify,--vivify=false,59.886,unsat,1.865,2026-12-06 22:58:54
+log-slicing__bvashr_0319.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,2.866,2026-12-06 22:58:56
+Sage2__bench_1975.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,47.201,2026-12-06 22:58:18
+log-slicing__bvlshr_1293.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,timeout,60.054,2026-12-06 22:58:15
+log-slicing__bvlshr_1246.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,timeout,60.052,2026-12-06 22:58:36
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- tier recompute,--recomputetier=0,59.984,unsat,0.064,2026-12-06 22:59:36
+log-slicing__bvashr_0457.smt2.cnf,- rephase,--rephase=0,59.968,unsat,3.316,2026-12-06 22:59:36
+Sage2__bench_11092.smt2.cnf,- transred,--transred=false,59.499,sat,25.134,2026-12-06 22:59:15
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- tier recompute,--recomputetier=0,59.886,unsat,1.365,2026-12-06 22:59:39
+Sage2__bench_14977.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,5.012,2026-12-06 22:59:41
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,0.464,2026-12-06 22:59:46
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- chrono,--chrono=0,59.786,unsat,48.608,2026-12-06 22:58:59
+Sage2__bench_8458.smt2.cnf,- deduplicate,--deduplicate=false,59.586,sat,44.748,2026-12-06 22:59:05
+log-slicing__bvlshr_0541.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,3.116,2026-12-06 22:59:50
+Sage2__bench_15866.smt2.cnf,- factor (BVA),--factor=false,59.686,sat,10.122,2026-12-06 22:59:46
+log-slicing__bvurem_13.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,18.929,2026-12-06 22:59:41
+Sage2__bench_2689.smt2.cnf,- tier recompute,--recomputetier=0,59.749,sat,6.87,2026-12-06 22:59:53
+log-slicing__bvashr_0503.smt2.cnf,- ternary,--ternary=false,59.968,unsat,10.824,2026-12-06 22:59:56
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- flush,--flush=false,59.886,unsat,1.783,2026-12-06 23:00:07
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- target,--target=0,59.886,unsat,42.037,2026-12-06 22:59:48
+log-slicing__bvlshr_1246.smt2.cnf,- probe,--probe=false,59.936,unsat,6.068,2026-12-06 23:00:30
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- probe,--probe=false,59.968,unsat,0.5,2026-12-06 23:00:36
+Sage2__bench_1975.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,37.064,2026-12-06 23:00:00
+log-slicing__bvshl_0559.smt2.cnf,- backbone,--backbone=0,59.936,unsat,4.668,2026-12-06 23:00:36
+log-slicing__bvshl_0559.smt2.cnf,- congruence,--congruence=false,59.936,unsat,7.772,2026-12-06 23:00:37
+log-slicing__bvslt_18374.smt2.cnf,- deduplicate,--deduplicate=false,59.886,unsat,50.708,2026-12-06 23:00:09
+log-slicing__bvult_16967.smt2.cnf,- decompose (ELS),--decompose=false,59.886,timeout,60.048,2026-12-06 23:00:00
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- target,--target=0,59.936,unsat,4.254,2026-12-06 23:01:00
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- shrink,--shrink=0,59.936,unsat,8.471,2026-12-06 23:01:00
+Sage2__bench_10094.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,4.754,2026-12-06 23:01:04
+Sage2__bench_2689.smt2.cnf,default,,59.749,sat,6.47,2026-12-06 23:01:08
+Sage2__bench_5001.smt2.cnf,- decompose (ELS),--decompose=false,59.285,sat,8.274,2026-12-06 23:01:09
+Sage2__bench_15866.smt2.cnf,- tier recompute,--recomputetier=0,59.686,sat,10.525,2026-12-06 23:01:17
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- lucky,--lucky=false,59.484,sat,53.661,2026-12-06 23:00:41
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,default again,,59.968,unsat,0.464,2026-12-06 23:01:34
+log-slicing__bvlshr_1293.smt2.cnf,- minimize,--minimize=false,59.936,unsat,21.55,2026-12-06 23:01:15
+Sage2__bench_1975.smt2.cnf,- rephase,--rephase=0,59.968,timeout,60.052,2026-12-06 23:00:45
+Sage2__bench_14882.smt2.cnf,- flush,--flush=false,59.886,sat,17.766,2026-12-06 23:01:35
+log-slicing__bvslt_13916.smt2.cnf,- flush,--flush=false,59.936,unsat,26.689,2026-12-06 23:01:27
+log-slicing__bvslt_13916.smt2.cnf,- lucky,--lucky=false,59.936,unsat,21.982,2026-12-06 23:01:36
+Sage2__bench_11092.smt2.cnf,- congruence,--congruence=false,59.499,sat,13.042,2026-12-06 23:01:54
+Sage2__bench_15770.smt2.cnf,- target,--target=0,59.936,unsat,8.919,2026-12-06 23:01:58
+log-slicing__bvshl_0983.smt2.cnf,- target,--target=0,59.936,unsat,9.822,2026-12-06 23:02:07
+log-slicing__bvsmod_12.smt2.cnf,- vivify,--vivify=false,59.984,unsat,10.871,2026-12-06 23:02:07
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- factor (BVA),--factor=false,59.886,unsat,2.166,2026-12-06 23:02:18
+pspace__ndist.a.27485.smt2.cnf,- shrink,--shrink=0,59.936,unsat,7.773,2026-12-06 23:02:17
+log-slicing__bvashr_0273.smt2.cnf,- vivify,--vivify=false,59.984,unsat,1.114,2026-12-06 23:02:25
+Sage2__bench_8458.smt2.cnf,- backbone,--backbone=0,59.586,sat,49.036,2026-12-06 23:01:45
+mcm__38.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,11.173,2026-12-06 23:02:26
+log-slicing__bvslt_18374.smt2.cnf,- bumpreason,--bumpreason=false,59.886,unsat,49.402,2026-12-06 23:01:53
+Sage2__bench_5001.smt2.cnf,- backbone,--backbone=0,59.285,sat,8.043,2026-12-06 23:02:42
+Sage2__bench_11275.smt2.cnf,- target,--target=0,59.686,sat,8.821,2026-12-06 23:02:50
+float__mul_03_30_4.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,44.037,2026-12-06 23:02:20
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- shrink,--shrink=0,59.936,unsat,11.01,2026-12-06 23:02:59
+log-slicing__bvashr_0273.smt2.cnf,- eagersubsume,--eagersubsume=false,59.984,unsat,1.115,2026-12-06 23:03:10
+log-slicing__bvsmod_12.smt2.cnf,- transred,--transred=false,59.984,unsat,9.258,2026-12-06 23:03:04
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.886,unsat,40.9,2026-12-06 23:02:34
+Sage2__bench_16251.smt2.cnf,- flush,--flush=false,59.968,unsat,8.42,2026-12-06 23:03:15
+pspace__ndist.a.22495.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,13.624,2026-12-06 23:03:13
+Sage2__bench_14882.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.886,sat,17.531,2026-12-06 23:03:11
+log-slicing__bvlshr_0541.smt2.cnf,- minimize,--minimize=false,59.968,unsat,5.919,2026-12-06 23:03:29
+log-slicing__bvlshr_1246.smt2.cnf,- chrono,--chrono=0,59.936,timeout,60.054,2026-12-06 23:02:37
+Sage2__bench_5001.smt2.cnf,- lucky,--lucky=false,59.285,sat,9.071,2026-12-06 23:03:35
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- transred,--transred=false,59.936,unsat,24.833,2026-12-06 23:03:44
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,47.157,2026-12-06 23:03:23
+log-slicing__bvlshr_1246.smt2.cnf,- transred,--transred=false,59.936,unsat,7.12,2026-12-06 23:04:08
+Sage2__bench_8817.smt2.cnf,- flush,--flush=false,59.75,sat,5.62,2026-12-06 23:04:10
+Sage2__bench_16251.smt2.cnf,- sweep,--sweep=false,59.968,unsat,7.037,2026-12-06 23:04:16
+log-slicing__bvashr_0319.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,56.115,2026-12-06 23:03:27
+log-slicing__bvashr_0457.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,9.42,2026-12-06 23:04:16
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,3.216,2026-12-06 23:04:23
+log-slicing__bvlshr_0541.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,3.268,2026-12-06 23:04:25
+log-slicing__bvlshr_1246.smt2.cnf,- vivify,--vivify=false,59.936,unsat,6.719,2026-12-06 23:04:23
+log-slicing__bvlshr_0917.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,timeout,60.05,2026-12-06 23:03:37
+mcm__85.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,sat,9.823,2026-12-06 23:04:30
+Sage2__bench_10339.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,13.075,2026-12-06 23:04:28
+Sage2__bench_2689.smt2.cnf,- target,--target=0,59.749,sat,6.97,2026-12-06 23:04:37
+Sage2__bench_14882.smt2.cnf,- target,--target=0,59.886,sat,20.768,2026-12-06 23:04:41
+pspace__ndist.a.27485.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,39.95,2026-12-06 23:04:26
+pspace__ndist.a.22495.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,5.218,2026-12-06 23:05:02
+pspace__ndist.a.27485.smt2.cnf,- backbone,--backbone=0,59.936,unsat,5.567,2026-12-06 23:05:07
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,0.364,2026-12-06 23:05:13
+fft__Sz512_15128_0.smt2.cnf,- flush,--flush=false,59.968,sat,35.896,2026-12-06 23:04:40
+Sage2__bench_2689.smt2.cnf,- rephase,--rephase=0,59.749,sat,7.57,2026-12-06 23:05:13
+Sage2__bench_14882.smt2.cnf,- deduplicate,--deduplicate=false,59.886,sat,18.271,2026-12-06 23:05:06
+Sage2__bench_16251.smt2.cnf,- shrink,--shrink=0,59.968,unsat,9.221,2026-12-06 23:05:16
+log-slicing__bvlshr_0682.smt2.cnf,- vivify,--vivify=false,59.968,unsat,4.866,2026-12-06 23:05:25
+log-slicing__bvlshr_0682.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,timeout,60.048,2026-12-06 23:04:44
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,7.918,2026-12-06 23:05:44
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- decompose (ELS),--decompose=false,59.984,unsat,0.064,2026-12-06 23:05:52
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- backbone,--backbone=0,59.936,unsat,27.334,2026-12-06 23:05:30
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,default,,59.936,unsat,15.675,2026-12-06 23:05:52
+Sage2__bench_11092.smt2.cnf,- tier recompute,--recomputetier=0,59.499,sat,21.982,2026-12-06 23:05:57
+log-slicing__bvshl_0559.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,timeout,60.049,2026-12-06 23:05:21
+pspace__ndist.a.20998.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,timeout,60.05,2026-12-06 23:05:24
+log-slicing__bvashr_0319.smt2.cnf,- rephase,--rephase=0,59.968,unsat,1.215,2026-12-06 23:06:24
+Sage2__bench_11275.smt2.cnf,- otfs,--otfs=false,59.686,sat,20.681,2026-12-06 23:06:08
+mcm__85.smt2.cnf,- flush,--flush=false,59.968,sat,10.422,2026-12-06 23:06:25
+log-slicing__bvlshr_0682.smt2.cnf,default,,59.968,unsat,4.668,2026-12-06 23:06:36
+brummayerbiere3__isqrtadd.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,33.5,2026-12-06 23:06:28
+log-slicing__bvslt_13916.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,27.79,2026-12-06 23:06:41
+pspace__ndist.a.20998.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,6.971,2026-12-06 23:07:02
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- bumpreason,--bumpreason=false,59.786,unsat,49.009,2026-12-06 23:06:21
+pspace__ndist.a.22495.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,unsat,51.958,2026-12-06 23:06:19
+log-slicing__bvashr_0457.smt2.cnf,- vivify,--vivify=false,59.968,unsat,2.466,2026-12-06 23:07:11
+log-slicing__bvslt_5000.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,7.12,2026-12-06 23:07:09
+pspace__ndist.a.26487.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,5.668,2026-12-06 23:07:13
+log-slicing__bvshl_0930.smt2.cnf,- backbone,--backbone=0,59.968,unsat,10.073,2026-12-06 23:07:10
+log-slicing__bvlshr_0682.smt2.cnf,default again,,59.968,unsat,4.718,2026-12-06 23:07:16
+Sage2__bench_10094.smt2.cnf,- probe,--probe=false,59.968,unsat,3.617,2026-12-06 23:07:19
+log-slicing__bvsrem_13.smt2.cnf,- sweep,--sweep=false,59.968,unsat,9.422,2026-12-06 23:07:20
+pspace__ndist.a.26986.smt2.cnf,- flush,--flush=false,59.936,unsat,18.728,2026-12-06 23:07:23
+brummayerbiere3__minxor016.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,0.266,2026-12-06 23:07:41
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- all inprocessing,--inprocessing=false,59.886,unsat,2.166,2026-12-06 23:07:42
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- tier recompute,--recomputetier=0,59.984,unsat,2.466,2026-12-06 23:07:44
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- target,--target=0,59.886,unsat,1.365,2026-12-06 23:07:46
+log-slicing__bvslt_18374.smt2.cnf,- probe,--probe=false,59.886,unsat,48.01,2026-12-06 23:07:08
+pspace__ndist.a.22495.smt2.cnf,- backbone,--backbone=0,59.936,unsat,12.174,2026-12-06 23:07:48
+Sage2__bench_15770.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,7.263,2026-12-06 23:07:56
+log-slicing__bvlshr_1293.smt2.cnf,- chrono,--chrono=0,59.936,unsat,34.745,2026-12-06 23:07:29
+Sage2__bench_15770.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,5.167,2026-12-06 23:08:04
+log-slicing__bvshl_0983.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,9.42,2026-12-06 23:08:00
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- reluctant,--reluctant=false,59.984,unsat,2.518,2026-12-06 23:08:09
+Sage2__bench_15770.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,8.069,2026-12-06 23:08:04
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- probe,--probe=false,59.886,unsat,3.917,2026-12-06 23:08:09
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,4.669,2026-12-06 23:08:13
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- subsume,--subsume=false,59.484,timeout,59.558,2026-12-06 23:07:21
+Sage2__bench_11275.smt2.cnf,- shrink,--shrink=0,59.686,sat,10.58,2026-12-06 23:08:11
+Sage2__bench_15866.smt2.cnf,- chrono,--chrono=0,59.686,sat,9.072,2026-12-06 23:08:18
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,default,,59.984,unsat,2.065,2026-12-06 23:08:27
+log-slicing__bvshl_0930.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,12.261,2026-12-06 23:08:20
+Sage2__bench_10339.smt2.cnf,- transred,--transred=false,59.968,unsat,16.765,2026-12-06 23:08:22
+mcm__85.smt2.cnf,- subsume,--subsume=false,59.968,sat,36.942,2026-12-06 23:08:29
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- sweep,--sweep=false,59.484,sat,54.514,2026-12-06 23:08:12
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- otfs,--otfs=false,59.968,unsat,0.614,2026-12-06 23:09:07
+Sage2__bench_1975.smt2.cnf,- backbone,--backbone=0,59.968,unsat,38.246,2026-12-06 23:08:39
+log-slicing__bvshl_0930.smt2.cnf,- minimize,--minimize=false,59.968,unsat,11.624,2026-12-06 23:09:06
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- backbone,--backbone=0,59.984,unsat,2.115,2026-12-06 23:09:18
+log-slicing__bvashr_0273.smt2.cnf,- minimize,--minimize=false,59.984,unsat,1.616,2026-12-06 23:09:20
+log-slicing__bvshl_0930.smt2.cnf,- sweep,--sweep=false,59.968,unsat,15.278,2026-12-06 23:09:07
+Sage2__bench_5001.smt2.cnf,- congruence,--congruence=false,59.285,sat,10.973,2026-12-06 23:09:17
+log-slicing__bvashr_0457.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,timeout,60.042,2026-12-06 23:08:33
+log-slicing__bvshl_0559.smt2.cnf,- shrink,--shrink=0,59.936,unsat,5.118,2026-12-06 23:09:28
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- congruence,--congruence=false,59.936,unsat,16.229,2026-12-06 23:09:23
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- probe,--probe=false,59.968,unsat,0.501,2026-12-06 23:09:39
+log-slicing__bvlshr_0917.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,7.668,2026-12-06 23:09:33
+log-slicing__bvshl_0559.smt2.cnf,- sweep,--sweep=false,59.936,unsat,5.718,2026-12-06 23:09:39
+log-slicing__bvashr_0273.smt2.cnf,- transred,--transred=false,59.984,unsat,1.114,2026-12-06 23:09:45
+pspace__ndist.a.26487.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,unsat,25.183,2026-12-06 23:09:40
+log-slicing__bvlshr_1246.smt2.cnf,- lucky,--lucky=false,59.936,unsat,33.892,2026-12-06 23:09:33
+log-slicing__bvashr_0273.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.984,unsat,1.115,2026-12-06 23:10:07
+log-slicing__bvult_16967.smt2.cnf,- vivify,--vivify=false,59.886,unsat,49.252,2026-12-06 23:09:21
+log-slicing__bvlshr_1293.smt2.cnf,- target,--target=0,59.936,unsat,7.42,2026-12-06 23:10:05
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- congruence,--congruence=false,59.984,unsat,3.417,2026-12-06 23:10:13
+brummayerbiere3__isqrtadd.smt2.cnf,- flush,--flush=false,59.968,unsat,34.991,2026-12-06 23:09:46
+brummayerbiere3__minxor016.smt2.cnf,- lucky,--lucky=false,59.968,unsat,0.282,2026-12-06 23:10:21
+Sage2__bench_5001.smt2.cnf,- target,--target=0,59.285,sat,13.526,2026-12-06 23:10:08
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,12.261,2026-12-06 23:10:21
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- reluctant,--reluctant=false,59.984,unsat,0.064,2026-12-06 23:10:34
+Sage2__bench_8817.smt2.cnf,- target,--target=0,59.75,sat,5.218,2026-12-06 23:10:34
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- ternary,--ternary=false,59.786,unsat,26.737,2026-12-06 23:10:16
+pspace__ndist.a.26487.smt2.cnf,- flush,--flush=false,59.936,unsat,5.869,2026-12-06 23:10:39
+brummayerbiere3__minxor016.smt2.cnf,- flush,--flush=false,59.968,unsat,0.282,2026-12-06 23:10:45
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,5.255,2026-12-06 23:10:43
+pspace__ndist.a.27485.smt2.cnf,- lucky,--lucky=false,59.936,unsat,5.537,2026-12-06 23:10:48
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- ternary,--ternary=false,59.886,unsat,43.566,2026-12-06 23:10:11
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- subsume,--subsume=false,59.968,unsat,0.314,2026-12-06 23:10:54
+log-slicing__bvshl_0930.smt2.cnf,- ternary,--ternary=false,59.968,unsat,13.576,2026-12-06 23:10:45
+log-slicing__bvashr_0273.smt2.cnf,default again,,59.984,unsat,1.032,2026-12-06 23:10:59
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- vivify,--vivify=false,59.936,unsat,7.371,2026-12-06 23:10:54
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- sweep,--sweep=false,59.886,unsat,1.916,2026-12-06 23:11:01
+log-slicing__bvashr_0457.smt2.cnf,- target,--target=0,59.968,unsat,4.368,2026-12-06 23:11:00
+log-slicing__bvsmod_12.smt2.cnf,- elim,--elim=false --fastelim=false,59.984,unsat,9.872,2026-12-06 23:10:55
+Sage2__bench_10094.smt2.cnf,- transred,--transred=false,59.968,unsat,4.067,2026-12-06 23:11:03
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- ternary,--ternary=false,59.968,unsat,0.414,2026-12-06 23:11:07
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- decompose (ELS),--decompose=false,59.886,unsat,46.711,2026-12-06 23:10:22
+pspace__ndist.a.27485.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,5.419,2026-12-06 23:11:04
+log-slicing__bvshl_0983.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,8.421,2026-12-06 23:11:04
+Sage2__bench_14977.smt2.cnf,default,,59.968,unsat,7.921,2026-12-06 23:11:10
+log-slicing__bvsmod_12.smt2.cnf,- otfs,--otfs=false,59.984,unsat,9.572,2026-12-06 23:11:08
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- subsume,--subsume=false,59.968,unsat,0.501,2026-12-06 23:11:17
+log-slicing__bvsrem_13.smt2.cnf,default again,,59.968,unsat,9.171,2026-12-06 23:11:13
+pspace__ndist.a.22495.smt2.cnf,- chrono,--chrono=0,59.936,unsat,16.727,2026-12-06 23:11:08
+pspace__ndist.a.26986.smt2.cnf,- target,--target=0,59.936,unsat,5.754,2026-12-06 23:11:22
+log-slicing__bvashr_0503.smt2.cnf,- shrink,--shrink=0,59.968,unsat,12.123,2026-12-06 23:11:18
+log-slicing__bvslt_5000.smt2.cnf,- congruence,--congruence=false,59.936,unsat,6.254,2026-12-06 23:11:28
+log-slicing__bvslt_5000.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,unsat,6.319,2026-12-06 23:11:30
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,default again,,59.936,unsat,15.013,2026-12-06 23:11:24
+Sage2__bench_15866.smt2.cnf,- flush,--flush=false,59.686,sat,10.071,2026-12-06 23:11:34
+log-slicing__bvlshr_0917.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,10.72,2026-12-06 23:11:36
+log-slicing__bvshl_0983.smt2.cnf,- probe,--probe=false,59.936,unsat,9.722,2026-12-06 23:11:39
+log-slicing__bvlshr_0682.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,2.466,2026-12-06 23:11:49
+log-slicing__bvsmod_12.smt2.cnf,- probe,--probe=false,59.984,unsat,9.87,2026-12-06 23:11:44
+pspace__ndist.a.26986.smt2.cnf,- ternary,--ternary=false,59.936,unsat,5.419,2026-12-06 23:11:52
+Sage2__bench_7315.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,15.176,2026-12-06 23:11:47
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,0.266,2026-12-06 23:12:02
+pspace__ndist.a.22495.smt2.cnf,- stabilize,--stabilize=false,59.936,unsat,6.119,2026-12-06 23:11:57
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,default,,59.936,unsat,12.976,2026-12-06 23:12:03
+log-slicing__bvlshr_0917.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,timeout,60.052,2026-12-06 23:11:18
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- deduplicate,--deduplicate=false,59.786,unsat,28.739,2026-12-06 23:11:54
+log-slicing__bvlshr_1246.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,5.87,2026-12-06 23:12:18
+log-slicing__bvshl_0930.smt2.cnf,- otfs,--otfs=false,59.968,unsat,15.763,2026-12-06 23:12:16
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- congruence,--congruence=false,59.968,unsat,0.414,2026-12-06 23:12:32
+Sage2__bench_15770.smt2.cnf,- subsume,--subsume=false,59.936,unsat,21.276,2026-12-06 23:12:23
+Sage2__bench_7315.smt2.cnf,- backbone,--backbone=0,59.968,unsat,18.581,2026-12-06 23:12:32
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- deduplicate,--deduplicate=false,59.484,sat,50.405,2026-12-06 23:12:02
+Sage2__bench_14882.smt2.cnf,- congruence,--congruence=false,59.886,sat,30.943,2026-12-06 23:12:24
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- transred,--transred=false,59.968,unsat,4.004,2026-12-06 23:12:53
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- sweep,--sweep=false,59.936,unsat,15.178,2026-12-06 23:12:44
+Sage2__bench_15866.smt2.cnf,- minimize,--minimize=false,59.686,sat,8.119,2026-12-06 23:12:55
+pspace__ndist.a.20998.smt2.cnf,- target,--target=0,59.936,unsat,5.219,2026-12-06 23:13:03
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.786,unsat,23.522,2026-12-06 23:12:51
+log-slicing__bvlshr_0682.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,4.618,2026-12-06 23:13:14
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- target,--target=0,59.886,unsat,3.917,2026-12-06 23:13:19
+Sage2__bench_1975.smt2.cnf,- minimize,--minimize=false,59.968,timeout,60.052,2026-12-06 23:12:57
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,default again,,59.968,unsat,0.414,2026-12-06 23:13:57
+log-slicing__bvlshr_1293.smt2.cnf,- elim,--elim=false --fastelim=false,59.936,timeout,60.046,2026-12-06 23:12:59
+log-slicing__bvult_16967.smt2.cnf,- flush,--flush=false,59.886,unsat,52.611,2026-12-06 23:13:08
+log-slicing__bvashr_0319.smt2.cnf,- subsume,--subsume=false,59.968,unsat,2.283,2026-12-06 23:13:59
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- probe,--probe=false,59.886,unsat,2.165,2026-12-06 23:14:01
+pspace__ndist.a.26487.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,5.763,2026-12-06 23:14:01
+log-slicing__bvult_16967.smt2.cnf,- all inprocessing,--inprocessing=false,59.886,timeout,60.051,2026-12-06 23:13:23
+log-slicing__bvshl_0559.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,2.866,2026-12-06 23:14:23
+Sage2__bench_10339.smt2.cnf,- chrono,--chrono=0,59.968,unsat,19.382,2026-12-06 23:14:07
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- sweep,--sweep=false,59.936,unsat,25.635,2026-12-06 23:14:04
+log-slicing__bvshl_0983.smt2.cnf,- flush,--flush=false,59.936,unsat,9.822,2026-12-06 23:14:26
+pspace__ndist.a.26487.smt2.cnf,- rephase,--rephase=0,59.936,unsat,12.975,2026-12-06 23:14:26
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,0.314,2026-12-06 23:14:39
+float__mul_03_30_4.smt2.cnf,default,,59.968,unsat,45.405,2026-12-06 23:13:57
+bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf,- target,--target=0,59.936,unsat,13.926,2026-12-06 23:14:36
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,5.919,2026-12-06 23:14:50
+Sage2__bench_14882.smt2.cnf,- sweep,--sweep=false,59.886,sat,29.389,2026-12-06 23:14:29
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- ternary,--ternary=false,59.936,unsat,9.723,2026-12-06 23:14:59
+log-slicing__bvult_16967.smt2.cnf,- shrink,--shrink=0,59.886,unsat,32.54,2026-12-06 23:14:43
+Sage2__bench_10094.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,4.117,2026-12-06 23:15:15
+Sage2__bench_15770.smt2.cnf,- sweep,--sweep=false,59.936,unsat,7.038,2026-12-06 23:15:19
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,default,,59.786,unsat,22.683,2026-12-06 23:15:08
+brummayerbiere3__minxor016.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,0.25,2026-12-06 23:15:31
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- rephase,--rephase=0,59.886,unsat,36.845,2026-12-06 23:14:55
+log-slicing__bvashr_0273.smt2.cnf,- bumpreason,--bumpreason=false,59.984,unsat,2.166,2026-12-06 23:15:32
+float__mul_03_30_4.smt2.cnf,- shrink,--shrink=0,59.968,timeout,60.049,2026-12-06 23:14:39
+Sage2__bench_5001.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.285,sat,10.673,2026-12-06 23:15:31
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,4.968,2026-12-06 23:15:39
+Sage2__bench_7315.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,23.932,2026-12-06 23:15:26
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- minimize,--minimize=false,59.968,unsat,0.314,2026-12-06 23:15:50
+log-slicing__bvshl_0559.smt2.cnf,default,,59.936,unsat,3.367,2026-12-06 23:15:51
+log-slicing__bvashr_0273.smt2.cnf,- otfs,--otfs=false,59.984,unsat,1.251,2026-12-06 23:15:54
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- shrink,--shrink=0,59.786,unsat,7.118,2026-12-06 23:15:55
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- congruence,--congruence=false,59.886,unsat,42.542,2026-12-06 23:15:42
+Sage2__bench_14882.smt2.cnf,- stabilize,--stabilize=false,59.886,timeout,60.048,2026-12-06 23:15:34
+log-slicing__bvshl_0930.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,16.477,2026-12-06 23:16:25
+float__mul_03_30_4.smt2.cnf,- bumpreason,--bumpreason=false,59.968,timeout,60.054,2026-12-06 23:15:44
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,4.167,2026-12-06 23:16:41
+pspace__ndist.a.26986.smt2.cnf,- minimize,--minimize=false,59.936,unsat,5.87,2026-12-06 23:16:44
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- backbone,--backbone=0,59.484,sat,49.91,2026-12-06 23:16:02
+log-slicing__bvlshr_1293.smt2.cnf,- rephase,--rephase=0,59.936,unsat,19.299,2026-12-06 23:16:35
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- congruence,--congruence=false,59.968,unsat,0.614,2026-12-06 23:16:54
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- rephase,--rephase=0,59.886,unsat,2.502,2026-12-06 23:16:52
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,0.314,2026-12-06 23:16:55
+log-slicing__bvsrem_13.smt2.cnf,- shrink,--shrink=0,59.968,unsat,9.039,2026-12-06 23:16:50
+Sage2__bench_7315.smt2.cnf,- sweep,--sweep=false,59.968,unsat,11.925,2026-12-06 23:16:54
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- minimize,--minimize=false,59.886,unsat,3.366,2026-12-06 23:17:06
+Sage2__bench_14882.smt2.cnf,- decompose (ELS),--decompose=false,59.886,sat,15.977,2026-12-06 23:17:10
+Sage2__bench_8458.smt2.cnf,default again,,59.586,sat,47.501,2026-12-06 23:16:45
+Sage2__bench_8458.smt2.cnf,- bumpreason,--bumpreason=false,59.586,sat,46.252,2026-12-06 23:16:55
+Sage2__bench_14977.smt2.cnf,- congruence,--congruence=false,59.968,unsat,7.969,2026-12-06 23:17:41
+log-slicing__bvshl_0930.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,timeout,60.046,2026-12-06 23:16:59
+Sage2__bench_16251.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,12.872,2026-12-06 23:17:49
+Sage2__bench_16251.smt2.cnf,- backbone,--backbone=0,59.968,unsat,8.536,2026-12-06 23:17:59
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,default,,59.886,unsat,1.115,2026-12-06 23:18:08
+Sage2__bench_14977.smt2.cnf,default again,,59.968,unsat,8.219,2026-12-06 23:18:02
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- bumpreason,--bumpreason=false,59.984,unsat,0.064,2026-12-06 23:18:10
+log-slicing__bvshl_0983.smt2.cnf,- vivify,--vivify=false,59.936,unsat,11.973,2026-12-06 23:18:10
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,default again,,59.968,unsat,0.364,2026-12-06 23:18:22
+mcm__85.smt2.cnf,- minimize,--minimize=false,59.968,timeout,60.043,2026-12-06 23:17:26
+Sage2__bench_1975.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,timeout,60.044,2026-12-06 23:17:33
+log-slicing__bvashr_0319.smt2.cnf,- target,--target=0,59.968,unsat,2.502,2026-12-06 23:18:33
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- rephase,--rephase=0,59.984,unsat,0.064,2026-12-06 23:18:35
+log-slicing__bvlshr_0541.smt2.cnf,default again,,59.968,unsat,3.117,2026-12-06 23:18:35
+pspace__ndist.a.26986.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,18.379,2026-12-06 23:18:26
+Sage2__bench_14882.smt2.cnf,- all inprocessing,--inprocessing=false,59.886,sat,23.232,2026-12-06 23:18:23
+log-slicing__bvashr_0273.smt2.cnf,- lucky,--lucky=false,59.984,unsat,1.715,2026-12-06 23:18:46
+log-slicing__bvlshr_0682.smt2.cnf,- minimize,--minimize=false,59.968,unsat,6.011,2026-12-06 23:18:44
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.786,unsat,46.602,2026-12-06 23:18:09
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- ternary,--ternary=false,59.936,unsat,26.437,2026-12-06 23:18:38
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,0.314,2026-12-06 23:19:05
+pspace__ndist.a.26986.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,18.231,2026-12-06 23:18:56
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,default again,,59.786,unsat,26.131,2026-12-06 23:18:50
+pspace__ndist.a.22495.smt2.cnf,- vivify,--vivify=false,59.936,unsat,9.221,2026-12-06 23:19:14
+Sage2__bench_16251.smt2.cnf,- target,--target=0,59.968,unsat,9.319,2026-12-06 23:19:16
+log-slicing__bvshl_0930.smt2.cnf,- shrink,--shrink=0,59.968,unsat,4.617,2026-12-06 23:19:23
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- ternary,--ternary=false,59.886,unsat,4.817,2026-12-06 23:19:26
+Sage2__bench_1975.smt2.cnf,- sweep,--sweep=false,59.968,unsat,31.025,2026-12-06 23:19:05
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- reluctant,--reluctant=false,59.484,sat,50.32,2026-12-06 23:18:48
+Sage2__bench_14977.smt2.cnf,- decompose (ELS),--decompose=false,59.968,unsat,8.87,2026-12-06 23:19:30
+mcm__49.smt2.cnf,default again,,59.936,unsat,12.76,2026-12-06 23:19:28
+log-slicing__bvslt_5000.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,6.819,2026-12-06 23:19:39
+mcm__49.smt2.cnf,- flush,--flush=false,59.936,unsat,12.423,2026-12-06 23:19:36
+log-slicing__bvshl_0983.smt2.cnf,- ternary,--ternary=false,59.936,unsat,10.922,2026-12-06 23:19:38
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- transred,--transred=false,59.968,unsat,10.006,2026-12-06 23:19:40
+Sage2__bench_16251.smt2.cnf,- probe,--probe=false,59.968,unsat,9.219,2026-12-06 23:19:46
+log-slicing__bvsrem_13.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,9.421,2026-12-06 23:19:49
+mcm__49.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,12.222,2026-12-06 23:19:49
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- congruence,--congruence=false,59.968,unsat,0.501,2026-12-06 23:20:01
+Sage2__bench_7315.smt2.cnf,- vivify,--vivify=false,59.968,unsat,14.758,2026-12-06 23:19:50
+log-slicing__bvlshr_1246.smt2.cnf,- bumpreason,--bumpreason=false,59.936,unsat,6.968,2026-12-06 23:20:05
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,unsat,28.886,2026-12-06 23:19:58
+mcm__49.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,unsat,19.381,2026-12-06 23:20:12
+pspace__ndist.a.20998.smt2.cnf,- tier recompute,--recomputetier=0,59.936,unsat,6.219,2026-12-06 23:20:31
+log-slicing__bvashr_0503.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,12.224,2026-12-06 23:20:27
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- probe,--probe=false,59.968,unsat,0.414,2026-12-06 23:20:40
+pspace__ndist.a.20998.smt2.cnf,- ternary,--ternary=false,59.936,unsat,3.366,2026-12-06 23:20:38
+Sage2__bench_2689.smt2.cnf,- ternary,--ternary=false,59.749,sat,5.919,2026-12-06 23:20:40
+bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf,- chrono,--chrono=0,59.886,unsat,5.505,2026-12-06 23:20:41
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- subsume,--subsume=false,59.984,timeout,60.041,2026-12-06 23:19:55
+float__mul_03_30_4.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,54.459,2026-12-06 23:20:01
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- target,--target=0,59.968,unsat,1.164,2026-12-06 23:20:55
+pspace__ndist.a.27485.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,5.168,2026-12-06 23:20:56
+log-slicing__bvshl_0930.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,9.972,2026-12-06 23:20:57
+pspace__ndist.a.27485.smt2.cnf,- ternary,--ternary=false,59.936,unsat,5.168,2026-12-06 23:21:07
+Sage2__bench_11092.smt2.cnf,- target,--target=0,59.499,sat,14.277,2026-12-06 23:21:01
+log-slicing__bvsrem_13.smt2.cnf,- subsume,--subsume=false,59.968,unsat,8.756,2026-12-06 23:21:12
+log-slicing__bvashr_0503.smt2.cnf,- backbone,--backbone=0,59.968,unsat,12.072,2026-12-06 23:21:15
+log-slicing__bvashr_0503.smt2.cnf,- transred,--transred=false,59.968,unsat,12.04,2026-12-06 23:21:20
+log-slicing__bvlshr_1293.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,48.037,2026-12-06 23:20:46
+brummayerbiere3__isqrtadd.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,unsat,47.994,2026-12-06 23:20:47
+log-slicing__bvlshr_0682.smt2.cnf,- ternary,--ternary=false,59.968,unsat,5.369,2026-12-06 23:21:32
+log-slicing__bvashr_0503.smt2.cnf,- rephase,--rephase=0,59.968,unsat,4.468,2026-12-06 23:21:34
+log-slicing__bvslt_5000.smt2.cnf,- flush,--flush=false,59.936,unsat,5.369,2026-12-06 23:21:38
+log-slicing__bvashr_0457.smt2.cnf,- sweep,--sweep=false,59.968,unsat,3.717,2026-12-06 23:21:43
+Sage2__bench_15770.smt2.cnf,- probe,--probe=false,59.936,unsat,9.549,2026-12-06 23:21:38
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- congruence,--congruence=false,59.886,unsat,1.965,2026-12-06 23:21:47
+log-slicing__bvashr_0457.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,unsat,2.816,2026-12-06 23:21:49
+Sage2__bench_10339.smt2.cnf,- shrink,--shrink=0,59.968,unsat,15.028,2026-12-06 23:21:48
+Sage2__bench_5001.smt2.cnf,- shrink,--shrink=0,59.285,sat,12.268,2026-12-06 23:21:52
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- rephase,--rephase=0,59.886,unsat,2.166,2026-12-06 23:22:03
+log-slicing__bvlshr_0682.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,3.769,2026-12-06 23:22:04
+Sage2__bench_8458.smt2.cnf,- flush,--flush=false,59.586,sat,48.505,2026-12-06 23:21:27
+log-slicing__bvult_16967.smt2.cnf,- tier recompute,--recomputetier=0,59.886,unsat,52.579,2026-12-06 23:21:35
+pspace__ndist.a.20998.smt2.cnf,- chrono,--chrono=0,59.936,unsat,17.227,2026-12-06 23:22:16
+Sage2__bench_10339.smt2.cnf,- elim,--elim=false --fastelim=false,59.968,unsat,12.525,2026-12-06 23:22:27
+log-slicing__bvsmod_12.smt2.cnf,- target,--target=0,59.984,unsat,9.62,2026-12-06 23:22:33
+log-slicing__bvlshr_1293.smt2.cnf,- sweep,--sweep=false,59.936,unsat,41.397,2026-12-06 23:22:05
+mcm__38.smt2.cnf,- minimize,--minimize=false,59.968,unsat,13.875,2026-12-06 23:22:40
+log-slicing__bvashr_0503.smt2.cnf,- probe,--probe=false,59.968,unsat,11.924,2026-12-06 23:22:47
+Sage2__bench_5001.smt2.cnf,- elim,--elim=false --fastelim=false,59.285,sat,11.623,2026-12-06 23:22:54
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- all inprocessing,--inprocessing=false,59.984,timeout,60.048,2026-12-06 23:22:08
+log-slicing__bvashr_0319.smt2.cnf,- deduplicate,--deduplicate=false,59.968,unsat,2.917,2026-12-06 23:23:05
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- stabilize,--stabilize=false,59.968,unsat,0.25,2026-12-06 23:23:08
+Sage2__bench_10339.smt2.cnf,- subsume,--subsume=false,59.968,unsat,32.032,2026-12-06 23:22:43
+pspace__ndist.a.26986.smt2.cnf,- vivify,--vivify=false,59.936,unsat,18.382,2026-12-06 23:23:08
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,0.25,2026-12-06 23:23:26
+mcm__49.smt2.cnf,- chrono,--chrono=0,59.936,unsat,19.428,2026-12-06 23:23:15
+log-slicing__bvshl_0559.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,1.365,2026-12-06 23:23:34
+Sage2__bench_2689.smt2.cnf,- elim,--elim=false --fastelim=false,59.749,sat,10.756,2026-12-06 23:23:35
+float__mul_03_30_4.smt2.cnf,- ternary,--ternary=false,59.968,unsat,52.805,2026-12-06 23:22:58
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,default,,59.484,sat,33.743,2026-12-06 23:23:27
+Sage2__bench_2689.smt2.cnf,- otfs,--otfs=false,59.749,sat,11.01,2026-12-06 23:23:51
+Sage2__bench_5001.smt2.cnf,- otfs,--otfs=false,59.285,sat,5.755,2026-12-06 23:24:02
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- transred,--transred=false,59.984,unsat,0.114,2026-12-06 23:24:08
+log-slicing__bvslt_18374.smt2.cnf,- rephase,--rephase=0,59.886,timeout,60.056,2026-12-06 23:23:08
+log-slicing__bvshl_0930.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,13.725,2026-12-06 23:24:00
+Sage2__bench_10339.smt2.cnf,- lucky,--lucky=false,59.968,unsat,14.073,2026-12-06 23:24:08
+Sage2__bench_11275.smt2.cnf,- transred,--transred=false,59.686,sat,9.79,2026-12-06 23:24:22
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- lucky,--lucky=false,59.936,unsat,18.678,2026-12-06 23:24:14
+log-slicing__bvashr_0457.smt2.cnf,- transred,--transred=false,59.968,unsat,2.866,2026-12-06 23:24:32
+log-slicing__bvlshr_0541.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,3.26,2026-12-06 23:24:35
+log-slicing__bvult_16967.smt2.cnf,- transred,--transred=false,59.886,unsat,52.205,2026-12-06 23:23:46
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- target,--target=0,59.968,unsat,0.364,2026-12-06 23:24:38
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- chrono,--chrono=0,59.968,unsat,0.464,2026-12-06 23:24:38
+log-slicing__bvlshr_0541.smt2.cnf,- subsume,--subsume=false,59.968,unsat,2.116,2026-12-06 23:24:38
+bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf,- congruence,--congruence=false,59.936,unsat,4.467,2026-12-06 23:24:39
+log-slicing__bvsmod_12.smt2.cnf,- subsume,--subsume=false,59.984,unsat,9.037,2026-12-06 23:24:43
+float__mul_03_30_4.smt2.cnf,- lucky,--lucky=false,59.968,unsat,50.751,2026-12-06 23:24:08
+log-slicing__bvshl_0983.smt2.cnf,- shrink,--shrink=0,59.936,unsat,8.771,2026-12-06 23:24:52
+log-slicing__bvlshr_1246.smt2.cnf,- sweep,--sweep=false,59.936,unsat,9.669,2026-12-06 23:24:59
+log-slicing__bvshl_0559.smt2.cnf,default again,,59.936,unsat,3.416,2026-12-06 23:25:09
+log-slicing__bvshl_0559.smt2.cnf,- all inprocessing,--inprocessing=false,59.936,timeout,60.05,2026-12-06 23:24:33
+asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf,- minimize,--minimize=false,59.484,sat,55.411,2026-12-06 23:24:41
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- subsume,--subsume=false,59.886,unsat,3.165,2026-12-06 23:25:33
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- probe,--probe=false,59.886,unsat,2.017,2026-12-06 23:25:36
+Sage2__bench_10339.smt2.cnf,- tier recompute,--recomputetier=0,59.968,unsat,15.508,2026-12-06 23:25:36
+Sage2__bench_1975.smt2.cnf,- chrono,--chrono=0,59.968,timeout,60.04,2026-12-06 23:25:01
+log-slicing__bvshl_0930.smt2.cnf,- chrono,--chrono=0,59.968,unsat,13.473,2026-12-06 23:25:52
+Sage2__bench_8458.smt2.cnf,- eagersubsume,--eagersubsume=false,59.586,sat,54.647,2026-12-06 23:25:12
+log-slicing__bvslt_18374.smt2.cnf,- tier recompute,--recomputetier=0,59.886,unsat,35.241,2026-12-06 23:25:38
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- sweep,--sweep=false,59.968,unsat,0.364,2026-12-06 23:26:13
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- ternary,--ternary=false,59.968,unsat,1.165,2026-12-06 23:26:14
+mcm__38.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,11.326,2026-12-06 23:26:05
+log-slicing__bvsrem_13.smt2.cnf,default,,59.968,unsat,9.372,2026-12-06 23:26:15
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- flush,--flush=false,59.786,unsat,23.884,2026-12-06 23:26:01
+Sage2__bench_8817.smt2.cnf,- otfs,--otfs=false,59.75,sat,5.254,2026-12-06 23:26:24
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- subsume,--subsume=false,59.786,unsat,15.028,2026-12-06 23:26:16
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- bumpreason,--bumpreason=false,59.968,unsat,0.714,2026-12-06 23:26:31
+Sage2__bench_15770.smt2.cnf,- minimize,--minimize=false,59.936,unsat,7.67,2026-12-06 23:26:25
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- backbone,--backbone=0,59.968,unsat,0.464,2026-12-06 23:26:33
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- vivify,--vivify=false,59.968,unsat,0.364,2026-12-06 23:26:33
+pspace__ndist.a.22495.smt2.cnf,- decompose (ELS),--decompose=false,59.936,unsat,12.04,2026-12-06 23:26:32
+log-slicing__bvashr_0319.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.968,unsat,2.715,2026-12-06 23:26:44
+pspace__ndist.a.27485.smt2.cnf,- chrono,--chrono=0,59.936,unsat,29.588,2026-12-06 23:26:29
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- shrink,--shrink=0,59.936,unsat,12.972,2026-12-06 23:26:47
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,- reluctant,--reluctant=false,59.886,unsat,1.315,2026-12-06 23:27:00
+log-slicing__bvslt_18374.smt2.cnf,- all inprocessing,--inprocessing=false,59.886,timeout,60.053,2026-12-06 23:26:07
+Sage2__bench_14977.smt2.cnf,- target,--target=0,59.968,unsat,8.92,2026-12-06 23:27:01
+bruttomesso__core__ext_con_052_256_1024.smt2.cnf,- minimize,--minimize=false,59.886,unsat,1.759,2026-12-06 23:27:10
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- ternary,--ternary=false,59.786,unsat,45.153,2026-12-06 23:26:34
+Sage2__bench_5001.smt2.cnf,- subsume,--subsume=false,59.285,sat,14.011,2026-12-06 23:27:07
+log-slicing__bvslt_5000.smt2.cnf,- ternary,--ternary=false,59.936,unsat,7.221,2026-12-06 23:27:21
+Sage2__bench_8817.smt2.cnf,- bumpreason,--bumpreason=false,59.75,sat,9.762,2026-12-06 23:27:19
+Sage2__bench_2689.smt2.cnf,- reluctant,--reluctant=false,59.749,sat,6.772,2026-12-06 23:27:29
+bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf,- lucky,--lucky=false,59.968,unsat,0.464,2026-12-06 23:27:35
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf,- elim,--elim=false --fastelim=false,59.984,unsat,0.664,2026-12-06 23:27:36
+20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf,- backbone,--backbone=0,59.786,unsat,17.079,2026-12-06 23:27:28
+fft__Sz512_15128_0.smt2.cnf,default again,,59.968,sat,34.782,2026-12-06 23:27:12
+Sage2__bench_11275.smt2.cnf,- deduplicate,--deduplicate=false,59.686,sat,12.121,2026-12-06 23:27:36
+pspace__ndist.a.27485.smt2.cnf,- sweep,--sweep=false,59.936,unsat,5.168,2026-12-06 23:27:47
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- target,--target=0,59.786,unsat,57.655,2026-12-06 23:26:59
+Sage2__bench_7315.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,15.125,2026-12-06 23:27:45
+Sage2__bench_7315.smt2.cnf,- target,--target=0,59.968,unsat,10.871,2026-12-06 23:27:52
+pspace__ndist.a.20998.smt2.cnf,- factor (BVA),--factor=false,59.936,unsat,6.118,2026-12-06 23:28:00
+Sage2__bench_15866.smt2.cnf,- probe,--probe=false,59.686,sat,8.007,2026-12-06 23:28:03
+log-slicing__bvslt_5000.smt2.cnf,- vivify,--vivify=false,59.936,unsat,4.785,2026-12-06 23:28:06
+Sage2__bench_11275.smt2.cnf,- decompose (ELS),--decompose=false,59.686,sat,8.871,2026-12-06 23:28:11
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- factor (BVA),--factor=false,59.968,unsat,0.364,2026-12-06 23:28:20
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- backbone,--backbone=0,59.968,unsat,0.314,2026-12-06 23:28:20
+bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf,- flush,--flush=false,59.968,unsat,0.364,2026-12-06 23:28:21
+20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf,- reluctant,--reluctant=false,59.936,unsat,13.374,2026-12-06 23:28:11
+log-slicing__bvurem_13.smt2.cnf,- sweep,--sweep=false,59.968,unsat,15.792,2026-12-06 23:28:24
+bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,0.464,2026-12-06 23:28:40
+log-slicing__bvshl_0559.smt2.cnf,- subsume,--subsume=false,59.936,unsat,1.415,2026-12-06 23:28:40
+brummayerbiere3__isqrtadd.smt2.cnf,- stabilize,--stabilize=false,59.968,timeout,60.042,2026-12-06 23:27:49
+Sage2__bench_1975.smt2.cnf,- congruence,--congruence=false,59.968,timeout,60.036,2026-12-06 23:27:57
+bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf,- flush,--flush=false,59.936,unsat,12.325,2026-12-06 23:28:49
+pspace__ndist.a.27485.smt2.cnf,- flush,--flush=false,59.936,unsat,5.717,2026-12-06 23:28:57
+pspace__ndist.a.20998.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.936,unsat,4.367,2026-12-06 23:29:02
+pspace__ndist.a.26487.smt2.cnf,- lucky,--lucky=false,59.936,unsat,8.257,2026-12-06 23:29:07
+mcm__85.smt2.cnf,- rephase,--rephase=0,59.968,timeout,60.045,2026-12-06 23:28:21
+Sage2__bench_10339.smt2.cnf,- minimize,--minimize=false,59.968,unsat,32.745,2026-12-06 23:29:01
+log-slicing__bvslt_13916.smt2.cnf,- shrink,--shrink=0,59.936,unsat,23.432,2026-12-06 23:29:15
+Sage2__bench_8458.smt2.cnf,- all inprocessing,--inprocessing=false,59.586,timeout,59.785,2026-12-06 23:28:42
+log-slicing__bvsmod_12.smt2.cnf,default,,59.984,unsat,8.822,2026-12-06 23:29:34
+brummayerbiere3__isqrtadd.smt2.cnf,- shrink,--shrink=0,59.968,unsat,33.141,2026-12-06 23:29:21
+Sage2__bench_14977.smt2.cnf,- chrono,--chrono=0,59.968,unsat,8.221,2026-12-06 23:29:54
+pspace__ndist.a.22495.smt2.cnf,- deduplicate,--deduplicate=false,59.936,unsat,12.925,2026-12-06 23:30:02
+mcm__85.smt2.cnf,- target,--target=0,59.968,sat,38.743,2026-12-06 23:29:41
+log-slicing__bvslt_18374.smt2.cnf,- sweep,--sweep=false,59.886,unsat,44.4,2026-12-06 23:29:38
+log-slicing__bvashr_0273.smt2.cnf,- backbone,--backbone=0,59.984,unsat,1.115,2026-12-06 23:30:23
+asp__Fastfood__a3.3.2.asp.smt2.cnf,- subsume,--subsume=false,59.886,unsat,45.104,2026-12-06 23:29:42
+log-slicing__bvsmod_12.smt2.cnf,- rephase,--rephase=0,59.984,unsat,9.471,2026-12-06 23:30:20
+pspace__ndist.a.22495.smt2.cnf,- lucky,--lucky=false,59.936,unsat,19.225,2026-12-06 23:30:15
+mcm__49.smt2.cnf,- sweep,--sweep=false,59.936,unsat,16.575,2026-12-06 23:30:24
+Sage2__bench_10094.smt2.cnf,- target,--target=0,59.968,unsat,8.787,2026-12-06 23:30:34
+Sage2__bench_8458.smt2.cnf,- sweep,--sweep=false,59.586,sat,42.313,2026-12-06 23:30:43
+log-slicing__bvlshr_0682.smt2.cnf,- all inprocessing,--inprocessing=false,59.968,timeout,60.045,2026-12-06 23:30:28
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- tier2 (glue 6 -> 2),--reducetier2glue=2,59.886,unsat,2.065,2026-12-06 23:31:26
+fft__Sz512_15128_0.smt2.cnf,- eagersubsume,--eagersubsume=false,59.968,sat,58.909,2026-12-06 23:30:30
+log-slicing__bvlshr_0682.smt2.cnf,- subsume,--subsume=false,59.968,unsat,2.466,2026-12-06 23:31:28
+bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf,- transred,--transred=false,59.968,unsat,3.717,2026-12-06 23:31:30
+log-slicing__bvashr_0273.smt2.cnf,- sweep,--sweep=false,59.984,unsat,1.115,2026-12-06 23:31:34
+Sage2__bench_15866.smt2.cnf,default,,59.686,sat,10.472,2026-12-06 23:31:28
+20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf,- eagersubsume,--eagersubsume=false,59.984,unsat,0.064,2026-12-06 23:31:38
+Sage2__bench_8458.smt2.cnf,- reluctant,--reluctant=false,59.586,sat,59.411,2026-12-06 23:30:41
+Sage2__bench_8817.smt2.cnf,- elim,--elim=false --fastelim=false,59.75,sat,13.075,2026-12-06 23:31:29
+Sage2__bench_5001.smt2.cnf,- all inprocessing,--inprocessing=false,59.285,sat,6.87,2026-12-06 23:31:42
+log-slicing__bvshl_0983.smt2.cnf,- backbone,--backbone=0,59.936,unsat,9.791,2026-12-06 23:31:40
+pspace__ndist.a.26487.smt2.cnf,- sweep,--sweep=false,59.936,unsat,5.119,2026-12-06 23:31:49
+bruttomesso__core__ext_con_060_256_1024.smt2.cnf,- sweep,--sweep=false,59.886,unsat,2.122,2026-12-06 23:31:54
+Sage2__bench_11275.smt2.cnf,- elim,--elim=false --fastelim=false,59.686,sat,17.98,2026-12-06 23:31:50
+bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf,- minimize,--minimize=false,59.968,unsat,0.516,2026-12-06 23:32:08
+Sage2__bench_7315.smt2.cnf,- flush,--flush=false,59.968,unsat,15.226,2026-12-06 23:32:08
+Sage2__bench_8458.smt2.cnf,- ternary,--ternary=false,59.586,sat,51.294,2026-12-06 23:31:35
+log-slicing__bvslt_13916.smt2.cnf,- eagersubsume,--eagersubsume=false,59.936,unsat,35.996,2026-12-06 23:31:56
+20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf,- subsume,--subsume=false,59.786,unsat,56.17,2026-12-06 23:31:38
+log-slicing__bvurem_13.smt2.cnf,- reluctant,--reluctant=false,59.968,unsat,17.327,2026-12-06 23:32:23

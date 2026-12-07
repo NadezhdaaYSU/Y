@@ -513,3 +513,92 @@ fn probing_finds_failed_literals() {
         assert!(conflicts > 0, "planted {planted}: probing found nothing: {out}");
     }
 }
+
+/// Memory stays bounded. Y frees a vector only when told to (`free`), so
+/// each vector the solver makes for a simplification round (occurrence
+/// lists, counts, marks, the elimination heap and scores, the counts of
+/// two-literal clauses) must be freed when the round ends, or every round
+/// adds to the solver's size: on one competition file the solver held
+/// 8.4 GB after 60 s that way, 2.0 GB with them freed. So must the file's
+/// bytes once read and the list of its numbers once the clauses are made.
+///
+/// The formula stresses each of these: a 50,000,000-byte comment (the
+/// file's bytes), one clause naming one literal 4,000,000 times (the list
+/// of numbers: one literal once stored), 2,000,000 variables each fixed by
+/// a unit clause (each round's arrays have an entry for every variable
+/// and every literal, yet units cost the search nothing), 1,000,000
+/// two-literal clauses over 2,000 variables, each in 1,000 of them, too
+/// many to be eliminated (the occurrence lists), and random 3-SAT over 265
+/// variables that takes 326,593 conflicts and so 18 simplification rounds.
+/// The solver must answer within 836,000 KB of address space (`ulimit -v`):
+/// about 10% more than the 760,000 KB it needed when this test was written.
+/// Leaving out any one of these frees except those below makes it run out
+/// (the file's bytes at once, the round arrays after 3 to 14 rounds).
+/// Not seen here: the marks used while reading (4 bytes a literal, once),
+/// each candidate's clause and resolvent lists (at most a few thousand
+/// entries), and the heap of candidates (this formula has few: each is a
+/// variable the search must also decide).
+#[test]
+fn memory_stays_bounded_over_simplification_rounds() {
+    let (n, m) = (265u64, 1139usize);
+    let (pad, z, zb, rep, comment) = (2_000_000u64, 2000u64, 1_000_000u64, 4_000_000usize, 50_000_000usize);
+    let mut rng = Rng(4);
+    let mut cnf = String::with_capacity(110_000_000);
+    cnf.push_str("c ");
+    cnf.push_str(&"x".repeat(comment));
+    cnf.push('\n');
+    let clauses = m as u64 + pad + zb + 1;
+    cnf.push_str(&format!("p cnf {} {}\n", n + pad + z, clauses));
+    for _ in 0..m {
+        let mut vs: Vec<u64> = Vec::new();
+        while vs.len() < 3 {
+            let v = rng.next() % n + 1;
+            if !vs.contains(&v) {
+                vs.push(v);
+            }
+        }
+        vs.sort();
+        for v in vs {
+            let x = if rng.next() % 2 == 1 { v as i64 } else { -(v as i64) };
+            cnf.push_str(&format!("{x} "));
+        }
+        cnf.push_str("0\n");
+    }
+    for v in n + 1..=n + pad {
+        let x = if v % 2 == 1 { v as i64 } else { -(v as i64) };
+        cnf.push_str(&format!("{x} 0\n"));
+    }
+    let z0 = n + pad;
+    for k in 0..zb {
+        let a = z0 + 1 + k % z;
+        let mut b = z0 + 1 + (k * 7919 + k / z) % z;
+        if a == b {
+            b = z0 + 1 + (b - z0) % z;
+        }
+        cnf.push_str(&format!("{a} {b} 0\n"));
+    }
+    let u = if (n + 1) % 2 == 1 { (n + 1) as i64 } else { -((n + 1) as i64) };
+    let us = format!("{u} ");
+    cnf.push_str(&us.repeat(rep));
+    cnf.push_str("0\n");
+    let dir = pinned::scratch("cdcl_memory");
+    let f = dir.join("f.cnf");
+    let p = dir.join("p.lrat");
+    std::fs::write(&f, &cnf).unwrap();
+    drop(cnf);
+    let r = Command::new("sh")
+        .arg("-c")
+        .arg("ulimit -v 836000 && exec \"$0\" \"$@\"")
+        .arg(solver())
+        .arg(&f)
+        .arg(&p)
+        .output()
+        .unwrap();
+    let out = String::from_utf8_lossy(&r.stdout).to_string();
+    assert_eq!(r.status.code(), Some(20), "not UNSAT within 836,000 KB: {out}");
+    let rounds = out.lines().filter(|l| l.starts_with("c eliminated ")).count();
+    assert!(rounds >= 15, "only {rounds} simplification rounds: {out}");
+    let c = Command::new(checker()).arg(&f).arg(&p).output().unwrap();
+    assert_eq!(c.status.code(), Some(0), "the proof did not check: {}", String::from_utf8_lossy(&c.stdout));
+    let _ = std::fs::remove_dir_all(&dir);
+}

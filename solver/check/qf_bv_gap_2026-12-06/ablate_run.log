@@ -1,0 +1,1889 @@
+start 2026-12-06 20:15:30
+    1/1885 - eagersubsume           unsat      2.12s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+    2/1885 - rephase                unsat      4.42s log-slicing__bvslt_5000.smt2.cnf
+    3/1885 - subsume                unsat      4.47s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+    4/1885 - eagersubsume           unsat     10.38s log-slicing__bvshl_0983.smt2.cnf
+    5/1885 - tier recompute         unsat     11.51s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+    6/1885 - chrono                 unsat      0.41s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+    7/1885 - subsume                unsat     19.77s pspace__ndist.a.27485.smt2.cnf
+    8/1885 - lucky                  unsat     19.55s pspace__ndist.a.26986.smt2.cnf
+    9/1885 - otfs                   unsat     11.29s log-slicing__bvlshr_0917.smt2.cnf
+   10/1885 - shrink                 unsat      2.22s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+   11/1885 - chrono                 sat        8.62s Sage2__bench_2689.smt2.cnf
+   12/1885 - factor (BVA)           unsat      2.87s log-slicing__bvashr_0319.smt2.cnf
+   13/1885 - lucky                  sat        6.72s Sage2__bench_2689.smt2.cnf
+   14/1885 - sweep                  unsat      3.62s log-slicing__bvlshr_0541.smt2.cnf
+   15/1885 - reluctant              unsat      6.51s log-slicing__bvlshr_1246.smt2.cnf
+   16/1885 - stabilize              unsat     37.80s mcm__49.smt2.cnf
+   17/1885 - flush                  unsat      5.17s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+   18/1885 - probe                  sat        6.42s Sage2__bench_2689.smt2.cnf
+   19/1885 - eagersubsume           unsat     11.78s log-slicing__bvlshr_0917.smt2.cnf
+   20/1885 - factor (BVA)           unsat     47.79s log-slicing__bvslt_18374.smt2.cnf
+   21/1885 default                  unsat      1.87s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+   22/1885 - decompose (ELS)        unsat      8.62s log-slicing__bvshl_0983.smt2.cnf
+   23/1885 - congruence             unsat     17.51s log-slicing__bvurem_13.smt2.cnf
+   24/1885 - transred               unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+   25/1885 - bumpreason             unsat      0.16s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+   26/1885 default                  unsat     19.13s pspace__ndist.a.26986.smt2.cnf
+   27/1885 - reluctant              unsat     20.63s log-slicing__bvlshr_1293.smt2.cnf
+   28/1885 - bumpreason             unsat      0.50s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+   29/1885 - stabilize              timeout   59.55s Sage2__bench_11092.smt2.cnf
+   30/1885 default again            unsat     38.29s Sage2__bench_1975.smt2.cnf
+   31/1885 - transred               unsat      9.22s Sage2__bench_15770.smt2.cnf
+   32/1885 - otfs                   unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+   33/1885 - factor (BVA)           unsat      7.87s log-slicing__bvlshr_1246.smt2.cnf
+   34/1885 - reluctant              unsat     10.87s log-slicing__bvshl_0983.smt2.cnf
+   35/1885 - reluctant              timeout   60.06s log-slicing__bvslt_18374.smt2.cnf
+   36/1885 - transred               unsat     32.19s brummayerbiere3__isqrtadd.smt2.cnf
+   37/1885 - backbone               unsat      2.07s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+   38/1885 - reluctant              unsat      6.42s log-slicing__bvashr_0457.smt2.cnf
+   39/1885 - lucky                  unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+   40/1885 default                  unsat      9.67s log-slicing__bvshl_0983.smt2.cnf
+   41/1885 - stabilize              unsat      2.22s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+   42/1885 - tier recompute         unsat      3.67s log-slicing__bvshl_0559.smt2.cnf
+   43/1885 - tier recompute         unsat      0.46s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+   44/1885 - otfs                   unsat     17.13s log-slicing__bvurem_13.smt2.cnf
+   45/1885 - stabilize              unsat      0.25s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+   46/1885 - otfs                   unsat      1.25s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+   47/1885 - factor (BVA)           sat       11.23s Sage2__bench_5001.smt2.cnf
+   48/1885 - minimize               sat       37.65s Sage2__bench_11092.smt2.cnf
+   49/1885 - tier recompute         unsat     12.29s Sage2__bench_15770.smt2.cnf
+   50/1885 - rephase                unsat      8.22s Sage2__bench_16251.smt2.cnf
+   51/1885 - eagersubsume           unsat      0.36s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+   52/1885 - target                 unsat      1.31s log-slicing__bvashr_0273.smt2.cnf
+   53/1885 - subsume                unsat      1.75s log-slicing__bvashr_0457.smt2.cnf
+   54/1885 - deduplicate            timeout   60.06s Sage2__bench_1975.smt2.cnf
+   55/1885 - lucky                  unsat      0.41s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+   56/1885 - elim                   unsat      5.97s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+   57/1885 - all inprocessing       unsat     22.52s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+   58/1885 - bumpreason             unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+   59/1885 - flush                  unsat     29.69s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+   60/1885 - ternary                unsat      5.29s pspace__ndist.a.26487.smt2.cnf
+   61/1885 - tier recompute         unsat      3.00s log-slicing__bvashr_0457.smt2.cnf
+   62/1885 default again            unsat      8.27s log-slicing__bvlshr_1246.smt2.cnf
+   63/1885 - tier2 (glue 6 -> 2)    unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+   64/1885 - deduplicate            sat        7.62s Sage2__bench_5001.smt2.cnf
+   65/1885 - minimize               unsat      0.26s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+   66/1885 - shrink                 sat       38.60s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+   67/1885 - deduplicate            unsat      1.31s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+   68/1885 - eagersubsume           sat        6.07s Sage2__bench_8817.smt2.cnf
+   69/1885 - subsume                unsat     23.09s log-slicing__bvslt_13916.smt2.cnf
+   70/1885 - stabilize              timeout   60.05s float__mul_03_30_4.smt2.cnf
+   71/1885 - transred               unsat      6.12s pspace__ndist.a.20998.smt2.cnf
+   72/1885 - otfs                   unsat     12.42s Sage2__bench_10339.smt2.cnf
+   73/1885 default again            unsat      0.25s brummayerbiere3__minxor016.smt2.cnf
+   74/1885 - shrink                 unsat     45.15s log-slicing__bvlshr_1246.smt2.cnf
+   75/1885 - all inprocessing       unsat     16.38s Sage2__bench_16251.smt2.cnf
+   76/1885 - bumpreason             unsat     26.74s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+   77/1885 - lucky                  sat       12.29s Sage2__bench_8817.smt2.cnf
+   78/1885 - subsume                unsat      0.66s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+   79/1885 - eagersubsume           unsat     33.44s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+   80/1885 - otfs                   unsat      5.12s log-slicing__bvlshr_0682.smt2.cnf
+   81/1885 - vivify                 unsat     20.30s log-slicing__bvurem_13.smt2.cnf
+   82/1885 - tier recompute         unsat      1.92s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+   83/1885 - reluctant              sat        6.52s Sage2__bench_15866.smt2.cnf
+   84/1885 - otfs                   unsat      6.42s log-slicing__bvlshr_1246.smt2.cnf
+   85/1885 - elim                   timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+   86/1885 - sweep                  sat       10.17s Sage2__bench_5001.smt2.cnf
+   87/1885 default again            sat       12.29s mcm__85.smt2.cnf
+   88/1885 - minimize               unsat     22.55s log-slicing__bvslt_13916.smt2.cnf
+   89/1885 - reluctant              sat        5.67s mcm__85.smt2.cnf
+   90/1885 - transred               unsat     28.28s Sage2__bench_7315.smt2.cnf
+   91/1885 - elim                   unsat      0.51s brummayerbiere3__minxor016.smt2.cnf
+   92/1885 default                  unsat     17.01s log-slicing__bvurem_13.smt2.cnf
+   93/1885 - transred               unsat     11.92s pspace__ndist.a.22495.smt2.cnf
+   94/1885 - reluctant              unsat      1.82s log-slicing__bvashr_0273.smt2.cnf
+   95/1885 - decompose (ELS)        sat        5.42s Sage2__bench_2689.smt2.cnf
+   96/1885 - ternary                sat       13.58s Sage2__bench_14882.smt2.cnf
+   97/1885 - eagersubsume           unsat      7.82s Sage2__bench_10094.smt2.cnf
+   98/1885 - vivify                 unsat     39.78s log-slicing__bvslt_18374.smt2.cnf
+   99/1885 - otfs                   unsat      8.92s log-slicing__bvsrem_13.smt2.cnf
+  100/1885 - flush                  unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  101/1885 default                  unsat      7.67s log-slicing__bvlshr_1246.smt2.cnf
+  102/1885 - lucky                  unsat     20.23s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  103/1885 - reluctant              unsat      4.07s Sage2__bench_10094.smt2.cnf
+  104/1885 - subsume                unsat      4.02s log-slicing__bvlshr_1246.smt2.cnf
+  105/1885 - vivify                 unsat      9.04s Sage2__bench_14977.smt2.cnf
+  106/1885 - minimize               unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+  107/1885 - factor (BVA)           sat       10.62s mcm__85.smt2.cnf
+  108/1885 - vivify                 unsat      9.87s log-slicing__bvsrem_13.smt2.cnf
+  109/1885 - ternary                unsat     10.72s mcm__38.smt2.cnf
+  110/1885 - bumpreason             timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  111/1885 - stabilize              unsat      1.02s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  112/1885 - decompose (ELS)        unsat     17.01s mcm__49.smt2.cnf
+  113/1885 - otfs                   unsat      2.32s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  114/1885 - stabilize              unsat      5.57s pspace__ndist.a.27485.smt2.cnf
+  115/1885 - decompose (ELS)        unsat      5.62s log-slicing__bvashr_0503.smt2.cnf
+  116/1885 - elim                   unsat     24.38s log-slicing__bvashr_0273.smt2.cnf
+  117/1885 - probe                  unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  118/1885 - congruence             unsat      5.32s pspace__ndist.a.26487.smt2.cnf
+  119/1885 - decompose (ELS)        unsat     16.48s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  120/1885 - transred               unsat      3.22s log-slicing__bvlshr_0541.smt2.cnf
+  121/1885 - lucky                  unsat      6.17s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  122/1885 - backbone               unsat      0.31s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  123/1885 - tier recompute         unsat     29.74s brummayerbiere3__isqrtadd.smt2.cnf
+  124/1885 - deduplicate            unsat      5.25s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  125/1885 - congruence             unsat     19.58s Sage2__bench_7315.smt2.cnf
+  126/1885 - minimize               sat        8.72s Sage2__bench_5001.smt2.cnf
+  127/1885 - chrono                 unsat      0.27s brummayerbiere3__minxor016.smt2.cnf
+  128/1885 default                  unsat     25.63s log-slicing__bvslt_13916.smt2.cnf
+  129/1885 - elim                   unsat      4.32s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  130/1885 - decompose (ELS)        sat        4.50s Sage2__bench_15866.smt2.cnf
+  131/1885 - minimize               unsat      7.17s log-slicing__bvlshr_0917.smt2.cnf
+  132/1885 - probe                  sat       28.89s fft__Sz512_15128_0.smt2.cnf
+  133/1885 - eagersubsume           unsat     12.32s mcm__38.smt2.cnf
+  134/1885 - decompose (ELS)        unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+  135/1885 - deduplicate            timeout   59.54s Sage2__bench_11092.smt2.cnf
+  136/1885 default                  sat       16.63s Sage2__bench_14882.smt2.cnf
+  137/1885 - tier2 (glue 6 -> 2)    unsat     34.65s brummayerbiere3__isqrtadd.smt2.cnf
+  138/1885 - reluctant              sat        5.67s Sage2__bench_8817.smt2.cnf
+  139/1885 - ternary                unsat      2.72s log-slicing__bvashr_0319.smt2.cnf
+  140/1885 - subsume                unsat     42.00s Sage2__bench_7315.smt2.cnf
+  141/1885 - rephase                unsat      0.71s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  142/1885 - vivify                 unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  143/1885 default again            unsat     27.14s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  144/1885 - deduplicate            unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  145/1885 - transred               unsat     56.01s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  146/1885 - rephase                unsat     26.44s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  147/1885 - tier recompute         unsat      2.37s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  148/1885 - vivify                 timeout   60.06s fft__Sz512_15128_0.smt2.cnf
+  149/1885 - lucky                  unsat      7.87s Sage2__bench_14977.smt2.cnf
+  150/1885 - factor (BVA)           unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  151/1885 - tier recompute         unsat     12.72s pspace__ndist.a.22495.smt2.cnf
+  152/1885 - lucky                  unsat      7.57s Sage2__bench_15770.smt2.cnf
+  153/1885 - vivify                 sat       54.71s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  154/1885 - otfs                   unsat     12.01s Sage2__bench_15770.smt2.cnf
+  155/1885 - probe                  unsat     59.07s float__mul_03_30_4.smt2.cnf
+  156/1885 - stabilize              unsat      9.12s log-slicing__bvshl_0930.smt2.cnf
+  157/1885 - rephase                unsat      0.50s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  158/1885 - sweep                  unsat     13.98s Sage2__bench_10339.smt2.cnf
+  159/1885 - backbone               unsat      1.21s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  160/1885 - otfs                   unsat      3.92s log-slicing__bvashr_0457.smt2.cnf
+  161/1885 - otfs                   unsat      4.42s pspace__ndist.a.22495.smt2.cnf
+  162/1885 - otfs                   timeout   59.55s Sage2__bench_11092.smt2.cnf
+  163/1885 - backbone               unsat      1.92s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  164/1885 - tier recompute         unsat      9.57s log-slicing__bvlshr_0917.smt2.cnf
+  165/1885 - all inprocessing       timeout   59.55s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  166/1885 - eagersubsume           unsat      9.22s log-slicing__bvsrem_13.smt2.cnf
+  167/1885 default                  unsat      8.12s Sage2__bench_15770.smt2.cnf
+  168/1885 default                  unsat      7.12s pspace__ndist.a.20998.smt2.cnf
+  169/1885 - tier recompute         unsat      1.17s log-slicing__bvashr_0273.smt2.cnf
+  170/1885 - decompose (ELS)        unsat      0.61s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  171/1885 - factor (BVA)           sat        6.42s Sage2__bench_2689.smt2.cnf
+  172/1885 - factor (BVA)           unsat      3.25s log-slicing__bvlshr_0541.smt2.cnf
+  173/1885 - deduplicate            unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  174/1885 - lucky                  unsat      2.62s log-slicing__bvlshr_0541.smt2.cnf
+  175/1885 - reluctant              unsat      0.36s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  176/1885 - subsume                sat        8.37s Sage2__bench_2689.smt2.cnf
+  177/1885 - stabilize              timeout   59.80s Sage2__bench_8817.smt2.cnf
+  178/1885 - deduplicate            unsat     48.70s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  179/1885 - subsume                unsat      2.37s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  180/1885 - congruence             sat        7.72s Sage2__bench_11275.smt2.cnf
+  181/1885 - shrink                 unsat      0.25s brummayerbiere3__minxor016.smt2.cnf
+  182/1885 - eagersubsume           unsat     33.53s brummayerbiere3__isqrtadd.smt2.cnf
+  183/1885 - tier recompute         unsat     11.97s log-slicing__bvashr_0503.smt2.cnf
+  184/1885 - backbone               unsat      3.00s log-slicing__bvashr_0457.smt2.cnf
+  185/1885 - stabilize              timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  186/1885 - tier recompute         unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  187/1885 - probe                  unsat     38.53s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  188/1885 - chrono                 sat        6.07s Sage2__bench_14882.smt2.cnf
+  189/1885 - chrono                 unsat      0.36s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  190/1885 - reluctant              unsat      2.28s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  191/1885 - target                 unsat      0.25s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  192/1885 - minimize               timeout   59.80s Sage2__bench_8458.smt2.cnf
+  193/1885 - minimize               sat        6.87s Sage2__bench_2689.smt2.cnf
+  194/1885 - congruence             unsat     19.51s log-slicing__bvshl_0930.smt2.cnf
+  195/1885 - chrono                 unsat     11.26s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  196/1885 - minimize               unsat      4.22s log-slicing__bvlshr_1246.smt2.cnf
+  197/1885 - ternary                unsat      1.97s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  198/1885 - target                 timeout   60.04s Sage2__bench_1975.smt2.cnf
+  199/1885 - stabilize              sat       22.38s Sage2__bench_5001.smt2.cnf
+  200/1885 - chrono                 unsat      7.92s Sage2__bench_16251.smt2.cnf
+  201/1885 - reluctant              timeout   60.05s Sage2__bench_1975.smt2.cnf
+  202/1885 - shrink                 unsat     43.10s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  203/1885 - backbone               sat       17.08s Sage2__bench_11092.smt2.cnf
+  204/1885 - subsume                unsat     12.26s mcm__49.smt2.cnf
+  205/1885 - ternary                sat        5.76s Sage2__bench_8817.smt2.cnf
+  206/1885 - chrono                 sat       57.36s Sage2__bench_8458.smt2.cnf
+  207/1885 - backbone               unsat      9.27s Sage2__bench_15770.smt2.cnf
+  208/1885 - bumpreason             unsat     11.12s log-slicing__bvshl_0983.smt2.cnf
+  209/1885 - flush                  unsat     10.37s log-slicing__bvlshr_0917.smt2.cnf
+  210/1885 - elim                   unsat      6.17s Sage2__bench_10094.smt2.cnf
+  211/1885 - deduplicate            unsat      2.32s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  212/1885 - otfs                   sat       19.58s Sage2__bench_14882.smt2.cnf
+  213/1885 - bumpreason             unsat     12.01s pspace__ndist.a.26487.smt2.cnf
+  214/1885 - eagersubsume           unsat     59.05s log-slicing__bvult_16967.smt2.cnf
+  215/1885 - bumpreason             unsat      7.97s pspace__ndist.a.26986.smt2.cnf
+  216/1885 - elim                   unsat     12.93s Sage2__bench_16251.smt2.cnf
+  217/1885 - stabilize              unsat      4.92s Sage2__bench_16251.smt2.cnf
+  218/1885 - probe                  unsat      4.47s pspace__ndist.a.22495.smt2.cnf
+  219/1885 - congruence             unsat     56.26s float__mul_03_30_4.smt2.cnf
+  220/1885 - elim                   unsat     14.63s pspace__ndist.a.20998.smt2.cnf
+  221/1885 - deduplicate            unsat     45.46s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  222/1885 - flush                  unsat      4.57s Sage2__bench_10094.smt2.cnf
+  223/1885 - chrono                 timeout   60.05s mcm__85.smt2.cnf
+  224/1885 - transred               unsat      2.22s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  225/1885 - bumpreason             unsat      5.52s log-slicing__bvlshr_0541.smt2.cnf
+  226/1885 - vivify                 unsat     14.04s log-slicing__bvshl_0930.smt2.cnf
+  227/1885 - backbone               unsat      7.51s log-slicing__bvlshr_1246.smt2.cnf
+  228/1885 - tier2 (glue 6 -> 2)    sat       11.72s Sage2__bench_11275.smt2.cnf
+  229/1885 - shrink                 unsat      1.66s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  230/1885 - chrono                 sat       39.55s fft__Sz512_15128_0.smt2.cnf
+  231/1885 - target                 unsat     24.38s log-slicing__bvslt_13916.smt2.cnf
+  232/1885 - factor (BVA)           unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  233/1885 - bumpreason             unsat     27.77s log-slicing__bvurem_13.smt2.cnf
+  234/1885 default again            sat        5.12s Sage2__bench_8817.smt2.cnf
+  235/1885 - deduplicate            unsat      5.53s log-slicing__bvlshr_0682.smt2.cnf
+  236/1885 - vivify                 unsat      9.32s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  237/1885 - elim                   sat       39.73s Sage2__bench_14882.smt2.cnf
+  238/1885 - tier2 (glue 6 -> 2)    unsat     43.25s float__mul_03_30_4.smt2.cnf
+  239/1885 - subsume                timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  240/1885 - target                 unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  241/1885 - subsume                unsat     25.83s brummayerbiere3__isqrtadd.smt2.cnf
+  242/1885 - otfs                   unsat     46.70s log-slicing__bvult_16967.smt2.cnf
+  243/1885 - eagersubsume           unsat      1.21s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  244/1885 - all inprocessing       unsat     27.52s log-slicing__bvsrem_13.smt2.cnf
+  245/1885 - tier2 (glue 6 -> 2)    unsat      0.27s brummayerbiere3__minxor016.smt2.cnf
+  246/1885 - deduplicate            unsat     59.01s float__mul_03_30_4.smt2.cnf
+  247/1885 - shrink                 unsat      2.27s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  248/1885 - otfs                   unsat      7.17s pspace__ndist.a.20998.smt2.cnf
+  249/1885 - shrink                 unsat     19.63s log-slicing__bvlshr_0917.smt2.cnf
+  250/1885 - tier recompute         timeout   60.05s Sage2__bench_1975.smt2.cnf
+  251/1885 - factor (BVA)           sat       11.72s Sage2__bench_11275.smt2.cnf
+  252/1885 - lucky                  unsat      4.26s log-slicing__bvashr_0457.smt2.cnf
+  253/1885 - otfs                   unsat     14.73s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  254/1885 - minimize               unsat     10.82s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  255/1885 - lucky                  unsat     10.76s log-slicing__bvlshr_0682.smt2.cnf
+  256/1885 - eagersubsume           unsat      0.50s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  257/1885 - probe                  sat       42.25s mcm__85.smt2.cnf
+  258/1885 - bumpreason             unsat     17.48s mcm__38.smt2.cnf
+  259/1885 - reluctant              unsat      3.72s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  260/1885 default again            sat       12.51s Sage2__bench_11275.smt2.cnf
+  261/1885 default                  unsat      0.28s brummayerbiere3__minxor016.smt2.cnf
+  262/1885 - otfs                   unsat      0.46s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  263/1885 - stabilize              timeout   60.05s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  264/1885 - rephase                unsat      1.57s log-slicing__bvashr_0273.smt2.cnf
+  265/1885 - transred               unsat     17.80s pspace__ndist.a.26986.smt2.cnf
+  266/1885 - transred               unsat      3.47s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  267/1885 - shrink                 sat       13.72s Sage2__bench_15866.smt2.cnf
+  268/1885 - ternary                sat        9.67s fft__Sz512_15128_0.smt2.cnf
+  269/1885 - chrono                 unsat      2.03s log-slicing__bvashr_0319.smt2.cnf
+  270/1885 default                  sat       12.37s Sage2__bench_5001.smt2.cnf
+  271/1885 - sweep                  unsat      9.17s log-slicing__bvshl_0983.smt2.cnf
+  272/1885 - tier recompute         unsat     46.82s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  273/1885 - factor (BVA)           unsat     34.14s brummayerbiere3__isqrtadd.smt2.cnf
+  274/1885 default                  unsat      2.72s log-slicing__bvashr_0319.smt2.cnf
+  275/1885 - vivify                 sat       12.33s Sage2__bench_5001.smt2.cnf
+  276/1885 - rephase                unsat     37.09s log-slicing__bvslt_13916.smt2.cnf
+  277/1885 - chrono                 timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  278/1885 - transred               unsat      1.92s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  279/1885 - target                 unsat      3.17s log-slicing__bvlshr_0682.smt2.cnf
+  280/1885 - target                 timeout   59.80s Sage2__bench_8458.smt2.cnf
+  281/1885 - vivify                 unsat     24.83s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  282/1885 - probe                  unsat     43.54s log-slicing__bvlshr_1293.smt2.cnf
+  283/1885 - bumpreason             unsat      9.01s log-slicing__bvshl_0930.smt2.cnf
+  284/1885 - factor (BVA)           unsat     15.51s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  285/1885 - flush                  unsat     14.12s log-slicing__bvashr_0503.smt2.cnf
+  286/1885 - decompose (ELS)        sat        5.87s Sage2__bench_8817.smt2.cnf
+  287/1885 - probe                  unsat      1.36s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  288/1885 - all inprocessing       timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+  289/1885 - factor (BVA)           unsat     27.04s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  290/1885 - target                 unsat     43.29s float__mul_03_30_4.smt2.cnf
+  291/1885 default                  unsat     39.60s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  292/1885 - subsume                unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+  293/1885 - subsume                unsat     55.21s log-slicing__bvult_16967.smt2.cnf
+  294/1885 - target                 unsat      0.66s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  295/1885 - decompose (ELS)        unsat      0.36s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  296/1885 default again            unsat      5.92s pspace__ndist.a.26487.smt2.cnf
+  297/1885 - stabilize              timeout   59.80s Sage2__bench_2689.smt2.cnf
+  298/1885 - transred               unsat      1.77s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  299/1885 default                  unsat      1.02s log-slicing__bvashr_0273.smt2.cnf
+  300/1885 - factor (BVA)           unsat     10.42s log-slicing__bvshl_0930.smt2.cnf
+  301/1885 - tier recompute         unsat      0.46s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  302/1885 - reluctant              unsat     46.54s float__mul_03_30_4.smt2.cnf
+  303/1885 - factor (BVA)           unsat     14.07s log-slicing__bvashr_0503.smt2.cnf
+  304/1885 - rephase                unsat      2.12s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  305/1885 - all inprocessing       timeout   60.05s Sage2__bench_1975.smt2.cnf
+  306/1885 - bumpreason             unsat      5.72s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  307/1885 - subsume                unsat      7.42s log-slicing__bvashr_0503.smt2.cnf
+  308/1885 - all inprocessing       unsat     13.08s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  309/1885 default                  unsat     50.26s log-slicing__bvslt_18374.smt2.cnf
+  310/1885 - reluctant              unsat     10.17s log-slicing__bvsmod_12.smt2.cnf
+  311/1885 - lucky                  unsat      3.22s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  312/1885 - target                 unsat      2.00s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  313/1885 - bumpreason             unsat      7.51s log-slicing__bvlshr_0917.smt2.cnf
+  314/1885 - vivify                 timeout   59.80s Sage2__bench_8458.smt2.cnf
+  315/1885 - bumpreason             sat        9.32s Sage2__bench_11275.smt2.cnf
+  316/1885 - lucky                  unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  317/1885 - elim                   timeout   59.55s Sage2__bench_11092.smt2.cnf
+  318/1885 - congruence             unsat      5.17s pspace__ndist.a.27485.smt2.cnf
+  319/1885 - elim                   unsat     25.83s log-slicing__bvurem_13.smt2.cnf
+  320/1885 - tier2 (glue 6 -> 2)    unsat      1.21s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  321/1885 - ternary                unsat      9.26s log-slicing__bvlshr_0917.smt2.cnf
+  322/1885 - minimize               unsat     11.79s log-slicing__bvsmod_12.smt2.cnf
+  323/1885 default                  unsat      6.37s pspace__ndist.a.26487.smt2.cnf
+  324/1885 - flush                  unsat     13.48s pspace__ndist.a.22495.smt2.cnf
+  325/1885 - stabilize              unsat     43.60s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  326/1885 - subsume                unsat     54.16s log-slicing__bvslt_18374.smt2.cnf
+  327/1885 default                  unsat     15.43s Sage2__bench_10339.smt2.cnf
+  328/1885 - eagersubsume           unsat      1.87s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  329/1885 - minimize               unsat      8.51s Sage2__bench_10094.smt2.cnf
+  330/1885 - reluctant              sat       13.33s Sage2__bench_11092.smt2.cnf
+  331/1885 - shrink                 unsat      9.32s log-slicing__bvsmod_12.smt2.cnf
+  332/1885 - chrono                 unsat      8.17s log-slicing__bvsmod_12.smt2.cnf
+  333/1885 - lucky                  timeout   60.05s Sage2__bench_1975.smt2.cnf
+  334/1885 - chrono                 unsat      5.87s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  335/1885 - sweep                  unsat      8.17s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  336/1885 - transred               unsat      5.67s pspace__ndist.a.26487.smt2.cnf
+  337/1885 - ternary                unsat      0.26s brummayerbiere3__minxor016.smt2.cnf
+  338/1885 - lucky                  unsat      6.51s log-slicing__bvslt_5000.smt2.cnf
+  339/1885 - otfs                   timeout   59.54s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  340/1885 - factor (BVA)           unsat      8.82s Sage2__bench_14977.smt2.cnf
+  341/1885 - vivify                 unsat      1.72s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  342/1885 - tier2 (glue 6 -> 2)    unsat      8.04s Sage2__bench_14977.smt2.cnf
+  343/1885 - rephase                unsat      2.82s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  344/1885 - ternary                sat       11.02s Sage2__bench_11275.smt2.cnf
+  345/1885 - decompose (ELS)        unsat     13.32s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  346/1885 - tier2 (glue 6 -> 2)    unsat     12.13s mcm__38.smt2.cnf
+  347/1885 - shrink                 sat        4.87s Sage2__bench_8817.smt2.cnf
+  348/1885 - rephase                unsat      3.50s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  349/1885 - shrink                 unsat      5.67s pspace__ndist.a.22495.smt2.cnf
+  350/1885 - probe                  unsat      4.17s pspace__ndist.a.20998.smt2.cnf
+  351/1885 - otfs                   unsat      5.26s log-slicing__bvshl_0559.smt2.cnf
+  352/1885 - backbone               unsat     17.17s log-slicing__bvurem_13.smt2.cnf
+  353/1885 - flush                  unsat      4.82s log-slicing__bvlshr_0682.smt2.cnf
+  354/1885 - otfs                   unsat      1.92s log-slicing__bvlshr_0541.smt2.cnf
+  355/1885 - subsume                unsat      4.00s pspace__ndist.a.22495.smt2.cnf
+  356/1885 - bumpreason             unsat      0.56s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  357/1885 - ternary                unsat      7.92s Sage2__bench_15770.smt2.cnf
+  358/1885 - stabilize              unsat      5.92s pspace__ndist.a.20998.smt2.cnf
+  359/1885 - probe                  sat        9.32s Sage2__bench_5001.smt2.cnf
+  360/1885 - ternary                unsat      1.97s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  361/1885 - flush                  unsat     43.31s float__mul_03_30_4.smt2.cnf
+  362/1885 - probe                  unsat     11.87s log-slicing__bvsrem_13.smt2.cnf
+  363/1885 - subsume                sat       13.12s Sage2__bench_8817.smt2.cnf
+  364/1885 - shrink                 unsat     54.29s Sage2__bench_1975.smt2.cnf
+  365/1885 - shrink                 sat       17.43s Sage2__bench_11092.smt2.cnf
+  366/1885 default                  unsat     34.94s brummayerbiere3__isqrtadd.smt2.cnf
+  367/1885 - decompose (ELS)        unsat      9.22s Sage2__bench_16251.smt2.cnf
+  368/1885 - bumpreason             unsat     31.49s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  369/1885 - subsume                unsat     18.68s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  370/1885 default again            unsat     13.77s pspace__ndist.a.22495.smt2.cnf
+  371/1885 - vivify                 unsat      0.27s brummayerbiere3__minxor016.smt2.cnf
+  372/1885 - target                 unsat      7.32s pspace__ndist.a.22495.smt2.cnf
+  373/1885 - vivify                 unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  374/1885 - sweep                  unsat     38.95s log-slicing__bvslt_13916.smt2.cnf
+  375/1885 - backbone               unsat     16.63s mcm__49.smt2.cnf
+  376/1885 - target                 unsat     13.28s Sage2__bench_10339.smt2.cnf
+  377/1885 - eagersubsume           unsat      2.47s log-slicing__bvashr_0503.smt2.cnf
+  378/1885 - backbone               unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  379/1885 - vivify                 unsat     17.88s pspace__ndist.a.26487.smt2.cnf
+  380/1885 - otfs                   unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  381/1885 - decompose (ELS)        unsat      2.12s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  382/1885 - ternary                unsat     34.79s brummayerbiere3__isqrtadd.smt2.cnf
+  383/1885 default again            unsat      4.62s Sage2__bench_10094.smt2.cnf
+  384/1885 - all inprocessing       unsat     17.82s Sage2__bench_7315.smt2.cnf
+  385/1885 - minimize               unsat     45.20s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  386/1885 - deduplicate            unsat      5.12s log-slicing__bvslt_5000.smt2.cnf
+  387/1885 - stabilize              sat       22.88s Sage2__bench_11275.smt2.cnf
+  388/1885 - bumpreason             unsat      3.53s log-slicing__bvashr_0503.smt2.cnf
+  389/1885 - transred               unsat     48.00s log-slicing__bvslt_18374.smt2.cnf
+  390/1885 - tier recompute         sat       10.92s fft__Sz512_15128_0.smt2.cnf
+  391/1885 - deduplicate            unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  392/1885 - tier recompute         unsat     16.07s log-slicing__bvurem_13.smt2.cnf
+  393/1885 - tier recompute         unsat      5.25s log-slicing__bvlshr_0682.smt2.cnf
+  394/1885 - tier2 (glue 6 -> 2)    unsat     14.62s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  395/1885 - vivify                 unsat     53.61s float__mul_03_30_4.smt2.cnf
+  396/1885 - otfs                   unsat     39.30s float__mul_03_30_4.smt2.cnf
+  397/1885 - flush                  unsat      0.41s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  398/1885 - probe                  unsat      9.29s Sage2__bench_14977.smt2.cnf
+  399/1885 - congruence             sat        5.87s Sage2__bench_15866.smt2.cnf
+  400/1885 - backbone               unsat     49.04s log-slicing__bvlshr_1293.smt2.cnf
+  401/1885 - tier recompute         sat       13.76s Sage2__bench_11275.smt2.cnf
+  402/1885 - ternary                unsat     20.88s log-slicing__bvslt_13916.smt2.cnf
+  403/1885 - tier2 (glue 6 -> 2)    unsat     47.14s log-slicing__bvlshr_1293.smt2.cnf
+  404/1885 - minimize               unsat     22.38s mcm__49.smt2.cnf
+  405/1885 - rephase                unsat     18.77s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  406/1885 - lucky                  unsat     18.52s log-slicing__bvurem_13.smt2.cnf
+  407/1885 - all inprocessing       unsat     10.27s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  408/1885 - otfs                   unsat     11.97s log-slicing__bvshl_0983.smt2.cnf
+  409/1885 - target                 unsat     49.60s log-slicing__bvslt_18374.smt2.cnf
+  410/1885 - reluctant              unsat     16.48s mcm__49.smt2.cnf
+  411/1885 - rephase                unsat      6.00s log-slicing__bvshl_0983.smt2.cnf
+  412/1885 - chrono                 unsat     12.67s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  413/1885 - bumpreason             timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  414/1885 - otfs                   unsat     12.47s Sage2__bench_16251.smt2.cnf
+  415/1885 - reluctant              unsat      0.41s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  416/1885 - all inprocessing       timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  417/1885 - lucky                  unsat      2.82s log-slicing__bvashr_0319.smt2.cnf
+  418/1885 - sweep                  sat       10.67s Sage2__bench_15866.smt2.cnf
+  419/1885 - flush                  unsat      3.12s log-slicing__bvashr_0457.smt2.cnf
+  420/1885 - subsume                sat       44.20s Sage2__bench_8458.smt2.cnf
+  421/1885 - factor (BVA)           unsat      4.97s log-slicing__bvslt_5000.smt2.cnf
+  422/1885 - flush                  unsat     15.32s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  423/1885 - subsume                timeout   60.05s Sage2__bench_1975.smt2.cnf
+  424/1885 - rephase                unsat      8.82s log-slicing__bvsrem_13.smt2.cnf
+  425/1885 default                  unsat      4.47s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  426/1885 - deduplicate            unsat      9.01s Sage2__bench_15770.smt2.cnf
+  427/1885 - lucky                  unsat      1.25s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  428/1885 - shrink                 sat       22.93s mcm__85.smt2.cnf
+  429/1885 - flush                  unsat      6.76s pspace__ndist.a.20998.smt2.cnf
+  430/1885 default again            unsat     50.06s log-slicing__bvslt_18374.smt2.cnf
+  431/1885 - backbone               sat       10.82s mcm__85.smt2.cnf
+  432/1885 - bumpreason             sat       39.57s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  433/1885 default again            unsat      8.72s Sage2__bench_16251.smt2.cnf
+  434/1885 - vivify                 sat       24.69s mcm__85.smt2.cnf
+  435/1885 - all inprocessing       sat        3.77s Sage2__bench_2689.smt2.cnf
+  436/1885 - backbone               unsat     15.18s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  437/1885 - ternary                unsat     57.82s log-slicing__bvult_16967.smt2.cnf
+  438/1885 - otfs                   unsat     44.35s log-slicing__bvslt_18374.smt2.cnf
+  439/1885 - lucky                  unsat     11.92s log-slicing__bvshl_0983.smt2.cnf
+  440/1885 - chrono                 unsat      5.07s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+paused 2026-12-06 20:46:34 (user wanted the PC)
+resumed 2026-12-06 21:46:43 (sober and steam not running)
+  441/1885 - otfs                   unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  442/1885 - stabilize              unsat      1.53s log-slicing__bvshl_0559.smt2.cnf
+  443/1885 - rephase                unsat      7.87s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  444/1885 - rephase                unsat      5.87s pspace__ndist.a.27485.smt2.cnf
+  445/1885 - deduplicate            sat       11.13s Sage2__bench_15866.smt2.cnf
+  446/1885 - reluctant              unsat     13.18s pspace__ndist.a.22495.smt2.cnf
+  447/1885 - subsume                unsat      0.46s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  448/1885 default                  unsat     15.18s Sage2__bench_7315.smt2.cnf
+  449/1885 - all inprocessing       unsat     21.48s Sage2__bench_10339.smt2.cnf
+  450/1885 - congruence             unsat     59.27s log-slicing__bvult_16967.smt2.cnf
+  451/1885 default                  unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  452/1885 - lucky                  timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  453/1885 - elim                   timeout   60.06s mcm__85.smt2.cnf
+  454/1885 - rephase                unsat     13.23s Sage2__bench_10339.smt2.cnf
+  455/1885 - rephase                unsat      2.67s log-slicing__bvlshr_0917.smt2.cnf
+  456/1885 - elim                   unsat      3.25s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  457/1885 - tier recompute         unsat      8.87s log-slicing__bvsmod_12.smt2.cnf
+  458/1885 - factor (BVA)           unsat     15.38s Sage2__bench_10339.smt2.cnf
+  459/1885 - chrono                 unsat     24.02s log-slicing__bvlshr_0917.smt2.cnf
+  460/1885 - chrono                 unsat     12.57s log-slicing__bvshl_0983.smt2.cnf
+  461/1885 - tier recompute         unsat     39.75s float__mul_03_30_4.smt2.cnf
+  462/1885 default                  unsat      3.32s log-slicing__bvlshr_0541.smt2.cnf
+  463/1885 - elim                   unsat      2.37s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  464/1885 - stabilize              sat       48.80s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  465/1885 - chrono                 timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  466/1885 default again            unsat      7.12s pspace__ndist.a.20998.smt2.cnf
+  467/1885 - minimize               unsat     11.43s log-slicing__bvsrem_13.smt2.cnf
+  468/1885 - minimize               sat       25.77s Sage2__bench_11275.smt2.cnf
+  469/1885 - all inprocessing       timeout   60.05s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  470/1885 - tier recompute         unsat      6.37s pspace__ndist.a.26487.smt2.cnf
+  471/1885 - bumpreason             sat        8.32s Sage2__bench_15866.smt2.cnf
+  472/1885 - backbone               sat       13.76s Sage2__bench_8817.smt2.cnf
+  473/1885 - otfs                   unsat      6.01s pspace__ndist.a.26487.smt2.cnf
+  474/1885 - factor (BVA)           unsat     12.37s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  475/1885 - all inprocessing       unsat     33.59s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  476/1885 - sweep                  unsat      0.28s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  477/1885 - vivify                 unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  478/1885 - bumpreason             unsat     38.70s Sage2__bench_10339.smt2.cnf
+  479/1885 - bumpreason             unsat      4.87s pspace__ndist.a.20998.smt2.cnf
+  480/1885 - elim                   timeout   59.56s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  481/1885 - factor (BVA)           unsat     12.51s mcm__49.smt2.cnf
+  482/1885 default                  unsat      4.97s log-slicing__bvslt_5000.smt2.cnf
+  483/1885 - deduplicate            unsat     17.88s log-slicing__bvurem_13.smt2.cnf
+  484/1885 - stabilize              unsat     20.08s log-slicing__bvurem_13.smt2.cnf
+  485/1885 - target                 unsat      0.36s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  486/1885 - deduplicate            unsat      4.04s log-slicing__bvshl_0559.smt2.cnf
+  487/1885 - tier2 (glue 6 -> 2)    sat       15.98s Sage2__bench_11092.smt2.cnf
+  488/1885 - reluctant              unsat     19.18s pspace__ndist.a.26986.smt2.cnf
+  489/1885 - bumpreason             sat        6.87s Sage2__bench_5001.smt2.cnf
+  490/1885 - all inprocessing       timeout   60.05s log-slicing__bvashr_0457.smt2.cnf
+  491/1885 - backbone               unsat      0.27s brummayerbiere3__minxor016.smt2.cnf
+  492/1885 - elim                   unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  493/1885 - vivify                 unsat     47.65s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  494/1885 - flush                  sat       12.26s Sage2__bench_5001.smt2.cnf
+  495/1885 - tier2 (glue 6 -> 2)    unsat     15.73s Sage2__bench_10339.smt2.cnf
+  496/1885 - elim                   unsat     12.83s Sage2__bench_15770.smt2.cnf
+  497/1885 - sweep                  unsat     12.76s mcm__38.smt2.cnf
+  498/1885 - deduplicate            unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  499/1885 - stabilize              timeout   59.80s Sage2__bench_8458.smt2.cnf
+  500/1885 - eagersubsume           unsat      5.82s log-slicing__bvlshr_1246.smt2.cnf
+  501/1885 - otfs                   unsat      4.47s log-slicing__bvashr_0503.smt2.cnf
+  502/1885 default again            sat       10.17s Sage2__bench_15866.smt2.cnf
+  503/1885 - all inprocessing       unsat      0.61s brummayerbiere3__minxor016.smt2.cnf
+  504/1885 - sweep                  unsat      4.92s log-slicing__bvlshr_0682.smt2.cnf
+  505/1885 - tier2 (glue 6 -> 2)    unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  506/1885 - ternary                unsat      6.92s log-slicing__bvlshr_1246.smt2.cnf
+  507/1885 - flush                  unsat     10.26s mcm__38.smt2.cnf
+  508/1885 - shrink                 unsat      5.12s log-slicing__bvlshr_0541.smt2.cnf
+  509/1885 - shrink                 unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  510/1885 - factor (BVA)           unsat     29.44s log-slicing__bvslt_13916.smt2.cnf
+  511/1885 - otfs                   unsat     55.56s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  512/1885 - reluctant              unsat     36.99s log-slicing__bvslt_13916.smt2.cnf
+  513/1885 - flush                  unsat     47.85s log-slicing__bvlshr_1293.smt2.cnf
+  514/1885 - sweep                  sat        4.32s Sage2__bench_8817.smt2.cnf
+  515/1885 - tier2 (glue 6 -> 2)    sat        5.79s Sage2__bench_8817.smt2.cnf
+  516/1885 - transred               unsat      8.47s Sage2__bench_16251.smt2.cnf
+  517/1885 - minimize               unsat      5.22s log-slicing__bvashr_0319.smt2.cnf
+  518/1885 - congruence             timeout   60.06s log-slicing__bvlshr_1246.smt2.cnf
+  519/1885 - probe                  unsat     47.00s log-slicing__bvult_16967.smt2.cnf
+  520/1885 - deduplicate            unsat     32.03s log-slicing__bvlshr_1293.smt2.cnf
+  521/1885 - vivify                 unsat      2.42s log-slicing__bvashr_0319.smt2.cnf
+  522/1885 - eagersubsume           unsat      7.76s Sage2__bench_14977.smt2.cnf
+  523/1885 - congruence             unsat     35.99s brummayerbiere3__isqrtadd.smt2.cnf
+  524/1885 - bumpreason             unsat      8.37s Sage2__bench_15770.smt2.cnf
+  525/1885 - elim                   timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  526/1885 - otfs                   unsat      4.62s Sage2__bench_10094.smt2.cnf
+  527/1885 - all inprocessing       sat       10.72s Sage2__bench_11275.smt2.cnf
+  528/1885 - all inprocessing       unsat     39.15s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  529/1885 - congruence             unsat      4.97s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  530/1885 - eagersubsume           sat       37.70s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  531/1885 - otfs                   unsat     45.45s Sage2__bench_1975.smt2.cnf
+  532/1885 - rephase                sat       49.11s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  533/1885 - shrink                 unsat      9.22s Sage2__bench_14977.smt2.cnf
+  534/1885 - flush                  unsat     17.23s log-slicing__bvurem_13.smt2.cnf
+  535/1885 - chrono                 unsat     29.19s pspace__ndist.a.26487.smt2.cnf
+  536/1885 - stabilize              unsat      7.22s log-slicing__bvashr_0503.smt2.cnf
+  537/1885 - congruence             unsat      6.82s pspace__ndist.a.20998.smt2.cnf
+  538/1885 - subsume                unsat     23.04s Sage2__bench_16251.smt2.cnf
+  539/1885 default again            unsat     10.97s mcm__38.smt2.cnf
+  540/1885 - vivify                 unsat     24.39s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  541/1885 - sweep                  unsat     47.60s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  542/1885 - backbone               unsat     11.42s log-slicing__bvsrem_13.smt2.cnf
+  543/1885 - minimize               unsat      8.17s log-slicing__bvashr_0503.smt2.cnf
+  544/1885 - backbone               sat       19.53s Sage2__bench_15866.smt2.cnf
+  545/1885 - probe                  sat       13.43s Sage2__bench_11275.smt2.cnf
+  546/1885 - otfs                   unsat     23.64s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  547/1885 - ternary                sat       23.74s mcm__85.smt2.cnf
+  548/1885 - subsume                unsat      5.82s log-slicing__bvshl_0930.smt2.cnf
+  549/1885 - minimize               sat       19.18s Sage2__bench_14882.smt2.cnf
+  550/1885 - transred               unsat      5.54s pspace__ndist.a.27485.smt2.cnf
+  551/1885 - tier recompute         unsat      1.17s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  552/1885 - probe                  unsat     30.14s log-slicing__bvslt_13916.smt2.cnf
+  553/1885 - bumpreason             unsat     10.37s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  554/1885 - shrink                 unsat      7.42s pspace__ndist.a.26986.smt2.cnf
+  555/1885 - factor (BVA)           sat       17.98s Sage2__bench_14882.smt2.cnf
+  556/1885 - chrono                 sat       11.97s Sage2__bench_11275.smt2.cnf
+  557/1885 - lucky                  unsat     10.97s log-slicing__bvsrem_13.smt2.cnf
+  558/1885 - flush                  unsat      3.32s log-slicing__bvshl_0559.smt2.cnf
+  559/1885 - eagersubsume           unsat      4.92s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  560/1885 - target                 unsat     12.76s mcm__49.smt2.cnf
+  561/1885 - stabilize              unsat     24.08s log-slicing__bvlshr_1293.smt2.cnf
+  562/1885 - eagersubsume           sat        9.17s Sage2__bench_5001.smt2.cnf
+  563/1885 - tier recompute         unsat      5.22s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  564/1885 default again            sat       12.48s Sage2__bench_5001.smt2.cnf
+  565/1885 - elim                   sat       14.93s Sage2__bench_15866.smt2.cnf
+  566/1885 - probe                  unsat      2.75s log-slicing__bvashr_0319.smt2.cnf
+  567/1885 - reluctant              unsat     14.43s Sage2__bench_10339.smt2.cnf
+  568/1885 - decompose (ELS)        unsat      2.87s log-slicing__bvlshr_0541.smt2.cnf
+  569/1885 - all inprocessing       timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  570/1885 - chrono                 unsat     10.17s log-slicing__bvashr_0457.smt2.cnf
+  571/1885 - stabilize              unsat      0.47s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  572/1885 - deduplicate            unsat      1.97s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  573/1885 - eagersubsume           unsat     12.22s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  574/1885 - congruence             sat       41.60s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  575/1885 - bumpreason             unsat     30.64s log-slicing__bvlshr_1293.smt2.cnf
+  576/1885 - elim                   unsat     48.04s brummayerbiere3__isqrtadd.smt2.cnf
+  577/1885 - deduplicate            unsat      2.17s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  578/1885 - rephase                sat        6.76s Sage2__bench_5001.smt2.cnf
+  579/1885 - backbone               unsat      8.87s Sage2__bench_14977.smt2.cnf
+  580/1885 default                  unsat     49.96s log-slicing__bvult_16967.smt2.cnf
+  581/1885 - backbone               sat       17.73s Sage2__bench_11275.smt2.cnf
+  582/1885 - subsume                sat       19.23s Sage2__bench_15866.smt2.cnf
+  583/1885 - elim                   unsat     49.21s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  584/1885 - minimize               unsat     30.44s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  585/1885 default again            unsat     14.63s log-slicing__bvashr_0503.smt2.cnf
+  586/1885 - stabilize              unsat      8.42s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  587/1885 - sweep                  unsat      3.42s pspace__ndist.a.20998.smt2.cnf
+  588/1885 - vivify                 sat       10.67s Sage2__bench_15866.smt2.cnf
+  589/1885 - shrink                 unsat      1.62s log-slicing__bvashr_0457.smt2.cnf
+  590/1885 - vivify                 timeout   59.81s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  591/1885 - otfs                   unsat      2.00s log-slicing__bvashr_0319.smt2.cnf
+  592/1885 - deduplicate            unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  593/1885 - rephase                unsat     14.08s log-slicing__bvurem_13.smt2.cnf
+  594/1885 - transred               unsat     13.88s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  595/1885 - shrink                 unsat      1.67s log-slicing__bvashr_0273.smt2.cnf
+  596/1885 - tier recompute         unsat     10.17s log-slicing__bvshl_0983.smt2.cnf
+  597/1885 - all inprocessing       unsat     34.28s log-slicing__bvslt_13916.smt2.cnf
+  598/1885 - flush                  unsat      8.57s Sage2__bench_15770.smt2.cnf
+  599/1885 - probe                  unsat     24.74s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  600/1885 - chrono                 unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  601/1885 - lucky                  sat       34.54s fft__Sz512_15128_0.smt2.cnf
+  602/1885 - stabilize              unsat      8.37s pspace__ndist.a.26986.smt2.cnf
+  603/1885 - chrono                 unsat      0.41s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  604/1885 - otfs                   unsat      4.67s log-slicing__bvslt_5000.smt2.cnf
+  605/1885 - congruence             unsat     14.93s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  606/1885 - sweep                  sat       11.72s Sage2__bench_11275.smt2.cnf
+  607/1885 - rephase                timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  608/1885 - factor (BVA)           unsat      1.03s log-slicing__bvashr_0273.smt2.cnf
+  609/1885 - sweep                  unsat      4.01s pspace__ndist.a.22495.smt2.cnf
+  610/1885 - vivify                 unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  611/1885 - ternary                unsat     57.67s log-slicing__bvslt_18374.smt2.cnf
+  612/1885 - transred               unsat     12.68s mcm__38.smt2.cnf
+  613/1885 - tier recompute         unsat     17.08s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  614/1885 - transred               unsat     22.02s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  615/1885 - minimize               unsat     51.61s log-slicing__bvult_16967.smt2.cnf
+  616/1885 - probe                  unsat      5.92s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  617/1885 - elim                   unsat     21.58s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  618/1885 - subsume                unsat     11.47s pspace__ndist.a.20998.smt2.cnf
+  619/1885 - congruence             unsat     12.92s log-slicing__bvlshr_0682.smt2.cnf
+  620/1885 - chrono                 unsat      5.77s Sage2__bench_10094.smt2.cnf
+  621/1885 - chrono                 unsat     29.59s pspace__ndist.a.26986.smt2.cnf
+  622/1885 - minimize               sat       13.79s Sage2__bench_8817.smt2.cnf
+  623/1885 - tier recompute         unsat     42.65s log-slicing__bvlshr_1293.smt2.cnf
+  624/1885 - ternary                sat       16.33s Sage2__bench_11092.smt2.cnf
+  625/1885 - minimize               timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  626/1885 - subsume                sat       14.53s Sage2__bench_14882.smt2.cnf
+  627/1885 - chrono                 sat        4.47s Sage2__bench_8817.smt2.cnf
+  628/1885 - transred               unsat     32.34s log-slicing__bvlshr_1293.smt2.cnf
+  629/1885 - shrink                 unsat      2.92s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  630/1885 - chrono                 sat       11.87s Sage2__bench_11092.smt2.cnf
+  631/1885 - otfs                   unsat      6.47s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  632/1885 - ternary                unsat      9.17s log-slicing__bvsrem_13.smt2.cnf
+  633/1885 - rephase                sat       11.26s Sage2__bench_15866.smt2.cnf
+  634/1885 - target                 unsat      2.12s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  635/1885 - otfs                   timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  636/1885 - probe                  unsat     40.00s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  637/1885 - all inprocessing       unsat     16.13s Sage2__bench_15770.smt2.cnf
+  638/1885 - shrink                 unsat     18.52s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  639/1885 - target                 unsat     33.19s brummayerbiere3__isqrtadd.smt2.cnf
+  640/1885 - sweep                  unsat     40.78s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  641/1885 - vivify                 unsat     12.97s log-slicing__bvashr_0503.smt2.cnf
+  642/1885 - deduplicate            unsat     16.08s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  643/1885 - otfs                   unsat     24.94s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  644/1885 default again            unsat     12.72s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  645/1885 default again            unsat     51.46s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  646/1885 - backbone               unsat     36.44s brummayerbiere3__isqrtadd.smt2.cnf
+  647/1885 - stabilize              unsat      0.41s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  648/1885 - decompose (ELS)        unsat     20.13s pspace__ndist.a.26986.smt2.cnf
+  649/1885 default                  unsat      3.17s log-slicing__bvashr_0457.smt2.cnf
+  650/1885 - stabilize              timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+  651/1885 - decompose (ELS)        unsat      1.37s log-slicing__bvashr_0273.smt2.cnf
+  652/1885 - rephase                unsat      1.31s log-slicing__bvshl_0559.smt2.cnf
+  653/1885 - tier recompute         sat        9.37s Sage2__bench_14882.smt2.cnf
+  654/1885 - factor (BVA)           unsat     26.05s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  655/1885 - tier2 (glue 6 -> 2)    unsat      9.26s log-slicing__bvsmod_12.smt2.cnf
+  656/1885 - lucky                  unsat     55.66s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  657/1885 - factor (BVA)           sat       52.21s Sage2__bench_8458.smt2.cnf
+  658/1885 default again            unsat      0.41s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  659/1885 - transred               sat       33.53s mcm__85.smt2.cnf
+  660/1885 - chrono                 unsat     37.40s brummayerbiere3__isqrtadd.smt2.cnf
+  661/1885 default again            sat       16.63s Sage2__bench_14882.smt2.cnf
+  662/1885 - transred               unsat      9.22s log-slicing__bvsrem_13.smt2.cnf
+  663/1885 - otfs                   sat        8.87s Sage2__bench_15866.smt2.cnf
+  664/1885 - target                 unsat     10.79s mcm__38.smt2.cnf
+  665/1885 - probe                  unsat      2.62s log-slicing__bvashr_0457.smt2.cnf
+  666/1885 - stabilize              unsat      1.36s log-slicing__bvashr_0319.smt2.cnf
+  667/1885 - sweep                  unsat      0.25s brummayerbiere3__minxor016.smt2.cnf
+  668/1885 - congruence             unsat     27.83s log-slicing__bvlshr_0917.smt2.cnf
+  669/1885 - all inprocessing       unsat     15.73s Sage2__bench_14977.smt2.cnf
+  670/1885 - decompose (ELS)        unsat     11.07s mcm__38.smt2.cnf
+  671/1885 - eagersubsume           unsat      5.57s log-slicing__bvshl_0559.smt2.cnf
+  672/1885 - probe                  unsat     15.04s mcm__49.smt2.cnf
+  673/1885 - shrink                 unsat      7.26s pspace__ndist.a.26487.smt2.cnf
+  674/1885 - factor (BVA)           unsat      9.37s log-slicing__bvsmod_12.smt2.cnf
+  675/1885 - tier2 (glue 6 -> 2)    unsat     47.35s log-slicing__bvslt_18374.smt2.cnf
+  676/1885 default again            unsat      5.17s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  677/1885 - flush                  unsat     37.53s Sage2__bench_1975.smt2.cnf
+  678/1885 - lucky                  unsat      0.66s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  679/1885 - deduplicate            unsat      6.97s pspace__ndist.a.20998.smt2.cnf
+  680/1885 - rephase                unsat      7.97s pspace__ndist.a.20998.smt2.cnf
+  681/1885 - otfs                   sat       10.51s mcm__85.smt2.cnf
+  682/1885 - all inprocessing       unsat     10.97s Sage2__bench_10094.smt2.cnf
+  683/1885 - rephase                sat        8.97s Sage2__bench_14882.smt2.cnf
+  684/1885 - reluctant              unsat     13.52s Sage2__bench_7315.smt2.cnf
+  685/1885 - otfs                   unsat      6.26s pspace__ndist.a.26986.smt2.cnf
+  686/1885 - decompose (ELS)        unsat      4.22s Sage2__bench_10094.smt2.cnf
+  687/1885 - lucky                  sat        8.97s Sage2__bench_15866.smt2.cnf
+  688/1885 - eagersubsume           unsat      1.97s log-slicing__bvashr_0319.smt2.cnf
+  689/1885 default                  unsat     14.47s log-slicing__bvashr_0503.smt2.cnf
+  690/1885 - factor (BVA)           unsat      5.97s pspace__ndist.a.27485.smt2.cnf
+  691/1885 - minimize               unsat      2.47s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  692/1885 - lucky                  unsat     16.92s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  693/1885 - rephase                unsat     44.75s float__mul_03_30_4.smt2.cnf
+  694/1885 - reluctant              timeout   60.05s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  695/1885 - deduplicate            unsat      3.17s log-slicing__bvashr_0457.smt2.cnf
+  696/1885 - congruence             unsat     10.27s log-slicing__bvsrem_13.smt2.cnf
+  697/1885 default                  sat       38.04s fft__Sz512_15128_0.smt2.cnf
+  698/1885 - bumpreason             unsat      2.37s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  699/1885 - lucky                  sat       10.52s Sage2__bench_11275.smt2.cnf
+  700/1885 - eagersubsume           sat        5.97s Sage2__bench_2689.smt2.cnf
+  701/1885 - bumpreason             unsat      1.31s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  702/1885 - deduplicate            unsat      1.00s log-slicing__bvashr_0273.smt2.cnf
+  703/1885 - reluctant              unsat     10.87s pspace__ndist.a.26487.smt2.cnf
+  704/1885 - ternary                unsat     41.29s log-slicing__bvlshr_1293.smt2.cnf
+  705/1885 - otfs                   unsat      1.92s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  706/1885 - backbone               timeout   60.05s float__mul_03_30_4.smt2.cnf
+  707/1885 - probe                  unsat      1.06s log-slicing__bvashr_0273.smt2.cnf
+  708/1885 - congruence             unsat     12.72s pspace__ndist.a.22495.smt2.cnf
+  709/1885 - minimize               unsat     35.19s brummayerbiere3__isqrtadd.smt2.cnf
+  710/1885 - ternary                unsat      8.82s pspace__ndist.a.22495.smt2.cnf
+  711/1885 - bumpreason             unsat      3.17s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  712/1885 - deduplicate            unsat     10.87s log-slicing__bvshl_0983.smt2.cnf
+  713/1885 - shrink                 unsat      0.50s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  714/1885 - probe                  unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  715/1885 - eagersubsume           unsat     46.90s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  716/1885 - factor (BVA)           unsat      0.46s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  717/1885 - target                 unsat     13.62s log-slicing__bvlshr_0917.smt2.cnf
+  718/1885 - vivify                 sat        5.47s Sage2__bench_8817.smt2.cnf
+  719/1885 - factor (BVA)           unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  720/1885 - probe                  unsat     16.18s log-slicing__bvurem_13.smt2.cnf
+  721/1885 - transred               unsat      8.76s Sage2__bench_14977.smt2.cnf
+  722/1885 - chrono                 unsat      0.28s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  723/1885 - flush                  sat       10.62s Sage2__bench_11275.smt2.cnf
+  724/1885 - flush                  unsat      9.32s log-slicing__bvsrem_13.smt2.cnf
+  725/1885 - subsume                unsat     35.99s float__mul_03_30_4.smt2.cnf
+  726/1885 - lucky                  unsat      8.22s log-slicing__bvlshr_0917.smt2.cnf
+  727/1885 - reluctant              unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+  728/1885 - bumpreason             unsat      9.12s Sage2__bench_16251.smt2.cnf
+  729/1885 - sweep                  unsat      2.75s log-slicing__bvashr_0319.smt2.cnf
+  730/1885 - congruence             unsat     27.18s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  731/1885 - lucky                  unsat      2.22s log-slicing__bvshl_0559.smt2.cnf
+  732/1885 - lucky                  unsat      0.61s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  733/1885 - elim                   timeout   60.04s log-slicing__bvslt_18374.smt2.cnf
+  734/1885 - eagersubsume           unsat     37.64s log-slicing__bvlshr_1293.smt2.cnf
+  735/1885 - congruence             unsat      8.22s Sage2__bench_10094.smt2.cnf
+  736/1885 - congruence             unsat      7.79s Sage2__bench_16251.smt2.cnf
+  737/1885 - all inprocessing       unsat      1.25s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  738/1885 - subsume                unsat     15.79s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  739/1885 - congruence             unsat     10.12s log-slicing__bvsmod_12.smt2.cnf
+  740/1885 - rephase                unsat      3.37s log-slicing__bvlshr_0541.smt2.cnf
+  741/1885 - factor (BVA)           unsat      2.17s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  742/1885 - shrink                 sat        3.57s Sage2__bench_14882.smt2.cnf
+  743/1885 - probe                  sat        8.37s Sage2__bench_14882.smt2.cnf
+  744/1885 - tier2 (glue 6 -> 2)    unsat      5.42s log-slicing__bvslt_5000.smt2.cnf
+  745/1885 default                  unsat     11.32s log-slicing__bvlshr_0917.smt2.cnf
+  746/1885 default                  sat       11.07s mcm__85.smt2.cnf
+  747/1885 - factor (BVA)           unsat     11.07s log-slicing__bvlshr_0917.smt2.cnf
+  748/1885 - minimize               timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  749/1885 default                  unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  750/1885 - subsume                unsat      3.62s log-slicing__bvlshr_0917.smt2.cnf
+  751/1885 - decompose (ELS)        unsat      9.62s log-slicing__bvsrem_13.smt2.cnf
+  752/1885 - vivify                 unsat     12.29s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  753/1885 - sweep                  unsat      1.00s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  754/1885 - bumpreason             unsat     51.71s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  755/1885 - lucky                  unsat     15.93s mcm__49.smt2.cnf
+  756/1885 - stabilize              unsat     27.24s Sage2__bench_1975.smt2.cnf
+  757/1885 - transred               timeout   60.05s Sage2__bench_1975.smt2.cnf
+  758/1885 - otfs                   unsat     32.34s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  759/1885 - deduplicate            unsat      0.36s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  760/1885 - vivify                 unsat     33.81s brummayerbiere3__isqrtadd.smt2.cnf
+  761/1885 - chrono                 unsat     51.05s float__mul_03_30_4.smt2.cnf
+  762/1885 - elim                   unsat     51.86s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  763/1885 - tier2 (glue 6 -> 2)    unsat      5.37s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  764/1885 - vivify                 unsat      9.87s log-slicing__bvlshr_0917.smt2.cnf
+  765/1885 - reluctant              unsat      2.22s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  766/1885 - decompose (ELS)        sat       13.54s Sage2__bench_11092.smt2.cnf
+  767/1885 - congruence             unsat     13.73s mcm__38.smt2.cnf
+  768/1885 - flush                  unsat      8.22s log-slicing__bvlshr_1246.smt2.cnf
+  769/1885 - bumpreason             sat       36.19s Sage2__bench_11092.smt2.cnf
+  770/1885 - ternary                unsat      3.17s log-slicing__bvashr_0457.smt2.cnf
+  771/1885 - tier2 (glue 6 -> 2)    unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  772/1885 - factor (BVA)           sat       36.34s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  773/1885 - minimize               unsat     19.28s log-slicing__bvshl_0983.smt2.cnf
+  774/1885 - target                 unsat      9.72s log-slicing__bvsrem_13.smt2.cnf
+  775/1885 - sweep                  unsat      7.26s Sage2__bench_14977.smt2.cnf
+  776/1885 - tier recompute         unsat     28.49s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  777/1885 - probe                  unsat      6.52s pspace__ndist.a.27485.smt2.cnf
+  778/1885 - congruence             unsat      7.22s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  779/1885 - tier2 (glue 6 -> 2)    unsat     16.53s log-slicing__bvurem_13.smt2.cnf
+  780/1885 - chrono                 timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  781/1885 - congruence             sat       57.72s mcm__85.smt2.cnf
+  782/1885 - ternary                unsat      1.12s log-slicing__bvashr_0273.smt2.cnf
+  783/1885 - reluctant              sat       44.95s fft__Sz512_15128_0.smt2.cnf
+  784/1885 - deduplicate            unsat     18.52s mcm__49.smt2.cnf
+  785/1885 - chrono                 unsat      2.87s log-slicing__bvshl_0559.smt2.cnf
+  786/1885 - sweep                  timeout   60.06s float__mul_03_30_4.smt2.cnf
+  787/1885 - backbone               unsat     11.07s mcm__38.smt2.cnf
+  788/1885 - congruence             unsat      0.36s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  789/1885 - reluctant              sat        7.51s Sage2__bench_5001.smt2.cnf
+  790/1885 - rephase                unsat      8.67s Sage2__bench_14977.smt2.cnf
+  791/1885 - deduplicate            timeout   60.05s mcm__85.smt2.cnf
+  792/1885 - tier recompute         unsat     54.67s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  793/1885 default                  unsat     13.18s pspace__ndist.a.22495.smt2.cnf
+  794/1885 - subsume                unsat      3.92s log-slicing__bvshl_0983.smt2.cnf
+  795/1885 - subsume                unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  796/1885 default again            unsat      5.25s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  797/1885 - tier recompute         unsat      6.62s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  798/1885 - all inprocessing       unsat     54.61s log-slicing__bvurem_13.smt2.cnf
+  799/1885 - ternary                unsat      2.25s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  800/1885 - reluctant              sat        9.76s Sage2__bench_11275.smt2.cnf
+  801/1885 - reluctant              unsat     15.88s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  802/1885 - all inprocessing       timeout   60.05s pspace__ndist.a.27485.smt2.cnf
+  803/1885 - tier recompute         sat        3.82s Sage2__bench_8817.smt2.cnf
+  804/1885 - transred               unsat      5.42s log-slicing__bvslt_5000.smt2.cnf
+  805/1885 default again            unsat      1.21s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+  806/1885 - tier2 (glue 6 -> 2)    unsat     29.49s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  807/1885 - factor (BVA)           unsat     43.04s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  808/1885 - factor (BVA)           unsat      5.87s pspace__ndist.a.26487.smt2.cnf
+  809/1885 - eagersubsume           unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+  810/1885 - chrono                 unsat     43.25s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  811/1885 - stabilize              unsat      9.97s Sage2__bench_7315.smt2.cnf
+  812/1885 - probe                  unsat      6.22s pspace__ndist.a.26986.smt2.cnf
+  813/1885 - factor (BVA)           sat        5.67s Sage2__bench_8817.smt2.cnf
+  814/1885 - deduplicate            unsat      9.51s Sage2__bench_16251.smt2.cnf
+  815/1885 - chrono                 unsat     10.92s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  816/1885 - reluctant              unsat     34.28s brummayerbiere3__isqrtadd.smt2.cnf
+  817/1885 - transred               unsat     22.02s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  818/1885 - shrink                 unsat      3.32s log-slicing__bvlshr_0682.smt2.cnf
+  819/1885 - otfs                   unsat      0.27s brummayerbiere3__minxor016.smt2.cnf
+  820/1885 - minimize               unsat      5.67s log-slicing__bvslt_5000.smt2.cnf
+  821/1885 - sweep                  unsat      7.87s Sage2__bench_10094.smt2.cnf
+  822/1885 - transred               sat        8.17s Sage2__bench_5001.smt2.cnf
+  823/1885 - all inprocessing       unsat     21.27s log-slicing__bvsmod_12.smt2.cnf
+  824/1885 - lucky                  unsat      2.07s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  825/1885 - flush                  sat        6.42s Sage2__bench_2689.smt2.cnf
+  826/1885 - bumpreason             unsat      9.04s Sage2__bench_14977.smt2.cnf
+  827/1885 - vivify                 sat        6.77s Sage2__bench_2689.smt2.cnf
+  828/1885 - minimize               unsat      2.42s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  829/1885 - eagersubsume           sat       32.09s Sage2__bench_14882.smt2.cnf
+  830/1885 - minimize               unsat     50.41s float__mul_03_30_4.smt2.cnf
+  831/1885 - tier2 (glue 6 -> 2)    unsat      1.92s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  832/1885 - eagersubsume           unsat     34.04s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  833/1885 - tier2 (glue 6 -> 2)    unsat      0.41s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  834/1885 default again            unsat      3.17s log-slicing__bvashr_0457.smt2.cnf
+  835/1885 - backbone               sat       22.58s Sage2__bench_14882.smt2.cnf
+  836/1885 - flush                  unsat     50.46s log-slicing__bvslt_18374.smt2.cnf
+  837/1885 - stabilize              unsat     41.70s asp__Fastfood__a3.3.2.asp.smt2.cnf
+  838/1885 - rephase                unsat      1.06s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  839/1885 - ternary                unsat     14.82s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  840/1885 - rephase                unsat      7.50s mcm__38.smt2.cnf
+  841/1885 - reluctant              timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  842/1885 default                  sat       11.37s Sage2__bench_11275.smt2.cnf
+  843/1885 - minimize               unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  844/1885 - tier recompute         unsat      5.22s log-slicing__bvslt_5000.smt2.cnf
+  845/1885 - lucky                  unsat     30.78s log-slicing__bvshl_0930.smt2.cnf
+  846/1885 - tier2 (glue 6 -> 2)    unsat     29.69s log-slicing__bvslt_13916.smt2.cnf
+  847/1885 - ternary                unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  848/1885 - tier2 (glue 6 -> 2)    unsat     10.76s log-slicing__bvshl_0930.smt2.cnf
+  849/1885 default again            unsat     10.47s log-slicing__bvshl_0930.smt2.cnf
+  850/1885 default                  unsat      2.17s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  851/1885 - congruence             unsat     18.18s Sage2__bench_10339.smt2.cnf
+  852/1885 - deduplicate            unsat     14.23s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  853/1885 - chrono                 unsat     16.08s Sage2__bench_7315.smt2.cnf
+  854/1885 - ternary                unsat      0.46s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  855/1885 - tier recompute         unsat     29.04s log-slicing__bvslt_13916.smt2.cnf
+  856/1885 - eagersubsume           unsat     14.72s Sage2__bench_7315.smt2.cnf
+  857/1885 - tier2 (glue 6 -> 2)    sat        6.37s Sage2__bench_2689.smt2.cnf
+  858/1885 - elim                   unsat     13.12s Sage2__bench_14977.smt2.cnf
+  859/1885 - backbone               unsat     29.34s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  860/1885 - chrono                 unsat      9.37s log-slicing__bvsrem_13.smt2.cnf
+  861/1885 - elim                   timeout   60.05s log-slicing__bvlshr_0541.smt2.cnf
+  862/1885 - stabilize              unsat      5.25s log-slicing__bvlshr_0917.smt2.cnf
+  863/1885 - bumpreason             timeout   60.05s Sage2__bench_1975.smt2.cnf
+  864/1885 - bumpreason             unsat      2.00s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  865/1885 - transred               sat       22.49s Sage2__bench_14882.smt2.cnf
+  866/1885 - elim                   unsat     24.77s Sage2__bench_1975.smt2.cnf
+  867/1885 - congruence             unsat      1.97s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  868/1885 - sweep                  unsat      0.36s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  869/1885 default again            unsat      5.87s pspace__ndist.a.27485.smt2.cnf
+  870/1885 - shrink                 unsat      5.27s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  871/1885 - rephase                unsat     10.37s log-slicing__bvlshr_1246.smt2.cnf
+  872/1885 - otfs                   unsat     21.43s log-slicing__bvlshr_1293.smt2.cnf
+  873/1885 - congruence             unsat     54.05s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+  874/1885 - chrono                 sat       12.07s Sage2__bench_5001.smt2.cnf
+  875/1885 - deduplicate            unsat      4.50s log-slicing__bvlshr_1246.smt2.cnf
+  876/1885 - minimize               unsat      7.01s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  877/1885 - otfs                   unsat      4.50s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  878/1885 - flush                  unsat     10.26s log-slicing__bvshl_0930.smt2.cnf
+  879/1885 - transred               unsat     55.35s float__mul_03_30_4.smt2.cnf
+  880/1885 - deduplicate            unsat     14.47s Sage2__bench_7315.smt2.cnf
+  881/1885 - backbone               unsat      5.67s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  882/1885 - stabilize              unsat      0.56s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+  883/1885 - rephase                sat        6.42s Sage2__bench_8817.smt2.cnf
+  884/1885 - factor (BVA)           unsat     17.18s log-slicing__bvurem_13.smt2.cnf
+  885/1885 - tier2 (glue 6 -> 2)    sat       49.32s Sage2__bench_8458.smt2.cnf
+  886/1885 - eagersubsume           sat       20.18s Sage2__bench_11092.smt2.cnf
+  887/1885 - stabilize              unsat      1.46s log-slicing__bvashr_0273.smt2.cnf
+  888/1885 - probe                  unsat     10.82s log-slicing__bvlshr_0917.smt2.cnf
+  889/1885 - eagersubsume           unsat      5.75s log-slicing__bvlshr_0682.smt2.cnf
+  890/1885 - shrink                 unsat     18.68s Sage2__bench_7315.smt2.cnf
+  891/1885 - subsume                unsat     15.26s mcm__38.smt2.cnf
+  892/1885 - vivify                 unsat      5.92s pspace__ndist.a.27485.smt2.cnf
+  893/1885 - vivify                 timeout   60.04s Sage2__bench_1975.smt2.cnf
+  894/1885 - tier2 (glue 6 -> 2)    sat       12.17s Sage2__bench_15866.smt2.cnf
+  895/1885 - ternary                sat       38.64s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  896/1885 - bumpreason             sat        8.26s Sage2__bench_2689.smt2.cnf
+  897/1885 - all inprocessing       sat        9.17s mcm__85.smt2.cnf
+  898/1885 - decompose (ELS)        unsat     15.73s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  899/1885 - flush                  sat       15.88s Sage2__bench_11092.smt2.cnf
+  900/1885 - transred               unsat     14.23s log-slicing__bvshl_0930.smt2.cnf
+  901/1885 default again            sat        6.67s Sage2__bench_2689.smt2.cnf
+  902/1885 - all inprocessing       sat        8.47s Sage2__bench_15866.smt2.cnf
+  903/1885 - probe                  unsat      6.42s log-slicing__bvslt_5000.smt2.cnf
+  904/1885 - elim                   timeout   60.05s log-slicing__bvashr_0503.smt2.cnf
+  905/1885 - elim                   unsat      3.67s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  906/1885 - deduplicate            unsat      5.75s pspace__ndist.a.27485.smt2.cnf
+  907/1885 - tier2 (glue 6 -> 2)    unsat     14.38s log-slicing__bvashr_0503.smt2.cnf
+  908/1885 default                  unsat     31.59s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  909/1885 - probe                  unsat      9.01s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  910/1885 - otfs                   unsat      0.36s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  911/1885 - all inprocessing       timeout   60.05s log-slicing__bvashr_0503.smt2.cnf
+  912/1885 - transred               unsat      5.12s log-slicing__bvlshr_0682.smt2.cnf
+  913/1885 - subsume                sat       20.51s Sage2__bench_11092.smt2.cnf
+  914/1885 - target                 timeout   59.55s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  915/1885 - transred               unsat      3.42s log-slicing__bvshl_0559.smt2.cnf
+  916/1885 - eagersubsume           sat       16.63s Sage2__bench_15866.smt2.cnf
+  917/1885 - eagersubsume           unsat     23.93s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+  918/1885 - target                 timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+  919/1885 default                  unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+  920/1885 - lucky                  sat       20.27s Sage2__bench_14882.smt2.cnf
+  921/1885 - transred               sat       18.98s Sage2__bench_15866.smt2.cnf
+  922/1885 - reluctant              sat       21.78s Sage2__bench_14882.smt2.cnf
+  923/1885 - elim                   unsat     37.69s log-slicing__bvslt_13916.smt2.cnf
+  924/1885 - all inprocessing       timeout   60.05s pspace__ndist.a.26986.smt2.cnf
+  925/1885 - decompose (ELS)        sat       53.91s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  926/1885 - tier2 (glue 6 -> 2)    unsat      5.67s pspace__ndist.a.27485.smt2.cnf
+  927/1885 - vivify                 unsat      2.25s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+  928/1885 - ternary                unsat      4.42s Sage2__bench_10094.smt2.cnf
+  929/1885 - rephase                unsat     16.76s Sage2__bench_7315.smt2.cnf
+  930/1885 - vivify                 unsat     15.51s Sage2__bench_10339.smt2.cnf
+  931/1885 - rephase                unsat      8.17s Sage2__bench_15770.smt2.cnf
+  932/1885 - decompose (ELS)        unsat      1.87s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+  933/1885 - congruence             unsat      7.79s Sage2__bench_15770.smt2.cnf
+  934/1885 - elim                   unsat     14.47s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  935/1885 - probe                  unsat      6.12s pspace__ndist.a.26487.smt2.cnf
+  936/1885 - factor (BVA)           unsat      8.12s Sage2__bench_16251.smt2.cnf
+  937/1885 - stabilize              unsat     18.63s pspace__ndist.a.26487.smt2.cnf
+  938/1885 - reluctant              unsat      6.92s Sage2__bench_14977.smt2.cnf
+  939/1885 - vivify                 unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  940/1885 default again            unsat      5.22s log-slicing__bvslt_5000.smt2.cnf
+  941/1885 - tier recompute         unsat     15.18s mcm__49.smt2.cnf
+  942/1885 - sweep                  timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  943/1885 - flush                  unsat      2.97s log-slicing__bvashr_0319.smt2.cnf
+  944/1885 - stabilize              unsat     14.72s log-slicing__bvlshr_1246.smt2.cnf
+  945/1885 - backbone               unsat      4.17s Sage2__bench_10094.smt2.cnf
+  946/1885 - all inprocessing       sat        7.37s Sage2__bench_11092.smt2.cnf
+  947/1885 - elim                   timeout   60.05s float__mul_03_30_4.smt2.cnf
+  948/1885 default again            sat       37.65s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+  949/1885 - shrink                 timeout   60.04s log-slicing__bvslt_18374.smt2.cnf
+  950/1885 - decompose (ELS)        unsat      2.78s log-slicing__bvashr_0457.smt2.cnf
+  951/1885 - lucky                  unsat      1.97s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  952/1885 - backbone               unsat     12.76s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  953/1885 - stabilize              unsat      2.51s log-slicing__bvashr_0457.smt2.cnf
+  954/1885 - subsume                unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+  955/1885 - deduplicate            unsat     10.62s log-slicing__bvlshr_0917.smt2.cnf
+  956/1885 - tier2 (glue 6 -> 2)    sat       35.74s fft__Sz512_15128_0.smt2.cnf
+  957/1885 - factor (BVA)           unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  958/1885 - lucky                  unsat     13.01s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  959/1885 - rephase                unsat     18.76s log-slicing__bvshl_0930.smt2.cnf
+  960/1885 - stabilize              unsat      5.50s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  961/1885 - lucky                  unsat     22.98s mcm__38.smt2.cnf
+  962/1885 - vivify                 unsat     14.08s mcm__49.smt2.cnf
+  963/1885 - ternary                unsat      4.42s log-slicing__bvshl_0559.smt2.cnf
+  964/1885 - elim                   unsat     17.73s mcm__49.smt2.cnf
+  965/1885 - subsume                unsat     11.67s pspace__ndist.a.26487.smt2.cnf
+  966/1885 - tier recompute         unsat      9.32s log-slicing__bvsrem_13.smt2.cnf
+  967/1885 - probe                  unsat      3.51s log-slicing__bvlshr_0541.smt2.cnf
+  968/1885 - transred               unsat     10.07s log-slicing__bvlshr_0917.smt2.cnf
+  969/1885 - deduplicate            unsat      9.92s log-slicing__bvshl_0930.smt2.cnf
+  970/1885 - bumpreason             unsat      6.42s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+  971/1885 - tier2 (glue 6 -> 2)    unsat      5.04s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+  972/1885 - ternary                unsat      7.67s Sage2__bench_14977.smt2.cnf
+  973/1885 - lucky                  unsat     22.05s Sage2__bench_7315.smt2.cnf
+  974/1885 - elim                   unsat      3.37s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+  975/1885 - reluctant              unsat      3.57s log-slicing__bvashr_0503.smt2.cnf
+  976/1885 - vivify                 unsat     21.52s log-slicing__bvslt_13916.smt2.cnf
+  977/1885 - minimize               unsat     21.27s log-slicing__bvurem_13.smt2.cnf
+  978/1885 - ternary                sat       12.88s Sage2__bench_5001.smt2.cnf
+  979/1885 - all inprocessing       unsat      6.79s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+  980/1885 - transred               unsat     30.53s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+  981/1885 - otfs                   unsat     12.72s Sage2__bench_14977.smt2.cnf
+  982/1885 default                  unsat      9.76s log-slicing__bvshl_0930.smt2.cnf
+  983/1885 - vivify                 unsat      4.53s log-slicing__bvshl_0559.smt2.cnf
+  984/1885 - bumpreason             unsat     49.54s brummayerbiere3__isqrtadd.smt2.cnf
+  985/1885 - tier2 (glue 6 -> 2)    unsat     12.67s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+  986/1885 - minimize               unsat      8.01s pspace__ndist.a.20998.smt2.cnf
+  987/1885 - minimize               unsat      7.82s Sage2__bench_16251.smt2.cnf
+  988/1885 - transred               timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+  989/1885 - stabilize              unsat      0.25s brummayerbiere3__minxor016.smt2.cnf
+  990/1885 - probe                  unsat      5.12s log-slicing__bvlshr_0682.smt2.cnf
+  991/1885 - chrono                 unsat      5.97s log-slicing__bvlshr_0682.smt2.cnf
+  992/1885 - congruence             unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+  993/1885 - deduplicate            unsat     36.64s log-slicing__bvslt_13916.smt2.cnf
+  994/1885 - tier recompute         unsat      6.07s pspace__ndist.a.27485.smt2.cnf
+  995/1885 - congruence             unsat      2.92s log-slicing__bvashr_0273.smt2.cnf
+  996/1885 - tier recompute         sat       20.13s Sage2__bench_5001.smt2.cnf
+  997/1885 - target                 unsat      2.37s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+  998/1885 - sweep                  unsat      7.07s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+  999/1885 - shrink                 unsat      8.37s mcm__38.smt2.cnf
+ 1000/1885 - rephase                unsat     10.17s pspace__ndist.a.22495.smt2.cnf
+ 1001/1885 - shrink                 unsat      5.37s pspace__ndist.a.20998.smt2.cnf
+ 1002/1885 - bumpreason             unsat     44.50s Sage2__bench_7315.smt2.cnf
+ 1003/1885 - tier recompute         timeout   59.80s Sage2__bench_8458.smt2.cnf
+ 1004/1885 - decompose (ELS)        unsat      1.75s log-slicing__bvashr_0319.smt2.cnf
+ 1005/1885 default again            sat       15.88s Sage2__bench_11092.smt2.cnf
+ 1006/1885 - flush                  unsat      5.79s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1007/1885 - shrink                 sat       11.82s Sage2__bench_2689.smt2.cnf
+ 1008/1885 - factor (BVA)           sat       17.93s Sage2__bench_11092.smt2.cnf
+ 1009/1885 - all inprocessing       unsat     10.47s mcm__38.smt2.cnf
+ 1010/1885 - flush                  unsat     15.33s Sage2__bench_10339.smt2.cnf
+ 1011/1885 - sweep                  unsat     26.83s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1012/1885 - flush                  unsat      2.16s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1013/1885 - probe                  unsat     19.23s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1014/1885 - eagersubsume           unsat     12.43s pspace__ndist.a.22495.smt2.cnf
+ 1015/1885 default again            unsat      8.17s Sage2__bench_15770.smt2.cnf
+ 1016/1885 - shrink                 unsat      0.71s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1017/1885 - bumpreason             unsat     15.51s log-slicing__bvsrem_13.smt2.cnf
+ 1018/1885 - reluctant              unsat      4.37s pspace__ndist.a.20998.smt2.cnf
+ 1019/1885 - decompose (ELS)        unsat      8.92s Sage2__bench_15770.smt2.cnf
+ 1020/1885 default again            unsat     37.19s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1021/1885 - subsume                unsat     15.17s log-slicing__bvurem_13.smt2.cnf
+ 1022/1885 - probe                  timeout   60.05s Sage2__bench_1975.smt2.cnf
+ 1023/1885 - factor (BVA)           unsat     36.03s Sage2__bench_1975.smt2.cnf
+ 1024/1885 - stabilize              unsat      4.50s Sage2__bench_10094.smt2.cnf
+ 1025/1885 - transred               unsat      7.62s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1026/1885 - all inprocessing       unsat     11.72s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1027/1885 - congruence             unsat      4.82s log-slicing__bvashr_0319.smt2.cnf
+ 1028/1885 - minimize               unsat      1.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1029/1885 default again            unsat      1.92s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1030/1885 - otfs                   unsat     32.48s brummayerbiere3__isqrtadd.smt2.cnf
+ 1031/1885 - tier2 (glue 6 -> 2)    unsat     18.93s pspace__ndist.a.26986.smt2.cnf
+ 1032/1885 - backbone               unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1033/1885 - minimize               unsat      6.75s log-slicing__bvshl_0559.smt2.cnf
+ 1034/1885 - probe                  unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1035/1885 - target                 unsat      5.72s pspace__ndist.a.27485.smt2.cnf
+ 1036/1885 - reluctant              unsat      5.47s log-slicing__bvslt_5000.smt2.cnf
+ 1037/1885 default again            unsat     10.72s log-slicing__bvlshr_0917.smt2.cnf
+ 1038/1885 - decompose (ELS)        unsat     32.29s brummayerbiere3__isqrtadd.smt2.cnf
+ 1039/1885 - minimize               unsat      7.79s Sage2__bench_14977.smt2.cnf
+ 1040/1885 - minimize               unsat     25.48s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1041/1885 - flush                  unsat      3.22s log-slicing__bvlshr_0541.smt2.cnf
+ 1042/1885 - shrink                 timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+ 1043/1885 - ternary                unsat     15.47s Sage2__bench_7315.smt2.cnf
+ 1044/1885 default                  unsat      4.67s Sage2__bench_10094.smt2.cnf
+ 1045/1885 - sweep                  sat       18.93s mcm__85.smt2.cnf
+ 1046/1885 - lucky                  unsat      1.77s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1047/1885 - elim                   timeout   59.80s Sage2__bench_8458.smt2.cnf
+ 1048/1885 default again            unsat      9.42s log-slicing__bvsmod_12.smt2.cnf
+ 1049/1885 - elim                   unsat     17.38s Sage2__bench_7315.smt2.cnf
+ 1050/1885 - ternary                unsat      5.57s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1051/1885 - deduplicate            unsat      9.07s Sage2__bench_14977.smt2.cnf
+ 1052/1885 - transred               unsat     10.76s log-slicing__bvshl_0983.smt2.cnf
+ 1053/1885 - flush                  unsat     51.01s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1054/1885 - reluctant              unsat     35.06s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1055/1885 - congruence             unsat     17.43s log-slicing__bvashr_0503.smt2.cnf
+ 1056/1885 - ternary                unsat      3.27s log-slicing__bvlshr_0541.smt2.cnf
+ 1057/1885 - rephase                unsat     17.23s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1058/1885 - decompose (ELS)        unsat      3.78s log-slicing__bvlshr_0917.smt2.cnf
+ 1059/1885 - ternary                unsat     15.51s mcm__49.smt2.cnf
+ 1060/1885 - rephase                sat       10.57s Sage2__bench_11275.smt2.cnf
+ 1061/1885 - factor (BVA)           unsat     20.30s pspace__ndist.a.26986.smt2.cnf
+ 1062/1885 - congruence             unsat      7.67s log-slicing__bvashr_0457.smt2.cnf
+ 1063/1885 - stabilize              unsat      7.42s log-slicing__bvslt_5000.smt2.cnf
+ 1064/1885 - rephase                unsat      4.97s log-slicing__bvlshr_0682.smt2.cnf
+ 1065/1885 - backbone               unsat      9.79s log-slicing__bvlshr_0917.smt2.cnf
+ 1066/1885 default                  unsat     10.37s mcm__38.smt2.cnf
+ 1067/1885 - flush                  unsat      1.03s log-slicing__bvashr_0273.smt2.cnf
+ 1068/1885 - otfs                   unsat     12.07s Sage2__bench_7315.smt2.cnf
+ 1069/1885 - stabilize              timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+ 1070/1885 - congruence             unsat      0.25s brummayerbiere3__minxor016.smt2.cnf
+ 1071/1885 - factor (BVA)           unsat      4.92s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1072/1885 - all inprocessing       timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+ 1073/1885 - congruence             unsat     30.99s log-slicing__bvshl_0983.smt2.cnf
+ 1074/1885 - decompose (ELS)        unsat      0.36s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1075/1885 - elim                   unsat     29.99s pspace__ndist.a.26986.smt2.cnf
+ 1076/1885 - chrono                 sat       51.71s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1077/1885 - factor (BVA)           unsat     55.16s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1078/1885 - eagersubsume           sat       15.04s Sage2__bench_11275.smt2.cnf
+ 1079/1885 - reluctant              unsat      0.53s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1080/1885 - backbone               unsat      0.71s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1081/1885 - stabilize              unsat     30.28s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1082/1885 - subsume                unsat      9.22s log-slicing__bvlshr_1293.smt2.cnf
+ 1083/1885 - vivify                 sat       16.23s Sage2__bench_11092.smt2.cnf
+ 1084/1885 - factor (BVA)           unsat      3.28s log-slicing__bvshl_0559.smt2.cnf
+ 1085/1885 default                  unsat     50.29s log-slicing__bvlshr_1293.smt2.cnf
+ 1086/1885 - deduplicate            unsat     11.03s Sage2__bench_10094.smt2.cnf
+ 1087/1885 - reluctant              unsat      6.77s log-slicing__bvlshr_0682.smt2.cnf
+ 1088/1885 - chrono                 unsat      8.97s mcm__38.smt2.cnf
+ 1089/1885 - elim                   timeout   60.05s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1090/1885 - eagersubsume           sat       10.42s mcm__85.smt2.cnf
+ 1091/1885 - eagersubsume           unsat      6.17s pspace__ndist.a.26487.smt2.cnf
+ 1092/1885 - factor (BVA)           unsat     50.83s log-slicing__bvult_16967.smt2.cnf
+ 1093/1885 - factor (BVA)           unsat      8.51s Sage2__bench_15770.smt2.cnf
+ 1094/1885 - sweep                  unsat      5.52s pspace__ndist.a.26986.smt2.cnf
+ 1095/1885 - shrink                 unsat      9.17s Sage2__bench_15770.smt2.cnf
+ 1096/1885 - lucky                  unsat      5.22s Sage2__bench_10094.smt2.cnf
+ 1097/1885 - sweep                  sat       17.93s Sage2__bench_11092.smt2.cnf
+ 1098/1885 - chrono                 unsat     45.04s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1099/1885 - backbone               unsat     10.47s log-slicing__bvsmod_12.smt2.cnf
+ 1100/1885 - eagersubsume           unsat      6.67s pspace__ndist.a.20998.smt2.cnf
+ 1101/1885 - lucky                  unsat      8.82s log-slicing__bvsmod_12.smt2.cnf
+ 1102/1885 default again            timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+ 1103/1885 - factor (BVA)           unsat      0.31s brummayerbiere3__minxor016.smt2.cnf
+ 1104/1885 - tier2 (glue 6 -> 2)    unsat      4.92s log-slicing__bvlshr_0682.smt2.cnf
+ 1105/1885 - ternary                unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1106/1885 - subsume                timeout   60.05s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1107/1885 - stabilize              timeout   60.05s mcm__38.smt2.cnf
+ 1108/1885 - congruence             sat       41.95s Sage2__bench_8458.smt2.cnf
+ 1109/1885 - shrink                 unsat      4.28s log-slicing__bvslt_5000.smt2.cnf
+ 1110/1885 - target                 unsat      3.92s log-slicing__bvlshr_1246.smt2.cnf
+ 1111/1885 - chrono                 unsat     16.76s log-slicing__bvurem_13.smt2.cnf
+ 1112/1885 - tier recompute         unsat     13.01s Sage2__bench_14977.smt2.cnf
+ 1113/1885 - chrono                 unsat     10.29s log-slicing__bvashr_0503.smt2.cnf
+ 1114/1885 - minimize               unsat     38.64s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1115/1885 - all inprocessing       timeout   59.80s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1116/1885 - sweep                  unsat     12.01s log-slicing__bvashr_0503.smt2.cnf
+ 1117/1885 default again            unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1118/1885 - ternary                unsat     20.33s log-slicing__bvurem_13.smt2.cnf
+ 1119/1885 - rephase                unsat     56.55s log-slicing__bvult_16967.smt2.cnf
+ 1120/1885 - transred               unsat      1.46s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1121/1885 - ternary                timeout   60.05s Sage2__bench_1975.smt2.cnf
+ 1122/1885 - deduplicate            sat        4.67s Sage2__bench_8817.smt2.cnf
+ 1123/1885 - target                 unsat      0.25s brummayerbiere3__minxor016.smt2.cnf
+ 1124/1885 - tier2 (glue 6 -> 2)    unsat      9.17s log-slicing__bvsrem_13.smt2.cnf
+ 1125/1885 - backbone               unsat     21.43s pspace__ndist.a.26986.smt2.cnf
+ 1126/1885 - vivify                 unsat      8.87s Sage2__bench_15770.smt2.cnf
+ 1127/1885 - probe                  unsat     11.32s log-slicing__bvshl_0930.smt2.cnf
+ 1128/1885 - decompose (ELS)        unsat      1.36s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1129/1885 - decompose (ELS)        unsat      0.52s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1130/1885 - bumpreason             unsat      2.37s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1131/1885 - target                 unsat     23.88s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1132/1885 - probe                  unsat     36.53s brummayerbiere3__isqrtadd.smt2.cnf
+ 1133/1885 default                  unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1134/1885 - transred               sat        6.42s Sage2__bench_2689.smt2.cnf
+ 1135/1885 - otfs                   unsat      5.77s pspace__ndist.a.27485.smt2.cnf
+ 1136/1885 default again            unsat     16.38s log-slicing__bvurem_13.smt2.cnf
+ 1137/1885 - stabilize              unsat      1.92s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1138/1885 - decompose (ELS)        unsat     10.51s log-slicing__bvlshr_1293.smt2.cnf
+ 1139/1885 - decompose (ELS)        unsat      9.12s log-slicing__bvslt_5000.smt2.cnf
+ 1140/1885 - congruence             unsat     47.20s log-slicing__bvslt_13916.smt2.cnf
+ 1141/1885 - elim                   timeout   60.05s log-slicing__bvshl_0983.smt2.cnf
+ 1142/1885 - flush                  unsat      2.22s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1143/1885 - transred               unsat      2.78s log-slicing__bvashr_0319.smt2.cnf
+ 1144/1885 - vivify                 unsat      4.50s Sage2__bench_10094.smt2.cnf
+ 1145/1885 - subsume                unsat      0.96s log-slicing__bvashr_0273.smt2.cnf
+ 1146/1885 - stabilize              unsat      7.72s log-slicing__bvsmod_12.smt2.cnf
+ 1147/1885 - stabilize              unsat     31.69s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1148/1885 - shrink                 unsat      0.61s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1149/1885 - factor (BVA)           unsat      2.92s log-slicing__bvashr_0457.smt2.cnf
+ 1150/1885 - probe                  unsat     14.32s mcm__38.smt2.cnf
+ 1151/1885 - sweep                  unsat      1.16s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1152/1885 - stabilize              unsat      3.25s log-slicing__bvlshr_0541.smt2.cnf
+ 1153/1885 - backbone               unsat      3.37s log-slicing__bvlshr_0541.smt2.cnf
+ 1154/1885 - lucky                  sat       49.30s Sage2__bench_8458.smt2.cnf
+ 1155/1885 - probe                  unsat     21.33s Sage2__bench_7315.smt2.cnf
+ 1156/1885 - deduplicate            sat        7.17s Sage2__bench_2689.smt2.cnf
+ 1157/1885 - factor (BVA)           unsat     10.72s log-slicing__bvshl_0983.smt2.cnf
+ 1158/1885 - factor (BVA)           unsat      4.92s Sage2__bench_10094.smt2.cnf
+ 1159/1885 - otfs                   timeout   59.80s Sage2__bench_8458.smt2.cnf
+ 1160/1885 default                  sat       55.51s Sage2__bench_8458.smt2.cnf
+ 1161/1885 - sweep                  unsat     52.58s log-slicing__bvult_16967.smt2.cnf
+ 1162/1885 - factor (BVA)           unsat      1.87s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1163/1885 - rephase                unsat      0.36s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1164/1885 - rephase                unsat     10.22s mcm__49.smt2.cnf
+ 1165/1885 - all inprocessing       sat        3.12s Sage2__bench_8817.smt2.cnf
+ 1166/1885 - lucky                  sat        8.57s mcm__85.smt2.cnf
+ 1167/1885 default                  unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1168/1885 - otfs                   unsat      2.22s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1169/1885 - bumpreason             unsat      5.54s pspace__ndist.a.27485.smt2.cnf
+ 1170/1885 - congruence             unsat      1.16s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1171/1885 - rephase                unsat     20.88s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1172/1885 - bumpreason             timeout   60.05s mcm__85.smt2.cnf
+ 1173/1885 - target                 unsat      5.12s log-slicing__bvslt_5000.smt2.cnf
+ 1174/1885 - decompose (ELS)        unsat     18.73s log-slicing__bvurem_13.smt2.cnf
+ 1175/1885 - stabilize              unsat      9.37s log-slicing__bvsrem_13.smt2.cnf
+ 1176/1885 default again            unsat     46.15s float__mul_03_30_4.smt2.cnf
+ 1177/1885 - congruence             unsat     11.27s mcm__49.smt2.cnf
+ 1178/1885 - rephase                unsat      7.07s Sage2__bench_10094.smt2.cnf
+ 1179/1885 - flush                  unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1180/1885 - tier2 (glue 6 -> 2)    unsat      3.22s log-slicing__bvshl_0559.smt2.cnf
+ 1181/1885 - chrono                 unsat      8.37s Sage2__bench_15770.smt2.cnf
+ 1182/1885 - transred               sat        7.47s Sage2__bench_8817.smt2.cnf
+ 1183/1885 default again            unsat      9.76s log-slicing__bvshl_0983.smt2.cnf
+ 1184/1885 - all inprocessing       unsat      6.54s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1185/1885 default again            unsat      2.03s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1186/1885 - target                 unsat     13.08s log-slicing__bvshl_0930.smt2.cnf
+ 1187/1885 - decompose (ELS)        unsat      2.67s log-slicing__bvlshr_0682.smt2.cnf
+ 1188/1885 - decompose (ELS)        unsat     18.18s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1189/1885 default                  unsat      5.67s pspace__ndist.a.27485.smt2.cnf
+ 1190/1885 - backbone               unsat     59.91s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1191/1885 default                  unsat      0.46s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1192/1885 - decompose (ELS)        sat       40.25s Sage2__bench_8458.smt2.cnf
+ 1193/1885 - shrink                 unsat      4.82s Sage2__bench_10094.smt2.cnf
+ 1194/1885 - decompose (ELS)        timeout   60.05s mcm__85.smt2.cnf
+ 1195/1885 - backbone               unsat      2.72s log-slicing__bvashr_0319.smt2.cnf
+ 1196/1885 - probe                  unsat      2.12s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1197/1885 - chrono                 unsat     10.12s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1198/1885 - reluctant              unsat     15.88s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1199/1885 - factor (BVA)           unsat     43.95s float__mul_03_30_4.smt2.cnf
+ 1200/1885 - flush                  unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1201/1885 - minimize               unsat      1.36s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1202/1885 default again            unsat     19.23s pspace__ndist.a.26986.smt2.cnf
+ 1203/1885 - lucky                  unsat     33.19s brummayerbiere3__isqrtadd.smt2.cnf
+ 1204/1885 - factor (BVA)           unsat      5.22s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1205/1885 - target                 unsat     11.37s pspace__ndist.a.26487.smt2.cnf
+ 1206/1885 - ternary                sat        9.97s Sage2__bench_15866.smt2.cnf
+ 1207/1885 - bumpreason             unsat     11.02s log-slicing__bvsmod_12.smt2.cnf
+ 1208/1885 default again            unsat     34.64s brummayerbiere3__isqrtadd.smt2.cnf
+ 1209/1885 - otfs                   unsat     10.37s mcm__38.smt2.cnf
+ 1210/1885 - elim                   timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+ 1211/1885 - flush                  unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1212/1885 - elim                   unsat      9.97s log-slicing__bvslt_5000.smt2.cnf
+ 1213/1885 - factor (BVA)           unsat      1.21s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1214/1885 - transred               unsat     28.27s log-slicing__bvslt_13916.smt2.cnf
+ 1215/1885 - vivify                 timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+ 1216/1885 - lucky                  unsat     13.17s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1217/1885 - tier2 (glue 6 -> 2)    unsat      2.17s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1218/1885 - sweep                  unsat     20.83s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1219/1885 - lucky                  unsat      4.47s pspace__ndist.a.20998.smt2.cnf
+ 1220/1885 - congruence             sat        4.62s Sage2__bench_2689.smt2.cnf
+ 1221/1885 - sweep                  unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1222/1885 - eagersubsume           unsat      0.31s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1223/1885 - transred               timeout   59.79s Sage2__bench_8458.smt2.cnf
+ 1224/1885 - backbone               timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+ 1225/1885 - tier2 (glue 6 -> 2)    sat       35.19s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1226/1885 default                  unsat     37.90s Sage2__bench_1975.smt2.cnf
+ 1227/1885 - probe                  sat       26.02s Sage2__bench_11092.smt2.cnf
+ 1228/1885 default                  unsat      8.51s Sage2__bench_16251.smt2.cnf
+ 1229/1885 - subsume                unsat     33.08s pspace__ndist.a.26986.smt2.cnf
+ 1230/1885 - tier recompute         sat       51.15s mcm__85.smt2.cnf
+ 1231/1885 - congruence             timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+ 1232/1885 - backbone               unsat      4.32s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1233/1885 - transred               unsat      4.67s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1234/1885 - congruence             unsat     15.48s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1235/1885 - target                 unsat      7.92s log-slicing__bvashr_0503.smt2.cnf
+ 1236/1885 - vivify                 unsat      2.26s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1237/1885 - shrink                 unsat     12.57s mcm__49.smt2.cnf
+ 1238/1885 - vivify                 unsat     16.68s mcm__38.smt2.cnf
+ 1239/1885 - vivify                 unsat      3.28s log-slicing__bvlshr_0541.smt2.cnf
+ 1240/1885 - bumpreason             unsat      1.21s log-slicing__bvashr_0319.smt2.cnf
+ 1241/1885 default again            unsat      1.87s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1242/1885 - stabilize              sat       55.01s mcm__85.smt2.cnf
+ 1243/1885 - eagersubsume           unsat      8.27s Sage2__bench_16251.smt2.cnf
+ 1244/1885 - deduplicate            unsat      9.92s log-slicing__bvsmod_12.smt2.cnf
+ 1245/1885 - bumpreason             unsat     14.88s mcm__49.smt2.cnf
+ 1246/1885 - target                 unsat      8.17s log-slicing__bvshl_0559.smt2.cnf
+ 1247/1885 - shrink                 unsat     16.68s log-slicing__bvurem_13.smt2.cnf
+ 1248/1885 - subsume                unsat      1.41s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1249/1885 - all inprocessing       unsat     31.03s log-slicing__bvashr_0273.smt2.cnf
+ 1250/1885 - tier recompute         unsat     26.18s Sage2__bench_7315.smt2.cnf
+ 1251/1885 - tier2 (glue 6 -> 2)    unsat     55.45s log-slicing__bvult_16967.smt2.cnf
+ 1252/1885 - eagersubsume           unsat      8.07s Sage2__bench_15770.smt2.cnf
+ 1253/1885 - congruence             timeout   60.04s fft__Sz512_15128_0.smt2.cnf
+ 1254/1885 default                  sat       15.68s Sage2__bench_11092.smt2.cnf
+ 1255/1885 - target                 unsat     30.19s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1256/1885 - stabilize              sat       17.83s Sage2__bench_15866.smt2.cnf
+ 1257/1885 - target                 sat       14.08s Sage2__bench_15866.smt2.cnf
+ 1258/1885 - backbone               unsat      6.01s pspace__ndist.a.26487.smt2.cnf
+ 1259/1885 - stabilize              unsat     26.79s log-slicing__bvslt_13916.smt2.cnf
+ 1260/1885 - tier2 (glue 6 -> 2)    unsat      8.01s Sage2__bench_16251.smt2.cnf
+ 1261/1885 - eagersubsume           unsat      0.28s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1262/1885 - target                 unsat      3.57s log-slicing__bvlshr_0541.smt2.cnf
+ 1263/1885 - probe                  sat       46.60s Sage2__bench_8458.smt2.cnf
+ 1264/1885 - otfs                   unsat     17.93s mcm__49.smt2.cnf
+ 1265/1885 - ternary                unsat     15.83s Sage2__bench_10339.smt2.cnf
+ 1266/1885 - shrink                 unsat      0.21s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1267/1885 - reluctant              unsat      2.67s log-slicing__bvashr_0319.smt2.cnf
+ 1268/1885 - ternary                unsat      7.97s Sage2__bench_16251.smt2.cnf
+ 1269/1885 - backbone               unsat     29.64s log-slicing__bvslt_13916.smt2.cnf
+ 1270/1885 - subsume                unsat     22.33s Sage2__bench_14977.smt2.cnf
+ 1271/1885 - decompose (ELS)        unsat     28.55s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1272/1885 - minimize               unsat     26.34s Sage2__bench_7315.smt2.cnf
+ 1273/1885 - sweep                  unsat     37.04s brummayerbiere3__isqrtadd.smt2.cnf
+ 1274/1885 - reluctant              unsat      2.47s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1275/1885 - chrono                 timeout   60.05s log-slicing__bvslt_13916.smt2.cnf
+ 1276/1885 - decompose (ELS)        timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+ 1277/1885 - stabilize              unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1278/1885 - backbone               timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+ 1279/1885 - elim                   unsat     10.62s mcm__38.smt2.cnf
+ 1280/1885 - decompose (ELS)        timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+ 1281/1885 - probe                  unsat     18.48s Sage2__bench_10339.smt2.cnf
+ 1282/1885 - sweep                  unsat     10.42s log-slicing__bvlshr_0917.smt2.cnf
+ 1283/1885 default again            unsat     15.18s Sage2__bench_10339.smt2.cnf
+ 1284/1885 - ternary                unsat      1.27s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1285/1885 default                  unsat     14.18s mcm__49.smt2.cnf
+ 1286/1885 - rephase                sat       24.24s Sage2__bench_11092.smt2.cnf
+ 1287/1885 - minimize               unsat      4.00s log-slicing__bvashr_0457.smt2.cnf
+ 1288/1885 - subsume                unsat      5.51s Sage2__bench_10094.smt2.cnf
+ 1289/1885 - sweep                  sat        6.47s Sage2__bench_2689.smt2.cnf
+ 1290/1885 - chrono                 unsat      2.22s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1291/1885 - flush                  unsat      9.22s log-slicing__bvsmod_12.smt2.cnf
+ 1292/1885 - vivify                 sat       30.64s Sage2__bench_14882.smt2.cnf
+ 1293/1885 - probe                  sat       54.16s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1294/1885 - target                 unsat     30.24s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1295/1885 - deduplicate            unsat     15.18s Sage2__bench_10339.smt2.cnf
+ 1296/1885 - decompose (ELS)        unsat     18.98s Sage2__bench_10339.smt2.cnf
+ 1297/1885 default                  unsat     53.29s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1298/1885 - sweep                  unsat      6.12s log-slicing__bvslt_5000.smt2.cnf
+ 1299/1885 - otfs                   unsat     32.14s log-slicing__bvslt_13916.smt2.cnf
+ 1300/1885 - ternary                unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1301/1885 - lucky                  unsat     39.53s log-slicing__bvlshr_1293.smt2.cnf
+ 1302/1885 - rephase                unsat      0.41s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1303/1885 - bumpreason             unsat      6.12s log-slicing__bvshl_0559.smt2.cnf
+ 1304/1885 - rephase                sat       38.74s Sage2__bench_8458.smt2.cnf
+ 1305/1885 - deduplicate            unsat      3.12s log-slicing__bvlshr_0541.smt2.cnf
+ 1306/1885 - rephase                unsat     31.28s brummayerbiere3__isqrtadd.smt2.cnf
+ 1307/1885 - target                 timeout   60.03s fft__Sz512_15128_0.smt2.cnf
+ 1308/1885 - elim                   unsat     42.65s log-slicing__bvashr_0319.smt2.cnf
+ 1309/1885 - factor (BVA)           unsat     12.47s pspace__ndist.a.22495.smt2.cnf
+ 1310/1885 - deduplicate            timeout   60.05s fft__Sz512_15128_0.smt2.cnf
+ 1311/1885 - stabilize              unsat      2.03s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1312/1885 default again            unsat      2.77s log-slicing__bvashr_0319.smt2.cnf
+ 1313/1885 - all inprocessing       timeout   60.05s pspace__ndist.a.26487.smt2.cnf
+ 1314/1885 - rephase                unsat      6.76s pspace__ndist.a.26986.smt2.cnf
+ 1315/1885 - shrink                 unsat     12.92s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1316/1885 - backbone               unsat     53.83s log-slicing__bvult_16967.smt2.cnf
+ 1317/1885 - flush                  unsat      1.42s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1318/1885 - chrono                 unsat      4.82s log-slicing__bvlshr_0541.smt2.cnf
+ 1319/1885 - eagersubsume           unsat      2.97s log-slicing__bvlshr_0541.smt2.cnf
+ 1320/1885 - lucky                  sat       26.14s Sage2__bench_11092.smt2.cnf
+ 1321/1885 - decompose (ELS)        timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1322/1885 - tier recompute         unsat      3.62s Sage2__bench_10094.smt2.cnf
+ 1323/1885 - shrink                 unsat     20.77s log-slicing__bvlshr_1293.smt2.cnf
+ 1324/1885 - all inprocessing       unsat      1.92s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1325/1885 - shrink                 unsat      1.46s log-slicing__bvashr_0319.smt2.cnf
+ 1326/1885 - minimize               timeout   60.05s pspace__ndist.a.22495.smt2.cnf
+ 1327/1885 - probe                  unsat     41.15s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1328/1885 - sweep                  unsat      4.00s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1329/1885 default again            unsat     15.43s Sage2__bench_7315.smt2.cnf
+ 1330/1885 - chrono                 unsat      2.75s log-slicing__bvashr_0273.smt2.cnf
+ 1331/1885 - subsume                unsat      4.97s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1332/1885 - congruence             unsat     19.68s pspace__ndist.a.26986.smt2.cnf
+ 1333/1885 - eagersubsume           unsat     13.54s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1334/1885 - sweep                  unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1335/1885 - minimize               unsat      0.46s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1336/1885 - transred               sat       54.67s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1337/1885 - elim                   unsat      3.97s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1338/1885 - congruence             unsat      9.04s log-slicing__bvlshr_0541.smt2.cnf
+ 1339/1885 - backbone               unsat     12.18s Sage2__bench_10339.smt2.cnf
+ 1340/1885 - eagersubsume           timeout   60.06s log-slicing__bvslt_18374.smt2.cnf
+ 1341/1885 - bumpreason             sat       16.88s Sage2__bench_14882.smt2.cnf
+ 1342/1885 - otfs                   unsat     21.02s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1343/1885 - tier recompute         sat       55.66s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1344/1885 - congruence             unsat     58.61s log-slicing__bvslt_18374.smt2.cnf
+ 1345/1885 - factor (BVA)           sat       34.94s fft__Sz512_15128_0.smt2.cnf
+ 1346/1885 - deduplicate            unsat     46.90s log-slicing__bvult_16967.smt2.cnf
+ 1347/1885 - tier2 (glue 6 -> 2)    unsat      3.26s log-slicing__bvashr_0457.smt2.cnf
+ 1348/1885 - decompose (ELS)        unsat      2.32s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1349/1885 - tier2 (glue 6 -> 2)    unsat      4.22s pspace__ndist.a.22495.smt2.cnf
+ 1350/1885 - vivify                 unsat      8.97s Sage2__bench_16251.smt2.cnf
+ 1351/1885 - elim                   unsat     12.92s log-slicing__bvsrem_13.smt2.cnf
+ 1352/1885 - minimize               unsat      5.87s pspace__ndist.a.27485.smt2.cnf
+ 1353/1885 - minimize               unsat      5.76s pspace__ndist.a.26487.smt2.cnf
+ 1354/1885 - eagersubsume           unsat     16.01s mcm__49.smt2.cnf
+ 1355/1885 default again            unsat     28.18s log-slicing__bvslt_13916.smt2.cnf
+ 1356/1885 - chrono                 unsat      9.77s log-slicing__bvslt_5000.smt2.cnf
+ 1357/1885 - backbone               sat        5.79s Sage2__bench_2689.smt2.cnf
+ 1358/1885 - reluctant              unsat     10.07s log-slicing__bvsrem_13.smt2.cnf
+ 1359/1885 - tier recompute         unsat     13.26s mcm__38.smt2.cnf
+ 1360/1885 default again            unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1361/1885 - reluctant              unsat      7.01s Sage2__bench_16251.smt2.cnf
+ 1362/1885 - decompose (ELS)        unsat      9.76s log-slicing__bvsmod_12.smt2.cnf
+ 1363/1885 - backbone               unsat      5.17s log-slicing__bvlshr_0682.smt2.cnf
+ 1364/1885 - backbone               unsat      7.12s pspace__ndist.a.20998.smt2.cnf
+ 1365/1885 - all inprocessing       timeout   59.81s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1366/1885 - eagersubsume           unsat      2.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1367/1885 - shrink                 unsat      0.36s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1368/1885 - backbone               unsat      5.07s log-slicing__bvslt_5000.smt2.cnf
+ 1369/1885 - shrink                 sat       56.01s Sage2__bench_8458.smt2.cnf
+ 1370/1885 - flush                  unsat     53.26s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1371/1885 default                  unsat      5.07s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1372/1885 - tier2 (glue 6 -> 2)    unsat      7.22s log-slicing__bvlshr_1246.smt2.cnf
+ 1373/1885 - deduplicate            unsat     10.37s mcm__38.smt2.cnf
+ 1374/1885 - probe                  unsat      5.29s log-slicing__bvshl_0559.smt2.cnf
+ 1375/1885 - flush                  unsat      8.26s Sage2__bench_14977.smt2.cnf
+ 1376/1885 - transred               unsat      5.12s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1377/1885 default again            unsat     47.04s log-slicing__bvlshr_1293.smt2.cnf
+ 1378/1885 - tier recompute         unsat     19.52s pspace__ndist.a.26986.smt2.cnf
+ 1379/1885 - minimize               unsat     22.48s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1380/1885 - target                 unsat     16.88s log-slicing__bvurem_13.smt2.cnf
+ 1381/1885 - ternary                unsat     10.47s log-slicing__bvsmod_12.smt2.cnf
+ 1382/1885 - decompose (ELS)        unsat     35.06s log-slicing__bvslt_13916.smt2.cnf
+ 1383/1885 - stabilize              unsat     11.47s Sage2__bench_10339.smt2.cnf
+ 1384/1885 - deduplicate            unsat     10.01s log-slicing__bvsrem_13.smt2.cnf
+ 1385/1885 - flush                  sat       32.64s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1386/1885 - deduplicate            unsat      5.62s pspace__ndist.a.26487.smt2.cnf
+ 1387/1885 - transred               unsat     18.30s log-slicing__bvurem_13.smt2.cnf
+ 1388/1885 - congruence             sat        5.42s Sage2__bench_8817.smt2.cnf
+ 1389/1885 - elim                   unsat      3.02s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1390/1885 - decompose (ELS)        unsat     35.03s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1391/1885 - lucky                  unsat     15.76s log-slicing__bvashr_0503.smt2.cnf
+ 1392/1885 - lucky                  unsat      7.57s Sage2__bench_16251.smt2.cnf
+ 1393/1885 - eagersubsume           unsat      9.22s log-slicing__bvsmod_12.smt2.cnf
+ 1394/1885 - probe                  sat        9.42s Sage2__bench_8817.smt2.cnf
+ 1395/1885 - lucky                  unsat     51.16s log-slicing__bvult_16967.smt2.cnf
+ 1396/1885 - rephase                unsat      0.28s brummayerbiere3__minxor016.smt2.cnf
+ 1397/1885 - vivify                 unsat     10.53s pspace__ndist.a.20998.smt2.cnf
+ 1398/1885 - vivify                 unsat      3.62s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1399/1885 - eagersubsume           unsat      5.32s pspace__ndist.a.27485.smt2.cnf
+ 1400/1885 - probe                  unsat      0.25s brummayerbiere3__minxor016.smt2.cnf
+ 1401/1885 - tier recompute         unsat     18.13s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1402/1885 default                  sat        5.54s Sage2__bench_8817.smt2.cnf
+ 1403/1885 - tier recompute         unsat      7.97s log-slicing__bvlshr_1246.smt2.cnf
+ 1404/1885 - sweep                  unsat     10.72s log-slicing__bvsmod_12.smt2.cnf
+ 1405/1885 - rephase                timeout   59.80s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1406/1885 - transred               unsat     15.23s mcm__49.smt2.cnf
+ 1407/1885 - all inprocessing       sat       17.63s fft__Sz512_15128_0.smt2.cnf
+ 1408/1885 - all inprocessing       timeout   60.04s float__mul_03_30_4.smt2.cnf
+ 1409/1885 - subsume                unsat      7.37s log-slicing__bvslt_5000.smt2.cnf
+ 1410/1885 - subsume                sat       16.18s Sage2__bench_11275.smt2.cnf
+ 1411/1885 - vivify                 sat       10.42s Sage2__bench_11275.smt2.cnf
+ 1412/1885 - vivify                 unsat      1.87s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1413/1885 - tier recompute         unsat      2.87s log-slicing__bvashr_0319.smt2.cnf
+ 1414/1885 - decompose (ELS)        unsat     47.20s Sage2__bench_1975.smt2.cnf
+ 1415/1885 - all inprocessing       timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+ 1416/1885 - all inprocessing       timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+ 1417/1885 - tier recompute         unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1418/1885 - rephase                unsat      3.32s log-slicing__bvashr_0457.smt2.cnf
+ 1419/1885 - transred               sat       25.13s Sage2__bench_11092.smt2.cnf
+ 1420/1885 - tier recompute         unsat      1.36s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1421/1885 - stabilize              unsat      5.01s Sage2__bench_14977.smt2.cnf
+ 1422/1885 - tier2 (glue 6 -> 2)    unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1423/1885 - chrono                 unsat     48.61s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1424/1885 - deduplicate            sat       44.75s Sage2__bench_8458.smt2.cnf
+ 1425/1885 - reluctant              unsat      3.12s log-slicing__bvlshr_0541.smt2.cnf
+ 1426/1885 - factor (BVA)           sat       10.12s Sage2__bench_15866.smt2.cnf
+ 1427/1885 - eagersubsume           unsat     18.93s log-slicing__bvurem_13.smt2.cnf
+ 1428/1885 - tier recompute         sat        6.87s Sage2__bench_2689.smt2.cnf
+ 1429/1885 - ternary                unsat     10.82s log-slicing__bvashr_0503.smt2.cnf
+ 1430/1885 - flush                  unsat      1.78s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1431/1885 - target                 unsat     42.04s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1432/1885 - probe                  unsat      6.07s log-slicing__bvlshr_1246.smt2.cnf
+ 1433/1885 - probe                  unsat      0.50s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1434/1885 - tier2 (glue 6 -> 2)    unsat     37.06s Sage2__bench_1975.smt2.cnf
+ 1435/1885 - backbone               unsat      4.67s log-slicing__bvshl_0559.smt2.cnf
+ 1436/1885 - congruence             unsat      7.77s log-slicing__bvshl_0559.smt2.cnf
+ 1437/1885 - deduplicate            unsat     50.71s log-slicing__bvslt_18374.smt2.cnf
+ 1438/1885 - decompose (ELS)        timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+ 1439/1885 - target                 unsat      4.25s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1440/1885 - shrink                 unsat      8.47s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1441/1885 - tier2 (glue 6 -> 2)    unsat      4.75s Sage2__bench_10094.smt2.cnf
+ 1442/1885 default                  sat        6.47s Sage2__bench_2689.smt2.cnf
+ 1443/1885 - decompose (ELS)        sat        8.27s Sage2__bench_5001.smt2.cnf
+ 1444/1885 - tier recompute         sat       10.53s Sage2__bench_15866.smt2.cnf
+ 1445/1885 - lucky                  sat       53.66s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1446/1885 default again            unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1447/1885 - minimize               unsat     21.55s log-slicing__bvlshr_1293.smt2.cnf
+ 1448/1885 - rephase                timeout   60.05s Sage2__bench_1975.smt2.cnf
+ 1449/1885 - flush                  sat       17.77s Sage2__bench_14882.smt2.cnf
+ 1450/1885 - flush                  unsat     26.69s log-slicing__bvslt_13916.smt2.cnf
+ 1451/1885 - lucky                  unsat     21.98s log-slicing__bvslt_13916.smt2.cnf
+ 1452/1885 - congruence             sat       13.04s Sage2__bench_11092.smt2.cnf
+ 1453/1885 - target                 unsat      8.92s Sage2__bench_15770.smt2.cnf
+ 1454/1885 - target                 unsat      9.82s log-slicing__bvshl_0983.smt2.cnf
+ 1455/1885 - vivify                 unsat     10.87s log-slicing__bvsmod_12.smt2.cnf
+ 1456/1885 - factor (BVA)           unsat      2.17s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1457/1885 - shrink                 unsat      7.77s pspace__ndist.a.27485.smt2.cnf
+ 1458/1885 - vivify                 unsat      1.11s log-slicing__bvashr_0273.smt2.cnf
+ 1459/1885 - backbone               sat       49.04s Sage2__bench_8458.smt2.cnf
+ 1460/1885 - factor (BVA)           unsat     11.17s mcm__38.smt2.cnf
+ 1461/1885 - bumpreason             unsat     49.40s log-slicing__bvslt_18374.smt2.cnf
+ 1462/1885 - backbone               sat        8.04s Sage2__bench_5001.smt2.cnf
+ 1463/1885 - target                 sat        8.82s Sage2__bench_11275.smt2.cnf
+ 1464/1885 - decompose (ELS)        unsat     44.04s float__mul_03_30_4.smt2.cnf
+ 1465/1885 - shrink                 unsat     11.01s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1466/1885 - eagersubsume           unsat      1.11s log-slicing__bvashr_0273.smt2.cnf
+ 1467/1885 - transred               unsat      9.26s log-slicing__bvsmod_12.smt2.cnf
+ 1468/1885 - tier2 (glue 6 -> 2)    unsat     40.90s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1469/1885 - flush                  unsat      8.42s Sage2__bench_16251.smt2.cnf
+ 1470/1885 - elim                   unsat     13.62s pspace__ndist.a.22495.smt2.cnf
+ 1471/1885 - tier2 (glue 6 -> 2)    sat       17.53s Sage2__bench_14882.smt2.cnf
+ 1472/1885 - minimize               unsat      5.92s log-slicing__bvlshr_0541.smt2.cnf
+ 1473/1885 - chrono                 timeout   60.05s log-slicing__bvlshr_1246.smt2.cnf
+ 1474/1885 - lucky                  sat        9.07s Sage2__bench_5001.smt2.cnf
+ 1475/1885 - transred               unsat     24.83s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1476/1885 - deduplicate            unsat     47.16s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1477/1885 - transred               unsat      7.12s log-slicing__bvlshr_1246.smt2.cnf
+ 1478/1885 - flush                  sat        5.62s Sage2__bench_8817.smt2.cnf
+ 1479/1885 - sweep                  unsat      7.04s Sage2__bench_16251.smt2.cnf
+ 1480/1885 - all inprocessing       unsat     56.12s log-slicing__bvashr_0319.smt2.cnf
+ 1481/1885 - bumpreason             unsat      9.42s log-slicing__bvashr_0457.smt2.cnf
+ 1482/1885 - elim                   unsat      3.22s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1483/1885 - tier recompute         unsat      3.27s log-slicing__bvlshr_0541.smt2.cnf
+ 1484/1885 - vivify                 unsat      6.72s log-slicing__bvlshr_1246.smt2.cnf
+ 1485/1885 - all inprocessing       timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+ 1486/1885 - tier2 (glue 6 -> 2)    sat        9.82s mcm__85.smt2.cnf
+ 1487/1885 - eagersubsume           unsat     13.07s Sage2__bench_10339.smt2.cnf
+ 1488/1885 - target                 sat        6.97s Sage2__bench_2689.smt2.cnf
+ 1489/1885 - target                 sat       20.77s Sage2__bench_14882.smt2.cnf
+ 1490/1885 - elim                   unsat     39.95s pspace__ndist.a.27485.smt2.cnf
+ 1491/1885 - bumpreason             unsat      5.22s pspace__ndist.a.22495.smt2.cnf
+ 1492/1885 - backbone               unsat      5.57s pspace__ndist.a.27485.smt2.cnf
+ 1493/1885 - decompose (ELS)        unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1494/1885 - flush                  sat       35.90s fft__Sz512_15128_0.smt2.cnf
+ 1495/1885 - rephase                sat        7.57s Sage2__bench_2689.smt2.cnf
+ 1496/1885 - deduplicate            sat       18.27s Sage2__bench_14882.smt2.cnf
+ 1497/1885 - shrink                 unsat      9.22s Sage2__bench_16251.smt2.cnf
+ 1498/1885 - vivify                 unsat      4.87s log-slicing__bvlshr_0682.smt2.cnf
+ 1499/1885 - elim                   timeout   60.05s log-slicing__bvlshr_0682.smt2.cnf
+ 1500/1885 - elim                   unsat      7.92s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1501/1885 - decompose (ELS)        unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1502/1885 - backbone               unsat     27.33s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1503/1885 default                  unsat     15.67s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1504/1885 - tier recompute         sat       21.98s Sage2__bench_11092.smt2.cnf
+ 1505/1885 - elim                   timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+ 1506/1885 - all inprocessing       timeout   60.05s pspace__ndist.a.20998.smt2.cnf
+ 1507/1885 - rephase                unsat      1.21s log-slicing__bvashr_0319.smt2.cnf
+ 1508/1885 - otfs                   sat       20.68s Sage2__bench_11275.smt2.cnf
+ 1509/1885 - flush                  sat       10.42s mcm__85.smt2.cnf
+ 1510/1885 default                  unsat      4.67s log-slicing__bvlshr_0682.smt2.cnf
+ 1511/1885 - deduplicate            unsat     33.50s brummayerbiere3__isqrtadd.smt2.cnf
+ 1512/1885 - bumpreason             unsat     27.79s log-slicing__bvslt_13916.smt2.cnf
+ 1513/1885 - decompose (ELS)        unsat      6.97s pspace__ndist.a.20998.smt2.cnf
+ 1514/1885 - bumpreason             unsat     49.01s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1515/1885 - all inprocessing       unsat     51.96s pspace__ndist.a.22495.smt2.cnf
+ 1516/1885 - vivify                 unsat      2.47s log-slicing__bvashr_0457.smt2.cnf
+ 1517/1885 - bumpreason             unsat      7.12s log-slicing__bvslt_5000.smt2.cnf
+ 1518/1885 - tier2 (glue 6 -> 2)    unsat      5.67s pspace__ndist.a.26487.smt2.cnf
+ 1519/1885 - backbone               unsat     10.07s log-slicing__bvshl_0930.smt2.cnf
+ 1520/1885 default again            unsat      4.72s log-slicing__bvlshr_0682.smt2.cnf
+ 1521/1885 - probe                  unsat      3.62s Sage2__bench_10094.smt2.cnf
+ 1522/1885 - sweep                  unsat      9.42s log-slicing__bvsrem_13.smt2.cnf
+ 1523/1885 - flush                  unsat     18.73s pspace__ndist.a.26986.smt2.cnf
+ 1524/1885 - tier recompute         unsat      0.27s brummayerbiere3__minxor016.smt2.cnf
+ 1525/1885 - all inprocessing       unsat      2.17s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1526/1885 - tier recompute         unsat      2.47s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1527/1885 - target                 unsat      1.37s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1528/1885 - probe                  unsat     48.01s log-slicing__bvslt_18374.smt2.cnf
+ 1529/1885 - backbone               unsat     12.17s pspace__ndist.a.22495.smt2.cnf
+ 1530/1885 - reluctant              unsat      7.26s Sage2__bench_15770.smt2.cnf
+ 1531/1885 - chrono                 unsat     34.75s log-slicing__bvlshr_1293.smt2.cnf
+ 1532/1885 - stabilize              unsat      5.17s Sage2__bench_15770.smt2.cnf
+ 1533/1885 - tier2 (glue 6 -> 2)    unsat      9.42s log-slicing__bvshl_0983.smt2.cnf
+ 1534/1885 - reluctant              unsat      2.52s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1535/1885 - tier2 (glue 6 -> 2)    unsat      8.07s Sage2__bench_15770.smt2.cnf
+ 1536/1885 - probe                  unsat      3.92s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1537/1885 - stabilize              unsat      4.67s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1538/1885 - subsume                timeout   59.56s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1539/1885 - shrink                 sat       10.58s Sage2__bench_11275.smt2.cnf
+ 1540/1885 - chrono                 sat        9.07s Sage2__bench_15866.smt2.cnf
+ 1541/1885 default                  unsat      2.07s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1542/1885 - eagersubsume           unsat     12.26s log-slicing__bvshl_0930.smt2.cnf
+ 1543/1885 - transred               unsat     16.77s Sage2__bench_10339.smt2.cnf
+ 1544/1885 - subsume                sat       36.94s mcm__85.smt2.cnf
+ 1545/1885 - sweep                  sat       54.51s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1546/1885 - otfs                   unsat      0.61s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1547/1885 - backbone               unsat     38.25s Sage2__bench_1975.smt2.cnf
+ 1548/1885 - minimize               unsat     11.62s log-slicing__bvshl_0930.smt2.cnf
+ 1549/1885 - backbone               unsat      2.12s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1550/1885 - minimize               unsat      1.62s log-slicing__bvashr_0273.smt2.cnf
+ 1551/1885 - sweep                  unsat     15.28s log-slicing__bvshl_0930.smt2.cnf
+ 1552/1885 - congruence             sat       10.97s Sage2__bench_5001.smt2.cnf
+ 1553/1885 - elim                   timeout   60.04s log-slicing__bvashr_0457.smt2.cnf
+ 1554/1885 - shrink                 unsat      5.12s log-slicing__bvshl_0559.smt2.cnf
+ 1555/1885 - congruence             unsat     16.23s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1556/1885 - probe                  unsat      0.50s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1557/1885 - reluctant              unsat      7.67s log-slicing__bvlshr_0917.smt2.cnf
+ 1558/1885 - sweep                  unsat      5.72s log-slicing__bvshl_0559.smt2.cnf
+ 1559/1885 - transred               unsat      1.11s log-slicing__bvashr_0273.smt2.cnf
+ 1560/1885 - elim                   unsat     25.18s pspace__ndist.a.26487.smt2.cnf
+ 1561/1885 - lucky                  unsat     33.89s log-slicing__bvlshr_1246.smt2.cnf
+ 1562/1885 - tier2 (glue 6 -> 2)    unsat      1.11s log-slicing__bvashr_0273.smt2.cnf
+ 1563/1885 - vivify                 unsat     49.25s log-slicing__bvult_16967.smt2.cnf
+ 1564/1885 - target                 unsat      7.42s log-slicing__bvlshr_1293.smt2.cnf
+ 1565/1885 - congruence             unsat      3.42s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1566/1885 - flush                  unsat     34.99s brummayerbiere3__isqrtadd.smt2.cnf
+ 1567/1885 - lucky                  unsat      0.28s brummayerbiere3__minxor016.smt2.cnf
+ 1568/1885 - target                 sat       13.53s Sage2__bench_5001.smt2.cnf
+ 1569/1885 - reluctant              unsat     12.26s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1570/1885 - reluctant              unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1571/1885 - target                 sat        5.22s Sage2__bench_8817.smt2.cnf
+ 1572/1885 - ternary                unsat     26.74s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1573/1885 - flush                  unsat      5.87s pspace__ndist.a.26487.smt2.cnf
+ 1574/1885 - flush                  unsat      0.28s brummayerbiere3__minxor016.smt2.cnf
+ 1575/1885 - all inprocessing       unsat      5.25s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1576/1885 - lucky                  unsat      5.54s pspace__ndist.a.27485.smt2.cnf
+ 1577/1885 - ternary                unsat     43.57s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1578/1885 - subsume                unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1579/1885 - ternary                unsat     13.58s log-slicing__bvshl_0930.smt2.cnf
+ 1580/1885 default again            unsat      1.03s log-slicing__bvashr_0273.smt2.cnf
+ 1581/1885 - vivify                 unsat      7.37s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1582/1885 - sweep                  unsat      1.92s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1583/1885 - target                 unsat      4.37s log-slicing__bvashr_0457.smt2.cnf
+ 1584/1885 - elim                   unsat      9.87s log-slicing__bvsmod_12.smt2.cnf
+ 1585/1885 - transred               unsat      4.07s Sage2__bench_10094.smt2.cnf
+ 1586/1885 - ternary                unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1587/1885 - decompose (ELS)        unsat     46.71s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1588/1885 - reluctant              unsat      5.42s pspace__ndist.a.27485.smt2.cnf
+ 1589/1885 - stabilize              unsat      8.42s log-slicing__bvshl_0983.smt2.cnf
+ 1590/1885 default                  unsat      7.92s Sage2__bench_14977.smt2.cnf
+ 1591/1885 - otfs                   unsat      9.57s log-slicing__bvsmod_12.smt2.cnf
+ 1592/1885 - subsume                unsat      0.50s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1593/1885 default again            unsat      9.17s log-slicing__bvsrem_13.smt2.cnf
+ 1594/1885 - chrono                 unsat     16.73s pspace__ndist.a.22495.smt2.cnf
+ 1595/1885 - target                 unsat      5.75s pspace__ndist.a.26986.smt2.cnf
+ 1596/1885 - shrink                 unsat     12.12s log-slicing__bvashr_0503.smt2.cnf
+ 1597/1885 - congruence             unsat      6.25s log-slicing__bvslt_5000.smt2.cnf
+ 1598/1885 - all inprocessing       unsat      6.32s log-slicing__bvslt_5000.smt2.cnf
+ 1599/1885 default again            unsat     15.01s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1600/1885 - flush                  sat       10.07s Sage2__bench_15866.smt2.cnf
+ 1601/1885 - tier2 (glue 6 -> 2)    unsat     10.72s log-slicing__bvlshr_0917.smt2.cnf
+ 1602/1885 - probe                  unsat      9.72s log-slicing__bvshl_0983.smt2.cnf
+ 1603/1885 - stabilize              unsat      2.47s log-slicing__bvlshr_0682.smt2.cnf
+ 1604/1885 - probe                  unsat      9.87s log-slicing__bvsmod_12.smt2.cnf
+ 1605/1885 - ternary                unsat      5.42s pspace__ndist.a.26986.smt2.cnf
+ 1606/1885 - tier2 (glue 6 -> 2)    unsat     15.18s Sage2__bench_7315.smt2.cnf
+ 1607/1885 - bumpreason             unsat      0.27s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1608/1885 - stabilize              unsat      6.12s pspace__ndist.a.22495.smt2.cnf
+ 1609/1885 default                  unsat     12.98s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1610/1885 - elim                   timeout   60.05s log-slicing__bvlshr_0917.smt2.cnf
+ 1611/1885 - deduplicate            unsat     28.74s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1612/1885 - decompose (ELS)        unsat      5.87s log-slicing__bvlshr_1246.smt2.cnf
+ 1613/1885 - otfs                   unsat     15.76s log-slicing__bvshl_0930.smt2.cnf
+ 1614/1885 - congruence             unsat      0.41s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1615/1885 - subsume                unsat     21.28s Sage2__bench_15770.smt2.cnf
+ 1616/1885 - backbone               unsat     18.58s Sage2__bench_7315.smt2.cnf
+ 1617/1885 - deduplicate            sat       50.40s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1618/1885 - congruence             sat       30.94s Sage2__bench_14882.smt2.cnf
+ 1619/1885 - transred               unsat      4.00s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1620/1885 - sweep                  unsat     15.18s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1621/1885 - minimize               sat        8.12s Sage2__bench_15866.smt2.cnf
+ 1622/1885 - target                 unsat      5.22s pspace__ndist.a.20998.smt2.cnf
+ 1623/1885 - tier2 (glue 6 -> 2)    unsat     23.52s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1624/1885 - factor (BVA)           unsat      4.62s log-slicing__bvlshr_0682.smt2.cnf
+ 1625/1885 - target                 unsat      3.92s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1626/1885 - minimize               timeout   60.05s Sage2__bench_1975.smt2.cnf
+ 1627/1885 default again            unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1628/1885 - elim                   timeout   60.05s log-slicing__bvlshr_1293.smt2.cnf
+ 1629/1885 - flush                  unsat     52.61s log-slicing__bvult_16967.smt2.cnf
+ 1630/1885 - subsume                unsat      2.28s log-slicing__bvashr_0319.smt2.cnf
+ 1631/1885 - probe                  unsat      2.17s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1632/1885 - decompose (ELS)        unsat      5.76s pspace__ndist.a.26487.smt2.cnf
+ 1633/1885 - all inprocessing       timeout   60.05s log-slicing__bvult_16967.smt2.cnf
+ 1634/1885 - decompose (ELS)        unsat      2.87s log-slicing__bvshl_0559.smt2.cnf
+ 1635/1885 - chrono                 unsat     19.38s Sage2__bench_10339.smt2.cnf
+ 1636/1885 - sweep                  unsat     25.63s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1637/1885 - flush                  unsat      9.82s log-slicing__bvshl_0983.smt2.cnf
+ 1638/1885 - rephase                unsat     12.97s pspace__ndist.a.26487.smt2.cnf
+ 1639/1885 - tier recompute         unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1640/1885 default                  unsat     45.40s float__mul_03_30_4.smt2.cnf
+ 1641/1885 - target                 unsat     13.93s bruttomesso__lfsr__lfsr_008_143_080.smt2.cnf
+ 1642/1885 - elim                   unsat      5.92s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1643/1885 - sweep                  sat       29.39s Sage2__bench_14882.smt2.cnf
+ 1644/1885 - ternary                unsat      9.72s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1645/1885 - shrink                 unsat     32.54s log-slicing__bvult_16967.smt2.cnf
+ 1646/1885 - bumpreason             unsat      4.12s Sage2__bench_10094.smt2.cnf
+ 1647/1885 - sweep                  unsat      7.04s Sage2__bench_15770.smt2.cnf
+ 1648/1885 default                  unsat     22.68s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1649/1885 - deduplicate            unsat      0.25s brummayerbiere3__minxor016.smt2.cnf
+ 1650/1885 - rephase                unsat     36.85s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1651/1885 - bumpreason             unsat      2.17s log-slicing__bvashr_0273.smt2.cnf
+ 1652/1885 - shrink                 timeout   60.05s float__mul_03_30_4.smt2.cnf
+ 1653/1885 - tier2 (glue 6 -> 2)    sat       10.67s Sage2__bench_5001.smt2.cnf
+ 1654/1885 - deduplicate            unsat      4.97s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1655/1885 - decompose (ELS)        unsat     23.93s Sage2__bench_7315.smt2.cnf
+ 1656/1885 - minimize               unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1657/1885 default                  unsat      3.37s log-slicing__bvshl_0559.smt2.cnf
+ 1658/1885 - otfs                   unsat      1.25s log-slicing__bvashr_0273.smt2.cnf
+ 1659/1885 - shrink                 unsat      7.12s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1660/1885 - congruence             unsat     42.54s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1661/1885 - stabilize              timeout   60.05s Sage2__bench_14882.smt2.cnf
+ 1662/1885 - decompose (ELS)        unsat     16.48s log-slicing__bvshl_0930.smt2.cnf
+ 1663/1885 - bumpreason             timeout   60.05s float__mul_03_30_4.smt2.cnf
+ 1664/1885 - eagersubsume           unsat      4.17s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1665/1885 - minimize               unsat      5.87s pspace__ndist.a.26986.smt2.cnf
+ 1666/1885 - backbone               sat       49.91s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1667/1885 - rephase                unsat     19.30s log-slicing__bvlshr_1293.smt2.cnf
+ 1668/1885 - congruence             unsat      0.61s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1669/1885 - rephase                unsat      2.50s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1670/1885 - tier2 (glue 6 -> 2)    unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1671/1885 - shrink                 unsat      9.04s log-slicing__bvsrem_13.smt2.cnf
+ 1672/1885 - sweep                  unsat     11.93s Sage2__bench_7315.smt2.cnf
+ 1673/1885 - minimize               unsat      3.37s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1674/1885 - decompose (ELS)        sat       15.98s Sage2__bench_14882.smt2.cnf
+ 1675/1885 default again            sat       47.50s Sage2__bench_8458.smt2.cnf
+ 1676/1885 - bumpreason             sat       46.25s Sage2__bench_8458.smt2.cnf
+ 1677/1885 - congruence             unsat      7.97s Sage2__bench_14977.smt2.cnf
+ 1678/1885 - elim                   timeout   60.05s log-slicing__bvshl_0930.smt2.cnf
+ 1679/1885 - tier recompute         unsat     12.87s Sage2__bench_16251.smt2.cnf
+ 1680/1885 - backbone               unsat      8.54s Sage2__bench_16251.smt2.cnf
+ 1681/1885 default                  unsat      1.11s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1682/1885 default again            unsat      8.22s Sage2__bench_14977.smt2.cnf
+ 1683/1885 - bumpreason             unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1684/1885 - vivify                 unsat     11.97s log-slicing__bvshl_0983.smt2.cnf
+ 1685/1885 default again            unsat      0.36s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1686/1885 - minimize               timeout   60.04s mcm__85.smt2.cnf
+ 1687/1885 - eagersubsume           timeout   60.04s Sage2__bench_1975.smt2.cnf
+ 1688/1885 - target                 unsat      2.50s log-slicing__bvashr_0319.smt2.cnf
+ 1689/1885 - rephase                unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1690/1885 default again            unsat      3.12s log-slicing__bvlshr_0541.smt2.cnf
+ 1691/1885 - eagersubsume           unsat     18.38s pspace__ndist.a.26986.smt2.cnf
+ 1692/1885 - all inprocessing       sat       23.23s Sage2__bench_14882.smt2.cnf
+ 1693/1885 - lucky                  unsat      1.72s log-slicing__bvashr_0273.smt2.cnf
+ 1694/1885 - minimize               unsat      6.01s log-slicing__bvlshr_0682.smt2.cnf
+ 1695/1885 - tier2 (glue 6 -> 2)    unsat     46.60s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1696/1885 - ternary                unsat     26.44s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1697/1885 - eagersubsume           unsat      0.31s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1698/1885 - deduplicate            unsat     18.23s pspace__ndist.a.26986.smt2.cnf
+ 1699/1885 default again            unsat     26.13s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1700/1885 - vivify                 unsat      9.22s pspace__ndist.a.22495.smt2.cnf
+ 1701/1885 - target                 unsat      9.32s Sage2__bench_16251.smt2.cnf
+ 1702/1885 - shrink                 unsat      4.62s log-slicing__bvshl_0930.smt2.cnf
+ 1703/1885 - ternary                unsat      4.82s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1704/1885 - sweep                  unsat     31.03s Sage2__bench_1975.smt2.cnf
+ 1705/1885 - reluctant              sat       50.32s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1706/1885 - decompose (ELS)        unsat      8.87s Sage2__bench_14977.smt2.cnf
+ 1707/1885 default again            unsat     12.76s mcm__49.smt2.cnf
+ 1708/1885 - eagersubsume           unsat      6.82s log-slicing__bvslt_5000.smt2.cnf
+ 1709/1885 - flush                  unsat     12.42s mcm__49.smt2.cnf
+ 1710/1885 - ternary                unsat     10.92s log-slicing__bvshl_0983.smt2.cnf
+ 1711/1885 - transred               unsat     10.01s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1712/1885 - probe                  unsat      9.22s Sage2__bench_16251.smt2.cnf
+ 1713/1885 - factor (BVA)           unsat      9.42s log-slicing__bvsrem_13.smt2.cnf
+ 1714/1885 - tier2 (glue 6 -> 2)    unsat     12.22s mcm__49.smt2.cnf
+ 1715/1885 - congruence             unsat      0.50s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1716/1885 - vivify                 unsat     14.76s Sage2__bench_7315.smt2.cnf
+ 1717/1885 - bumpreason             unsat      6.97s log-slicing__bvlshr_1246.smt2.cnf
+ 1718/1885 - all inprocessing       unsat     28.89s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1719/1885 - all inprocessing       unsat     19.38s mcm__49.smt2.cnf
+ 1720/1885 - tier recompute         unsat      6.22s pspace__ndist.a.20998.smt2.cnf
+ 1721/1885 - deduplicate            unsat     12.22s log-slicing__bvashr_0503.smt2.cnf
+ 1722/1885 - probe                  unsat      0.41s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1723/1885 - ternary                unsat      3.37s pspace__ndist.a.20998.smt2.cnf
+ 1724/1885 - ternary                sat        5.92s Sage2__bench_2689.smt2.cnf
+ 1725/1885 - chrono                 unsat      5.51s bruttomesso__lfsr__lfsr_008_159_112.smt2.cnf
+ 1726/1885 - subsume                timeout   60.04s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1727/1885 - eagersubsume           unsat     54.46s float__mul_03_30_4.smt2.cnf
+ 1728/1885 - target                 unsat      1.16s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1729/1885 - decompose (ELS)        unsat      5.17s pspace__ndist.a.27485.smt2.cnf
+ 1730/1885 - reluctant              unsat      9.97s log-slicing__bvshl_0930.smt2.cnf
+ 1731/1885 - ternary                unsat      5.17s pspace__ndist.a.27485.smt2.cnf
+ 1732/1885 - target                 sat       14.28s Sage2__bench_11092.smt2.cnf
+ 1733/1885 - subsume                unsat      8.76s log-slicing__bvsrem_13.smt2.cnf
+ 1734/1885 - backbone               unsat     12.07s log-slicing__bvashr_0503.smt2.cnf
+ 1735/1885 - transred               unsat     12.04s log-slicing__bvashr_0503.smt2.cnf
+ 1736/1885 - factor (BVA)           unsat     48.04s log-slicing__bvlshr_1293.smt2.cnf
+ 1737/1885 - all inprocessing       unsat     47.99s brummayerbiere3__isqrtadd.smt2.cnf
+ 1738/1885 - ternary                unsat      5.37s log-slicing__bvlshr_0682.smt2.cnf
+ 1739/1885 - rephase                unsat      4.47s log-slicing__bvashr_0503.smt2.cnf
+ 1740/1885 - flush                  unsat      5.37s log-slicing__bvslt_5000.smt2.cnf
+ 1741/1885 - sweep                  unsat      3.72s log-slicing__bvashr_0457.smt2.cnf
+ 1742/1885 - probe                  unsat      9.55s Sage2__bench_15770.smt2.cnf
+ 1743/1885 - congruence             unsat      1.97s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1744/1885 - eagersubsume           unsat      2.82s log-slicing__bvashr_0457.smt2.cnf
+ 1745/1885 - shrink                 unsat     15.03s Sage2__bench_10339.smt2.cnf
+ 1746/1885 - shrink                 sat       12.27s Sage2__bench_5001.smt2.cnf
+ 1747/1885 - rephase                unsat      2.17s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1748/1885 - bumpreason             unsat      3.77s log-slicing__bvlshr_0682.smt2.cnf
+ 1749/1885 - flush                  sat       48.50s Sage2__bench_8458.smt2.cnf
+ 1750/1885 - tier recompute         unsat     52.58s log-slicing__bvult_16967.smt2.cnf
+ 1751/1885 - chrono                 unsat     17.23s pspace__ndist.a.20998.smt2.cnf
+ 1752/1885 - elim                   unsat     12.52s Sage2__bench_10339.smt2.cnf
+ 1753/1885 - target                 unsat      9.62s log-slicing__bvsmod_12.smt2.cnf
+ 1754/1885 - sweep                  unsat     41.40s log-slicing__bvlshr_1293.smt2.cnf
+ 1755/1885 - minimize               unsat     13.87s mcm__38.smt2.cnf
+ 1756/1885 - probe                  unsat     11.92s log-slicing__bvashr_0503.smt2.cnf
+ 1757/1885 - elim                   sat       11.62s Sage2__bench_5001.smt2.cnf
+ 1758/1885 - all inprocessing       timeout   60.05s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1759/1885 - deduplicate            unsat      2.92s log-slicing__bvashr_0319.smt2.cnf
+ 1760/1885 - stabilize              unsat      0.25s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1761/1885 - subsume                unsat     32.03s Sage2__bench_10339.smt2.cnf
+ 1762/1885 - vivify                 unsat     18.38s pspace__ndist.a.26986.smt2.cnf
+ 1763/1885 - reluctant              unsat      0.25s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1764/1885 - chrono                 unsat     19.43s mcm__49.smt2.cnf
+ 1765/1885 - reluctant              unsat      1.36s log-slicing__bvshl_0559.smt2.cnf
+ 1766/1885 - elim                   sat       10.76s Sage2__bench_2689.smt2.cnf
+ 1767/1885 - ternary                unsat     52.80s float__mul_03_30_4.smt2.cnf
+ 1768/1885 default                  sat       33.74s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1769/1885 - otfs                   sat       11.01s Sage2__bench_2689.smt2.cnf
+ 1770/1885 - otfs                   sat        5.75s Sage2__bench_5001.smt2.cnf
+ 1771/1885 - transred               unsat      0.11s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1772/1885 - rephase                timeout   60.06s log-slicing__bvslt_18374.smt2.cnf
+ 1773/1885 - tier recompute         unsat     13.73s log-slicing__bvshl_0930.smt2.cnf
+ 1774/1885 - lucky                  unsat     14.07s Sage2__bench_10339.smt2.cnf
+ 1775/1885 - transred               sat        9.79s Sage2__bench_11275.smt2.cnf
+ 1776/1885 - lucky                  unsat     18.68s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1777/1885 - transred               unsat      2.87s log-slicing__bvashr_0457.smt2.cnf
+ 1778/1885 - tier2 (glue 6 -> 2)    unsat      3.26s log-slicing__bvlshr_0541.smt2.cnf
+ 1779/1885 - transred               unsat     52.20s log-slicing__bvult_16967.smt2.cnf
+ 1780/1885 - target                 unsat      0.36s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1781/1885 - chrono                 unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1782/1885 - subsume                unsat      2.12s log-slicing__bvlshr_0541.smt2.cnf
+ 1783/1885 - congruence             unsat      4.47s bruttomesso__lfsr__lfsr_004_143_128.smt2.cnf
+ 1784/1885 - subsume                unsat      9.04s log-slicing__bvsmod_12.smt2.cnf
+ 1785/1885 - lucky                  unsat     50.75s float__mul_03_30_4.smt2.cnf
+ 1786/1885 - shrink                 unsat      8.77s log-slicing__bvshl_0983.smt2.cnf
+ 1787/1885 - sweep                  unsat      9.67s log-slicing__bvlshr_1246.smt2.cnf
+ 1788/1885 default again            unsat      3.42s log-slicing__bvshl_0559.smt2.cnf
+ 1789/1885 - all inprocessing       timeout   60.05s log-slicing__bvshl_0559.smt2.cnf
+ 1790/1885 - minimize               sat       55.41s asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf
+ 1791/1885 - subsume                unsat      3.17s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1792/1885 - probe                  unsat      2.02s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1793/1885 - tier recompute         unsat     15.51s Sage2__bench_10339.smt2.cnf
+ 1794/1885 - chrono                 timeout   60.04s Sage2__bench_1975.smt2.cnf
+ 1795/1885 - chrono                 unsat     13.47s log-slicing__bvshl_0930.smt2.cnf
+ 1796/1885 - eagersubsume           sat       54.65s Sage2__bench_8458.smt2.cnf
+ 1797/1885 - tier recompute         unsat     35.24s log-slicing__bvslt_18374.smt2.cnf
+ 1798/1885 - sweep                  unsat      0.36s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1799/1885 - ternary                unsat      1.16s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1800/1885 - reluctant              unsat     11.33s mcm__38.smt2.cnf
+ 1801/1885 default                  unsat      9.37s log-slicing__bvsrem_13.smt2.cnf
+ 1802/1885 - flush                  unsat     23.88s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1803/1885 - otfs                   sat        5.25s Sage2__bench_8817.smt2.cnf
+ 1804/1885 - subsume                unsat     15.03s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1805/1885 - bumpreason             unsat      0.71s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1806/1885 - minimize               unsat      7.67s Sage2__bench_15770.smt2.cnf
+ 1807/1885 - backbone               unsat      0.46s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1808/1885 - vivify                 unsat      0.36s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1809/1885 - decompose (ELS)        unsat     12.04s pspace__ndist.a.22495.smt2.cnf
+ 1810/1885 - tier2 (glue 6 -> 2)    unsat      2.72s log-slicing__bvashr_0319.smt2.cnf
+ 1811/1885 - chrono                 unsat     29.59s pspace__ndist.a.27485.smt2.cnf
+ 1812/1885 - shrink                 unsat     12.97s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1813/1885 - reluctant              unsat      1.31s bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+ 1814/1885 - all inprocessing       timeout   60.05s log-slicing__bvslt_18374.smt2.cnf
+ 1815/1885 - target                 unsat      8.92s Sage2__bench_14977.smt2.cnf
+ 1816/1885 - minimize               unsat      1.76s bruttomesso__core__ext_con_052_256_1024.smt2.cnf
+ 1817/1885 - ternary                unsat     45.15s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1818/1885 - subsume                sat       14.01s Sage2__bench_5001.smt2.cnf
+ 1819/1885 - ternary                unsat      7.22s log-slicing__bvslt_5000.smt2.cnf
+ 1820/1885 - bumpreason             sat        9.76s Sage2__bench_8817.smt2.cnf
+ 1821/1885 - reluctant              sat        6.77s Sage2__bench_2689.smt2.cnf
+ 1822/1885 - lucky                  unsat      0.46s bruttomesso__simple_processor__simple_processors_008_007_0008.smt2.cnf
+ 1823/1885 - elim                   unsat      0.66s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf
+ 1824/1885 - backbone               unsat     17.08s 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf
+ 1825/1885 default again            sat       34.78s fft__Sz512_15128_0.smt2.cnf
+ 1826/1885 - deduplicate            sat       12.12s Sage2__bench_11275.smt2.cnf
+ 1827/1885 - sweep                  unsat      5.17s pspace__ndist.a.27485.smt2.cnf
+ 1828/1885 - target                 unsat     57.66s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1829/1885 - factor (BVA)           unsat     15.12s Sage2__bench_7315.smt2.cnf
+ 1830/1885 - target                 unsat     10.87s Sage2__bench_7315.smt2.cnf
+ 1831/1885 - factor (BVA)           unsat      6.12s pspace__ndist.a.20998.smt2.cnf
+ 1832/1885 - probe                  sat        8.01s Sage2__bench_15866.smt2.cnf
+ 1833/1885 - vivify                 unsat      4.79s log-slicing__bvslt_5000.smt2.cnf
+ 1834/1885 - decompose (ELS)        sat        8.87s Sage2__bench_11275.smt2.cnf
+ 1835/1885 - factor (BVA)           unsat      0.36s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1836/1885 - backbone               unsat      0.31s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1837/1885 - flush                  unsat      0.36s bruttomesso__simple_processor__simple_processors_006_005_0008.smt2.cnf
+ 1838/1885 - reluctant              unsat     13.37s 20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf
+ 1839/1885 - sweep                  unsat     15.79s log-slicing__bvurem_13.smt2.cnf
+ 1840/1885 - reluctant              unsat      0.46s bruttomesso__simple_processor__simple_processors_008_005_0008.smt2.cnf
+ 1841/1885 - subsume                unsat      1.41s log-slicing__bvshl_0559.smt2.cnf
+ 1842/1885 - stabilize              timeout   60.04s brummayerbiere3__isqrtadd.smt2.cnf
+ 1843/1885 - congruence             timeout   60.04s Sage2__bench_1975.smt2.cnf
+ 1844/1885 - flush                  unsat     12.33s bruttomesso__simple_processor__simple_processors_008_004_0016.smt2.cnf
+ 1845/1885 - flush                  unsat      5.72s pspace__ndist.a.27485.smt2.cnf
+ 1846/1885 - tier2 (glue 6 -> 2)    unsat      4.37s pspace__ndist.a.20998.smt2.cnf
+ 1847/1885 - lucky                  unsat      8.26s pspace__ndist.a.26487.smt2.cnf
+ 1848/1885 - rephase                timeout   60.05s mcm__85.smt2.cnf
+ 1849/1885 - minimize               unsat     32.74s Sage2__bench_10339.smt2.cnf
+ 1850/1885 - shrink                 unsat     23.43s log-slicing__bvslt_13916.smt2.cnf
+ 1851/1885 - all inprocessing       timeout   59.79s Sage2__bench_8458.smt2.cnf
+ 1852/1885 default                  unsat      8.82s log-slicing__bvsmod_12.smt2.cnf
+ 1853/1885 - shrink                 unsat     33.14s brummayerbiere3__isqrtadd.smt2.cnf
+ 1854/1885 - chrono                 unsat      8.22s Sage2__bench_14977.smt2.cnf
+ 1855/1885 - deduplicate            unsat     12.93s pspace__ndist.a.22495.smt2.cnf
+ 1856/1885 - target                 sat       38.74s mcm__85.smt2.cnf
+ 1857/1885 - sweep                  unsat     44.40s log-slicing__bvslt_18374.smt2.cnf
+ 1858/1885 - backbone               unsat      1.11s log-slicing__bvashr_0273.smt2.cnf
+ 1859/1885 - subsume                unsat     45.10s asp__Fastfood__a3.3.2.asp.smt2.cnf
+ 1860/1885 - rephase                unsat      9.47s log-slicing__bvsmod_12.smt2.cnf
+ 1861/1885 - lucky                  unsat     19.22s pspace__ndist.a.22495.smt2.cnf
+ 1862/1885 - sweep                  unsat     16.57s mcm__49.smt2.cnf
+ 1863/1885 - target                 unsat      8.79s Sage2__bench_10094.smt2.cnf
+ 1864/1885 - sweep                  sat       42.31s Sage2__bench_8458.smt2.cnf
+ 1865/1885 - all inprocessing       timeout   60.04s log-slicing__bvlshr_0682.smt2.cnf
+ 1866/1885 - tier2 (glue 6 -> 2)    unsat      2.07s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1867/1885 - eagersubsume           sat       58.91s fft__Sz512_15128_0.smt2.cnf
+ 1868/1885 - subsume                unsat      2.47s log-slicing__bvlshr_0682.smt2.cnf
+ 1869/1885 - transred               unsat      3.72s bruttomesso__simple_processor__simple_processors_008_004_0008.smt2.cnf
+ 1870/1885 - sweep                  unsat      1.11s log-slicing__bvashr_0273.smt2.cnf
+ 1871/1885 default                  sat       10.47s Sage2__bench_15866.smt2.cnf
+ 1872/1885 - eagersubsume           unsat      0.06s 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf
+ 1873/1885 - reluctant              sat       59.41s Sage2__bench_8458.smt2.cnf
+ 1874/1885 - elim                   sat       13.07s Sage2__bench_8817.smt2.cnf
+ 1875/1885 - all inprocessing       sat        6.87s Sage2__bench_5001.smt2.cnf
+ 1876/1885 - backbone               unsat      9.79s log-slicing__bvshl_0983.smt2.cnf
+ 1877/1885 - sweep                  unsat      5.12s pspace__ndist.a.26487.smt2.cnf
+ 1878/1885 - sweep                  unsat      2.12s bruttomesso__core__ext_con_060_256_1024.smt2.cnf
+ 1879/1885 - elim                   sat       17.98s Sage2__bench_11275.smt2.cnf
+ 1880/1885 - minimize               unsat      0.52s bruttomesso__simple_processor__simple_processors_008_006_0008.smt2.cnf
+ 1881/1885 - flush                  unsat     15.23s Sage2__bench_7315.smt2.cnf
+ 1882/1885 - ternary                sat       51.29s Sage2__bench_8458.smt2.cnf
+ 1883/1885 - eagersubsume           unsat     36.00s log-slicing__bvslt_13916.smt2.cnf
+ 1884/1885 - subsume                unsat     56.17s 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf
+ 1885/1885 - reluctant              unsat     17.33s log-slicing__bvurem_13.smt2.cnf
+done 2026-12-06 23:32

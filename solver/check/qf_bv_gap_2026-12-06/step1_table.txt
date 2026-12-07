@@ -1,0 +1,36 @@
+237 files
+| family | files | solved now | SAT gap | CNF gap | memory | nobody |
+|---|---|---|---|---|---|---|
+| Sage2 | 82 | 58 | 15 | 8 |  | 1 |
+| log-slicing | 30 |  | 19 | 5 |  | 6 |
+| mcm | 21 | 2 | 3 |  | 3 | 13 |
+| bruttomesso | 13 | 1 | 12 |  |  |  |
+| float | 13 | 2 | 1 | 3 | 2 | 5 |
+| 20221214-p4dfa-XiaoqiChen | 12 |  |  |  | 1 | 11 |
+| 20190311-bv-term-small-rw-Noetzli | 10 | 2 | 2 | 6 |  |  |
+| 20230221-oisc-gurtner | 10 |  | 3 | 4 | 2 | 1 |
+| asp | 10 | 2 | 2 |  |  | 6 |
+| pspace | 8 |  | 5 | 3 |  |  |
+| 20210312-Bouvier | 7 |  |  | 7 |  |  |
+| brummayerbiere3 | 3 |  | 2 |  |  | 1 |
+| wienand-cav2008 | 3 |  |  | 1 |  | 2 |
+| 20220315-ecrw | 2 |  |  | 2 |  |  |
+| brummayerbiere2 | 2 |  |  | 2 |  |  |
+| fft | 2 |  | 1 |  |  | 1 |
+| 2019-Wolf-fmbench | 1 |  |  | 1 |  |  |
+| 20210219-Sydr | 1 | 1 |  |  |  |  |
+| 20230224-grsbits-truby | 1 |  |  | 1 |  |  |
+| 20230321-UltimateAutomizerSvcomp2023 | 1 |  |  |  |  | 1 |
+| brummayerbiere4 | 1 |  |  |  | 1 |  |
+| calypto | 1 |  |  |  |  | 1 |
+| galois | 1 |  |  |  |  | 1 |
+| stp_samples | 1 |  |  |  |  | 1 |
+| uum | 1 |  |  |  |  | 1 |
+| all | 237 | 68 | 65 | 43 | 9 | 52 |
+disagreements: none
+ours checks: Counter({'model ok': 47, 'proof ok': 21})
+memory files CaDiCaL solves on our CNF: 0
+where memory ran out: Counter({'cdcl': 8, 'bvblast': 1})
+ours exits: Counter({'timeout': 160, 'memout': 9})
+CaDiCaL on our CNF: Counter({'timeout': 101, '-': 69, 'unsat': 54, 'sat': 11, 'memout': 2})
+SAT gap: CaDiCaL sat/unsat: Counter({'unsat': 54, 'sat': 11})  CaDiCaL seconds under 10/30/60: 34 54 65

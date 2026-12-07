@@ -1,0 +1,93 @@
+910 rows, 65 CNFs, 14 variants; answer problems: none
+base ['near cdcl']: 41 answered by every base run, 41 by one at least
+variant                       ran answered  lost gained time ratio (on n)
+default                        65       65     0     24       0.59 (41)
+near cdcl + congruence + sweep   65       56     0     15       0.85 (41)
+near cdcl + chrono             65       48     0      7       0.79 (41)
+near cdcl + subsume            65       45     0      4       0.92 (41)
+near cdcl + BVE limits         65       43     0      2       0.98 (41)
+near cdcl + gates in BVE       65       42     1      2       1.14 (40)
+near cdcl + shrink             65       42     1      2       1.01 (40)
+near cdcl + vivify             65       42     0      1       0.98 (41)
+near cdcl                      65       41     0      0       1.00 (41)
+near cdcl + ELS + BIG          65       41     2      2       0.88 (39)
+near cdcl + hyper binaries     65       41     0      0       0.97 (41)
+near cdcl + tier2              65       41     0      0       0.91 (41)
+near cdcl + trail reuse        65       41     0      0       1.00 (41)
+near cdcl + walk               65       41     1      1       1.14 (40)
+
+default:
+   gained 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf  unsat 0.1s
+   gained 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf  unsat 2.1s
+   gained 20230221-oisc-gurtner__SRL-SAFE-32-1024.smt2.cnf  unsat 54.0s
+   gained 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf  unsat 25.0s
+   gained Sage2__bench_1975.smt2.cnf  unsat 36.1s
+   gained asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf  sat 33.9s
+   gained asp__Fastfood__a3.3.2.asp.smt2.cnf  unsat 38.0s
+   gained bruttomesso__core__ext_con_040_256_1024.smt2.cnf  unsat 1.2s
+   gained bruttomesso__core__ext_con_052_256_1024.smt2.cnf  unsat 1.9s
+   gained bruttomesso__core__ext_con_060_256_1024.smt2.cnf  unsat 2.0s
+   gained fft__Sz512_15128_0.smt2.cnf  sat 34.8s
+   gained log-slicing__bvashr_0457.smt2.cnf  unsat 3.0s
+   gained log-slicing__bvashr_0503.smt2.cnf  unsat 14.6s
+   gained log-slicing__bvlshr_0541.smt2.cnf  unsat 3.2s
+   gained log-slicing__bvlshr_0682.smt2.cnf  unsat 4.5s
+   gained log-slicing__bvlshr_0917.smt2.cnf  unsat 10.8s
+   gained log-slicing__bvlshr_1246.smt2.cnf  unsat 7.2s
+   gained log-slicing__bvlshr_1293.smt2.cnf  unsat 49.5s
+   gained log-slicing__bvshl_0559.smt2.cnf  unsat 3.4s
+   gained log-slicing__bvshl_0930.smt2.cnf  unsat 10.3s
+   gained log-slicing__bvshl_0983.smt2.cnf  unsat 9.4s
+   gained log-slicing__bvslt_13916.smt2.cnf  unsat 29.2s
+   gained log-slicing__bvslt_18374.smt2.cnf  unsat 48.2s
+   gained log-slicing__bvult_16967.smt2.cnf  unsat 51.8s
+near cdcl + congruence + sweep:
+   gained 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_426.smt2.cnf  unsat 0.1s
+   gained 20190311-bv-term-small-rw-Noetzli__bv-term-small-rw_672.smt2.cnf  unsat 1.5s
+   gained asp__Fastfood__a3.3.2.asp.smt2.cnf  unsat 53.0s
+   gained bruttomesso__core__ext_con_040_256_1024.smt2.cnf  unsat 8.9s
+   gained fft__Sz512_15128_0.smt2.cnf  sat 29.7s
+   gained log-slicing__bvashr_0457.smt2.cnf  unsat 2.6s
+   gained log-slicing__bvashr_0503.smt2.cnf  unsat 2.7s
+   gained log-slicing__bvlshr_0541.smt2.cnf  unsat 2.5s
+   gained log-slicing__bvlshr_0682.smt2.cnf  unsat 1.8s
+   gained log-slicing__bvlshr_0917.smt2.cnf  unsat 4.4s
+   gained log-slicing__bvlshr_1246.smt2.cnf  unsat 5.9s
+   gained log-slicing__bvlshr_1293.smt2.cnf  unsat 6.2s
+   gained log-slicing__bvshl_0559.smt2.cnf  unsat 1.5s
+   gained log-slicing__bvshl_0930.smt2.cnf  unsat 3.5s
+   gained log-slicing__bvshl_0983.smt2.cnf  unsat 3.5s
+near cdcl + chrono:
+   gained 20230221-oisc-gurtner__SRLI-SAFE-28-1024.smt2.cnf  unsat 55.8s
+   gained asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf  sat 43.8s
+   gained bruttomesso__core__ext_con_040_256_1024.smt2.cnf  unsat 1.2s
+   gained bruttomesso__core__ext_con_052_256_1024.smt2.cnf  unsat 1.9s
+   gained bruttomesso__core__ext_con_060_256_1024.smt2.cnf  unsat 2.4s
+   gained fft__Sz512_15128_0.smt2.cnf  sat 37.3s
+   gained log-slicing__bvslt_13916.smt2.cnf  unsat 59.7s
+near cdcl + subsume:
+   gained Sage2__bench_1975.smt2.cnf  unsat 35.0s
+   gained asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf  sat 43.3s
+   gained asp__Fastfood__a3.3.2.asp.smt2.cnf  unsat 43.8s
+   gained fft__Sz512_15128_0.smt2.cnf  sat 10.6s
+near cdcl + BVE limits:
+   gained asp__Fastfood__a3.3.2.asp.smt2.cnf  unsat 41.0s
+   gained bruttomesso__core__ext_con_040_256_1024.smt2.cnf  unsat 8.6s
+near cdcl + gates in BVE:
+   lost   20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf  (base unsat 39.5s)
+   gained asp__Fastfood__a3.3.2.asp.smt2.cnf  unsat 58.8s
+   gained fft__Sz512_15128_0.smt2.cnf  sat 51.9s
+near cdcl + shrink:
+   lost   20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf  (base unsat 39.5s)
+   gained asp__EdgeMatching__edge-matching-width=8-height=8-colours=15.smt2.cnf  sat 51.4s
+   gained fft__Sz512_15128_0.smt2.cnf  sat 21.9s
+near cdcl + vivify:
+   gained fft__Sz512_15128_0.smt2.cnf  sat 53.9s
+near cdcl + ELS + BIG:
+   lost   20230221-oisc-gurtner__SRLI-SAFE-64-64.smt2.cnf  (base unsat 39.5s)
+   lost   mcm__85.smt2.cnf  (base sat 49.5s)
+   gained asp__Fastfood__a3.3.2.asp.smt2.cnf  unsat 58.5s
+   gained bruttomesso__core__ext_con_040_256_1024.smt2.cnf  unsat 14.7s
+near cdcl + walk:
+   lost   mcm__85.smt2.cnf  (base sat 49.5s)
+   gained fft__Sz512_15128_0.smt2.cnf  sat 42.8s

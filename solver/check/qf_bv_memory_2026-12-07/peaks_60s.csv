@@ -1,0 +1,17 @@
+cnf,build,answer,seconds,peak_gib,oom_kill,rounds,start
+20221214-p4dfa-XiaoqiChen__Composition__compose.s4._bit8_na6_nr4_paired.smt2.cnf,fixed,timeout,60.08,2.74,0,11,2026-12-07 17:15:22
+mcm__183.smt2.cnf,fixed,timeout,60.08,3.49,0,11,2026-12-07 17:15:22
+20230221-oisc-gurtner__SRLI-SAFE-1024-1024.smt2.cnf,fixed,timeout,60.08,7.83,0,1,2026-12-07 17:15:22
+float__sin2.c.75.smt2.cnf,head,exit -9,34.78,10.00,0,7,2026-12-07 17:16:22
+mcm__184.smt2.cnf,fixed,timeout,60.07,4.34,0,2,2026-12-07 17:16:22
+float__sin2.c.75.smt2.cnf,fixed,timeout,60.07,4.06,0,11,2026-12-07 17:16:22
+20221214-p4dfa-XiaoqiChen__Composition__compose.s4._bit8_na6_nr4_paired.smt2.cnf,head,timeout,60.11,8.48,0,11,2026-12-07 17:16:57
+float__gaussian.c.175.smt2.cnf,fixed,timeout,60.08,3.68,0,5,2026-12-07 17:17:22
+mcm__184.smt2.cnf,head,timeout,60.09,6.20,0,2,2026-12-07 17:17:22
+brummayerbiere4__unconstrained09.smt2.cnf,fixed,sat,11.26,10.00,0,0,2026-12-07 17:18:22
+mcm__181.smt2.cnf,fixed,timeout,60.07,2.22,0,16,2026-12-07 17:17:57
+brummayerbiere4__unconstrained09.smt2.cnf,head,exit -9,4.25,10.00,0,0,2026-12-07 17:18:57
+mcm__183.smt2.cnf,head,timeout,59.55,9.96,0,10,2026-12-07 17:18:22
+mcm__181.smt2.cnf,head,timeout,60.14,8.31,0,15,2026-12-07 17:18:34
+20230221-oisc-gurtner__SRLI-SAFE-1024-1024.smt2.cnf,head,timeout,60.13,9.44,0,1,2026-12-07 17:19:01
+float__gaussian.c.175.smt2.cnf,head,timeout,60.11,7.31,0,5,2026-12-07 17:19:22

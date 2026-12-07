@@ -1,0 +1,239 @@
+start 2026-12-06 18:48:56
+   1/237 ours sat        0.33s cad -        model ok non-incremental/QF_BV/Sage2/bench_8210.smt2
+   2/237 ours unsat     39.35s cad -        proof ok non-incremental/QF_BV/bruttomesso/core/ext_con_036_064_0256.smt2
+   3/237 ours sat        1.77s cad -        model ok non-incremental/QF_BV/20210219-Sydr/master/jasper/predicate_82.smt2
+   4/237 ours sat        0.78s cad -        model ok non-incremental/QF_BV/Sage2/bench_16971.smt2
+   5/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/Sage2/bench_10339.smt2
+   6/237 ours timeout   60.02s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/Composition/compose.s3._bit8_na6_nr3_paired.smt2
+   7/237 ours timeout   60.22s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x8.2._bit8_na6_nr3_paired.smt2
+   8/237 ours memout    32.44s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/Composition/compose.s4._bit8_na6_nr4_paired.smt2
+   9/237 ours timeout   60.16s cad unsat     non-incremental/QF_BV/bruttomesso/core/ext_con_040_256_1024.smt2
+  10/237 ours timeout   60.05s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x8.8._bit16_na6_nr4_paired.smt2
+  11/237 ours unsat     58.39s cad -        proof ok non-incremental/QF_BV/Sage2/bench_5698.smt2
+  12/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/log-slicing/bvudiv_18.smt2
+  13/237 ours sat        0.61s cad -        model ok non-incremental/QF_BV/Sage2/bench_8005.smt2
+  14/237 ours timeout   60.01s cad unsat     non-incremental/QF_BV/20230221-oisc-gurtner/SRL-SAFE-32-1024.smt2
+  15/237 ours timeout   60.07s cad unsat     non-incremental/QF_BV/brummayerbiere3/minxor016.smt2
+  16/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/log-slicing/bvudiv_24.smt2
+  17/237 ours timeout   60.05s cad timeout   non-incremental/QF_BV/asp/WireRouting/wire.15.x.15.b.10.a.30_sat.data.smt2
+  18/237 ours sat       42.36s cad -        model ok non-incremental/QF_BV/Sage2/bench_11755.smt2
+  19/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/pspace/power2sum.6694.smt2
+  20/237 ours timeout   60.21s cad timeout   non-incremental/QF_BV/float/test_v7_r17_vr1_c1_s23882.smt2
+  21/237 ours unsat      0.05s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_619.smt2
+  22/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/asp/GraphColouring/graph-colouring-nodes=145-density=0.1-instance=4.smt2
+  23/237 ours sat        4.37s cad -        model ok non-incremental/QF_BV/Sage2/bench_16419.smt2
+  24/237 ours sat       33.61s cad -        model ok non-incremental/QF_BV/Sage2/bench_9614.smt2
+  25/237 ours sat        2.88s cad -        model ok non-incremental/QF_BV/Sage2/bench_12.smt2
+  26/237 ours timeout   60.12s cad timeout   non-incremental/QF_BV/20230224-grsbits-truby/grs-64-64.smt2
+  27/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/mcm/38.smt2
+  28/237 ours timeout   60.21s cad timeout   non-incremental/QF_BV/20210312-Bouvier/vlsat3_a81.smt2
+  29/237 ours unsat     59.63s cad -        proof ok non-incremental/QF_BV/asp/WireRouting/wire.17.x.17.b.10.a.25_unsat.data.smt2
+  30/237 ours timeout   60.01s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/TCP/tcp_full_split4_bit8_na6_nr4_paired.smt2
+  31/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/Sage2/bench_9681.smt2
+  32/237 ours sat        9.24s cad -        model ok non-incremental/QF_BV/Sage2/bench_14176.smt2
+  33/237 ours timeout   60.21s cad timeout   non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-80-1024.smt2
+  34/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_004_0008.smt2
+  35/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/Sage2/bench_7315.smt2
+  36/237 ours timeout   60.04s cad timeout   non-incremental/QF_BV/20220315-ecrw/rw_rule_candidate_vmcai_2022_bw512_15.smt2
+  37/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/20210312-Bouvier/vlsat3_a19.smt2
+  38/237 ours unsat      0.05s cad -        proof ok non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_618.smt2
+  39/237 ours timeout   60.15s cad unsat     non-incremental/QF_BV/asp/Fastfood/a3.3.2.asp.smt2
+  40/237 ours timeout   60.07s cad timeout   non-incremental/QF_BV/calypto/problem_18.smt2
+  41/237 ours timeout   60.06s cad unsat     non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2
+  42/237 ours memout    54.69s cad timeout   non-incremental/QF_BV/float/gaussian.c.175.smt2
+  43/237 ours timeout   60.02s cad unsat     non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-28-1024.smt2
+  44/237 ours sat        1.98s cad -        model ok non-incremental/QF_BV/Sage2/bench_9501.smt2
+  45/237 ours timeout   60.22s cad timeout   non-incremental/QF_BV/float/test_v7_r7_vr5_c1_s19694.smt2
+  46/237 ours timeout   60.22s cad timeout   non-incremental/QF_BV/float/test_v7_r17_vr1_c1_s24331.smt2
+  47/237 ours memout    11.22s cad memout    non-incremental/QF_BV/brummayerbiere4/unconstrained09.smt2
+  48/237 ours timeout   60.09s cad unsat     non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_007_0008.smt2
+  49/237 ours timeout   60.06s cad timeout   non-incremental/QF_BV/asp/Labyrinth/laby_21_21_12.lp.smt2
+  50/237 ours sat        0.53s cad -        model ok non-incremental/QF_BV/Sage2/bench_6341.smt2
+  51/237 ours timeout   60.12s cad unsat     non-incremental/QF_BV/pspace/ndist.a.26986.smt2
+  52/237 ours unsat      0.40s cad -        proof ok non-incremental/QF_BV/Sage2/bench_6798.smt2
+  53/237 ours sat        1.20s cad -        model ok non-incremental/QF_BV/Sage2/bench_5095.smt2
+  54/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/Sage2/bench_6400.smt2
+  55/237 ours timeout   60.12s cad timeout   non-incremental/QF_BV/brummayerbiere2/umulov1bw192.smt2
+  56/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/mcm/81.smt2
+  57/237 ours sat        2.88s cad -        model ok non-incremental/QF_BV/Sage2/bench_14018.smt2
+  58/237 ours memout    12.72s cad -         non-incremental/QF_BV/20230221-oisc-gurtner/AND-NESTED-32-32-src-sp-not-excluded.smt2
+  59/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/uum/uum16.smt2
+  60/237 ours timeout   60.16s cad unsat     non-incremental/QF_BV/log-slicing/bvslt_18374.smt2
+  61/237 ours unsat     11.65s cad -        proof ok non-incremental/QF_BV/Sage2/bench_3625.smt2
+  62/237 ours unsat      0.06s cad -        proof ok non-incremental/QF_BV/Sage2/bench_4071.smt2
+  63/237 ours unsat      0.05s cad -        proof ok non-incremental/QF_BV/Sage2/bench_13071.smt2
+  64/237 ours unsat      1.03s cad -        proof ok non-incremental/QF_BV/Sage2/bench_12069.smt2
+  65/237 ours unsat     23.21s cad -        proof ok non-incremental/QF_BV/mcm/11.smt2
+  66/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/mcm/79.smt2
+  67/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2
+  68/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/Sage2/bench_10094.smt2
+  69/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/log-slicing/bvudiv_22.smt2
+  70/237 ours timeout   60.16s cad unsat     non-incremental/QF_BV/bruttomesso/lfsr/lfsr_008_159_112.smt2
+  71/237 ours sat        0.52s cad -        model ok non-incremental/QF_BV/Sage2/bench_345.smt2
+  72/237 ours sat        0.46s cad -        model ok non-incremental/QF_BV/Sage2/bench_5912.smt2
+  73/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/Sage2/bench_14977.smt2
+  74/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_005_0008.smt2
+  75/237 ours memout    42.65s cad timeout   non-incremental/QF_BV/mcm/184.smt2
+  76/237 ours timeout   60.07s cad timeout   non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2
+  77/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/log-slicing/bvudiv_23.smt2
+  78/237 ours timeout   60.10s cad unsat     non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-64-64.smt2
+  79/237 ours unsat     19.61s cad -        proof ok non-incremental/QF_BV/Sage2/bench_6366.smt2
+  80/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/Sage2/bench_16172.smt2
+  81/237 ours timeout   60.11s cad unsat     non-incremental/QF_BV/pspace/ndist.a.22495.smt2
+  82/237 ours sat       29.00s cad -        model ok non-incremental/QF_BV/Sage2/bench_12155.smt2
+  83/237 ours sat        1.36s cad -        model ok non-incremental/QF_BV/Sage2/bench_12671.smt2
+  84/237 ours sat       32.56s cad -        model ok non-incremental/QF_BV/Sage2/bench_15096.smt2
+  85/237 ours sat        0.43s cad -        model ok non-incremental/QF_BV/Sage2/bench_33.smt2
+  86/237 ours sat       46.31s cad -        model ok non-incremental/QF_BV/Sage2/bench_13667.smt2
+  87/237 ours sat        3.98s cad -        model ok non-incremental/QF_BV/Sage2/bench_17436.smt2
+  88/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/float/mul_03_30_4.smt2
+  89/237 ours timeout   60.10s cad unsat     non-incremental/QF_BV/bruttomesso/lfsr/lfsr_008_143_080.smt2
+  90/237 ours timeout   60.11s cad unsat     non-incremental/QF_BV/log-slicing/bvshl_0559.smt2
+  91/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/Sage2/bench_4921.smt2
+  92/237 ours unsat      0.06s cad -        proof ok non-incremental/QF_BV/Sage2/bench_10710.smt2
+  93/237 ours timeout   60.12s cad timeout   non-incremental/QF_BV/mcm/50.smt2
+  94/237 ours timeout   60.11s cad unsat     non-incremental/QF_BV/log-slicing/bvshl_0983.smt2
+  95/237 ours timeout   60.10s cad unsat     non-incremental/QF_BV/log-slicing/bvlshr_0917.smt2
+  96/237 ours timeout   60.08s cad sat       non-incremental/QF_BV/mcm/85.smt2
+  97/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_006_0008.smt2
+  98/237 ours sat        2.25s cad -        model ok non-incremental/QF_BV/Sage2/bench_3470.smt2
+  99/237 ours timeout   60.16s cad sat       non-incremental/QF_BV/Sage2/bench_14882.smt2
+ 100/237 ours sat       27.55s cad -        model ok non-incremental/QF_BV/Sage2/bench_3712.smt2
+ 101/237 ours timeout   60.11s cad unsat     non-incremental/QF_BV/log-slicing/bvslt_5000.smt2
+ 102/237 ours timeout   60.06s cad unsat     non-incremental/QF_BV/log-slicing/bvashr_0273.smt2
+ 103/237 ours timeout   60.07s cad timeout   non-incremental/QF_BV/mcm/71.smt2
+ 104/237 ours sat       36.86s cad -        model ok non-incremental/QF_BV/mcm/111.smt2
+ 105/237 ours timeout   60.16s cad unsat     non-incremental/QF_BV/bruttomesso/core/ext_con_060_256_1024.smt2
+ 106/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/fft/Sz512_15127_0.smt2
+ 107/237 ours timeout   60.05s cad timeout   non-incremental/QF_BV/Sage2/bench_14045.smt2
+ 108/237 ours sat        2.57s cad -        model ok non-incremental/QF_BV/Sage2/bench_176.smt2
+ 109/237 ours sat        0.61s cad -        model ok non-incremental/QF_BV/Sage2/bench_4548.smt2
+ 110/237 ours sat       12.54s cad -        model ok non-incremental/QF_BV/Sage2/bench_11937.smt2
+ 111/237 ours sat       34.91s cad -        model ok non-incremental/QF_BV/Sage2/bench_14868.smt2
+ 112/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/log-slicing/bvsdiv_18.smt2
+ 113/237 ours sat       53.17s cad -        model ok non-incremental/QF_BV/Sage2/bench_10855.smt2
+ 114/237 ours timeout   60.11s cad unsat     non-incremental/QF_BV/Sage2/bench_15770.smt2
+ 115/237 ours timeout   60.16s cad timeout   non-incremental/QF_BV/log-slicing/bvult_24943.smt2
+ 116/237 ours timeout   60.05s cad timeout   non-incremental/QF_BV/asp/Labyrinth/laby_18_18_11.lp.smt2
+ 117/237 ours timeout   60.12s cad timeout   non-incremental/QF_BV/brummayerbiere2/smulov2bw192.smt2
+ 118/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2
+ 119/237 ours timeout   60.18s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string1x16.8._bit8_na6_nr3_paired.smt2
+ 120/237 ours sat        0.28s cad -        model ok non-incremental/QF_BV/Sage2/bench_13633.smt2
+ 121/237 ours timeout   60.10s cad unsat     non-incremental/QF_BV/bruttomesso/lfsr/lfsr_004_143_128.smt2
+ 122/237 ours timeout   60.07s cad timeout   non-incremental/QF_BV/stp_samples/22930-0601-11.smt2
+ 123/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/mcm/103.smt2
+ 124/237 ours timeout   60.16s cad timeout   non-incremental/QF_BV/log-slicing/bvadd_24418.smt2
+ 125/237 ours timeout   60.12s cad unsat     non-incremental/QF_BV/pspace/ndist.a.26487.smt2
+ 126/237 ours timeout   60.21s cad timeout   non-incremental/QF_BV/mcm/142.smt2
+ 127/237 ours sat       33.01s cad -        model ok non-incremental/QF_BV/Sage2/bench_17282.smt2
+ 128/237 ours sat       13.63s cad -        model ok non-incremental/QF_BV/Sage2/bench_13181.smt2
+ 129/237 ours timeout   60.12s cad timeout   non-incremental/QF_BV/float/test_v7_r12_vr5_c1_s14336.smt2
+ 130/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/log-slicing/bvsrem_13.smt2
+ 131/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/log-slicing/bvashr_0457.smt2
+ 132/237 ours timeout   60.00s cad sat       non-incremental/QF_BV/Sage2/bench_5001.smt2
+ 133/237 ours timeout   60.06s cad unsat     non-incremental/QF_BV/log-slicing/bvsmod_12.smt2
+ 134/237 ours timeout   60.21s cad timeout   non-incremental/QF_BV/mcm/133.smt2
+ 135/237 ours timeout   60.09s cad sat       non-incremental/QF_BV/fft/Sz512_15128_0.smt2
+ 136/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2
+ 137/237 ours timeout   60.12s cad unsat     non-incremental/QF_BV/log-slicing/bvlshr_1246.smt2
+ 138/237 ours timeout   60.16s cad timeout   non-incremental/QF_BV/20230221-oisc-gurtner/SRAI-SAFE-32-1024.smt2
+ 139/237 ours timeout   60.17s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x16.2._bit8_na6_nr4_pairedtwobranch.smt2
+ 140/237 ours timeout   60.21s cad timeout   non-incremental/QF_BV/20230221-oisc-gurtner/SRAI-SAFE-48-1024.smt2
+ 141/237 ours timeout   60.05s cad sat       non-incremental/QF_BV/Sage2/bench_2689.smt2
+ 142/237 ours timeout   60.09s cad timeout   non-incremental/QF_BV/20210312-Bouvier/vlsat3_a43.smt2
+ 143/237 ours timeout   60.05s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x8.3._bit16_na6_nr4_paired.smt2
+ 144/237 ours unsat      0.73s cad -        proof ok non-incremental/QF_BV/Sage2/bench_8944.smt2
+ 145/237 ours sat       29.34s cad -        model ok non-incremental/QF_BV/Sage2/bench_16371.smt2
+ 146/237 ours timeout   60.16s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string1x16.9._bit8_na6_nr3_paired.smt2
+ 147/237 ours sat        0.28s cad -        model ok non-incremental/QF_BV/Sage2/bench_14447.smt2
+ 148/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/mcm/69.smt2
+ 149/237 ours timeout   60.05s cad sat       non-incremental/QF_BV/Sage2/bench_11092.smt2
+ 150/237 ours timeout   60.17s cad timeout   non-incremental/QF_BV/wienand-cav2008/Booth/mult_ub_48x48_1.sf.smt2
+ 151/237 ours timeout   60.16s cad unsat     non-incremental/QF_BV/bruttomesso/core/ext_con_052_256_1024.smt2
+ 152/237 ours timeout   60.09s cad timeout   non-incremental/QF_BV/20210312-Bouvier/vlsat3_a24.smt2
+ 153/237 ours timeout   60.06s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2
+ 154/237 ours timeout   60.05s cad unsat     non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2
+ 155/237 ours sat       20.27s cad -        model ok non-incremental/QF_BV/Sage2/bench_3825.smt2
+ 156/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/mcm/80.smt2
+ 157/237 ours sat       17.59s cad -        model ok non-incremental/QF_BV/Sage2/bench_4705.smt2
+ 158/237 ours timeout   60.09s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2
+ 159/237 ours sat        1.61s cad -        model ok non-incremental/QF_BV/Sage2/bench_15570.smt2
+ 160/237 ours timeout   60.04s cad sat       non-incremental/QF_BV/Sage2/bench_8817.smt2
+ 161/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/20230321-UltimateAutomizerSvcomp2023/cohencu.c_2.smt2
+ 162/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/Sage2/bench_6720.smt2
+ 163/237 ours timeout   60.02s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string2x16.10._bit8_na6_nr3_paired.smt2
+ 164/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/Sage2/bench_6171.smt2
+ 165/237 ours timeout   60.05s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x8.5._bit8_na6_nr3_paired.smt2
+ 166/237 ours timeout   60.17s cad timeout   non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string1x16.1._bit8_na6_nr3_paired.smt2
+ 167/237 ours timeout   60.21s cad timeout   non-incremental/QF_BV/brummayerbiere3/maxxormaxorand128.smt2
+ 168/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/wienand-cav2008/Booth/mult_ub_16x16_1.sf.smt2
+ 169/237 ours timeout   60.07s cad timeout   non-incremental/QF_BV/Sage2/bench_9336.smt2
+ 170/237 ours timeout   60.10s cad timeout   non-incremental/QF_BV/log-slicing/bvurem_22.smt2
+ 171/237 ours timeout   60.05s cad timeout   non-incremental/QF_BV/20210312-Bouvier/vlsat3_a89.smt2
+ 172/237 ours sat        0.53s cad -        model ok non-incremental/QF_BV/Sage2/bench_15397.smt2
+ 173/237 ours unsat      0.06s cad -        proof ok non-incremental/QF_BV/Sage2/bench_10946.smt2
+ 174/237 ours timeout   60.20s cad timeout   non-incremental/QF_BV/float/test_v7_r17_vr5_c1_s25451.smt2
+ 175/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/mcm/95.smt2
+ 176/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/float/test_v7_r12_vr1_c1_s22787.smt2
+ 177/237 ours timeout   60.11s cad unsat     non-incremental/QF_BV/pspace/ndist.a.27485.smt2
+ 178/237 ours timeout   60.06s cad unsat     non-incremental/QF_BV/log-slicing/bvlshr_0541.smt2
+ 179/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/log-slicing/bvlshr_0682.smt2
+ 180/237 ours sat        1.06s cad -        model ok non-incremental/QF_BV/Sage2/bench_10353.smt2
+ 181/237 ours unsat      0.06s cad -        proof ok non-incremental/QF_BV/Sage2/bench_12499.smt2
+ 182/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_006_005_0008.smt2
+ 183/237 ours memout    18.54s cad timeout   non-incremental/QF_BV/mcm/183.smt2
+ 184/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/asp/GraphPartitioning/rand_24_250_1235873539_0_k=3_v=9_e=15_unsat.gph.smt2
+ 185/237 ours timeout   60.16s cad timeout   non-incremental/QF_BV/log-slicing/bvsub_22943.smt2
+ 186/237 ours timeout   60.07s cad timeout   non-incremental/QF_BV/pspace/power2sum.7092.smt2
+ 187/237 ours sat        2.73s cad -        model ok non-incremental/QF_BV/Sage2/bench_2575.smt2
+ 188/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/Sage2/bench_9394.smt2
+ 189/237 ours timeout   60.16s cad timeout   non-incremental/QF_BV/2019-Wolf-fmbench/2019A/picorv32_mutCY_QF_BV_NONINCR.smt2
+ 190/237 ours timeout   60.16s cad timeout   non-incremental/QF_BV/asp/Labyrinth/laby_22_22_08.lp.smt2
+ 191/237 ours timeout   60.11s cad unsat     non-incremental/QF_BV/pspace/ndist.a.20998.smt2
+ 192/237 ours unsat      0.53s cad -        proof ok non-incremental/QF_BV/Sage2/bench_14294.smt2
+ 193/237 ours timeout   60.07s cad timeout   non-incremental/QF_BV/pspace/power2sum.7291.smt2
+ 194/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/galois/iffyInterleavedModMult-32.smt2
+ 195/237 ours timeout   60.16s cad timeout   non-incremental/QF_BV/20230221-oisc-gurtner/SRAI-SAFE-24-1024.smt2
+ 196/237 ours timeout   60.09s cad unsat     non-incremental/QF_BV/log-slicing/bvashr_0503.smt2
+ 197/237 ours timeout   60.02s cad timeout   non-incremental/QF_BV/20220315-ecrw/rw_rule_candidate_vmcai_2022_bw512_10.smt2
+ 198/237 ours unsat      0.31s cad -        proof ok non-incremental/QF_BV/Sage2/bench_4571.smt2
+ 199/237 ours unsat      0.04s cad -        proof ok non-incremental/QF_BV/Sage2/bench_16062.smt2
+ 200/237 ours timeout   60.03s cad sat       non-incremental/QF_BV/Sage2/bench_11275.smt2
+ 201/237 ours timeout   60.12s cad timeout   non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-96-96.smt2
+ 202/237 ours sat       12.86s cad -        model ok non-incremental/QF_BV/asp/GraphColouring/graph-colouring-nodes=135-density=0.1-instance=2.smt2
+ 203/237 ours timeout   60.10s cad unsat     non-incremental/QF_BV/log-slicing/bvult_16967.smt2
+ 204/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/log-slicing/bvashr_0319.smt2
+ 205/237 ours sat        1.17s cad -        model ok non-incremental/QF_BV/Sage2/bench_49.smt2
+ 206/237 ours timeout   60.11s cad unsat     non-incremental/QF_BV/log-slicing/bvlshr_1293.smt2
+ 207/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/log-slicing/bvurem_13.smt2
+ 208/237 ours memout    13.32s cad memout    non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-1024-1024.smt2
+ 209/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/log-slicing/bvshl_0930.smt2
+ 210/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/log-slicing/bvmul_12.smt2
+ 211/237 ours memout    17.89s cad timeout   non-incremental/QF_BV/float/sin2.c.75.smt2
+ 212/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/Sage2/bench_16251.smt2
+ 213/237 ours sat       57.38s cad -        model ok non-incremental/QF_BV/float/sqrt.c.15.smt2
+ 214/237 ours timeout   60.16s cad timeout   non-incremental/QF_BV/float/newton.6.3.i.smt2
+ 215/237 ours timeout   60.06s cad sat       non-incremental/QF_BV/asp/EdgeMatching/edge-matching-width=8-height=8-colours=15.smt2
+ 216/237 ours timeout   60.21s cad sat       non-incremental/QF_BV/Sage2/bench_8458.smt2
+ 217/237 ours timeout   60.12s cad sat       non-incremental/QF_BV/Sage2/bench_15866.smt2
+ 218/237 ours timeout   60.12s cad timeout   non-incremental/QF_BV/20210312-Bouvier/vlsat3_a53.smt2
+ 219/237 ours sat        7.17s cad -        model ok non-incremental/QF_BV/float/sin2.c.125.smt2
+ 220/237 ours sat        0.92s cad -        model ok non-incremental/QF_BV/Sage2/bench_13352.smt2
+ 221/237 ours sat       31.60s cad -        model ok non-incremental/QF_BV/Sage2/bench_7396.smt2
+ 222/237 ours unsat     20.46s cad -        proof ok non-incremental/QF_BV/Sage2/bench_4375.smt2
+ 223/237 ours memout    32.93s cad timeout   non-incremental/QF_BV/mcm/181.smt2
+ 224/237 ours timeout   60.11s cad unsat     non-incremental/QF_BV/log-slicing/bvslt_13916.smt2
+ 225/237 ours timeout   60.15s cad timeout   non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2
+ 226/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/Sage2/bench_1975.smt2
+ 227/237 ours unsat      0.05s cad -        proof ok non-incremental/QF_BV/Sage2/bench_16197.smt2
+ 228/237 ours timeout   60.11s cad timeout   non-incremental/QF_BV/mcm/91.smt2
+ 229/237 ours timeout   60.22s cad timeout   non-incremental/QF_BV/mcm/140.smt2
+ 230/237 ours timeout   60.08s cad unsat     non-incremental/QF_BV/brummayerbiere3/isqrtadd.smt2
+ 231/237 ours sat        1.61s cad -        model ok non-incremental/QF_BV/Sage2/bench_14302.smt2
+ 232/237 ours timeout   60.08s cad timeout   non-incremental/QF_BV/mcm/89.smt2
+ 233/237 ours timeout   60.21s cad timeout   non-incremental/QF_BV/float/test_v7_r17_vr10_c1_s3680.smt2
+ 234/237 ours timeout   60.12s cad unsat     non-incremental/QF_BV/mcm/49.smt2
+ 235/237 ours timeout   60.17s cad timeout   non-incremental/QF_BV/log-slicing/bvsub_19952.smt2
+ 236/237 ours timeout   60.01s cad timeout   non-incremental/QF_BV/20210312-Bouvier/vlsat3_a88.smt2
+ 237/237 ours timeout   60.12s cad unsat     non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_004_0016.smt2
+done 2026-12-06 20:15
