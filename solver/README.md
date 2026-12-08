@@ -1,4 +1,7 @@
-# A solver in Y: the trusted checker first
+# NamingFeltTooHard: a solver in Y, the trusted checker first
+
+NamingFeltTooHard is the name of the solver the three files below make
+together (`bvblast`, `cdcl` and `lrat_check`).
 
 The plan is a bit-vector solver written in Y and trusted the way Lean's
 `bv_decide` is. A fast solver does the search and is not trusted. For each
@@ -691,5 +694,6 @@ and scripts: `check/qf_bv_sample_2026-12-03/`.
   among the 41 of cut-down CaDiCaL, which still answers 24 more (8
   bruttomesso, 5 pspace, 5 log-slicing); full CaDiCaL answers all 65.
   On 499 problems chosen around our losses, the solver with the rule
-  answers 355, ours-3 of the race 262, cvc5 369 and Bitwuzla-MachBV 427
-  (`check/qf_bv_ties_2026-12-07/`).
+  answers 355, ours-3 of the race 262, cvc5 369 and Bitwuzla-MachBV 427;
+  the solver of the commit before (ca0bd80) answers 336, so the rule
+  itself gains 22 and loses 3 (`check/qf_bv_ties_2026-12-07/`).

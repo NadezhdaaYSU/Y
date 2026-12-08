@@ -267,10 +267,53 @@ and two rivals in that race (`race_60s.csv`; the same machine and limits,
   gap and 10 of the 43 of the CNF gap (7 of those 10, 6 Noetzli files and
   wienand commute08, are CNFs the product keys of ca0bd80 changed; the
   other 3 are two float files and brummayerbiere2 smulov2bw192).
-- **Still to run:** ca0bd80's solver on the same 499 under the same
-  conditions, which separates the tie rule from everything else. `run.sh`
-  runs both builds one after the other; it was stopped after the first
-  (`run.log`) so the test suites could run on a quiet machine.
+
+### The rule alone (`m499_ca0bd80.csv`)
+
+ca0bd80's solver on the same 499 files, the same limits and order, which
+separates the tie rule from everything else. Its build differs from the
+one above only in `cdcl`
+(`018e2443fc2ffd75066048f01a48b7320a72325af6c7956f508da4371870eb9d`).
+`run.sh` runs both builds one after the other; it was stopped after the
+first so the test suites could run on a quiet machine (20:53:47 to
+21:47:19), and its second half was then started by hand with the same
+command. **When:** 21:48:13 to 22:33:21. No game was running at the
+start. Alongside: short commands only (editing `solver/README.md`,
+reading CSVs).
+
+**Results:** 336 answered (189 sat, 147 unsat); all 147 proofs and all
+189 models accepted; no answer against a file's status or a Bitwuzla
+answer. 160 ran out of time and the same 3 out of memory. With the rule
+(a3c7922), **22 more and 3 fewer**. Of the 95 that a3c7922 answers and
+ours-3 does not, ca0bd80 already answers 74 and 21 come with the rule;
+ca0bd80 against ours-3 is 76 more and 2 fewer (the word-level rules, sum
+forms and product keys of `bvblast`, and the memory fix of `cdcl`).
+
+| family | files | ca0bd80 | a3c7922 (the rule) |
+|---|---:|---:|---:|
+| Sage2 | 158 | 133 | 144 |
+| mcm | 21 | 2 | 5 |
+| asp | 17 | 7 | 9 |
+| float | 16 | 5 | 7 |
+| brummayerbiere2 | 3 | 1 | 2 |
+| log-slicing | 30 | 0 | 1 |
+| bruttomesso | 23 | 11 | 10 |
+| the other 23 families | 231 | 177 | 177 |
+| all | 499 | 336 | 355 |
+
+- **Gained (22, 12 sat and 10 unsat):** 12 Sage2 files (bench_2689 in
+  1.58 s, bench_8817 in 1.22 s, bench_5001 in 4.00 s, the other 9 in 3.0
+  to 36.3 s), mcm 38, 49 and 85 (15.7 to 28.1 s), two asp, two float, and
+  brummayerbiere2 smulov2bw192, bruttomesso simple_processors_008_004_0008
+  and log-slicing bvslt_5000 (57.8, 56.2 and 51.6 s, close to the limit).
+- **Lost (3):** Sage2 bench_11937 (sat, 11.24 s with ca0bd80) and
+  bruttomesso ext_con_028_064_0256 and ext_con_036_064_0256 (unsat, 38.71
+  and 37.70 s). Above, against ours-3 or 234ce4a, 4 were lost: these 3
+  and Sage2 bench_15461, which ca0bd80 does not answer either.
+- **On the 333 both answer:** 548.0 s in all with the rule against 897.3
+  s. The most slower with the rule: asp graph-colouring nodes=135
+  instance 2 by 23.48 s, bruttomesso ext_con_048_032_0512 by 11.47 s;
+  the most faster: Sage2 bench_11755 by 38.75 s, bench_10855 by 37.98 s.
 
 ## Scripts and data
 
@@ -286,5 +329,5 @@ and two rivals in that race (`race_60s.csv`; the same machine and limits,
   `SEED 64 120 300 400`, seeds 1 to 16).
 - `breaks.py REPO OUT_TXT [NAME...]`: the breaks.
 - `run.sh WORK Z3 LIBDIR RACE_CSV`, `solve.py`, `list499.txt`: the
-  499-file run (`m499_tie.csv`, `run.log`).
+  499-file runs (`m499_tie.csv`, `m499_ca0bd80.csv`, `run.log`).
 - `summarize.py`: prints every number of this README from these files.

@@ -140,6 +140,16 @@ if "tie" in m:
     print("  ours-3 only:", [f.split('/', 2)[-1] for f in T if okr(o3[f]) and not solved(T[f])],
           "this commit only:", sum(solved(T[f]) and not okr(o3[f]) for f in T))
     print("  out of memory:", [(f.split('/', 2)[-1], r["where"]) for f, r in T.items() if r["ours"] == "memout"])
+    if "ca0bd80" in m:
+        A = m["ca0bd80"]
+        more = [f for f in T if solved(T[f]) and not okr(o3[f])]
+        print(f"  of the {len(more)} this commit answers and ours-3 does not, ca0bd80 answers "
+              f"{sum(solved(A[f]) for f in more)}; ca0bd80 against ours-3: more "
+              f"{sum(solved(A[f]) and not okr(o3[f]) for f in A)}, fewer {sum(okr(o3[f]) and not solved(A[f]) for f in A)}")
+        top = {"Sage2", "mcm", "asp", "float", "brummayerbiere2", "log-slicing", "bruttomesso"}
+        rest = [f for f in A if A[f]["family"] not in top]
+        print(f"  the other {len({A[f]['family'] for f in rest})} families: {len(rest)} files, "
+              f"ca0bd80 {sum(solved(A[f]) for f in rest)}, this commit {sum(solved(T[f]) for f in rest)}")
     s1 = {r["file"]: r for r in csv.DictReader(open(P("..", "qf_bv_gap_2026-12-06", "step1_60s.csv")))}
 
     def kind(r):
