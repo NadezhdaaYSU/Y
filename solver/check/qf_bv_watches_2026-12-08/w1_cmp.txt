@@ -1,0 +1,5 @@
+w=6 vars 306 1219 old 1519 new 2156
+w=8 vars 481 1969 old 4672 new 5126
+w=10 vars 692 2887 old 8879 new 8788
+w=12 vars 939 3973 old 10373 new 15044
+w=14 vars 1222 5227 old 26289 new 19453

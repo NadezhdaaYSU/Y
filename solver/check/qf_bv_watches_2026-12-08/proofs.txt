@@ -1,0 +1,9 @@
+cad_P1 SP_f: s VERIFIED
+cad_P1 P_both_ph0_f: s VERIFIED
+cad_P1 STAT_f: s VERIFIED
+cad_P3 SP_f: s VERIFIED
+cad_P3 P_both_ph0_f: s VERIFIED
+cad_P3 STAT_f: s VERIFIED
+minxor016 SP_f: no UNSAT answer
+minxor016 P_both_ph0_f: s VERIFIED
+minxor016 STAT_f: s VERIFIED

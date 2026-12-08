@@ -1,0 +1,16 @@
+[] UNSATISFIABLE  | conflicts: 17435 | 
+[--target=0] UNSATISFIABLE  | conflicts: 12560 | 
+[--target=2] UNSATISFIABLE  | conflicts: 17435 | 
+[--rephase=0] UNSATISFIABLE  | conflicts: 21081 | 
+[--reluctant=false] UNSATISFIABLE  | conflicts: 11948 | 
+[--restart=false] UNSATISFIABLE  | conflicts: 22431 | 
+[--phase=false] UNSATISFIABLE  | conflicts: 21123 | 
+[--minimize=false] UNSATISFIABLE  | conflicts: 20250 | 
+[--restartreusetrail=false] UNSATISFIABLE  | conflicts: 16382 | 
+[--scorefactor=500] UNSATISFIABLE  | conflicts: 29162 | 
+[--scorefactor=800] UNSATISFIABLE  | conflicts: 17003 | 
+[--scorefactor=990] UNSATISFIABLE  | conflicts: 21158 | 
+[--score=false] UNSATISFIABLE  | conflicts: 36335 | 
+[--reluctantint=100] UNSATISFIABLE  | conflicts: 9958 | 
+[--reluctantmax=1024] UNSATISFIABLE  | conflicts: 17435 | 
+[--target=0 --rephase=0] UNSATISFIABLE  | conflicts: 11351 | 

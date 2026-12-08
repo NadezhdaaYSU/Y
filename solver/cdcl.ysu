@@ -32,7 +32,14 @@
 // Literals: DIMACS x is 2|x| + (x < 0). lv[l]: 1 true, -1 false, 0 free.
 // Clause c: its literals at lits[cs[c] .. cs[c] + clen[c]], watched at the
 // first two positions; cid[c] its LRAT id. Watch lists are linked lists of
-// slots 2c + w through head[l] and nxt[slot].
+// slots 2c + w through head[l] and nxt[slot]; head has two halves, the
+// second holding each list's last slot (head[hn + l], hn = head.len() / 2,
+// -1 for an empty list). A new or moved watch goes to the end of its list,
+// as CaDiCaL does, so propagation visits a literal's watches oldest first.
+// Where a moved watch goes is what counts: put at the front, the learnt
+// clauses grew long (on SMT-COMP's brummayerbiere3/minxor016, 29.2 literals
+// at 30,000 conflicts against 24.9 now, 37.6 by 200,000) and no answer came
+// in 600 s, against 34,457 conflicts now. New clauses' place matters little.
 //
 // g: 0 qhead, 1 next LRAT id, 2 conflicts, 3 decisions, 4 propagations,
 //    5 decision level, 6 units emitted (trail index), 7 vars, 8 restarts.
@@ -286,7 +293,8 @@ fn q_bump(v: I64, qprev: &mut Vec<I32>, qnext: &mut Vec<I32>, qst: &mut Vec<I64>
     }
 }
 
-// Adds clause `lem` (at least two literals, watched at 0 and 1) with id.
+// Adds clause `lem` (at least two literals, watched at 0 and 1) with id,
+// each watch at the end of its literal's list.
 fn attach(lem: &Vec<I32>, id: I64, lits: &mut Vec<I32>, cs: &mut Vec<I64>, clen: &mut Vec<I32>,
           cid: &mut Vec<I64>, head: &mut Vec<I32>, nxt: &mut Vec<I32>) -> I64 {
     let c: I64 = cs.len();
@@ -301,10 +309,23 @@ fn attach(lem: &Vec<I32>, id: I64, lits: &mut Vec<I32>, cs: &mut Vec<I64>, clen:
     }
     let l0: I64 = lem[0] as I64;
     let l1: I64 = lem[1] as I64;
-    nxt.push(head[l0]);
-    head[l0] = (2 * c) as I32;
-    nxt.push(head[l1]);
-    head[l1] = (2 * c + 1) as I32;
+    let hn: I64 = head.len() / 2;
+    nxt.push(0 - 1);
+    nxt.push(0 - 1);
+    let t0: I64 = head[hn + l0] as I64;
+    if t0 >= 0 {
+        nxt[t0] = (2 * c) as I32;
+    } else {
+        head[l0] = (2 * c) as I32;
+    }
+    head[hn + l0] = (2 * c) as I32;
+    let t1: I64 = head[hn + l1] as I64;
+    if t1 >= 0 {
+        nxt[t1] = (2 * c + 1) as I32;
+    } else {
+        head[l1] = (2 * c + 1) as I32;
+    }
+    head[hn + l1] = (2 * c + 1) as I32;
     return c;
 }
 
@@ -312,6 +333,7 @@ fn attach(lem: &Vec<I32>, id: I64, lits: &mut Vec<I32>, cs: &mut Vec<I64>, clen:
 fn propagate(lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32>, head: &mut Vec<I32>, nxt: &mut Vec<I32>,
              lv: &mut Vec<I32>, level: &mut Vec<I32>, reason: &mut Vec<I32>, trail: &mut Vec<I32>,
              tpos: &mut Vec<I64>, g: &mut Vec<I64>) -> I64 {
+    let hn: I64 = head.len() / 2;
     @invariant(true)
     while g[0] < trail.len() {
         let p: I64 = trail[g[0]] as I64;
@@ -328,11 +350,15 @@ fn propagate(lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32
             let base: I64 = cs[c];
             let other: I64 = lits[base + 1 - w] as I64;
             if dead[c] == 1 {
-                // a deleted clause: unlink its slot
+                // a deleted clause: unlink its slot (and if it was the
+                // last, the one before it is now)
                 if prev < 0 {
                     head[fl] = nx as I32;
                 } else {
                     nxt[prev] = nx as I32;
+                }
+                if nx < 0 {
+                    head[hn + fl] = prev as I32;
                 }
                 s = nx;
             } else {
@@ -354,8 +380,18 @@ fn propagate(lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32
                         } else {
                             nxt[prev] = nx as I32;
                         }
-                        nxt[s] = head[x];
-                        head[x] = s as I32;
+                        if nx < 0 {
+                            head[hn + fl] = prev as I32;
+                        }
+                        // the watch moves to the end of x's list
+                        nxt[s] = 0 - 1;
+                        let tx: I64 = head[hn + x] as I64;
+                        if tx >= 0 {
+                            nxt[tx] = s as I32;
+                        } else {
+                            head[x] = s as I32;
+                        }
+                        head[hn + x] = s as I32;
                         found = 1;
                     }
                     k = k + 1;
@@ -582,6 +618,13 @@ fn main() -> I32 {
         head.push(0 - 1);
         lv.push(0);
         mark.push(0);
+        i = i + 1;
+    }
+    // the second half of head: each list's last slot
+    i = 0;
+    @invariant(i >= 0)
+    while i < nl {
+        head.push(0 - 1);
         i = i + 1;
     }
     let mut level: Vec<I32> = Vec::new();

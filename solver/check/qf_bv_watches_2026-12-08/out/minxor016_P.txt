@@ -1,0 +1,12 @@
+c stat conflicts 10000 decisions 28794 props 1425417 restarts 150 reduces 0 switches 0 stable 0 learnt_live 9999 pre_x100 3198 size_x100 2910 lbd_x100 1150 simp 0 lvl0 10
+c stat conflicts 20000 decisions 55933 props 2787874 restarts 379 reduces 0 switches 0 stable 0 learnt_live 19997 pre_x100 3020 size_x100 2633 lbd_x100 1117 simp 0 lvl0 12
+c stat conflicts 30000 decisions 90827 props 4257810 restarts 854 reduces 0 switches 0 stable 0 learnt_live 29997 pre_x100 3186 size_x100 2661 lbd_x100 1125 simp 0 lvl0 12
+c stat conflicts 40000 decisions 119731 props 5658431 restarts 1193 reduces 0 switches 0 stable 0 learnt_live 39996 pre_x100 3413 size_x100 2828 lbd_x100 1142 simp 0 lvl0 13
+c stat conflicts 50000 decisions 147507 props 7107029 restarts 1516 reduces 0 switches 0 stable 0 learnt_live 49996 pre_x100 3634 size_x100 2960 lbd_x100 1154 simp 0 lvl0 13
+c stat conflicts 60000 decisions 177037 props 8645125 restarts 1934 reduces 0 switches 0 stable 0 learnt_live 59996 pre_x100 3659 size_x100 2934 lbd_x100 1148 simp 0 lvl0 13
+c stat conflicts 70000 decisions 203834 props 10126158 restarts 2283 reduces 0 switches 0 stable 0 learnt_live 69996 pre_x100 3790 size_x100 2991 lbd_x100 1156 simp 0 lvl0 13
+c stat conflicts 80000 decisions 237670 props 11718575 restarts 2852 reduces 0 switches 0 stable 0 learnt_live 79994 pre_x100 3849 size_x100 3001 lbd_x100 1170 simp 0 lvl0 15
+c stat conflicts 90000 decisions 259619 props 13286491 restarts 3106 reduces 0 switches 0 stable 0 learnt_live 89993 pre_x100 3884 size_x100 2988 lbd_x100 1171 simp 0 lvl0 17
+c stat conflicts 100000 decisions 283849 props 14853129 restarts 3483 reduces 0 switches 0 stable 0 learnt_live 99993 pre_x100 3899 size_x100 2962 lbd_x100 1172 simp 0 lvl0 17
+s UNSATISFIABLE
+c conflicts 108548 propagations 16319962

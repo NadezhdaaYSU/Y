@@ -1,0 +1,48 @@
+c eliminated 828 variables, 3262 resolvents, 647 clauses strengthened, at 0 conflicts
+c probed 109 of 109 candidates, 0 conflicts
+c eliminated 2 variables, 20 resolvents, 34 clauses strengthened, at 2000 conflicts
+c probed 111 of 111 candidates, 0 conflicts
+c eliminated 125 variables, 1496 resolvents, 72 clauses strengthened, at 6000 conflicts
+c probed 114 of 114 candidates, 0 conflicts
+c stat conflicts 10000 decisions 13850 props 757455 restarts 9 reduces 4 switches 0 stable 1 learnt_live 2023 pre_x100 3672 size_x100 3080 lbd_x100 1880 simp 3 lvl0 11
+c eliminated 64 variables, 1341 resolvents, 76 clauses strengthened, at 12001 conflicts
+c probed 112 of 112 candidates, 0 conflicts
+c stat conflicts 20000 decisions 28013 props 1411522 restarts 15 reduces 6 switches 0 stable 1 learnt_live 6349 pre_x100 3748 size_x100 3142 lbd_x100 1885 simp 4 lvl0 11
+c eliminated 18 variables, 518 resolvents, 99 clauses strengthened, at 20001 conflicts
+c probed 110 of 110 candidates, 0 conflicts
+c stat conflicts 30000 decisions 39439 props 2046536 restarts 23 reduces 9 switches 0 stable 1 learnt_live 5192 pre_x100 3963 size_x100 3256 lbd_x100 1860 simp 5 lvl0 11
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 30003 conflicts
+c probed 110 of 110 candidates, 0 conflicts
+c stat conflicts 40000 decisions 52664 props 2735299 restarts 26 reduces 11 switches 0 stable 1 learnt_live 6173 pre_x100 4118 size_x100 3281 lbd_x100 1927 simp 6 lvl0 11
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 42004 conflicts
+c probed 111 of 111 candidates, 0 conflicts
+c stat conflicts 50000 decisions 66351 props 3468023 restarts 29 reduces 13 switches 0 stable 1 learnt_live 5893 pre_x100 4365 size_x100 3514 lbd_x100 2105 simp 7 lvl0 11
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 56005 conflicts
+c probed 111 of 111 candidates, 0 conflicts
+c stat conflicts 60000 decisions 78892 props 4155808 restarts 35 reduces 14 switches 0 stable 1 learnt_live 10296 pre_x100 4413 size_x100 3572 lbd_x100 2145 simp 8 lvl0 11
+c stat conflicts 70000 decisions 90701 props 4883299 restarts 39 reduces 16 switches 0 stable 1 learnt_live 8199 pre_x100 4568 size_x100 3698 lbd_x100 2230 simp 8 lvl0 11
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 72005 conflicts
+c probed 111 of 111 candidates, 0 conflicts
+c stat conflicts 80000 decisions 103336 props 5565824 restarts 47 reduces 17 switches 0 stable 1 learnt_live 11699 pre_x100 4640 size_x100 3734 lbd_x100 2271 simp 9 lvl0 11
+c stat conflicts 90000 decisions 116431 props 6244581 restarts 49 reduces 19 switches 0 stable 1 learnt_live 7799 pre_x100 4680 size_x100 3792 lbd_x100 2329 simp 9 lvl0 11
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 90005 conflicts
+c probed 111 of 111 candidates, 0 conflicts
+c stat conflicts 100000 decisions 128794 props 6912950 restarts 52 reduces 20 switches 0 stable 1 learnt_live 10399 pre_x100 4745 size_x100 3875 lbd_x100 2373 simp 10 lvl0 11
+c stat conflicts 110000 decisions 140902 props 7671184 restarts 53 reduces 21 switches 0 stable 1 learnt_live 12699 pre_x100 4786 size_x100 3860 lbd_x100 2390 simp 10 lvl0 11
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 110006 conflicts
+c probed 113 of 113 candidates, 0 conflicts
+c stat conflicts 120000 decisions 152325 props 8349361 restarts 54 reduces 22 switches 0 stable 1 learnt_live 14699 pre_x100 4813 size_x100 3845 lbd_x100 2372 simp 11 lvl0 11
+c stat conflicts 130000 decisions 163874 props 9089973 restarts 55 reduces 23 switches 0 stable 1 learnt_live 16399 pre_x100 4842 size_x100 3806 lbd_x100 2343 simp 11 lvl0 11
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 132007 conflicts
+c probed 113 of 113 candidates, 0 conflicts
+c stat conflicts 140000 decisions 175571 props 9776360 restarts 57 reduces 24 switches 0 stable 1 learnt_live 17799 pre_x100 4880 size_x100 3827 lbd_x100 2359 simp 12 lvl0 11
+c stat conflicts 150000 decisions 187890 props 10486669 restarts 57 reduces 26 switches 0 stable 1 learnt_live 9699 pre_x100 4926 size_x100 3873 lbd_x100 2398 simp 12 lvl0 11
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 156010 conflicts
+c probed 113 of 113 candidates, 0 conflicts
+c stat conflicts 160000 decisions 199635 props 11187414 restarts 64 reduces 27 switches 0 stable 1 learnt_live 10199 pre_x100 4953 size_x100 3878 lbd_x100 2401 simp 13 lvl0 11
+c stat conflicts 170000 decisions 211373 props 11940644 restarts 69 reduces 28 switches 0 stable 1 learnt_live 10399 pre_x100 4978 size_x100 3857 lbd_x100 2399 simp 13 lvl0 11
+c stat conflicts 180000 decisions 221768 props 12490196 restarts 75 reduces 29 switches 0 stable 1 learnt_live 10299 pre_x100 4936 size_x100 3835 lbd_x100 2359 simp 13 lvl0 11
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 182011 conflicts
+c probed 113 of 113 candidates, 0 conflicts
+c stat conflicts 190000 decisions 232042 props 13041648 restarts 76 reduces 29 switches 0 stable 1 learnt_live 20299 pre_x100 4894 size_x100 3819 lbd_x100 2314 simp 14 lvl0 11
+c stat conflicts 200000 decisions 244154 props 13766182 restarts 79 reduces 30 switches 0 stable 1 learnt_live 19899 pre_x100 4904 size_x100 3803 lbd_x100 2309 simp 14 lvl0 11

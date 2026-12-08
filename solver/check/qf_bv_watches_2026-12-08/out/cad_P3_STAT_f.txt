@@ -1,0 +1,20 @@
+c eliminated 1047 variables, 0 resolvents, 0 clauses strengthened, at 0 conflicts
+c probed 100 of 100 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 2000 conflicts
+c probed 101 of 101 candidates, 0 conflicts
+c eliminated 2 variables, 30 resolvents, 24 clauses strengthened, at 6000 conflicts
+c probed 106 of 106 candidates, 0 conflicts
+c stat conflicts 10000 decisions 21068 props 584745 restarts 68 reduces 4 switches 3 stable 1 learnt_live 2711 pre_x100 3141 size_x100 2692 lbd_x100 1513 simp 3 lvl0 0
+c eliminated 80 variables, 1579 resolvents, 40 clauses strengthened, at 12004 conflicts
+c probed 106 of 106 candidates, 0 conflicts
+c stat conflicts 20000 decisions 36098 props 1092272 restarts 73 reduces 6 switches 4 stable 0 learnt_live 6283 pre_x100 3223 size_x100 2713 lbd_x100 1569 simp 4 lvl0 0
+c eliminated 32 variables, 890 resolvents, 99 clauses strengthened, at 20004 conflicts
+c probed 110 of 110 candidates, 0 conflicts
+c stat conflicts 30000 decisions 55407 props 1484896 restarts 208 reduces 9 switches 4 stable 0 learnt_live 4867 pre_x100 2939 size_x100 2431 lbd_x100 1392 simp 5 lvl0 2
+c eliminated 1 variables, 33 resolvents, 2 clauses strengthened, at 30007 conflicts
+c probed 113 of 113 candidates, 0 conflicts
+c stat conflicts 40000 decisions 72095 props 1967426 restarts 260 reduces 11 switches 5 stable 1 learnt_live 6085 pre_x100 2947 size_x100 2435 lbd_x100 1394 simp 6 lvl0 2
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 42008 conflicts
+c probed 114 of 114 candidates, 1 conflicts
+s UNSATISFIABLE
+c conflicts 42377 propagations 2081196

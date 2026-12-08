@@ -734,3 +734,86 @@ fn stable_decisions_take_the_smaller_index_of_equal_activities() {
     let median = (sorted[7] + sorted[8]) / 2;
     assert!(median <= 4_000, "median {median} conflicts, more than 4,000: {counts:?}");
 }
+
+/// minXOR(a, b, c, d) of Hacker's Delight (the least x ^ y over a <= x <= b
+/// and c <= y <= d), unrolled at `w` bits, each step's a and c a constant of
+/// its own, and x ^ y asserted below the result: unsatisfiable. Then `fixes`
+/// random bits of a, b, c or d are given values, which keeps it so.
+fn minxor_problem(rng: &mut Rng, w: u32, fixes: usize) -> String {
+    let bv = |v: u64| format!("(_ bv{v} {w})");
+    let mut s = String::from("(set-logic QF_BV)\n");
+    for n in ["a", "b", "c", "d", "x", "y"] {
+        s += &format!("(declare-fun {n} () (_ BitVec {w}))\n");
+    }
+    let (mut a, mut c) = ("a".to_string(), "c".to_string());
+    for (k, i) in (0..w).rev().enumerate() {
+        let m = bv(1u64 << i);
+        let negm = bv((1u64 << w) - (1u64 << i));
+        s += &format!("(declare-fun a{k} () (_ BitVec {w}))\n(declare-fun c{k} () (_ BitVec {w}))\n");
+        let c1 = format!("(not (= (bvand (bvand (bvnot {a}) {c}) {m}) {}))", bv(0));
+        let c2 = format!("(not (= (bvand (bvand {a} (bvnot {c})) {m}) {}))", bv(0));
+        let ta = format!("(bvand (bvor {a} {m}) {negm})");
+        let tc = format!("(bvand (bvor {c} {m}) {negm})");
+        s += &format!("(assert (= a{k} (ite {c1} (ite (bvule {ta} b) {ta} {a}) {a})))\n");
+        s += &format!("(assert (= c{k} (ite {c1} {c} (ite {c2} (ite (bvule {tc} d) {tc} {c}) {c}))))\n");
+        a = format!("a{k}");
+        c = format!("c{k}");
+    }
+    s += "(assert (bvule a x))\n(assert (bvule x b))\n(assert (bvule c y))\n(assert (bvule y d))\n";
+    s += &format!("(assert (bvult (bvxor x y) (bvxor {a} {c})))\n");
+    for _ in 0..fixes {
+        let v = ["a", "b", "c", "d"][rng.below(4) as usize];
+        let i = rng.below(w as u64);
+        s += &format!("(assert (= ((_ extract {i} {i}) {v}) #b{}))\n", rng.below(2));
+    }
+    s + "(check-sat)\n"
+}
+
+/// A watch that moves goes to the end of its new list, as in CaDiCaL. Put
+/// at the front, the learnt clauses grew long, and on SMT-COMP's
+/// brummayerbiere3/minxor016 the solver found no answer in 600 s, while
+/// CaDiCaL 3.1.0 cut down to about what this solver has answers in 23,290
+/// conflicts (this solver now in 34,457). Here 16 minXOR problems (is the
+/// xor of a word in [a, b] and one in [c, d] ever below the least such xor,
+/// as Hacker's Delight computes it? widths 9 to 11, two random bits of a, b,
+/// c, d fixed), blasted by `bvblast`: each must be UNSAT with its proof
+/// checked, and the median of their conflict counts at most 16,000, about
+/// twice the 8,132 when this test was written; with every watch put at the
+/// front, as before, the median is 34,578. Where a new clause's watches go
+/// matters little here, and this test does not decide it. The median, not
+/// the sum: one problem moves several times either way when the search
+/// changes.
+#[test]
+fn a_moved_watch_goes_to_the_end_of_its_list() {
+    let bvblast = build("bvblast");
+    let mut counts: Vec<u64> = Vec::new();
+    for seed in 1..=16u64 {
+        let mut rng = Rng(0x2545_f491_4f6c_dd1d ^ seed);
+        let w = 9 + (seed % 3) as u32;
+        let smt = minxor_problem(&mut rng, w, 2);
+        let dir = pinned::scratch("cdcl_watch_order");
+        let (f, cnf, proof) = (dir.join("f.smt2"), dir.join("f.cnf"), dir.join("p.lrat"));
+        std::fs::write(&f, &smt).unwrap();
+        let r = Command::new(&bvblast).arg(&f).arg(&cnf).output().unwrap();
+        assert!(r.status.success(), "bvblast: {}", String::from_utf8_lossy(&r.stdout));
+        let r = Command::new(solver()).arg(&cnf).arg(&proof).output().unwrap();
+        let out = String::from_utf8_lossy(&r.stdout).to_string();
+        assert_eq!(r.status.code(), Some(20), "seed {seed}: an unsatisfiable problem: {out}");
+        assert!(out.contains("s UNSATISFIABLE"), "seed {seed}: {out}");
+        let v = Command::new(checker()).arg(&cnf).arg(&proof).output().unwrap();
+        let check = String::from_utf8_lossy(&v.stdout).to_string();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(v.status.code(), Some(0), "seed {seed}: the proof did not check: {check}");
+        let conflicts: u64 = out
+            .lines()
+            .find_map(|l| l.strip_prefix("c conflicts "))
+            .and_then(|t| t.split_whitespace().next())
+            .and_then(|t| t.parse().ok())
+            .unwrap_or_else(|| panic!("no conflict count: {out}"));
+        counts.push(conflicts);
+    }
+    let mut sorted = counts.clone();
+    sorted.sort();
+    let median = (sorted[7] + sorted[8]) / 2;
+    assert!(median <= 16_000, "median {median} conflicts, more than 16,000: {counts:?}");
+}

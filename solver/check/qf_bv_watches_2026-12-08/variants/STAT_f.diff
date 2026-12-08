@@ -1,0 +1,156 @@
+--- a3c7922/cdcl.ysu
++++ STAT_f.ysu
+@@ -301,10 +301,23 @@
+     }
+     let l0: I64 = lem[0] as I64;
+     let l1: I64 = lem[1] as I64;
+-    nxt.push(head[l0]);
+-    head[l0] = (2 * c) as I32;
+-    nxt.push(head[l1]);
+-    head[l1] = (2 * c + 1) as I32;
++    let hn: I64 = head.len() / 2;
++    nxt.push(0 - 1);
++    nxt.push(0 - 1);
++    let t0: I64 = head[hn + l0] as I64;
++    if t0 >= 0 {
++        nxt[t0] = (2 * c) as I32;
++    } else {
++        head[l0] = (2 * c) as I32;
++    }
++    head[hn + l0] = (2 * c) as I32;
++    let t1: I64 = head[hn + l1] as I64;
++    if t1 >= 0 {
++        nxt[t1] = (2 * c + 1) as I32;
++    } else {
++        head[l1] = (2 * c + 1) as I32;
++    }
++    head[hn + l1] = (2 * c + 1) as I32;
+     return c;
+ }
+ 
+@@ -312,6 +325,7 @@
+ fn propagate(lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32>, head: &mut Vec<I32>, nxt: &mut Vec<I32>,
+              lv: &mut Vec<I32>, level: &mut Vec<I32>, reason: &mut Vec<I32>, trail: &mut Vec<I32>,
+              tpos: &mut Vec<I64>, g: &mut Vec<I64>) -> I64 {
++    let hn: I64 = head.len() / 2;
+     @invariant(true)
+     while g[0] < trail.len() {
+         let p: I64 = trail[g[0]] as I64;
+@@ -334,6 +348,9 @@
+                 } else {
+                     nxt[prev] = nx as I32;
+                 }
++                if nx < 0 {
++                    head[hn + fl] = prev as I32;
++                }
+                 s = nx;
+             } else {
+             if lv[other] == 1 {
+@@ -354,8 +371,17 @@
+                         } else {
+                             nxt[prev] = nx as I32;
+                         }
+-                        nxt[s] = head[x];
+-                        head[x] = s as I32;
++                        if nx < 0 {
++                            head[hn + fl] = prev as I32;
++                        }
++                        nxt[s] = 0 - 1;
++                        let tx: I64 = head[hn + x] as I64;
++                        if tx >= 0 {
++                            nxt[tx] = s as I32;
++                        } else {
++                            head[x] = s as I32;
++                        }
++                        head[hn + x] = s as I32;
+                         found = 1;
+                     }
+                     k = k + 1;
+@@ -584,6 +610,12 @@
+         mark.push(0);
+         i = i + 1;
+     }
++    i = 0;
++    @invariant(i >= 0)
++    while i < nl {
++        head.push(0 - 1);
++        i = i + 1;
++    }
+     let mut level: Vec<I32> = Vec::new();
+     let mut reason: Vec<I32> = Vec::new();
+     let mut uid: Vec<I64> = Vec::new();
+@@ -706,6 +738,10 @@
+     }
+     let mut reduce_at: I64 = 2000;
+     let mut reduces: I64 = 0;
++    let mut st_pre: I64 = 0;
++    let mut st_lits: I64 = 0;
++    let mut st_lbd: I64 = 0;
++    let mut st_sw: I64 = 0;
+ 
+     // The clauses: ids 1, 2, ... in file order. Duplicate literals are
+     // dropped; a tautology is never used; an empty clause or two clashing
+@@ -870,6 +906,38 @@
+         }
+         if confl >= 0 {
+             g[2] = g[2] + 1;
++            if g[2] % 10000 == 0 {
++                print("c stat conflicts ");
++                print_int(g[2]);
++                print(" decisions ");
++                print_int(g[3]);
++                print(" props ");
++                print_int(g[4]);
++                print(" restarts ");
++                print_int(g[8]);
++                print(" reduces ");
++                print_int(reduces);
++                print(" switches ");
++                print_int(st_sw);
++                print(" stable ");
++                print_int(stable);
++                print(" learnt_live ");
++                print_int(lrn.len());
++                print(" pre_x100 ");
++                print_int(100 * st_pre / (g[2] - 1));
++                print(" size_x100 ");
++                print_int(100 * st_lits / (g[2] - 1));
++                print(" lbd_x100 ");
++                print_int(100 * st_lbd / (g[2] - 1));
++                print(" simp ");
++                print_int(simp_n);
++                print(" lvl0 ");
++                print_int(g[6]);
++                println("");
++                if g[2] >= 200000 {
++                    return 0;
++                }
++            }
+             since = since + 1;
+             if lim.len() > 0 {
+                 // the trail before this level met no conflict: the target
+@@ -1053,6 +1121,7 @@
+                 }
+                 j = j + 1;
+             }
++            st_pre = st_pre + lem.len();
+             @invariant(true)
+             while lem.len() > mw {
+                 let x: I32 = lem.pop();
+@@ -1251,6 +1320,8 @@
+                 lb = g[9];
+             }
+             let lbf: F64 = lb as F64;
++            st_lits = st_lits + lem.len();
++            st_lbd = st_lbd + lb;
+             fg[3] = fg[3] + (lbf - fg[3]) / 32.0;
+             if g[2] < 4096 {
+                 fg[4] = fg[4] + (lbf - fg[4]) / (g[2] as F64);
+@@ -1538,6 +1609,7 @@
+             }
+             if g[2] >= mode_end {
+                 stable = 1 - stable;
++                st_sw = st_sw + 1;
+                 mode_inc = mode_inc * 2;
+                 mode_end = g[2] + mode_inc;
+                 tsize = 0;

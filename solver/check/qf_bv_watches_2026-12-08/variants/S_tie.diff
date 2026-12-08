@@ -1,0 +1,29 @@
+--- a3c7922/cdcl.ysu
++++ S_tie.ysu
+@@ -160,14 +160,6 @@
+     trail.push(l as I32);
+ }
+ 
+-// The decision heap of stable phases: the variable of highest activity on
+-// top, and of two with the same activity the one with the smaller index,
+-// as in CaDiCaL. The tie matters: most variables are never bumped, so their
+-// activity stays 0, and a bit-blaster numbers the problem's inputs first.
+-// Without the tie rule the last variable moved to the top on a pop stays
+-// there, so equal variables were decided from the highest index down, the
+-// gates before the inputs they compute: on SMT-COMP's Sage2/bench_2689,
+-// 2,016,466 conflicts against 9,112 with the rule.
+ fn heap_up(heap: &mut Vec<I32>, pos: &mut Vec<I32>, act: &Vec<F64>, i0: I64) {
+     let mut i: I64 = i0;
+     let v: I64 = heap[i] as I64;
+@@ -829,9 +821,9 @@
+     // the longest conflict-free trail seen in this phase). Each phase is
+     // twice as long in conflicts as the one before; the first, focused,
+     // 1000.
+-    let mut stable: I64 = 0;
++    let mut stable: I64 = 1;
+     let mut mode_inc: I64 = 1000;
+-    let mut mode_end: I64 = 1000;
++    let mut mode_end: I64 = 4000000000000000000;
+     let mut lu: I64 = 0;
+     let mut lu_end: I64 = 1024;
+     let mut tsize: I64 = 0;

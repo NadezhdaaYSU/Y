@@ -1,0 +1,75 @@
+c eliminated 831 variables, 3286 resolvents, 649 clauses strengthened, at 0 conflicts
+c probed 109 of 109 candidates, 0 conflicts
+c eliminated 3 variables, 20 resolvents, 28 clauses strengthened, at 2002 conflicts
+c probed 111 of 111 candidates, 0 conflicts
+c eliminated 122 variables, 1476 resolvents, 87 clauses strengthened, at 6003 conflicts
+c probed 118 of 118 candidates, 0 conflicts
+c eliminated 66 variables, 1386 resolvents, 69 clauses strengthened, at 12004 conflicts
+c probed 122 of 122 candidates, 1 conflicts
+c eliminated 17 variables, 474 resolvents, 60 clauses strengthened, at 20006 conflicts
+c probed 120 of 120 candidates, 0 conflicts
+c eliminated 2 variables, 36 resolvents, 3 clauses strengthened, at 30007 conflicts
+c probed 124 of 124 candidates, 1 conflicts
+c eliminated 0 variables, 0 resolvents, 6 clauses strengthened, at 42007 conflicts
+c probed 126 of 126 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 56011 conflicts
+c probed 131 of 131 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 72012 conflicts
+c probed 131 of 131 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 90012 conflicts
+c probed 132 of 132 candidates, 1 conflicts
+c eliminated 4 variables, 48 resolvents, 1 clauses strengthened, at 110012 conflicts
+c probed 130 of 130 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 132012 conflicts
+c probed 130 of 130 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 156013 conflicts
+c probed 130 of 130 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 182013 conflicts
+c probed 130 of 130 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 210014 conflicts
+c probed 129 of 129 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 240014 conflicts
+c probed 129 of 129 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 272016 conflicts
+c probed 130 of 130 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 306016 conflicts
+c probed 130 of 130 candidates, 0 conflicts
+c eliminated 7 variables, 228 resolvents, 11 clauses strengthened, at 342018 conflicts
+c probed 119 of 119 candidates, 1 conflicts
+c eliminated 4 variables, 124 resolvents, 10 clauses strengthened, at 380019 conflicts
+c probed 118 of 118 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 420019 conflicts
+c probed 118 of 118 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 462020 conflicts
+c probed 115 of 115 candidates, 1 conflicts
+c eliminated 3 variables, 68 resolvents, 9 clauses strengthened, at 506021 conflicts
+c probed 117 of 117 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 552023 conflicts
+c probed 118 of 118 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 600024 conflicts
+c probed 118 of 118 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 650025 conflicts
+c probed 120 of 120 candidates, 2 conflicts
+c eliminated 2 variables, 50 resolvents, 3 clauses strengthened, at 702026 conflicts
+c probed 118 of 118 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 756027 conflicts
+c probed 118 of 118 candidates, 0 conflicts
+c eliminated 2 variables, 56 resolvents, 27 clauses strengthened, at 812029 conflicts
+c probed 117 of 117 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 870029 conflicts
+c probed 116 of 116 candidates, 0 conflicts
+c eliminated 1 variables, 28 resolvents, 0 clauses strengthened, at 930032 conflicts
+c probed 115 of 115 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 992032 conflicts
+c probed 115 of 115 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 1056032 conflicts
+c probed 115 of 115 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 1122033 conflicts
+c probed 115 of 115 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 1190033 conflicts
+c probed 116 of 116 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 1260035 conflicts
+c probed 116 of 116 candidates, 0 conflicts
+s UNSATISFIABLE
+c conflicts 1326162 propagations 96714821
+exit 20 secs 43.065724673

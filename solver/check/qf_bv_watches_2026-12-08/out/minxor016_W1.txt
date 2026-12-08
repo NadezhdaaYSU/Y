@@ -1,0 +1,15 @@
+c eliminated 828 variables, 3262 resolvents, 647 clauses strengthened, at 0 conflicts
+c probed 109 of 109 candidates, 0 conflicts
+c eliminated 3 variables, 20 resolvents, 34 clauses strengthened, at 2000 conflicts
+c probed 110 of 110 candidates, 0 conflicts
+c eliminated 123 variables, 1482 resolvents, 60 clauses strengthened, at 6000 conflicts
+c probed 109 of 109 candidates, 0 conflicts
+c eliminated 63 variables, 1301 resolvents, 81 clauses strengthened, at 12002 conflicts
+c probed 111 of 111 candidates, 0 conflicts
+c eliminated 21 variables, 598 resolvents, 121 clauses strengthened, at 20002 conflicts
+c probed 117 of 117 candidates, 0 conflicts
+c eliminated 9 variables, 137 resolvents, 9 clauses strengthened, at 30005 conflicts
+c probed 101 of 101 candidates, 0 conflicts
+s UNSATISFIABLE
+c conflicts 33333 propagations 2061984
+proof: s VERIFIED

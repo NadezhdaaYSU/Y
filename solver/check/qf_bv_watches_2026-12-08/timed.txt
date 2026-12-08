@@ -1,0 +1,4 @@
+run 1 exit 20 secs .408710997 c conflicts 34457 propagations 2068636
+run 2 exit 20 secs .400187672 c conflicts 34457 propagations 2068636
+run 3 exit 20 secs .405024008 c conflicts 34457 propagations 2068636
+timed proof: s VERIFIED

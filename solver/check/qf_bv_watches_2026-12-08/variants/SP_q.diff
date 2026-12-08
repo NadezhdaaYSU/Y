@@ -1,0 +1,171 @@
+--- a3c7922/cdcl.ysu
++++ SP_q.ysu
+@@ -599,7 +599,7 @@
+         uid.push(0);
+         seen.push(0);
+         act.push(0.0);
+-        phase.push(1);
++        phase.push(0);
+         pos.push(0 - 1);
+         i = i + 1;
+     }
+@@ -704,8 +704,12 @@
+         hist.push(0);
+         i = i + 1;
+     }
+-    let mut reduce_at: I64 = 2000;
++    let mut reduce_at: I64 = 4000000000000000000;
+     let mut reduces: I64 = 0;
++    let mut st_pre: I64 = 0;
++    let mut st_lits: I64 = 0;
++    let mut st_lbd: I64 = 0;
++    let mut st_sw: I64 = 0;
+ 
+     // The clauses: ids 1, 2, ... in file order. Duplicate literals are
+     // dropped; a tautology is never used; an empty clause or two clashing
+@@ -829,9 +833,9 @@
+     // the longest conflict-free trail seen in this phase). Each phase is
+     // twice as long in conflicts as the one before; the first, focused,
+     // 1000.
+-    let mut stable: I64 = 0;
++    let mut stable: I64 = 1;
+     let mut mode_inc: I64 = 1000;
+-    let mut mode_end: I64 = 1000;
++    let mut mode_end: I64 = 4000000000000000000;
+     let mut lu: I64 = 0;
+     let mut lu_end: I64 = 1024;
+     let mut tsize: I64 = 0;
+@@ -870,6 +874,38 @@
+         }
+         if confl >= 0 {
+             g[2] = g[2] + 1;
++            if g[2] % 10000 == 0 {
++                print("c stat conflicts ");
++                print_int(g[2]);
++                print(" decisions ");
++                print_int(g[3]);
++                print(" props ");
++                print_int(g[4]);
++                print(" restarts ");
++                print_int(g[8]);
++                print(" reduces ");
++                print_int(reduces);
++                print(" switches ");
++                print_int(st_sw);
++                print(" stable ");
++                print_int(stable);
++                print(" learnt_live ");
++                print_int(lrn.len());
++                print(" pre_x100 ");
++                print_int(100 * st_pre / (g[2] - 1));
++                print(" size_x100 ");
++                print_int(100 * st_lits / (g[2] - 1));
++                print(" lbd_x100 ");
++                print_int(100 * st_lbd / (g[2] - 1));
++                print(" simp ");
++                print_int(simp_n);
++                print(" lvl0 ");
++                print_int(g[6]);
++                println("");
++                if g[2] >= 200000 {
++                    return 0;
++                }
++            }
+             since = since + 1;
+             if lim.len() > 0 {
+                 // the trail before this level met no conflict: the target
+@@ -954,11 +990,7 @@
+                         } else {
+                             seen[v] = 1;
+                             bmk[v] = g[2];
+-                            if stable == 1 {
+-                                bump(v, &mut act, &mut fg, &mut heap, &mut pos);
+-                            } else {
+-                                qbl.push(v);
+-                            }
++                            qbl.push(v);
+                             if level[v] == dl {
+                                 path = path + 1;
+                             } else {
+@@ -1053,6 +1085,7 @@
+                 }
+                 j = j + 1;
+             }
++            st_pre = st_pre + lem.len();
+             @invariant(true)
+             while lem.len() > mw {
+                 let x: I32 = lem.pop();
+@@ -1098,7 +1131,7 @@
+                 rsb.push((lem[j] as I64) >> 1);
+                 j = j + 1;
+             }
+-            let rslim: I64 = 11 * lem.len();
++            let rslim: I64 = 0 - 1;
+             let mut rsfrom: I64 = 0;
+             let mut rsdepth: I64 = 0;
+             @invariant(true)
+@@ -1138,7 +1171,7 @@
+                     j = j + 1;
+                 }
+             }
+-            if stable == 0 {
++            if stable >= 0 {
+                 // focused: the conflict's variables to the queue's end,
+                 // in the order they were last moved
+                 sort_by_tpos(&mut qbl, &qst);
+@@ -1251,15 +1284,17 @@
+                 lb = g[9];
+             }
+             let lbf: F64 = lb as F64;
++            st_lits = st_lits + lem.len();
++            st_lbd = st_lbd + lb;
+             fg[3] = fg[3] + (lbf - fg[3]) / 32.0;
+-            if g[2] < 4096 {
++            if g[2] < 100000 {
+                 fg[4] = fg[4] + (lbf - fg[4]) / (g[2] as F64);
+             } else {
+-                fg[4] = fg[4] + (lbf - fg[4]) / 4096.0;
++                fg[4] = fg[4] + (lbf - fg[4]) / 100000.0;
+             }
+             if g[2] >= reduce_at {
+                 reduces = reduces + 1;
+-                reduce_at = g[2] + 2000 + 300 * reduces;
++                reduce_at = 4000000000000000000;
+                 // Delete about half the learnt clauses, the highest LBD
+                 // first; never one with LBD 2 or less, nor a reason.
+                 let mut h: I64 = 0;
+@@ -1457,7 +1492,7 @@
+                     st = st + 1;
+                 }
+                 if hit == 0 {
+-                    simp_due = 1;
++                    simp_due = 0;
+                 }
+             }
+             // Restart: in a focused phase when the last learnt clauses are
+@@ -1467,7 +1502,7 @@
+             let mut rs: I64 = 0;
+             if g[5] > 0 {
+                 if stable == 0 {
+-                    if since >= 2 && fg[3] > 1.25 * fg[4] {
++                    if since >= 2 && fg[3] > 1.10 * fg[4] {
+                         rs = 1;
+                     }
+                 } else {
+@@ -1538,6 +1573,7 @@
+             }
+             if g[2] >= mode_end {
+                 stable = 1 - stable;
++                st_sw = st_sw + 1;
+                 mode_inc = mode_inc * 2;
+                 mode_end = g[2] + mode_inc;
+                 tsize = 0;
+@@ -2155,7 +2191,7 @@
+             // Decide: the next probe while probing, else by activity.
+             let mut d: I64 = 0 - 1;
+             let mut dfix: I64 = 0 - 1;
+-            if prb_on == 0 && stable == 0 {
++            if prb_on == 0 && stable >= 0 {
+                 // focused: back from the search start to an unassigned
+                 // variable (none found: the heap below decides)
+                 let mut qv: I64 = qg[2];

@@ -1,0 +1,16 @@
+[] UNSATISFIABLE  | conflicts: 20426 | eliminated: 883 | probed: 251 | 
+[--elim=false] UNSATISFIABLE  | conflicts: 522228 | probed: 24410 | 
+[--probe=false] UNSATISFIABLE  | conflicts: 25802 | eliminated: 888 | 
+[--factor=false] UNSATISFIABLE  | conflicts: 20426 | eliminated: 883 | probed: 251 | 
+[--fastelim=false] UNSATISFIABLE  | conflicts: 20426 | eliminated: 883 | probed: 251 | 
+[--elimbackward=false] UNSATISFIABLE  | conflicts: 20656 | eliminated: 855 | probed: 202 | 
+[--inprocessing=false] UNSATISFIABLE  | conflicts: 594623 | 
+[--elim=false --factor=false --fastelim=false] UNSATISFIABLE  | conflicts: 522228 | probed: 24410 | 
+[--probe=false --elim=false --factor=false --fastelim=false] UNSATISFIABLE  | conflicts: 486350 | 
+[--block=false] UNSATISFIABLE  | conflicts: 20426 | eliminated: 883 | probed: 251 | 
+[--cover=false] UNSATISFIABLE  | conflicts: 20426 | eliminated: 883 | probed: 251 | 
+[--condition=false] UNSATISFIABLE  | conflicts: 20426 | eliminated: 883 | probed: 251 | 
+[--instantiate=false] UNSATISFIABLE  | conflicts: 20426 | eliminated: 883 | probed: 251 | 
+[--compact=false] UNSATISFIABLE  | conflicts: 26378 | eliminated: 883 | probed: 319 | 
+[--flush=false] UNSATISFIABLE  | conflicts: 20426 | eliminated: 883 | probed: 251 | 
+[--lucky=false] UNSATISFIABLE  | conflicts: 18623 | eliminated: 913 | probed: 232 | 

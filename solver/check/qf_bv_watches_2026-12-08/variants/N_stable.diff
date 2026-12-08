@@ -1,0 +1,89 @@
+--- a3c7922/cdcl.ysu
++++ N_stable.ysu
+@@ -706,6 +706,10 @@
+     }
+     let mut reduce_at: I64 = 2000;
+     let mut reduces: I64 = 0;
++    let mut st_pre: I64 = 0;
++    let mut st_lits: I64 = 0;
++    let mut st_lbd: I64 = 0;
++    let mut st_sw: I64 = 0;
+ 
+     // The clauses: ids 1, 2, ... in file order. Duplicate literals are
+     // dropped; a tautology is never used; an empty clause or two clashing
+@@ -829,9 +833,9 @@
+     // the longest conflict-free trail seen in this phase). Each phase is
+     // twice as long in conflicts as the one before; the first, focused,
+     // 1000.
+-    let mut stable: I64 = 0;
++    let mut stable: I64 = 1;
+     let mut mode_inc: I64 = 1000;
+-    let mut mode_end: I64 = 1000;
++    let mut mode_end: I64 = 4000000000000000000;
+     let mut lu: I64 = 0;
+     let mut lu_end: I64 = 1024;
+     let mut tsize: I64 = 0;
+@@ -870,6 +874,38 @@
+         }
+         if confl >= 0 {
+             g[2] = g[2] + 1;
++            if g[2] % 10000 == 0 {
++                print("c stat conflicts ");
++                print_int(g[2]);
++                print(" decisions ");
++                print_int(g[3]);
++                print(" props ");
++                print_int(g[4]);
++                print(" restarts ");
++                print_int(g[8]);
++                print(" reduces ");
++                print_int(reduces);
++                print(" switches ");
++                print_int(st_sw);
++                print(" stable ");
++                print_int(stable);
++                print(" learnt_live ");
++                print_int(lrn.len());
++                print(" pre_x100 ");
++                print_int(100 * st_pre / (g[2] - 1));
++                print(" size_x100 ");
++                print_int(100 * st_lits / (g[2] - 1));
++                print(" lbd_x100 ");
++                print_int(100 * st_lbd / (g[2] - 1));
++                print(" simp ");
++                print_int(simp_n);
++                print(" lvl0 ");
++                print_int(g[6]);
++                println("");
++                if g[2] >= 200000 {
++                    return 0;
++                }
++            }
+             since = since + 1;
+             if lim.len() > 0 {
+                 // the trail before this level met no conflict: the target
+@@ -1053,6 +1089,7 @@
+                 }
+                 j = j + 1;
+             }
++            st_pre = st_pre + lem.len();
+             @invariant(true)
+             while lem.len() > mw {
+                 let x: I32 = lem.pop();
+@@ -1251,6 +1288,8 @@
+                 lb = g[9];
+             }
+             let lbf: F64 = lb as F64;
++            st_lits = st_lits + lem.len();
++            st_lbd = st_lbd + lb;
+             fg[3] = fg[3] + (lbf - fg[3]) / 32.0;
+             if g[2] < 4096 {
+                 fg[4] = fg[4] + (lbf - fg[4]) / (g[2] as F64);
+@@ -1538,6 +1577,7 @@
+             }
+             if g[2] >= mode_end {
+                 stable = 1 - stable;
++                st_sw = st_sw + 1;
+                 mode_inc = mode_inc * 2;
+                 mode_end = g[2] + mode_inc;
+                 tsize = 0;

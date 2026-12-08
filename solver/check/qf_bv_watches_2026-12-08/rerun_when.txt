@@ -1,0 +1,2 @@
+# rerun.sh: start 2026-12-08 19:00:58; sober no, steam no
+end 2026-12-08 19:03:44

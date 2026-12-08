@@ -1,0 +1,4 @@
+p cnf 1609 3866
+p cnf 1609 4067
+cad_P1.cnf same as the record's
+cad_P3.cnf same as the record's

@@ -1,0 +1,16 @@
+s=1 w=10 old 35804 new 8055
+s=2 w=11 old 76829 new 8039
+s=3 w=9 old 11633 new 2293
+s=4 w=10 old 49916 new 8440
+s=5 w=11 old 46729 new 8489
+s=6 w=9 old 12184 new 3528
+s=7 w=10 old 36668 new 5354
+s=8 w=11 old 127567 new 7745
+s=9 w=9 old 1 new 1
+s=10 w=10 old 29716 new 5024
+s=11 w=11 old 55831 new 7541
+s=12 w=9 old 10569 new 2837
+s=13 w=10 old 25746 new 2566
+s=14 w=11 old 71457 new 7587
+s=15 w=9 old 24901 new 7157
+s=16 w=10 old 27854 new 5826

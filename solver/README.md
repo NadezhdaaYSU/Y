@@ -115,7 +115,13 @@ target/release/Y solver/cdcl.ysu -o cdcl
 ./lrat_check FORMULA.cnf PROOF.lrat   # after exit 20: s UNSATISFIABLE
 ```
 
-- Two watched literals (linked lists of watch slots), phase saving,
+- Two watched literals (linked lists of watch slots, each new or moved
+  watch put at the end of its list, so propagation visits a literal's
+  watches oldest first, as CaDiCaL does; where a moved watch goes is what
+  counts: put at the front, the learnt clauses grew long, and on
+  SMT-COMP's brummayerbiere3/minxor016 the solver found no answer in
+  600 s, against 34,457 conflicts now: `check/qf_bv_watches_2026-12-08/`),
+  phase saving,
   first-UIP learning with recursive minimization (a literal goes when its
   reason's other literals are in the clause, at level 0, or removable in
   turn), and deletion of about half the learnt clauses by LBD (never a
@@ -210,6 +216,14 @@ For what came after, it also checks:
   conflict counts at most 4,000 (2,054 when the test was written, 14,617
   with ties broken the old way). The median, not the sum: one problem
   moves tenfold either way when decisions change.
+- where a moved watch goes: 16 problems shaped like
+  brummayerbiere3's minxor (is the xor of a word in [a, b] and one in
+  [c, d] ever below the least such xor, as Hacker's Delight computes it?
+  words of 9 to 11 bits, two random bits of a, b, c, d fixed), blasted by
+  `bvblast`, each UNSAT with its proof through the checker, and the
+  median of their conflict counts at most 16,000 (8,132 when the test was
+  written, 34,578 with every watch put at the front, as before; new
+  clauses' watches at the front, moved ones still at the end, pass).
 
 Ten deliberate breaks of the tie rule were tried, one at a time; nine
 fail that test. The tenth, sifting down past an equal child whatever its
@@ -219,6 +233,15 @@ fewer conflicts on two and up to 13 times more on the others. No break
 of the tie rule can make an answer wrong: the heap stays ordered by
 activity, only the choice among equals changes, and every answer is
 checked.
+
+Ten deliberate breaks of the watch order were tried, one at a time; nine
+fail the tests of `tests/cdcl.rs`: moved watches put at the front (with
+or without new ones) fail the watch test, six breaks of the lists' last
+slots fail 4 to 13 tests each, and one (a moved watch keeping its old
+next slot) makes a list loop, so the solver never ends. The tenth, new
+clauses' watches at the front and moved ones still at the end, passes:
+it does about as well on the problems tried and cannot make an answer
+wrong (`check/qf_bv_watches_2026-12-08/`).
 
 Thirteen deliberate breaks of the simplification were tried: the model
 rebuilt in the wrong order or not at all, an eliminated variable kept
@@ -696,4 +719,10 @@ and scripts: `check/qf_bv_sample_2026-12-03/`.
   On 499 problems chosen around our losses, the solver with the rule
   answers 355, ours-3 of the race 262, cvc5 369 and Bitwuzla-MachBV 427;
   the solver of the commit before (ca0bd80) answers 336, so the rule
-  itself gains 22 and loses 3 (`check/qf_bv_ties_2026-12-07/`).
+  itself gains 22 and loses 3 (`check/qf_bv_ties_2026-12-07/`). The
+  order of the watch lists (above) was the next part of that order: with
+  each moved watch at the end of its list, the solver answers 365
+  of the 499 (15 more, 5 fewer: 8 more bruttomesso, 4 more log-slicing)
+  and 29 of the 65 (`check/qf_bv_watches_2026-12-08/`). Still behind
+  cvc5 on log-slicing (5 of 30 against 16), bruttomesso (18 of 23
+  against 22) and pspace (0 of 8 against 5).

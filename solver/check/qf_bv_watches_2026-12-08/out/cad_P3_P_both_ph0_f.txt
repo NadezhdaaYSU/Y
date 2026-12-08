@@ -1,0 +1,3 @@
+c stat conflicts 10000 decisions 93521 props 866411 restarts 2280 reduces 0 switches 0 stable 0 learnt_live 9997 pre_x100 1625 size_x100 1385 lbd_x100 865 simp 0 lvl0 2
+s UNSATISFIABLE
+c conflicts 16145 propagations 1376943

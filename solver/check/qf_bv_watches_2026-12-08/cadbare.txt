@@ -1,0 +1,4 @@
+cad_P1 cadical bare --stabilizeonly=true: UNSATISFIABLE  | conflicts: 17435 | 
+cad_P1 cadical bare --stabilize=false: UNSATISFIABLE  | conflicts: 16345 | 
+cad_P3 cadical bare --stabilizeonly=true: UNSATISFIABLE  | conflicts: 16247 | 
+cad_P3 cadical bare --stabilize=false: UNSATISFIABLE  | conflicts: 17767 | 
