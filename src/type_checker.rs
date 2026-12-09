@@ -17,6 +17,9 @@ use std::collections::HashMap;
 use std::process::{Command, Stdio};
 use std::io::Write;
 
+mod vec_facts;
+use vec_facts::{SymRange, VecFactInfo};
+
 thread_local! {
     pub static SAFE_INDICES: std::cell::RefCell<std::collections::HashSet<(usize, usize)>> = std::cell::RefCell::new(std::collections::HashSet::new());
     pub static INDEX_ARRAY_SIZES: std::cell::RefCell<std::collections::HashMap<(usize, usize), usize>> = std::cell::RefCell::new(std::collections::HashMap::new());
@@ -25,6 +28,21 @@ thread_local! {
     /// `let`'s (line, col): every backend that lowers one tests the stored
     /// value against `(min, max)` and stops the program outside it.
     pub static RUNTIME_BOUNDS: std::cell::RefCell<std::collections::HashMap<(usize, usize), (i64, i64)>> = std::cell::RefCell::new(std::collections::HashMap::new());
+    /// Typed vector indexes proved in bounds (`vec_facts.rs`), by the
+    /// index's (line, col): the LLVM backend emits no check there.
+    pub static VEC_PROVED: std::cell::RefCell<std::collections::HashSet<(usize, usize)>> = std::cell::RefCell::new(std::collections::HashSet::new());
+    /// Stores into an `@elems` vector not proved in range, by the `push`'s
+    /// method or the assigned index's (line, col): checked when they run.
+    pub static VEC_ELEM_CHECKS: std::cell::RefCell<std::collections::HashSet<(usize, usize)>> = std::cell::RefCell::new(std::collections::HashSet::new());
+    /// `@min_len` `let`s not proved, by the `let`'s (line, col): the length
+    /// is checked after the `let` when the program runs.
+    pub static VEC_LEN_CHECKS: std::cell::RefCell<std::collections::HashSet<(usize, usize)>> = std::cell::RefCell::new(std::collections::HashSet::new());
+    /// Calls of functions with parameter facts, by the call's (line, col):
+    /// the callee, and the parameters whose `@bounds` or `@min_len` the call
+    /// did not prove (`None` if two callees share the position). The backend
+    /// checks those at the call, and a function needs no checks on entry
+    /// when every reference to it in the module is such a call.
+    pub static CALL_FACTS: std::cell::RefCell<std::collections::HashMap<(usize, usize), (String, Option<std::collections::HashSet<String>>)>> = std::cell::RefCell::new(std::collections::HashMap::new());
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -54,6 +72,8 @@ struct IndexSite {
     base: String,
     /// The interval that proved it, from a visit that did.
     proving: Option<Interval>,
+    /// A typed vector's index: how `vec_facts.rs` proved it, if it did.
+    vec: Option<Option<String>>,
 }
 
 /// What strict mode checks, which every function and kernel not marked
@@ -195,6 +215,11 @@ pub struct SymbolEntry {
     pub interval: Option<Interval>,
     pub is_explicitly_bounded: bool,
     pub constraint_info: Option<SignalConstraintInfo>,
+    /// The binding's value range over atoms, when it is never assigned after
+    /// its `let` (`vec_facts.rs`).
+    sym: Option<SymRange>,
+    /// `@min_len` / `@elems` of a typed vector binding.
+    vec_facts: Option<VecFactInfo>,
 }
 
 /// A single scope frame that replaces the former four parallel scope stacks.
@@ -270,6 +295,20 @@ pub struct TypeChecker {
     unverified: Option<String>,
     /// Every array index seen, keyed by position.
     index_sites: std::collections::BTreeMap<(usize, usize), IndexSite>,
+    /// Range facts (`vec_facts.rs`): this function's atoms, the integer
+    /// bindings declared once and never assigned.
+    vf_atoms: std::collections::HashSet<String>,
+    /// Constant ranges of this function's parameters with constant `@bounds`.
+    vf_param_box: HashMap<String, (i128, i128)>,
+    /// The `let` about to be checked is never assigned in the rest of its
+    /// block (set by `check_block`, taken by `vf_let_pre`).
+    vf_let_fixed: bool,
+    /// The same, `&mut` not counted: for a vector, which `&mut` passes.
+    vf_vec_fixed: bool,
+    /// Every top-level function's parameters.
+    vf_fns: HashMap<String, Vec<Param>>,
+    /// Top-level functions with parameter facts.
+    vf_fact_fns: std::collections::HashSet<String>,
 }
 
 fn reset_thread_locals() {
@@ -277,6 +316,10 @@ fn reset_thread_locals() {
     INDEX_ARRAY_SIZES.with(|s| s.borrow_mut().clear());
     INDEX_SWIZZLES.with(|s| s.borrow_mut().clear());
     RUNTIME_BOUNDS.with(|s| s.borrow_mut().clear());
+    VEC_PROVED.with(|s| s.borrow_mut().clear());
+    VEC_ELEM_CHECKS.with(|s| s.borrow_mut().clear());
+    VEC_LEN_CHECKS.with(|s| s.borrow_mut().clear());
+    CALL_FACTS.with(|s| s.borrow_mut().clear());
 }
 
 impl TypeChecker {
@@ -311,6 +354,12 @@ blockIdx.y and .z < 65535)"
             loop_locals: std::cell::RefCell::new(Vec::new()),
             unverified: None,
             index_sites: std::collections::BTreeMap::new(),
+            vf_atoms: std::collections::HashSet::new(),
+            vf_param_box: HashMap::new(),
+            vf_let_fixed: false,
+            vf_vec_fixed: false,
+            vf_fns: HashMap::new(),
+            vf_fact_fns: std::collections::HashSet::new(),
         }
     }
 
@@ -414,6 +463,28 @@ verified, and a raw pointer may be dereferenced"
         for ((line, col), site) in sites {
             self.current_item = site.item.clone();
             let span = Span { line, col };
+            if let Some(vec) = &site.vec {
+                match vec {
+                    Some(detail) if VEC_PROVED.with(|s| s.borrow().contains(&(line, col))) => {
+                        self.fact("index", Status::Proved, &span, line, site.what, detail.clone(), 0);
+                    }
+                    _ => {
+                        VEC_PROVED.with(|s| s.borrow_mut().remove(&(line, col)));
+                        self.fact(
+                            "index",
+                            Status::RunTime,
+                            &span,
+                            line,
+                            site.what,
+                            "checked against the vector's length when the program runs, and an index \
+outside it stops the program"
+                                .to_string(),
+                            0,
+                        );
+                    }
+                }
+                continue;
+            }
             let safe = SAFE_INDICES.with(|set| set.borrow().contains(&(line, col)));
             let size = INDEX_ARRAY_SIZES.with(|map| map.borrow().get(&(line, col)).cloned());
             if safe {
@@ -698,6 +769,7 @@ not know its length",
                 _ => "the base is not a fixed-size array".to_string(),
             },
             proving: None,
+            vec: None,
         });
         if let (Some(iv), None) = (proving, entry.proving) {
             entry.proving = Some(iv);
@@ -761,6 +833,8 @@ not know its length",
                             state,
                             declared_span: span,
                         }),
+                        sym: None,
+                        vec_facts: None,
                     },
                 );
             }
@@ -1090,6 +1164,8 @@ not know its length",
                     interval: Some(interval),
                     is_explicitly_bounded: false,
                     constraint_info: None,
+                    sym: None,
+                    vec_facts: None,
                 });
             }
         }
@@ -1136,6 +1212,8 @@ not know its length",
                     interval: Some(inv),
                     is_explicitly_bounded: false,
                     constraint_info: None,
+                    sym: None,
+                    vec_facts: None,
                 });
             }
         }
@@ -1369,6 +1447,8 @@ not know its length",
                     interval: None,
                     is_explicitly_bounded: false,
                     constraint_info: None,
+                    sym: None,
+                    vec_facts: None,
                 });
             }
         }
@@ -1760,6 +1840,20 @@ not know its length",
         // Collect function signatures first
         for item in &prog.items {
             self.collect_signatures_item(item);
+        }
+        // Parameter facts (`vec_facts.rs`) are read at every call, so every
+        // top-level function's parameters are known before any body is.
+        VEC_PROVED.with(|s| s.borrow_mut().clear());
+        VEC_ELEM_CHECKS.with(|s| s.borrow_mut().clear());
+        VEC_LEN_CHECKS.with(|s| s.borrow_mut().clear());
+        CALL_FACTS.with(|s| s.borrow_mut().clear());
+        for item in &prog.items {
+            if let Item::Func(f) = item {
+                self.vf_fns.insert(f.name.clone(), f.params.clone());
+                if f.params.iter().any(|p| p.bounds.is_some() || p.vec_facts.is_some()) {
+                    self.vf_fact_fns.insert(f.name.clone());
+                }
+            }
         }
 
         for item in &prog.items {
@@ -2266,6 +2360,7 @@ not know its length",
             self.insert_var(param.name.clone(), sty);
             self.set_signal_constraint(param.name.clone(), ConstraintState::Constrained, param.span.clone());
         }
+        self.vf_begin_function(f);
 
         let prev_ret_ty = self.current_return_type.clone();
         if let Some(ret_ty) = &f.ret_ty {
@@ -2295,7 +2390,13 @@ not know its length",
         // Wait, loop bodies require their own scope.
         self.push_scope();
 
-        for stmt in &block.stmts {
+        for (k, stmt) in block.stmts.iter().enumerate() {
+            // A `let` never assigned in the rest of its block keeps its
+            // initializer's range (`vec_facts.rs`).
+            if let Stmt::Let { name, .. } = stmt {
+                self.vf_let_fixed = !vec_facts::may_assign(&block.stmts[k + 1..], name, true);
+                self.vf_vec_fixed = !vec_facts::may_assign(&block.stmts[k + 1..], name, false);
+            }
             self.check_stmt(stmt);
         }
 
@@ -2311,8 +2412,12 @@ not know its length",
                 span,
                 bounds,
                 zero_drift,
+                vec_facts,
                 ..
             } => {
+                // Before anything of this binding is in scope: its
+                // initializer reads the bindings outside it.
+                let vf_pre = self.vf_let_pre(name, ty.as_ref(), init.as_ref(), vec_facts.as_ref(), span);
                 if zero_drift.is_some() {
                     let range = match bounds {
                         Some(b) => format!("inside @bounds({}, {})", render(&b.min), render(&b.max)),
@@ -2446,6 +2551,7 @@ so the stored value is tested and a value outside the range stops the program"
                 }
 
                 self.insert_var(name.clone(), inferred_type.clone());
+                self.vf_let_post(name, vf_pre);
 
                 let init_state = if let Some(init_expr) = init {
                     self.eval_expr_constraint_state(init_expr)
@@ -2697,6 +2803,11 @@ so the stored value is tested and a value outside the range stops the program"
                         span.line
                     ));
                 }
+                if let Expr::Index { base, span: ispan, .. } = target {
+                    if let Expr::Ident(vname, _) = &**base {
+                        self.vf_store(vname, value, ispan);
+                    }
+                }
                 if let Expr::Ident(name, _) = target {
                     self.update_assignment_facts(name, value, span);
                 } else if self.takes_reference(target) {
@@ -2927,6 +3038,7 @@ so the stored value is tested and a value outside the range stops the program"
                 self.linear_tracker.exit_conditional();
             }
             Stmt::CompoundAssign { target, op, value, span } => {
+                self.vf_compound_store(target, span);
                 let lhs = self.check_expr(target);
                 let rhs = self.check_expr_with_expected(value, Some(&lhs));
                 self.reject_transfer_escape(&lhs, &target.span(), "in compound assignment");
@@ -3263,6 +3375,7 @@ so the stored value is tested and a value outside the range stops the program"
                 }
             }
             Expr::Call { func, args, .. } => {
+                self.vf_call_hook(func, args, &span);
                 if let Expr::Ident(fname, _) = &**func {
                     if fname == "cp_async" {
                         for arg in args {
@@ -3296,6 +3409,12 @@ so the stored value is tested and a value outside the range stops the program"
                         if let Some(ty) = self.lookup_var(name).cloned() {
                             if let Some(elem) = Self::typed_vec_elem(&ty) {
                                 let shared = matches!(ty, SemanticType::Reference { mutable: false, .. });
+                                self.vf_method(name, member, &span);
+                                if member == "push" {
+                                    if let Some(a) = args.first() {
+                                        self.vf_store(name, a, &func.span());
+                                    }
+                                }
                                 return self.check_vec_method(name, &elem, shared, member, args, &span);
                             }
                         }
@@ -3323,6 +3442,42 @@ so the stored value is tested and a value outside the range stops the program"
                         }
                         // Prototype read evaluation guarantees String return
                         return SemanticType::Primitive("String".into());
+                    }
+                    if namespace == "Vec" && member == "filled" && args.len() == 2 {
+                        // `Vec::filled(n, x)`: n copies of x, a typed vector
+                        // whose element type is the annotation's.
+                        if let Some(t) = expected_type {
+                            if let Some(elem) = Self::typed_vec_elem(t).filter(|_| !matches!(t, SemanticType::Reference { .. })) {
+                                let t = t.clone();
+                                let nty = self.check_expr(&args[0]);
+                                if !matches!(&nty, SemanticType::Primitive(p) if Self::is_integer_primitive(p))
+                                    && nty != SemanticType::Unknown
+                                {
+                                    self.errors.push(format!(
+                                        "Line {}: `Vec::filled`'s length must be an integer, not `{}`.",
+                                        span.line,
+                                        Self::semantic_type_name(&nty)
+                                    ));
+                                }
+                                let xty = self.check_expr_with_expected(&args[1], Some(&elem));
+                                if xty != SemanticType::Unknown && !self.types_are_compatible(&xty, &elem) {
+                                    self.errors.push(format!(
+                                        "Line {}: `Vec::filled`'s value must be a `{}`, not `{}`.",
+                                        span.line,
+                                        Self::semantic_type_name(&elem),
+                                        Self::semantic_type_name(&xty)
+                                    ));
+                                }
+                                return t;
+                            }
+                        }
+                        self.errors.push(format!(
+                            "Line {}: `Vec::filled(n, x)` takes its element type from an annotation, \
+                             `let v: Vec<T> = Vec::filled(n, x);`, with T one of {}.",
+                            span.line,
+                            TYPED_VEC_ELEMENTS.join(", ")
+                        ));
+                        return SemanticType::Unknown;
                     }
                     if namespace == "Vec" && member == "new" && args.is_empty() {
                         // A typed vector (`let v: Vec<I32> = Vec::new();`): its
@@ -3423,6 +3578,7 @@ so the stored value is tested and a value outside the range stops the program"
                 args,
                 ..
             } => {
+                self.vf_call_hook(func, args, &span);
                 if let Expr::Path {
                     namespace, member, ..
                 } = &**func
@@ -3509,7 +3665,15 @@ so the stored value is tested and a value outside the range stops the program"
                             Self::semantic_type_name(&index_ty)
                         ));
                     }
+                    let proof = self.vf_index(base, index, &span);
                     self.note_index(expr, &span, None, &base_ty, None);
+                    if let Some(site) = self.index_sites.get_mut(&(span.line, span.col)) {
+                        site.vec = Some(match (&site.vec, proof) {
+                            // Every visit must prove it.
+                            (Some(None), _) | (_, None) => None,
+                            (_, Some(d)) => Some(d),
+                        });
+                    }
                     return elem;
                 }
 

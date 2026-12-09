@@ -185,6 +185,11 @@ pub struct Param {
     pub name: String,
     pub ty: Type,
     pub span: Span,
+    /// `@bounds(lo, hi)` on an integer parameter: every call passes a value
+    /// in the range (proved at the call, or checked on entry).
+    pub bounds: Option<BoundsAttr>,
+    /// `@min_len` / `@elems` on a vector parameter.
+    pub vec_facts: Option<VecFactsAttr>,
 }
 
 /// A block of statements enclosed in `{ ... }`
@@ -206,6 +211,7 @@ pub enum Stmt {
         cache_policy: Option<CachePolicyAttr>,
         zero_drift: Option<ZeroDriftAttr>,
         bounds: Option<BoundsAttr>,
+        vec_facts: Option<VecFactsAttr>,
         span: Span,
     },
     /// `type ATile = SmemLayout<...>;`
@@ -549,6 +555,18 @@ pub struct ZeroDriftAttr {
 pub struct BoundsAttr {
     pub min: Box<Expr>,
     pub max: Box<Expr>,
+    pub span: Span,
+}
+
+/// `@min_len(e)` and `@elems(lo, hi)` on a typed vector's `let` or
+/// parameter: its length is always at least `e`, and every element lies in
+/// `[lo, hi]`. `type_checker` enforces both (a vector that carries them is
+/// never copied, a `@min_len` one never shrinks, and each element written is
+/// proved in range or checked when it runs) and uses them to prove indexes.
+#[derive(Debug, Clone, PartialEq)]
+pub struct VecFactsAttr {
+    pub min_len: Option<Box<Expr>>,
+    pub elems: Option<(Box<Expr>, Box<Expr>)>,
     pub span: Span,
 }
 

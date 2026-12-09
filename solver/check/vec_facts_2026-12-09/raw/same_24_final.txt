@@ -1,0 +1,25 @@
+same s SATISFIABLE          94625 eed5d3f35dc4 2019-Wolf-fmbench__2019A__picorv32_mutCY_QF_BV_NONINCR.smt2.cnf
+same s SATISFIABLE              0 e3b0c44298fc 20210312-Bouvier__vlsat3_g16.smt2.cnf
+same s SATISFIABLE              7 79a82d280c85 20210312-Bouvier__vlsat3_g44.smt2.cnf
+same s SATISFIABLE         211500 5b8528752aa2 20221214-p4dfa-XiaoqiChen__StringMatching__string1x8.6._bit8_na6_nr3_paired.smt2.cnf
+same s UNSATISFIABLE       103058 891109379ab2 20230221-oisc-gurtner__SRAI-SAFE-20-20.smt2.cnf
+same s UNSATISFIABLE       175431 886b9b7fa46c Sage2__bench_15604.smt2.cnf
+same s SATISFIABLE         185850 1f4be318a6a1 Sage2__bench_3470.smt2.cnf
+same s SATISFIABLE          23153 a110021c6484 asp__Fastfood__a7.3.5.tweaked.4.asp.smt2.cnf
+same s SATISFIABLE         140990 1982374e094d asp__TravellingSalesperson__dom_rand_70_300_1155482584_3.lp.smt2.cnf
+same s SATISFIABLE         137015 cdfbbbd4cda6 asp__WeightBoundedDominatingSet__rand_100_400_1159666138_7.lp.smt2.cnf
+same s UNSATISFIABLE        96261 c7b124434241 bruttomesso__core__ext_con_040_256_1024.smt2.cnf
+same s UNSATISFIABLE        12582 200e38a7ca2f bruttomesso__lfsr__lfsr_004_127_048.smt2.cnf
+same s UNSATISFIABLE      2087391 fd9d77a4459f calypto__problem_22.smt2.cnf
+same s SATISFIABLE          32580 521e9d8fea46 float__div.c.50.smt2.cnf
+same s UNSATISFIABLE        20243 86436c9d1a2b float__sine.4.0.i.smt2.cnf
+same s UNSATISFIABLE        20243 b21e3c17479d float__sine.6.0.i.smt2.cnf
+same s UNSATISFIABLE      1012514 c6418dfd6c11 log-slicing__bvurem_13.smt2.cnf
+same s SATISFIABLE          25522 2067d410d01b mcm__03.smt2.cnf
+same s UNSATISFIABLE        85503 ac62254914ea mcm__11.smt2.cnf
+same s SATISFIABLE         128815 d5a3fa5ec31e mcm__156.smt2.cnf
+same s UNSATISFIABLE        17670 2a32615e777e pspace__shift1add.19970.smt2.cnf
+same s UNSATISFIABLE        22187 3e5a53612d0e pspace__shift1add.23958.smt2.cnf
+same s UNSATISFIABLE       117020 7461b85eb50c sage__app2__bench_367.smt2.cnf
+same s SATISFIABLE            607 ac939d964e16 spear__samba_v3.0.24__bin_libsmbsharemodes_vc4310.smt2.cnf
+all same: True

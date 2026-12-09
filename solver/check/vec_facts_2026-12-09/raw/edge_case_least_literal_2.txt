@@ -1,0 +1,6 @@
+---- edge_cases stdout ----
+
+thread 'edge_cases' (461881) panicked at tests/cdcl.rs:111:18:
+exit Some(1): Y: line 2323: 1 is outside [2, 1], the range its @elems or @bounds states
+
+p cnf 0 0

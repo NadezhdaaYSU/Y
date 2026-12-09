@@ -761,6 +761,62 @@ fn main() -> I32 {
   sequential sum, a random gather and 10 million pushes take the same time
   as C at `-O2 -march=native` with no checks; a DPLL SAT solver 1.19x C's,
   the time of the same solver written in C with the same checked vectors.
+* `Vec::filled(n, x)`: a vector of `n` copies of `x` (an `I64` `n`; a
+  negative one stops the program with `Vec::filled of a negative length`).
+
+**Range facts** (since 2026-12-09): a vector's `let` or parameter may state
+what is true of it, and an index the type checker proves from them gets no
+run-time check.
+
+```ysu
+fn get(@bounds(0, n - 1) i: I64, @min_len(n) v: &Vec<I64>, @bounds(1, 1000000) n: I64) -> I64 {
+    return v[i];                          // proved: no check
+}
+
+fn main() -> I64 {
+    let n: I64 = 8;
+    @min_len(2 * n) let v: Vec<I64> = Vec::filled(2 * n, 0);
+    @elems(0, n - 1) let idx: Vec<I64> = Vec::new();
+    idx.push(3);                          // proved inside [0, 7]
+    v[idx[0]] = 1;                        // idx[0] is checked (no @min_len);
+                                          // its value, in [0, 7], indexes v unchecked
+    v[2 * n - 1] = 2;                     // proved
+    return get(n - 1, &v, n);             // get's facts proved at the call
+}
+```
+
+* `@min_len(e)`: the vector's length is never below `e`. `pop`, `clear` and
+  `free` are refused on it. A `let` that does not prove its length (from
+  `Vec::filled`'s count) checks it once after the `let`: `Y: line N: a Vec
+  of length l is shorter than its @min_len m`.
+* `@elems(lo, hi)`: every element lies in `[lo, hi]`. Each `push` and
+  `v[i] = x` is proved or checked when the program runs (`Y: line N: x is
+  outside [lo, hi], the range its @elems or @bounds states`); `v[i] += x` is
+  refused (write `v[i] = v[i] + x`). A read, `pop` included, has that range.
+* `@bounds(lo, hi)` on an integer parameter: every call passes a value in
+  range. Such a parameter cannot be assigned in its function.
+* `e`, `lo` and `hi` are integer expressions of constants and of names
+  declared once and never assigned in the function (parameters too), and
+  may not wrap: their ranges must show it. A name fixed for the rest of its
+  block also carries its initializer's range, so `let j: I64 = 2 * k + 1;`
+  then `v[j]` is proved from `k`'s range. `>> k`, `/ d`, `& m`, `^ 1`,
+  multiplication and casts are understood exactly where they can be.
+* A vector with facts must start as `Vec::new()` or `Vec::filled(n, x)`,
+  and may only be indexed, have a method called on it, or be passed by
+  reference to a call: a copy would name the same vector and could change
+  it unchecked. Passed as `&mut`, the parameter must carry the same facts
+  (`@elems` both ways); passed as `&`, a parameter without facts is fine.
+* A call proves its callee's parameter facts from the caller's facts. Those
+  it cannot prove are checked at the call when its arguments are names,
+  literals and arithmetic (a failure names the call's line); otherwise the
+  callee checks all its facts on entry (a failure names the parameter's
+  line). A function another module can call always checks on entry. An
+  `@elems` parameter cannot be checked at run time, so every call must
+  prove it, and such a function is internal to its module.
+* An index one past the end, or anything not proved, keeps its check.
+* Measured on the SAT solver `solver/cdcl.ysu`, annotated with these facts:
+  42% fewer checks run, 10.0% fewer instructions, the same answers and
+  proofs (`solver/check/vec_facts_2026-12-09/`).
 
 **The C runtime's untyped vector** (`Vec_new(elem_size)`, `@unsafe`):
 

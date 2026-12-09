@@ -789,6 +789,26 @@ impl Parser {
         self.expect(TokenKind::LParen, "'('")?;
         let mut params = Vec::new();
         while !self.check(TokenKind::RParen) {
+            // `@bounds(lo, hi)`, `@min_len(e)`, `@elems(lo, hi)` before a
+            // parameter: what every call passes (`type_checker`).
+            let mut p_bounds: Option<BoundsAttr> = None;
+            let mut p_facts: Option<VecFactsAttr> = None;
+            loop {
+                let at = self.peek().clone();
+                if self.match_token(TokenKind::AtBounds) {
+                    if p_bounds.is_some() {
+                        return Err(format!("Line {}: `@bounds` given twice on one parameter.", at.line));
+                    }
+                    self.expect(TokenKind::LParen, "'(' after @bounds")?;
+                    let min = Box::new(self.parse_expr()?);
+                    self.expect(TokenKind::Comma, "',' in @bounds")?;
+                    let max = Box::new(self.parse_expr()?);
+                    self.expect(TokenKind::RParen, "')' after @bounds")?;
+                    p_bounds = Some(BoundsAttr { min, max, span: Span { line: at.line, col: at.col } });
+                } else if !self.parse_vec_fact_attr(&mut p_facts)? {
+                    break;
+                }
+            }
             let p_name_tok = self.peek().clone();
             let p_name = match &p_name_tok.kind {
                 TokenKind::Ident(s) => {
@@ -806,6 +826,8 @@ impl Parser {
                     line: p_name_tok.line,
                     col: p_name_tok.col,
                 },
+                bounds: p_bounds,
+                vec_facts: p_facts,
             });
             if !self.match_token(TokenKind::Comma) {
                 break;
@@ -920,6 +942,8 @@ impl Parser {
                     line: p_name_tok.line,
                     col: p_name_tok.col,
                 },
+                bounds: None,
+                vec_facts: None,
             });
 
             if !self.match_token(TokenKind::Comma) {
@@ -1000,6 +1024,38 @@ impl Parser {
         Ok(Block { stmts, span })
     }
 
+    /// `@min_len(e)` or `@elems(lo, hi)` into `facts`; false (nothing read)
+    /// if the next token is neither. Each may be given once.
+    fn parse_vec_fact_attr(&mut self, facts: &mut Option<VecFactsAttr>) -> Result<bool, String> {
+        let at = self.peek().clone();
+        let span = Span { line: at.line, col: at.col };
+        if self.match_token(TokenKind::AtMinLen) {
+            self.expect(TokenKind::LParen, "'(' after @min_len")?;
+            let e = Box::new(self.parse_expr()?);
+            self.expect(TokenKind::RParen, "')' after @min_len")?;
+            let f = facts.get_or_insert(VecFactsAttr { min_len: None, elems: None, span });
+            if f.min_len.is_some() {
+                return Err(format!("Line {}: `@min_len` given twice.", at.line));
+            }
+            f.min_len = Some(e);
+            Ok(true)
+        } else if self.match_token(TokenKind::AtElems) {
+            self.expect(TokenKind::LParen, "'(' after @elems")?;
+            let lo = Box::new(self.parse_expr()?);
+            self.expect(TokenKind::Comma, "',' in @elems")?;
+            let hi = Box::new(self.parse_expr()?);
+            self.expect(TokenKind::RParen, "')' after @elems")?;
+            let f = facts.get_or_insert(VecFactsAttr { min_len: None, elems: None, span });
+            if f.elems.is_some() {
+                return Err(format!("Line {}: `@elems` given twice.", at.line));
+            }
+            f.elems = Some((lo, hi));
+            Ok(true)
+        } else {
+            Ok(false)
+        }
+    }
+
     fn parse_stmt(&mut self) -> Result<Stmt, String> {
         let tok = self.peek().clone();
         let span = Span {
@@ -1011,6 +1067,7 @@ impl Parser {
         let mut cache_policy = None;
         let mut zero_drift = None;
         let mut bounds = None;
+        let mut vec_facts: Option<VecFactsAttr> = None;
         let mut invariant = None;
         let mut is_uniform_branch = false;
         // Always `None`: `@tile` on a statement and `@prefetch_stride` are
@@ -1100,6 +1157,8 @@ impl Parser {
                 };
                 self.expect(TokenKind::RParen, "')' after @bounds")?;
                 bounds = Some(BoundsAttr { min, max, span: span.clone() });
+            } else if self.parse_vec_fact_attr(&mut vec_facts)? {
+                // `@min_len(e)` / `@elems(lo, hi)`, on a typed vector's `let`.
             } else if self.match_token(TokenKind::AtInvariant) {
                 self.expect(TokenKind::LParen, "'(' after @invariant")?;
                 invariant = Some(Box::new(self.parse_expr()?));
@@ -1171,6 +1230,18 @@ impl Parser {
             }
         }
 
+        // `@min_len` and `@elems` describe a vector's binding, so they belong
+        // on its `let`; anywhere else they would be dropped unread.
+        if let Some(vf) = &vec_facts {
+            if !self.check(TokenKind::Let) {
+                return Err(format!(
+                    "Line {}: `@min_len` and `@elems` apply to a typed vector's `let` (or parameter); \
+                     on this statement they would be ignored.",
+                    vf.span.line
+                ));
+            }
+        }
+
         // The statement's own position is its keyword's - `let`, `for`,
         // `while` - not its first attribute's. Taken before the attributes,
         // an `@invariant(..)` on the line above a `while` was where the loop
@@ -1228,6 +1299,7 @@ impl Parser {
                 cache_policy,
                 zero_drift,
                 bounds,
+                vec_facts,
                 span,
             })
         } else if self.match_token(TokenKind::Type) {

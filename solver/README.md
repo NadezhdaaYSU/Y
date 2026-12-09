@@ -271,6 +271,24 @@ out, 11 fail it; the 9 left keep memory made once while reading, or
 bounded by the elimination limits, or 4 bytes a candidate a round
 (`check/qf_bv_memory_2026-12-07/`).
 
+Every vector index in Y is checked when the program runs, unless the
+compiler proves it in range from range facts (the manual, section 8.3).
+The arrays `cdcl` indexes by a variable or a literal are made with
+`Vec::filled` and carry `@min_len(nvb + 1)` or `@min_len(2 * nvb + 2)`;
+its vectors of literals carry `@elems(0, 2 * nvb + 1)` and those of
+variables `@elems(0, nvb)`; eight functions take `nvb` and the facts of
+what they are passed. A value the compiler cannot prove is checked when
+it is stored, and a call that cannot prove its callee's facts checks them
+at the call. Nothing in the search changes: on 24 files of the full run,
+the same output and the same proof bytes as before. On 5 CNFs it runs 42%
+fewer checks, 10.0% fewer instructions (34.5% with no checks at all) and
+5.3% fewer cycles (18.7%; measured with a game running). The checks left
+are mostly in propagation and analysis, indexed by a clause's position or
+a watch slot; proving those needs facts that relate two vectors. With 2
+as the least literal, a formula with no variables stopped at a check: the
+solver decides the unused variable 0 there, as it always has
+(`check/vec_facts_2026-12-09/`).
+
 ## Speed against CaDiCaL
 
 (The solver of commit 4d7c5de, before lucky phases, simplification and

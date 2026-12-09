@@ -33,9 +33,10 @@
 // Clause c: its literals at lits[cs[c] .. cs[c] + clen[c]], watched at the
 // first two positions; cid[c] its LRAT id. Watch lists are linked lists of
 // slots 2c + w through head[l] and nxt[slot]; head has two halves, the
-// second holding each list's last slot (head[hn + l], hn = head.len() / 2,
-// -1 for an empty list). A new or moved watch goes to the end of its list,
-// as CaDiCaL does, so propagation visits a literal's watches oldest first.
+// second holding each list's last slot (head[hn + l], hn = 2 * nvb + 2,
+// half of head's length, -1 for an empty list). A new or moved watch goes
+// to the end of its list, as CaDiCaL does, so propagation visits a
+// literal's watches oldest first.
 // Where a moved watch goes is what counts: put at the front, the learnt
 // clauses grew long (on SMT-COMP's brummayerbiere3/minxor016, 29.2 literals
 // at 30,000 conflicts against 24.9 now, 37.6 by 200,000) and no answer came
@@ -43,6 +44,16 @@
 //
 // g: 0 qhead, 1 next LRAT id, 2 conflicts, 3 decisions, 4 propagations,
 //    5 decision level, 6 units emitted (trail index), 7 vars, 8 restarts.
+//
+// Range facts (@min_len, @elems, @bounds; nvb the number of variables):
+// the arrays indexed by a variable have at least nvb + 1 entries, those
+// indexed by a literal 2 * nvb + 2, and the vectors of literals (lits,
+// trail, lem) hold only 0 to 2 * nvb + 1, those of variables (mv, qbl,
+// ...) only 0 to nvb. (0 and 1 are the literals of the unused variable 0,
+// which the solver decides on a formula with no variables.) The compiler
+// proves most indexes in range from these and drops their checks; a value
+// it cannot prove is checked when it is stored, so every read is still in
+// range.
 
 fn neg(l: I64) -> I64 {
     return l ^ 1;
@@ -157,8 +168,10 @@ fn luby(x0: I64) -> I64 {
     return r;
 }
 
-fn enqueue(l: I64, r: I64, lv: &mut Vec<I32>, level: &mut Vec<I32>, reason: &mut Vec<I32>,
-           trail: &mut Vec<I32>, tpos: &mut Vec<I64>, g: &Vec<I64>) {
+fn enqueue(@bounds(0, 2 * nvb + 1) l: I64, r: I64, @min_len(2 * nvb + 2) lv: &mut Vec<I32>,
+           @min_len(nvb + 1) level: &mut Vec<I32>, @min_len(nvb + 1) reason: &mut Vec<I32>,
+           @elems(0, 2 * nvb + 1) trail: &mut Vec<I32>, @min_len(nvb + 1) tpos: &mut Vec<I64>,
+           @min_len(10) g: &Vec<I64>, @bounds(0, 1073741823) nvb: I64) {
     tpos[l >> 1] = trail.len();
     lv[l] = 1;
     lv[l ^ 1] = 0 - 1;
@@ -243,7 +256,8 @@ fn heap_pop(heap: &mut Vec<I32>, pos: &mut Vec<I32>, act: &Vec<F64>) -> I64 {
     return v;
 }
 
-fn bump(v: I64, act: &mut Vec<F64>, fg: &mut Vec<F64>, heap: &mut Vec<I32>, pos: &mut Vec<I32>) {
+fn bump(@bounds(0, nvb) v: I64, @min_len(nvb + 1) act: &mut Vec<F64>, @min_len(5) fg: &mut Vec<F64>,
+        heap: &mut Vec<I32>, pos: &mut Vec<I32>, @bounds(0, 1073741823) nvb: I64) {
     act[v] = act[v] + fg[0];
     if act[v] > fg[1] {
         let mut i: I64 = 0;
@@ -262,8 +276,9 @@ fn bump(v: I64, act: &mut Vec<F64>, fg: &mut Vec<F64>, heap: &mut Vec<I32>, pos:
 // Moves v to the end of the VMTF queue (qg: 0 first, 1 last, 2 where the
 // search for an unassigned variable starts, 3 the last stamp) with a new
 // stamp; an unassigned v becomes the search's start.
-fn q_bump(v: I64, qprev: &mut Vec<I32>, qnext: &mut Vec<I32>, qst: &mut Vec<I64>, qg: &mut Vec<I64>,
-          lv: &Vec<I32>) {
+fn q_bump(@bounds(0, nvb) v: I64, @min_len(nvb + 1) qprev: &mut Vec<I32>, @min_len(nvb + 1) qnext: &mut Vec<I32>,
+          @min_len(nvb + 1) qst: &mut Vec<I64>, @min_len(4) qg: &mut Vec<I64>,
+          @min_len(2 * nvb + 2) lv: &Vec<I32>, @bounds(0, 1073741823) nvb: I64) {
     if qg[1] != v {
         let p: I64 = qprev[v] as I64;
         let n: I64 = qnext[v] as I64;
@@ -295,8 +310,9 @@ fn q_bump(v: I64, qprev: &mut Vec<I32>, qnext: &mut Vec<I32>, qst: &mut Vec<I64>
 
 // Adds clause `lem` (at least two literals, watched at 0 and 1) with id,
 // each watch at the end of its literal's list.
-fn attach(lem: &Vec<I32>, id: I64, lits: &mut Vec<I32>, cs: &mut Vec<I64>, clen: &mut Vec<I32>,
-          cid: &mut Vec<I64>, head: &mut Vec<I32>, nxt: &mut Vec<I32>) -> I64 {
+fn attach(@elems(0, 2 * nvb + 1) lem: &Vec<I32>, id: I64, @elems(0, 2 * nvb + 1) lits: &mut Vec<I32>, cs: &mut Vec<I64>, clen: &mut Vec<I32>,
+          cid: &mut Vec<I64>, @min_len(4 * nvb + 4) head: &mut Vec<I32>, nxt: &mut Vec<I32>,
+          @bounds(0, 1073741823) nvb: I64) -> I64 {
     let c: I64 = cs.len();
     cs.push(lits.len());
     clen.push(lem.len() as I32);
@@ -309,7 +325,7 @@ fn attach(lem: &Vec<I32>, id: I64, lits: &mut Vec<I32>, cs: &mut Vec<I64>, clen:
     }
     let l0: I64 = lem[0] as I64;
     let l1: I64 = lem[1] as I64;
-    let hn: I64 = head.len() / 2;
+    let hn: I64 = 2 * nvb + 2;
     nxt.push(0 - 1);
     nxt.push(0 - 1);
     let t0: I64 = head[hn + l0] as I64;
@@ -330,10 +346,12 @@ fn attach(lem: &Vec<I32>, id: I64, lits: &mut Vec<I32>, cs: &mut Vec<I64>, clen:
 }
 
 // The conflicting clause, or -1.
-fn propagate(lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32>, head: &mut Vec<I32>, nxt: &mut Vec<I32>,
-             lv: &mut Vec<I32>, level: &mut Vec<I32>, reason: &mut Vec<I32>, trail: &mut Vec<I32>,
-             tpos: &mut Vec<I64>, g: &mut Vec<I64>) -> I64 {
-    let hn: I64 = head.len() / 2;
+fn propagate(@elems(0, 2 * nvb + 1) lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32>,
+             @min_len(4 * nvb + 4) head: &mut Vec<I32>, nxt: &mut Vec<I32>,
+             @min_len(2 * nvb + 2) lv: &mut Vec<I32>, @min_len(nvb + 1) level: &mut Vec<I32>,
+             @min_len(nvb + 1) reason: &mut Vec<I32>, @elems(0, 2 * nvb + 1) trail: &mut Vec<I32>,
+             @min_len(nvb + 1) tpos: &mut Vec<I64>, @min_len(10) g: &mut Vec<I64>, @bounds(0, 1073741823) nvb: I64) -> I64 {
+    let hn: I64 = 2 * nvb + 2;
     @invariant(true)
     while g[0] < trail.len() {
         let p: I64 = trail[g[0]] as I64;
@@ -403,7 +421,7 @@ fn propagate(lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32
                         g[0] = trail.len();
                         return c;
                     }
-                    enqueue(other, c, lv, level, reason, trail, tpos, g);
+                    enqueue(other, c, lv, level, reason, trail, tpos, g, nvb);
                     prev = s;
                     s = nx;
                 }
@@ -416,9 +434,10 @@ fn propagate(lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32
 
 // Level-0 assignments made since the last call get unit lemmas, so later
 // proofs can name them (uid[v]).
-fn emit_units(lits: &Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, cid: &Vec<I64>, reason: &Vec<I32>,
-              trail: &Vec<I32>, uid: &mut Vec<I64>, g: &mut Vec<I64>, lem: &mut Vec<I32>, hints: &mut Vec<I64>,
-              out: &mut Vec<U8>) {
+fn emit_units(@elems(0, 2 * nvb + 1) lits: &Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, cid: &Vec<I64>,
+              @min_len(nvb + 1) reason: &Vec<I32>, @elems(0, 2 * nvb + 1) trail: &Vec<I32>,
+              @min_len(nvb + 1) uid: &mut Vec<I64>, @min_len(10) g: &mut Vec<I64>, @elems(0, 2 * nvb + 1) lem: &mut Vec<I32>, hints: &mut Vec<I64>,
+              out: &mut Vec<U8>, @bounds(0, 1073741823) nvb: I64) {
     @invariant(true)
     while g[6] < trail.len() {
         let u: I64 = trail[g[6]] as I64;
@@ -450,7 +469,7 @@ fn emit_units(lits: &Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, cid: &Vec<I64>, r
 }
 
 // One step of heap sort: sift mv[i0] down in mv[0..n] by trail position.
-fn sift(mv: &mut Vec<I64>, tpos: &Vec<I64>, i0: I64, n: I64) {
+fn sift(@elems(0, nvb) mv: &mut Vec<I64>, @min_len(nvb + 1) tpos: &Vec<I64>, i0: I64, n: I64, @bounds(0, 1073741823) nvb: I64) {
     let mut i: I64 = i0;
     @invariant(true)
     while true {
@@ -474,13 +493,13 @@ fn sift(mv: &mut Vec<I64>, tpos: &Vec<I64>, i0: I64, n: I64) {
 }
 
 // mv in trail order (heap sort).
-fn sort_by_tpos(mv: &mut Vec<I64>, tpos: &Vec<I64>) {
+fn sort_by_tpos(@elems(0, nvb) mv: &mut Vec<I64>, @min_len(nvb + 1) tpos: &Vec<I64>, @bounds(0, 1073741823) nvb: I64) {
     let n: I64 = mv.len();
     let mut i: I64 = n / 2;
     @invariant(true)
     while i > 0 {
         i = i - 1;
-        sift(mv, tpos, i, n);
+        sift(mv, tpos, i, n, nvb);
     }
     let mut e: I64 = n - 1;
     @invariant(true)
@@ -488,7 +507,7 @@ fn sort_by_tpos(mv: &mut Vec<I64>, tpos: &Vec<I64>) {
         let t: I64 = mv[0];
         mv[0] = mv[e];
         mv[e] = t;
-        sift(mv, tpos, 0, e);
+        sift(mv, tpos, 0, e, nvb);
         e = e - 1;
     }
 }
@@ -603,74 +622,54 @@ fn main() -> I32 {
     @bounds(0, 1073741823)
     let nvb: I64 = nv;
 
-    let nl: I64 = 2 * nv + 2;
+    let nl: I64 = 2 * nvb + 2;
+    @elems(0, nl - 1)
     let mut lits: Vec<I32> = Vec::new();
     let mut cs: Vec<I64> = Vec::new();
     let mut clen: Vec<I32> = Vec::new();
     let mut cid: Vec<I64> = Vec::new();
-    let mut head: Vec<I32> = Vec::new();
+    // head: each literal's first watch, then (the second half) its last
+    @min_len(2 * nl)
+    let mut head: Vec<I32> = Vec::filled(2 * nl, 0 - 1);
     let mut nxt: Vec<I32> = Vec::new();
-    let mut lv: Vec<I32> = Vec::new();
-    let mut mark: Vec<I32> = Vec::new();
+    @min_len(nl)
+    let mut lv: Vec<I32> = Vec::filled(nl, 0);
+    let mut mark: Vec<I32> = Vec::filled(nl, 0);
     let mut i: I64 = 0;
-    @invariant(i >= 0)
-    while i < nl {
-        head.push(0 - 1);
-        lv.push(0);
-        mark.push(0);
-        i = i + 1;
-    }
-    // the second half of head: each list's last slot
-    i = 0;
-    @invariant(i >= 0)
-    while i < nl {
-        head.push(0 - 1);
-        i = i + 1;
-    }
-    let mut level: Vec<I32> = Vec::new();
-    let mut reason: Vec<I32> = Vec::new();
-    let mut uid: Vec<I64> = Vec::new();
-    let mut seen: Vec<I32> = Vec::new();
-    let mut act: Vec<F64> = Vec::new();
-    let mut phase: Vec<I32> = Vec::new();
-    let mut pos: Vec<I32> = Vec::new();
-    i = 0;
-    @invariant(i >= 0)
-    while i <= nvb {
-        level.push(0);
-        reason.push(0 - 1);
-        uid.push(0);
-        seen.push(0);
-        act.push(0.0);
-        phase.push(1);
-        pos.push(0 - 1);
-        i = i + 1;
-    }
+    @min_len(nvb + 1)
+    let mut level: Vec<I32> = Vec::filled(nvb + 1, 0);
+    @min_len(nvb + 1)
+    let mut reason: Vec<I32> = Vec::filled(nvb + 1, 0 - 1);
+    @min_len(nvb + 1)
+    let mut uid: Vec<I64> = Vec::filled(nvb + 1, 0);
+    @min_len(nvb + 1)
+    let mut seen: Vec<I32> = Vec::filled(nvb + 1, 0);
+    @min_len(nvb + 1)
+    let mut act: Vec<F64> = Vec::filled(nvb + 1, 0.0);
+    @min_len(nvb + 1)
+    let mut phase: Vec<I32> = Vec::filled(nvb + 1, 1);
+    let mut pos: Vec<I32> = Vec::filled(nvb + 1, 0 - 1);
     // The VMTF queue: focused phases decide by it, as CaDiCaL's do (the
     // variables of each conflict moved to the end in their old order,
     // the last unassigned one decided); stable phases by activity.
-    let mut qprev: Vec<I32> = Vec::new();
-    let mut qnext: Vec<I32> = Vec::new();
-    let mut qst: Vec<I64> = Vec::new();
-    let mut qg: Vec<I64> = Vec::new();
+    @min_len(nvb + 1)
+    let mut qprev: Vec<I32> = Vec::filled(nvb + 1, 0 - 1);
+    @min_len(nvb + 1)
+    let mut qnext: Vec<I32> = Vec::filled(nvb + 1, 0 - 1);
+    @min_len(nvb + 1)
+    let mut qst: Vec<I64> = Vec::filled(nvb + 1, 0);
+    @min_len(4)
+    let mut qg: Vec<I64> = Vec::filled(4, 0);
+    @elems(0, nvb)
     let mut qbl: Vec<I64> = Vec::new();
     // Reason-side bumping: rsb the variables to bump besides the analysed
     // ones; bmk[v] the conflict count when v was last marked for bumping.
+    @elems(0, nvb)
     let mut rsb: Vec<I64> = Vec::new();
-    let mut bmk: Vec<I64> = Vec::new();
-    qg.push(0 - 1);
-    qg.push(0 - 1);
-    qg.push(0);
-    qg.push(0);
-    i = 0;
-    @invariant(i >= 0)
-    while i <= nvb {
-        qprev.push(0 - 1);
-        qnext.push(0 - 1);
-        qst.push(0);
-        bmk.push(0 - 1);
-        i = i + 1;
-    }
+    @min_len(nvb + 1)
+    let mut bmk: Vec<I64> = Vec::filled(nvb + 1, 0 - 1);
+    qg[0] = 0 - 1;
+    qg[1] = 0 - 1;
     i = 1;
     @invariant(i >= 1)
     while i <= nvb {
@@ -688,25 +687,19 @@ fn main() -> I32 {
     if qg[1] >= 0 {
         qg[2] = qg[1];
     }
+    @elems(0, nl - 1)
     let mut trail: Vec<I32> = Vec::new();
     let mut lim: Vec<I64> = Vec::new();
     let mut heap: Vec<I32> = Vec::new();
-    let mut g: Vec<I64> = Vec::new();
-    i = 0;
-    @invariant(i >= 0)
-    while i < 10 {
-        g.push(0);
-        i = i + 1;
-    }
+    @min_len(10)
+    let mut g: Vec<I64> = Vec::filled(10, 0);
     g[7] = nv;
     // fg: 0 the activity increment, 1 10^100, 2 10^-100.
-    let mut fg: Vec<F64> = Vec::new();
-    fg.push(1.0);
-    fg.push(1.0);
-    fg.push(1.0);
     // 3, 4: fast and slow moving averages of the learnt clauses' LBD
-    fg.push(0.0);
-    fg.push(0.0);
+    @min_len(5)
+    let mut fg: Vec<F64> = Vec::filled(5, 1.0);
+    fg[3] = 0.0;
+    fg[4] = 0.0;
     i = 0;
     @invariant(i >= 0)
     while i < 100 {
@@ -714,21 +707,20 @@ fn main() -> I32 {
         fg[2] = fg[2] / 10.0;
         i = i + 1;
     }
+    @elems(0, 2 * nvb + 1)
     let mut lem: Vec<I32> = Vec::new();
     let mut hints: Vec<I64> = Vec::new();
     let mut chain: Vec<I64> = Vec::new();
     let mut units: Vec<I64> = Vec::new();
     let mut zvars: Vec<I64> = Vec::new();
-    let mut tpos: Vec<I64> = Vec::new();
+    @min_len(nvb + 1)
+    let mut tpos: Vec<I64> = Vec::filled(nvb + 1, 0);
+    @elems(0, nvb)
     let mut mv: Vec<I64> = Vec::new();
+    @elems(0, nvb)
     let mut mtouch: Vec<I64> = Vec::new();
+    @elems(0, nvb)
     let mut dstack: Vec<I64> = Vec::new();
-    i = 0;
-    @invariant(i >= 0)
-    while i <= nvb {
-        tpos.push(0);
-        i = i + 1;
-    }
     let mut dead: Vec<I32> = Vec::new();
     let mut lbd: Vec<I32> = Vec::new();
     let mut lrn: Vec<I64> = Vec::new();
@@ -796,14 +788,14 @@ fn main() -> I32 {
                     nxt.push(0 - 1);
                     nxt.push(0 - 1);
                     if lv[u] == 0 {
-                        enqueue(u, c, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+                        enqueue(u, c, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
                     } else {
                         if lv[u] == 0 - 1 && conflict0 < 0 {
                             conflict0 = c;
                         }
                     }
                 } else {
-                    let c: I64 = attach(&lem, id, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt);
+                    let c: I64 = attach(&lem, id, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
                     dead.push(0);
                     lbd.push(0);
                 }
@@ -906,10 +898,10 @@ fn main() -> I32 {
         conflict0 = 0 - 1;
         if confl < 0 {
             confl = propagate(&mut lits, &cs, &clen, &dead, &mut head, &mut nxt, &mut lv, &mut level, &mut reason,
-                              &mut trail, &mut tpos, &mut g);
+                              &mut trail, &mut tpos, &mut g, nvb);
         }
         if g[5] == 0 {
-            emit_units(&lits, &cs, &clen, &cid, &reason, &trail, &mut uid, &mut g, &mut lem, &mut hints, &mut out);
+            emit_units(&lits, &cs, &clen, &cid, &reason, &trail, &mut uid, &mut g, &mut lem, &mut hints, &mut out, nvb);
         }
         if confl >= 0 {
             g[2] = g[2] + 1;
@@ -998,7 +990,7 @@ fn main() -> I32 {
                             seen[v] = 1;
                             bmk[v] = g[2];
                             if stable == 1 {
-                                bump(v, &mut act, &mut fg, &mut heap, &mut pos);
+                                bump(v, &mut act, &mut fg, &mut heap, &mut pos, nvb);
                             } else {
                                 qbl.push(v);
                             }
@@ -1106,7 +1098,7 @@ fn main() -> I32 {
                 mv.push(mtouch[j]);
                 j = j + 1;
             }
-            sort_by_tpos(&mut mv, &tpos);
+            sort_by_tpos(&mut mv, &tpos, nvb);
             // The hints: level-0 units, the reasons of the removed literals
             // and of the conflict level's in trail order, the conflict last.
             hints.clear();
@@ -1174,7 +1166,7 @@ fn main() -> I32 {
                 @invariant(j >= 0)
                 while j < rsb.len() {
                     if stable == 1 {
-                        bump(rsb[j], &mut act, &mut fg, &mut heap, &mut pos);
+                        bump(rsb[j], &mut act, &mut fg, &mut heap, &mut pos, nvb);
                     } else {
                         qbl.push(rsb[j]);
                     }
@@ -1184,11 +1176,11 @@ fn main() -> I32 {
             if stable == 0 {
                 // focused: the conflict's variables to the queue's end,
                 // in the order they were last moved
-                sort_by_tpos(&mut qbl, &qst);
+                sort_by_tpos(&mut qbl, &qst, nvb);
                 let mut qb: I64 = 0;
                 @invariant(qb >= 0)
                 while qb < qbl.len() {
-                    q_bump(qbl[qb], &mut qprev, &mut qnext, &mut qst, &mut qg, &lv);
+                    q_bump(qbl[qb], &mut qprev, &mut qnext, &mut qst, &mut qg, &lv, nvb);
                     qb = qb + 1;
                 }
             }
@@ -1263,9 +1255,9 @@ fn main() -> I32 {
                 lits.push(a as I32);
                 nxt.push(0 - 1);
                 nxt.push(0 - 1);
-                enqueue(a, c1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+                enqueue(a, c1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
             } else {
-                let c2: I64 = attach(&lem, lid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt);
+                let c2: I64 = attach(&lem, lid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
                 // its LBD: the number of distinct levels
                 let mut nlev: I64 = 0;
                 let mut q: I64 = 0;
@@ -1282,7 +1274,7 @@ fn main() -> I32 {
                 lbd.push(nlev as I32);
                 g[9] = nlev;
                 lrn.push(c2);
-                enqueue(a, c2, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+                enqueue(a, c2, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
             }
             if stable == 1 {
                 fg[0] = fg[0] / 0.95;
@@ -1444,9 +1436,9 @@ fn main() -> I32 {
                         if lv[2 * lvar] == 0 {
                             lim.push(trail.len());
                             g[5] = g[5] + 1;
-                            enqueue(2 * lvar + (st & 1), 0 - 1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+                            enqueue(2 * lvar + (st & 1), 0 - 1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
                             let lc: I64 = propagate(&mut lits, &cs, &clen, &dead, &mut head, &mut nxt, &mut lv, &mut level,
-                                                    &mut reason, &mut trail, &mut tpos, &mut g);
+                                                    &mut reason, &mut trail, &mut tpos, &mut g, nvb);
                             if lc >= 0 {
                                 // a conflict: undo this decision and try the
                                 // other value at the same level; both failing
@@ -1463,9 +1455,9 @@ fn main() -> I32 {
                                     reason[x >> 1] = 0 - 1;
                                 }
                                 g[0] = trail.len();
-                                enqueue(2 * lvar + 1 - (st & 1), 0 - 1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+                                enqueue(2 * lvar + 1 - (st & 1), 0 - 1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
                                 let lc2: I64 = propagate(&mut lits, &cs, &clen, &dead, &mut head, &mut nxt, &mut lv, &mut level,
-                                                         &mut reason, &mut trail, &mut tpos, &mut g);
+                                                         &mut reason, &mut trail, &mut tpos, &mut g, nvb);
                                 if lc2 >= 0 {
                                     ok = 0;
                                 }
@@ -1720,7 +1712,7 @@ fn main() -> I32 {
                                 let enid: I64 = g[1];
                                 g[1] = enid + 1;
                                 emit_lemma(enid, &lem, &hints, &mut out);
-                                let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt);
+                                let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
                                 dead.push(0);
                                 lbd.push(0);
                                 dead[ec] = 1;
@@ -1931,7 +1923,7 @@ fn main() -> I32 {
                                             let enid: I64 = g[1];
                                             g[1] = enid + 1;
                                             emit_lemma(enid, &lem, &hints, &mut out);
-                                            let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt);
+                                            let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
                                             dead.push(0);
                                             lbd.push(0);
                                             eo = 0;
@@ -2003,7 +1995,7 @@ fn main() -> I32 {
                                     let enid: I64 = g[1];
                                     g[1] = enid + 1;
                                     emit_lemma(enid, &lem, &hints, &mut out);
-                                    let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt);
+                                    let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
                                     dead.push(0);
                                     lbd.push(0);
                                     ej = 0;
@@ -2330,7 +2322,7 @@ fn main() -> I32 {
             if dfix >= 0 {
                 dph = dfix;
             }
-            enqueue(2 * d + dph, 0 - 1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g);
+            enqueue(2 * d + dph, 0 - 1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
         }
     }
     return 0;

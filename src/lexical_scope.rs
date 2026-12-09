@@ -118,7 +118,7 @@ impl Renamer {
 
     fn stmt(&mut self, s: &mut Stmt) {
         match s {
-            Stmt::Let { name, ty, init, cache_policy: _, zero_drift: _, bounds, span: _ } => {
+            Stmt::Let { name, ty, init, cache_policy: _, zero_drift: _, bounds, vec_facts, span: _ } => {
                 // The type, the initialiser and `@bounds` are all evaluated
                 // before the new binding exists: `let x = x + 1;` reads the
                 // OUTER `x`.
@@ -131,6 +131,16 @@ impl Renamer {
                 if let Some(b) = bounds {
                     self.expr(&mut b.min);
                     self.expr(&mut b.max);
+                }
+                // `@min_len` / `@elems` name bindings made before this one.
+                if let Some(f) = vec_facts {
+                    if let Some(e) = &mut f.min_len {
+                        self.expr(e);
+                    }
+                    if let Some((lo, hi)) = &mut f.elems {
+                        self.expr(lo);
+                        self.expr(hi);
+                    }
                 }
                 *name = self.declare(name);
             }
@@ -349,6 +359,7 @@ mod tests {
             cache_policy: None,
             zero_drift: None,
             bounds: None,
+            vec_facts: None,
             span: span(),
         }
     }
@@ -405,7 +416,7 @@ mod tests {
 
     #[test]
     fn a_parameter_keeps_its_name_and_a_let_of_it_does_not() {
-        let p = Param { name: "n".into(), ty: Type::Primitive("I32".into(), span()), span: span() };
+        let p = Param { name: "n".into(), ty: Type::Primitive("I32".into(), span()), span: span(), bounds: None, vec_facts: None };
         let body = block(vec![let_("n", ident("n")), Stmt::Return(Some(ident("n")), span())]);
         let out = unique_bindings(&[p], &body);
         assert_eq!(out.stmts[0], let_("n.1", ident("n")));

@@ -132,6 +132,8 @@ pub enum TokenKind {
     AtStaticAssert,
     AtZeroDrift,       // @ZeroDrift — enforce zero numerical drift
     AtBounds,
+    AtMinLen,
+    AtElems,
     AtInvariant,
     AtTile,            // @tile — Triton-like tiling attribute
     AtDivergenceUniform,
@@ -559,6 +561,8 @@ impl Lexer {
             "@static_assert" => TokenKind::AtStaticAssert,
             "@ZeroDrift" => TokenKind::AtZeroDrift,
             "@bounds" => TokenKind::AtBounds,
+            "@min_len" => TokenKind::AtMinLen,
+            "@elems" => TokenKind::AtElems,
             "@invariant" => TokenKind::AtInvariant,
             "@tile" => TokenKind::AtTile,
             "@ghost" => TokenKind::AtGhost,

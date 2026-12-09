@@ -223,6 +223,21 @@ pub struct LlvmEmitter {
     /// `--emit-llvm`, the JIT or the library, whose callers find functions by
     /// name.
     local_linkage: bool,
+    /// `@min_len`/`@elems` of the function's vector bindings and parameters,
+    /// by their (renamed) names: what a store or a length check compares
+    /// with (`type_checker/vec_facts.rs`).
+    vf_vecs: BTreeMap<String, crate::ast::VecFactsAttr>,
+    /// The Y type of the typed vector a `Vec::filled` being emitted
+    /// initializes.
+    vec_fill_ty: Option<String>,
+    /// The parameters of each top-level function with parameter facts.
+    vf_param_decls: HashMap<String, Vec<Param>>,
+    /// Internal functions whose entry checks depend on `@NAME.vf_entry`,
+    /// set at the end of the module (`finish_vf_entry_flags`).
+    vf_entry_flags: Vec<String>,
+    /// Per function, the calls emitted with their facts proved or checked
+    /// at the call.
+    vf_handled_calls: HashMap<String, usize>,
     /// The Q format the function being emitted returns, if it returns one.
     current_ret_q: Option<QFormat>,
     /// Track local variables and their LLVM IR types
@@ -667,6 +682,73 @@ entry:
   unreachable
 }
 
+define internal void @__y_fact_fail(i32 %line, i64 %v, i64 %lo, i64 %hi) cold noreturn noinline {
+entry:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_fact_fail, i32 %line, i64 %v, i64 %lo, i64 %hi)
+  call void @exit(i32 1)
+  unreachable
+}
+
+define internal void @__y_vec_short(i32 %line, i64 %len, i64 %min) cold noreturn noinline {
+entry:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_vec_short, i32 %line, i64 %len, i64 %min)
+  call void @exit(i32 1)
+  unreachable
+}
+
+; `Vec::filled(n, x)`: n elements of `esz` bytes, each the low bytes of `bits`.
+define internal ptr @__y_vec_filled(i64 %n, i64 %esz, i64 %bits, i32 %line) noinline {
+entry:
+  %neg = icmp slt i64 %n, 0
+  br i1 %neg, label %bad, label %make
+bad:
+  %pb = call i32 (ptr, ...) @printf(ptr @.y_vec_filled_neg, i32 %line, i64 %n)
+  call void @exit(i32 1)
+  unreachable
+make:
+  %h = call ptr @__y_vec_new()
+  %none = icmp eq i64 %n, 0
+  br i1 %none, label %done, label %alloc
+alloc:
+  call void @__y_vec_reserve(ptr %h, i64 %n, i64 %esz)
+  %d = load ptr, ptr %h, align 8
+  %b1 = trunc i64 %bits to i8
+  %b2 = trunc i64 %bits to i16
+  %b4 = trunc i64 %bits to i32
+  br label %loop
+loop:
+  %i = phi i64 [ 0, %alloc ], [ %i1, %next ]
+  switch i64 %esz, label %s8 [ i64 1, label %s1
+                               i64 2, label %s2
+                               i64 4, label %s4 ]
+s1:
+  %p1 = getelementptr inbounds i8, ptr %d, i64 %i
+  store i8 %b1, ptr %p1, align 1
+  br label %next
+s2:
+  %p2 = getelementptr inbounds i16, ptr %d, i64 %i
+  store i16 %b2, ptr %p2, align 2
+  br label %next
+s4:
+  %p4 = getelementptr inbounds i32, ptr %d, i64 %i
+  store i32 %b4, ptr %p4, align 4
+  br label %next
+s8:
+  %p8 = getelementptr inbounds i64, ptr %d, i64 %i
+  store i64 %bits, ptr %p8, align 8
+  br label %next
+next:
+  %i1 = add nuw i64 %i, 1
+  %more = icmp ult i64 %i1, %n
+  br i1 %more, label %loop, label %setlen
+setlen:
+  %lp = getelementptr inbounds { ptr, i64, i64 }, ptr %h, i32 0, i32 1
+  store i64 %n, ptr %lp, align 8
+  br label %done
+done:
+  ret ptr %h
+}
+
 define internal void @__y_vec_empty(i32 %line) cold noreturn noinline {
 entry:
   %p = call i32 (ptr, ...) @printf(ptr @.y_vec_empty, i32 %line)
@@ -860,6 +942,11 @@ impl LlvmEmitter {
             current_impl_target: None,
             aot_entry_status: false,
             local_linkage: false,
+            vf_vecs: BTreeMap::new(),
+            vec_fill_ty: None,
+            vf_param_decls: HashMap::new(),
+            vf_entry_flags: Vec::new(),
+            vf_handled_calls: HashMap::new(),
             current_ret_q: None,
             locals: BTreeMap::new(),
             locals_ast_type: BTreeMap::new(),
@@ -2366,6 +2453,9 @@ impl LlvmEmitter {
                     }
                     let llvm = self.definition_param_types(&f.params);
                     self.fn_llvm_params.insert(f.name.clone(), llvm);
+                    if f.params.iter().any(|p| p.bounds.is_some() || p.vec_facts.is_some()) {
+                        self.vf_param_decls.insert(f.name.clone(), f.params.clone());
+                    }
                 }
                 Item::Impl(imp) => {
                     for m in &imp.methods {
@@ -2671,6 +2761,9 @@ impl LlvmEmitter {
                 (".y_vec_oob", "Y: line %d: index %lld is outside a Vec of length %lld\n"),
                 (".y_vec_empty", "Y: line %d: pop from an empty Vec\n"),
                 (".y_vec_oom", "Y: out of memory growing a Vec\n"),
+                (".y_fact_fail", "Y: line %d: %lld is outside [%lld, %lld], the range its @elems or @bounds states\n"),
+                (".y_vec_short", "Y: line %d: a Vec of length %lld is shorter than its @min_len %lld\n"),
+                (".y_vec_filled_neg", "Y: line %d: Vec::filled of a negative length %lld\n"),
             ] {
                 writeln!(
                     &mut self.output,
@@ -2692,6 +2785,8 @@ impl LlvmEmitter {
         if self.needs_fflush && !self.output.contains("declare i32 @fflush(") {
             self.wln("declare i32 @fflush(ptr)");
         }
+
+        self.finish_vf_entry_flags();
 
         // Metadata node `!0`, referenced by `!uniform_branch` on loop branches.
         // It was also the operand of `!nontemporal`, which this backend no
@@ -2779,6 +2874,8 @@ impl LlvmEmitter {
     /// of these maps populated makes an unrelated binding with the same name
     /// inherit its predecessor's directive, signedness or pointer element.
     fn reset_function_state(&mut self) {
+        self.vf_vecs.clear();
+        self.vec_fill_ty = None;
         self.current_ret_q = None;
         self.tmp_counter = 0;
         self.label_counter = 0;
@@ -4069,7 +4166,10 @@ impl LlvmEmitter {
             .collect();
         let params_str = params.join(", ");
 
-        let linkage = if self.local_linkage && func_name != "ysu_main" { "internal " } else { "" };
+        // An `@elems` parameter cannot be checked on entry, so only calls the
+        // type checker saw - this module's - may reach the function.
+        let elems_param = f.params.iter().any(|p| p.vec_facts.as_ref().is_some_and(|v| v.elems.is_some()));
+        let linkage = if (self.local_linkage || elems_param) && func_name != "ysu_main" { "internal " } else { "" };
         writeln!(
             &mut self.output,
             "define {}{} @{}({}) #0 {{",
@@ -4092,6 +4192,8 @@ impl LlvmEmitter {
 
         // Forward declare all lets in entry block to avoid loop stack growth
         self.emit_alloca_for_block(&f.body);
+
+        self.emit_param_fact_checks(f, &func_name, !linkage.is_empty());
 
         self.emit_block_body(&f.body, &ret_type);
 
@@ -5254,6 +5356,15 @@ nest as written"
             {
                 self.emit_let_bounds_check(name, span.line, lo, hi);
             }
+            if let Stmt::Let { vec_facts: Some(vf), .. } = stmt {
+                self.vf_vecs.insert(name.clone(), vf.clone());
+                let checked = crate::type_checker::VEC_LEN_CHECKS.with(|s| s.borrow().contains(&(span.line, span.col)));
+                if checked && !self.block_terminated {
+                    if let Some(e) = vf.min_len.clone() {
+                        self.emit_vec_len_check(&Expr::Ident(name.clone(), span.clone()), &e, span.line);
+                    }
+                }
+            }
             self.dbg_bind(name, span, true);
         }
         self.dbg_leave(outer);
@@ -5412,8 +5523,10 @@ nest as written"
                         .unwrap_or_else(|| "i32".into());
                     self.current_load_hint = Some(dst_ty.clone());
                     let target_ptr = format!("%{}", name);
+                    self.vec_fill_ty = self.locals_ast_type.get(name).cloned();
                     let val =
                         self.emit_expr(init_expr, Some(target_ptr.clone()), Some(dst_ty.clone()));
+                    self.vec_fill_ty = None;
                     let val_ty = self.infer_type(init_expr);
                     self.current_load_hint = None;
 
@@ -5559,13 +5672,18 @@ representation, and whether that is lossless depends on the expression.",
                 let val_ty = self.infer_type(value);
                 let src_unsigned = self.expr_is_unsigned(value);
                 let coerced = self.emit_coerce_from(&val, &val_ty, &ety, src_unsigned);
-                let addr = self.emit_vec_elem_ptr(base, index, ispan.line, &ety);
+                if crate::type_checker::VEC_ELEM_CHECKS.with(|s| s.borrow().contains(&(ispan.line, ispan.col))) {
+                    self.emit_vec_store_check(base, &coerced, &ety, ispan.line);
+                }
+                let addr = self.emit_vec_elem_ptr(base, index, ispan, &ety);
                 writeln!(&mut self.output, "  store {} {}, ptr {}{}", ety, coerced, addr, VEC_TBAA_ELEM).unwrap();
             }
             Stmt::Assign { target, value, .. } => {
                 let target_addr = self.emit_lvalue(target);
                 let dst_ty = self.infer_type(target);
+                self.vec_fill_ty = Some(self.infer_ast_type(target));
                 let val = self.emit_expr(value, Some(target_addr.clone()), Some(dst_ty.clone()));
+                self.vec_fill_ty = None;
                 let val_ty = self.infer_type(value);
 
                 if matches!(value, Expr::ZeroInit(_)) {
@@ -6234,7 +6352,7 @@ representation, and whether that is lossless depends on the expression.",
             }
             Expr::Index { base, index, span } => {
                 if let Some((ety, _)) = self.typed_vec_elem(base) {
-                    return self.emit_vec_elem_ptr(base, index, span.line, &ety);
+                    return self.emit_vec_elem_ptr(base, index, span, &ety);
                 }
                 let base_val = self.emit_expr(base, None, None);
                 let idx_val = self.emit_expr(index, None, None);
@@ -7294,6 +7412,12 @@ representation, and whether that is lossless depends on the expression.",
                     _ => {}
                 }
 
+                // A call of a function with parameter facts: proved, or
+                // checked here, with the arguments' values.
+                let vf_handled = self.emit_call_fact_checks(&func_name, args, span);
+                if vf_handled {
+                    *self.vf_handled_calls.entry(func_name.clone()).or_default() += 1;
+                }
                 let ret_ty = if self.fn_llvm_params.contains_key(&func_name) {
                     self.functions
                         .get(&func_name)
@@ -7370,7 +7494,7 @@ representation, and whether that is lossless depends on the expression.",
             }
             Expr::Index { base, index, span } if self.typed_vec_elem(base).is_some() => {
                 let (ety, _) = self.typed_vec_elem(base).unwrap();
-                let ep = self.emit_vec_elem_ptr(base, index, span.line, &ety);
+                let ep = self.emit_vec_elem_ptr(base, index, span, &ety);
                 let v = self.fresh_tmp();
                 writeln!(&mut self.output, "  {} = load {}, ptr {}{}", v, ety, ep, VEC_TBAA_ELEM).unwrap();
                 v
@@ -7587,7 +7711,7 @@ representation, and whether that is lossless depends on the expression.",
                 "write_file" | "append_file" => Some(if ast { "Void".into() } else { "void".into() }),
                 _ => None,
             },
-            Expr::Path { namespace, member, .. } if namespace == "Vec" && member == "new" => {
+            Expr::Path { namespace, member, .. } if namespace == "Vec" && (member == "new" || member == "filled") => {
                 Some(if ast { "Vec".into() } else { "ptr".into() })
             }
             Expr::MemberAccess { base, member, .. } => {
@@ -7624,6 +7748,293 @@ representation, and whether that is lossless depends on the expression.",
         }
     }
 
+    /// `v` (an i64) lies in `[lo, hi]`, or the program stops.
+    fn emit_range_check(&mut self, v: &str, lo: &str, hi: &str, line: usize) {
+        let a = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = icmp sge i64 {}, {}", a, v, lo).unwrap();
+        let b = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = icmp sle i64 {}, {}", b, v, hi).unwrap();
+        let ok = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = and i1 {}, {}", ok, a, b).unwrap();
+        let in_l = self.fresh_label("fact_in");
+        let out_l = self.fresh_label("fact_out");
+        writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", ok, in_l, out_l).unwrap();
+        writeln!(&mut self.output, "{}:", out_l).unwrap();
+        writeln!(&mut self.output, "  call void @__y_fact_fail(i32 {}, i64 {}, i64 {}, i64 {})", line, v, lo, hi).unwrap();
+        writeln!(&mut self.output, "  unreachable").unwrap();
+        writeln!(&mut self.output, "{}:", in_l).unwrap();
+        self.block_terminated = false;
+    }
+
+    /// A value of element type `ety` about to be stored into the `@elems`
+    /// vector `base` (`VEC_ELEM_CHECKS`): checked against its range.
+    fn emit_vec_store_check(&mut self, base: &Expr, x: &str, ety: &str, line: usize) {
+        self.needs_vec = true;
+        let facts = match base {
+            Expr::Ident(n, _) => self.vf_vecs.get(n).and_then(|f| f.elems.clone()),
+            _ => None,
+        };
+        let Some((lo, hi)) = facts else {
+            self.emit_errors.push(format!(
+                "Line {}: [LLVM host backend] a store into a vector with `@elems` must be checked, \
+                 and its `@elems` is not known here.",
+                line
+            ));
+            return;
+        };
+        let unsigned = self.typed_vec_elem(base).is_some_and(|(_, y)| matches!(y.as_str(), "U8" | "U16" | "U32" | "U64"));
+        let v = if ety == "i64" {
+            x.to_string()
+        } else {
+            let t = self.fresh_tmp();
+            writeln!(&mut self.output, "  {} = {} {} {} to i64", t, if unsigned { "zext" } else { "sext" }, ety, x).unwrap();
+            t
+        };
+        let lo = self.emit_vec_index_i64(&lo);
+        let hi = self.emit_vec_index_i64(&hi);
+        self.emit_range_check(&v, &lo, &hi, line);
+    }
+
+    /// The vector `vec` is at least `e` long (`VEC_LEN_CHECKS`, or a
+    /// parameter's `@min_len` on entry), or the program stops.
+    fn emit_vec_len_check(&mut self, vec: &Expr, e: &Expr, line: usize) {
+        self.needs_vec = true;
+        let h = self.emit_expr(vec, None, None);
+        let (_, len) = self.emit_vec_len(&h);
+        let m = self.emit_vec_index_i64(e);
+        let ok = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = icmp sge i64 {}, {}", ok, len, m).unwrap();
+        let in_l = self.fresh_label("len_in");
+        let out_l = self.fresh_label("len_out");
+        writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", ok, in_l, out_l).unwrap();
+        writeln!(&mut self.output, "{}:", out_l).unwrap();
+        writeln!(&mut self.output, "  call void @__y_vec_short(i32 {}, i64 {}, i64 {})", line, len, m).unwrap();
+        writeln!(&mut self.output, "  unreachable").unwrap();
+        writeln!(&mut self.output, "{}:", in_l).unwrap();
+        self.block_terminated = false;
+    }
+
+    /// A function's parameter facts: recorded for the stores in its body, and
+    /// checked on entry. In a function with internal linkage the entry
+    /// checks run only if `@NAME.vf_entry` is true, which
+    /// `finish_vf_entry_flags` sets when some reference to the function is
+    /// not a call whose facts were proved or checked at the call.
+    /// Constant `@bounds` first: the other facts' expressions are only known
+    /// not to wrap inside them.
+    fn emit_param_fact_checks(&mut self, f: &FuncDecl, llvm_name: &str, internal: bool) {
+        for p in &f.params {
+            if let Some(vf) = &p.vec_facts {
+                self.vf_vecs.insert(p.name.clone(), vf.clone());
+            }
+        }
+        if !f.params.iter().any(|p| p.bounds.is_some() || p.vec_facts.is_some()) {
+            return;
+        }
+        let done = if internal {
+            let c = self.fresh_tmp();
+            writeln!(&mut self.output, "  {} = load i1, ptr @{}.vf_entry, align 1", c, llvm_name).unwrap();
+            let chk = self.fresh_label("vf_entry_chk");
+            let done = self.fresh_label("vf_entry_done");
+            writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", c, chk, done).unwrap();
+            writeln!(&mut self.output, "{}:", chk).unwrap();
+            self.vf_entry_flags.push(llvm_name.to_string());
+            Some(done)
+        } else {
+            None
+        };
+        self.emit_fact_checks_with(&f.params, None, None, None);
+        if let Some(done) = done {
+            writeln!(&mut self.output, "  br label %{}", done).unwrap();
+            writeln!(&mut self.output, "{}:", done).unwrap();
+            self.block_terminated = false;
+        }
+    }
+
+    /// The `@bounds` and `@min_len` checks of `params` (of those named in
+    /// `only`, if given): in the function itself (`at_call` `None`), or at a
+    /// call, each parameter's value being `subst[name]`, each vector
+    /// parameter `vecs[name]`, and a failure naming the call's line.
+    fn emit_fact_checks_with(
+        &mut self,
+        params: &[Param],
+        at_call: Option<(&HashMap<String, Expr>, &HashMap<String, Expr>)>,
+        line: Option<usize>,
+        only: Option<&HashSet<String>>,
+    ) {
+        let params: Vec<Param> = params.iter().filter(|p| only.is_none_or(|o| o.contains(&p.name))).cloned().collect();
+        let params = &params[..];
+        let own = |n: &str, p: &Param| Expr::Ident(n.to_string(), p.span.clone());
+        let is_const = |e: &Expr| matches!(e, Expr::IntLit(..))
+            || matches!(e, Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } if matches!(&**operand, Expr::IntLit(..)));
+        let mut order: Vec<&Param> = params.iter().filter(|p| p.bounds.as_ref().is_some_and(|b| is_const(&b.min) && is_const(&b.max))).collect();
+        order.extend(params.iter().filter(|p| p.bounds.as_ref().is_some_and(|b| !(is_const(&b.min) && is_const(&b.max)))));
+        for p in order {
+            let b = p.bounds.as_ref().unwrap();
+            let parts = match at_call {
+                None => (Some(own(&p.name, p)), Some((*b.min).clone()), Some((*b.max).clone())),
+                Some((subst, _)) => (
+                    subst.get(&p.name).cloned(),
+                    Self::vf_subst(&b.min, subst),
+                    Self::vf_subst(&b.max, subst),
+                ),
+            };
+            let (Some(v), Some(lo), Some(hi)) = parts else {
+                self.emit_errors.push(format!("Line {}: [LLVM host backend] a parameter fact cannot be checked here.", p.span.line));
+                return;
+            };
+            let v = self.emit_vec_index_i64(&v);
+            let lo = self.emit_vec_index_i64(&lo);
+            let hi = self.emit_vec_index_i64(&hi);
+            self.emit_range_check(&v, &lo, &hi, line.unwrap_or(p.span.line));
+        }
+        for p in params {
+            if let Some(e) = p.vec_facts.as_ref().and_then(|v| v.min_len.clone()) {
+                let parts = match at_call {
+                    None => (Some(own(&p.name, p)), Some((*e).clone())),
+                    Some((subst, vecs)) => (vecs.get(&p.name).cloned(), Self::vf_subst(&e, subst)),
+                };
+                let (Some(h), Some(m)) = parts else {
+                    self.emit_errors.push(format!("Line {}: [LLVM host backend] a parameter fact cannot be checked here.", p.span.line));
+                    return;
+                };
+                self.emit_vec_len_check(&h, &m, line.unwrap_or(p.span.line));
+            }
+        }
+    }
+
+    /// `e` with each name replaced by `subst[name]`; `None` if it names
+    /// anything else or has a form other than arithmetic on names and
+    /// integer literals.
+    fn vf_subst(e: &Expr, subst: &HashMap<String, Expr>) -> Option<Expr> {
+        Some(match e {
+            Expr::IntLit(..) => e.clone(),
+            Expr::Ident(n, _) => subst.get(n)?.clone(),
+            Expr::BinaryOp { left, op, right, span } => Expr::BinaryOp {
+                left: Box::new(Self::vf_subst(left, subst)?),
+                op: op.clone(),
+                right: Box::new(Self::vf_subst(right, subst)?),
+                span: span.clone(),
+            },
+            Expr::UnaryOp { op: op @ (UnaryOp::Neg | UnaryOp::Not), operand, span } => Expr::UnaryOp {
+                op: op.clone(),
+                operand: Box::new(Self::vf_subst(operand, subst)?),
+                span: span.clone(),
+            },
+            _ => return None,
+        })
+    }
+
+    /// An argument that evaluates again to the value it passed: integer
+    /// literals and names combined by arithmetic, with no call, index,
+    /// load or store.
+    fn vf_pure_arg(e: &Expr) -> bool {
+        match e {
+            Expr::IntLit(..) | Expr::Ident(..) => true,
+            Expr::BinaryOp { left, right, .. } => Self::vf_pure_arg(left) && Self::vf_pure_arg(right),
+            Expr::UnaryOp { op: UnaryOp::Neg | UnaryOp::Not, operand, .. } => Self::vf_pure_arg(operand),
+            Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. } => matches!(&**operand, Expr::Ident(..)),
+            _ => false,
+        }
+    }
+
+    /// Before a call of `fname`, a top-level function with parameter facts:
+    /// nothing if the type checker proved the call's facts (`CALL_FACTS`),
+    /// else the facts checked here with the arguments' values. True if the
+    /// call is either; false leaves the callee's entry checks on.
+    fn emit_call_fact_checks(&mut self, fname: &str, args: &[Expr], span: &Span) -> bool {
+        let Some(params) = self.vf_param_decls.get(fname).cloned() else {
+            return false;
+        };
+        let Some((callee, Some(unproven))) = crate::type_checker::CALL_FACTS.with(|s| s.borrow().get(&(span.line, span.col)).cloned()) else {
+            return false;
+        };
+        if callee != fname || params.len() != args.len() {
+            return false;
+        }
+        if unproven.is_empty() {
+            return true;
+        }
+        // Each argument is evaluated again, after all of them: none may
+        // change anything another reads.
+        if !args.iter().all(Self::vf_pure_arg) {
+            return false;
+        }
+        let mut subst: HashMap<String, Expr> = HashMap::new();
+        let mut vecs: HashMap<String, Expr> = HashMap::new();
+        for (p, a) in params.iter().zip(args) {
+            if p.vec_facts.is_some() {
+                let v = match a {
+                    Expr::Ident(..) => a.clone(),
+                    Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. } => (**operand).clone(),
+                    _ => return false,
+                };
+                if self.typed_vec_elem(&v).is_none() {
+                    return false;
+                }
+                vecs.insert(p.name.clone(), v);
+                continue;
+            }
+            // An integer argument must be the parameter's value as it is:
+            // the same machine type, read with the same sign.
+            let pty = ast_type_to_string(&p.ty);
+            let p_llvm = match pty.as_str() {
+                "I8" | "U8" => "i8",
+                "I16" | "U16" => "i16",
+                "I32" | "U32" => "i32",
+                "I64" | "U64" => "i64",
+                _ => continue,
+            };
+            let p_unsigned = pty.starts_with('U');
+            if matches!(a, Expr::UnaryOp { op: UnaryOp::Ref { .. }, .. }) {
+                continue;
+            }
+            if self.infer_type(a) != p_llvm || self.expr_is_unsigned(a) != p_unsigned {
+                continue;
+            }
+            subst.insert(p.name.clone(), a.clone());
+        }
+        // Every name a fact checked here reads must have its value here.
+        for p in params.iter().filter(|p| unproven.contains(&p.name)) {
+            if let Some(b) = &p.bounds {
+                if !subst.contains_key(&p.name) || Self::vf_subst(&b.min, &subst).is_none() || Self::vf_subst(&b.max, &subst).is_none() {
+                    return false;
+                }
+            }
+            if let Some(e) = p.vec_facts.as_ref().and_then(|v| v.min_len.as_ref()) {
+                if Self::vf_subst(e, &subst).is_none() {
+                    return false;
+                }
+            }
+        }
+        self.emit_fact_checks_with(&params, Some((&subst, &vecs)), Some(span.line), Some(&unproven));
+        true
+    }
+
+    /// `@NAME.vf_entry` for each internal function with parameter facts:
+    /// false when every reference to `@NAME` in the module, other than its
+    /// definition, is a call `emit_call_fact_checks` proved or checked;
+    /// true otherwise, so its entry checks run.
+    fn finish_vf_entry_flags(&mut self) {
+        let ident = |c: u8| c.is_ascii_alphanumeric() || c == b'_' || c == b'.' || c == b'$' || c == b'-';
+        let flags = std::mem::take(&mut self.vf_entry_flags);
+        for name in flags {
+            let pat = format!("@{}", name);
+            let bytes = self.output.as_bytes();
+            let mut refs = 0usize;
+            let mut from = 0usize;
+            while let Some(i) = self.output[from..].find(&pat) {
+                let end = from + i + pat.len();
+                if !bytes.get(end).is_some_and(|c| ident(*c)) {
+                    refs += 1;
+                }
+                from = end;
+            }
+            let handled = self.vf_handled_calls.get(&name).copied().unwrap_or(0);
+            let need = refs != handled + 1;
+            writeln!(&mut self.output, "@{}.vf_entry = internal constant i1 {}", name, need).unwrap();
+        }
+    }
+
     fn emit_vec_len(&mut self, h: &str) -> (String, String) {
         let lp = self.fresh_tmp();
         writeln!(&mut self.output, "  {} = getelementptr inbounds {{ ptr, i64, i64 }}, ptr {}, i32 0, i32 1", lp, h).unwrap();
@@ -7636,10 +8047,21 @@ representation, and whether that is lossless depends on the expression.",
     /// check `0 <= index < len` (one unsigned compare); outside, the program
     /// stops with the line, the index and the length. The data pointer is
     /// loaded after the index is evaluated, which may itself grow the vector.
-    fn emit_vec_elem_ptr(&mut self, base: &Expr, index: &Expr, line: usize, ety: &str) -> String {
+    ///
+    /// An index the type checker proved in bounds (`VEC_PROVED`, from
+    /// `@min_len`/`@elems`) gets no check.
+    fn emit_vec_elem_ptr(&mut self, base: &Expr, index: &Expr, span: &Span, ety: &str) -> String {
         self.needs_vec = true;
+        let line = span.line;
         let h = self.emit_expr(base, None, None);
         let i = self.emit_vec_index_i64(index);
+        if crate::type_checker::VEC_PROVED.with(|s| s.borrow().contains(&(span.line, span.col))) {
+            let d = self.fresh_tmp();
+            writeln!(&mut self.output, "  {} = load ptr, ptr {}, align 8, !tbaa !90003", d, h).unwrap();
+            let ep = self.fresh_tmp();
+            writeln!(&mut self.output, "  {} = getelementptr inbounds {}, ptr {}, i64 {}", ep, ety, d, i).unwrap();
+            return ep;
+        }
         let (_, len) = self.emit_vec_len(&h);
         let ok = self.fresh_tmp();
         writeln!(&mut self.output, "  {} = icmp ult i64 {}, {}", ok, i, len).unwrap();
@@ -7709,6 +8131,64 @@ representation, and whether that is lossless depends on the expression.",
                 writeln!(&mut self.output, "  {} = call ptr @__y_vec_new()", t).unwrap();
                 return Some(t);
             }
+            if namespace == "Vec" && member == "filled" && args.len() == 2 {
+                self.needs_vec = true;
+                let elem = self
+                    .vec_fill_ty
+                    .clone()
+                    .and_then(|t| t.strip_prefix("Vec<").and_then(|r| r.strip_suffix('>')).map(str::to_string))
+                    .filter(|e| crate::type_checker::TYPED_VEC_ELEMENTS.contains(&e.as_str()));
+                let Some(elem) = elem else {
+                    self.emit_errors.push(format!(
+                        "Line {}: [LLVM host backend] `Vec::filled` must initialize a typed vector \
+                         (`let v: Vec<T> = Vec::filled(n, x);` or an assignment to one).",
+                        line
+                    ));
+                    return Some("null".to_string());
+                };
+                let Some(ety) = primitive_llvm_type(&elem).map(str::to_string) else {
+                    self.emit_errors.push(format!("Line {}: [LLVM host backend] no LLVM type for `{}`", line, elem));
+                    return Some("null".to_string());
+                };
+                let n = self.emit_vec_index_i64(&args[0]);
+                let x = self.emit_expr(&args[1], None, Some(ety.clone()));
+                let xt = self.infer_type(&args[1]);
+                let un = self.expr_is_unsigned(&args[1]);
+                let x = self.emit_coerce_from(&x, &xt, &ety, un);
+                let bits = match ety.as_str() {
+                    "i64" => x,
+                    "i1" | "i8" | "i16" | "i32" => {
+                        let t = self.fresh_tmp();
+                        writeln!(&mut self.output, "  {} = zext {} {} to i64", t, ety, x).unwrap();
+                        t
+                    }
+                    "float" => {
+                        let b = self.fresh_tmp();
+                        writeln!(&mut self.output, "  {} = bitcast float {} to i32", b, x).unwrap();
+                        let t = self.fresh_tmp();
+                        writeln!(&mut self.output, "  {} = zext i32 {} to i64", t, b).unwrap();
+                        t
+                    }
+                    "double" => {
+                        let t = self.fresh_tmp();
+                        writeln!(&mut self.output, "  {} = bitcast double {} to i64", t, x).unwrap();
+                        t
+                    }
+                    other => {
+                        self.emit_errors.push(format!("Line {}: [LLVM host backend] `Vec::filled` of `{}`", line, other));
+                        return Some("null".to_string());
+                    }
+                };
+                let esz = vec_elem_bytes(&ety);
+                let t = self.fresh_tmp();
+                writeln!(
+                    &mut self.output,
+                    "  {} = call ptr @__y_vec_filled(i64 {}, i64 {}, i64 {}, i32 {})",
+                    t, n, esz, bits, line
+                )
+                .unwrap();
+                return Some(t);
+            }
             return None;
         }
         let Expr::MemberAccess { base, member, .. } = func else { return None };
@@ -7727,6 +8207,13 @@ representation, and whether that is lossless depends on the expression.",
             ("reserve", Some(a)) => Some(self.emit_vec_index_i64(a)),
             _ => None,
         };
+        if let (Some(x), true) = (&arg, member == "push") {
+            let key = func.span();
+            if crate::type_checker::VEC_ELEM_CHECKS.with(|s| s.borrow().contains(&(key.line, key.col))) {
+                let x = x.clone();
+                self.emit_vec_store_check(base, &x, &ety, line);
+            }
+        }
         let h = self.emit_expr(base, None, None);
         let esz = vec_elem_bytes(&ety);
         Some(match member.as_str() {
