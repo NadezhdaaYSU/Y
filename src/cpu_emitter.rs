@@ -263,6 +263,11 @@ impl CpuEmitter {
             self.emit_errors
                 .push(crate::ast::cache_policy_refusal("CPU host backend", &site));
         }
+        // A parameter's `@bounds`, `@min_len` or `@elems` has no check in the
+        // Rust this backend prints, and it used to be dropped without a word.
+        for site in crate::ast::param_fact_sites(prog) {
+            self.emit_errors.push(crate::ast::param_fact_refusal("CPU host backend", &site));
+        }
 
         // Pre-pass: which functions will be `unsafe fn`. Kernels always are.
         for item in &prog.items {

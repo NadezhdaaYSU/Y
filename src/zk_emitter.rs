@@ -1974,6 +1974,11 @@ impl ZkEmitter {
         if let Some(site) = crate::ast::cache_policy_sites(prog).first() {
             return Err(crate::ast::cache_policy_refusal("Circuit target", site));
         }
+        // A parameter's `@bounds` would be no constraint here: a witness
+        // outside the range would satisfy the circuit.
+        if let Some(site) = crate::ast::param_fact_sites(prog).first() {
+            return Err(crate::ast::param_fact_refusal("Circuit target", site));
+        }
 
         // Flatten items recursively (entering modules) to allow seamless function lookups
         let mut flat_items = Vec::new();

@@ -709,6 +709,18 @@ impl TypeChecker {
                 continue;
             }
             match (self.vf_sym(&b.min), self.vf_sym(&b.max)) {
+                // Empty for every value of the parameters in it: the body's
+                // proofs would hold whatever they stated.
+                (Some(lo), Some(hi)) if lo.lo.sub(&hi.hi).and_then(|d| self.vf_box_lo(&d)).is_some_and(|v| v >= 1) => {
+                    self.errors.push(format!(
+                        "Line {}: `@bounds({}, {})` on `{}` is empty: no value lies in it, so a proof \
+                         from it would hold whatever it stated.",
+                        p.span.line,
+                        render(&b.min),
+                        render(&b.max),
+                        p.name
+                    ))
+                }
                 (Some(lo), Some(hi)) => {
                     let r = SymRange { lo: lo.lo, hi: hi.hi };
                     self.vf_set_sym(&p.name, Some(r));
@@ -796,6 +808,18 @@ impl TypeChecker {
                     ));
                     return None;
                 };
+                // No value lies in a range empty for every value of the
+                // names in it, so a read's range would prove anything.
+                if l.lo.sub(&h.hi).and_then(|d| self.vf_box_lo(&d)).is_some_and(|v| v >= 1) {
+                    self.errors.push(format!(
+                        "Line {}: `@elems({}, {})` is empty: no value lies in it, so a proof from it \
+                         would hold whatever it stated.",
+                        span.line,
+                        render(lo),
+                        render(hi)
+                    ));
+                    return None;
+                }
                 let read = SymRange { lo: l.lo.clone(), hi: h.hi.clone() };
                 let write = SymRange { lo: l.hi.clone(), hi: h.lo.clone() };
                 // A value proved in range must also fit the element, so the

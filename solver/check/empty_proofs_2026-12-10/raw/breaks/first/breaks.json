@@ -1,0 +1,294 @@
+[
+ {
+  "id": "B1",
+  "what": "an empty proof is read as an ordinary one",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_for_over_an_empty_range_has_an_empty_proof",
+   "an_empty_proof_names_the_facts_that_clash",
+   "verify_reports_an_empty_proof"
+  ],
+  "build_failed": false,
+  "seconds": 14.4
+ },
+ {
+  "id": "B2",
+  "what": "the two answers of a question swapped",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_for_over_an_empty_range_has_an_empty_proof",
+   "an_empty_proof_names_the_facts_that_clash",
+   "an_invariant_true_by_itself_is_said_to_state_nothing",
+   "verify_reports_an_empty_proof"
+  ],
+  "build_failed": false,
+  "seconds": 14.6
+ },
+ {
+  "id": "B3",
+  "what": "no fact marked as a type's (the by-itself question gets none)",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_invariant_true_by_itself_is_said_to_state_nothing"
+  ],
+  "build_failed": false,
+  "seconds": 14.5
+ },
+ {
+  "id": "B4",
+  "what": "every fact given to the by-itself question",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_proof_about_a_vector_is_decided",
+   "an_invariant_true_by_itself_is_said_to_state_nothing",
+   "explain_proofs_names_the_facts_each_proof_used"
+  ],
+  "build_failed": false,
+  "seconds": 14.2
+ },
+ {
+  "id": "B5",
+  "what": "no warning printed for an empty proof",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_for_over_an_empty_range_has_an_empty_proof",
+   "an_empty_proof_names_the_facts_that_clash"
+  ],
+  "build_failed": false,
+  "seconds": 14.3
+ },
+ {
+  "id": "B6",
+  "what": "--explain-proofs asks for the core without the goal",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_proof_about_a_vector_is_decided",
+   "explain_proofs_names_the_facts_each_proof_used"
+  ],
+  "build_failed": false,
+  "seconds": 14.2
+ },
+ {
+  "id": "B7",
+  "what": "unsat cores not minimized",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_proof_about_a_vector_is_decided"
+  ],
+  "build_failed": false,
+  "seconds": 14.5
+ },
+ {
+  "id": "B8",
+  "what": "labels after ';' read as terms when declaring symbols",
+  "file": "src/type_checker.rs",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 14.2
+ },
+ {
+  "id": "B9",
+  "what": "questions not in scopes of their own",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_for_over_an_empty_range_has_an_empty_proof",
+   "a_proof_about_a_vector_is_decided",
+   "an_empty_proof_names_the_facts_that_clash",
+   "an_invariant_true_by_itself_is_said_to_state_nothing",
+   "explain_proofs_names_the_facts_each_proof_used",
+   "verify_reports_an_empty_proof"
+  ],
+  "build_failed": false,
+  "seconds": 14.2
+ },
+ {
+  "id": "B10",
+  "what": "an empty `let` @bounds accepted",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_range_no_value_lies_in_is_refused"
+  ],
+  "build_failed": false,
+  "seconds": 14.3
+ },
+ {
+  "id": "B11",
+  "what": "an empty @elems accepted",
+  "file": "src/type_checker/vec_facts.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_range_no_value_lies_in_is_refused"
+  ],
+  "build_failed": false,
+  "seconds": 14.3
+ },
+ {
+  "id": "B12",
+  "what": "an empty parameter @bounds over parameters accepted",
+  "file": "src/type_checker/vec_facts.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_range_no_value_lies_in_is_refused"
+  ],
+  "build_failed": false,
+  "seconds": 14.5
+ },
+ {
+  "id": "B13",
+  "what": "a range check does not ask for its helper",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "every_backend_checks_or_refuses_a_parameter_fact"
+  ],
+  "build_failed": false,
+  "seconds": 13.9
+ },
+ {
+  "id": "B14",
+  "what": "--emit-cpu does not refuse a parameter fact",
+  "file": "src/cpu_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "every_backend_checks_or_refuses_a_parameter_fact"
+  ],
+  "build_failed": false,
+  "seconds": 14.2
+ },
+ {
+  "id": "B15",
+  "what": "--emit-native does not refuse a parameter fact",
+  "file": "src/native_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "every_backend_checks_or_refuses_a_parameter_fact"
+  ],
+  "build_failed": false,
+  "seconds": 14.2
+ },
+ {
+  "id": "B16",
+  "what": "the circuit target does not refuse a parameter fact",
+  "file": "src/zk_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "every_backend_checks_or_refuses_a_parameter_fact"
+  ],
+  "build_failed": false,
+  "seconds": 15.4
+ },
+ {
+  "id": "B17",
+  "what": "the co-processor backend does not refuse a parameter fact",
+  "file": "src/main.rs",
+  "exit": 101,
+  "failed_tests": [
+   "every_backend_checks_or_refuses_a_parameter_fact"
+  ],
+  "build_failed": false,
+  "seconds": 14.3
+ },
+ {
+  "id": "B18",
+  "what": "methods' parameters not searched",
+  "file": "src/ast.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_parameter_fact_is_found_in_every_kind_of_item"
+  ],
+  "build_failed": false,
+  "seconds": 14.6
+ },
+ {
+  "id": "B19",
+  "what": "a question not decided is not said",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_undecided_question_is_said"
+  ],
+  "build_failed": false,
+  "seconds": 14.1
+ },
+ {
+  "id": "B20",
+  "what": "an empty proof's status named `proved` in the table",
+  "file": "src/guarantees.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_for_over_an_empty_range_has_an_empty_proof",
+   "an_empty_proof_names_the_facts_that_clash",
+   "verify_reports_an_empty_proof"
+  ],
+  "build_failed": false,
+  "seconds": 14.4
+ },
+ {
+  "id": "B21",
+  "what": "ydb verify has no label for an empty proof",
+  "file": "tools/ydb/yverify.py",
+  "exit": 101,
+  "failed_tests": [
+   "verify_reports_an_empty_proof"
+  ],
+  "build_failed": false,
+  "seconds": 14.4
+ },
+ {
+  "id": "B22",
+  "what": "--explain-proofs ignored",
+  "file": "src/main.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_proof_about_a_vector_is_decided",
+   "explain_proofs_names_the_facts_each_proof_used"
+  ],
+  "build_failed": false,
+  "seconds": 1.7
+ },
+ {
+  "id": "B23",
+  "what": "by-itself read from the iteration proof, not the entry one",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_invariant_true_by_itself_is_said_to_state_nothing"
+  ],
+  "build_failed": false,
+  "seconds": 14.3
+ },
+ {
+  "id": "B24",
+  "what": "an empty proof's warning keeps its status `proved`",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_for_over_an_empty_range_has_an_empty_proof",
+   "an_empty_proof_names_the_facts_that_clash",
+   "verify_reports_an_empty_proof"
+  ],
+  "build_failed": false,
+  "seconds": 14.3
+ },
+ {
+  "id": "B25",
+  "what": "fresh vector symbols not added to a question",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_proof_about_a_vector_is_decided"
+  ],
+  "build_failed": false,
+  "seconds": 14.4
+ }
+]

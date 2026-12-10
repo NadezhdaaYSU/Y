@@ -58,6 +58,50 @@ pub struct Interval {
     pub trust: u64,
 }
 
+/// What a proof z3 accepted rested on (`TypeChecker::finish_proof_uses`).
+#[derive(Debug, Clone, PartialEq)]
+pub enum ProofUse {
+    /// The goal was needed: an ordinary proof. With `--explain-proofs`, the
+    /// facts z3 used for it.
+    Real(Vec<String>),
+    /// The facts before the goal contradict each other, so the proof would
+    /// have held whatever the goal said: the facts that clash, as z3 named
+    /// them (empty if it named none).
+    Empty(Vec<String>),
+    /// The goal holds for every value of its variables' types.
+    ByItself,
+    /// Not decided: why (z3 failed, or used up the work it may do).
+    Unknown(String),
+}
+
+/// A question about one accepted proof (`TypeChecker::queue_proof_use`).
+struct PendingUse {
+    /// Its invariant, an index of `pending_invariants` (`usize::MAX` until
+    /// the invariant is recorded).
+    invariant: usize,
+    /// "on entry" or "each iteration".
+    phase: &'static str,
+    decls: Vec<String>,
+    /// (term, label, true of every value of a type), or why they could not
+    /// be read.
+    facts: Result<Vec<(String, String, bool)>, String>,
+    goal: String,
+}
+
+/// A proved invariant whose proofs' questions are pending.
+struct PendingInvariant {
+    /// Its fact in `guarantees.facts`.
+    fact: usize,
+    item: String,
+    line: usize,
+    what: String,
+}
+
+/// The work z3 may do on each question `finish_proof_uses` asks (`:rlimit`, which,
+/// unlike a time limit, gives the same answer on every run). A question
+/// that needs more is "not decided"; the proof itself was already accepted.
+const PROOF_USE_RLIMIT: u64 = 5_000_000;
+
 /// The assumption bit for CUDA's launch limits, the ranges
 /// `gpu_index_interval` gives the GPU index intrinsics. Always assumption 0.
 const LAUNCH_LIMITS: u64 = 1;
@@ -293,6 +337,19 @@ pub struct TypeChecker {
     /// Why the invariant just checked was NOT verified, when
     /// `Y_ALLOW_UNVERIFIED_INVARIANTS` let the program through anyway.
     unverified: Option<String>,
+    /// The questions `finish_proof_uses` asks, one per proof z3 accepted
+    /// (`queue_proof_use`), and where those of the invariant being checked
+    /// start.
+    pending_uses: Vec<PendingUse>,
+    pending_uses_start: usize,
+    /// Each proved invariant whose proofs' questions are pending: its fact
+    /// in `guarantees`.
+    pending_invariants: Vec<PendingInvariant>,
+    /// `--explain-proofs`: also ask z3 which facts each proof used, and
+    /// keep a report of every invariant's proofs (`proof_report`).
+    pub explain_proofs: bool,
+    /// `--explain-proofs`'s report, a line each.
+    pub proof_report: Vec<String>,
     /// Every array index seen, keyed by position.
     index_sites: std::collections::BTreeMap<(usize, usize), IndexSite>,
     /// Range facts (`vec_facts.rs`): this function's atoms, the integer
@@ -353,6 +410,11 @@ blockIdx.y and .z < 65535)"
             smt_fresh_count: std::cell::Cell::new(0),
             loop_locals: std::cell::RefCell::new(Vec::new()),
             unverified: None,
+            pending_uses: Vec::new(),
+            pending_uses_start: 0,
+            pending_invariants: Vec::new(),
+            explain_proofs: false,
+            proof_report: Vec::new(),
             index_sites: std::collections::BTreeMap::new(),
             vf_atoms: std::collections::HashSet::new(),
             vf_param_box: HashMap::new(),
@@ -426,19 +488,23 @@ verified, and a raw pointer may be dereferenced"
     /// through unverified. A refuted one has already refused the program.
     fn invariant_fact(&mut self, inv: &Expr, span: &Span, end_line: usize, errors_before: usize) {
         if self.errors.len() > errors_before {
+            self.pending_uses.truncate(self.pending_uses_start);
             return;
         }
         let what = format!("@invariant({})", render(inv));
         match self.unverified.take() {
-            Some(why) => self.fact(
-                "invariant",
-                Status::Unverified,
-                span,
-                end_line,
-                what,
-                format!("NOT verified, because Y_ALLOW_UNVERIFIED_INVARIANTS let the program through: {}", why),
-                0,
-            ),
+            Some(why) => {
+                self.pending_uses.truncate(self.pending_uses_start);
+                self.fact(
+                    "invariant",
+                    Status::Unverified,
+                    span,
+                    end_line,
+                    what,
+                    format!("NOT verified, because Y_ALLOW_UNVERIFIED_INVARIANTS let the program through: {}", why),
+                    0,
+                )
+            }
             None => {
                 let trust = self.smt_trust.get();
                 self.fact(
@@ -446,12 +512,116 @@ verified, and a raw pointer may be dereferenced"
                     Status::Proved,
                     span,
                     end_line,
-                    what,
+                    what.clone(),
                     "z3 proved it holds when the loop is entered and that every iteration preserves it"
                         .to_string(),
                     trust,
                 );
+                // what its proofs rested on is settled at the end
+                // (`finish_proof_uses`)
+                let id = self.pending_invariants.len();
+                for p in &mut self.pending_uses[self.pending_uses_start..] {
+                    p.invariant = id;
+                }
+                self.pending_invariants.push(PendingInvariant {
+                    fact: self.guarantees.facts.len() - 1,
+                    item: self.current_item.clone(),
+                    line: span.line,
+                    what,
+                });
             }
+        }
+    }
+
+    /// An invariant's fact, warning and report, once z3 has said what its
+    /// proofs rested on (`finish_proof_uses`): an empty proof makes the fact
+    /// `Status::Empty` and prints a warning naming the facts that clash.
+    fn settle_invariant(&mut self, inv: PendingInvariant, uses: Vec<(&'static str, ProofUse)>) {
+        let proof_of = |phase: &str| match phase {
+            "on entry" => "the proof that it holds when the loop is entered",
+            _ => "the proof that each iteration keeps it",
+        };
+        let clash = |facts: &Vec<String>| {
+            if facts.is_empty() {
+                "z3 did not name them".to_string()
+            } else {
+                facts.join("; ")
+            }
+        };
+        let empties: Vec<(&str, &Vec<String>)> = uses
+            .iter()
+            .filter_map(|(phase, u)| match u {
+                ProofUse::Empty(f) => Some((*phase, f)),
+                _ => None,
+            })
+            .collect();
+        let empty: Vec<String> = match empties.as_slice() {
+            [(_, a), (_, b)] if a == b => vec![format!(
+                "both proofs, that it holds when the loop is entered and that each iteration keeps \
+it, are empty (the facts that clash: {})",
+                clash(a)
+            )],
+            _ => empties
+                .iter()
+                .map(|(phase, f)| format!("{} is empty (the facts that clash: {})", proof_of(phase), clash(f)))
+                .collect(),
+        };
+        let by_itself = uses.iter().any(|(p, u)| *p == "on entry" && *u == ProofUse::ByItself);
+        let proved = "z3 proved it holds when the loop is entered and that every iteration preserves it";
+        // A question not decided is said, so the table never reads as if
+        // the proof were known not to be empty.
+        let undecided: String = uses
+            .iter()
+            .filter_map(|(phase, u)| match u {
+                ProofUse::Unknown(why) => Some(format!(
+                    "; whether {} rests on facts that contradict each other was not decided ({why})",
+                    proof_of(phase)
+                )),
+                _ => None,
+            })
+            .collect();
+        let (status, mut detail) = if !empty.is_empty() {
+            (
+                Status::Empty,
+                format!(
+                    "z3 accepted it, but {}: the facts a proof starts from contradict each other, so it \
+would have held whatever the invariant said. The code runs only where those facts hold, so this is \
+no wrong answer, but the invariant checks nothing there",
+                    empty.join(", and ")
+                ),
+            )
+        } else if by_itself {
+            (
+                Status::Proved,
+                format!(
+                    "{proved}; it holds for every value of its variables' types, so it states nothing \
+about the loop: what the proofs check is that the loop's arithmetic stays in range"
+                ),
+            )
+        } else {
+            (Status::Proved, proved.to_string())
+        };
+        detail.push_str(&undecided);
+        if status == Status::Empty {
+            println!("[Warning] Line {}: `{}`: {}.", inv.line, inv.what, detail);
+        }
+        if self.explain_proofs {
+            let head = if status == Status::Empty { "EMPTY PROOF" } else { "proved" };
+            self.proof_report.push(format!("{}, line {}: {}: {}", inv.item, inv.line, inv.what, head));
+            for (phase, u) in &uses {
+                let text = match u {
+                    ProofUse::Real(f) if f.is_empty() => "proved".to_string(),
+                    ProofUse::Real(f) => format!("proved from: {}", f.join("; ")),
+                    ProofUse::Empty(f) => format!("EMPTY: the facts that clash: {}", clash(f)),
+                    ProofUse::ByItself => "proved; holds for every value of its variables' types".to_string(),
+                    ProofUse::Unknown(why) => format!("proved; what it used was not decided: {why}"),
+                };
+                self.proof_report.push(format!("  {phase}: {text}"));
+            }
+        }
+        if let Some(f) = self.guarantees.facts.get_mut(inv.fact) {
+            f.status = status;
+            f.detail = detail;
         }
     }
 
@@ -1860,6 +2030,7 @@ not know its length",
             self.check_item(item);
         }
         self.finish_index_facts();
+        self.finish_proof_uses();
     }
 
     /// One namespace holds every top-level `fn` and `kernel`, every `impl`
@@ -2474,6 +2645,16 @@ representation the backend selects, and anything else is refused"
                     let max_iv = self.eval_interval(&bounds_attr.max);
                     if let (Some(min_iv), Some(max_iv)) = (min_iv, max_iv) {
                         let (mn, mx) = (min_iv.min, max_iv.max);
+                        // No value lies in an empty range, so every proof that
+                        // used it would hold whatever it said (and every value
+                        // stored would stop the program).
+                        if mn > mx {
+                            self.errors.push(format!(
+                                "Line {}: `@bounds({}, {})` on `{}` is empty: no value lies in it, so a proof \
+from it would hold whatever it stated.",
+                                span.line, mn, mx, name
+                            ));
+                        }
                         let init_interval = init.as_ref().and_then(|e| self.eval_interval(e));
                         if let Some(init_interval) = init_interval {
                             if (init_interval.min < mn || init_interval.max > mx) && !self.in_unsafe {
@@ -2749,6 +2930,7 @@ so the stored value is tested and a value outside the range stops the program"
                     if let Some(inv_expr) = invariant {
                         let errors_before = self.errors.len();
                         self.unverified = None;
+                        self.pending_uses_start = self.pending_uses.len();
                         self.smt_trust.set(0);
                         if let Some(name) = &shadowed {
                             self.smt_unmodellable(inv_expr.span().line, inv_expr,
@@ -2946,6 +3128,7 @@ so the stored value is tested and a value outside the range stops the program"
                     if let Some(inv_expr) = invariant {
                         let errors_before = self.errors.len();
                         self.unverified = None;
+                        self.pending_uses_start = self.pending_uses.len();
                         self.smt_trust.set(0);
                         if let Some(name) = &shadowed {
                             self.smt_unmodellable(inv_expr.span().line, inv_expr,
@@ -4616,14 +4799,21 @@ own operand, so `*p` was proven as `p`)",
                 // type still guarantees its machine range on entry.
                 let expression = Expr::Ident(var.clone(), Span { line: 0, col: 0 });
                 if let Ok(ty) = self.smt_integer_type(&expression) {
-                    preconditions.push(format!("(assert {})", Self::smt_in_range(&format!("{var}_0"), ty)));
+                    // The label after `;` is for `queue_proof_use`; `type:` marks
+                    // a fact true of every value of the type.
+                    preconditions.push(format!(
+                        "(assert {}) ; type: `{var}` is {}",
+                        Self::smt_in_range(&format!("{var}_0"), ty),
+                        ty.name()
+                    ));
                 }
             }
             if let Some(interval) = interval {
                 self.smt_trust.set(self.smt_trust.get() | interval.trust);
+                let empty = if interval.min > interval.max { ", which no value satisfies" } else { "" };
                 preconditions.push(format!(
-                    "(assert (and (>= {}_{} {}) (<= {}_{} {})))",
-                    var, 0, interval.min, var, 0, interval.max
+                    "(assert (and (>= {}_{} {}) (<= {}_{} {}))) ; what is known of `{var}` here: {} <= {var} <= {}{empty}",
+                    var, 0, interval.min, var, 0, interval.max, interval.min, interval.max
                 ));
             }
         }
@@ -4942,7 +5132,14 @@ own operand, so `*p` was proven as `p`)",
                             let next = versions[name] + 1;
                             versions.insert(name.clone(), next);
                             declarations.push(format!("(declare-const {name}_{next} Int)"));
-                            body_assertions.push(format!("(assert (= {name}_{next} {rhs}))"));
+                            let line = match stmt {
+                                Stmt::Assign { span, .. } | Stmt::CompoundAssign { span, .. } => span.line,
+                                _ => 0,
+                            };
+                            body_assertions.push(format!(
+                                "(assert (= {name}_{next} {rhs})) ; line {line}: `{}`",
+                                Self::assignment_text(stmt)
+                            ));
                         }
                     }
                 }
@@ -4962,7 +5159,10 @@ own operand, so `*p` was proven as `p`)",
                     if let Ok((ty, rhs)) = encoded {
                         local_requirements.push(Self::smt_in_range(&rhs, ty));
                         requirements.extend(local_requirements);
-                        body_assertions.push(format!("(assert (= {name}_{next} {rhs}))"));
+                        body_assertions.push(format!(
+                            "(assert (= {name}_{next} {rhs})) ; line {}: the `let` of `{name}`",
+                            span.line
+                        ));
                     }
                 }
                 Stmt::SafeBlock(block, _) | Stmt::Chisel(block, _) | Stmt::GhostBlock(block, _) | Stmt::HintBlock { body: block, .. } => {
@@ -5032,6 +5232,32 @@ model",
             }
         }
         Ok(())
+    }
+
+    /// `x = e` or `x += e` as written, for a fact's label (`queue_proof_use`).
+    fn assignment_text(stmt: &Stmt) -> String {
+        let op = |op: &BinaryOp| match op {
+            BinaryOp::Add => "+=",
+            BinaryOp::Sub => "-=",
+            BinaryOp::Mul => "*=",
+            BinaryOp::Div => "/=",
+            BinaryOp::Mod => "%=",
+            BinaryOp::BitAnd => "&=",
+            BinaryOp::BitOr => "|=",
+            BinaryOp::BitXor => "^=",
+            BinaryOp::Shl => "<<=",
+            BinaryOp::Shr => ">>=",
+            _ => "?=",
+        };
+        let text = match stmt {
+            Stmt::Assign { target, value, .. } => format!("{} = {}", expr_to_string(target), expr_to_string(value)),
+            Stmt::CompoundAssign { target, op: o, value, .. } => {
+                format!("{} {} {}", expr_to_string(target), op(o), expr_to_string(value))
+            }
+            _ => String::new(),
+        };
+        // a label is one line, and `;` would end it early
+        text.replace(['\n', ';'], " ")
     }
 
     /// Names assigned anywhere in `stmts`, including nested blocks.
@@ -5415,6 +5641,205 @@ anyway with invariants UNVERIFIED, set Y_ALLOW_UNVERIFIED_INVARIANTS=1.",
         ));
     }
 
+    /// Queue the question of what a proof z3 just accepted rested on
+    /// (`finish_proof_uses` asks it). `decls` are the query's declarations,
+    /// `facts` its facts (each `(assert X)`, then `; label` for people:
+    /// `type:` marks one true of every value of a type), and `goal` the term
+    /// proved from them. The proof was accepted before this, and nothing here
+    /// can change whether it is.
+    fn queue_proof_use(&mut self, phase: &'static str, decls: &[String], facts: &[String], goal: &str) {
+        let mut parsed: Vec<(String, String, bool)> = Vec::new();
+        let mut bad = None;
+        for f in facts {
+            for line in f.lines().map(str::trim).filter(|l| !l.is_empty()) {
+                let (code, label) = match line.split_once(" ; ") {
+                    Some((c, l)) => (c.trim(), l.trim().to_string()),
+                    None => (line, String::new()),
+                };
+                let Some(term) = code.strip_prefix("(assert ").and_then(|t| t.strip_suffix(')')) else {
+                    bad = Some(format!("a fact z3 was given is not an assertion: {code}"));
+                    continue;
+                };
+                let (label, typed) = match label.strip_prefix("type: ") {
+                    Some(l) => (l.to_string(), true),
+                    None => (if label.is_empty() { "a fact with no label".to_string() } else { label }, false),
+                };
+                parsed.push((term.to_string(), label, typed));
+            }
+        }
+        // The fresh symbols' declarations and facts (vector elements and
+        // lengths, `args_len()`), those this query names: each fact is the
+        // range of its own symbol's type and mentions no other, so the rest
+        // can change no answer here.
+        let mut text = decls.join("\n");
+        for (t, _, _) in &parsed {
+            text.push('\n');
+            text.push_str(t);
+        }
+        text.push('\n');
+        text.push_str(goal);
+        let names: std::collections::HashSet<&str> =
+            text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).filter(|w| !w.is_empty()).collect();
+        let mut decls: Vec<String> = decls.to_vec();
+        for f in self.smt_fresh.borrow().iter() {
+            let sym = match f.strip_prefix("(declare-const ") {
+                Some(rest) => rest.split_whitespace().next().unwrap_or(""),
+                None => f
+                    .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                    .find(|w| w.starts_with("vecelem_") || w.starts_with("veclen_") || w.starts_with("argslen_"))
+                    .unwrap_or(""),
+            };
+            if sym.is_empty() || !names.contains(sym) {
+                continue;
+            }
+            if f.starts_with("(declare-const") {
+                decls.push(f.clone());
+            } else if let Some(t) = f.strip_prefix("(assert ").and_then(|t| t.strip_suffix(')')) {
+                parsed.push((t.to_string(), "the range of a vector's element or length".to_string(), true));
+            }
+        }
+        decls.sort();
+        decls.dedup();
+        // The facts come from a hash set, in a different order on each
+        // run, and z3 can name a different (equally small) set of facts
+        // for a different order: sorted, a report is the same every time.
+        parsed.sort_by(|a, b| fact_label_key(&a.1).cmp(&fact_label_key(&b.1)).then_with(|| a.0.cmp(&b.0)));
+        self.pending_uses.push(PendingUse {
+            invariant: usize::MAX,
+            phase,
+            decls,
+            facts: match bad {
+                None => Ok(parsed),
+                Some(why) => Err(why),
+            },
+            goal: goal.to_string(),
+        });
+    }
+
+    /// The facts z3 needs for `p`'s facts (with `with_goal`, and the goal's
+    /// negation) to be unsatisfiable, by label: its unsat core, or `None` if
+    /// it gives none within `PROOF_USE_RLIMIT`.
+    fn proof_core(p: &PendingUse, with_goal: bool) -> Option<Vec<String>> {
+        let facts = p.facts.as_ref().ok()?;
+        let mut q = format!(
+            "(set-option :produce-unsat-cores true)\n(set-option :smt.core.minimize true)\n(set-option :rlimit {PROOF_USE_RLIMIT})\n{}\n",
+            p.decls.join("\n")
+        );
+        for (k, (t, _, _)) in facts.iter().enumerate() {
+            q.push_str(&format!("(assert (! {t} :named y_fact{k}))\n"));
+        }
+        if with_goal {
+            q.push_str(&format!("(assert (! (not {}) :named y_goal))\n", p.goal));
+        }
+        q.push_str("(check-sat)\n(get-unsat-core)\n");
+        let out = run_z3(&q).ok()?;
+        let mut words = out.split_whitespace();
+        if words.next() != Some("unsat") {
+            return None;
+        }
+        let mut labels: Vec<String> = Vec::new();
+        for w in words {
+            let w = w.trim_matches(|c| c == '(' || c == ')');
+            if let Some((_, label, _)) = w.strip_prefix("y_fact").and_then(|k| k.parse::<usize>().ok()).and_then(|k| facts.get(k)) {
+                if !labels.contains(label) {
+                    labels.push(label.clone());
+                }
+            }
+        }
+        labels.sort_by_key(|l| fact_label_key(l));
+        Some(labels)
+    }
+
+    /// Ask every queued question (`queue_proof_use`) in one run of z3, each
+    /// in a scope of its own: does the goal hold from the `type:` facts
+    /// alone, and do the facts alone contradict each other? If they do, the
+    /// proof is empty: it would have held whatever the goal said, and a run
+    /// of its own names the facts that clash (z3's unsat core). With
+    /// `--explain-proofs`, a run of its own names the facts each proof used.
+    /// Each question may use `PROOF_USE_RLIMIT` of z3's work; past it the
+    /// answer is "not decided". Then each invariant's fact says what its
+    /// proofs rested on (`settle_invariant`).
+    fn finish_proof_uses(&mut self) {
+        let pending = std::mem::take(&mut self.pending_uses);
+        let invariants = std::mem::take(&mut self.pending_invariants);
+        if invariants.is_empty() {
+            return;
+        }
+        let mut batch = format!("(set-option :rlimit {PROOF_USE_RLIMIT})\n");
+        let mut asked = Vec::new();
+        for (k, p) in pending.iter().enumerate() {
+            let Ok(facts) = &p.facts else { continue };
+            let mut q = p.decls.join("\n");
+            q.push('\n');
+            for (t, _, typed) in facts {
+                if *typed {
+                    q.push_str(&format!("(assert {t})\n"));
+                }
+            }
+            q.push_str(&format!("(push 1)\n(assert (not {}))\n(check-sat)\n(pop 1)\n", p.goal));
+            for (t, _, typed) in facts {
+                if !*typed {
+                    q.push_str(&format!("(assert {t})\n"));
+                }
+            }
+            q.push_str("(check-sat)\n");
+            // each scope declares what it uses, so nothing is declared only
+            // in a scope already closed
+            batch.push_str(&format!("(push 1)\n{}(pop 1)\n", declare_free_symbols(&q)));
+            asked.push(k);
+        }
+        let answers: Result<Vec<String>, String> = if asked.is_empty() {
+            Ok(Vec::new())
+        } else {
+            run_z3(&batch).map(|out| out.split_whitespace().map(str::to_string).collect())
+        };
+        let mut uses: Vec<ProofUse> = pending
+            .iter()
+            .map(|p| match &p.facts {
+                Err(why) => ProofUse::Unknown(why.clone()),
+                Ok(_) => ProofUse::Unknown("not asked".to_string()),
+            })
+            .collect();
+        match &answers {
+            Ok(words) if words.len() == 2 * asked.len() => {
+                for (j, &k) in asked.iter().enumerate() {
+                    let (by_itself, facts_answer) = (words[2 * j] == "unsat", words[2 * j + 1].as_str());
+                    uses[k] = match facts_answer {
+                        "unsat" => ProofUse::Empty(Self::proof_core(&pending[k], false).unwrap_or_default()),
+                        _ if by_itself => ProofUse::ByItself,
+                        "sat" => ProofUse::Real(if self.explain_proofs {
+                            Self::proof_core(&pending[k], true).unwrap_or_default()
+                        } else {
+                            Vec::new()
+                        }),
+                        other => ProofUse::Unknown(format!(
+                            "z3 did not decide whether the facts are consistent ({other}) within its work limit"
+                        )),
+                    };
+                }
+            }
+            Ok(words) => {
+                for &k in &asked {
+                    uses[k] = ProofUse::Unknown(format!("z3 gave {} answers to {} questions", words.len(), 2 * asked.len()));
+                }
+            }
+            Err(e) => {
+                for &k in &asked {
+                    uses[k] = ProofUse::Unknown(format!("z3 failed: {}", e.lines().next().unwrap_or("")));
+                }
+            }
+        }
+        let mut by_invariant: Vec<Vec<(&'static str, ProofUse)>> = vec![Vec::new(); invariants.len()];
+        for (p, u) in pending.iter().zip(uses) {
+            if let Some(v) = by_invariant.get_mut(p.invariant) {
+                v.push((p.phase, u));
+            }
+        }
+        for (inv, uses) in invariants.into_iter().zip(by_invariant) {
+            self.settle_invariant(inv, uses);
+        }
+    }
+
     fn verify_smt_requirements(
         &mut self, declarations: &[String], preconditions: &[String], assumption: &str,
         requirements: &[String], invariant: &Expr, span: &Span,
@@ -5503,6 +5928,7 @@ tracked variable in a way this verifier cannot see",
                     ));
                     return;
                 }
+                self.queue_proof_use("on entry", &decls_init, &preconditions_init, &inv_init_smt);
             }
             Err(e) => {
                 self.smt_unavailable(span.line, invariant, "initiation", &e);
@@ -5568,6 +5994,15 @@ tracked variable in a way this verifier cannot see",
                         "Line {}: [SMT Safety Verification Failed] Loop invariant preservation check failed. Invariant `{}` is not preserved by the loop body. Z3 returned: {}",
                         span.line, expr_to_string(invariant), result
                     ));
+                } else {
+                    let mut facts = preconditions_pres.clone();
+                    facts.push(format!(
+                        "(assert {inv_start_smt}) ; line {}: the invariant, at the start of an iteration",
+                        invariant.span().line
+                    ));
+                    facts.push(format!("(assert {cond_start_smt}) ; line {}: the loop's condition", span.line));
+                    facts.extend(body_assertions.iter().cloned());
+                    self.queue_proof_use("each iteration", &decls_pres, &facts, &inv_end_smt);
                 }
             }
             Err(e) => {
@@ -5640,7 +6075,10 @@ tracked variable in a way this verifier cannot see",
             Err(why) => return self.smt_unmodellable(span.line, invariant, &why),
         };
         let start_smt = self.smt_loop_bound(start, start_smt, &mut init_requirements);
-        preconditions_init.push(format!("(assert (= {}_{} {}))", loop_var, 0, start_smt));
+        preconditions_init.push(format!(
+            "(assert (= {}_{} {})) ; line {}: `{}` starts at `{}`",
+            loop_var, 0, start_smt, span.line, loop_var, expr_to_string(start).replace(';', " ")
+        ));
 
         let mut versions_init = std::collections::HashMap::new();
         for var in &vars {
@@ -5671,6 +6109,7 @@ tracked variable in a way this verifier cannot see",
                     ));
                     return;
                 }
+                self.queue_proof_use("on entry", &decls_init, &preconditions_init, &inv_init_smt);
             }
             Err(e) => {
                 self.smt_unavailable(span.line, invariant, "initiation", &e);
@@ -5749,8 +6188,8 @@ tracked variable in a way this verifier cannot see",
         requirements.push(format!("(>= {loop_var}_{next_loop_var_ver} {loop_var_start_smt})"));
         versions_pres.insert(loop_var.to_string(), next_loop_var_ver);
         body_assertions.push(format!(
-            "(assert (= {}_{} (+ {}_{} {})))",
-            loop_var, next_loop_var_ver, loop_var, current_loop_var_ver, step_smt
+            "(assert (= {}_{} (+ {}_{} {}))) ; line {}: the step of `{}`",
+            loop_var, next_loop_var_ver, loop_var, current_loop_var_ver, step_smt, span.line, loop_var
         ));
 
         let inv_end_smt = match self.expr_to_smt(invariant, &versions_pres, &mut requirements) {
@@ -5779,6 +6218,15 @@ tracked variable in a way this verifier cannot see",
                         "Line {}: [SMT Safety Verification Failed] Loop invariant preservation check failed. Invariant `{}` is not preserved by the loop body. Z3 returned: {}",
                         span.line, expr_to_string(invariant), result
                     ));
+                } else {
+                    let mut facts = preconditions_pres.clone();
+                    facts.push(format!(
+                        "(assert {inv_start_smt}) ; line {}: the invariant, at the start of an iteration",
+                        invariant.span().line
+                    ));
+                    facts.push(format!("(assert {cond_start_smt}) ; line {}: the loop's condition", span.line));
+                    facts.extend(body_assertions.iter().cloned());
+                    self.queue_proof_use("each iteration", &decls_pres, &facts, &inv_end_smt);
                 }
             }
             Err(e) => {
@@ -5987,6 +6435,17 @@ fn gpu_index_bound(sym: &str) -> Option<String> {
     Some(format!("(assert (>= {}_0 {}))", sym, lower))
 }
 
+/// The order facts are listed in (`queue_proof_use`, `proof_core`): those
+/// with no line first, by text, then those of a line, by line.
+fn fact_label_key(label: &str) -> (usize, String) {
+    let line = label
+        .strip_prefix("line ")
+        .and_then(|r| r.split_once(':'))
+        .and_then(|(n, _)| n.parse::<usize>().ok())
+        .unwrap_or(0);
+    (line, label.to_string())
+}
+
 fn declare_free_symbols(query: &str) -> String {
     let mut declared = std::collections::HashSet::new();
     for line in query.lines() {
@@ -6002,6 +6461,8 @@ fn declare_free_symbols(query: &str) -> String {
         if line.trim().starts_with("(declare-const ") {
             continue;
         }
+        // A comment is a label for people (`queue_proof_use`), not a term.
+        let line = line.split(';').next().unwrap_or("");
         let bytes = line.as_bytes();
         let mut i = 0;
         while i < bytes.len() {

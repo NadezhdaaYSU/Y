@@ -452,7 +452,7 @@ def _entry_raw(ptx, name):
 # ── the report ───────────────────────────────────────────────
 
 STATUS = {
-    "proved": "PROVED", "checked": "CHECKED", "run-time": "RUN-TIME", "tested": "TESTED",
+    "proved": "PROVED", "empty": "EMPTY PROOF", "checked": "CHECKED", "run-time": "RUN-TIME", "tested": "TESTED",
     "trusted": "TRUSTED", "not-checked": "NOT CHECKED", "unverified": "UNVERIFIED",
 }
 

@@ -7750,6 +7750,10 @@ representation, and whether that is lossless depends on the expression.",
 
     /// `v` (an i64) lies in `[lo, hi]`, or the program stops.
     fn emit_range_check(&mut self, v: &str, lo: &str, hi: &str, line: usize) {
+        // `@__y_fact_fail` is defined with the vector helpers. A parameter's
+        // `@bounds` is checked through here with no vector in the program,
+        // and the module then called a function it never defined.
+        self.needs_vec = true;
         let a = self.fresh_tmp();
         writeln!(&mut self.output, "  {} = icmp sge i64 {}, {}", a, v, lo).unwrap();
         let b = self.fresh_tmp();

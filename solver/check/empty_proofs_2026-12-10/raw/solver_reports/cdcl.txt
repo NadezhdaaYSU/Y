@@ -1,0 +1,361 @@
+Proofs of loop invariants (--explain-proofs): 120
+put_int, line 74: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+put_int, line 81: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+emit_lemma, line 95: @invariant(i >= 0): proved
+  on entry: proved from: what is known of `i` here: 0 <= i <= 0
+  each iteration: proved from: the range of a vector's element or length; line 94: the invariant, at the start of an iteration; line 95: the loop's condition; line 103: `i = (i + 1)`
+emit_lemma, line 109: @invariant(i >= 0): proved
+  on entry: proved from: what is known of `i` here: 0 <= i <= 0
+  each iteration: proved from: the range of a vector's element or length; line 108: the invariant, at the start of an iteration; line 109: the loop's condition; line 112: `i = (i + 1)`
+emit_dels, line 129: @invariant(q >= 0): proved
+  on entry: proved from: what is known of `q` here: 0 <= q <= 0
+  each iteration: proved from: the range of a vector's element or length; line 128: the invariant, at the start of an iteration; line 129: the loop's condition; line 132: `q = (q + 1)`
+luby, line 144: @invariant((((size >= 1) && (size <= 2147483647)) && (seq >= 0)) && (seq <= 40)): proved
+  on entry: proved from: what is known of `seq` here: 0 <= seq <= 0; what is known of `size` here: 1 <= size <= 1
+  each iteration: proved from: line 143: the invariant, at the start of an iteration; line 144: the loop's condition; line 145: `seq = (seq + 1)`; line 146: `size = ((2 * size) + 1)`
+luby, line 151: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+luby, line 164: @invariant(r >= 1): proved
+  on entry: proved from: what is known of `r` here: 1 <= r <= 1
+  each iteration: proved from: line 163: the invariant, at the start of an iteration; line 164: the loop's condition; line 165: `r = (r * 2)`
+heap_up, line 195: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+heap_down, line 214: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+bump, line 265: @invariant(i >= 0): proved
+  on entry: proved from: what is known of `i` here: 0 <= i <= 0
+  each iteration: proved from: the range of a vector's element or length; line 264: the invariant, at the start of an iteration; line 265: the loop's condition; line 267: `i = (i + 1)`
+attach, line 322: @invariant(i >= 0): proved
+  on entry: proved from: what is known of `i` here: 0 <= i <= 0
+  each iteration: proved from: the range of a vector's element or length; line 321: the invariant, at the start of an iteration; line 322: the loop's condition; line 324: `i = (i + 1)`
+propagate, line 391: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+propagate, line 364: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+propagate, line 356: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+emit_units, line 453: @invariant(k >= 0): proved
+  on entry: proved from: what is known of `k` here: 0 <= k <= 0
+  each iteration: proved from: the range of a vector's element or length; line 452: the invariant, at the start of an iteration; line 453: the loop's condition; line 458: `k = (k + 1)`
+emit_units, line 442: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+sift, line 475: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+sort_by_tpos, line 500: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+sort_by_tpos, line 506: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 564: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 570: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 562: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 587: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 599: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 552: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 624: @invariant(ti >= 0): proved
+  on entry: proved from: what is known of `ti` here: 0 <= ti <= 0
+  each iteration: proved from: the range of a vector's element or length; line 623: the invariant, at the start of an iteration; line 624: the loop's condition; line 633: `ti = (ti + 1)`
+main, line 692: @invariant(i >= 1): proved
+  on entry: proved from: what is known of `i` here: 1 <= i <= 1
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 691: the invariant, at the start of an iteration; line 692: the loop's condition; line 702: `i = (i + 1)`
+main, line 722: @invariant(i >= 0): proved
+  on entry: proved from: what is known of `i` here: 0 <= i <= 0
+  each iteration: proved from: line 721: the invariant, at the start of an iteration; line 722: the loop's condition; line 725: `i = (i + 1)`
+main, line 749: @invariant(i >= 0): proved
+  on entry: proved from: what is known of `i` here: 0 <= i <= 0
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 748: the invariant, at the start of an iteration; line 749: the loop's condition; line 751: `i = (i + 1)`
+main, line 755: @invariant(i >= 0): proved
+  on entry: proved from: what is known of `i` here: 0 <= i <= 0
+  each iteration: proved from: line 754: the invariant, at the start of an iteration; line 755: the loop's condition; line 757: `i = (i + 1)`
+main, line 775: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 770: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 841: @invariant(i >= 1): proved
+  on entry: proved from: what is known of `i` here: 1 <= i <= 1
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 840: the invariant, at the start of an iteration; line 841: the loop's condition; line 843: `i = (i + 1)`
+main, line 871: @invariant(i >= 0): proved
+  on entry: proved from: what is known of `i` here: 0 <= i <= 0
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 870: the invariant, at the start of an iteration; line 871: the loop's condition; line 873: `i = (i + 1)`
+main, line 910: @invariant(i >= 0): proved
+  on entry: proved from: what is known of `i` here: 0 <= i <= 0
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 909: the invariant, at the start of an iteration; line 910: the loop's condition; line 913: `i = (i + 1)`
+main, line 943: @invariant(tq >= 0): proved
+  on entry: proved from: what is known of `tq` here: 0 <= tq <= 0
+  each iteration: proved from: `tp` is I64; line 942: the invariant, at the start of an iteration; line 943: the loop's condition; line 951: `tq = (tq + 1)`
+main, line 967: @invariant(j >= 0): proved
+  on entry: proved from: what is known of `j` here: 0 <= j <= 0
+  each iteration: proved from: the range of a vector's element or length; line 966: the invariant, at the start of an iteration; line 967: the loop's condition; line 969: `j = (j + 1)`
+main, line 1001: @invariant(j >= 0): proved
+  on entry: proved from: what is known of `j` here: 0 <= j <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1000: the invariant, at the start of an iteration; line 1001: the loop's condition; line 1024: `j = (j + 1)`
+main, line 1027: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 996: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1070: @invariant(q >= 0): proved
+  on entry: proved from: what is known of `q` here: 0 <= q <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1069: the invariant, at the start of an iteration; line 1070: the loop's condition; line 1090: `q = (q + 1)`
+main, line 1064: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1097: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1054: @invariant(j >= 1): proved
+  on entry: proved from: what is known of `j` here: 1 <= j <= 1
+  each iteration: proved from: the range of a vector's element or length; line 1053: the invariant, at the start of an iteration; line 1054: the loop's condition; line 1109: `j = (j + 1)`
+main, line 1112: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1117: @invariant(j >= 0): proved
+  on entry: proved from: what is known of `j` here: 0 <= j <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1116: the invariant, at the start of an iteration; line 1117: the loop's condition; line 1119: `j = (j + 1)`
+main, line 1127: @invariant(j >= 0): proved
+  on entry: proved from: what is known of `j` here: 0 <= j <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1126: the invariant, at the start of an iteration; line 1127: the loop's condition; line 1129: `j = (j + 1)`
+main, line 1133: @invariant(j >= 0): proved
+  on entry: proved from: what is known of `j` here: 0 <= j <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1132: the invariant, at the start of an iteration; line 1133: the loop's condition; line 1136: `j = (j + 1)`
+main, line 1140: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1152: @invariant(j >= 0): proved
+  on entry: proved from: what is known of `j` here: 0 <= j <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1151: the invariant, at the start of an iteration; line 1152: the loop's condition; line 1154: `j = (j + 1)`
+main, line 1170: @invariant(rsq >= 0): proved
+  on entry: proved from: what is known of `rsq` here: 0 <= rsq <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1169: the invariant, at the start of an iteration; line 1170: the loop's condition; line 1176: `rsq = (rsq + 1)`
+main, line 1164: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1160: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1187: @invariant(j >= 0): proved
+  on entry: proved from: what is known of `j` here: 0 <= j <= 9223372036854775807
+  each iteration: proved from: the range of a vector's element or length; line 1186: the invariant, at the start of an iteration; line 1187: the loop's condition; line 1193: `j = (j + 1)`
+main, line 1202: @invariant(qb >= 0): proved
+  on entry: proved from: what is known of `qb` here: 0 <= qb <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1201: the invariant, at the start of an iteration; line 1202: the loop's condition; line 1204: `qb = (qb + 1)`
+main, line 1212: @invariant(j >= 1): proved
+  on entry: proved from: what is known of `j` here: 1 <= j <= 1
+  each iteration: proved from: the range of a vector's element or length; line 1211: the invariant, at the start of an iteration; line 1212: the loop's condition; line 1219: `j = (j + 1)`
+main, line 1223: @invariant(j >= 0): proved
+  on entry: proved from: what is known of `j` here: 0 <= j <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1222: the invariant, at the start of an iteration; line 1223: the loop's condition; line 1225: `j = (j + 1)`
+main, line 1241: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1258: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1285: @invariant(q >= 0): proved
+  on entry: proved from: what is known of `q` here: 0 <= q <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1284: the invariant, at the start of an iteration; line 1285: the loop's condition; line 1291: `q = (q + 1)`
+main, line 1322: @invariant(h >= 0): proved
+  on entry: proved from: what is known of `h` here: 0 <= h <= 0
+  each iteration: proved from: line 1321: the invariant, at the start of an iteration; line 1322: the loop's condition; line 1324: `h = (h + 1)`
+main, line 1329: @invariant(q >= 0): proved
+  on entry: proved from: what is known of `q` here: 0 <= q <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1328: the invariant, at the start of an iteration; line 1329: the loop's condition; line 1342: `q = (q + 1)`
+main, line 1348: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1360: @invariant(q >= 0): proved
+  on entry: proved from: what is known of `q` here: 0 <= q <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1359: the invariant, at the start of an iteration; line 1360: the loop's condition; line 1386: `q = (q + 1)`
+main, line 1389: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1398: @invariant(q >= 0): proved
+  on entry: proved from: what is known of `q` here: 0 <= q <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1397: the invariant, at the start of an iteration; line 1398: the loop's condition; line 1401: `q = (q + 1)`
+main, line 1412: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1427: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1468: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1451: @invariant(kk >= 0): proved
+  on entry: proved from: what is known of `kk` here: 0 <= kk <= 0
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 1450: the invariant, at the start of an iteration; line 1451: the loop's condition; line 1486: `kk = (kk + 1)`
+main, line 1492: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1506: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1447: @invariant(st >= 0): proved
+  on entry: proved from: what is known of `st` here: 0 <= st <= 0
+  each iteration: proved from: line 1446: the invariant, at the start of an iteration; line 1447: the loop's condition; line 1512: `st = (st + 1)`
+main, line 1610: @invariant(tq2 >= 0): proved
+  on entry: proved from: what is known of `tq2` here: 0 <= tq2 <= 0
+  each iteration: proved from: `tp2` is I64; line 1609: the invariant, at the start of an iteration; line 1610: the loop's condition; line 1618: `tq2 = (tq2 + 1)`
+main, line 1630: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1647: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1656: @invariant(rv >= 1): proved
+  on entry: proved from: what is known of `rv` here: 1 <= rv <= 1
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 1655: the invariant, at the start of an iteration; line 1656: the loop's condition; line 1676: `rv = (rv + 1)`
+main, line 1703: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1702: the invariant, at the start of an iteration; line 1703: the loop's condition; line 1711: `ej = (ej + 1)`
+main, line 1722: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1721: the invariant, at the start of an iteration; line 1722: the loop's condition; line 1729: `ej = (ej + 1)`
+main, line 1696: @invariant(ec >= 0): proved
+  on entry: proved from: what is known of `ec` here: 0 <= ec <= 0
+  each iteration: proved from: `encs` is I64; line 1695: the invariant, at the start of an iteration; line 1696: the loop's condition; line 1743: `ec = (ec + 1)`
+main, line 1756: @invariant(ei >= 0): proved
+  on entry: proved from: what is known of `ei` here: 0 <= ei <= 0
+  each iteration: proved from: what is known of `nl` here: 2 <= nl <= 2147483648; line 1755: the invariant, at the start of an iteration; line 1756: the loop's condition; line 1760: `ei = (ei + 1)`
+main, line 1769: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1768: the invariant, at the start of an iteration; line 1769: the loop's condition; line 1775: `ej = (ej + 1)`
+main, line 1764: @invariant(ec >= 0): proved
+  on entry: proved from: what is known of `ec` here: 0 <= ec <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1763: the invariant, at the start of an iteration; line 1764: the loop's condition; line 1778: `ec = (ec + 1)`
+main, line 1820: @invariant(ev0 >= 0): proved
+  on entry: proved from: what is known of `ev0` here: 0 <= ev0 <= 0
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 1819: the invariant, at the start of an iteration; line 1820: the loop's condition; line 1824: `ev0 = (ev0 + 1)`
+main, line 1828: @invariant(ev0 >= 1): proved
+  on entry: proved from: what is known of `ev0` here: 1 <= ev0 <= 1
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 1827: the invariant, at the start of an iteration; line 1828: the loop's condition; line 1835: `ev0 = (ev0 + 1)`
+main, line 1848: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1857: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1884: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1883: the invariant, at the start of an iteration; line 1884: the loop's condition; line 1890: `ej = (ej + 1)`
+main, line 1895: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1894: the invariant, at the start of an iteration; line 1895: the loop's condition; line 1907: `ej = (ej + 1)`
+main, line 1911: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 1936: @invariant(eo >= 0): proved
+  on entry: proved from: what is known of `eo` here: 0 <= eo <= 9223372036854775807
+  each iteration: proved from: the range of a vector's element or length; line 1935: the invariant, at the start of an iteration; line 1936: the loop's condition; line 1938: `eo = (eo + 1)`
+main, line 1951: @invariant(eo >= 0): proved
+  on entry: proved from: what is known of `eo` here: 0 <= eo <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1950: the invariant, at the start of an iteration; line 1951: the loop's condition; line 1961: `eo = (eo + 1)`
+main, line 1967: @invariant(eo >= 0): proved
+  on entry: proved from: what is known of `eo` here: 0 <= eo <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1966: the invariant, at the start of an iteration; line 1967: the loop's condition; line 1974: `eo = (eo + 1)`
+main, line 1877: @invariant(eb2 >= 0): proved
+  on entry: proved from: what is known of `eb2` here: 0 <= eb2 <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1876: the invariant, at the start of an iteration; line 1877: the loop's condition; line 1991: `eb2 = (eb2 + 1)`
+main, line 1873: @invariant(ea >= 0): proved
+  on entry: proved from: what is known of `ea` here: 0 <= ea <= 0
+  each iteration: proved from: the range of a vector's element or length; line 1872: the invariant, at the start of an iteration; line 1873: the loop's condition; line 1993: `ea = (ea + 1)`
+main, line 2007: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2006: the invariant, at the start of an iteration; line 2007: the loop's condition; line 2009: `ej = (ej + 1)`
+main, line 2023: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2022: the invariant, at the start of an iteration; line 2023: the loop's condition; line 2033: `ej = (ej + 1)`
+main, line 2003: @invariant(eq >= 0): proved
+  on entry: proved from: what is known of `eq` here: 0 <= eq <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2002: the invariant, at the start of an iteration; line 2003: the loop's condition; line 2035: `eq = (eq + 1)`
+main, line 2061: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2060: the invariant, at the start of an iteration; line 2061: the loop's condition; line 2069: `ej = (ej + 1)`
+main, line 2047: @invariant(ei2 >= 0): proved
+  on entry: proved from: what is known of `ei2` here: 0 <= ei2 <= 0
+  each iteration: proved from: `enn` is I64; line 2046: the invariant, at the start of an iteration; line 2047: the loop's condition; line 2071: `ei2 = (ei2 + 1)`
+main, line 2040: @invariant(eside >= 0): proved
+  on entry: proved from: what is known of `eside` here: 0 <= eside <= 0
+  each iteration: proved from: line 2039: the invariant, at the start of an iteration; line 2040: the loop's condition; line 2073: `eside = (eside + 1)`
+main, line 2090: @invariant(et >= 0): proved
+  on entry: proved from: what is known of `et` here: 0 <= et <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2089: the invariant, at the start of an iteration; line 2090: the loop's condition; line 2103: `et = (et + 1)`
+main, line 1838: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 2115: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2114: the invariant, at the start of an iteration; line 2115: the loop's condition; line 2119: `ej = (ej + 1)`
+main, line 2110: @invariant(lq >= 0): proved
+  on entry: proved from: what is known of `lq` here: 0 <= lq <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2109: the invariant, at the start of an iteration; line 2110: the loop's condition; line 2128: `lq = (lq + 1)`
+main, line 2131: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 2142: @invariant(pc >= 0): proved
+  on entry: proved from: what is known of `pc` here: 0 <= pc <= 0
+  each iteration: proved from: what is known of `nl` here: 2 <= nl <= 2147483648; line 2141: the invariant, at the start of an iteration; line 2142: the loop's condition; line 2144: `pc = (pc + 1)`
+main, line 2148: @invariant(pc >= 0): proved
+  on entry: proved from: what is known of `pc` here: 0 <= pc <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2147: the invariant, at the start of an iteration; line 2148: the loop's condition; line 2155: `pc = (pc + 1)`
+main, line 2160: @invariant(pv >= 1): proved
+  on entry: proved from: what is known of `pv` here: 1 <= pv <= 1
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 2159: the invariant, at the start of an iteration; line 2160: the loop's condition; line 2169: `pv = (pv + 1)`
+main, line 2218: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 2235: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 2255: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 2267: @invariant(ev1 >= 1): proved
+  on entry: proved from: what is known of `ev1` here: 1 <= ev1 <= 1
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 2266: the invariant, at the start of an iteration; line 2267: the loop's condition; line 2272: `ev1 = (ev1 + 1)`
+main, line 2284: @invariant(ej >= 0): proved
+  on entry: proved from: what is known of `ej` here: 0 <= ej <= 0
+  each iteration: proved from: `eln` is I64; line 2283: the invariant, at the start of an iteration; line 2284: the loop's condition; line 2288: `ej = (ej + 1)`
+main, line 2276: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types
+main, line 2302: @invariant(j >= 0): proved
+  on entry: proved from: what is known of `j` here: 0 <= j <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2301: the invariant, at the start of an iteration; line 2302: the loop's condition; line 2306: `j = (j + 1)`
+main, line 2298: @invariant(c >= 0): proved
+  on entry: proved from: what is known of `c` here: 0 <= c <= 0
+  each iteration: proved from: the range of a vector's element or length; line 2297: the invariant, at the start of an iteration; line 2298: the loop's condition; line 2312: `c = (c + 1)`
+main, line 2323: @invariant(v >= 1): proved
+  on entry: proved from: what is known of `v` here: 1 <= v <= 1
+  each iteration: proved from: what is known of `nvb` here: 0 <= nvb <= 1073741823; line 2322: the invariant, at the start of an iteration; line 2323: the loop's condition; line 2330: `v = (v + 1)`
+main, line 916: @invariant(true): proved
+  on entry: proved; holds for every value of its variables' types
+  each iteration: proved; holds for every value of its variables' types

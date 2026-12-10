@@ -102,6 +102,11 @@ impl NativeEmitter {
                 &site,
             ));
         }
+        // A parameter's `@bounds` was dropped here too: `g(40)` into
+        // `@bounds(0, 9) m` returned 40.
+        for site in crate::ast::param_fact_sites(prog) {
+            self.emit_errors.push(crate::ast::param_fact_refusal("Native x86-64 Backend", &site));
+        }
 
         // The functions a call may target, known before any body is emitted so
         // a forward call resolves. A second definition of one name is refused:

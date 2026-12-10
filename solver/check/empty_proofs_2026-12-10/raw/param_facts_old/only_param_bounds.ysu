@@ -1,0 +1,7 @@
+fn g(@bounds(0, 100) n: I64) -> I64 {
+    return n;
+}
+fn main() -> I32 {
+    print_int(g(3));
+    return 0;
+}

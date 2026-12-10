@@ -14,8 +14,12 @@ unsatisfiability for CNF formulas. `cdcl.ysu` is the first fast half: a
 CDCL SAT solver that writes an LRAT proof of every UNSAT answer.
 `bvblast.ysu` turns SMT-LIB bit-vector problems (QF_BV) into CNF for them.
 All three are written in Y and compiled in Y's default strict mode: every
-loop's invariant is proved by z3, and every vector index is checked when
-the program runs.
+loop's invariant is proved by z3, and every vector index is proved in
+range or checked when the program runs. None of the 389 invariant proofs
+is empty (one that would hold whatever the invariant said, because the
+facts it starts from contradict each other); 154 are `@invariant(true)`,
+which states nothing about its loop (`Y --explain-proofs` lists the facts
+each proof used; `check/empty_proofs_2026-12-10/`).
 
 ```sh
 cargo build --release

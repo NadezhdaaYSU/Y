@@ -758,6 +758,7 @@ fn main() {
                         | "--no-autotune"
                         | "--lineinfo"
                         | "--emit-guarantees"
+                        | "--explain-proofs"
                         | "--c"
                         | "-o"
                         | "--output"
@@ -934,6 +935,7 @@ fn main() {
             }
             if a.starts_with('-')
                 && a != "--emit-guarantees"
+                && a != "--explain-proofs"
                 && !a.starts_with("--output=")
                 && !a.starts_with("-I")
                 && !a.starts_with("--lib-path=")
@@ -1066,6 +1068,7 @@ fn main() {
         "-O3",
         "--lineinfo",
         "--emit-guarantees",
+        "--explain-proofs",
         "--portable",
         "--autotune",
         "--autotune-force",
@@ -1378,7 +1381,18 @@ fn main() {
         args.iter()
             .any(|a| a == "--emit-r1cs" || a == "--target=r1cs"),
     );
+    // `--explain-proofs`: for every loop invariant z3 proved, what each
+    // proof rested on (`TypeChecker::finish_proof_uses`), printed before anything
+    // else is reported.
+    type_checker.explain_proofs = args.iter().any(|a| a == "--explain-proofs");
     type_checker.check_program(&ast);
+    if type_checker.explain_proofs {
+        let n = type_checker.proof_report.iter().filter(|l| !l.starts_with(' ')).count();
+        println!("Proofs of loop invariants (--explain-proofs): {n}");
+        for line in &type_checker.proof_report {
+            println!("{line}");
+        }
+    }
 
     if !type_checker.errors.is_empty() {
         log_error!(
@@ -1596,6 +1610,10 @@ fn main() {
                 "{}",
                 ast::cache_policy_refusal("Co-processor backend", site)
             );
+            exit(1);
+        }
+        if let Some(site) = ast::param_fact_sites(&ast).first() {
+            log_error!("{}", ast::param_fact_refusal("Co-processor backend", site));
             exit(1);
         }
 

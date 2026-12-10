@@ -1,0 +1,16 @@
+fn f(x: I32) -> I32 {
+    let mut i: I32 = 0;
+    if x > 5 {
+        if x < 3 {
+            @invariant(i == 7)
+            while i < x {
+                i = i + 1;
+            }
+        }
+    }
+    return i;
+}
+fn main() -> I32 {
+    print_int(f(4));
+    return 0;
+}

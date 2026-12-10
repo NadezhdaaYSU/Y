@@ -1,0 +1,9 @@
+fn main() -> I32 {
+    let mut i: I64 = 20;
+    @invariant(i >= 20)
+    while i < 10 {
+        i = i + 1;
+    }
+    print_int(i);
+    return 0;
+}

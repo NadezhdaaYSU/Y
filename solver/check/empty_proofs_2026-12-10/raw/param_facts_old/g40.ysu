@@ -1,0 +1,7 @@
+fn g(@bounds(0, 9) m: I32) -> I32 {
+    return m;
+}
+fn main() -> I32 {
+    let n: I32 = 40;
+    return g(n);
+}

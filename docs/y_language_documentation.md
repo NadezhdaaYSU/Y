@@ -264,6 +264,7 @@ over a native ELF. Unrecognised options are a hard error now.
 | `--emit-ptx` / `--target=ptx` | NVIDIA PTX |
 | `--lineinfo` | With `--emit-ptx`: a PTX line table (`.file` / `.loc`) mapping each instruction to its Y line, which `ptxas -lineinfo` carries into the SASS. See §38.7. Refused by every other backend |
 | `--emit-guarantees` | What the front end proved, checked or took on trust about each line, as JSON (`<stem>.guarantees.json`, or `-o`): the table `ydb`'s `verify` reads (§38.9). Compiles nothing, and refuses any backend or debug flag beside it |
+| `--explain-proofs` | After type checking, prints every loop invariant z3 proved with the facts each of its two proofs used, by line, and marks an empty proof (§9.11). Allowed beside `--emit-guarantees`; refused with `--jit` |
 | `--emit-cpu` / `--target=cpu` | **Scalar** host Rust source, **printed for you to paste** — Y never compiles it. It emits no SIMD; see 9.7 |
 | `--emit-native` / `--target=native` | Direct x86-64 ELF. A straight-line subset over `I32` and `bool` that calls only the program's own functions (no built-ins or intrinsics); anything outside it is refused with a line number |
 | `--emit-coprocessor` / `--target=coprocessor` | Fused RT Core + Tensor Core co-processor PTX |
@@ -795,6 +796,17 @@ fn main() -> I64 {
   refused (write `v[i] = v[i] + x`). A read, `pop` included, has that range.
 * `@bounds(lo, hi)` on an integer parameter: every call passes a value in
   range. Such a parameter cannot be assigned in its function.
+* Only the LLVM backend (the default, and `--jit`) proves or checks a
+  parameter's facts. `--emit-cpu`, `--emit-native`, the circuit targets and
+  `--emit-coprocessor` refuse them by name; until 2026-12-10 the first two
+  dropped them without a word (`g(40)` into `@bounds(0, 9) m` returned 40).
+  `--emit-ptx` compiles kernels only, which cannot call such a function.
+  Until the same day, a program whose only facts were integer parameters'
+  did not build: the check's helper was defined only with the vector
+  helpers, and clang refused the module (`use of undefined value
+  '@__y_fact_fail'`).
+* A range no value lies in (`@elems(5, 2)`, a parameter's `@bounds(n + 1,
+  n)`) is refused: every proof from it would hold whatever it stated (§9.11).
 * `e`, `lo` and `hi` are integer expressions of constants and of names
   declared once and never assigned in the function (parameters too), and
   may not wrap: their ranges must show it. A name fixed for the rest of its
@@ -1272,6 +1284,9 @@ wrote past a four-element array under `@safe`.
 `max` is inclusive: `@bounds(0, 256)` on an index into a 256-element array is
 refused. The condition form this section used to show, `@bounds(0 <= index <
 256)`, does not parse (`Expected ',' in @bounds but found RParen`).
+A range no value lies in, `@bounds(5, 1)`, is refused (since 2026-12-10):
+every proof from it would hold whatever it stated, and every value stored
+would stop the program (§9.11).
 
 ### 9.11 `@invariant`
 * **Syntax**: `@invariant(condition)`
@@ -1284,6 +1299,53 @@ for i in 0..100 {
     accumulator = accumulator + data[i];
 }
 ```
+
+**Empty proofs.** z3 proves two things about an invariant: that it holds
+when the loop is entered, and that an iteration which starts with it (and
+with the loop's condition) ends with it. If the facts one of those proofs
+starts from contradict each other, z3 accepts it whatever the invariant
+says - `@invariant(i == 99)` would pass as well - so it checks nothing.
+Since 2026-12-10 the compiler asks, after every proof it accepts, whether
+that happened, and if so prints a warning that names the facts that clash
+(z3's unsat core). For `let mut i: I64 = 20;` then `@invariant(i >= 20)`
+on `while i < 10 { ... }`, a loop that never runs:
+
+```text
+[Warning] Line 4: `@invariant(i >= 20)`: z3 accepted it, but the proof that each iteration keeps it is empty (the facts that clash: line 4: the loop's condition; line 3: the invariant, at the start of an iteration): ...
+```
+
+A `for` over an empty range (`for i in 5..2`) is another: the clash is
+`5 <= i <= 1, which no value satisfies`. The program is still accepted - the
+code runs only where those facts hold, which is never - but its fact in
+`--emit-guarantees` and `ydb verify` is `empty` (EMPTY PROOF), not `proved`.
+
+* An invariant that holds for every value of its variables' types
+  (`@invariant(true)`) is proved, and its fact says it states nothing about
+  the loop; its proofs still check that the loop's arithmetic stays in range.
+  This is a note, not a warning. (The proof on entry gives z3 a variable's
+  type only when its value on entry is not known, so `@invariant(i <=
+  9223372036854775807)` on an `I64` loop counter is not noted.)
+* `--explain-proofs` prints every invariant with the facts each proof used:
+
+  ```text
+  main, line 5: @invariant(i >= 0): proved
+    on entry: proved from: what is known of `i` here: 0 <= i <= 0
+    each iteration: proved from: line 6: `i = (i + 1)`; line 5: the loop's condition; line 4: the invariant, at the start of an iteration
+  ```
+
+* The questions for a whole program go to one run of z3, each in a scope of
+  its own and limited to 5,000,000 units of z3's work (`:rlimit`, which,
+  unlike a time limit, gives the same answer on every run). A question not
+  answered is said in the fact ("not decided"); it never reads as a proof
+  known not to be empty, and it changes nothing else.
+* A range no value lies in is refused where it is written, since every proof
+  from it would be empty: a `let`'s `@bounds(5, 1)`, `@elems(5, 2)`, and a
+  parameter's `@bounds(n + 1, n)`.
+* What it does not see: the conditions of `if`s around a loop are not facts
+  of its proofs, so a loop inside `if x > 5 { if x < 3 { ... } }` is proved or
+  refused as if they were not there, and its proofs are not empty.
+* On the SAT solver (`solver/`): 389 invariants, none empty, none undecided;
+  154 hold by themselves, all `@invariant(true)`.
 
 ### 9.12 `@tile` — **on a `kernel` only**
 * **Syntax**: `@tile(M, N, K)` immediately before a `kernel`.
@@ -6746,8 +6808,10 @@ The code the GPU runs (Y --emit-ptx for sm_89, then ptxas):
   RUN-TIME (an index under `@unsafe`, checked when the program runs), TESTED
   (the packed f32 GEMM, tested against the nest it replaces and not
   bit-identical to it), TRUSTED, NOT CHECKED (an index into a pointer whose
-  length the compiler does not know - in strict mode too), and UNVERIFIED (an
-  invariant `Y_ALLOW_UNVERIFIED_INVARIANTS` let through).
+  length the compiler does not know - in strict mode too), UNVERIFIED (an
+  invariant `Y_ALLOW_UNVERIFIED_INVARIANTS` let through), and EMPTY PROOF (an
+  invariant z3 accepted from facts that contradict each other, so it would
+  have accepted any invariant there; the report names the facts, §9.11).
 - **The facts come from the compiler.** `Y -g` embeds them in the program, so
   `verify` reports what the binary being debugged was built with.
   `Y prog.ysu --emit-guarantees` writes the same table as JSON; `verify` uses it

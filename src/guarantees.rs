@@ -20,6 +20,11 @@ pub enum Status {
     /// A machine-checked proof (z3, or the Rocq proofs) establishes it for
     /// this code.
     Proved,
+    /// z3 accepted the proof, but it is empty: the facts it starts from
+    /// contradict each other, so it would have held whatever it stated.
+    /// The code it covers runs only where those facts hold, so the proof is
+    /// not wrong; it checks nothing (the detail names the facts that clash).
+    Empty,
     /// The compiler checked it, and would have refused the program otherwise.
     Checked,
     /// It is checked when the program runs: a violation stops the program.
@@ -39,6 +44,7 @@ impl Status {
     pub fn name(self) -> &'static str {
         match self {
             Status::Proved => "proved",
+            Status::Empty => "empty",
             Status::Checked => "checked",
             Status::RunTime => "run-time",
             Status::Tested => "tested",

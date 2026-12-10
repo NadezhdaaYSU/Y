@@ -1,0 +1,17 @@
+$ Y only_param_bounds.ysu -o only_param_bounds   (999717b)
+      -> Successfully parsed 2 item(s).
+[!] clang failed:
+only_param_bounds.tmp.ll:69:13: error: use of undefined value '@__y_fact_fail'
+1 error generated.
+exit 1
+
+$ Y g40.ysu --emit-native -o g40n   (999717b)
+      -> Successfully parsed 2 item(s).
+Compilation Successful!
+$ ./g40n; echo $?
+40
+
+$ Y g40.ysu --emit-cpu   (999717b), the Rust it prints:
+pub fn g(m: i32) -> i32 {
+    return m;
+}

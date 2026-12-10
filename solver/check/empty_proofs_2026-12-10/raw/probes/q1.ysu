@@ -1,0 +1,8 @@
+fn main() -> I32 {
+    let mut s: I32 = 0;
+    @invariant(i >= 5)
+    for i in 5..2 {
+        s = s + i;
+    }
+    return s;
+}

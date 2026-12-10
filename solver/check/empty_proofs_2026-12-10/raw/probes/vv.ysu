@@ -1,0 +1,10 @@
+fn main() -> I64 {
+    let v: Vec<I64> = Vec::new();
+    v.push(4);
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < v.len() {
+        i = i + 1;
+    }
+    return i;
+}

@@ -844,6 +844,67 @@ pub fn cache_policy_sites(program: &Program) -> Vec<CachePolicySite> {
     sites
 }
 
+/// A parameter that carries `@bounds`, `@min_len` or `@elems`: a range every
+/// call must pass, which the LLVM backend proves or checks (at the call or on
+/// entry) and the type checker's proofs rest on.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ParamFactSite {
+    pub function: String,
+    pub param: String,
+    pub fact: &'static str,
+    pub line: usize,
+}
+
+/// Every parameter fact in `program`, in functions, methods, kernels and
+/// modules.
+pub fn param_fact_sites(program: &Program) -> Vec<ParamFactSite> {
+    fn params(function: &str, ps: &[Param], sites: &mut Vec<ParamFactSite>) {
+        for p in ps {
+            let facts = [
+                ("@bounds", p.bounds.is_some()),
+                ("@min_len", p.vec_facts.as_ref().is_some_and(|v| v.min_len.is_some())),
+                ("@elems", p.vec_facts.as_ref().is_some_and(|v| v.elems.is_some())),
+            ];
+            for (fact, present) in facts {
+                if present {
+                    sites.push(ParamFactSite { function: function.to_string(), param: p.name.clone(), fact, line: p.span.line });
+                }
+            }
+        }
+    }
+    fn items(its: &[Item], sites: &mut Vec<ParamFactSite>) {
+        for item in its {
+            match item {
+                Item::Func(f) => params(&f.name, &f.params, sites),
+                Item::Kernel(k) => params(&k.name, &k.params, sites),
+                Item::Impl(b) => {
+                    for m in &b.methods {
+                        params(&m.name, &m.params, sites);
+                    }
+                }
+                Item::Module(m) => items(&m.items, sites),
+                _ => {}
+            }
+        }
+    }
+    let mut sites = Vec::new();
+    items(&program.items, &mut sites);
+    sites
+}
+
+/// The refusal a backend that does not check parameter facts gives. Before
+/// it, `--emit-cpu` and `--emit-native` dropped a parameter's `@bounds`
+/// without a word: `g(40)` into `@bounds(0, 9) m` returned 40.
+pub fn param_fact_refusal(backend: &str, site: &ParamFactSite) -> String {
+    format!(
+        "[{}] `{}` on parameter `{}` of `{}` (line {}) is not checked by this target: only the \
+         LLVM backend (the default, and --jit) proves or checks what a call passes, so the \
+         function would run on values outside it and nothing would say so. Compile with the \
+         LLVM backend, or remove the fact from code built for this target.",
+        backend, site.fact, site.param, site.function, site.line
+    )
+}
+
 /// The refusal a backend other than PTX gives for a `@cache_policy` site.
 ///
 /// One message for every such backend: the reason is the same everywhere (no
