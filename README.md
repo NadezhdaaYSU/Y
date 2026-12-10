@@ -19,7 +19,7 @@ conditions. What does not work is listed as carefully as what does.
 | **A machine-checked proof of that inference path.** Coq theorems: every valid execution of a decode step gives the same next token and cache rows, for Qwen2.5 0.5B to 7B; and a row of a ragged (left-padded) batch decodes as its prompt alone. | Proved, conditional on a stated trust boundary (for ragged batches, also on the run's values being finite). The model, each prefill row included, is checked against the code bit for bit on a Zen 5 CPU, a Xeon and a Tesla T4. | [what is proved and assumed](docs/exact_decode_theorem.md) |
 | **GPU kernels at vendor-library speed.** Tensor-core GEMMs written in Y. | Measured on one RTX 4070 Ti SUPER: FP32 0.96–1.20x cuBLAS, bit-identical to an in-order `fmaf` reference (on a Tesla T4 0.96–1.20x where its tiles fill the SMs, 0.23–2.6x where they do not); FP16 0.99–1.50x; BF16 0.93–1.51x; int8 1.03x cuBLASLt at 4096³. Where Y loses is measured too. | [GPU backend](NOTEBOOK.md#gpu-nvidia-ptx-backend), [where it loses](NOTEBOOK.md#where-the-gpu-backend-loses) |
 | **Kernels with proofs.** Coq proofs of what a kernel's schedule and value are, tied to the emitted code; a PTX-to-SASS translation validator. | 30 proof files, none admitted, checked in the test suite. Each proof says what it does not cover. | [proof inventory](docs/exact_decode_proof_inventory.md), [proof-carrying kernels](docs/proof_carrying_kernels.md), [translation validation](docs/ptxas_translation_validation.md) |
-| **Safety checks at compile time.** `@safe` blocks, `@invariant`s discharged by Z3, interval arithmetic, exactly-once async tokens, `@ZeroDrift` exact accumulation. | Real; a check that cannot be discharged is an error. | [safety and verification](NOTEBOOK.md#safety-and-verification) |
+| **Safety checks at compile time.** `@safe` blocks, `@invariant`s discharged by Z3, interval arithmetic, exactly-once async tokens, `@ZeroDrift` exact accumulation. | Real; a check that cannot be discharged is an error, and a proof that would pass whatever it said is reported, with the lines to blame ([below](#proofs-that-check-nothing)). | [safety and verification](NOTEBOOK.md#safety-and-verification) |
 | **Zero-knowledge circuits.** R1CS and Groth16, interoperating with circom and snarkjs, plus a circom 2.x front end. | Compiles circomlib 31/31 and circom-ecdsa 17/17. Needs `--features zk`. | [ZK backend](NOTEBOOK.md#zero-knowledge-backend-r1cs--groth16), [circom front end](docs/circom_frontend.md) |
 | **A CPU JIT** for ordinary Y host functions, embeddable from Rust, C and Python. | Real on Linux x86-64, through LLVM ORC. | [CPU JIT](docs/cpu_jit.md) |
 | **Source-level debugging** of host programs in gdb and of GPU kernels in cuda-gdb. | Real. | [debugging](NOTEBOOK.md#debugging-y-programs) |
@@ -60,6 +60,45 @@ so its tokens are not the bf16 model's: the claim is "deterministic", not
 "identical to bf16". Accuracy is measured in
 [bit-identical decode](docs/bit_identical_decode.md). More in
 [`python/README.md`](python/README.md).
+
+## Proofs that check nothing
+
+A proof can pass for the wrong reason. If the facts it starts from
+contradict each other, Z3 accepts it whatever the invariant says:
+`@invariant(i == 99)` would pass too. After every proof Z3 accepts, the
+compiler checks for this and names the lines that clash:
+
+```ysu
+fn main() -> I64 {
+    let mut i: I64 = 20;
+    @invariant(i >= 20)
+    while i < 10 {        // never runs: i starts at 20
+        i = i + 1;
+    }
+    return i;
+}
+```
+
+```text
+$ ./target/release/Y loop.ysu --explain-proofs
+[Warning] Line 4: `@invariant(i >= 20)`: z3 accepted it, but the proof that each iteration keeps it is empty (the facts that clash: line 3: the invariant, at the start of an iteration; line 4: the loop's condition): ...
+main, line 4: @invariant(i >= 20): EMPTY PROOF
+  on entry: proved from: what is known of `i` here: 20 <= i <= 20
+  each iteration: EMPTY: the facts that clash: line 3: the invariant, at the start of an iteration; line 4: the loop's condition
+```
+
+- `--explain-proofs` lists, for every invariant, the lines each proof used.
+- `ydb verify` and `--emit-guarantees` mark such a proof EMPTY PROOF, not
+  PROVED. An invariant true for every value (`@invariant(true)`) gets a note
+  that it says nothing about its loop.
+- A range no value lies in, such as `@bounds(5, 1)`, is refused where it is
+  written.
+- It does not see the conditions of `if`s around a loop: they are not facts
+  of the loop's proofs.
+
+On the SAT solver in [`solver/`](solver/README.md), none of its 389
+invariant proofs is empty. Details: [the manual, 9.11](docs/y_language_documentation.md#911-invariant),
+[the record](solver/check/empty_proofs_2026-12-10/README.md).
 
 ## Backends
 

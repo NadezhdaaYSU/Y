@@ -1311,7 +1311,7 @@ that happened, and if so prints a warning that names the facts that clash
 on `while i < 10 { ... }`, a loop that never runs:
 
 ```text
-[Warning] Line 4: `@invariant(i >= 20)`: z3 accepted it, but the proof that each iteration keeps it is empty (the facts that clash: line 4: the loop's condition; line 3: the invariant, at the start of an iteration): ...
+[Warning] Line 4: `@invariant(i >= 20)`: z3 accepted it, but the proof that each iteration keeps it is empty (the facts that clash: line 3: the invariant, at the start of an iteration; line 4: the loop's condition): ...
 ```
 
 A `for` over an empty range (`for i in 5..2`) is another: the clash is
@@ -1330,7 +1330,7 @@ code runs only where those facts hold, which is never - but its fact in
   ```text
   main, line 5: @invariant(i >= 0): proved
     on entry: proved from: what is known of `i` here: 0 <= i <= 0
-    each iteration: proved from: line 6: `i = (i + 1)`; line 5: the loop's condition; line 4: the invariant, at the start of an iteration
+    each iteration: proved from: line 4: the invariant, at the start of an iteration; line 5: the loop's condition; line 6: `i = (i + 1)`
   ```
 
 * The questions for a whole program go to one run of z3, each in a scope of
