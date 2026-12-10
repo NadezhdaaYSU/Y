@@ -289,6 +289,43 @@ as the least literal, a formula with no variables stopped at a check: the
 solver decides the unused variable 0 there, as it always has
 (`check/vec_facts_2026-12-09/`).
 
+## On 4 cores: `portfolio.sh`
+
+```sh
+solver/portfolio.sh PROBLEM.smt2 WORKDIR   # bvblast and cdcl beside it, or NTFH_BIN
+```
+
+SMT-COMP gives each run 4 cores; `cdcl` uses one. `portfolio.sh` runs
+`bvblast` once, then three copies of `cdcl` at once, and the first answer
+wins. The copies are setting 0 (the search as it is), setting 0 on the
+CNF of `bvblast -raw` (no word-level rules), and setting 1, which is
+`cdcl`'s optional third argument and starts in a stable phase. The others
+are then killed, each as a process group. It prints `sat`, `unsat` or
+`unknown`, and `WORKDIR/winner.txt` names the winner's CNF, map, proof and
+output, so the answer is checked as any other: the proof by `lrat_check`,
+the model read back through the winner's own map. Each copy but the first
+is held to 1,400,000 KB of address space, and a CNF over 100 MB gets the
+first copy alone. With no answer it exits with the first copy's exit code
+(137 when it was killed, as by running out of memory). NTFH_SETTINGS,
+NTFH_HELPER_KB and NTFH_SOLO_BYTES change these.
+
+Measured on 513 problems (the 499 of the ties record and the 147 the full
+run missed) under the race's limits, 4 jobs at once, 4 cores each: one
+copy answered 366, three copies 380 (17 more, 3 fewer), four copies
+("0 raw 1 4") 375. Every proof and every model was checked, with no wrong
+answer. The copies slow each other: where copy 0 won, it took 1.29 times
+as long (median). The other 2,027 files are not measured.
+
+Tests (`tests/cdcl.rs`): setting 0 prints the same bytes and proof as no
+setting, setting 1 changes the search on 16 of 16 problems with every
+answer checked, and other settings are refused. With the real `bvblast`
+and `cdcl`, each answer is checked on the winner's own files. With
+stand-in scripts, the tests check that the first answer wins at once,
+that the losers (a raw copy's `bvblast -raw` too) are stopped, that only
+the first copy is unlimited, that failing copies do not end the race, the
+exit codes with no answer, the CNF size above which one copy runs alone,
+and the defaults. Record, breaks and scripts: `check/qf_bv_portfolio_2026-12-09/`.
+
 ## Speed against CaDiCaL
 
 (The solver of commit 4d7c5de, before lucky phases, simplification and

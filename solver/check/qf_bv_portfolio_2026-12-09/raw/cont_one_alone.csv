@@ -1,0 +1,7 @@
+file,family,status,ours,ours_s,setting,vars,clauses,check,bitwuzla_machbv,bitwuzla,cvc5,start
+non-incremental/QF_BV/Sage2/bench_15096.smt2,Sage2,sat,sat,9.509,0,168574,699402,model ok,sat,sat,sat,2026-12-09 20:44:22
+non-incremental/QF_BV/mcm/11.smt2,mcm,unsat,unsat,11.723,0,32603,135715,proof ok,unsat,unsat,unsat,2026-12-09 20:44:31
+non-incremental/QF_BV/float/sin2.c.125.smt2,float,unknown,sat,11.51,0,6005295,27452924,model ok,memout,timeout,timeout,2026-12-09 20:44:44
+non-incremental/QF_BV/Sage2/bench_3712.smt2,Sage2,sat,sat,8.971,0,168508,699113,model ok,sat,sat,sat,2026-12-09 20:45:19
+non-incremental/QF_BV/mcm/49.smt2,mcm,unsat,unsat,26.586,0,46679,195569,proof ok,unsat,unsat,unsat,2026-12-09 20:45:28
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g19.smt2,20210312-Bouvier,sat,sat,9.008,0,1823200,7155853,model ok,sat,sat,timeout,2026-12-09 20:45:56

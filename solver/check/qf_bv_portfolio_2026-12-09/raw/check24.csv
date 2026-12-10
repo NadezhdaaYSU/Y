@@ -1,0 +1,145 @@
+file,setting,answer,conflicts,check
+2019-Wolf-fmbench__2019A__picorv32_mutCY_QF_BV_NONINCR.smt2.cnf,none,sat,94625,
+2019-Wolf-fmbench__2019A__picorv32_mutCY_QF_BV_NONINCR.smt2.cnf,0,sat,94625,
+2019-Wolf-fmbench__2019A__picorv32_mutCY_QF_BV_NONINCR.smt2.cnf,1,exit124,,
+2019-Wolf-fmbench__2019A__picorv32_mutCY_QF_BV_NONINCR.smt2.cnf,2,sat,19429,
+2019-Wolf-fmbench__2019A__picorv32_mutCY_QF_BV_NONINCR.smt2.cnf,3,sat,21045,
+2019-Wolf-fmbench__2019A__picorv32_mutCY_QF_BV_NONINCR.smt2.cnf,4,exit124,,
+20210312-Bouvier__vlsat3_g16.smt2.cnf,none,sat,0,
+20210312-Bouvier__vlsat3_g16.smt2.cnf,0,sat,0,
+20210312-Bouvier__vlsat3_g16.smt2.cnf,1,sat,0,
+20210312-Bouvier__vlsat3_g16.smt2.cnf,2,sat,0,
+20210312-Bouvier__vlsat3_g16.smt2.cnf,3,sat,0,
+20210312-Bouvier__vlsat3_g16.smt2.cnf,4,sat,0,
+20210312-Bouvier__vlsat3_g44.smt2.cnf,none,sat,7,
+20210312-Bouvier__vlsat3_g44.smt2.cnf,0,sat,7,
+20210312-Bouvier__vlsat3_g44.smt2.cnf,1,sat,20027,
+20210312-Bouvier__vlsat3_g44.smt2.cnf,2,sat,858181,
+20210312-Bouvier__vlsat3_g44.smt2.cnf,3,sat,144248,
+20210312-Bouvier__vlsat3_g44.smt2.cnf,4,exit124,,
+20221214-p4dfa-XiaoqiChen__StringMatching__string1x8.6._bit8_na6_nr3_paired.smt2.cnf,none,sat,211500,
+20221214-p4dfa-XiaoqiChen__StringMatching__string1x8.6._bit8_na6_nr3_paired.smt2.cnf,0,sat,211500,
+20221214-p4dfa-XiaoqiChen__StringMatching__string1x8.6._bit8_na6_nr3_paired.smt2.cnf,1,sat,463777,
+20221214-p4dfa-XiaoqiChen__StringMatching__string1x8.6._bit8_na6_nr3_paired.smt2.cnf,2,sat,683625,
+20221214-p4dfa-XiaoqiChen__StringMatching__string1x8.6._bit8_na6_nr3_paired.smt2.cnf,3,sat,236737,
+20221214-p4dfa-XiaoqiChen__StringMatching__string1x8.6._bit8_na6_nr3_paired.smt2.cnf,4,sat,1089086,
+20230221-oisc-gurtner__SRAI-SAFE-20-20.smt2.cnf,none,unsat,103058,proof ok
+20230221-oisc-gurtner__SRAI-SAFE-20-20.smt2.cnf,0,unsat,103058,proof ok
+20230221-oisc-gurtner__SRAI-SAFE-20-20.smt2.cnf,1,unsat,139374,proof ok
+20230221-oisc-gurtner__SRAI-SAFE-20-20.smt2.cnf,2,unsat,94927,proof ok
+20230221-oisc-gurtner__SRAI-SAFE-20-20.smt2.cnf,3,unsat,101023,proof ok
+20230221-oisc-gurtner__SRAI-SAFE-20-20.smt2.cnf,4,unsat,66298,proof ok
+Sage2__bench_15604.smt2.cnf,none,unsat,175431,proof ok
+Sage2__bench_15604.smt2.cnf,0,unsat,175431,proof ok
+Sage2__bench_15604.smt2.cnf,1,unsat,194454,proof ok
+Sage2__bench_15604.smt2.cnf,2,unsat,211108,proof ok
+Sage2__bench_15604.smt2.cnf,3,unsat,189202,proof ok
+Sage2__bench_15604.smt2.cnf,4,unsat,177614,proof ok
+Sage2__bench_3470.smt2.cnf,none,sat,185850,
+Sage2__bench_3470.smt2.cnf,0,sat,185850,
+Sage2__bench_3470.smt2.cnf,1,sat,23698,
+Sage2__bench_3470.smt2.cnf,2,sat,64381,
+Sage2__bench_3470.smt2.cnf,3,sat,47441,
+Sage2__bench_3470.smt2.cnf,4,sat,19248,
+asp__Fastfood__a7.3.5.tweaked.4.asp.smt2.cnf,none,sat,23153,
+asp__Fastfood__a7.3.5.tweaked.4.asp.smt2.cnf,0,sat,23153,
+asp__Fastfood__a7.3.5.tweaked.4.asp.smt2.cnf,1,sat,11101,
+asp__Fastfood__a7.3.5.tweaked.4.asp.smt2.cnf,2,sat,18082,
+asp__Fastfood__a7.3.5.tweaked.4.asp.smt2.cnf,3,sat,10126,
+asp__Fastfood__a7.3.5.tweaked.4.asp.smt2.cnf,4,sat,8524,
+asp__TravellingSalesperson__dom_rand_70_300_1155482584_3.lp.smt2.cnf,none,sat,140990,
+asp__TravellingSalesperson__dom_rand_70_300_1155482584_3.lp.smt2.cnf,0,sat,140990,
+asp__TravellingSalesperson__dom_rand_70_300_1155482584_3.lp.smt2.cnf,1,sat,179256,
+asp__TravellingSalesperson__dom_rand_70_300_1155482584_3.lp.smt2.cnf,2,sat,184629,
+asp__TravellingSalesperson__dom_rand_70_300_1155482584_3.lp.smt2.cnf,3,sat,141067,
+asp__TravellingSalesperson__dom_rand_70_300_1155482584_3.lp.smt2.cnf,4,exit124,,
+asp__WeightBoundedDominatingSet__rand_100_400_1159666138_7.lp.smt2.cnf,none,sat,137015,
+asp__WeightBoundedDominatingSet__rand_100_400_1159666138_7.lp.smt2.cnf,0,sat,137015,
+asp__WeightBoundedDominatingSet__rand_100_400_1159666138_7.lp.smt2.cnf,1,sat,94967,
+asp__WeightBoundedDominatingSet__rand_100_400_1159666138_7.lp.smt2.cnf,2,sat,115793,
+asp__WeightBoundedDominatingSet__rand_100_400_1159666138_7.lp.smt2.cnf,3,sat,112283,
+asp__WeightBoundedDominatingSet__rand_100_400_1159666138_7.lp.smt2.cnf,4,sat,80712,
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,none,unsat,96261,proof ok
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,0,unsat,96261,proof ok
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,1,unsat,41975,proof ok
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,2,unsat,30179,proof ok
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,3,unsat,67079,proof ok
+bruttomesso__core__ext_con_040_256_1024.smt2.cnf,4,unsat,182288,proof ok
+bruttomesso__lfsr__lfsr_004_127_048.smt2.cnf,none,unsat,12582,proof ok
+bruttomesso__lfsr__lfsr_004_127_048.smt2.cnf,0,unsat,12582,proof ok
+bruttomesso__lfsr__lfsr_004_127_048.smt2.cnf,1,unsat,23656,proof ok
+bruttomesso__lfsr__lfsr_004_127_048.smt2.cnf,2,unsat,15232,proof ok
+bruttomesso__lfsr__lfsr_004_127_048.smt2.cnf,3,unsat,23302,proof ok
+bruttomesso__lfsr__lfsr_004_127_048.smt2.cnf,4,unsat,11277,proof ok
+calypto__problem_22.smt2.cnf,none,unsat,2087391,proof ok
+calypto__problem_22.smt2.cnf,0,unsat,2087391,proof ok
+calypto__problem_22.smt2.cnf,1,unsat,2380575,proof ok
+calypto__problem_22.smt2.cnf,2,unsat,1742635,proof ok
+calypto__problem_22.smt2.cnf,3,unsat,1693004,proof ok
+calypto__problem_22.smt2.cnf,4,unsat,2461311,proof ok
+float__div.c.50.smt2.cnf,none,sat,32580,
+float__div.c.50.smt2.cnf,0,sat,32580,
+float__div.c.50.smt2.cnf,1,sat,17332,
+float__div.c.50.smt2.cnf,2,sat,26351,
+float__div.c.50.smt2.cnf,3,sat,46086,
+float__div.c.50.smt2.cnf,4,sat,26532,
+float__sine.4.0.i.smt2.cnf,none,unsat,20243,proof ok
+float__sine.4.0.i.smt2.cnf,0,unsat,20243,proof ok
+float__sine.4.0.i.smt2.cnf,1,unsat,13626,proof ok
+float__sine.4.0.i.smt2.cnf,2,unsat,9999,proof ok
+float__sine.4.0.i.smt2.cnf,3,unsat,7438,proof ok
+float__sine.4.0.i.smt2.cnf,4,unsat,25945,proof ok
+float__sine.6.0.i.smt2.cnf,none,unsat,20243,proof ok
+float__sine.6.0.i.smt2.cnf,0,unsat,20243,proof ok
+float__sine.6.0.i.smt2.cnf,1,unsat,13626,proof ok
+float__sine.6.0.i.smt2.cnf,2,unsat,9999,proof ok
+float__sine.6.0.i.smt2.cnf,3,unsat,7438,proof ok
+float__sine.6.0.i.smt2.cnf,4,unsat,25945,proof ok
+log-slicing__bvurem_13.smt2.cnf,none,unsat,1012514,proof ok
+log-slicing__bvurem_13.smt2.cnf,0,unsat,1012514,proof ok
+log-slicing__bvurem_13.smt2.cnf,1,unsat,1066097,proof ok
+log-slicing__bvurem_13.smt2.cnf,2,unsat,990070,proof ok
+log-slicing__bvurem_13.smt2.cnf,3,unsat,954362,proof ok
+log-slicing__bvurem_13.smt2.cnf,4,unsat,1051453,proof ok
+mcm__03.smt2.cnf,none,sat,25522,
+mcm__03.smt2.cnf,0,sat,25522,
+mcm__03.smt2.cnf,1,sat,17825,
+mcm__03.smt2.cnf,2,sat,12645,
+mcm__03.smt2.cnf,3,sat,26605,
+mcm__03.smt2.cnf,4,sat,76905,
+mcm__11.smt2.cnf,none,unsat,85503,proof ok
+mcm__11.smt2.cnf,0,unsat,85503,proof ok
+mcm__11.smt2.cnf,1,unsat,94468,proof ok
+mcm__11.smt2.cnf,2,unsat,88655,proof ok
+mcm__11.smt2.cnf,3,unsat,89245,proof ok
+mcm__11.smt2.cnf,4,unsat,92027,proof ok
+mcm__156.smt2.cnf,none,sat,128815,
+mcm__156.smt2.cnf,0,sat,128815,
+mcm__156.smt2.cnf,1,sat,93815,
+mcm__156.smt2.cnf,2,sat,2612,
+mcm__156.smt2.cnf,3,sat,158369,
+mcm__156.smt2.cnf,4,sat,64067,
+pspace__shift1add.19970.smt2.cnf,none,unsat,17670,proof ok
+pspace__shift1add.19970.smt2.cnf,0,unsat,17670,proof ok
+pspace__shift1add.19970.smt2.cnf,1,unsat,16671,proof ok
+pspace__shift1add.19970.smt2.cnf,2,unsat,21671,proof ok
+pspace__shift1add.19970.smt2.cnf,3,unsat,16671,proof ok
+pspace__shift1add.19970.smt2.cnf,4,unsat,6902,proof ok
+pspace__shift1add.23958.smt2.cnf,none,unsat,22187,proof ok
+pspace__shift1add.23958.smt2.cnf,0,unsat,22187,proof ok
+pspace__shift1add.23958.smt2.cnf,1,unsat,21188,proof ok
+pspace__shift1add.23958.smt2.cnf,2,unsat,26188,proof ok
+pspace__shift1add.23958.smt2.cnf,3,unsat,21188,proof ok
+pspace__shift1add.23958.smt2.cnf,4,unsat,16138,proof ok
+sage__app2__bench_367.smt2.cnf,none,unsat,117020,proof ok
+sage__app2__bench_367.smt2.cnf,0,unsat,117020,proof ok
+sage__app2__bench_367.smt2.cnf,1,unsat,103280,proof ok
+sage__app2__bench_367.smt2.cnf,2,unsat,105339,proof ok
+sage__app2__bench_367.smt2.cnf,3,unsat,110940,proof ok
+sage__app2__bench_367.smt2.cnf,4,unsat,115513,proof ok
+spear__samba_v3.0.24__bin_libsmbsharemodes_vc4310.smt2.cnf,none,sat,607,
+spear__samba_v3.0.24__bin_libsmbsharemodes_vc4310.smt2.cnf,0,sat,607,
+spear__samba_v3.0.24__bin_libsmbsharemodes_vc4310.smt2.cnf,1,sat,1117,
+spear__samba_v3.0.24__bin_libsmbsharemodes_vc4310.smt2.cnf,2,sat,876,
+spear__samba_v3.0.24__bin_libsmbsharemodes_vc4310.smt2.cnf,3,sat,278,
+spear__samba_v3.0.24__bin_libsmbsharemodes_vc4310.smt2.cnf,4,sat,2749,

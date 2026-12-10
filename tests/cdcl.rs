@@ -817,3 +817,391 @@ fn a_moved_watch_goes_to_the_end_of_its_list() {
     let median = (sorted[7] + sorted[8]) / 2;
     assert!(median <= 16_000, "median {median} conflicts, more than 16,000: {counts:?}");
 }
+
+/// The clauses of a DIMACS file, and its number of variables.
+fn read_cnf(path: &Path) -> (usize, Vec<Vec<i64>>) {
+    let text = std::fs::read_to_string(path).unwrap();
+    let mut nv = 0usize;
+    let mut clauses: Vec<Vec<i64>> = Vec::new();
+    let mut cur: Vec<i64> = Vec::new();
+    for line in text.lines() {
+        if let Some(h) = line.strip_prefix("p cnf ") {
+            nv = h.split_whitespace().next().unwrap().parse().unwrap();
+        } else if !line.starts_with('c') {
+            for t in line.split_whitespace() {
+                let x: i64 = t.parse().unwrap();
+                if x == 0 {
+                    clauses.push(std::mem::take(&mut cur));
+                } else {
+                    cur.push(x);
+                }
+            }
+        }
+    }
+    (nv, clauses)
+}
+
+/// The model in cdcl's output: for each variable 1..=nv, 1 if true, -1 if
+/// false. Panics unless every variable is there exactly once.
+fn model_of(out: &str, nv: usize) -> Vec<i8> {
+    let mut value = vec![0i8; nv + 1];
+    for t in out.lines().filter(|l| l.starts_with('v')).flat_map(|l| l.split_whitespace().skip(1)) {
+        let x: i64 = t.parse().unwrap();
+        if x != 0 {
+            let v = x.unsigned_abs() as usize;
+            assert!(v <= nv && value[v] == 0, "variable {v} out of range or twice in the model");
+            value[v] = if x > 0 { 1 } else { -1 };
+        }
+    }
+    assert!(value[1..].iter().all(|&b| b != 0), "a variable missing from the model");
+    value
+}
+
+/// Check a cdcl answer on the CNF `cnf`: a model true in every clause, or a
+/// proof the checker accepts. Panics on anything else.
+fn check_answer(code: Option<i32>, out: &str, cnf: &Path, proof: &Path) -> Answer {
+    match code {
+        Some(10) => {
+            assert!(out.contains("s SATISFIABLE"), "{out}");
+            let (nv, clauses) = read_cnf(cnf);
+            let value = model_of(out, nv);
+            for c in &clauses {
+                assert!(
+                    c.iter().any(|&x| value[x.unsigned_abs() as usize] == if x > 0 { 1 } else { -1 }),
+                    "clause {c:?} false in the model"
+                );
+            }
+            Answer::Sat
+        }
+        Some(20) => {
+            assert!(out.contains("s UNSATISFIABLE"), "{out}");
+            let r = Command::new(checker()).arg(cnf).arg(proof).output().unwrap();
+            assert_eq!(r.status.code(), Some(0), "the proof did not check: {}", String::from_utf8_lossy(&r.stdout));
+            Answer::Unsat
+        }
+        other => panic!("exit {other:?}: {out}"),
+    }
+}
+
+fn conflicts_of(out: &str) -> u64 {
+    out.lines()
+        .find_map(|l| l.strip_prefix("c conflicts "))
+        .and_then(|t| t.split_whitespace().next())
+        .and_then(|t| t.parse().ok())
+        .unwrap_or_else(|| panic!("no conflict count: {out}"))
+}
+
+/// cdcl's optional third argument, the setting the portfolio
+/// (`solver/portfolio.sh`) gives each copy: 0, or none, is the search as it
+/// always was, and 1 starts in a stable phase instead of a focused one.
+/// Here 8 problems shaped like Sage2 (SAT) and 8 minXOR problems (UNSAT),
+/// blasted by `bvblast`: with no setting and with 0 cdcl must print the same
+/// bytes and write the same proof; with 1 every answer is checked as any
+/// other (the model against every clause, the proof by the checker), and the
+/// search must differ (another conflict count) on at least 12 of the 16
+/// (16 when this test was written). Any other setting is refused.
+#[test]
+fn a_setting_starts_the_search_elsewhere_and_is_checked_the_same() {
+    let bvblast = build("bvblast");
+    let mut differ = 0;
+    for k in 1..=16u64 {
+        let smt = if k <= 8 {
+            sage_like(&mut Rng(0x5bd1_e995_7f4a_7c15 ^ k), 48, 90, 300, 400)
+        } else {
+            minxor_problem(&mut Rng(0x2545_f491_4f6c_dd1d ^ (k + 100)), 9 + (k % 2) as u32, 2)
+        };
+        let dir = pinned::scratch("cdcl_setting");
+        let (f, cnf) = (dir.join("f.smt2"), dir.join("f.cnf"));
+        std::fs::write(&f, &smt).unwrap();
+        let r = Command::new(&bvblast).arg(&f).arg(&cnf).output().unwrap();
+        assert!(r.status.success(), "bvblast: {}", String::from_utf8_lossy(&r.stdout));
+        let mut runs = Vec::new();
+        for setting in [None, Some("0"), Some("1")] {
+            let proof = dir.join(format!("p{}.lrat", setting.unwrap_or("n")));
+            let mut cmd = Command::new(solver());
+            cmd.arg(&cnf).arg(&proof);
+            if let Some(s) = setting {
+                cmd.arg(s);
+            }
+            let r = cmd.output().unwrap();
+            let out = String::from_utf8_lossy(&r.stdout).to_string();
+            let answer = check_answer(r.status.code(), &out, &cnf, &proof);
+            assert_eq!(answer, if k <= 8 { Answer::Sat } else { Answer::Unsat }, "problem {k}");
+            runs.push((out, std::fs::read(&proof).unwrap()));
+        }
+        assert_eq!(runs[0].0, runs[1].0, "problem {k}: setting 0 printed other bytes than no setting");
+        assert!(runs[0].1 == runs[1].1, "problem {k}: setting 0 wrote another proof than no setting");
+        if conflicts_of(&runs[2].0) != conflicts_of(&runs[1].0) {
+            differ += 1;
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+    assert!(differ >= 12, "setting 1 searched differently on only {differ} of 16 problems");
+
+    let dir = pinned::scratch("cdcl_setting_refused");
+    let cnf = dir.join("f.cnf");
+    std::fs::write(&cnf, "p cnf 2 2\n1 2 0\n-1 0\n").unwrap();
+    let proof = dir.join("p.lrat");
+    for bad in [&["2"][..], &["9"], &["01"], &["a"], &[""], &["-1"], &["0", "1"]] {
+        let r = Command::new(solver()).arg(&cnf).arg(&proof).args(bad).output().unwrap();
+        let out = String::from_utf8_lossy(&r.stdout);
+        assert_eq!(r.status.code(), Some(2), "setting {bad:?} not refused: {out}");
+        assert!(out.contains("usage"), "setting {bad:?}: {out}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A folder holding the bvblast and cdcl under test, for `portfolio.sh`.
+fn portfolio_bin() -> &'static Path {
+    static DIR: OnceLock<PathBuf> = OnceLock::new();
+    DIR.get_or_init(|| {
+        let dir = pinned::scratch("portfolio_bin");
+        std::fs::copy(build("bvblast"), dir.join("bvblast")).unwrap();
+        std::fs::copy(solver(), dir.join("cdcl")).unwrap();
+        dir
+    })
+}
+
+/// Run `solver/portfolio.sh` on `smt` in `work` with `bin` as NTFH_BIN and
+/// `env` set: (exit code, what it printed, seconds).
+fn run_portfolio(bin: &Path, smt: &Path, work: &Path, env: &[(&str, &str)]) -> (Option<i32>, String, f64) {
+    let mut cmd = Command::new("bash");
+    cmd.arg(pinned::repo().join("solver/portfolio.sh")).arg(smt).arg(work).env("NTFH_BIN", bin);
+    for (k, v) in env {
+        cmd.env(k, v);
+    }
+    let t = std::time::Instant::now();
+    let r = cmd.output().unwrap();
+    (r.status.code(), String::from_utf8_lossy(&r.stdout).to_string(), t.elapsed().as_secs_f64())
+}
+
+/// The winner's line of `portfolio.sh`: setting, CNF, map, proof, output.
+fn winner(work: &Path) -> Vec<String> {
+    let w = std::fs::read_to_string(work.join("winner.txt")).unwrap();
+    let w: Vec<String> = w.split_whitespace().map(String::from).collect();
+    assert_eq!(w.len(), 5, "winner.txt: {w:?}");
+    w
+}
+
+/// Each declared constant's value in a model, read back through a map of
+/// bvblast (a line per constant: width, 0 for a Bool, the literal of each
+/// bit, bit 0 first, then its name).
+fn values_through_map(out: &str, map: &Path, nv: usize) -> std::collections::HashMap<String, u64> {
+    let model = model_of(out, nv);
+    let truth = |x: i64| model[x.unsigned_abs() as usize] == if x > 0 { 1 } else { -1 };
+    let mut values = std::collections::HashMap::new();
+    for line in std::fs::read_to_string(map).unwrap().lines() {
+        let t: Vec<&str> = line.split_whitespace().collect();
+        let w: usize = t[0].parse().unwrap();
+        let bits = w.max(1);
+        let mut v = 0u64;
+        for (j, lit) in t[1..=bits].iter().enumerate() {
+            if truth(lit.parse().unwrap()) {
+                v |= 1 << j;
+            }
+        }
+        values.insert(t[bits + 1].to_string(), v);
+    }
+    values
+}
+
+/// `solver/portfolio.sh` with the real bvblast and cdcl: bvblast once, then
+/// copies of cdcl ("0 raw 1" unless NTFH_SETTINGS says otherwise), the
+/// first answer winning. Its answer must come with the winner's own files
+/// (`winner.txt`): an unsat proof that the checker accepts on the winner's
+/// CNF, a model that, read back through the winner's map, gives the one
+/// solution (x 3 = 0x51 and x + y = 0 at 8 bits: x = 27, y = 229). The raw
+/// copy has a CNF and a map of its own (bvblast -raw), so a proof or a model
+/// paired with the other copies' files would fail here. Helpers limited to
+/// 1,000 KB of address space cannot run at all, and the main copy, never
+/// limited, must still answer.
+#[test]
+fn the_portfolio_answers_with_the_winners_own_files() {
+    let bin = portfolio_bin();
+    let dir = pinned::scratch("portfolio_real");
+    let sat = dir.join("sat.smt2");
+    std::fs::write(
+        &sat,
+        "(set-logic QF_BV)\n(declare-fun x () (_ BitVec 8))\n(declare-fun y () (_ BitVec 8))\n\
+         (assert (= (bvmul x #x03) #x51))\n(assert (= (bvadd x y) #x00))\n(check-sat)\n",
+    )
+    .unwrap();
+    let unsat = dir.join("unsat.smt2");
+    std::fs::write(&unsat, minxor_problem(&mut Rng(0x2545_f491_4f6c_dd1d ^ 7), 9, 2)).unwrap();
+    let cases: [(&[(&str, &str)], &str, &str); 5] = [
+        (&[], "", ""),
+        (&[("NTFH_SETTINGS", "raw")], "raw", "r0"),
+        (&[("NTFH_SETTINGS", "1")], "1", "f"),
+        (&[("NTFH_SETTINGS", "0 raw")], "", ""),
+        (&[("NTFH_HELPER_KB", "1000")], "0", "f"),
+    ];
+    for (n, (env, want_setting, want_files)) in cases.iter().enumerate() {
+        for (k, problem) in [&sat, &unsat].into_iter().enumerate() {
+            let work = dir.join(format!("w{n}_{k}"));
+            let (code, out, _) = run_portfolio(bin, problem, &work, env);
+            let w = winner(&work);
+            if !want_setting.is_empty() {
+                assert_eq!(w[0], *want_setting, "case {n}: winner {w:?}");
+                assert_eq!(w[1], work.join(format!("{want_files}.cnf")).to_string_lossy(), "case {n}: {w:?}");
+                assert_eq!(w[2], work.join(format!("{want_files}.map")).to_string_lossy(), "case {n}: {w:?}");
+            }
+            let (cnf, map, proof, output) = (Path::new(&w[1]), Path::new(&w[2]), Path::new(&w[3]), Path::new(&w[4]));
+            let o = std::fs::read_to_string(output).unwrap();
+            if k == 0 {
+                assert_eq!((code, out.trim()), (Some(10), "sat"), "case {n}");
+                assert_eq!(check_answer(Some(10), &o, cnf, proof), Answer::Sat);
+                let (nv, _) = read_cnf(cnf);
+                let v = values_through_map(&o, map, nv);
+                assert_eq!((v["x"], v["y"]), (27, 229), "case {n}: {v:?} through {}", map.display());
+            } else {
+                assert_eq!((code, out.trim()), (Some(20), "unsat"), "case {n}");
+                assert_eq!(check_answer(Some(20), &o, cnf, proof), Answer::Unsat);
+            }
+            // the losers' proofs and outputs are deleted, the winner's kept
+            for e in std::fs::read_dir(&work).unwrap() {
+                let p = e.unwrap().path();
+                let name = p.file_name().unwrap().to_string_lossy().to_string();
+                if name.starts_with('p') || name.starts_with('o') || name.starts_with('r') {
+                    let s = p.to_string_lossy().to_string();
+                    assert!(w[1..].contains(&s), "case {n}: a loser's {name} left behind, winner {w:?}");
+                }
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// `solver/portfolio.sh` with stand-ins for bvblast and cdcl (bash scripts
+/// that log what they were given and the address space they may use, wait
+/// as long as told and exit as told), so that what runs and what is
+/// stopped, and when, can be set exactly:
+/// - the first answer wins at once, and the copies still running are
+///   stopped, a raw copy's bvblast -raw too (a copy is a process group);
+/// - only the main copy runs without a limit;
+/// - a copy that fails does not end the race, and the main copy's answer
+///   comes after it;
+/// - with no answer, the exit code is the main copy's (137 when it is
+///   killed, as when it runs out of memory), or bvblast's if it failed, and
+///   then no copy starts;
+/// - a CNF over NTFH_SOLO_BYTES gets the main copy alone;
+/// - unless told otherwise, the copies are "0 raw 1" and each helper may
+///   use 1,400,000 KB, what solver/check/qf_bv_portfolio_2026-12-09/
+///   measured.
+#[test]
+fn the_portfolio_takes_the_first_answer_and_stops_the_rest() {
+    let bin = pinned::scratch("portfolio_fake_bin");
+    std::fs::write(
+        bin.join("bvblast"),
+        r#"#!/bin/bash
+raw=0; if [ "$1" = -raw ]; then raw=1; shift; fi
+echo "blast $raw $(ulimit -v)" >> "$FAKE_DIR/log"
+if [ $raw = 1 ] && [ -n "${FAKE_RAW_SLEEP:-}" ]; then sleep "$FAKE_RAW_SLEEP"; echo "raw blast ended" >> "$FAKE_DIR/log"; fi
+printf 'p cnf 1 1\n1 0\n' > "$2"
+: > "$3"
+exit "${FAKE_BLAST_EXIT:-0}"
+"#,
+    )
+    .unwrap();
+    std::fs::write(
+        bin.join("cdcl"),
+        r#"#!/bin/bash
+k=$3; case "$(basename "$1")" in r*) k=raw;; esac
+echo "cdcl $k $(ulimit -v)" >> "$FAKE_DIR/log"
+spec=FAKE_$k; read -r delay code <<< "${!spec:-0 1}"
+sleep "$delay"
+echo "proof $k" > "$2"
+echo "out $k"
+echo "cdcl $k ended" >> "$FAKE_DIR/log"
+if [ "$code" = KILL ]; then kill -KILL $$; fi
+exit "$code"
+"#,
+    )
+    .unwrap();
+    for f in ["bvblast", "cdcl"] {
+        let st = Command::new("chmod").arg("+x").arg(bin.join(f)).status().unwrap();
+        assert!(st.success());
+    }
+    let smt = bin.join("p.smt2");
+    std::fs::write(&smt, "(check-sat)\n").unwrap();
+    let race = |env: &[(&str, &str)]| {
+        let dir = pinned::scratch("portfolio_fake");
+        let work = dir.join("w");
+        let mut all: Vec<(&str, &str)> = vec![("NTFH_SETTINGS", "0 raw 1"), ("NTFH_HELPER_KB", "2900000")];
+        all.extend_from_slice(env);
+        let fake_dir = dir.to_string_lossy().to_string();
+        all.push(("FAKE_DIR", &fake_dir));
+        let (code, out, secs) = run_portfolio(&bin, &smt, &work, &all);
+        (code, out.trim().to_string(), secs, dir, work)
+    };
+    let log = |dir: &Path| std::fs::read_to_string(dir.join("log")).unwrap_or_default();
+
+    // setting 1 answers at once; the main copy and the raw copy's bvblast would take 4 s
+    let (code, out, secs, dir, work) = race(&[("FAKE_0", "4 20"), ("FAKE_1", "0 10"), ("FAKE_RAW_SLEEP", "4")]);
+    assert_eq!((code, out.as_str()), (Some(10), "sat"));
+    assert!(secs < 3.0, "the first answer took {secs:.2} s");
+    let w = winner(&work);
+    let f = |s: &str| work.join(s).to_string_lossy().to_string();
+    assert_eq!(w, [String::from("1"), f("f.cnf"), f("f.map"), f("p2.lrat"), f("o2.txt")]);
+    assert_eq!(std::fs::read_to_string(&w[3]).unwrap(), "proof 1\n");
+    assert_eq!(std::fs::read_to_string(&w[4]).unwrap(), "out 1\n");
+    let l = log(&dir);
+    for line in ["blast 0 unlimited", "cdcl 0 unlimited", "blast 1 2900000", "cdcl 1 2900000"] {
+        assert!(l.lines().any(|x| x == line), "no `{line}` in the log:\n{l}");
+    }
+    std::thread::sleep(std::time::Duration::from_secs(5));
+    let l = log(&dir);
+    assert!(!l.contains("cdcl 0 ended") && !l.contains("raw blast ended"), "a loser was not stopped:\n{l}");
+    for gone in ["p0.lrat", "o0.txt", "r1.cnf", "r1.map"] {
+        assert!(!work.join(gone).exists(), "a loser's {gone} left behind");
+    }
+
+    // the raw copy answers; its own CNF and map are named
+    let (code, out, secs, dir, work) = race(&[("FAKE_0", "4 20"), ("FAKE_raw", "0 20"), ("FAKE_1", "4 10")]);
+    assert_eq!((code, out.as_str()), (Some(20), "unsat"));
+    assert!(secs < 3.0, "the first answer took {secs:.2} s");
+    let f = |s: &str| work.join(s).to_string_lossy().to_string();
+    assert_eq!(winner(&work), [String::from("raw"), f("r1.cnf"), f("r1.map"), f("p1.lrat"), f("o1.txt")]);
+    for kept in ["r1.cnf", "r1.map", "p1.lrat", "o1.txt", "f.cnf"] {
+        assert!(work.join(kept).exists(), "the winner's {kept} deleted");
+    }
+    std::thread::sleep(std::time::Duration::from_secs(5));
+    let l = log(&dir);
+    assert!(!l.contains("cdcl 0 ended") && !l.contains("cdcl 1 ended"), "a loser was not stopped:\n{l}");
+
+    // copies that fail do not end the race; the main copy answers after them
+    let (code, out, _, _, work) = race(&[("FAKE_0", "0.5 20"), ("FAKE_raw", "0 1"), ("FAKE_1", "0 3")]);
+    assert_eq!((code, out.as_str()), (Some(20), "unsat"));
+    assert_eq!(winner(&work)[0], "0");
+
+    // no answer: the main copy killed, the helpers failing after it
+    let (code, out, _, _, work) = race(&[("FAKE_0", "0 KILL"), ("FAKE_raw", "0.4 5"), ("FAKE_1", "0.4 6")]);
+    assert_eq!((code, out.as_str()), (Some(137), "unknown"));
+    assert!(!work.join("winner.txt").exists());
+    // no answer: every copy failing, the main one first
+    let (code, out, _, _, _) = race(&[("FAKE_0", "0 1"), ("FAKE_raw", "0.4 5"), ("FAKE_1", "0.4 6")]);
+    assert_eq!((code, out.as_str()), (Some(1), "unknown"));
+
+    // bvblast fails: its exit code, and no copy starts
+    let (code, out, _, dir, _) = race(&[("FAKE_BLAST_EXIT", "3"), ("FAKE_0", "0 10")]);
+    assert_eq!((code, out.as_str()), (Some(3), "unknown"));
+    assert!(!log(&dir).contains("cdcl"), "a copy started after bvblast failed:\n{}", log(&dir));
+
+    // the defaults (an empty value counts as unset): copies "0 raw 1", helpers held to 1,400,000 KB
+    let (code, _, _, dir, _) = race(&[("NTFH_SETTINGS", ""), ("NTFH_HELPER_KB", ""), ("FAKE_0", "0.3 10")]);
+    assert_eq!(code, Some(10));
+    let l = log(&dir);
+    for line in ["cdcl 0 unlimited", "blast 1 1400000", "cdcl raw 1400000", "cdcl 1 1400000"] {
+        assert!(l.lines().any(|x| x == line), "no `{line}` in the log:\n{l}");
+    }
+    assert_eq!(l.lines().filter(|x| x.starts_with("cdcl ") && !x.ends_with("ended")).count(), 3, "{l}");
+
+    // a CNF over NTFH_SOLO_BYTES (the stand-in's is 14 bytes) gets the main copy alone
+    let (code, _, _, dir, _) = race(&[("NTFH_SOLO_BYTES", "13"), ("FAKE_0", "0.3 10"), ("FAKE_1", "0 20")]);
+    assert_eq!(code, Some(10));
+    let l = log(&dir);
+    assert!(l.contains("cdcl 0") && !l.contains("cdcl 1") && !l.contains("blast 1"), "{l}");
+    let (code, _, _, dir, _) = race(&[("NTFH_SOLO_BYTES", "14"), ("FAKE_0", "0.3 10"), ("FAKE_1", "0 20")]);
+    assert_eq!(code, Some(20));
+    let l = log(&dir);
+    assert!(l.contains("cdcl 0") && l.contains("cdcl 1") && l.contains("blast 1"), "{l}");
+}

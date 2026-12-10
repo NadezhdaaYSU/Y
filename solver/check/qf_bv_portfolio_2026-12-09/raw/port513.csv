@@ -1,0 +1,514 @@
+file,family,status,ours,ours_s,setting,vars,clauses,check,bitwuzla_machbv,bitwuzla,cvc5,start
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1468.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.032,1,65,2,proof ok,unsat,unsat,timeout,2026-12-09 20:03:20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc4278.smt2,spear,sat,sat,0.215,4,50774,233412,model ok,sat,sat,sat,2026-12-09 20:03:20
+non-incremental/QF_BV/20221012-MCMPC/dualexecution/dualexecution.t1.i9.27f41470.smt2,20221012-MCMPC,unknown,sat,0.214,0,1200,5787,model ok,sat,sat,sat,2026-12-09 20:03:20
+non-incremental/QF_BV/Sage2/bench_176.smt2,Sage2,sat,sat,2.217,1,151904,645579,model ok,sat,sat,sat,2026-12-09 20:03:20
+non-incremental/QF_BV/Sage2/bench_10094.smt2,Sage2,unsat,unsat,30.101,0,2917,9763,proof ok,unsat,unsat,unsat,2026-12-09 20:03:22
+non-incremental/QF_BV/Sage2/bench_8817.smt2,Sage2,unknown,sat,1.916,4,141993,456970,model ok,sat,sat,sat,2026-12-09 20:03:53
+non-incremental/QF_BV/mcm/111.smt2,mcm,sat,sat,4.069,0,190781,808275,model ok,sat,sat,timeout,2026-12-09 20:03:55
+non-incremental/QF_BV/20221012-MCMPC/wage/wage.t1.i35.5a001a43.smt2,20221012-MCMPC,unknown,sat,0.064,0,6100,24923,model ok,sat,sat,sat,2026-12-09 20:03:59
+non-incremental/QF_BV/Sage2/bench_13633.smt2,Sage2,sat,sat,0.25,0,26236,89533,model ok,sat,sat,sat,2026-12-09 20:03:59
+non-incremental/QF_BV/Sage2/bench_156.smt2,Sage2,sat,sat,0.466,4,5815,20131,model ok,sat,sat,sat,2026-12-09 20:03:59
+non-incremental/QF_BV/log-slicing/bvlshr_1246.smt2,log-slicing,unsat,timeout,60.079,,,,,unsat,unsat,timeout,2026-12-09 20:03:20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1309.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.032,0,65,2,proof ok,unsat,unsat,timeout,2026-12-09 20:04:20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1422.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.032,0,65,2,proof ok,unsat,unsat,timeout,2026-12-09 20:04:20
+non-incremental/QF_BV/sage/app7/bench_4875.smt2,sage,unsat,unsat,0.032,0,3902,13311,proof ok,unsat,unsat,unsat,2026-12-09 20:04:20
+non-incremental/QF_BV/brummayerbiere2/umulov1bw192.smt2,brummayerbiere2,unsat,timeout,60.074,,,,,unsat,unsat,timeout,2026-12-09 20:03:20
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x8.5._bit8_na6_nr3_paired.smt2,20221214-p4dfa-XiaoqiChen,unknown,timeout,60.071,,,,,timeout,timeout,timeout,2026-12-09 20:03:20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i53.ddd547b6.smt2,20221012-MCMPC,unknown,sat,0.032,0,3228,10917,model ok,sat,sat,sat,2026-12-09 20:04:20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t2.i23.6d980fe8.smt2,20221012-MCMPC,unknown,sat,0.064,1,8507,28907,model ok,sat,sat,sat,2026-12-09 20:04:20
+non-incremental/QF_BV/Sage2/bench_16362.smt2,Sage2,sat,sat,0.165,0,26632,92067,model ok,sat,sat,sat,2026-12-09 20:04:20
+non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-1024-1024.smt2,20230221-oisc-gurtner,unsat,memout,22.271,,,,,timeout,timeout,unknown,2026-12-09 20:04:20
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_004_063_128.smt2,bruttomesso,unsat,unsat,59.482,1,67717,204392,proof ok,unsat,unsat,unsat,2026-12-09 20:04:00
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_004_143_128.smt2,bruttomesso,unsat,timeout,60.066,,,,,unsat,unsat,unsat,2026-12-09 20:04:20
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string1x16.1._bit8_na6_nr3_paired.smt2,20221214-p4dfa-XiaoqiChen,sat,timeout,60.066,,,,,timeout,timeout,timeout,2026-12-09 20:04:20
+non-incremental/QF_BV/sage/app2/bench_629.smt2,sage,unsat,unsat,0.064,0,5769,2,proof ok,unsat,unsat,unsat,2026-12-09 20:05:20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libmsrpc_vc1232106.smt2,spear,sat,sat,0.364,1,126322,612985,model ok,sat,sat,sat,2026-12-09 20:05:20
+non-incremental/QF_BV/Sage2/bench_5116.smt2,Sage2,sat,sat,0.501,4,27477,92421,model ok,sat,sat,sat,2026-12-09 20:05:21
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_006_0008.smt2,bruttomesso,unsat,unsat,36.504,4,5492,18057,proof ok,unsat,unsat,unsat,2026-12-09 20:04:43
+non-incremental/QF_BV/bruttomesso/core/ext_con_064_001_1024.smt2,bruttomesso,unsat,unsat,3.318,1,149506,444931,proof ok,unsat,unsat,unsat,2026-12-09 20:05:21
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t2.i51.62431f3c.smt2,20221012-MCMPC,unknown,sat,0.032,4,3451,11475,model ok,sat,sat,sat,2026-12-09 20:05:25
+non-incremental/QF_BV/Sage2/bench_15770.smt2,Sage2,unsat,unsat,39.51,0,14569,51022,proof ok,unsat,unsat,unsat,2026-12-09 20:05:21
+non-incremental/QF_BV/log-slicing/bvlshr_1293.smt2,log-slicing,unsat,timeout,60.063,,,,,unsat,unsat,timeout,2026-12-09 20:05:03
+non-incremental/QF_BV/Sage2/bench_16971.smt2,Sage2,sat,sat,1.259,0,53012,180714,model ok,sat,sat,sat,2026-12-09 20:06:02
+non-incremental/QF_BV/sage/app11/bench_34.smt2,sage,unsat,unsat,0.114,0,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:06:04
+non-incremental/QF_BV/Sage2/bench_4571.smt2,Sage2,unsat,unsat,0.25,4,26056,89526,proof ok,unsat,unsat,unsat,2026-12-09 20:06:04
+non-incremental/QF_BV/float/test_v7_r17_vr1_c1_s23882.smt2,float,sat,timeout,60.067,,,,,timeout,timeout,timeout,2026-12-09 20:05:20
+non-incremental/QF_BV/sage/app1/bench_1348.smt2,sage,unsat,unsat,0.032,0,1313,2,proof ok,unsat,unsat,unsat,2026-12-09 20:06:20
+non-incremental/QF_BV/sage/app11/bench_81.smt2,sage,unsat,unsat,0.114,1,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:06:20
+non-incremental/QF_BV/log-slicing/bvmul_12.smt2,log-slicing,unsat,timeout,60.069,,,,,unsat,unsat,unsat,2026-12-09 20:05:25
+non-incremental/QF_BV/bruttomesso/core/ext_con_048_032_0512.smt2,bruttomesso,unsat,unsat,0.817,1,60898,176323,proof ok,unsat,unsat,unsat,2026-12-09 20:06:25
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1337.smt2,uclid,sat,sat,0.665,4,217226,713468,model ok,sat,sat,sat,2026-12-09 20:06:26
+non-incremental/QF_BV/Sage2/bench_16506.smt2,Sage2,unsat,unsat,0.064,0,15642,50675,proof ok,unsat,unsat,unsat,2026-12-09 20:06:27
+non-incremental/QF_BV/Sage2/bench_14977.smt2,Sage2,unsat,unsat,42.001,0,14569,51022,proof ok,unsat,unsat,unsat,2026-12-09 20:06:04
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc5759.smt2,spear,sat,sat,0.365,1,113019,521611,model ok,sat,sat,sat,2026-12-09 20:06:48
+non-incremental/QF_BV/20221012-MCMPC/dualexecution/dualexecution.t1.i11.29ee72e0.smt2,20221012-MCMPC,unknown,sat,0.165,1,1183,5111,model ok,sat,sat,sat,2026-12-09 20:06:48
+non-incremental/QF_BV/Sage2/bench_11736.smt2,Sage2,sat,sat,0.115,0,14115,47259,model ok,sat,sat,sat,2026-12-09 20:06:49
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc331173.smt2,spear,sat,sat,0.25,0,75750,354496,model ok,sat,sat,sat,2026-12-09 20:06:49
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x8.2._bit8_na6_nr3_paired.smt2,20221214-p4dfa-XiaoqiChen,unknown,timeout,60.072,,,,,timeout,timeout,timeout,2026-12-09 20:06:03
+non-incremental/QF_BV/sage/app12/bench_5327.smt2,sage,sat,sat,0.064,1,5734,21016,model ok,sat,sat,sat,2026-12-09 20:07:03
+non-incremental/QF_BV/Sage2/bench_13667.smt2,Sage2,sat,sat,12.68,1,205450,719553,model ok,sat,sat,sat,2026-12-09 20:07:03
+non-incremental/QF_BV/Sage2/bench_15862.smt2,Sage2,unsat,unsat,0.915,0,8260,28311,proof ok,unsat,unsat,unsat,2026-12-09 20:07:16
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_008_159_112.smt2,bruttomesso,unsat,timeout,60.111,,,,,timeout,unsat,unsat,2026-12-09 20:06:20
+non-incremental/QF_BV/float/sqrt.c.15.smt2,float,sat,timeout,60.07,,,,,sat,sat,timeout,2026-12-09 20:06:27
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_008_143_016.smt2,bruttomesso,unsat,unsat,6.968,4,46613,153848,proof ok,unsat,unsat,unsat,2026-12-09 20:07:20
+non-incremental/QF_BV/Sage2/bench_4548.smt2,Sage2,sat,sat,0.665,0,27410,90344,model ok,sat,sat,sat,2026-12-09 20:07:28
+non-incremental/QF_BV/Sage2/bench_17185.smt2,Sage2,unsat,unsat,0.064,1,8385,33466,proof ok,unsat,unsat,unsat,2026-12-09 20:07:29
+non-incremental/QF_BV/Sage2/bench_5095.smt2,Sage2,sat,sat,1.005,4,51415,169804,model ok,sat,sat,sat,2026-12-09 20:07:29
+non-incremental/QF_BV/Sage2/bench_15520.smt2,Sage2,unsat,unsat,0.214,4,11131,45626,proof ok,unsat,unsat,unsat,2026-12-09 20:07:30
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc331182.smt2,spear,sat,sat,0.664,1,228697,1113360,model ok,sat,sat,sat,2026-12-09 20:07:30
+non-incremental/QF_BV/bruttomesso/core/ext_con_060_004_0128.smt2,bruttomesso,unsat,unsat,1.001,1,18346,53779,proof ok,unsat,unsat,unsat,2026-12-09 20:07:31
+non-incremental/QF_BV/Sage2/bench_14882.smt2,Sage2,sat,sat,6.821,0,109625,365020,model ok,sat,sat,timeout,2026-12-09 20:07:32
+non-incremental/QF_BV/Sage2/bench_7396.smt2,Sage2,sat,sat,6.007,1,581776,2097438,model ok,sat,sat,sat,2026-12-09 20:07:39
+non-incremental/QF_BV/bruttomesso/core/ext_con_020_016_0512.smt2,bruttomesso,unsat,unsat,0.164,1,24938,72147,proof ok,unsat,unsat,unsat,2026-12-09 20:07:45
+non-incremental/QF_BV/log-slicing/bvsub_22943.smt2,log-slicing,unsat,timeout,60.069,,,,,unsat,timeout,unknown,2026-12-09 20:06:49
+non-incremental/QF_BV/Sage2/bench_10353.smt2,Sage2,sat,sat,1.065,1,50547,167170,model ok,sat,sat,sat,2026-12-09 20:07:49
+non-incremental/QF_BV/Sage2/bench_3712.smt2,Sage2,sat,sat,14.884,0,168508,699113,model ok,sat,sat,sat,2026-12-09 20:07:45
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t2.i7.7e805bd6.smt2,20221012-MCMPC,unknown,sat,0.064,1,11666,39640,model ok,sat,sat,sat,2026-12-09 20:08:01
+non-incremental/QF_BV/sage/app7/bench_6136.smt2,sage,unsat,unsat,0.114,0,361,2,proof ok,unsat,unsat,unsat,2026-12-09 20:08:01
+non-incremental/QF_BV/Sage2/bench_4071.smt2,Sage2,unsat,unsat,0.032,0,5260,17295,proof ok,unsat,unsat,unsat,2026-12-09 20:08:01
+non-incremental/QF_BV/sage/app7/bench_8620.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:08:01
+non-incremental/QF_BV/bruttomesso/core/ext_con_044_004_0256.smt2,bruttomesso,unsat,unsat,0.314,1,26410,77779,proof ok,unsat,unsat,unsat,2026-12-09 20:08:01
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1474.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.032,0,65,2,proof ok,unsat,unsat,timeout,2026-12-09 20:08:01
+non-incremental/QF_BV/Sage2/bench_10465.smt2,Sage2,unsat,unsat,0.251,4,45871,162773,proof ok,unsat,unsat,unsat,2026-12-09 20:08:01
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i8.08126063.smt2,20221012-MCMPC,unknown,sat,0.114,0,1184,4485,model ok,sat,sat,sat,2026-12-09 20:08:02
+non-incremental/QF_BV/Sage2/bench_2575.smt2,Sage2,sat,sat,1.716,1,151966,645148,model ok,sat,sat,sat,2026-12-09 20:08:02
+non-incremental/QF_BV/log-slicing/bvsrem_13.smt2,log-slicing,unsat,unsat,36.902,0,26253,74042,proof ok,unsat,unsat,unsat,2026-12-09 20:07:27
+non-incremental/QF_BV/mcm/89.smt2,mcm,unsat,timeout,60.065,,,,,timeout,timeout,timeout,2026-12-09 20:07:17
+non-incremental/QF_BV/Sage2/bench_9950.smt2,Sage2,unsat,unsat,0.783,0,8276,28366,proof ok,unsat,unsat,unsat,2026-12-09 20:08:17
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i55.569123e1.smt2,20221012-MCMPC,unknown,sat,0.064,0,2456,8211,model ok,sat,sat,sat,2026-12-09 20:08:18
+non-incremental/QF_BV/Sage2/bench_12852.smt2,Sage2,unsat,unsat,0.214,1,15332,53251,proof ok,unsat,unsat,unsat,2026-12-09 20:08:18
+non-incremental/QF_BV/mcm/11.smt2,mcm,unsat,unsat,17.52,0,32603,135715,proof ok,unsat,unsat,unsat,2026-12-09 20:08:18
+non-incremental/QF_BV/20210219-Sydr/master/yices/predicate_4911.smt2,20210219-Sydr,sat,sat,0.164,4,31702,112209,model ok,sat,sat,sat,2026-12-09 20:08:36
+non-incremental/QF_BV/wienand-cav2008/Booth/mult_ub_48x48_1.sf.smt2,wienand-cav2008,unknown,timeout,60.065,,,,,timeout,timeout,timeout,2026-12-09 20:07:50
+non-incremental/QF_BV/log-slicing/bvshl_0983.smt2,log-slicing,unsat,timeout,60.064,,,,,unsat,unsat,unsat,2026-12-09 20:08:04
+non-incremental/QF_BV/Sage2/bench_14294.smt2,Sage2,unsat,unsat,0.501,1,32655,110456,proof ok,unsat,unsat,timeout,2026-12-09 20:09:04
+non-incremental/QF_BV/spear/openldap_v2.3.35/servers_slapd_a_vc149789.smt2,spear,sat,sat,0.664,0,242119,825042,model ok,sat,sat,timeout,2026-12-09 20:09:04
+non-incremental/QF_BV/sage/app1/bench_2157.smt2,sage,unsat,unsat,0.032,0,65,2,proof ok,unsat,unsat,unsat,2026-12-09 20:09:05
+non-incremental/QF_BV/asp/GraphPartitioning/rand_24_250_1235873539_0_k=3_v=9_e=15_unsat.gph.smt2,asp,unsat,timeout,60.065,,,,,timeout,timeout,timeout,2026-12-09 20:08:06
+non-incremental/QF_BV/sage/app7/bench_364.smt2,sage,unsat,unsat,0.114,1,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:09:06
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc5811.smt2,spear,sat,sat,0.251,0,71104,326663,model ok,sat,sat,sat,2026-12-09 20:09:06
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/TCP/tcp_full_split4_bit8_na6_nr4_paired.smt2,20221214-p4dfa-XiaoqiChen,unknown,timeout,60.068,,,,,timeout,timeout,timeout,2026-12-09 20:08:37
+non-incremental/QF_BV/log-slicing/bvult_16967.smt2,log-slicing,unsat,timeout,60.06,,,,,unsat,unsat,timeout,2026-12-09 20:08:51
+non-incremental/QF_BV/mcm/79.smt2,mcm,unknown,timeout,60.058,,,,,timeout,timeout,timeout,2026-12-09 20:09:05
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x16.2._bit8_na6_nr4_pairedtwobranch.smt2,20221214-p4dfa-XiaoqiChen,unknown,timeout,60.061,,,,,timeout,timeout,timeout,2026-12-09 20:09:06
+non-incremental/QF_BV/sage/app7/bench_65.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:10:06
+non-incremental/QF_BV/Sage2/bench_12499.smt2,Sage2,unsat,unsat,0.032,0,5165,16095,proof ok,unsat,unsat,unsat,2026-12-09 20:10:06
+non-incremental/QF_BV/uum/uum16.smt2,uum,unsat,timeout,60.06,,,,,timeout,timeout,timeout,2026-12-09 20:09:37
+non-incremental/QF_BV/Sage2/bench_14180.smt2,Sage2,unsat,unsat,0.064,1,1137,4043,proof ok,unsat,unsat,unsat,2026-12-09 20:10:37
+non-incremental/QF_BV/Sage2/bench_8005.smt2,Sage2,sat,sat,0.614,4,26425,87408,model ok,sat,sat,sat,2026-12-09 20:10:37
+non-incremental/QF_BV/log-slicing/bvashr_0457.smt2,log-slicing,unsat,timeout,60.056,,,,,unsat,unsat,unsat,2026-12-09 20:09:51
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_317.smt2,20190311-bv-term-small-rw-Noetzli,sat,sat,0.032,0,1178,5177,model ok,sat,sat,sat,2026-12-09 20:10:51
+non-incremental/QF_BV/Sage2/bench_13037.smt2,Sage2,unsat,unsat,0.032,0,13517,45440,proof ok,unsat,unsat,unsat,2026-12-09 20:10:51
+non-incremental/QF_BV/Sage2/bench_11124.smt2,Sage2,sat,sat,0.114,4,30949,104282,model ok,sat,sat,sat,2026-12-09 20:10:51
+non-incremental/QF_BV/Sage2/bench_5001.smt2,Sage2,sat,sat,4.255,4,461337,1513463,model ok,sat,sat,sat,2026-12-09 20:10:51
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_a24.smt2,20210312-Bouvier,unsat,timeout,60.099,,,,,unsat,unsat,timeout,2026-12-09 20:10:05
+non-incremental/QF_BV/log-slicing/bvsdiv_18.smt2,log-slicing,unsat,timeout,60.063,,,,,timeout,timeout,timeout,2026-12-09 20:10:07
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i6.7dbbf438.smt2,20221012-MCMPC,unknown,sat,0.364,0,1501,10145,model ok,sat,sat,sat,2026-12-09 20:11:07
+non-incremental/QF_BV/sage/app7/bench_909.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:11:07
+non-incremental/QF_BV/Sage2/bench_10946.smt2,Sage2,unsat,unsat,0.032,0,5085,15886,proof ok,unsat,unsat,unsat,2026-12-09 20:11:07
+non-incremental/QF_BV/sage/app9/bench_3007.smt2,sage,sat,sat,0.114,0,20838,78923,model ok,sat,sat,sat,2026-12-09 20:11:07
+non-incremental/QF_BV/Sage2/bench_15937.smt2,Sage2,unsat,unsat,0.815,raw,299213,1026302,proof ok,unsat,unsat,unsat,2026-12-09 20:11:07
+non-incremental/QF_BV/asp/SchurNumbers/15.10.schur.lp.smt2,asp,sat,sat,11.226,1,36688,156421,model ok,sat,sat,sat,2026-12-09 20:11:08
+non-incremental/QF_BV/Sage2/bench_9557.smt2,Sage2,sat,sat,5.62,0,533809,1693114,model ok,sat,sat,sat,2026-12-09 20:11:20
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i9.ad6ee5d7.smt2,20221012-MCMPC,unknown,sat,0.164,0,1206,5201,model ok,sat,sat,sat,2026-12-09 20:11:26
+non-incremental/QF_BV/spear/wget_v1.10.2/src_wget_vc18197.smt2,spear,unsat,unsat,0.25,0,94488,422743,proof ok,unsat,unsat,unsat,2026-12-09 20:11:26
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_007_0008.smt2,bruttomesso,unsat,unsat,31.973,4,6433,21233,proof ok,unsat,unsat,unsat,2026-12-09 20:10:55
+non-incremental/QF_BV/log-slicing/bvshl_0930.smt2,log-slicing,unsat,timeout,60.064,,,,,unsat,unsat,unsat,2026-12-09 20:10:38
+non-incremental/QF_BV/mcm/38.smt2,mcm,unsat,unsat,10.044,raw,60304,235923,proof ok,unsat,unsat,unsat,2026-12-09 20:11:38
+non-incremental/QF_BV/Sage2/bench_11677.smt2,Sage2,unsat,unsat,0.032,0,3023,10105,proof ok,unsat,unsat,unsat,2026-12-09 20:11:48
+non-incremental/QF_BV/Sage2/bench_9800.smt2,Sage2,unsat,unsat,0.214,0,40914,134584,proof ok,unsat,unsat,unsat,2026-12-09 20:11:49
+non-incremental/QF_BV/Sage2/bench_10144.smt2,Sage2,sat,sat,0.464,1,90487,305248,model ok,sat,sat,sat,2026-12-09 20:11:49
+non-incremental/QF_BV/Sage2/bench_11755.smt2,Sage2,sat,sat,1.065,0,73074,243684,model ok,sat,sat,sat,2026-12-09 20:11:49
+non-incremental/QF_BV/asp/SchurNumbers/20.14.schur.lp.smt2,asp,unsat,unsat,0.364,4,33095,137926,proof ok,unsat,unsat,unsat,2026-12-09 20:11:50
+non-incremental/QF_BV/asp/Hanoi/mgs_towers-hanoi.120_7.smt2,asp,sat,sat,26.062,1,320029,1254004,model ok,sat,sat,timeout,2026-12-09 20:11:26
+non-incremental/QF_BV/sage/app7/bench_6580.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:11:53
+non-incremental/QF_BV/pspace/power2sum.7092.smt2,pspace,unsat,timeout,60.097,,,,,unsat,unsat,timeout,2026-12-09 20:11:05
+non-incremental/QF_BV/Sage2/bench_13659.smt2,Sage2,sat,sat,0.314,0,40031,131645,model ok,sat,sat,sat,2026-12-09 20:12:06
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc331106.smt2,spear,sat,sat,0.364,1,80982,382411,model ok,sat,sat,sat,2026-12-09 20:12:06
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i47.93104fed.smt2,20221012-MCMPC,unknown,sat,0.064,0,3497,11854,model ok,sat,sat,sat,2026-12-09 20:12:06
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_006_005_0008.smt2,bruttomesso,unsat,unsat,23.189,0,3446,11300,proof ok,unsat,unsat,unsat,2026-12-09 20:11:53
+non-incremental/QF_BV/pspace/ndist.a.26986.smt2,pspace,unsat,timeout,60.064,,,,,unsat,timeout,unsat,2026-12-09 20:11:29
+non-incremental/QF_BV/mcm/80.smt2,mcm,sat,timeout,60.115,,,,,timeout,timeout,timeout,2026-12-09 20:11:51
+non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-80-1024.smt2,20230221-oisc-gurtner,unsat,timeout,60.068,,,,,timeout,timeout,timeout,2026-12-09 20:12:07
+non-incremental/QF_BV/sage/app7/bench_8572.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:13:07
+non-incremental/QF_BV/Sage2/bench_3825.smt2,Sage2,sat,sat,3.368,4,418898,1381519,model ok,sat,sat,sat,2026-12-09 20:13:07
+non-incremental/QF_BV/Sage2/bench_5749.smt2,Sage2,unsat,unsat,0.032,1,2196,7973,proof ok,unsat,unsat,unsat,2026-12-09 20:13:10
+non-incremental/QF_BV/20221012-MCMPC/sugarbeets/sugarbeets.t1.i26.5e59acee.smt2,20221012-MCMPC,unknown,sat,0.114,0,10818,43117,model ok,sat,sat,sat,2026-12-09 20:13:10
+non-incremental/QF_BV/bmc-bv-svcomp14/s3_clnt_1_true.BV.c.cil.c.17.smt2,bmc-bv-svcomp14,unsat,unsat,0.815,0,92994,350627,proof ok,unsat,unsat,unsat,2026-12-09 20:13:10
+non-incremental/QF_BV/20210219-Sydr/master/jasper/predicate_82.smt2,20210219-Sydr,sat,sat,0.214,4,14233,48584,model ok,sat,sat,sat,2026-12-09 20:13:11
+non-incremental/QF_BV/20210219-Sydr/master/yices/predicate_388.smt2,20210219-Sydr,sat,sat,0.164,4,6100,21684,model ok,sat,sat,timeout,2026-12-09 20:13:12
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_008_159_096.smt2,bruttomesso,unsat,timeout,60.068,,,,,unsat,unsat,unsat,2026-12-09 20:12:18
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1432.smt2,uclid,sat,sat,0.751,0,274619,897976,model ok,sat,sat,sat,2026-12-09 20:13:18
+non-incremental/QF_BV/float/test_v7_r17_vr1_c1_s24331.smt2,float,unsat,timeout,60.115,,,,,timeout,timeout,timeout,2026-12-09 20:12:29
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_672.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.016,0,65,2,proof ok,unsat,unsat,timeout,2026-12-09 20:13:29
+non-incremental/QF_BV/Sage2/bench_10855.smt2,Sage2,sat,sat,17.933,4,168680,699708,model ok,sat,sat,sat,2026-12-09 20:13:29
+non-incremental/QF_BV/float/newton.6.3.i.smt2,float,sat,timeout,60.065,,,,,sat,timeout,sat,2026-12-09 20:12:51
+non-incremental/QF_BV/Sage2/bench_6462.smt2,Sage2,sat,sat,0.714,4,5233,18168,model ok,sat,sat,sat,2026-12-09 20:13:51
+non-incremental/QF_BV/Sage2/bench_6883.smt2,Sage2,sat,sat,1.565,1,92506,336272,model ok,sat,sat,sat,2026-12-09 20:13:52
+non-incremental/QF_BV/Sage2/bench_8210.smt2,Sage2,sat,sat,0.516,0,26868,111589,model ok,sat,sat,sat,2026-12-09 20:13:53
+non-incremental/QF_BV/bruttomesso/core/ext_con_028_008_0064.smt2,bruttomesso,unsat,unsat,0.064,0,4874,13683,proof ok,unsat,unsat,unsat,2026-12-09 20:13:54
+non-incremental/QF_BV/Sage2/bench_8562.smt2,Sage2,sat,sat,0.124,0,30303,102010,model ok,sat,sat,sat,2026-12-09 20:13:54
+non-incremental/QF_BV/Sage2/bench_11092.smt2,Sage2,sat,sat,6.721,4,1108084,3641708,model ok,sat,timeout,timeout,2026-12-09 20:13:48
+non-incremental/QF_BV/sage/app8/bench_848.smt2,sage,unsat,unsat,0.064,0,9315,31360,proof ok,unsat,unsat,unsat,2026-12-09 20:13:54
+non-incremental/QF_BV/Sage2/bench_3570.smt2,Sage2,sat,sat,0.715,1,60317,218273,model ok,sat,sat,sat,2026-12-09 20:13:55
+non-incremental/QF_BV/Sage2/bench_16062.smt2,Sage2,unsat,unsat,0.032,1,4227,14256,proof ok,unsat,unsat,unsat,2026-12-09 20:13:55
+non-incremental/QF_BV/Sage2/bench_12.smt2,Sage2,sat,sat,1.966,1,66686,218555,model ok,sat,sat,sat,2026-12-09 20:13:55
+non-incremental/QF_BV/mcm/95.smt2,mcm,unknown,timeout,60.089,,,,,timeout,timeout,timeout,2026-12-09 20:13:12
+non-incremental/QF_BV/sage/app7/bench_1548.smt2,sage,unsat,unsat,0.064,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:14:12
+non-incremental/QF_BV/Sage2/bench_7152.smt2,Sage2,sat,sat,0.25,4,34361,120316,model ok,sat,sat,sat,2026-12-09 20:14:12
+non-incremental/QF_BV/Sage2/bench_5882.smt2,Sage2,unsat,unsat,3.035,0,11266,38359,proof ok,unsat,unsat,unsat,2026-12-09 20:14:12
+non-incremental/QF_BV/sage/app11/bench_331.smt2,sage,unsat,unsat,0.114,0,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:14:16
+non-incremental/QF_BV/log-slicing/bvudiv_23.smt2,log-slicing,unsat,timeout,60.096,,,,,timeout,timeout,timeout,2026-12-09 20:13:19
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x8.8._bit16_na6_nr4_paired.smt2,20221214-p4dfa-XiaoqiChen,unknown,timeout,60.064,,,,,timeout,timeout,timeout,2026-12-09 20:13:55
+non-incremental/QF_BV/Sage2/bench_10339.smt2,Sage2,unsat,timeout,60.064,,,,,unsat,unsat,unsat,2026-12-09 20:13:57
+non-incremental/QF_BV/Sage2/bench_33.smt2,Sage2,sat,sat,0.615,4,24136,78951,model ok,sat,sat,sat,2026-12-09 20:14:57
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i6.7af15689.smt2,20221012-MCMPC,unknown,sat,0.464,1,1643,12349,model ok,sat,sat,sat,2026-12-09 20:14:58
+non-incremental/QF_BV/brummayerbiere4/unconstrained09.smt2,brummayerbiere4,sat,exit 0,14.265,,,,,sat,sat,memout,2026-12-09 20:14:55
+non-incremental/QF_BV/sage/app12/bench_5585.smt2,sage,sat,sat,0.064,1,5639,20638,model ok,sat,sat,sat,2026-12-09 20:15:10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1162.smt2,uclid,sat,sat,0.314,1,107047,343093,model ok,sat,sat,sat,2026-12-09 20:15:10
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i45.c04f15a2.smt2,20221012-MCMPC,unknown,sat,0.064,0,4934,17010,model ok,sat,sat,sat,2026-12-09 20:15:10
+non-incremental/QF_BV/sage/app7/bench_1828.smt2,sage,unsat,unsat,0.064,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:15:10
+non-incremental/QF_BV/Sage2/bench_5175.smt2,Sage2,sat,sat,0.164,4,5535,19038,model ok,sat,sat,sat,2026-12-09 20:15:11
+non-incremental/QF_BV/spear/inn_v2.4.3/innd_innd_vc33342.smt2,spear,sat,sat,0.164,raw,59473,272371,model ok,sat,sat,sat,2026-12-09 20:15:11
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i21.f9c4aba0.smt2,20221012-MCMPC,unknown,sat,0.032,0,1426,4837,model ok,sat,sat,sat,2026-12-09 20:15:11
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t2.i52.7123ca53.smt2,20221012-MCMPC,unknown,sat,0.032,1,2385,7885,model ok,sat,sat,sat,2026-12-09 20:15:11
+non-incremental/QF_BV/sage/app1/bench_410.smt2,sage,unsat,unsat,0.114,0,21019,71726,proof ok,unsat,unsat,unsat,2026-12-09 20:15:11
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i2.b35677d8.smt2,20221012-MCMPC,unknown,sat,0.504,1,1753,14081,model ok,sat,sat,sat,2026-12-09 20:15:11
+non-incremental/QF_BV/brummayerbiere3/minxor016.smt2,brummayerbiere3,unsat,unsat,0.266,4,1609,6817,proof ok,unsat,unsat,unsat,2026-12-09 20:15:12
+non-incremental/QF_BV/log-slicing/bvslt_18374.smt2,log-slicing,unsat,timeout,60.07,,,,,unsat,unsat,timeout,2026-12-09 20:14:16
+non-incremental/QF_BV/Sage2/bench_9501.smt2,Sage2,sat,sat,1.752,0,55360,183127,model ok,sat,sat,sat,2026-12-09 20:15:16
+non-incremental/QF_BV/sage/app7/bench_151.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:15:18
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_619.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.032,0,65,2,proof ok,unsat,unsat,unsat,2026-12-09 20:15:18
+non-incremental/QF_BV/float/test_v3_r3_vr10_c1_s24300.smt2,float,sat,sat,0.615,1,39252,157840,model ok,sat,sat,sat,2026-12-09 20:15:18
+non-incremental/QF_BV/float/test_v7_r12_vr1_c1_s22787.smt2,float,unsat,timeout,60.064,,,,,timeout,timeout,timeout,2026-12-09 20:14:19
+non-incremental/QF_BV/Sage2/bench_3310.smt2,Sage2,unsat,unsat,0.214,1,67521,250985,proof ok,unsat,unsat,unsat,2026-12-09 20:15:19
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i17.3efd231a.smt2,20221012-MCMPC,unknown,sat,0.214,0,10032,35164,model ok,sat,sat,sat,2026-12-09 20:15:20
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g55.smt2,20210312-Bouvier,sat,sat,1.465,1,428769,1677647,model ok,sat,sat,sat,2026-12-09 20:15:19
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string2x16.10._bit8_na6_nr3_paired.smt2,20221214-p4dfa-XiaoqiChen,unknown,timeout,60.088,,,,,timeout,timeout,timeout,2026-12-09 20:14:58
+non-incremental/QF_BV/Sage2/bench_11937.smt2,Sage2,sat,sat,11.476,0,19320,64688,model ok,sat,sat,sat,2026-12-09 20:15:58
+non-incremental/QF_BV/mcm/71.smt2,mcm,unknown,timeout,60.07,,,,,timeout,timeout,timeout,2026-12-09 20:15:12
+non-incremental/QF_BV/Sage2/bench_3625.smt2,Sage2,unsat,unsat,8.122,1,2657,9223,proof ok,unsat,unsat,unsat,2026-12-09 20:16:10
+non-incremental/QF_BV/Sage2/bench_14176.smt2,Sage2,sat,sat,1.415,0,67806,226686,model ok,sat,sat,sat,2026-12-09 20:16:18
+non-incremental/QF_BV/20221012-MCMPC/wage_circuit_div/wage_circuit_div.t1.i20.00da3e58.smt2,20221012-MCMPC,unknown,sat,0.032,1,2245,7535,model ok,sat,sat,sat,2026-12-09 20:16:20
+non-incremental/QF_BV/asp/WireRouting/wire.15.x.15.b.10.a.30_sat.data.smt2,asp,sat,timeout,60.069,,,,,timeout,timeout,timeout,2026-12-09 20:15:20
+non-incremental/QF_BV/sage/app12/bench_3573.smt2,sage,sat,sat,0.064,4,6280,24305,model ok,sat,sat,sat,2026-12-09 20:16:20
+non-incremental/QF_BV/Sage2/bench_14669.smt2,Sage2,unsat,unsat,0.064,0,15540,50342,proof ok,unsat,unsat,unsat,2026-12-09 20:16:20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_618.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.032,0,65,2,proof ok,unsat,unsat,unsat,2026-12-09 20:16:20
+non-incremental/QF_BV/wienand-cav2008/Booth/mult_ub_16x16_1.sf.smt2,wienand-cav2008,unknown,timeout,60.071,,,,,timeout,timeout,timeout,2026-12-09 20:15:20
+non-incremental/QF_BV/Sage2/bench_8309.smt2,Sage2,unsat,unsat,0.032,1,1114,3974,proof ok,unsat,unsat,unsat,2026-12-09 20:16:20
+non-incremental/QF_BV/sage/app1/bench_2365.smt2,sage,sat,sat,0.164,0,23014,79093,model ok,sat,sat,sat,2026-12-09 20:16:20
+non-incremental/QF_BV/Sage2/bench_12069.smt2,Sage2,unsat,unsat,0.364,4,71677,243133,proof ok,unsat,unsat,unsat,2026-12-09 20:16:21
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1518.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.032,0,65,2,proof ok,unsat,unsat,timeout,2026-12-09 20:16:21
+non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-64-64.smt2,20230221-oisc-gurtner,unsat,timeout,60.063,,,,,unsat,unsat,unsat,2026-12-09 20:16:12
+non-incremental/QF_BV/Sage2/bench_6171.smt2,Sage2,unsat,timeout,60.07,,,,,unsat,unsat,timeout,2026-12-09 20:16:20
+non-incremental/QF_BV/mcm/133.smt2,mcm,unknown,timeout,60.065,,,,,timeout,timeout,timeout,2026-12-09 20:16:20
+non-incremental/QF_BV/sage/app7/bench_344.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:17:20
+non-incremental/QF_BV/Sage2/bench_3647.smt2,Sage2,sat,sat,1.001,4,5601,19384,model ok,sat,sat,sat,2026-12-09 20:17:20
+non-incremental/QF_BV/log-slicing/bvashr_0319.smt2,log-slicing,unsat,timeout,60.071,,,,,unsat,unsat,unsat,2026-12-09 20:16:21
+non-incremental/QF_BV/Sage2/bench_12671.smt2,Sage2,sat,sat,0.815,1,68397,228419,model ok,sat,sat,sat,2026-12-09 20:17:20
+non-incremental/QF_BV/sage/app1/bench_1142.smt2,sage,sat,sat,0.114,4,18065,62079,model ok,sat,sat,sat,2026-12-09 20:17:21
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc354403.smt2,spear,unsat,unsat,0.214,0,233204,1126463,proof ok,unsat,unsat,unsat,2026-12-09 20:17:21
+non-incremental/QF_BV/Sage2/bench_16197.smt2,Sage2,unsat,unsat,0.032,0,897,2,proof ok,unsat,unsat,unsat,2026-12-09 20:17:22
+non-incremental/QF_BV/sage/app11/bench_389.smt2,sage,unsat,unsat,0.064,0,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:17:22
+non-incremental/QF_BV/sage/app1/bench_2357.smt2,sage,unsat,unsat,0.016,0,1313,2,proof ok,unsat,unsat,unsat,2026-12-09 20:17:22
+non-incremental/QF_BV/Sage2/bench_11930.smt2,Sage2,sat,sat,0.064,4,15924,52008,model ok,sat,sat,sat,2026-12-09 20:17:22
+non-incremental/QF_BV/Sage2/bench_3362.smt2,Sage2,sat,sat,0.251,1,61003,222955,model ok,sat,sat,sat,2026-12-09 20:17:22
+non-incremental/QF_BV/Sage2/bench_16745.smt2,Sage2,sat,sat,0.164,4,14106,47538,model ok,sat,sat,sat,2026-12-09 20:17:22
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i6.77df4f9c.smt2,20221012-MCMPC,unknown,sat,0.715,1,2163,19959,model ok,sat,sat,sat,2026-12-09 20:17:22
+non-incremental/QF_BV/Sage2/bench_13246.smt2,Sage2,sat,sat,0.364,1,57049,200066,model ok,sat,sat,sat,2026-12-09 20:17:23
+non-incremental/QF_BV/Sage2/bench_13181.smt2,Sage2,sat,sat,2.867,4,67793,226647,model ok,sat,sat,sat,2026-12-09 20:17:21
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1435.smt2,uclid,sat,sat,0.715,1,275425,900703,model ok,sat,sat,sat,2026-12-09 20:17:24
+non-incremental/QF_BV/asp/Labyrinth/laby_18_18_11.lp.smt2,asp,sat,timeout,60.065,,,,,timeout,timeout,timeout,2026-12-09 20:17:12
+non-incremental/QF_BV/float/newton.4.1.i.smt2,float,sat,sat,4.819,raw,68515,272819,model ok,sat,sat,sat,2026-12-09 20:18:12
+non-incremental/QF_BV/Sage2/bench_9681.smt2,Sage2,unsat,timeout,60.076,,,,,unsat,unsat,timeout,2026-12-09 20:17:21
+non-incremental/QF_BV/bruttomesso/core/ext_con_012_004_0128.smt2,bruttomesso,unsat,unsat,0.064,raw,3899,11061,proof ok,unsat,unsat,unsat,2026-12-09 20:18:22
+non-incremental/QF_BV/20221012-MCMPC/mean_buckets/mean_buckets.t1.i11.83ffa372.smt2,20221012-MCMPC,unknown,sat,0.114,1,17716,57392,model ok,sat,sat,sat,2026-12-09 20:18:22
+non-incremental/QF_BV/pspace/power2sum.7291.smt2,pspace,unsat,timeout,60.061,,,,,timeout,unsat,timeout,2026-12-09 20:17:24
+non-incremental/QF_BV/asp/EdgeMatching/edge-matching-width=8-height=8-colours=15.smt2,asp,sat,timeout,60.058,,,,,timeout,timeout,timeout,2026-12-09 20:17:25
+non-incremental/QF_BV/bruttomesso/core/ext_con_040_256_1024.smt2,bruttomesso,unsat,unsat,1.716,1,114514,319651,proof ok,unsat,unsat,unsat,2026-12-09 20:18:24
+non-incremental/QF_BV/Sage2/bench_15397.smt2,Sage2,sat,sat,0.665,1,24166,79084,model ok,sat,sat,sat,2026-12-09 20:18:26
+non-incremental/QF_BV/asp/Sokoban/duthen-990602.37.steps.14.asp.smt2,asp,sat,sat,42.914,raw,176264,537729,model ok,sat,sat,sat,2026-12-09 20:18:25
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string1x16.9._bit8_na6_nr3_paired.smt2,20221214-p4dfa-XiaoqiChen,sat,timeout,60.067,,,,,timeout,timeout,timeout,2026-12-09 20:18:17
+non-incremental/QF_BV/float/test_v7_r12_vr5_c1_s14336.smt2,float,sat,timeout,60.07,,,,,sat,timeout,timeout,2026-12-09 20:18:22
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string1x8.5._bit8_na6_nr3_paired.smt2,20221214-p4dfa-XiaoqiChen,sat,timeout,60.068,,,,,sat,sat,timeout,2026-12-09 20:18:27
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc5795.smt2,spear,sat,sat,0.214,0,57859,267162,model ok,sat,sat,sat,2026-12-09 20:19:27
+non-incremental/QF_BV/Sage2/bench_5576.smt2,Sage2,sat,sat,1.365,0,59488,200704,model ok,sat,sat,sat,2026-12-09 20:19:27
+non-incremental/QF_BV/Sage2/bench_12155.smt2,Sage2,sat,sat,22.59,4,168714,699862,model ok,sat,sat,sat,2026-12-09 20:19:22
+non-incremental/QF_BV/sage/app11/bench_444.smt2,sage,unsat,unsat,0.114,1,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:19:45
+non-incremental/QF_BV/sage/app1/bench_191.smt2,sage,sat,sat,0.114,1,21063,71891,model ok,sat,sat,sat,2026-12-09 20:19:45
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i7.0e98eb3e.smt2,20221012-MCMPC,unknown,sat,0.114,0,10992,38564,model ok,sat,sat,sat,2026-12-09 20:19:45
+non-incremental/QF_BV/Sage2/bench_15570.smt2,Sage2,sat,sat,0.364,4,75614,253000,model ok,sat,sat,sat,2026-12-09 20:19:45
+non-incremental/QF_BV/mcm/49.smt2,mcm,unsat,unsat,41.171,0,46679,195569,proof ok,unsat,unsat,unsat,2026-12-09 20:19:08
+non-incremental/QF_BV/Sage2/bench_6529.smt2,Sage2,unsat,unsat,0.064,0,20584,66265,proof ok,unsat,unsat,timeout,2026-12-09 20:19:50
+non-incremental/QF_BV/sage/app1/bench_437.smt2,sage,unsat,unsat,0.032,0,65,2,proof ok,unsat,unsat,unsat,2026-12-09 20:19:50
+non-incremental/QF_BV/Sage2/bench_1975.smt2,Sage2,unsat,unsat,25.275,raw,58048,197413,proof ok,unsat,unsat,unsat,2026-12-09 20:19:28
+non-incremental/QF_BV/log-slicing/bvadd_24418.smt2,log-slicing,unsat,timeout,60.081,,,,,timeout,unsat,unsat,2026-12-09 20:19:17
+non-incremental/QF_BV/spear/inn_v2.4.3/innd_innd_vc33533.smt2,spear,sat,sat,0.164,raw,59380,272238,model ok,sat,sat,sat,2026-12-09 20:20:18
+non-incremental/QF_BV/sage/app7/bench_8545.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:20:18
+non-incremental/QF_BV/asp/HamiltonianPath/gryzzles.22.lp.smt2,asp,sat,sat,0.614,4,32422,105466,model ok,sat,sat,sat,2026-12-09 20:20:18
+non-incremental/QF_BV/Sage2/bench_5912.smt2,Sage2,sat,sat,0.465,0,20134,67547,model ok,sat,sat,sat,2026-12-09 20:20:19
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_452.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.032,0,477,1775,proof ok,unsat,unsat,unsat,2026-12-09 20:20:19
+non-incremental/QF_BV/sage/app1/bench_683.smt2,sage,sat,sat,0.114,1,19926,67806,model ok,sat,sat,sat,2026-12-09 20:20:19
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc5711.smt2,spear,sat,sat,0.258,4,83053,389441,model ok,sat,sat,sat,2026-12-09 20:20:19
+non-incremental/QF_BV/log-slicing/bvlshr_0541.smt2,log-slicing,unsat,timeout,60.067,,,,,unsat,unsat,unsat,2026-12-09 20:19:46
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_a19.smt2,20210312-Bouvier,unsat,timeout,60.064,,,,,unsat,unsat,timeout,2026-12-09 20:19:50
+non-incremental/QF_BV/Sage2/bench_13708.smt2,Sage2,unsat,unsat,0.415,raw,57861,200621,proof ok,unsat,unsat,unsat,2026-12-09 20:20:50
+non-incremental/QF_BV/pspace/ndist.a.20998.smt2,pspace,unsat,timeout,60.065,,,,,unsat,timeout,unsat,2026-12-09 20:19:55
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i12.e59a5d27.smt2,20221012-MCMPC,unknown,sat,0.064,1,1091,3337,model ok,sat,sat,sat,2026-12-09 20:20:55
+non-incremental/QF_BV/Sage2/bench_10004.smt2,Sage2,unsat,unsat,0.032,0,3982,13717,proof ok,unsat,unsat,unsat,2026-12-09 20:20:55
+non-incremental/QF_BV/Sage2/bench_8973.smt2,Sage2,unsat,unsat,0.114,0,34334,122645,proof ok,unsat,unsat,unsat,2026-12-09 20:20:55
+non-incremental/QF_BV/Sage2/bench_15866.smt2,Sage2,sat,sat,18.485,1,168621,699473,model ok,sat,sat,sat,2026-12-09 20:20:51
+non-incremental/QF_BV/Sage2/bench_14447.smt2,Sage2,sat,sat,0.214,0,25610,87335,model ok,sat,sat,sat,2026-12-09 20:21:10
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i14.77f02d40.smt2,20221012-MCMPC,unknown,sat,0.064,0,9632,33704,model ok,sat,sat,sat,2026-12-09 20:21:10
+non-incremental/QF_BV/bruttomesso/core/ext_con_060_256_1024.smt2,bruttomesso,unsat,unsat,2.753,1,170874,478451,proof ok,unsat,unsat,unsat,2026-12-09 20:21:10
+non-incremental/QF_BV/log-slicing/bvudiv_22.smt2,log-slicing,unsat,timeout,60.069,,,,,timeout,timeout,timeout,2026-12-09 20:20:20
+non-incremental/QF_BV/brummayerbiere2/smulov2bw192.smt2,brummayerbiere2,unsat,timeout,60.071,,,,,unsat,unsat,timeout,2026-12-09 20:20:46
+non-incremental/QF_BV/mcm/50.smt2,mcm,unknown,timeout,60.065,,,,,timeout,timeout,timeout,2026-12-09 20:20:55
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc6225.smt2,spear,sat,sat,0.414,4,124606,590933,model ok,sat,sat,sat,2026-12-09 20:21:55
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_008_143_080.smt2,bruttomesso,unsat,timeout,60.067,,,,,unsat,timeout,timeout,2026-12-09 20:21:13
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbclient_vc1225728.smt2,spear,sat,sat,0.282,1,89137,417352,model ok,sat,sat,sat,2026-12-09 20:22:13
+non-incremental/QF_BV/Sage2/bench_13013.smt2,Sage2,unsat,unsat,0.114,0,8107,28196,proof ok,unsat,unsat,unsat,2026-12-09 20:22:14
+non-incremental/QF_BV/mcm/142.smt2,mcm,unknown,timeout,60.064,,,,,timeout,timeout,timeout,2026-12-09 20:21:20
+non-incremental/QF_BV/log-slicing/bvshl_0559.smt2,log-slicing,unsat,timeout,60.067,,,,,unsat,unsat,unsat,2026-12-09 20:21:46
+non-incremental/QF_BV/20221012-MCMPC/sugarbeets/sugarbeets.t1.i22.f763a8bd.smt2,20221012-MCMPC,unknown,sat,0.214,1,15969,66410,model ok,sat,sat,sat,2026-12-09 20:22:46
+non-incremental/QF_BV/Sage2/bench_13352.smt2,Sage2,sat,sat,0.965,1,50605,167349,model ok,sat,sat,sat,2026-12-09 20:22:46
+non-incremental/QF_BV/Sage2/bench_12316.smt2,Sage2,unsat,unsat,0.032,0,2268,8217,proof ok,unsat,unsat,unsat,2026-12-09 20:22:47
+non-incremental/QF_BV/fft/Sz512_15128_0.smt2,fft,sat,timeout,60.066,,,,,sat,timeout,sat,2026-12-09 20:21:56
+non-incremental/QF_BV/log-slicing/bvudiv_18.smt2,log-slicing,unsat,timeout,60.061,,,,,timeout,timeout,timeout,2026-12-09 20:22:14
+non-incremental/QF_BV/log-slicing/bvslt_13916.smt2,log-slicing,unsat,timeout,60.06,,,,,unsat,unsat,timeout,2026-12-09 20:22:20
+non-incremental/QF_BV/brummayerbiere2/smulov2bw128.smt2,brummayerbiere2,unsat,unsat,20.685,1,99188,329563,proof ok,unsat,unsat,timeout,2026-12-09 20:23:20
+non-incremental/QF_BV/sage/app8/bench_224.smt2,sage,sat,sat,0.164,0,22234,84510,model ok,sat,sat,sat,2026-12-09 20:23:41
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1432.smt2,20190311-bv-term-small-rw-Noetzli,unknown,unsat,0.032,0,65,2,proof ok,unsat,unsat,timeout,2026-12-09 20:23:41
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_426.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.016,0,65,2,proof ok,unsat,unsat,timeout,2026-12-09 20:23:41
+non-incremental/QF_BV/pspace/power2sum.6694.smt2,pspace,unsat,timeout,60.06,,,,,unsat,unsat,timeout,2026-12-09 20:22:47
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/Composition/compose.s4._bit8_na6_nr4_paired.smt2,20221214-p4dfa-XiaoqiChen,unknown,timeout,60.06,,,,,timeout,timeout,memout,2026-12-09 20:22:56
+non-incremental/QF_BV/Sage2/bench_8952.smt2,Sage2,sat,sat,0.251,1,38896,130714,model ok,sat,sat,sat,2026-12-09 20:23:56
+non-incremental/QF_BV/Sage2/bench_13829.smt2,Sage2,unsat,unsat,0.365,raw,57844,200570,proof ok,unsat,unsat,unsat,2026-12-09 20:23:56
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i43.391619aa.smt2,20221012-MCMPC,unknown,sat,0.064,0,3839,13075,model ok,sat,sat,sat,2026-12-09 20:23:56
+non-incremental/QF_BV/Sage2/bench_6366.smt2,Sage2,unsat,unsat,6.171,0,2798,9697,proof ok,unsat,unsat,unsat,2026-12-09 20:23:56
+non-incremental/QF_BV/brummayerbiere3/maxxormaxorand128.smt2,brummayerbiere3,unsat,timeout,60.06,,,,,timeout,timeout,timeout,2026-12-09 20:23:14
+non-incremental/QF_BV/20230221-oisc-gurtner/AND-NESTED-32-32-src-sp-not-excluded.smt2,20230221-oisc-gurtner,sat,memout,13.678,,,,,memout,memout,timeout,2026-12-09 20:24:14
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc4832.smt2,spear,sat,sat,0.865,4,218113,1034810,model ok,sat,sat,sat,2026-12-09 20:24:28
+non-incremental/QF_BV/Sage2/bench_14477.smt2,Sage2,unsat,unsat,0.032,0,201,2,proof ok,unsat,unsat,unsat,2026-12-09 20:24:29
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i12.49762b54.smt2,20221012-MCMPC,unknown,sat,0.064,0,8794,30800,model ok,sat,sat,sat,2026-12-09 20:24:29
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i46.2302ba0f.smt2,20221012-MCMPC,unknown,sat,0.032,0,3105,10483,model ok,sat,sat,sat,2026-12-09 20:24:29
+non-incremental/QF_BV/galois/iffyInterleavedModMult-32.smt2,galois,unsat,timeout,60.063,,,,,timeout,timeout,timeout,2026-12-09 20:23:41
+non-incremental/QF_BV/sage/app1/bench_1019.smt2,sage,sat,sat,0.114,1,18893,64322,model ok,sat,sat,sat,2026-12-09 20:24:42
+non-incremental/QF_BV/mcm/184.smt2,mcm,unknown,timeout,60.06,,,,,memout,timeout,memout,2026-12-09 20:23:47
+non-incremental/QF_BV/20221012-MCMPC/wage/wage.t1.i26.2d0fc94c.smt2,20221012-MCMPC,unknown,sat,0.064,0,6332,25915,model ok,sat,sat,sat,2026-12-09 20:24:47
+non-incremental/QF_BV/sage/app7/bench_396.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:24:47
+non-incremental/QF_BV/Sage2/bench_7315.smt2,Sage2,unsat,timeout,60.06,,,,,unsat,unsat,unsat,2026-12-09 20:24:03
+non-incremental/QF_BV/sage/app7/bench_8629.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:25:03
+non-incremental/QF_BV/pspace/ndist.a.26487.smt2,pspace,unsat,timeout,60.066,,,,,unsat,timeout,unsat,2026-12-09 20:24:29
+non-incremental/QF_BV/Sage2/bench_14007.smt2,Sage2,unsat,unsat,0.114,0,8090,28105,proof ok,unsat,unsat,unsat,2026-12-09 20:25:29
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i3.e37c51ff.smt2,20221012-MCMPC,unknown,sat,0.064,1,9245,32283,model ok,sat,sat,sat,2026-12-09 20:25:29
+non-incremental/QF_BV/sage/app7/bench_951.smt2,sage,unsat,unsat,0.064,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:25:29
+non-incremental/QF_BV/Sage2/bench_16743.smt2,Sage2,unsat,unsat,0.865,4,27921,98841,proof ok,unsat,unsat,unsat,2026-12-09 20:25:29
+non-incremental/QF_BV/20230221-oisc-gurtner/SRAI-SAFE-48-1024.smt2,20230221-oisc-gurtner,unsat,timeout,60.064,,,,,unsat,unsat,timeout,2026-12-09 20:24:42
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i6.8cb301e2.smt2,20221012-MCMPC,unknown,sat,0.364,0,1513,10355,model ok,sat,sat,sat,2026-12-09 20:25:42
+non-incremental/QF_BV/bruttomesso/core/ext_con_028_064_0256.smt2,bruttomesso,unsat,unsat,0.214,0,20218,56179,proof ok,unsat,unsat,unsat,2026-12-09 20:25:42
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i24.01a5fe45.smt2,20221012-MCMPC,unknown,sat,0.032,0,728,2314,model ok,sat,sat,sat,2026-12-09 20:25:43
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/Composition/compose.s3._bit8_na6_nr3_paired.smt2,20221214-p4dfa-XiaoqiChen,sat,timeout,60.064,,,,,timeout,timeout,timeout,2026-12-09 20:24:48
+non-incremental/QF_BV/Sage2/bench_4375.smt2,Sage2,unsat,unsat,10.425,4,2657,9223,proof ok,unsat,unsat,unsat,2026-12-09 20:25:48
+non-incremental/QF_BV/sage/app7/bench_6602.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:25:59
+non-incremental/QF_BV/stp_samples/22930-0601-11.smt2,stp_samples,unsat,timeout,60.066,,,,,timeout,timeout,timeout,2026-12-09 20:25:03
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc352390.smt2,spear,sat,sat,0.814,4,198157,957717,model ok,sat,sat,sat,2026-12-09 20:26:03
+non-incremental/QF_BV/sage/app7/bench_1646.smt2,sage,unsat,unsat,0.064,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:26:04
+non-incremental/QF_BV/20220315-ecrw/rw_rule_candidate_vmcai_2022_bw512_10.smt2,20220315-ecrw,unknown,timeout,60.066,,,,,unsat,unsat,memout,2026-12-09 20:25:30
+non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-96-96.smt2,20230221-oisc-gurtner,unsat,timeout,60.062,,,,,unsat,unsat,timeout,2026-12-09 20:25:43
+non-incremental/QF_BV/20221012-MCMPC/sugarbeets/sugarbeets.t1.i20.fe4ec561.smt2,20221012-MCMPC,unknown,sat,0.25,raw,27044,104693,model ok,sat,sat,sat,2026-12-09 20:26:43
+non-incremental/QF_BV/sage/app7/bench_8616.smt2,sage,unsat,unsat,0.114,1,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:26:43
+non-incremental/QF_BV/sage/app7/bench_3847.smt2,sage,unsat,unsat,0.114,0,361,2,proof ok,unsat,unsat,unsat,2026-12-09 20:26:43
+non-incremental/QF_BV/sage/app11/bench_567.smt2,sage,unsat,unsat,0.114,0,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:26:43
+non-incremental/QF_BV/Sage2/bench_6788.smt2,Sage2,unsat,unsat,1.033,4,203928,675154,proof ok,unsat,unsat,unsat,2026-12-09 20:26:43
+non-incremental/QF_BV/bruttomesso/core/ext_con_052_256_1024.smt2,bruttomesso,unsat,unsat,7.759,4,148330,414931,proof ok,unsat,unsat,unsat,2026-12-09 20:26:45
+non-incremental/QF_BV/float/mul_03_30_4.smt2,float,unsat,timeout,60.063,,,,,unsat,unsat,unsat,2026-12-09 20:25:59
+non-incremental/QF_BV/sage/app7/bench_285.smt2,sage,unsat,unsat,0.115,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:26:59
+non-incremental/QF_BV/Sage2/bench_5462.smt2,Sage2,unsat,unsat,9.377,raw,57905,196763,proof ok,unsat,unsat,unsat,2026-12-09 20:26:53
+non-incremental/QF_BV/sage/app7/bench_94.smt2,sage,unsat,unsat,0.114,1,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:27:03
+non-incremental/QF_BV/asp/ChannelRouting/channelRoute.in5.smt2,asp,sat,sat,0.716,4,115112,421904,model ok,sat,sat,sat,2026-12-09 20:27:03
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_a88.smt2,20210312-Bouvier,unsat,timeout,60.081,,,,,unsat,unsat,timeout,2026-12-09 20:26:04
+non-incremental/QF_BV/Sage2/bench_16419.smt2,Sage2,sat,sat,5.37,0,67784,226620,model ok,sat,sat,sat,2026-12-09 20:26:59
+non-incremental/QF_BV/Sage2/bench_873.smt2,Sage2,unsat,unsat,0.064,0,8005,31855,proof ok,unsat,unsat,unsat,2026-12-09 20:27:05
+non-incremental/QF_BV/float/square.5.0.i.smt2,float,unsat,unsat,0.714,4,40625,153712,proof ok,unsat,unsat,unsat,2026-12-09 20:27:04
+non-incremental/QF_BV/asp/ConnectedDominatingSet/rand_60_400_1235843083_0_k=5_unsat.gph.smt2,asp,unsat,unsat,0.715,4,13901,67762,proof ok,unsat,unsat,unsat,2026-12-09 20:27:05
+non-incremental/QF_BV/Sage2/bench_15461.smt2,Sage2,unsat,unsat,1.001,raw,299179,1026196,proof ok,unsat,unsat,unsat,2026-12-09 20:27:05
+non-incremental/QF_BV/Sage2/bench_17358.smt2,Sage2,unsat,unsat,0.032,0,1114,3974,proof ok,unsat,unsat,unsat,2026-12-09 20:27:07
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1557.smt2,uclid,sat,sat,1.215,0,450744,1485272,model ok,sat,sat,sat,2026-12-09 20:27:07
+non-incremental/QF_BV/sage/app7/bench_7036.smt2,sage,unsat,unsat,0.115,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:27:08
+non-incremental/QF_BV/Sage2/bench_17282.smt2,Sage2,sat,sat,19.769,4,168676,699692,model ok,sat,sat,sat,2026-12-09 20:27:08
+non-incremental/QF_BV/sage/app11/bench_282.smt2,sage,unsat,unsat,0.114,0,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:27:28
+non-incremental/QF_BV/Sage2/bench_578.smt2,Sage2,sat,sat,0.266,4,67671,251468,model ok,sat,sat,sat,2026-12-09 20:27:28
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc331098.smt2,spear,sat,sat,0.364,4,96787,459912,model ok,sat,sat,sat,2026-12-09 20:27:29
+non-incremental/QF_BV/log-slicing/bvsmod_12.smt2,log-slicing,unsat,timeout,60.093,,,,,unsat,unsat,unsat,2026-12-09 20:26:30
+non-incremental/QF_BV/asp/Labyrinth/laby_22_22_08.lp.smt2,asp,sat,timeout,60.132,,,,,timeout,timeout,timeout,2026-12-09 20:27:05
+non-incremental/QF_BV/Sage2/bench_14045.smt2,Sage2,unknown,timeout,60.062,,,,,timeout,timeout,timeout,2026-12-09 20:27:05
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1236.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.032,0,516,2241,proof ok,unsat,unsat,unsat,2026-12-09 20:28:05
+non-incremental/QF_BV/Sage2/bench_9422.smt2,Sage2,unsat,unsat,0.782,raw,299280,1026562,proof ok,unsat,unsat,unsat,2026-12-09 20:28:05
+non-incremental/QF_BV/Sage2/bench_345.smt2,Sage2,sat,sat,0.564,0,25238,83766,model ok,sat,sat,sat,2026-12-09 20:28:05
+non-incremental/QF_BV/brummayerbiere3/isqrtadd.smt2,brummayerbiere3,unsat,timeout,60.059,,,,,unsat,unsat,unsat,2026-12-09 20:27:29
+non-incremental/QF_BV/20210219-Sydr/master/yices/predicate_1670.smt2,20210219-Sydr,sat,sat,0.114,0,17684,62563,model ok,sat,sat,sat,2026-12-09 20:28:29
+non-incremental/QF_BV/Sage2/bench_6400.smt2,Sage2,unsat,timeout,60.062,,,,,unsat,timeout,timeout,2026-12-09 20:27:30
+non-incremental/QF_BV/log-slicing/bvashr_0273.smt2,log-slicing,unsat,unsat,29.198,1,63584,177761,proof ok,unsat,unsat,unsat,2026-12-09 20:28:06
+non-incremental/QF_BV/Sage2/bench_2050.smt2,Sage2,sat,sat,0.751,4,5793,19918,model ok,sat,sat,sat,2026-12-09 20:28:35
+non-incremental/QF_BV/float/test_v7_r17_vr5_c1_s25451.smt2,float,unsat,timeout,60.073,,,,,timeout,timeout,timeout,2026-12-09 20:28:06
+non-incremental/QF_BV/sage/app1/bench_2481.smt2,sage,sat,sat,0.215,1,22222,76197,model ok,sat,sat,sat,2026-12-09 20:29:06
+non-incremental/QF_BV/asp/15Puzzle/15-puzzle.init11.smt2,asp,sat,sat,36.058,raw,249031,755287,model ok,sat,sat,timeout,2026-12-09 20:28:30
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i32.f62a75c4.smt2,20221012-MCMPC,unknown,sat,0.064,1,5246,18076,model ok,sat,sat,sat,2026-12-09 20:29:07
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g19.smt2,20210312-Bouvier,sat,sat,12.877,0,1823200,7155853,model ok,sat,sat,timeout,2026-12-09 20:29:06
+non-incremental/QF_BV/sage/app7/bench_417.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:29:20
+non-incremental/QF_BV/mcm/85.smt2,mcm,sat,sat,14.216,0,54497,228045,model ok,timeout,sat,timeout,2026-12-09 20:29:07
+non-incremental/QF_BV/2019-Wolf-fmbench/2019A/picorv32_mutCY_QF_BV_NONINCR.smt2,2019-Wolf-fmbench,?,timeout,60.111,,,,,sat,sat,timeout,2026-12-09 20:28:29
+non-incremental/QF_BV/sage/app7/bench_1902.smt2,sage,unsat,unsat,0.064,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:29:30
+non-incremental/QF_BV/Sage2/bench_4705.smt2,Sage2,sat,sat,3.467,4,418710,1380856,model ok,sat,sat,sat,2026-12-09 20:29:30
+non-incremental/QF_BV/20230224-grsbits-truby/grs-64-64.smt2,20230224-grsbits-truby,unsat,timeout,60.079,,,,,timeout,unsat,timeout,2026-12-09 20:28:36
+non-incremental/QF_BV/Sage2/bench_49.smt2,Sage2,sat,sat,1.009,1,50700,167688,model ok,sat,sat,sat,2026-12-09 20:29:36
+non-incremental/QF_BV/sage/app11/bench_72.smt2,sage,unsat,unsat,0.114,1,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:29:37
+non-incremental/QF_BV/bruttomesso/core/ext_con_052_004_0512.smt2,bruttomesso,unsat,unsat,0.751,1,61530,182195,proof ok,unsat,unsat,unsat,2026-12-09 20:29:37
+non-incremental/QF_BV/Sage2/bench_2397.smt2,Sage2,sat,sat,0.364,1,5762,19914,model ok,sat,sat,sat,2026-12-09 20:29:38
+non-incremental/QF_BV/Sage2/bench_6341.smt2,Sage2,sat,sat,0.532,1,23497,78208,model ok,sat,sat,sat,2026-12-09 20:29:39
+non-incremental/QF_BV/Sage2/bench_9394.smt2,Sage2,unsat,timeout,60.06,,,,,unsat,unsat,timeout,2026-12-09 20:29:20
+non-incremental/QF_BV/mcm/181.smt2,mcm,unknown,timeout,60.056,,,,,timeout,timeout,timeout,2026-12-09 20:29:21
+non-incremental/QF_BV/asp/Labyrinth/laby_21_21_12.lp.smt2,asp,sat,timeout,60.057,,,,,timeout,timeout,timeout,2026-12-09 20:29:33
+non-incremental/QF_BV/asp/GraphColouring/graph-colouring-nodes=135-density=0.1-instance=2.smt2,asp,sat,sat,5.319,1,29172,97657,model ok,sat,sat,sat,2026-12-09 20:30:33
+non-incremental/QF_BV/20230321-UltimateAutomizerSvcomp2023/cohencu.c_2.smt2,20230321-UltimateAutomizerSvcomp2023,unknown,timeout,60.058,,,,,timeout,timeout,timeout,2026-12-09 20:29:39
+non-incremental/QF_BV/Sage2/bench_1127.smt2,Sage2,unsat,unsat,0.064,0,7480,24735,proof ok,unsat,unsat,unsat,2026-12-09 20:30:39
+non-incremental/QF_BV/Sage2/bench_819.smt2,Sage2,sat,sat,0.164,raw,30964,106718,model ok,sat,sat,sat,2026-12-09 20:30:40
+non-incremental/QF_BV/sage/app7/bench_429.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:30:40
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i22.c160cec0.smt2,20221012-MCMPC,unknown,sat,0.064,1,7569,26345,model ok,sat,sat,sat,2026-12-09 20:30:40
+non-incremental/QF_BV/Sage2/bench_7935.smt2,Sage2,sat,sat,0.064,0,8699,27571,model ok,sat,sat,sat,2026-12-09 20:30:40
+non-incremental/QF_BV/Sage2/bench_15733.smt2,Sage2,unsat,unsat,0.064,0,10659,44007,proof ok,unsat,unsat,unsat,2026-12-09 20:30:40
+non-incremental/QF_BV/Sage2/bench_17436.smt2,Sage2,sat,sat,3.753,4,67919,227039,model ok,sat,sat,sat,2026-12-09 20:30:39
+non-incremental/QF_BV/Sage2/bench_2784.smt2,Sage2,sat,sat,0.614,4,5578,19178,model ok,sat,sat,sat,2026-12-09 20:30:43
+non-incremental/QF_BV/Sage2/bench_11275.smt2,Sage2,sat,sat,14.828,0,168709,699839,model ok,sat,sat,sat,2026-12-09 20:30:43
+non-incremental/QF_BV/Sage2/bench_3818.smt2,Sage2,unsat,unsat,0.114,0,25573,97456,proof ok,unsat,unsat,unsat,2026-12-09 20:30:58
+non-incremental/QF_BV/mcm/81.smt2,mcm,unknown,timeout,60.079,,,,,timeout,timeout,timeout,2026-12-09 20:30:20
+non-incremental/QF_BV/Sage2/bench_1065.smt2,Sage2,sat,sat,0.314,1,5846,20200,model ok,sat,sat,sat,2026-12-09 20:31:20
+non-incremental/QF_BV/20230221-oisc-gurtner/SRAI-SAFE-24-1024.smt2,20230221-oisc-gurtner,unsat,timeout,60.079,,,,,unsat,unsat,timeout,2026-12-09 20:30:22
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_008_031_112.smt2,bruttomesso,unsat,timeout,60.051,,,,,unsat,unsat,unsat,2026-12-09 20:30:40
+non-incremental/QF_BV/sage/app11/bench_313.smt2,sage,unsat,unsat,0.114,1,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:31:40
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_004_0008.smt2,bruttomesso,unsat,unsat,30.746,4,3643,11852,proof ok,unsat,unsat,unsat,2026-12-09 20:31:22
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1377.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.032,0,541,1967,proof ok,unsat,unsat,unsat,2026-12-09 20:31:54
+non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2,wienand-cav2008,unsat,unsat,0.016,0,1345,4394,proof ok,unsat,unsat,unsat,2026-12-09 20:31:54
+non-incremental/QF_BV/bruttomesso/core/ext_con_036_064_0256.smt2,bruttomesso,unsat,unsat,0.214,0,25866,72083,proof ok,unsat,unsat,unsat,2026-12-09 20:31:54
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i19.104fa702.smt2,20221012-MCMPC,unknown,sat,0.064,1,7721,26931,model ok,sat,sat,sat,2026-12-09 20:31:55
+non-incremental/QF_BV/pspace/ndist.a.22495.smt2,pspace,unsat,timeout,60.06,,,,,unsat,timeout,unsat,2026-12-09 20:30:58
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbclient_vc1225181.smt2,spear,sat,sat,0.465,4,108415,515334,model ok,sat,sat,sat,2026-12-09 20:31:59
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i8.50e50d74.smt2,20221012-MCMPC,unknown,sat,0.064,4,9331,32606,model ok,sat,sat,sat,2026-12-09 20:31:59
+non-incremental/QF_BV/Sage2/bench_5698.smt2,Sage2,unsat,unsat,38.541,4,28002,95317,proof ok,unsat,unsat,timeout,2026-12-09 20:31:40
+non-incremental/QF_BV/mcm/69.smt2,mcm,unsat,timeout,60.064,,,,,timeout,timeout,timeout,2026-12-09 20:31:20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i27.f5b03245.smt2,20221012-MCMPC,unknown,sat,0.032,0,550,1714,model ok,sat,sat,sat,2026-12-09 20:32:20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libmsrpc_vc1225391.smt2,spear,sat,sat,0.414,4,138983,665146,model ok,sat,sat,sat,2026-12-09 20:32:20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i16.999c4b68.smt2,20221012-MCMPC,unknown,sat,0.064,1,7707,26824,model ok,sat,sat,sat,2026-12-09 20:32:21
+non-incremental/QF_BV/Sage2/bench_6517.smt2,Sage2,unsat,unsat,0.114,0,67625,227530,proof ok,unsat,unsat,unsat,2026-12-09 20:32:21
+non-incremental/QF_BV/Sage2/bench_15096.smt2,Sage2,sat,sat,16.885,0,168574,699402,model ok,sat,sat,sat,2026-12-09 20:32:21
+non-incremental/QF_BV/Sage2/bench_16371.smt2,Sage2,sat,sat,21.137,1,168399,698798,model ok,sat,sat,sat,2026-12-09 20:32:20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i32.f52c33d4.smt2,20221012-MCMPC,unknown,sat,0.032,0,318,853,model ok,sat,sat,sat,2026-12-09 20:32:42
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_a43.smt2,20210312-Bouvier,unsat,timeout,60.07,,,,,unsat,unsat,timeout,2026-12-09 20:31:55
+non-incremental/QF_BV/Sage2/bench_13071.smt2,Sage2,unsat,unsat,0.032,0,585,2,proof ok,unsat,unsat,unsat,2026-12-09 20:32:55
+non-incremental/QF_BV/sage/app1/bench_1890.smt2,sage,unsat,unsat,0.032,0,1281,2,proof ok,unsat,unsat,unsat,2026-12-09 20:32:55
+non-incremental/QF_BV/sage/app7/bench_354.smt2,sage,unsat,unsat,0.115,1,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:32:55
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_a81.smt2,20210312-Bouvier,unsat,timeout,60.072,,,,,unsat,unsat,timeout,2026-12-09 20:31:59
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_343.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.032,0,323,1250,proof ok,unsat,unsat,unsat,2026-12-09 20:32:59
+non-incremental/QF_BV/Sage2/bench_6720.smt2,Sage2,unsat,timeout,60.069,,,,,unsat,unsat,timeout,2026-12-09 20:32:38
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libmsrpc_vc1232034.smt2,spear,sat,sat,0.314,1,96078,454630,model ok,sat,sat,sat,2026-12-09 20:33:38
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_442.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.016,1,355,1346,proof ok,unsat,unsat,unsat,2026-12-09 20:33:39
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1516.smt2,20190311-bv-term-small-rw-Noetzli,sat,sat,0.032,1,793,3198,model ok,sat,sat,sat,2026-12-09 20:33:39
+non-incremental/QF_BV/20230221-oisc-gurtner/SRL-SAFE-32-1024.smt2,20230221-oisc-gurtner,unsat,timeout,60.068,,,,,timeout,unsat,timeout,2026-12-09 20:32:42
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_a53.smt2,20210312-Bouvier,unsat,timeout,60.066,,,,,unsat,unsat,timeout,2026-12-09 20:32:55
+non-incremental/QF_BV/Sage2/bench_2010.smt2,Sage2,sat,sat,1.466,0,5788,19901,model ok,sat,sat,sat,2026-12-09 20:33:55
+non-incremental/QF_BV/asp/WireRouting/wire.17.x.17.b.10.a.25_unsat.data.smt2,asp,unsat,timeout,60.063,,,,,unsat,unsat,unsat,2026-12-09 20:32:59
+non-incremental/QF_BV/Sage2/bench_3470.smt2,Sage2,sat,sat,0.414,4,5809,20062,model ok,sat,sat,sat,2026-12-09 20:33:59
+non-incremental/QF_BV/Sage2/bench_6633.smt2,Sage2,sat,sat,0.266,1,29697,94834,model ok,sat,sat,sat,2026-12-09 20:34:00
+non-incremental/QF_BV/Sage2/bench_14018.smt2,Sage2,sat,sat,1.317,1,137478,467793,model ok,sat,sat,sat,2026-12-09 20:34:00
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i18.c361cc4f.smt2,20221012-MCMPC,unknown,sat,0.064,0,7724,26940,model ok,sat,sat,sat,2026-12-09 20:34:02
+non-incremental/QF_BV/Sage2/bench_5687.smt2,Sage2,unsat,unsat,21.741,1,11250,38305,proof ok,unsat,unsat,unsat,2026-12-09 20:33:57
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i31.5c16c683.smt2,20221012-MCMPC,unknown,sat,0.032,0,428,1249,model ok,sat,sat,sat,2026-12-09 20:34:19
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string1x16.8._bit8_na6_nr3_paired.smt2,20221214-p4dfa-XiaoqiChen,sat,timeout,60.074,,,,,timeout,timeout,timeout,2026-12-09 20:33:39
+non-incremental/QF_BV/log-slicing/bvurem_13.smt2,log-slicing,unsat,timeout,60.083,,,,,unsat,unsat,unsat,2026-12-09 20:33:42
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i8.febac029.smt2,20221012-MCMPC,unknown,sat,0.364,0,1480,9461,model ok,sat,sat,sat,2026-12-09 20:34:42
+non-incremental/QF_BV/Sage2/bench_4921.smt2,Sage2,unsat,timeout,60.069,,,,,unsat,unsat,unsat,2026-12-09 20:34:02
+non-incremental/QF_BV/sage/app11/bench_253.smt2,sage,unsat,unsat,0.114,1,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:35:02
+non-incremental/QF_BV/log-slicing/bvlshr_0682.smt2,log-slicing,unsat,timeout,60.072,,,,,unsat,unsat,unsat,2026-12-09 20:34:19
+non-incremental/QF_BV/mcm/140.smt2,mcm,sat,timeout,60.068,,,,,timeout,timeout,timeout,2026-12-09 20:34:39
+non-incremental/QF_BV/Sage2/bench_6798.smt2,Sage2,unknown,unsat,0.214,1,23510,79152,proof ok,timeout,timeout,timeout,2026-12-09 20:35:39
+non-incremental/QF_BV/sage/app7/bench_3125.smt2,sage,unsat,unsat,0.114,1,361,2,proof ok,unsat,unsat,unsat,2026-12-09 20:35:39
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i10.09466a6d.smt2,20221012-MCMPC,unknown,sat,0.25,1,1404,8205,model ok,sat,sat,sat,2026-12-09 20:35:39
+non-incremental/QF_BV/mcm/91.smt2,mcm,unknown,timeout,60.068,,,,,timeout,timeout,timeout,2026-12-09 20:34:42
+non-incremental/QF_BV/Sage2/bench_9614.smt2,Sage2,sat,sat,6.514,0,280221,950583,model ok,sat,sat,timeout,2026-12-09 20:35:43
+non-incremental/QF_BV/asp/GraphColouring/graph-colouring-nodes=145-density=0.1-instance=4.smt2,asp,unsat,timeout,60.06,,,,,timeout,timeout,timeout,2026-12-09 20:35:02
+non-incremental/QF_BV/20220315-ecrw/rw_rule_candidate_vmcai_2022_bw512_15.smt2,20220315-ecrw,unknown,timeout,60.06,,,,,unsat,unsat,unknown,2026-12-09 20:35:19
+non-incremental/QF_BV/spear/inn_v2.4.3/innfeed_imapfeed_vc24827.smt2,spear,sat,sat,0.214,0,59366,275791,model ok,sat,sat,sat,2026-12-09 20:36:20
+non-incremental/QF_BV/Sage2/bench_13906.smt2,Sage2,unsat,unsat,0.064,0,9385,29781,proof ok,unsat,unsat,timeout,2026-12-09 20:36:20
+non-incremental/QF_BV/sage/app7/bench_107.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:36:20
+non-incremental/QF_BV/float/test_v7_r17_vr10_c1_s3680.smt2,float,unsat,timeout,60.063,,,,,timeout,timeout,timeout,2026-12-09 20:35:40
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1525.smt2,uclid,sat,sat,1.115,0,428166,1411819,model ok,sat,sat,sat,2026-12-09 20:36:40
+non-incremental/QF_BV/float/gaussian.c.175.smt2,float,sat,timeout,60.059,,,,,timeout,timeout,memout,2026-12-09 20:35:49
+non-incremental/QF_BV/Sage2/bench_9306.smt2,Sage2,unsat,unsat,0.414,1,7208,24791,proof ok,unsat,unsat,unsat,2026-12-09 20:36:49
+non-incremental/QF_BV/sage/app7/bench_3925.smt2,sage,unsat,unsat,0.114,0,361,2,proof ok,unsat,unsat,unsat,2026-12-09 20:36:50
+non-incremental/QF_BV/mcm/103.smt2,mcm,unknown,timeout,60.058,,,,,timeout,timeout,timeout,2026-12-09 20:36:02
+non-incremental/QF_BV/Sage2/bench_12736.smt2,Sage2,unsat,unsat,1.665,4,45805,163700,proof ok,unsat,unsat,unsat,2026-12-09 20:37:02
+non-incremental/QF_BV/bruttomesso/core/ext_con_016_004_0128.smt2,bruttomesso,unsat,unsat,0.064,1,5058,14531,proof ok,unsat,unsat,unsat,2026-12-09 20:37:04
+non-incremental/QF_BV/20230221-oisc-gurtner/SRAI-SAFE-32-1024.smt2,20230221-oisc-gurtner,unsat,timeout,60.058,,,,,unsat,unsat,timeout,2026-12-09 20:36:20
+non-incremental/QF_BV/Sage2/bench_10710.smt2,Sage2,unsat,unsat,0.032,0,5085,15886,proof ok,unsat,timeout,unsat,2026-12-09 20:37:20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libmsrpc_vc1232056.smt2,spear,sat,sat,0.314,0,106033,506575,model ok,sat,sat,sat,2026-12-09 20:37:20
+non-incremental/QF_BV/mcm/183.smt2,mcm,unknown,timeout,60.053,,,,,timeout,memout,unknown,2026-12-09 20:36:41
+non-incremental/QF_BV/spear/wget_v1.10.2/src_wget_vc18516.smt2,spear,sat,sat,0.501,1,122810,530030,model ok,sat,sat,sat,2026-12-09 20:37:41
+non-incremental/QF_BV/Sage2/bench_6909.smt2,Sage2,unsat,unsat,0.214,0,40594,133520,proof ok,unsat,unsat,unsat,2026-12-09 20:37:42
+non-incremental/QF_BV/Sage2/bench_9336.smt2,Sage2,unsat,timeout,60.059,,,,,unsat,unsat,timeout,2026-12-09 20:36:50
+non-incremental/QF_BV/Sage2/bench_9641.smt2,Sage2,unsat,unsat,0.064,0,9570,36159,proof ok,unsat,unsat,unsat,2026-12-09 20:37:50
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x8.3._bit16_na6_nr4_paired.smt2,20221214-p4dfa-XiaoqiChen,unknown,timeout,60.057,,,,,timeout,timeout,timeout,2026-12-09 20:37:04
+non-incremental/QF_BV/2019-Wolf-fmbench/2019A/picorv32_mutAY_QF_BV_NONINCR.smt2,2019-Wolf-fmbench,?,sat,31.53,1,143760,687508,model ok,sat,sat,timeout,2026-12-09 20:37:42
+non-incremental/QF_BV/log-slicing/bvult_24943.smt2,log-slicing,unsat,timeout,60.046,,,,,timeout,unsat,timeout,2026-12-09 20:37:20
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1319.smt2,uclid,unsat,unsat,0.214,0,216842,712323,proof ok,unsat,unsat,unsat,2026-12-09 20:38:21
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i60.f86cdb89.smt2,20221012-MCMPC,unknown,sat,0.032,1,1754,5715,model ok,sat,sat,sat,2026-12-09 20:38:21
+non-incremental/QF_BV/Sage2/bench_12821.smt2,Sage2,sat,sat,0.664,1,172865,766034,model ok,sat,sat,sat,2026-12-09 20:38:21
+non-incremental/QF_BV/Sage2/bench_16251.smt2,Sage2,unsat,unsat,37.091,0,14569,51022,proof ok,unsat,unsat,unsat,2026-12-09 20:37:50
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i12.4e37e0e2.smt2,20221012-MCMPC,unknown,sat,0.214,0,1225,6209,model ok,sat,sat,sat,2026-12-09 20:38:29
+non-incremental/QF_BV/20221012-MCMPC/wage_circuit_div/wage_circuit_div.t1.i34.6be561dc.smt2,20221012-MCMPC,unknown,sat,0.064,1,1441,4679,model ok,sat,sat,sat,2026-12-09 20:38:29
+non-incremental/QF_BV/sage/app12/bench_5334.smt2,sage,sat,sat,0.064,0,5734,21016,model ok,sat,sat,sat,2026-12-09 20:38:29
+non-incremental/QF_BV/sage/app9/bench_2972.smt2,sage,sat,sat,0.164,1,22946,87778,model ok,sat,sat,sat,2026-12-09 20:38:29
+non-incremental/QF_BV/float/test_v7_r7_vr5_c1_s19694.smt2,float,sat,timeout,60.197,,,,,timeout,sat,timeout,2026-12-09 20:38:14
+non-incremental/QF_BV/Sage2/bench_3373.smt2,Sage2,sat,sat,0.114,0,5806,20032,model ok,sat,sat,sat,2026-12-09 20:39:14
+non-incremental/QF_BV/Sage2/bench_14312.smt2,Sage2,unsat,unsat,0.414,raw,57790,200407,proof ok,unsat,unsat,unsat,2026-12-09 20:39:14
+non-incremental/QF_BV/float/sin2.c.125.smt2,float,unknown,sat,12.325,0,6005295,27452924,model ok,memout,timeout,timeout,2026-12-09 20:38:04
+non-incremental/QF_BV/log-slicing/bvlshr_0917.smt2,log-slicing,unsat,timeout,60.105,,,,,unsat,unsat,unsat,2026-12-09 20:38:22
+non-incremental/QF_BV/sage/app11/bench_531.smt2,sage,unsat,unsat,0.114,0,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:39:22
+non-incremental/QF_BV/Sage2/bench_8944.smt2,Sage2,unsat,unsat,0.364,1,22511,75274,proof ok,unsat,unsat,timeout,2026-12-09 20:39:22
+non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-28-1024.smt2,20230221-oisc-gurtner,unsat,timeout,60.065,,,,,unsat,unsat,timeout,2026-12-09 20:38:30
+non-incremental/QF_BV/log-slicing/bvashr_0503.smt2,log-slicing,unsat,timeout,60.069,,,,,unsat,unsat,unsat,2026-12-09 20:39:15
+non-incremental/QF_BV/sage/app9/bench_2961.smt2,sage,sat,sat,0.164,0,23492,90089,model ok,sat,sat,sat,2026-12-09 20:40:15
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1370.smt2,uclid,sat,sat,0.664,1,224293,733355,model ok,sat,sat,sat,2026-12-09 20:40:15
+non-incremental/QF_BV/Sage2/bench_3502.smt2,Sage2,sat,sat,0.464,4,5641,19557,model ok,sat,sat,sat,2026-12-09 20:40:16
+non-incremental/QF_BV/log-slicing/bvslt_5000.smt2,log-slicing,unsat,timeout,60.086,,,,,unsat,unsat,unsat,2026-12-09 20:39:18
+non-incremental/QF_BV/20221012-MCMPC/simplemean_buckets/simplemean_buckets.t1.i25.820428cd.smt2,20221012-MCMPC,unknown,sat,0.114,1,16685,52554,model ok,sat,sat,sat,2026-12-09 20:40:18
+non-incremental/QF_BV/pspace/ndist.a.27485.smt2,pspace,unsat,timeout,60.068,,,,,unsat,timeout,unsat,2026-12-09 20:39:22
+non-incremental/QF_BV/log-slicing/bvsub_19952.smt2,log-slicing,unsat,timeout,60.069,,,,,unsat,timeout,memout,2026-12-09 20:39:30
+non-incremental/QF_BV/sage/app7/bench_1603.smt2,sage,unsat,unsat,0.114,1,361,2,proof ok,unsat,unsat,unsat,2026-12-09 20:40:30
+non-incremental/QF_BV/Sage2/bench_1493.smt2,Sage2,sat,sat,0.164,1,5801,19998,model ok,sat,sat,sat,2026-12-09 20:40:30
+non-incremental/QF_BV/log-slicing/bvudiv_24.smt2,log-slicing,unsat,timeout,60.062,,,,,timeout,timeout,timeout,2026-12-09 20:40:16
+non-incremental/QF_BV/calypto/problem_18.smt2,calypto,unknown,timeout,60.061,,,,,timeout,timeout,timeout,2026-12-09 20:40:18
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_004_0016.smt2,bruttomesso,unsat,timeout,60.064,,,,,unsat,unsat,unsat,2026-12-09 20:40:22
+non-incremental/QF_BV/Sage2/bench_6512.smt2,Sage2,unsat,unsat,6.071,raw,56714,192747,proof ok,unsat,unsat,unsat,2026-12-09 20:41:18
+non-incremental/QF_BV/Sage2/bench_14302.smt2,Sage2,sat,sat,0.364,1,62426,208425,model ok,sat,sat,sat,2026-12-09 20:41:24
+non-incremental/QF_BV/sage/app11/bench_2.smt2,sage,unsat,unsat,0.114,0,69353,2,proof ok,unsat,unsat,unsat,2026-12-09 20:41:25
+non-incremental/QF_BV/fft/Sz512_15127_0.smt2,fft,unknown,timeout,60.065,,,,,timeout,timeout,timeout,2026-12-09 20:40:30
+non-incremental/QF_BV/Sage2/bench_6003.smt2,Sage2,unsat,unsat,0.715,0,8262,28317,proof ok,unsat,unsat,unsat,2026-12-09 20:41:30
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1531.smt2,20190311-bv-term-small-rw-Noetzli,unsat,unsat,0.414,raw,3260,11078,proof ok,unsat,unsat,timeout,2026-12-09 20:41:31
+non-incremental/QF_BV/Sage2/bench_11722.smt2,Sage2,unsat,unsat,0.064,1,8791,34573,proof ok,unsat,unsat,unsat,2026-12-09 20:41:32
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_005_0008.smt2,bruttomesso,unsat,unsat,36.903,1,4562,14930,proof ok,unsat,unsat,unsat,2026-12-09 20:41:25
+non-incremental/QF_BV/Sage2/bench_2689.smt2,Sage2,sat,sat,3.418,1,419016,1381974,model ok,sat,sat,sat,2026-12-09 20:42:04
+non-incremental/QF_BV/Sage2/bench_8458.smt2,Sage2,sat,sat,54.283,4,245760,895248,model ok,timeout,timeout,timeout,2026-12-09 20:41:17
+non-incremental/QF_BV/sage/app7/bench_8258.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:42:11
+non-incremental/QF_BV/sage/app7/bench_224.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:42:11
+non-incremental/QF_BV/sage/app1/bench_2370.smt2,sage,sat,sat,0.214,1,22860,78582,model ok,sat,sat,sat,2026-12-09 20:42:11
+non-incremental/QF_BV/asp/GeneralizedSlitherlink/trisquares.40.asp.smt2,asp,sat,sat,4.168,4,130567,631963,model ok,sat,sat,sat,2026-12-09 20:42:12
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_a89.smt2,20210312-Bouvier,unsat,timeout,60.065,,,,,unsat,unsat,timeout,2026-12-09 20:41:22
+non-incremental/QF_BV/sage/app7/bench_212.smt2,sage,unsat,unsat,0.114,0,337,2,proof ok,unsat,unsat,unsat,2026-12-09 20:42:23
+non-incremental/QF_BV/log-slicing/bvurem_22.smt2,log-slicing,unsat,timeout,60.062,,,,,timeout,timeout,timeout,2026-12-09 20:41:32
+non-incremental/QF_BV/Sage2/bench_14868.smt2,Sage2,sat,sat,17.882,1,168698,699804,model ok,sat,sat,sat,2026-12-09 20:42:16
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i7.a401fcdd.smt2,20221012-MCMPC,unknown,sat,0.064,0,9163,32037,model ok,sat,sat,sat,2026-12-09 20:42:34
+non-incremental/QF_BV/Sage2/bench_16172.smt2,Sage2,unsat,timeout,60.054,,,,,unsat,unsat,timeout,2026-12-09 20:42:08
+non-incremental/QF_BV/float/sin2.c.75.smt2,float,unknown,timeout,60.055,,,,,timeout,timeout,unknown,2026-12-09 20:42:23
+non-incremental/QF_BV/asp/Fastfood/a3.3.2.asp.smt2,asp,unsat,timeout,60.049,,,,,unsat,timeout,timeout,2026-12-09 20:42:32

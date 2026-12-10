@@ -1,0 +1,14 @@
+   1/6 ours sat        9.51s s0    model ok non-incremental/QF_BV/Sage2/bench_15096.smt2
+   2/6 ours unsat     11.72s s0    proof ok non-incremental/QF_BV/mcm/11.smt2
+   3/6 ours sat       11.51s s0    model ok non-incremental/QF_BV/float/sin2.c.125.smt2
+   4/6 ours sat        8.97s s0    model ok non-incremental/QF_BV/Sage2/bench_3712.smt2
+   5/6 ours unsat     26.59s s0    proof ok non-incremental/QF_BV/mcm/49.smt2
+   6/6 ours sat        9.01s s0    model ok non-incremental/QF_BV/20210312-Bouvier/vlsat3_g19.smt2
+done 2026-12-09 20:46
+   1/6 ours sat       13.29s s0    model ok non-incremental/QF_BV/Sage2/bench_15096.smt2
+   2/6 ours unsat     14.23s s0    proof ok non-incremental/QF_BV/mcm/11.smt2
+   3/6 ours sat       11.22s s0    model ok non-incremental/QF_BV/float/sin2.c.125.smt2
+   4/6 ours sat       11.62s s0    model ok non-incremental/QF_BV/Sage2/bench_3712.smt2
+   5/6 ours unsat     30.53s s0    proof ok non-incremental/QF_BV/mcm/49.smt2
+   6/6 ours sat        8.87s s0    model ok non-incremental/QF_BV/20210312-Bouvier/vlsat3_g19.smt2
+done 2026-12-09 20:48
