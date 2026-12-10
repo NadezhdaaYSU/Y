@@ -169,10 +169,25 @@ the index is a clause's position (`cs[c]`, `clen[c]`, `dead[c]`, `lits[cs[c] + k
 watch slot (`nxt[s]`): proving them needs facts that relate two vectors (a clause's start
 plus its length within `lits`), which these facts cannot state.
 
+## Answers on the 147 the full run missed (2026-12-10)
+
+The 147 files the full run of 2026-12-09 did not answer (`raw/unsolved147.txt`), run again with
+this commit's builds under the race's limits (60 s, 6 GB, 4 at a time on a Ryzen 9 9950X, the
+ties record's `solve.py`), 2026-12-10 16:53:53 to 17:30:18, no game running at the start or the
+end; alongside, short commands only (reading and editing text files, nothing built or run).
+bvblast and lrat_check are byte for byte the full run's; cdcl is this commit's, with the same
+code and data as `cdcl_final` (only the build id and symbol names differ, the source file
+having another name); sha256 in `raw/u147_vf_SHA256`.
+
+Answered: 0 of 147; 144 out of time, 3 out of memory (the same 3 as without checks).
+cdcl with every check removed answered 2 of them the day before (bruttomesso
+lfsr_008_159_096, unsat in 57.38 s; 2019-Wolf-fmbench picorv32_mutAY, sat in 56.93 s); with
+this commit's checks both are still out of time at 60 s. Raw: `raw/u147_vf.csv`, `raw/u147_vf.log`.
+
 ## Files
 
 - `scripts/`: `annotate.py`, `same.py`, `run_icount.sh` (`ICOUNT`, `CNF_DIR`), `icount.c`,
   `count_all.py`, `run_mut.py` (`Y_REPO`, `Y_MUT_TARGET`), `summarize.py` (prints the tables).
 - `raw/`: the icount CSVs and their start and end times, the check counts of each build
   (`checks_*/cnt_FILE.txt`, `check LINE COUNT`), the comparisons, the breaks, the edge case.
-- SHA256 of the builds: `SHA256`.
+- SHA256 of the builds: `SHA256`; of the 147 run's: `raw/u147_vf_SHA256`.
