@@ -1,0 +1,14 @@
+fn main() -> I32 {
+    let v: [I32; 8] = {};
+    let mut s: I32 = 0;
+    let st: U32 = 3000000000;
+    let mut n: I32 = 0;
+    @invariant(true)
+    for i in st..8 {
+        print_int(i);
+        s = s + v[i];
+        n = n + 1;
+        if n > 2 { break; }
+    }
+    return s;
+}

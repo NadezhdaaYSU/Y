@@ -1,0 +1,9 @@
+fn main() -> I32 {
+    let v: [I32; 8] = {};
+    let s: I32 = 0;
+    @invariant(i >= 20)
+    for i in 20..2 {
+        s = s + v[i];
+    }
+    return s;
+}

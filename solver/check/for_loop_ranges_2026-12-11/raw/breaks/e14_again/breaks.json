@@ -1,0 +1,14 @@
+[
+ {
+  "id": "E14",
+  "what": "no warning for an array index from an empty range",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_tile_index_from_a_range_no_value_lies_in_is_empty",
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.7
+ }
+]

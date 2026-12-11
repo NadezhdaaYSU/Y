@@ -1,0 +1,17 @@
+@unsafe
+fn g() -> I32 {
+    let v: [I32; 8] = {};
+    let mut s: I32 = 0;
+    let mut n: I32 = 0;
+    for i in 7..8 step 2147483641 {
+        print_int(i);
+        s = s + v[i];
+        n = n + 1;
+        if n > 2 { break; }
+    }
+    return s;
+}
+fn main() -> I32 {
+    print_int(g());
+    return 0;
+}

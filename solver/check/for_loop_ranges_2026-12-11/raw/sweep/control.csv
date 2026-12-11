@@ -1,0 +1,5 @@
+program,compiler,guarantees_exit,guarantees_sha16,guarantees_log_sha16,llvm_exit,llvm_sha16,llvm_log_sha16
+raw/probes/dead_for.ysu,old,0,6cf276e4a409bbac,1e74058a043ba1b9,0,303c43f7492fcbae,43fc3b70b06622c8
+raw/probes/dead_for.ysu,new,0,013aeff2daec50db,7f9aab1e64356a41,0,e2848d2e80d74270,1a01b3c137e9ed92
+raw/probes/neg_step_array.ysu,old,0,835fe8b712ba60dd,b8b5dde4e6756bbb,0,ef712a7ad45b2ec3,a5a85be57fb7d002
+raw/probes/neg_step_array.ysu,new,0,fdcb06a8b8d71c43,b8b5dde4e6756bbb,0,6400c972de1ca3b5,a5a85be57fb7d002

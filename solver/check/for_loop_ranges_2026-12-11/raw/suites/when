@@ -1,0 +1,7 @@
+start Cum 11 Ara 2026 18:01:00 +03 sober: none, steam: none
+root exit 0 Cum 11 Ara 2026 18:21:28 +03 sober: none, steam: none
+zk exit 0 Cum 11 Ara 2026 18:43:38 +03 sober: none, steam: running
+y-gpu exit 0 Cum 11 Ara 2026 18:43:43 +03 sober: none, steam: running
+python/tests exit 0 Cum 11 Ara 2026 18:56:08 +03 sober: none, steam: running
+python/y_lang/tests exit 0 Cum 11 Ara 2026 18:57:01 +03 sober: none, steam: running
+end Cum 11 Ara 2026 18:57:01 +03 sober: none, steam: running

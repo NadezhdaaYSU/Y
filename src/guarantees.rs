@@ -20,10 +20,12 @@ pub enum Status {
     /// A machine-checked proof (z3, or the Rocq proofs) establishes it for
     /// this code.
     Proved,
-    /// z3 accepted the proof, but it is empty: the facts it starts from
-    /// contradict each other, so it would have held whatever it stated.
-    /// The code it covers runs only where those facts hold, so the proof is
-    /// not wrong; it checks nothing (the detail names the facts that clash).
+    /// The proof is empty: it would have held whatever it stated. For a loop
+    /// invariant z3 accepted it, but the facts it starts from contradict each
+    /// other; for an index, a range it would rest on holds no value (and the
+    /// index keeps its run-time check). The code it covers runs only where
+    /// those facts hold, so the proof is not wrong; it checks nothing (the
+    /// detail names the facts or the range).
     Empty,
     /// The compiler checked it, and would have refused the program otherwise.
     Checked,

@@ -373,13 +373,38 @@ fn elems_type_ok(elem: &SemanticType) -> Option<SmtInt> {
 }
 
 impl TypeChecker {
-    /// The constant range of atom `n`, for bounding a linear form.
+    /// The constant range of atom `n`, for bounding a linear form. A range
+    /// no value lies in bounds every form any way at all, so it is taken as
+    /// no range: what it would prove is checked when the program runs.
     fn vf_atom_box(&self, n: &str) -> Option<(i128, i128)> {
-        if let Some(b) = self.vf_param_box.get(n) {
-            return Some(*b);
-        }
-        let iv = self.lookup_interval(n)?;
-        Some((iv.min as i128, iv.max as i128))
+        let b = match self.vf_param_box.get(n) {
+            Some(b) => *b,
+            None => {
+                let iv = self.lookup_interval(n)?;
+                (iv.min as i128, iv.max as i128)
+            }
+        };
+        (b.0 <= b.1).then_some(b)
+    }
+
+    /// The first name in `e` whose range here holds no value, said for a
+    /// fact. With every range sound the code here never runs, and a proof
+    /// from that range would hold whatever it stated (`finish_index_facts`).
+    pub(crate) fn empty_range_in(&self, e: &Expr) -> Option<String> {
+        let mut found = None;
+        walk_expr(e, &mut |n| {
+            if let (None, Node::E(Expr::Ident(name, _))) = (&found, n) {
+                if let Some(iv) = self.lookup_interval(name).filter(|iv| iv.min > iv.max) {
+                    found = Some(format!(
+                        "the range of `{}` here is [{}, {}]",
+                        crate::lexical_scope::source_name(name),
+                        iv.min,
+                        iv.max
+                    ));
+                }
+            }
+        });
+        found
     }
 
     /// The least value `l` can take.
@@ -442,7 +467,8 @@ impl TypeChecker {
         if idx > 0 && self.vf_atoms.contains(name) {
             return Some(SymRange::point(Lin::atom(name)));
         }
-        let iv = entry.interval?;
+        // A range no value lies in bounds `name` any way at all: no range.
+        let iv = entry.interval.filter(|iv| iv.min <= iv.max)?;
         Some(SymRange { lo: Lin::konst(iv.min as i128), hi: Lin::konst(iv.max as i128) })
     }
 

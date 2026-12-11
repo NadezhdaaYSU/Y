@@ -1,0 +1,20 @@
+fn main() -> I32 {
+    let v: [I32; 8] = {};
+    @min_len(8) let w: Vec<I32> = Vec::filled(8, 0);
+    @elems(0, 7) let mut e: Vec<I32> = Vec::filled(8, 0);
+    let mut s: I32 = 0;
+    @invariant(i >= 20)
+    for i in 20..2 { // L:loop
+        s = s + v[i]; // L:vi
+        s = s + w[i]; // L:wi
+        s = s + v[i * 0]; // L:vz
+        s = s + w[e[i]]; // L:we
+        @bounds(0, 7) let c: I32 = i; // L:c
+        s = s + c;
+        e[0] = i; // L:ei
+        let n: I32 = i;
+        e[1] = n; // L:en
+    }
+    print_int(s);
+    return 0;
+}

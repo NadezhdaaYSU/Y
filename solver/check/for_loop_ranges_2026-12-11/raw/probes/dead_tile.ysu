@@ -1,0 +1,9 @@
+kernel k(T: SmemLayout<F16, rows=16, cols=64>, C: GlobalMemory<F16>) {
+    @invariant(i >= 20)
+    for i in 20..2 {
+        let v = T[i];
+        store(C[0], v);
+    }
+}
+
+fn main() {}

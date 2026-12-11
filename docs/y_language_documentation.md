@@ -1319,6 +1319,22 @@ A `for` over an empty range (`for i in 5..2`) is another: the clash is
 code runs only where those facts hold, which is never - but its fact in
 `--emit-guarantees` and `ydb verify` is `empty` (EMPTY PROOF), not `proved`.
 
+An index proof can be empty the same way. Inside `for i in 20..2`, `v[i]`
+would lie in [20, 1], and a proof from a range no value lies in passes for
+any array. Since 2026-12-11 such an index is not proved: it keeps its
+run-time check (on a line that never runs, so the check never does), its fact
+is `empty`, and a warning names it:
+
+```text
+[Warning] Line 7: `v[i]`: the index's range here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the 8 elements when the program runs.
+```
+
+The same holds for an index one of whose names has such a range (`v[i * 0]`,
+whose own range is [0, 0]; `w[e[i]]`), for vector and shared-memory tile
+indexes, and for what the vector facts would prove from it: a store into an
+`@elems` vector, and a `@bounds` `let` whose initializer has such a range,
+are checked when the program runs instead.
+
 * An invariant that holds for every value of its variables' types
   (`@invariant(true)`) is proved, and its fact says it states nothing about
   the loop; its proofs still check that the loop's arithmetic stays in range.
@@ -3693,7 +3709,18 @@ variable is an `I32`: each header value is converted to 32 bits (an unsigned
 value keeps its bits, so a `U32` bound of 2^31 or more reads as negative and
 the loop does not run), the loop continues while `i < end` as a signed 32-bit
 comparison, and `i` advances by `s` with 32-bit wraparound. `step 0` is
-refused. `tests/for_header_semantics.rs` runs this on the LLVM backend, the
+refused. The type checker gives `i` the range from `start` to `end - 1` of
+the header values as the loop reads them, and the lower bound `start` only
+where each step is positive and `i + s` cannot wrap: in checked code the
+invariant's proof requires both (and refuses the program otherwise); in
+`@unsafe` code, or under a proof `Y_ALLOW_UNVERIFIED_INVARIANTS` lets through
+unproved, the step's range must show it (at least 1, and `end - 1 + s` within
+`I32`), or `i` has no range and an index from it is checked when the program
+runs. Until 2026-12-11 the range was `start..end - 1` of the values as written:
+`for i in st..8` with `st: U32 = 3000000000`, an `@unsafe` loop with `step k`
+and `k = -1`, and `for i in 7..8 step 2147483641` each read outside an array
+with no check, the index reported as proved (`tests/for_loop_ranges.rs`).
+`tests/for_header_semantics.rs` runs this on the LLVM backend, the
 JIT, `--emit-cpu` and the GPU. Until 2026-10-11 the LLVM backend (and the JIT)
 re-read the step after every body, and `--emit-cpu` re-read the bound, typed
 the variable from it and replaced every non-literal step with 1.

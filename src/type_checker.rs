@@ -118,6 +118,11 @@ struct IndexSite {
     proving: Option<Interval>,
     /// A typed vector's index: how `vec_facts.rs` proved it, if it did.
     vec: Option<Option<String>>,
+    /// How many visits saw it, and how many of them found a range that
+    /// holds no value (`empty_range_in`), the first of which `empty` says.
+    visits: usize,
+    empty_visits: usize,
+    empty: Option<String>,
 }
 
 /// What strict mode checks, which every function and kernel not marked
@@ -633,10 +638,32 @@ about the loop: what the proofs check is that the loop's arithmetic stays in ran
         for ((line, col), site) in sites {
             self.current_item = site.item.clone();
             let span = Span { line, col };
+            // On every visit a range here held no value: with every range
+            // sound the line never runs, and a proof from such a range would
+            // hold for any array. None is taken (the index keeps its check),
+            // and the fact and a warning say why.
+            let empty = match &site.empty {
+                Some(why) if site.empty_visits == site.visits => Some(why.clone()),
+                _ => None,
+            };
+            let empty_detail = |checked_against: &str| {
+                format!(
+                    "{}, which holds no value, so this line never runs: a proof from that range would \
+pass for any array, so none is taken, and the index is checked against {} when the program runs",
+                    empty.as_deref().unwrap_or_default(),
+                    checked_against
+                )
+            };
             if let Some(vec) = &site.vec {
                 match vec {
                     Some(detail) if VEC_PROVED.with(|s| s.borrow().contains(&(line, col))) => {
                         self.fact("index", Status::Proved, &span, line, site.what, detail.clone(), 0);
+                    }
+                    _ if empty.is_some() => {
+                        VEC_PROVED.with(|s| s.borrow_mut().remove(&(line, col)));
+                        let detail = empty_detail("the vector's length");
+                        println!("[Warning] Line {}: `{}`: {}.", line, site.what, detail);
+                        self.fact("index", Status::Empty, &span, line, site.what, detail, 0);
                     }
                     _ => {
                         VEC_PROVED.with(|s| s.borrow_mut().remove(&(line, col)));
@@ -670,6 +697,10 @@ run-time check is emitted",
                     _ => ("in bounds, so no run-time check is emitted".to_string(), 0),
                 };
                 self.fact("index", Status::Proved, &span, line, site.what, detail, trust);
+            } else if let (Some(n), Some(_)) = (size, &empty) {
+                let detail = empty_detail(&format!("the {} elements", n));
+                println!("[Warning] Line {}: `{}`: {}.", line, site.what, detail);
+                self.fact("index", Status::Empty, &span, line, site.what, detail, 0);
             } else if let Some(n) = size {
                 self.fact(
                     "index",
@@ -921,7 +952,17 @@ not know its length",
         result
     }
 
-    fn note_index(&mut self, expr: &Expr, span: &Span, size: Option<usize>, base: &SemanticType, proving: Option<Interval>) {
+    /// `empty`: on this visit the index, or a name in it, has a range that
+    /// holds no value, said as `empty_range_in` says it.
+    fn note_index(
+        &mut self,
+        expr: &Expr,
+        span: &Span,
+        size: Option<usize>,
+        base: &SemanticType,
+        proving: Option<Interval>,
+        empty: Option<String>,
+    ) {
         let item = self.current_item.clone();
         let entry = self.index_sites.entry((span.line, span.col)).or_insert_with(|| IndexSite {
             item,
@@ -940,7 +981,15 @@ not know its length",
             },
             proving: None,
             vec: None,
+            visits: 0,
+            empty_visits: 0,
+            empty: None,
         });
+        entry.visits += 1;
+        if let Some(why) = empty {
+            entry.empty_visits += 1;
+            entry.empty.get_or_insert(why);
+        }
         if let (Some(iv), None) = (proving, entry.proving) {
             entry.proving = Some(iv);
         } else if let (Some(iv), Some(old)) = (proving, entry.proving) {
@@ -2671,7 +2720,10 @@ from it would hold whatever it stated.",
                         let what = format!("@bounds({}, {}) on `{}`", mn, mx, name);
                         let from_bounds = min_iv.trust | max_iv.trust;
                         let trust = match init_interval {
-                            Some(iv) if iv.min >= mn && iv.max <= mx => {
+                            // A range no value lies in is inside any bounds:
+                            // it checks nothing, so the value is checked when
+                            // the program runs (below).
+                            Some(iv) if iv.min >= mn && iv.max <= mx && iv.min <= iv.max => {
                                 self.fact(
                                     "bounds",
                                     Status::Checked,
@@ -2694,6 +2746,11 @@ from it would hold whatever it stated.",
                             other => {
                                 RUNTIME_BOUNDS.with(|m| m.borrow_mut().insert((span.line, span.col), (mn, mx)));
                                 let why = match other {
+                                    Some(iv) if iv.min > iv.max => format!(
+                                        "checked when the program runs: the initializer's range [{}, {}] holds \
+no value, so this line never runs, and a check from that range would pass whatever it stated",
+                                        iv.min, iv.max
+                                    ),
                                     Some(iv) => format!(
                                         "checked when the program runs, and the initializer's range [{}, {}] \
 exceeds it, which @unsafe lets through: a value outside the range stops the program",
@@ -2863,10 +2920,36 @@ so the stored value is tested and a value outside the range stops the program"
                     ));
                 }
 
-                let start_iv = self.eval_interval(start);
-                let end_iv = self.eval_interval(end);
-                let range_trust = start_iv.map_or(0, |i| i.trust) | end_iv.map_or(0, |i| i.trust);
-                let start_val = start_iv.map(|i| i.min);
+                // Each header value as the loop's `I32` reads it
+                // (`loop_header_i32`). The ranges as written gave
+                // `for i in st..8` with `st: U32 = 3000000000` the range
+                // [3000000000, 7], and `v[i]` was proved while `i` ran from
+                // -1294967296: no check, in strict mode.
+                let start_iv = self.eval_interval(start).map(|iv| self.loop_header_i32(start, iv));
+                let end_iv = self.eval_interval(end).map(|iv| self.loop_header_i32(end, iv));
+                let step_iv = match step {
+                    None => Some(Interval { min: 1, max: 1, trust: 0 }),
+                    Some(e) => self.eval_interval(e).map(|iv| self.loop_header_i32(e, iv)),
+                };
+                // `i` stays below `end`: the loop runs while `i < end`. It
+                // stays at or above `start` only while each step is positive
+                // and `i + step` does not wrap. In checked code the
+                // invariant's proof requires both and the program is refused
+                // otherwise (`verify_for_loop_invariant`); with no such proof
+                // (`@unsafe`, or one Y_ALLOW_UNVERIFIED_INVARIANTS may let
+                // through unproved) the ranges must show it. `step k` with
+                // `k = -1` in `@unsafe` code read `v[-1]`, `v[-2]`, ...
+                // with no check, `v[i]` proved from the range [0, 4], and
+                // `for i in 7..8 step 2147483641` ran with `i` = -2147483648.
+                let step_proved = !self.in_unsafe
+                    && invariant.is_some()
+                    && std::env::var("Y_ALLOW_UNVERIFIED_INVARIANTS").is_err();
+                let rises = step_proved
+                    || matches!((end_iv, step_iv), (Some(e), Some(s))
+                        if s.min >= 1 && e.max - 1 + s.max <= i32::MAX as i64);
+                let step_trust = if step_proved { 0 } else { step_iv.map_or(0, |i| i.trust) };
+                let range_trust = start_iv.map_or(0, |i| i.trust) | end_iv.map_or(0, |i| i.trust) | step_trust;
+                let start_val = if rises { start_iv.map(|i| i.min) } else { None };
                 let end_val = end_iv.and_then(|i| i.max.checked_sub(1));
                 let bounds_are_known = matches!((start_val, end_val), (Some(_), Some(_)));
                 if let (Some(s_min), Some(e_max)) = (start_val, end_val) {
@@ -3848,8 +3931,11 @@ so the stored value is tested and a value outside the range stops the program"
                             Self::semantic_type_name(&index_ty)
                         ));
                     }
-                    let proof = self.vf_index(base, index, &span);
-                    self.note_index(expr, &span, None, &base_ty, None);
+                    // A range no value lies in proves nothing: the index
+                    // keeps its check (`finish_index_facts`).
+                    let empty = self.empty_range_in(index);
+                    let proof = if empty.is_none() { self.vf_index(base, index, &span) } else { None };
+                    self.note_index(expr, &span, None, &base_ty, None, empty);
                     if let Some(site) = self.index_sites.get_mut(&(span.line, span.col)) {
                         site.vec = Some(match (&site.vec, proof) {
                             // Every visit must prove it.
@@ -3867,6 +3953,13 @@ so the stored value is tested and a value outside the range stops the program"
 
                     let mut is_safe = false;
                     let index_iv = self.eval_interval(index);
+                    // An index whose range, or a name's in it, holds no value
+                    // lies inside any array: such a proof checks nothing, so
+                    // it is not taken and the index keeps its check.
+                    let empty = match index_iv {
+                        Some(iv) if iv.min > iv.max => Some(format!("the index's range here is [{}, {}]", iv.min, iv.max)),
+                        _ => self.empty_range_in(index),
+                    };
                     if let Some(index_interval) = index_iv {
                         let mut min_ok = true;
                         let mut max_ok = true;
@@ -3884,7 +3977,7 @@ so the stored value is tested and a value outside the range stops the program"
                                 span.line, index_interval.max, size
                             ));
                         }
-                        if min_ok && max_ok {
+                        if min_ok && max_ok && empty.is_none() {
                             is_safe = true;
                         }
                     } else if !self.in_unsafe {
@@ -3899,7 +3992,7 @@ so the stored value is tested and a value outside the range stops the program"
                             set.borrow_mut().insert((span.line, span.col));
                         });
                     }
-                    self.note_index(expr, &span, Some(*size), &base_ty, if is_safe { index_iv } else { None });
+                    self.note_index(expr, &span, Some(*size), &base_ty, if is_safe { index_iv } else { None }, empty);
 
                     return (**element).clone();
                 }
@@ -3917,6 +4010,13 @@ so the stored value is tested and a value outside the range stops the program"
 
                     let mut is_safe = false;
                     let index_iv = self.eval_interval(index);
+                    // An index whose range, or a name's in it, holds no value
+                    // lies inside any array: such a proof checks nothing, so
+                    // it is not taken and the index keeps its check.
+                    let empty = match index_iv {
+                        Some(iv) if iv.min > iv.max => Some(format!("the index's range here is [{}, {}]", iv.min, iv.max)),
+                        _ => self.empty_range_in(index),
+                    };
                     if let Some(index_interval) = index_iv {
                         let mut min_ok = true;
                         let mut max_ok = true;
@@ -3934,7 +4034,7 @@ so the stored value is tested and a value outside the range stops the program"
                                 span.line, index_interval.max, size
                             ));
                         }
-                        if min_ok && max_ok {
+                        if min_ok && max_ok && empty.is_none() {
                             is_safe = true;
                         }
                     } else if !self.in_unsafe {
@@ -3949,14 +4049,14 @@ so the stored value is tested and a value outside the range stops the program"
                             set.borrow_mut().insert((span.line, span.col));
                         });
                     }
-                    self.note_index(expr, &span, Some(size), &base_ty, if is_safe { index_iv } else { None });
+                    self.note_index(expr, &span, Some(size), &base_ty, if is_safe { index_iv } else { None }, empty);
 
                     return SemanticType::Primitive("F16".into());
                 }
 
                 // Not a fixed-size array: a pointer (`GlobalMemory<T>`), a
                 // string, a vector. Nothing bounds this index.
-                self.note_index(expr, &span, None, &base_ty, None);
+                self.note_index(expr, &span, None, &base_ty, None, None);
                 SemanticType::Unknown
             }
             Expr::BinaryOp { left, op, right, span } => {
@@ -4503,6 +4603,23 @@ so the stored value is tested and a value outside the range stops the program"
 
     fn smt_in_range(value: &str, ty: SmtInt) -> String {
         format!("(and (>= {value} {}) (<= {value} {}))", ty.min(), ty.max())
+    }
+
+    /// The range of a `for` header value (bound or step) as the loop's `I32`
+    /// reads it, the interval twin of `smt_loop_bound`: every backend
+    /// converts each header value to 32 bits, so a `U32` of 2^31 or more
+    /// reads as negative, a value inside `I32` reads as itself, and any other
+    /// value is cut to its low 32 bits, which can be anything.
+    fn loop_header_i32(&self, e: &Expr, iv: Interval) -> Interval {
+        let (lo, hi) = (i32::MIN as i64, i32::MAX as i64);
+        if iv.min >= lo && iv.max <= hi {
+            return iv;
+        }
+        let wrap = 1i64 << 32;
+        if self.smt_integer_type(e) == Ok(SmtInt::U32) && iv.min > hi && iv.max < wrap {
+            return Interval { min: iv.min - wrap, max: iv.max - wrap, trust: iv.trust };
+        }
+        Interval { min: lo, max: hi, trust: iv.trust }
     }
 
     /// A `for` bound as the loop compares it. The variable is an I32 on every

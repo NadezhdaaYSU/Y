@@ -1,0 +1,16 @@
+fn main() -> I32 {
+    let v: [I32; 8] = {};
+    let mut s: I32 = 0;
+    let k: I32 = 0 - 1;
+    let x: I32 = 0;
+    let mut n: I32 = 0;
+    @invariant(true)
+    for i in 0..5 step k {
+        let x: I32 = i;
+        print_int(x);
+        s = s + v[i];
+        n = n + 1;
+        if n > 2 { break; }
+    }
+    return 0;
+}

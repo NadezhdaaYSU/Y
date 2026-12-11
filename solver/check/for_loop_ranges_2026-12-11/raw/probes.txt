@@ -1,0 +1,159 @@
+## dead_for, old compiler
+build exit 0
+[Warning] Line 5: `@invariant(i >= 20)`: z3 accepted it, but the proof that each iteration keeps it is empty (the facts that clash: what is known of `i` here: 20 <= i <= 1, which no value satisfies): the facts a proof starts from contradict each other, so it would have held whatever the invariant said. The code runs only where those facts hold, so this is no wrong answer, but the invariant checks nothing there.
+run exit 0
+run output: 
+fact line 6 v[i] proved: in bounds: the index lies in [20, 1] and there are 8 elements, so no run-time check is emitted
+
+## dead_for, new compiler
+build exit 0
+[Warning] Line 6: `v[i]`: the index's range here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the 8 elements when the program runs.
+[Warning] Line 5: `@invariant(i >= 20)`: z3 accepted it, but the proof that each iteration keeps it is empty (the facts that clash: what is known of `i` here: 20 <= i <= 1, which no value satisfies): the facts a proof starts from contradict each other, so it would have held whatever the invariant said. The code runs only where those facts hold, so this is no wrong answer, but the invariant checks nothing there.
+run exit 0
+run output: 
+fact line 6 v[i] empty: the index's range here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the 8 elements when the program runs
+
+## dead_loop_body, old compiler
+build exit 0
+[Warning] Line 7: `@invariant(i >= 20)`: z3 accepted it, but the proof that each iteration keeps it is empty (the facts that clash: what is known of `i` here: 20 <= i <= 1, which no value satisfies): the facts a proof starts from contradict each other, so it would have held whatever the invariant said. The code runs only where those facts hold, so this is no wrong answer, but the invariant checks nothing there.
+run exit 0
+run output: 0
+fact line 3 @min_len/@elems on `w` checked: the length is at least 8: the vector starts with that many elements, and nothing shrinks it
+fact line 8 v[i] proved: in bounds: the index lies in [20, 1] and there are 8 elements, so no run-time check is emitted
+fact line 9 w[i] proved: in bounds: the index lies in [20, 1] and `w` has at least 8 elements, so no run-time check is emitted
+fact line 10 v[i * 0] proved: in bounds: the index lies in [0, 0] and there are 8 elements, so no run-time check is emitted
+fact line 11 w[e[i]] proved: in bounds: the index lies in [0, 7] and `w` has at least 8 elements, so no run-time check is emitted
+fact line 11 e[i] run-time: checked against the vector's length when the program runs, and an index outside it stops the program
+fact line 12 @bounds(0, 7) on `c` checked: checked: the initializer's range [20, 1] lies inside it
+fact line 14 e[0] run-time: checked against the vector's length when the program runs, and an index outside it stops the program
+fact line 14 `e` keeps @elems[0, 7] checked: the value stored here is proved inside @elems
+fact line 16 e[1] run-time: checked against the vector's length when the program runs, and an index outside it stops the program
+fact line 16 `e` keeps @elems[0, 7] checked: the value stored here is proved inside @elems
+
+## dead_loop_body, new compiler
+build exit 0
+[Warning] Line 8: `v[i]`: the index's range here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the 8 elements when the program runs.
+[Warning] Line 9: `w[i]`: the range of `i` here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the vector's length when the program runs.
+[Warning] Line 10: `v[i * 0]`: the range of `i` here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the 8 elements when the program runs.
+[Warning] Line 11: `w[e[i]]`: the range of `i` here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the vector's length when the program runs.
+[Warning] Line 11: `e[i]`: the range of `i` here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the vector's length when the program runs.
+[Warning] Line 7: `@invariant(i >= 20)`: z3 accepted it, but the proof that each iteration keeps it is empty (the facts that clash: what is known of `i` here: 20 <= i <= 1, which no value satisfies): the facts a proof starts from contradict each other, so it would have held whatever the invariant said. The code runs only where those facts hold, so this is no wrong answer, but the invariant checks nothing there.
+run exit 0
+run output: 0
+fact line 3 @min_len/@elems on `w` checked: the length is at least 8: the vector starts with that many elements, and nothing shrinks it
+fact line 8 v[i] empty: the index's range here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the 8 elements when the program runs
+fact line 9 w[i] empty: the range of `i` here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the vector's length when the program runs
+fact line 10 v[i * 0] empty: the range of `i` here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the 8 elements when the program runs
+fact line 11 w[e[i]] empty: the range of `i` here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the vector's length when the program runs
+fact line 11 e[i] empty: the range of `i` here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the vector's length when the program runs
+fact line 12 @bounds(0, 7) on `c` run-time: checked when the program runs: the initializer's range [20, 1] holds no value, so this line never runs, and a check from that range would pass whatever it stated
+fact line 14 e[0] run-time: checked against the vector's length when the program runs, and an index outside it stops the program
+fact line 14 `e` keeps @elems[0, 7] run-time: the value stored here is checked against @elems when the program runs
+fact line 16 e[1] run-time: checked against the vector's length when the program runs, and an index outside it stops the program
+fact line 16 `e` keeps @elems[0, 7] run-time: the value stored here is checked against @elems when the program runs
+
+## dead_tile, old compiler
+fact line 4 T[i] proved: in bounds: the index lies in [20, 1] and there are 1024 elements, so no run-time check is emitted
+fact line 5 C[0] not-checked: not checked at compile time or at run time: `C` is not a fixed-size array, so the compiler does not know its length
+
+## dead_tile, new compiler
+fact line 4 T[i] empty: the index's range here is [20, 1], which holds no value, so this line never runs: a proof from that range would pass for any array, so none is taken, and the index is checked against the 1024 elements when the program runs
+fact line 5 C[0] not-checked: not checked at compile time or at run time: `C` is not a fixed-size array, so the compiler does not know its length
+
+## i64_end_unsafe, old compiler
+build exit 0
+run exit 0
+run output: 6789101
+fact line 8 v[i + 6] proved: in bounds: the index lies in [6, -8589934582] and there are 8 elements, so no run-time check is emitted
+
+## i64_end_unsafe, new compiler
+build exit 0
+run exit 1
+run output: 678Index out of bounds panic: index 8, array size 8
+fact line 8 v[i + 6] run-time: not proved (the code is @unsafe): it is checked against the 8 elements when the program runs, and an index outside them stops the program
+
+## i64_start_unsafe, old compiler
+build exit 0
+run exit 0
+run output: -2147483643-21474836421
+fact line 9 v[i] proved: in bounds: the index lies in [6442450949, 7] and there are 8 elements, so no run-time check is emitted
+
+## i64_start_unsafe, new compiler
+build exit 1
+[!] The Type-Checker caught 1 semantic errors:
+    [Error] Line 9: [Strict Safety] Out of bounds: possible negative index access (inferred min: -2147483648).
+
+## neg_step_array, old compiler
+build exit 0
+run exit 0
+run output: 0-1-2-31
+fact line 8 v[i] proved: in bounds: the index lies in [0, 4] and there are 8 elements, so no run-time check is emitted
+
+## neg_step_array, new compiler
+build exit 0
+run exit 1
+run output: 0-1Index out of bounds panic: index -1, array size 8
+fact line 8 v[i] run-time: not proved (the code is @unsafe): it is checked against the 8 elements when the program runs, and an index outside them stops the program
+
+## neg_step_vec, old compiler
+build exit 0
+run exit 0
+run output: 0-1-2-349
+fact line 3 @min_len/@elems on `v` checked: the length is at least 8: the vector starts with that many elements, and nothing shrinks it
+fact line 8 v[i] proved: in bounds: the index lies in [0, 4] and `v` has at least 8 elements, so no run-time check is emitted
+
+## neg_step_vec, new compiler
+build exit 0
+run exit 1
+run output: 0-1Y: line 8: index -1 is outside a Vec of length 8
+fact line 3 @min_len/@elems on `v` checked: the length is at least 8: the vector starts with that many elements, and nothing shrinks it
+fact line 8 v[i] run-time: checked against the vector's length when the program runs, and an index outside it stops the program
+
+## u32_start_checked, old compiler
+build exit 0
+[Warning] Line 7: `@invariant(true)`: z3 accepted it, but the proof that each iteration keeps it is empty (the facts that clash: what is known of `i` here: 3000000000 <= i <= 7, which no value satisfies): the facts a proof starts from contradict each other, so it would have held whatever the invariant said. The code runs only where those facts hold, so this is no wrong answer, but the invariant checks nothing there.
+run exit 0
+run output: -1294967296-1294967295-1294967294
+fact line 9 v[i] proved: in bounds: the index lies in [3000000000, 7] and there are 8 elements, so no run-time check is emitted
+
+## u32_start_checked, new compiler
+build exit 1
+[!] The Type-Checker caught 1 semantic errors:
+    [Error] Line 9: [Strict Safety] Out of bounds: possible negative index access (inferred min: -1294967296).
+
+## u32_start_unsafe, old compiler
+build exit 0
+run exit 0
+run output: -1294967296-1294967295-12949672941
+fact line 9 v[i] proved: in bounds: the index lies in [3000000000, 7] and there are 8 elements, so no run-time check is emitted
+
+## u32_start_unsafe, new compiler
+build exit 1
+[!] The Type-Checker caught 1 semantic errors:
+    [Error] Line 9: [Strict Safety] Out of bounds: possible negative index access (inferred min: -1294967296).
+
+## unverified_step, old compiler
+build exit 0
+[Warning] invariant `true` was NOT verified: loop-local `x` shadows an existing binding; lexical shadowing is not modelled.
+run exit 0
+run output: 0-1-2
+fact line 11 v[i] proved: in bounds: the index lies in [0, 4] and there are 8 elements, so no run-time check is emitted
+
+## unverified_step, new compiler
+build exit 1
+[Warning] invariant `true` was NOT verified: loop-local `x` shadows an existing binding; lexical shadowing is not modelled.
+[!] The Type-Checker caught 1 semantic errors:
+    [Error] Line 11: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+
+## wrap_step, old compiler
+build exit 0
+run exit 0
+run output: 7-2147483648-71
+fact line 8 v[i] proved: in bounds: the index lies in [7, 7] and there are 8 elements, so no run-time check is emitted
+
+## wrap_step, new compiler
+build exit 0
+run exit 1
+run output: 7-2147483648Index out of bounds panic: index -2147483648, array size 8
+fact line 8 v[i] run-time: not proved (the code is @unsafe): it is checked against the 8 elements when the program runs, and an index outside them stops the program
+

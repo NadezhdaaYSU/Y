@@ -93,6 +93,12 @@ main, line 4: @invariant(i >= 20): EMPTY PROOF
   that it says nothing about its loop.
 - A range no value lies in, such as `@bounds(5, 1)`, is refused where it is
   written.
+- An index whose range holds no value (`v[i]` inside `for i in 20..2`) is not
+  counted as proved: it is marked empty and keeps its run-time check. Adding
+  this found a real bug, fixed on 2026-12-11: a `for` loop's variable could get
+  a range it does not have (a negative step in `@unsafe` code, a step that
+  wraps, a `U32` bound of 2^31 or more), and an index proved from it read
+  outside its array with no check ([known issues](docs/known_issues.md#fixed)).
 - It does not see the conditions of `if`s around a loop: they are not facts
   of the loop's proofs.
 

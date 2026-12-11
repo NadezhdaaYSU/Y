@@ -15,6 +15,10 @@
 //! proof used. A range no value lies in, the usual way to write an empty
 //! proof by accident, is refused where it is written.
 //!
+//! An index proof is empty in the same way when the range it rests on holds
+//! no value (2026-12-11): its fact is `empty`, a warning names it, and the
+//! index keeps its run-time check.
+//!
 //! Each test sets the empty program next to the same program with one thing
 //! changed, which must read as an ordinary proof: a report that called every
 //! proof empty, or none, fails.
@@ -24,6 +28,9 @@ use std::process::Command;
 
 #[path = "common/pinned.rs"]
 mod pinned;
+
+#[path = "common/verification.rs"]
+mod verification;
 
 /// The line `// L:<tag>` marks, 1-based.
 fn line_of(src: &str, tag: &str) -> usize {
@@ -464,6 +471,182 @@ fn a_range_no_value_lies_in_is_refused() {
         let (dir, prog) = setup(tag, &src.replace("LO", hi).replace("HI", lo));
         let (table, text) = emit(&dir, &prog, &[], &[]);
         assert!(table.is_some(), "{}: the range the right way round is accepted:\n{}", tag, text);
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+/// The fact of `kind` on `line` about `what`, as text.
+fn fact(table: &str, kind: &str, line: usize, what: &str) -> String {
+    let hits: Vec<String> = table
+        .split("{\"item\": ")
+        .skip(1)
+        .filter(|f| {
+            f.contains(&format!("\"kind\": \"{}\"", kind))
+                && f.contains(&format!("\"line\": {},", line))
+                && f.contains(&format!("\"what\": \"{}\"", what))
+        })
+        .map(str::to_string)
+        .collect();
+    assert_eq!(hits.len(), 1, "one {} fact `{}` on line {} in:\n{}", kind, what, line, table);
+    hits[0].clone()
+}
+
+/// Indexes, a `@bounds` `let` and stores into an `@elems` vector in the body
+/// of a loop: over `20..2` it never runs, over `2..8` it does.
+const BODY_SRC: &str = "\
+fn main() -> I32 {
+    let v: [I32; 8] = {};
+    @min_len(8) let w: Vec<I32> = Vec::filled(8, 0);
+    @elems(0, 7) let mut e: Vec<I32> = Vec::filled(8, 0);
+    let mut s: I32 = 0;
+    @invariant(i >= LO)
+    for i in LO..HI { // L:loop
+        s = s + v[i]; // L:vi
+        s = s + w[i]; // L:wi
+        s = s + v[i * 0]; // L:vz
+        s = s + w[e[i]]; // L:we
+        @bounds(0, 7) let c: I32 = i; // L:c
+        s = s + c;
+        e[0] = i; // L:ei
+        let n: I32 = i;
+        e[1] = n; // L:en
+    }
+    print_int(s);
+    return 0;
+}
+";
+
+/// An index whose range holds no value (`[20, 1]`), or one of whose names
+/// has such a range (`v[i * 0]`, whose own range is [0, 0]), lies inside any
+/// array: the proof checks nothing. It was `proved` and lost its check. Now
+/// its fact is `empty`, a warning names it, and the index keeps its check in
+/// the module (a line that never runs, so the check never does); a `@bounds`
+/// `let` from such a range is checked when the program runs, not `checked`.
+/// The same body over a range that runs is proved and has no check.
+#[test]
+fn an_index_from_a_range_no_value_lies_in_keeps_its_check() {
+    let line = |t: &str| line_of(BODY_SRC, t);
+    for (lo, hi, empty) in [("20", "2", true), ("2", "8", false)] {
+        let tag = if empty { "idx_empty" } else { "idx_real" };
+        let (dir, prog) = setup(tag, &BODY_SRC.replace("LO", lo).replace("HI", hi));
+        let (table, text) = emit(&dir, &prog, &[], &[]);
+        if no_solver(&text, "an_index_from_a_range_no_value_lies_in_keeps_its_check") {
+            return;
+        }
+        let table = table.unwrap_or_else(|| panic!("{}: {}", tag, text));
+        let vi = fact(&table, "index", line("vi"), "v[i]");
+        let wi = fact(&table, "index", line("wi"), "w[i]");
+        let vz = fact(&table, "index", line("vz"), "v[i * 0]");
+        let we = fact(&table, "index", line("we"), "w[e[i]]");
+        let c = fact(&table, "bounds", line("c"), "@bounds(0, 7) on `c`");
+        // A store's fact is keyed by where its index is.
+        let store = |t: &str| fact(&table, "vec_facts", line(t), "`e` keeps @elems[0, 7]");
+        let (ei, en) = (store("ei"), store("en"));
+        let warned: Vec<&str> = warnings(&text).into_iter().filter(|w| !w.contains("@invariant")).collect();
+        if empty {
+            for f in [&vi, &wi, &vz, &we] {
+                assert_eq!(status(f), "empty", "{}", f);
+                assert!(f.contains("which holds no value, so this line never runs"), "{}", f);
+            }
+            assert!(vi.contains("the index's range here is [20, 1]"), "{}", vi);
+            assert!(vi.contains("checked against the 8 elements when the program runs"), "{}", vi);
+            assert!(wi.contains("the range of `i` here is [20, 1]"), "{}", wi);
+            assert!(wi.contains("checked against the vector's length"), "{}", wi);
+            assert!(vz.contains("the range of `i` here is [20, 1]"), "{}", vz);
+            // `w[e[i]]` lies in `e`'s @elems whatever `i` is, but the line
+            // never runs: no proof is taken there either.
+            assert!(we.contains("the range of `i` here is [20, 1]"), "{}", we);
+            // A store from such a range is checked, not proved.
+            for f in [&ei, &en] {
+                assert_eq!(status(f), "run-time", "{}", f);
+            }
+            assert_eq!(status(&c), "run-time", "{}", c);
+            assert!(c.contains("the initializer's range [20, 1] holds no value"), "{}", c);
+            // One warning each, by line and column: `e[i]` inside `w[e[i]]`.
+            let named: Vec<String> = [("vi", "v[i]"), ("wi", "w[i]"), ("vz", "v[i * 0]"), ("we", "w[e[i]]"), ("we", "e[i]")]
+                .iter()
+                .map(|(t, what)| format!("[Warning] Line {}: `{}`: ", line(t), what))
+                .collect();
+            assert_eq!(warned.len(), 5, "{}", text);
+            for (w, n) in warned.iter().zip(&named) {
+                assert!(w.starts_with(n.as_str()), "{} / {}", w, n);
+            }
+        } else {
+            for f in [&vi, &wi, &vz, &we] {
+                assert_eq!(status(f), "proved", "{}", f);
+            }
+            assert_eq!(status(&c), "checked", "{}", c);
+            for f in [&ei, &en] {
+                assert_eq!(status(f), "checked", "{}", f);
+            }
+            assert!(warned.is_empty(), "{}", text);
+        }
+
+        // The module: the checks kept, by kind.
+        let (ok, out) = {
+            let o = Command::new(env!("CARGO_BIN_EXE_Y"))
+                .arg(&prog)
+                .args(["--emit-llvm", "-o", "m.ll"])
+                .current_dir(&dir)
+                .output()
+                .expect("run Y");
+            (o.status.success(), String::from_utf8_lossy(&o.stdout).to_string())
+        };
+        assert!(ok, "{}", out);
+        let ir = fs::read_to_string(dir.join("m.ll")).unwrap();
+        let array_checks = ir.matches("@printf(ptr @.str.bounds_err").count();
+        let vec_check = ir.contains(&format!("call void @__y_vec_oob(i32 {},", line("wi")));
+        let let_check = ir.contains(&format!("@printf(ptr @.y_bounds_int, i64 {},", line("c")));
+        if empty {
+            assert_eq!((array_checks, vec_check, let_check), (2, true, true), "{}", ir);
+        } else {
+            assert_eq!((array_checks, vec_check, let_check), (0, false, false), "{}", ir);
+        }
+
+        // And it runs: nothing over 20..2, 2 + 3 + ... + 7 over 2..8.
+        if verification::clang_host() {
+            let o = Command::new(env!("CARGO_BIN_EXE_Y"))
+                .arg(&prog)
+                .args(["-o", "p.bin"])
+                .current_dir(&dir)
+                .output()
+                .expect("run Y");
+            assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stdout));
+            let r = Command::new(dir.join("p.bin")).output().expect("run the program");
+            let printed = String::from_utf8_lossy(&r.stdout).to_string();
+            assert_eq!((r.status.code(), printed.trim()), (Some(0), if empty { "0" } else { "27" }));
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+/// A shared-memory tile's index follows the same rule. No backend lowers a
+/// tile (`shared_memory_surface.rs`), so the fact is all there is to see.
+#[test]
+fn a_tile_index_from_a_range_no_value_lies_in_is_empty() {
+    let src = "\
+kernel k(T: SmemLayout<F16, rows=16, cols=64>, C: GlobalMemory<F16>) {
+    @invariant(i >= LO)
+    for i in LO..HI {
+        let v = T[i]; // L:ti
+        store(C[0], v);
+    }
+}
+
+fn main() {}
+";
+    let line = line_of(src, "ti");
+    for (lo, hi, want) in [("20", "2", "empty"), ("2", "8", "proved")] {
+        let (dir, prog) = setup("tile", &src.replace("LO", lo).replace("HI", hi));
+        let (table, text) = emit(&dir, &prog, &[], &[]);
+        if no_solver(&text, "a_tile_index_from_a_range_no_value_lies_in_is_empty") {
+            return;
+        }
+        let table = table.unwrap_or_else(|| panic!("{}", text));
+        let f = fact(&table, "index", line, "T[i]");
+        assert_eq!(status(&f), want, "{}", f);
+        let warned = warnings(&text).iter().any(|w| w.starts_with(&format!("[Warning] Line {}: `T[i]`", line)));
+        assert_eq!(warned, want == "empty", "{}", text);
         let _ = fs::remove_dir_all(&dir);
     }
 }

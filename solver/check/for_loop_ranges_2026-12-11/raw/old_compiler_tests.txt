@@ -1,0 +1,25 @@
+test an_undecided_question_is_said ... ok
+test a_range_no_value_lies_in_is_refused ... ok
+test a_proof_about_a_vector_is_decided ... ok
+test an_index_from_a_range_no_value_lies_in_keeps_its_check ... FAILED
+test a_tile_index_from_a_range_no_value_lies_in_is_empty ... FAILED
+test an_empty_proof_names_the_facts_that_clash ... ok
+test explain_proofs_names_the_facts_each_proof_used ... ok
+test a_for_over_an_empty_range_has_an_empty_proof ... ok
+test an_invariant_true_by_itself_is_said_to_state_nothing ... ok
+test a_report_lists_its_facts_in_one_order ... ok
+test verify_reports_an_empty_proof ... ok
+thread 'an_index_from_a_range_no_value_lies_in_keeps_its_check' (61262) panicked at tests/empty_proofs.rs:548:17:
+thread 'a_tile_index_from_a_range_no_value_lies_in_is_empty' (61260) panicked at tests/empty_proofs.rs:647:9:
+test result: FAILED. 9 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test a_step_that_wraps_keeps_the_check ... FAILED
+test an_unproved_loop_lends_no_range ... FAILED
+test an_end_bound_is_read_as_the_loop_reads_it ... FAILED
+test a_negative_step_in_unsafe_code_keeps_the_check ... FAILED
+test a_bound_is_read_as_the_loop_reads_it ... FAILED
+thread 'a_step_that_wraps_keeps_the_check' (61384) panicked at tests/for_loop_ranges.rs:232:5:
+thread 'an_unproved_loop_lends_no_range' (61387) panicked at tests/for_loop_ranges.rs:359:5:
+thread 'an_end_bound_is_read_as_the_loop_reads_it' (61385) panicked at tests/for_loop_ranges.rs:321:5:
+thread 'a_negative_step_in_unsafe_code_keeps_the_check' (61383) panicked at tests/for_loop_ranges.rs:162:5:
+thread 'a_bound_is_read_as_the_loop_reads_it' (61382) panicked at tests/for_loop_ranges.rs:274:9:
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

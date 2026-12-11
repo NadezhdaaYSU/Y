@@ -1,0 +1,321 @@
+[
+ {
+  "id": "L1",
+  "what": "header values not converted to I32",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_bound_is_read_as_the_loop_reads_it",
+   "an_end_bound_is_read_as_the_loop_reads_it"
+  ],
+  "build_failed": false,
+  "seconds": 15.2
+ },
+ {
+  "id": "L2",
+  "what": "a U32 of 2^31 or more read as any I32, not as its negative",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_bound_is_read_as_the_loop_reads_it"
+  ],
+  "build_failed": false,
+  "seconds": 15.1
+ },
+ {
+  "id": "L3",
+  "what": "a value outside I32 kept as written",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_bound_is_read_as_the_loop_reads_it",
+   "an_end_bound_is_read_as_the_loop_reads_it"
+  ],
+  "build_failed": false,
+  "seconds": 15.1
+ },
+ {
+  "id": "L4",
+  "what": "the start not converted",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_bound_is_read_as_the_loop_reads_it"
+  ],
+  "build_failed": false,
+  "seconds": 14.9
+ },
+ {
+  "id": "L5",
+  "what": "the end not converted",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_end_bound_is_read_as_the_loop_reads_it"
+  ],
+  "build_failed": false,
+  "seconds": 14.9
+ },
+ {
+  "id": "L6",
+  "what": "the step not converted",
+  "file": "src/type_checker.rs",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 15.0
+ },
+ {
+  "id": "L7",
+  "what": "every loop's step taken as proved (the old rule)",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_negative_step_in_unsafe_code_keeps_the_check",
+   "a_step_that_wraps_keeps_the_check",
+   "an_unproved_loop_lends_no_range"
+  ],
+  "build_failed": false,
+  "seconds": 14.1
+ },
+ {
+  "id": "L8",
+  "what": "an @unsafe loop's unchecked invariant taken as proving the step",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_negative_step_in_unsafe_code_keeps_the_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.0
+ },
+ {
+  "id": "L9",
+  "what": "a proof Y_ALLOW_UNVERIFIED_INVARIANTS may skip taken as proving the step",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_unproved_loop_lends_no_range"
+  ],
+  "build_failed": false,
+  "seconds": 15.1
+ },
+ {
+  "id": "L10",
+  "what": "the step's sign read from its largest value",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_negative_step_in_unsafe_code_keeps_the_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.2
+ },
+ {
+  "id": "L11",
+  "what": "no wrap check",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_step_that_wraps_keeps_the_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.9
+ },
+ {
+  "id": "L12",
+  "what": "the wrap check one too strict",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_step_that_wraps_keeps_the_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.9
+ },
+ {
+  "id": "L13",
+  "what": "the wrap check one too lax",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_step_that_wraps_keeps_the_check"
+  ],
+  "build_failed": false,
+  "seconds": 15.1
+ },
+ {
+  "id": "E1",
+  "what": "an array index's empty range not looked for",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.6
+ },
+ {
+  "id": "E2",
+  "what": "only names' ranges looked at, not the array index's own",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.8
+ },
+ {
+  "id": "E3",
+  "what": "an array index proved from an empty range",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.4
+ },
+ {
+  "id": "E4",
+  "what": "a tile index's empty range not looked for",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_tile_index_from_a_range_no_value_lies_in_is_empty"
+  ],
+  "build_failed": false,
+  "seconds": 15.0
+ },
+ {
+  "id": "E5",
+  "what": "a tile index proved from an empty range",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_tile_index_from_a_range_no_value_lies_in_is_empty"
+  ],
+  "build_failed": false,
+  "seconds": 15.0
+ },
+ {
+  "id": "E6",
+  "what": "no name's empty range found",
+  "file": "src/type_checker/vec_facts.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.4
+ },
+ {
+  "id": "E7",
+  "what": "a vector index proved where a name's range is empty",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.5
+ },
+ {
+  "id": "E8",
+  "what": "a name's empty range given to vector facts as numbers",
+  "file": "src/type_checker/vec_facts.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.4
+ },
+ {
+  "id": "E9",
+  "what": "an atom's empty range used to bound a form",
+  "file": "src/type_checker/vec_facts.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.4
+ },
+ {
+  "id": "E10",
+  "what": "empty when any visit was, not every",
+  "file": "src/type_checker.rs",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 14.9
+ },
+ {
+  "id": "E11",
+  "what": "an empty visit not counted",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_tile_index_from_a_range_no_value_lies_in_is_empty",
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.6
+ },
+ {
+  "id": "E12",
+  "what": "a vector index from an empty range reported as checked, not empty",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.6
+ },
+ {
+  "id": "E13",
+  "what": "an array index from an empty range reported as checked, not empty",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_tile_index_from_a_range_no_value_lies_in_is_empty",
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.6
+ },
+ {
+  "id": "E14",
+  "what": "no warning for an array index from an empty range",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [],
+  "build_failed": true,
+  "seconds": 0.1
+ },
+ {
+  "id": "E15",
+  "what": "a @bounds let from an empty range marked checked",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.7
+ },
+ {
+  "id": "E16",
+  "what": "a @bounds let from an empty range said to exceed it",
+  "file": "src/type_checker.rs",
+  "exit": 101,
+  "failed_tests": [
+   "an_index_from_a_range_no_value_lies_in_keeps_its_check"
+  ],
+  "build_failed": false,
+  "seconds": 14.4
+ }
+]
