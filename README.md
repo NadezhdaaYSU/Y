@@ -22,7 +22,7 @@ conditions. What does not work is listed as carefully as what does.
 | **Safety checks at compile time.** `@safe` blocks, `@invariant`s discharged by Z3, interval arithmetic, exactly-once async tokens, `@ZeroDrift` exact accumulation. | Real; a check that cannot be discharged is an error, and a proof that would pass whatever it said is reported, with the lines to blame ([below](#proofs-that-check-nothing)). | [safety and verification](NOTEBOOK.md#safety-and-verification) |
 | **Zero-knowledge circuits.** R1CS and Groth16, interoperating with circom and snarkjs, plus a circom 2.x front end. | Compiles circomlib 31/31 and circom-ecdsa 17/17. Needs `--features zk`. | [ZK backend](NOTEBOOK.md#zero-knowledge-backend-r1cs--groth16), [circom front end](docs/circom_frontend.md) |
 | **A CPU JIT** for ordinary Y host functions, embeddable from Rust, C and Python. | Real on Linux x86-64, through LLVM ORC. | [CPU JIT](docs/cpu_jit.md) |
-| **Source-level debugging** of host programs in gdb and of GPU kernels in cuda-gdb. | Real. | [debugging](NOTEBOOK.md#debugging-y-programs) |
+| **Source-level debugging** of host programs in gdb and of GPU kernels in cuda-gdb, with a `verify` command that says what is proved on each line. | Real. | [below](#debugging), [debugging](NOTEBOOK.md#debugging-y-programs) |
 
 Y is not a general-purpose replacement for CUDA C++ or PyTorch. It runs on
 Linux on x86-64; the GPU results above were measured on NVIDIA sm_89 and
@@ -60,6 +60,47 @@ so its tokens are not the bf16 model's: the claim is "deterministic", not
 "identical to bf16". Accuracy is measured in
 [bit-identical decode](docs/bit_identical_decode.md). More in
 [`python/README.md`](python/README.md).
+
+## Debugging
+
+`tools/ydb/ydb` builds a program with `-g` and runs it under gdb with
+commands that speak Y. Everything gdb does still works. A session, abridged,
+from [the notebook](NOTEBOOK.md#ydb-y-aware-commands-over-gdb):
+
+```text
+$ python3 tools/ydb/ydb prog.ysu
+(ydb) break prog:28
+(ydb) run
+Breakpoint 1, main () at prog.ysu:28
+28	        print_int(a);
+(ydb) locals
+a: I32 = 9
+p: Point = {x = 5, y = 1.25}
+v: [F32; 6] = {0, 1.5, 0, 0, -2, 0}
+(ydb) tensor v
+v: 6 x F32 at 0x405fffd0
+  [0] 0  [1] 1.5  [2] 0  [3] 0  [4] -2  [5] 0
+  min -2, max 1.5, mean -0.0833333333, zeros 4, NaN 0, inf 0
+```
+
+- `verify` says what covers the current line: what the compiler proved there
+  and how (PROVED, CHECKED, RUN-TIME, TRUSTED, NOT CHECKED, EMPTY PROOF), what
+  each proof took on trust, and, on a kernel's line, what checks the PTX and
+  SASS the line became.
+- `asm --ptx 14` and `asm --sass 14` show the code a kernel's line became.
+- GPU kernels stop on the GPU. `Y k.ysu --emit-ptx -g` writes PTX that
+  cuda-gdb debugs as Y, and `ydb --gpu` runs one launch under cuda-gdb, with
+  no host program to write:
+  `python3 tools/ydb/ydb saxpy.ysu --gpu 'saxpy<<<1, 32>>>(arange(32), ones(32), 20)'`.
+  There `lanes x` prints `x` in every thread of a warp, and `--check memcheck`
+  (or `racecheck`, `initcheck`, `synccheck`) reports each compute-sanitizer
+  error at its Y line, with the buffer element it touched.
+- A value the optimiser dropped prints as `<optimized out>`, never as a wrong
+  value: `tests/debug_info.rs` and `tests/ptx_debug_info.rs` check this
+  against real gdb and cuda-gdb. On the GPU, `-g` changes no PTX instruction.
+
+For safe mode, the debugger is the next section: it finds proofs that would
+pass whatever they said, and the lines to blame.
 
 ## Proofs that check nothing
 
