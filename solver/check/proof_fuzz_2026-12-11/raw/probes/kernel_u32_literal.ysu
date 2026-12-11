@@ -1,0 +1,8 @@
+kernel kernel_u32_literal(Out: GlobalMemory<U32>, one: U32) {
+    let tid: I32 = thread_idx_x();
+    if one + 4294967295 == 0 {
+        Out[tid] = 1;
+    } else {
+        Out[tid] = 2;
+    }
+}

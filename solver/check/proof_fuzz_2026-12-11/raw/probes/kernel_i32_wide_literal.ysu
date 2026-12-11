@@ -1,0 +1,8 @@
+kernel kernel_i32_wide_literal(Out: GlobalMemory<U32>, x: I32) {
+    let tid: I32 = thread_idx_x();
+    if x + 3000000000 > 0 {
+        Out[tid] = 1;
+    } else {
+        Out[tid] = 2;
+    }
+}

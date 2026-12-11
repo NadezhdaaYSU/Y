@@ -1,0 +1,760 @@
+## div_shift_strict, old compiler
+build exit 0
+run exit 0
+run output:
+4194304
+1096810400
+0
+jit exit 0
+jit output:
+93855229646744
+93855234611440
+0
+
+## div_shift_strict, new compiler
+build exit 0
+run exit 0
+run output:
+4194304
+1096810400
+0
+jit exit 0
+jit output:
+94003643152328
+94003648119888
+0
+
+## div_shift_unsafe, old compiler
+build exit 0
+run exit 0
+run output:
+7
+1084227488
+0
+zero divisor
+7
+14
+0
+jit exit 0
+jit output:
+7
+94568169527536
+0
+zero divisor
+94568169527536
+14
+0
+
+## div_shift_unsafe, new compiler
+build exit 0
+run exit 0
+run output:
+7
+1098907552
+0
+zero divisor
+7
+14
+0
+jit exit 0
+jit output:
+7
+94422833734736
+0
+zero divisor
+94422833734736
+14
+0
+
+## fuzz_101997_m, old compiler
+build exit 1
+[!] clang failed:
+prog.bin.tmp.ll:958:25: error: '%_t120' defined with type 'i16' but expected 'i64'
+1 error generated.
+fact line 30 a1[y_id_i32(0)] run-time
+fact line 31 a1[y_id_i32(1)] run-time
+fact line 32 a1[y_id_i32(2)] run-time
+fact line 34 a2[y_id_i32(0)] run-time
+fact line 35 a2[y_id_i32(((p2 >> (p0 & 31)) << 26) & 0)] run-time
+fact line 38 a1[y_id_i32((p2 & 7) >> 2)] run-time
+fact line 39 a2[y_id_i32(p2 & 0)] run-time
+fact line 42 a1[y_id_i32(((p1 as I32 ^ 2) & 1023) % 3)] run-time
+fact line 51 a1[y_id_u32(a2[y_id_i32((a2[y_id_i32(x5 & 0)] & (x5 * j6)) & 0)] as U32 % 2)] run-time
+fact line 51 a2[y_id_i32((a2[y_id_i32(x5 & 0)] & (x5 * j6)) & 0)] run-time
+fact line 51 a2[y_id_i32(x5 & 0)] run-time
+fact line 59 a2[y_id_i32(((h7 - a2[y_id_i32((j6 % 256) & 0)]) & a1[y_id_i32(((p0 << ((p2 & 0) & 31)) & 63) >> 5)]) & 0)] run-time
+fact line 59 a2[y_id_i32((j6 % 256) & 0)] run-time
+fact line 59 a1[y_id_i32(((p0 << ((p2 & 0) & 31)) & 63) >> 5)] run-time
+fact line 60 a2[y_id_i32(j8 & 0)] run-time
+fact line 62 a2[y_id_u32(a2[y_id_i32((15 & 7) / 8)] as U32 & 0)] run-time
+fact line 62 a2[y_id_i32((15 & 7) / 8)] run-time
+fact line 71 a2[y_id_i32((((h7 * a2[y_id_i32((p0 ^ a2[y_id_i32(0)]) & 0)]) + (a2[y_id_i32((p0 & 1) / 2)] | 15)) & 7) / 8)] run-time
+fact line 71 a2[y_id_i32((p0 ^ a2[y_id_i32(0)]) & 0)] run-time
+fact line 71 a2[y_id_i32(0)] run-time
+fact line 71 a2[y_id_i32((p0 & 1) / 2)] run-time
+fact line 72 a1[y_id_i32((((x11 >> 20) * a2[y_id_i64(((p1 as I64 % 7) + (-1 | a1[y_id_i32((((-2 - j10) - 17) & 1023) % 3)] as I64)) & 0)]) & 7) / 4)] run-time
+fact line 72 a2[y_id_i64(((p1 as I64 % 7) + (-1 | a1[y_id_i32((((-2 - j10) - 17) & 1023) % 3)] as I64)) & 0)] run-time
+fact line 72 a1[y_id_i32((((-2 - j10) - 17) & 1023) % 3)] run-time
+fact line 75 a1[y_id_i32((a1[y_id_i32(p0)] & 31) >> 4)] run-time
+fact line 75 a1[y_id_i32(p0)] run-time
+fact line 83 a12[y_id_i32(0)] run-time
+fact line 84 a12[y_id_i32(1)] run-time
+fact line 85 a12[y_id_i32(2)] run-time
+fact line 86 a12[y_id_i32(3)] run-time
+fact line 87 a12[y_id_i32(4)] run-time
+fact line 88 a12[y_id_i32(5)] run-time
+fact line 90 a13[y_id_i32(0)] run-time
+fact line 91 a13[y_id_i32(1)] run-time
+fact line 92 a13[y_id_i32(2)] run-time
+fact line 93 a13[y_id_i32(3)] run-time
+fact line 94 a13[y_id_i32(4)] run-time
+fact line 95 a13[y_id_i32(5)] run-time
+fact line 98 a13[y_id_i32((-1 + p1 as I32) & 15)] run-time
+fact line 98 v15[y_id_i64(((-4 + v15[y_id_i32(7 & 7)] as I64) + (p1 as I64 ^ 16)) & 7)] run-time
+fact line 98 v15[y_id_i32(7 & 7)] run-time
+fact line 98 a12[y_id_i16(255 & 31)] run-time
+fact line 99 a13[y_id_i32(x16 + 0)] run-time
+fact line 100 a13[y_id_i32((x16 & 127) / 8)] run-time
+fact line 101 v15[y_id_i32((31 & 1023) % 8)] run-time
+fact line 102 a13[y_id_i32((((16 & p2 as I32) << ((p0 + x16) & 31)) & 4095) / 256)] run-time
+fact line 103 a13[y_id_i32(x16 + 0)] run-time
+fact line 104 a12[y_id_i32((((x16 / 256) & 17) & 63) >> 1)] run-time
+fact line 104 a12[y_id_i32(1)] run-time
+fact line 110 v15[y_id_i32(5)] run-time
+fact line 110 v14[y_id_i32((a13[y_id_i32(((w17 % 3) << 26) & 15)] - p0) & 7)] run-time
+fact line 110 a13[y_id_i32(((w17 % 3) << 26) & 15)] run-time
+fact line 111 a12[y_id_i32((((x16 % 5) * v15[y_id_u8((p1 ^ 0) * p1)]) & 63) & 31)] run-time
+fact line 111 v15[y_id_u8((p1 ^ 0) * p1)] run-time
+fact line 112 v14[y_id_i32(((v15[y_id_i32(((v15[y_id_i32(((w17 & w17) >> 1) & 7)] + 4) & 9) & 7)] + x19) + (w17 * (-2147483647 - 1))) & 7)] run-time
+fact line 112 v15[y_id_i32(((v15[y_id_i32(((w17 & w17) >> 1) & 7)] + 4) & 9) & 7)] run-time
+fact line 112 v15[y_id_i32(((w17 & w17) >> 1) & 7)] run-time
+fact line 112 a12[y_id_i32(x16)] run-time
+fact line 123 v14[y_id_i64((x22 as I64 & 2047) >> 8)] run-time
+fact line 123 a12[y_id_i32(14)] run-time
+fact line 125 a12[y_id_i32(x16)] run-time
+fact line 128 a12[y_id_i32(((((4 & a13[y_id_i32(16 & 15)]) % (((p0 - 65535) & 7) + 1)) & 1023) % 32) & 31)] run-time
+fact line 128 a13[y_id_i32(16 & 15)] run-time
+
+## fuzz_101997_m, new compiler
+build exit 0
+run exit 0
+run output:
+3231
+fact line 30 a1[y_id_i32(0)] run-time
+fact line 31 a1[y_id_i32(1)] run-time
+fact line 32 a1[y_id_i32(2)] run-time
+fact line 34 a2[y_id_i32(0)] run-time
+fact line 35 a2[y_id_i32(((p2 >> (p0 & 31)) << 26) & 0)] run-time
+fact line 38 a1[y_id_i32((p2 & 7) >> 2)] run-time
+fact line 39 a2[y_id_i32(p2 & 0)] run-time
+fact line 42 a1[y_id_i32(((p1 as I32 ^ 2) & 1023) % 3)] run-time
+fact line 51 a1[y_id_u32(a2[y_id_i32((a2[y_id_i32(x5 & 0)] & (x5 * j6)) & 0)] as U32 % 2)] run-time
+fact line 51 a2[y_id_i32((a2[y_id_i32(x5 & 0)] & (x5 * j6)) & 0)] run-time
+fact line 51 a2[y_id_i32(x5 & 0)] run-time
+fact line 59 a2[y_id_i32(((h7 - a2[y_id_i32((j6 % 256) & 0)]) & a1[y_id_i32(((p0 << ((p2 & 0) & 31)) & 63) >> 5)]) & 0)] run-time
+fact line 59 a2[y_id_i32((j6 % 256) & 0)] run-time
+fact line 59 a1[y_id_i32(((p0 << ((p2 & 0) & 31)) & 63) >> 5)] run-time
+fact line 60 a2[y_id_i32(j8 & 0)] run-time
+fact line 62 a2[y_id_u32(a2[y_id_i32((15 & 7) / 8)] as U32 & 0)] run-time
+fact line 62 a2[y_id_i32((15 & 7) / 8)] run-time
+fact line 71 a2[y_id_i32((((h7 * a2[y_id_i32((p0 ^ a2[y_id_i32(0)]) & 0)]) + (a2[y_id_i32((p0 & 1) / 2)] | 15)) & 7) / 8)] run-time
+fact line 71 a2[y_id_i32((p0 ^ a2[y_id_i32(0)]) & 0)] run-time
+fact line 71 a2[y_id_i32(0)] run-time
+fact line 71 a2[y_id_i32((p0 & 1) / 2)] run-time
+fact line 72 a1[y_id_i32((((x11 >> 20) * a2[y_id_i64(((p1 as I64 % 7) + (-1 | a1[y_id_i32((((-2 - j10) - 17) & 1023) % 3)] as I64)) & 0)]) & 7) / 4)] run-time
+fact line 72 a2[y_id_i64(((p1 as I64 % 7) + (-1 | a1[y_id_i32((((-2 - j10) - 17) & 1023) % 3)] as I64)) & 0)] run-time
+fact line 72 a1[y_id_i32((((-2 - j10) - 17) & 1023) % 3)] run-time
+fact line 75 a1[y_id_i32((a1[y_id_i32(p0)] & 31) >> 4)] run-time
+fact line 75 a1[y_id_i32(p0)] run-time
+fact line 83 a12[y_id_i32(0)] run-time
+fact line 84 a12[y_id_i32(1)] run-time
+fact line 85 a12[y_id_i32(2)] run-time
+fact line 86 a12[y_id_i32(3)] run-time
+fact line 87 a12[y_id_i32(4)] run-time
+fact line 88 a12[y_id_i32(5)] run-time
+fact line 90 a13[y_id_i32(0)] run-time
+fact line 91 a13[y_id_i32(1)] run-time
+fact line 92 a13[y_id_i32(2)] run-time
+fact line 93 a13[y_id_i32(3)] run-time
+fact line 94 a13[y_id_i32(4)] run-time
+fact line 95 a13[y_id_i32(5)] run-time
+fact line 98 a13[y_id_i32((-1 + p1 as I32) & 15)] run-time
+fact line 98 v15[y_id_i64(((-4 + v15[y_id_i32(7 & 7)] as I64) + (p1 as I64 ^ 16)) & 7)] run-time
+fact line 98 v15[y_id_i32(7 & 7)] run-time
+fact line 98 a12[y_id_i16(255 & 31)] run-time
+fact line 99 a13[y_id_i32(x16 + 0)] run-time
+fact line 100 a13[y_id_i32((x16 & 127) / 8)] run-time
+fact line 101 v15[y_id_i32((31 & 1023) % 8)] run-time
+fact line 102 a13[y_id_i32((((16 & p2 as I32) << ((p0 + x16) & 31)) & 4095) / 256)] run-time
+fact line 103 a13[y_id_i32(x16 + 0)] run-time
+fact line 104 a12[y_id_i32((((x16 / 256) & 17) & 63) >> 1)] run-time
+fact line 104 a12[y_id_i32(1)] run-time
+fact line 110 v15[y_id_i32(5)] run-time
+fact line 110 v14[y_id_i32((a13[y_id_i32(((w17 % 3) << 26) & 15)] - p0) & 7)] run-time
+fact line 110 a13[y_id_i32(((w17 % 3) << 26) & 15)] run-time
+fact line 111 a12[y_id_i32((((x16 % 5) * v15[y_id_u8((p1 ^ 0) * p1)]) & 63) & 31)] run-time
+fact line 111 v15[y_id_u8((p1 ^ 0) * p1)] run-time
+fact line 112 v14[y_id_i32(((v15[y_id_i32(((v15[y_id_i32(((w17 & w17) >> 1) & 7)] + 4) & 9) & 7)] + x19) + (w17 * (-2147483647 - 1))) & 7)] run-time
+fact line 112 v15[y_id_i32(((v15[y_id_i32(((w17 & w17) >> 1) & 7)] + 4) & 9) & 7)] run-time
+fact line 112 v15[y_id_i32(((w17 & w17) >> 1) & 7)] run-time
+fact line 112 a12[y_id_i32(x16)] run-time
+fact line 123 v14[y_id_i64((x22 as I64 & 2047) >> 8)] run-time
+fact line 123 a12[y_id_i32(14)] run-time
+fact line 125 a12[y_id_i32(x16)] run-time
+fact line 128 a12[y_id_i32(((((4 & a13[y_id_i32(16 & 15)]) % (((p0 - 65535) & 7) + 1)) & 1023) % 32) & 31)] run-time
+fact line 128 a13[y_id_i32(16 & 15)] run-time
+
+## fuzz_101997_p, old compiler
+build exit 0
+run exit 1
+run output:
+Y: line 111: index 16129 is outside a Vec of length 9
+fact line 30 a1[0] proved
+fact line 31 a1[1] proved
+fact line 32 a1[2] proved
+fact line 34 a2[0] proved
+fact line 35 a2[((p2 >> (p0 & 31)) << 26) & 0] proved
+fact line 38 a1[(p2 & 7) >> 2] proved
+fact line 39 a2[p2 & 0] proved
+fact line 42 a1[((p1 as I32 ^ 2) & 1023) % 3] proved
+fact line 51 a1[a2[(a2[x5 & 0] & (x5 * j6)) & 0] as U32 % 2] run-time
+fact line 51 a2[(a2[x5 & 0] & (x5 * j6)) & 0] proved
+fact line 51 a2[x5 & 0] proved
+fact line 59 a2[((h7 - a2[(j6 % 256) & 0]) & a1[((p0 << ((p2 & 0) & 31)) & 63) >> 5]) & 0] proved
+fact line 59 a2[(j6 % 256) & 0] proved
+fact line 59 a1[((p0 << ((p2 & 0) & 31)) & 63) >> 5] proved
+fact line 60 a2[j8 & 0] proved
+fact line 62 a2[a2[(15 & 7) / 8] as U32 & 0] proved
+fact line 62 a2[(15 & 7) / 8] proved
+fact line 71 a2[(((h7 * a2[(p0 ^ a2[0]) & 0]) + (a2[(p0 & 1) / 2] | 15)) & 7) / 8] run-time
+fact line 71 a2[(p0 ^ a2[0]) & 0] proved
+fact line 71 a2[0] proved
+fact line 71 a2[(p0 & 1) / 2] proved
+fact line 72 a1[(((x11 >> 20) * a2[((p1 as I64 % 7) + (-1 | a1[(((-2 - j10) - 17) & 1023) % 3] as I64)) & 0]) & 7) / 4] run-time
+fact line 72 a2[((p1 as I64 % 7) + (-1 | a1[(((-2 - j10) - 17) & 1023) % 3] as I64)) & 0] proved
+fact line 72 a1[(((-2 - j10) - 17) & 1023) % 3] proved
+fact line 75 a1[(a1[p0] & 31) >> 4] run-time
+fact line 75 a1[p0] run-time
+fact line 83 a12[0] proved
+fact line 84 a12[1] proved
+fact line 85 a12[2] proved
+fact line 86 a12[3] proved
+fact line 87 a12[4] proved
+fact line 88 a12[5] proved
+fact line 90 a13[0] proved
+fact line 91 a13[1] proved
+fact line 92 a13[2] proved
+fact line 93 a13[3] proved
+fact line 94 a13[4] proved
+fact line 95 a13[5] proved
+fact line 98 a13[(-1 + p1 as I32) & 15] proved
+fact line 98 v15[((-4 + v15[7 & 7] as I64) + (p1 as I64 ^ 16)) & 7] run-time
+fact line 98 v15[7 & 7] run-time
+fact line 98 a12[255 & 31] proved
+fact line 99 a13[x16 + 0] proved
+fact line 100 a13[(x16 & 127) / 8] proved
+fact line 101 v15[(31 & 1023) % 8] run-time
+fact line 102 a13[(((16 & p2 as I32) << ((p0 + x16) & 31)) & 4095) / 256] proved
+fact line 103 a13[x16 + 0] proved
+fact line 104 a12[(((x16 / 256) & 17) & 63) >> 1] proved
+fact line 104 a12[1] proved
+fact line 110 v15[5] run-time
+fact line 110 v14[(a13[((w17 % 3) << 26) & 15] - p0) & 7] run-time
+fact line 110 a13[((w17 % 3) << 26) & 15] proved
+fact line 111 a12[(((x16 % 5) * v15[(p1 ^ 0) * p1]) & 63) & 31] proved
+fact line 111 v15[(p1 ^ 0) * p1] run-time
+fact line 112 v14[((v15[((v15[((w17 & w17) >> 1) & 7] + 4) & 9) & 7] + x19) + (w17 * (-2147483647 - 1))) & 7] run-time
+fact line 112 v15[((v15[((w17 & w17) >> 1) & 7] + 4) & 9) & 7] run-time
+fact line 112 v15[((w17 & w17) >> 1) & 7] run-time
+fact line 112 a12[x16] proved
+fact line 123 v14[(x22 as I64 & 2047) >> 8] run-time
+fact line 123 a12[14] proved
+fact line 125 a12[x16] proved
+fact line 128 a12[((((4 & a13[16 & 15]) % (((p0 - 65535) & 7) + 1)) & 1023) % 32) & 31] proved
+fact line 128 a13[16 & 15] proved
+
+## fuzz_101997_p, new compiler
+build exit 0
+run exit 0
+run output:
+3231
+fact line 30 a1[0] proved
+fact line 31 a1[1] proved
+fact line 32 a1[2] proved
+fact line 34 a2[0] proved
+fact line 35 a2[((p2 >> (p0 & 31)) << 26) & 0] proved
+fact line 38 a1[(p2 & 7) >> 2] proved
+fact line 39 a2[p2 & 0] proved
+fact line 42 a1[((p1 as I32 ^ 2) & 1023) % 3] proved
+fact line 51 a1[a2[(a2[x5 & 0] & (x5 * j6)) & 0] as U32 % 2] run-time
+fact line 51 a2[(a2[x5 & 0] & (x5 * j6)) & 0] proved
+fact line 51 a2[x5 & 0] proved
+fact line 59 a2[((h7 - a2[(j6 % 256) & 0]) & a1[((p0 << ((p2 & 0) & 31)) & 63) >> 5]) & 0] proved
+fact line 59 a2[(j6 % 256) & 0] proved
+fact line 59 a1[((p0 << ((p2 & 0) & 31)) & 63) >> 5] proved
+fact line 60 a2[j8 & 0] proved
+fact line 62 a2[a2[(15 & 7) / 8] as U32 & 0] proved
+fact line 62 a2[(15 & 7) / 8] proved
+fact line 71 a2[(((h7 * a2[(p0 ^ a2[0]) & 0]) + (a2[(p0 & 1) / 2] | 15)) & 7) / 8] run-time
+fact line 71 a2[(p0 ^ a2[0]) & 0] proved
+fact line 71 a2[0] proved
+fact line 71 a2[(p0 & 1) / 2] proved
+fact line 72 a1[(((x11 >> 20) * a2[((p1 as I64 % 7) + (-1 | a1[(((-2 - j10) - 17) & 1023) % 3] as I64)) & 0]) & 7) / 4] run-time
+fact line 72 a2[((p1 as I64 % 7) + (-1 | a1[(((-2 - j10) - 17) & 1023) % 3] as I64)) & 0] proved
+fact line 72 a1[(((-2 - j10) - 17) & 1023) % 3] proved
+fact line 75 a1[(a1[p0] & 31) >> 4] run-time
+fact line 75 a1[p0] run-time
+fact line 83 a12[0] proved
+fact line 84 a12[1] proved
+fact line 85 a12[2] proved
+fact line 86 a12[3] proved
+fact line 87 a12[4] proved
+fact line 88 a12[5] proved
+fact line 90 a13[0] proved
+fact line 91 a13[1] proved
+fact line 92 a13[2] proved
+fact line 93 a13[3] proved
+fact line 94 a13[4] proved
+fact line 95 a13[5] proved
+fact line 98 a13[(-1 + p1 as I32) & 15] proved
+fact line 98 v15[((-4 + v15[7 & 7] as I64) + (p1 as I64 ^ 16)) & 7] run-time
+fact line 98 v15[7 & 7] run-time
+fact line 98 a12[255 & 31] proved
+fact line 99 a13[x16 + 0] proved
+fact line 100 a13[(x16 & 127) / 8] proved
+fact line 101 v15[(31 & 1023) % 8] run-time
+fact line 102 a13[(((16 & p2 as I32) << ((p0 + x16) & 31)) & 4095) / 256] proved
+fact line 103 a13[x16 + 0] proved
+fact line 104 a12[(((x16 / 256) & 17) & 63) >> 1] proved
+fact line 104 a12[1] proved
+fact line 110 v15[5] run-time
+fact line 110 v14[(a13[((w17 % 3) << 26) & 15] - p0) & 7] run-time
+fact line 110 a13[((w17 % 3) << 26) & 15] proved
+fact line 111 a12[(((x16 % 5) * v15[(p1 ^ 0) * p1]) & 63) & 31] proved
+fact line 111 v15[(p1 ^ 0) * p1] run-time
+fact line 112 v14[((v15[((v15[((w17 & w17) >> 1) & 7] + 4) & 9) & 7] + x19) + (w17 * (-2147483647 - 1))) & 7] run-time
+fact line 112 v15[((v15[((w17 & w17) >> 1) & 7] + 4) & 9) & 7] run-time
+fact line 112 v15[((w17 & w17) >> 1) & 7] run-time
+fact line 112 a12[x16] proved
+fact line 123 v14[(x22 as I64 & 2047) >> 8] run-time
+fact line 123 a12[14] proved
+fact line 125 a12[x16] proved
+fact line 128 a12[((((4 & a13[16 & 15]) % (((p0 - 65535) & 7) + 1)) & 1023) % 32) & 31] proved
+fact line 128 a13[16 & 15] proved
+
+## i32_wide_literal, old compiler
+build exit 0
+run exit 0
+run output:
+bigger
+jit exit 0
+jit output:
+bigger
+
+## i32_wide_literal, new compiler
+build exit 0
+run exit 0
+run output:
+bigger
+jit exit 0
+jit output:
+bigger
+
+## kernel_i32_wide_literal, old compiler
+emit-ptx exit 0
+ld.param.u64 %rd0, [Out_0];
+ld.param.u32 %r0, [x_1];
+add.u32 %r4, %r3, %r2;
+setp.gt.u32 %p0, %r4, %r6;
+setp.eq.u32 %p1, %r7, 0;
+add.u64 %rd3, %rd0, %rd2;
+add.u64 %rd6, %rd0, %rd5;
+
+## kernel_i32_wide_literal, new compiler
+emit-ptx exit 0
+ld.param.u64 %rd0, [Out_0];
+ld.param.u32 %r0, [x_1];
+add.u32 %r4, %r3, %r2;
+setp.gt.u32 %p0, %r4, %r6;
+setp.eq.u32 %p1, %r7, 0;
+add.u64 %rd3, %rd0, %rd2;
+add.u64 %rd6, %rd0, %rd5;
+
+## kernel_u32_literal, old compiler
+emit-ptx exit 0
+ld.param.u64 %rd0, [Out_0];
+ld.param.u32 %r0, [one_1];
+add.u32 %r3, %r0, %r2;
+setp.eq.u32 %p0, %r3, %r5;
+setp.eq.u32 %p1, %r6, 0;
+add.u64 %rd3, %rd0, %rd2;
+add.u64 %rd6, %rd0, %rd5;
+
+## kernel_u32_literal, new compiler
+emit-ptx exit 0
+ld.param.u64 %rd0, [Out_0];
+ld.param.u32 %r0, [one_1];
+add.u32 %r3, %r0, %r2;
+setp.eq.u32 %p0, %r3, %r5;
+setp.eq.u32 %p1, %r6, 0;
+add.u64 %rd3, %rd0, %rd2;
+add.u64 %rd6, %rd0, %rd5;
+
+## kernel_u8_literal, old compiler
+emit-ptx exit 0
+ld.param.u64 %rd0, [Out_0];
+ld.param.u8 %r0, [y_1];
+add.u32 %r4, %r0, %r3;
+setp.eq.u32 %p0, %r4, %r6;
+setp.eq.u32 %p1, %r7, 0;
+add.u64 %rd3, %rd0, %rd2;
+add.u64 %rd6, %rd0, %rd5;
+
+## kernel_u8_literal, new compiler
+emit-ptx exit 0
+ld.param.u64 %rd0, [Out_0];
+ld.param.u8 %r0, [y_1];
+add.u32 %r4, %r0, %r3;
+setp.eq.u32 %p0, %r4, %r6;
+setp.eq.u32 %p1, %r7, 0;
+add.u64 %rd3, %rd0, %rd2;
+add.u64 %rd6, %rd0, %rd5;
+
+## kernel_u8_sum, old compiler
+emit-ptx exit 0
+ld.param.u64 %rd0, [Out_0];
+ld.param.u8 %r0, [y_1];
+add.u32 %r2, %r0, %r0;
+setp.eq.u32 %p0, %r2, %r4;
+setp.eq.u32 %p1, %r5, 0;
+add.u64 %rd3, %rd0, %rd2;
+add.u64 %rd6, %rd0, %rd5;
+
+## kernel_u8_sum, new compiler
+emit-ptx exit 0
+ld.param.u64 %rd0, [Out_0];
+ld.param.u8 %r0, [y_1];
+add.u32 %r2, %r0, %r0;
+setp.eq.u32 %p0, %r2, %r4;
+setp.eq.u32 %p1, %r5, 0;
+add.u64 %rd3, %rd0, %rd2;
+add.u64 %rd6, %rd0, %rd5;
+
+## loop_cast, old compiler
+build exit 1
+[!] [LLVM host backend] line 5: cannot name the type of the operand of `as I64` (it types as `Unknown`); bind it to a typed `let` first
+jit exit 1
+jit output:
+
+## loop_cast, new compiler
+build exit 0
+run exit 0
+run output:
+6
+jit exit 0
+jit output:
+6
+
+## narrow_forms, old compiler
+build exit 0
+run exit 0
+run output:
+256510-1655365555101282561270
+jit exit 0
+jit output:
+256510-1655365555101282561270
+emit-cpu:
+pub fn g(y: u8, z: u16, w: i8) -> i64 {
+    print_int(u8::wrapping_add(y, 1));
+    print_int(u8::wrapping_mul(y, 2));
+    print_int(u8::wrapping_sub(u8::wrapping_sub(y, 255), 1));
+    print_int(u16::wrapping_add(z, 1));
+    print_int(u8::wrapping_add(y, 300));
+    print_int((y << 1));
+    print_int(i8::wrapping_add(w, 1));
+    print_int(u8::wrapping_add(1, y));
+    print_int((y / 2));
+    return 0;
+}
+
+## narrow_forms, new compiler
+build exit 0
+run exit 0
+run output:
+0254255055551012801270
+jit exit 0
+jit output:
+0254255055551012801270
+emit-cpu:
+pub fn g(y: u8, z: u16, w: i8) -> i64 {
+    print_int(u8::wrapping_add(y, 1));
+    print_int(u8::wrapping_mul(y, 2));
+    print_int(u8::wrapping_sub(u8::wrapping_sub(y, 255), 1));
+    print_int(u16::wrapping_add(z, 1));
+    print_int(u8::wrapping_add(y, 300));
+    print_int((y << 1));
+    print_int(i8::wrapping_add(w, 1));
+    print_int(u8::wrapping_add(1, y));
+    print_int((y / 2));
+    return 0;
+}
+
+## narrow_index_checked, old compiler
+build exit 1
+[!] clang failed:
+prog.bin.tmp.ll:79:23: error: '%_t5' defined with type 'i8' but expected 'i64'
+1 error generated.
+jit exit 1
+jit output:
+fact line 4 a[200] proved
+fact line 5 a[255] proved
+fact line 6 a[x] run-time
+fact line 8 a[y] run-time
+
+## narrow_index_checked, new compiler
+build exit 0
+run exit 1
+run output:
+7
+8
+0
+8
+Index out of bounds panic: index -3, array size 256
+jit exit 1
+jit output:
+7
+8
+0
+8
+Index out of bounds panic: index -3, array size 256
+fact line 4 a[200] proved
+fact line 5 a[255] proved
+fact line 6 a[x] run-time
+fact line 8 a[y] run-time
+
+## narrow_index_refused, old compiler
+build exit 1
+[!] The Type-Checker caught 4 semantic errors:
+    [Error] Line 5: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+    [Error] Line 7: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+    [Error] Line 9: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+    [Error] Line 11: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+jit exit 1
+jit output:
+
+## narrow_index_refused, new compiler
+build exit 1
+[!] The Type-Checker caught 4 semantic errors:
+    [Error] Line 5: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+    [Error] Line 7: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+    [Error] Line 9: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+    [Error] Line 11: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+jit exit 1
+jit output:
+
+## narrow_index_strict, old compiler
+build exit 0
+run exit 0
+run output:
+4194304
+9
+jit exit 0
+jit output:
+94715291834264
+9
+fact line 3 a[200] proved
+fact line 5 a[x] proved
+fact line 8 v[200] run-time
+fact line 9 v[x] run-time
+
+## narrow_index_strict, new compiler
+build exit 0
+run exit 0
+run output:
+7
+9
+jit exit 0
+jit output:
+7
+9
+fact line 3 a[200] proved
+fact line 5 a[x] proved
+fact line 8 v[200] run-time
+fact line 9 v[x] run-time
+
+## u32_index_stop, old compiler
+build exit 0
+run exit 1
+run output:
+Index out of bounds panic: index -1294967296, array size 8
+jit exit 1
+jit output:
+fact line 6 a[u] run-time
+fact line 9 v[u] run-time
+fact line 12 a[k - 3] run-time
+
+## u32_index_stop, new compiler
+build exit 0
+run exit 1
+run output:
+Index out of bounds panic: index 3000000000, array size 8
+jit exit 1
+jit output:
+fact line 6 a[u] run-time
+fact line 9 v[u] run-time
+fact line 12 a[k - 3] run-time
+
+## u32_literal, old compiler
+build exit 0
+run exit 1
+run output:
+0
+4294967296
+11
+Index out of bounds panic: index 4294967296, array size 4
+jit exit 1
+jit output:
+0
+4294967296
+11
+Index out of bounds panic: index 4294967296, array size 4
+fact line 11 a[0] proved
+fact line 12 a[k] run-time
+fact line 14 a[h as U32 + 4294967295] run-time
+fact line 17 v[h as U32 + 4294967295] run-time
+
+## u32_literal, new compiler
+build exit 0
+run exit 0
+run output:
+0
+0
+11
+11
+7
+0
+jit exit 0
+jit output:
+0
+0
+11
+11
+7
+0
+fact line 11 a[0] proved
+fact line 12 a[k] run-time
+fact line 14 a[h as U32 + 4294967295] run-time
+fact line 17 v[h as U32 + 4294967295] run-time
+
+## u8_literal_index, old compiler
+build exit 0
+run exit 0
+run output:
+4
+256
+no wrap
+8
+0
+jit exit 0
+jit output:
+4
+256
+no wrap
+8
+0
+fact line 4 a[1] proved
+fact line 5 a[0] proved
+fact line 6 a[256] proved
+fact line 7 a[y + 1] run-time
+fact line 17 v[0] run-time
+fact line 18 v[256] run-time
+fact line 19 v[y + 1] run-time
+
+## u8_literal_index, new compiler
+build exit 0
+run exit 0
+run output:
+3
+0
+wraps
+7
+0
+jit exit 0
+jit output:
+3
+0
+wraps
+7
+0
+fact line 4 a[1] proved
+fact line 5 a[0] proved
+fact line 6 a[256] proved
+fact line 7 a[y + 1] run-time
+fact line 17 v[0] run-time
+fact line 18 v[256] run-time
+fact line 19 v[y + 1] run-time
+
+## u8_literal_values, old compiler
+build exit 0
+run exit 0
+run output:
+256
+no wrap
+65536
+256
+0
+jit exit 0
+jit output:
+256
+no wrap
+65536
+256
+0
+emit-cpu:
+pub fn g(y: u8, z: u16) -> i64 {
+    print_int(u8::wrapping_add(y, 1));
+    println("");
+    if (u8::wrapping_add(y, 1) == 0) {
+        println("wraps");
+    } else {
+        println("no wrap");
+    }
+    print_int(u16::wrapping_add(z, 1));
+    println("");
+    print_int(((u8::wrapping_add(y, 1)) as i64));
+    println("");
+    return 0;
+}
+
+## u8_literal_values, new compiler
+build exit 0
+run exit 0
+run output:
+0
+wraps
+0
+0
+0
+jit exit 0
+jit output:
+0
+wraps
+0
+0
+0
+emit-cpu:
+pub fn g(y: u8, z: u16) -> i64 {
+    print_int(u8::wrapping_add(y, 1));
+    println("");
+    if (u8::wrapping_add(y, 1) == 0) {
+        println("wraps");
+    } else {
+        println("no wrap");
+    }
+    print_int(u16::wrapping_add(z, 1));
+    println("");
+    print_int(((u8::wrapping_add(y, 1)) as i64));
+    println("");
+    return 0;
+}
+

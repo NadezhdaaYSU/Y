@@ -1,0 +1,10 @@
+fn main() -> I32 {
+    let mut s: I64 = 0;
+    @invariant(true)
+    for i in 0..4 {
+        s = s + (i as I64);
+    }
+    print_int(s);
+    println("");
+    return 0;
+}

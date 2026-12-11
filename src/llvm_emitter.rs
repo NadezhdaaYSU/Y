@@ -1625,6 +1625,9 @@ impl LlvmEmitter {
         {
             return false;
         }
+        if self.unsigned_beside_literal(op, left, right, &l_ty, &r_ty).is_some() {
+            return true;
+        }
         let r_unsigned = self.expr_is_unsigned(right);
         match (l_unsigned, r_unsigned) {
             (true, true) => true,
@@ -1632,6 +1635,57 @@ impl LlvmEmitter {
             (false, true) => Self::int_bits(&r_ty) >= Self::int_bits(&l_ty),
             (false, false) => false,
         }
+    }
+
+    /// The type an unsigned operand of at most 32 bits gives an integer
+    /// literal beside it that fits that type, if the operator is not a
+    /// shift. The literal is typed by its value (`infer_type`: `i32`, or
+    /// `i64` above `i32::MAX`), but beside an unsigned operand it is that
+    /// operand's type: the type checker and z3 model the pair in the
+    /// unsigned type (`smt_operand_types`) and `--emit-cpu` computes
+    /// `u8::wrapping_add` or `u32::wrapping_add`. So the operator computes in
+    /// the unsigned type and wraps there: `one + 4294967295` with
+    /// `one: U32 = 1` is 0, and `y + 1` with `y: U8 = 255` is 0. Until
+    /// 2026-12-11 the pair was made in the literal's wider type and cut only
+    /// where it was stored, so a comparison, an index or an `as I64` read
+    /// 4294967296 or 256 (`if one + 4294967295 == 0` took the else branch);
+    /// found by `tests/proof_fuzz.rs`. A shift keeps the wider type: `y << 8`
+    /// is defined in 32 bits and would be poison in 8.
+    fn unsigned_beside_literal(
+        &self,
+        op: &BinaryOp,
+        left: &Expr,
+        right: &Expr,
+        l_ty: &str,
+        r_ty: &str,
+    ) -> Option<String> {
+        if matches!(op, BinaryOp::Shl | BinaryOp::Shr) {
+            return None;
+        }
+        let fits = |e: &Expr, ty: &str| {
+            let max = match ty {
+                "i8" => u8::MAX as i64,
+                "i16" => u16::MAX as i64,
+                "i32" => u32::MAX as i64,
+                _ => return false,
+            };
+            matches!(e, Expr::IntLit(v, _) if *v >= 0 && *v <= max)
+        };
+        if fits(right, l_ty) && self.expr_is_unsigned(left) {
+            return Some(l_ty.to_string());
+        }
+        if fits(left, r_ty) && self.expr_is_unsigned(right) {
+            return Some(r_ty.to_string());
+        }
+        None
+    }
+
+    /// The type an operator's two operands are brought to.
+    fn binary_common_type(&self, op: &BinaryOp, left: &Expr, right: &Expr, l_ty: &str, r_ty: &str) -> String {
+        if let Some(ty) = self.unsigned_beside_literal(op, left, right, l_ty, r_ty) {
+            return ty;
+        }
+        Self::common_operand_type(l_ty, r_ty)
     }
 
     fn common_operand_type(left: &str, right: &str) -> String {
@@ -1675,7 +1729,7 @@ impl LlvmEmitter {
         let common = if matches!(op, BinaryOp::And | BinaryOp::Or) {
             "i1".to_string()
         } else {
-            Self::common_operand_type(&l_ty, &r_ty)
+            self.binary_common_type(op, left, right, &l_ty, &r_ty)
         };
         let l_unsigned = self.expr_is_unsigned(left);
         let r_unsigned = self.expr_is_unsigned(right);
@@ -4446,6 +4500,10 @@ Add @bounds(min, max) to state the accumulator's real range, or declare it as a 
                     ..
                 } => {
                     self.locals.insert(loop_var.clone(), "i32".into());
+                    // Its Y type too, which `as` reads: `i as I64` was
+                    // refused ("cannot name the type of the operand") until
+                    // 2026-12-11 (found by `tests/proof_fuzz.rs`).
+                    self.locals_ast_type.insert(loop_var.clone(), "I32".into());
                     writeln!(&mut self.output, "  %{} = alloca i32", loop_var).unwrap();
                     self.dbg_var(loop_var, span, None, None, "i32", false);
                     self.emit_alloca_for_block(body);
@@ -6358,6 +6416,18 @@ representation, and whether that is lossless depends on the expression.",
                 let idx_val = self.emit_expr(index, None, None);
                 let base_ty = self.infer_type(base);
                 let idx_ty = self.infer_type(index);
+                // An 8- or 16-bit index is widened first, by its own
+                // signedness. `getelementptr` reads an `i8` index as signed, so
+                // `a[x]` with `x: U8 = 200` into 256 elements addressed element
+                // -56 - proved in bounds, so with no check, in strict code - and
+                // the check, where there was one, compared an `i8` as an `i64`,
+                // which clang refused. Found 2026-12-11 by `tests/proof_fuzz.rs`.
+                let (idx_val, idx_ty) = if matches!(idx_ty.as_str(), "i1" | "i8" | "i16") {
+                    let unsigned = self.expr_is_unsigned(index);
+                    (self.emit_coerce_from(&idx_val, &idx_ty, "i64", unsigned), "i64".to_string())
+                } else {
+                    (idx_val, idx_ty)
+                };
 
                 let is_safe = crate::type_checker::SAFE_INDICES
                     .with(|set| set.borrow().contains(&(span.line, span.col)));
@@ -6383,11 +6453,15 @@ representation, and whether that is lossless depends on the expression.",
                         )
                         .unwrap();
 
-                        // Fail block
+                        // Fail block. The index is named by its own
+                        // signedness: a `U32` of 3000000000 was printed as
+                        // -1294967296 (the vector check printed 3000000000).
+                        // Found 2026-12-11 by `tests/proof_fuzz.rs`.
                         writeln!(&mut self.output, "{}:", fail_lbl).unwrap();
                         let idx_i64 = if cmp_ty == "i32" {
                             let tmp = self.fresh_tmp();
-                            writeln!(&mut self.output, "  {} = sext i32 {} to i64", tmp, idx_val)
+                            let ext = if self.expr_is_unsigned(index) { "zext" } else { "sext" };
+                            writeln!(&mut self.output, "  {} = {} i32 {} to i64", tmp, ext, idx_val)
                                 .unwrap();
                             tmp
                         } else {
@@ -8954,7 +9028,7 @@ representation, and whether that is lossless depends on the expression.",
                 | BinaryOp::Ge
                 | BinaryOp::And
                 | BinaryOp::Or => "i1".into(),
-                _ => Self::common_operand_type(&self.infer_type(left), &self.infer_type(right)),
+                _ => self.binary_common_type(op, left, right, &self.infer_type(left), &self.infer_type(right)),
             },
             Expr::MemberAccess { base, member, .. } => {
                 if let Ok(Some((_, layout, index))) = self.enum_payload_field(expr) {

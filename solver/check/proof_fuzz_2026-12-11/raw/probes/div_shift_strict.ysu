@@ -1,0 +1,16 @@
+fn g(d: I32, s: I32) -> I64 {
+    let x: I32 = 7;
+    let q: I32 = x / d;
+    let r: I32 = x << s;
+    print_int(q);
+    println("");
+    print_int(r);
+    println("");
+    return 0;
+}
+
+fn main() -> I32 {
+    print_int(g(0, 33));
+    println("");
+    return 0;
+}

@@ -1,0 +1,18 @@
+fn g(y: U8, z: U16, w: I8) -> I64 {
+    print_int(y + 1);
+    print_int(y * 2);
+    print_int(y - 255 - 1);
+    print_int(z + 1);
+    print_int(y + 300);
+    print_int(y << 1);
+    print_int(w + 1);
+    print_int(1 + y);
+    print_int(y / 2);
+    return 0;
+}
+
+fn main() -> I32 {
+    print_int(g(255, 65535, 127));
+    println("");
+    return 0;
+}

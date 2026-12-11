@@ -1,0 +1,12 @@
+fn main() -> I32 {
+    let a: [I32; 256] = {};
+    a[200] = 7;
+    let x: U8 = 200;
+    print_int(a[x]);
+    println("");
+    let v: Vec<I32> = Vec::filled(256, 0);
+    v[200] = 9;
+    print_int(v[x]);
+    println("");
+    return 0;
+}

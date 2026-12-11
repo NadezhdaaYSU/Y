@@ -1,0 +1,9 @@
+program,compiler,guarantees_exit,guarantees_sha16,guarantees_log_sha16,llvm_exit,llvm_sha16,llvm_log_sha16
+solver/check/proof_fuzz_2026-12-11/raw/probes/loop_cast.ysu,old,0,a54b52fa96763b05,f3739e6f117564cc,1,none,e8b799859d6f2662
+solver/check/proof_fuzz_2026-12-11/raw/probes/loop_cast.ysu,new,0,a54b52fa96763b05,f3739e6f117564cc,0,18da52160adfa4a9,52ab15dd04417c7c
+solver/check/proof_fuzz_2026-12-11/raw/probes/narrow_index_strict.ysu,old,0,96f7df979dcf999c,8f9388358f6ea46e,0,f44df5d69a846197,640df26010711f20
+solver/check/proof_fuzz_2026-12-11/raw/probes/narrow_index_strict.ysu,new,0,96f7df979dcf999c,8f9388358f6ea46e,0,14070db2c5f7bc64,640df26010711f20
+solver/check/proof_fuzz_2026-12-11/raw/probes/u32_index_stop.ysu,old,0,f57f7b7db69bed5a,f5e363b861c73c0f,0,3ba11492858629a0,028a61ceaaaf4372
+solver/check/proof_fuzz_2026-12-11/raw/probes/u32_index_stop.ysu,new,0,f57f7b7db69bed5a,f5e363b861c73c0f,0,1440251f21c2f89d,028a61ceaaaf4372
+solver/check/proof_fuzz_2026-12-11/raw/probes/u8_literal_index.ysu,old,0,90ec696e5735b052,5ac67804af062fe8,0,4165365935eba85c,d7c85dd8210cc580
+solver/check/proof_fuzz_2026-12-11/raw/probes/u8_literal_index.ysu,new,0,90ec696e5735b052,5ac67804af062fe8,0,a38e2f4726416453,d7c85dd8210cc580

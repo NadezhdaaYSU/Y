@@ -1,0 +1,290 @@
+[
+ {
+  "id": "W1",
+  "what": "the rule off (the old typing)",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type",
+   "a_u32_beside_a_wide_literal_wraps_at_32_bits"
+  ],
+  "build_failed": false,
+  "seconds": 32.6
+ },
+ {
+  "id": "W2",
+  "what": "the rule taken for signed operands too",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type",
+   "a_u32_index_that_stops_is_named_unsigned",
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 34.5
+ },
+ {
+  "id": "W3",
+  "what": "the pair's operator not read as unsigned",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type",
+   "a_u32_beside_a_wide_literal_wraps_at_32_bits"
+  ],
+  "build_failed": false,
+  "seconds": 36.0
+ },
+ {
+  "id": "W4",
+  "what": "the result's type not following the rule",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type",
+   "a_u32_beside_a_wide_literal_wraps_at_32_bits"
+  ],
+  "build_failed": false,
+  "seconds": 30.1
+ },
+ {
+  "id": "W5",
+  "what": "the operands not brought to the rule's type",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type",
+   "a_u32_beside_a_wide_literal_wraps_at_32_bits"
+  ],
+  "build_failed": false,
+  "seconds": 30.2
+ },
+ {
+  "id": "W6",
+  "what": "no upper limit on the literal",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type"
+  ],
+  "build_failed": false,
+  "seconds": 32.7
+ },
+ {
+  "id": "W7",
+  "what": "a negative literal allowed",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type"
+  ],
+  "build_failed": false,
+  "seconds": 32.5
+ },
+ {
+  "id": "W8",
+  "what": "shifts taken by the rule",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type"
+  ],
+  "build_failed": false,
+  "seconds": 32.3
+ },
+ {
+  "id": "W9",
+  "what": "the rule for 32 bits only (the first fix)",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type"
+  ],
+  "build_failed": false,
+  "seconds": 32.5
+ },
+ {
+  "id": "W10",
+  "what": "U16's limit taken as U8's",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type"
+  ],
+  "build_failed": false,
+  "seconds": 32.4
+ },
+ {
+  "id": "W11",
+  "what": "the literal on the left not seen",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type"
+  ],
+  "build_failed": false,
+  "seconds": 32.6
+ },
+ {
+  "id": "N1",
+  "what": "a narrow index not widened (the old lowering)",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_index_is_widened_by_its_signedness",
+   "a_narrow_unsigned_beside_a_literal_wraps_in_its_type",
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 31.5
+ },
+ {
+  "id": "N2",
+  "what": "a narrow index always sign-extended",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_index_is_widened_by_its_signedness"
+  ],
+  "build_failed": false,
+  "seconds": 32.2
+ },
+ {
+  "id": "N3",
+  "what": "a narrow index always zero-extended",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_index_is_widened_by_its_signedness"
+  ],
+  "build_failed": false,
+  "seconds": 32.6
+ },
+ {
+  "id": "N4",
+  "what": "only 8-bit indexes widened",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_narrow_index_is_widened_by_its_signedness",
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 31.9
+ },
+ {
+  "id": "S1",
+  "what": "a 32-bit index named signed (the old message)",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_u32_index_that_stops_is_named_unsigned"
+  ],
+  "build_failed": false,
+  "seconds": 32.7
+ },
+ {
+  "id": "S2",
+  "what": "a 32-bit index named unsigned",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_u32_index_that_stops_is_named_unsigned"
+  ],
+  "build_failed": false,
+  "seconds": 32.5
+ },
+ {
+  "id": "C1",
+  "what": "the loop variable's Y type not recorded",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_loop_variable_can_be_cast",
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 24.7
+ },
+ {
+  "id": "C2",
+  "what": "the loop variable recorded as U32",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "a_loop_variable_can_be_cast",
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 32.7
+ },
+ {
+  "id": "F1",
+  "what": "M stopping where P does not read as the same",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "the_comparison_names_each_difference"
+  ],
+  "build_failed": false,
+  "seconds": 32.7
+ },
+ {
+  "id": "F2",
+  "what": "the twin hides nothing",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "proved_checks_hold_when_the_program_runs",
+   "the_twin_hides_every_index"
+  ],
+  "build_failed": false,
+  "seconds": 19.0
+ },
+ {
+  "id": "F3",
+  "what": "an array check's stop not seen as a stop",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "the_comparison_names_each_difference"
+  ],
+  "build_failed": false,
+  "seconds": 20.1
+ },
+ {
+  "id": "F4",
+  "what": "any two fact messages taken as the same",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "the_comparison_names_each_difference"
+  ],
+  "build_failed": false,
+  "seconds": 20.2
+ },
+ {
+  "id": "F5",
+  "what": "P's line for the strict mark dropped (P and M lines apart)",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "proved_checks_hold_when_the_program_runs",
+   "the_twin_hides_every_index"
+  ],
+  "build_failed": false,
+  "seconds": 20.1
+ },
+ {
+  "id": "F6",
+  "what": "the twin leaves a @bounds let's initializer visible",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 19.3
+ }
+]

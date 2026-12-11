@@ -1,0 +1,16 @@
+fn main() -> I32 {
+    let a: [I32; 300] = {};
+    a[1] = 5;
+    let y: U8 = 255;
+    print_int(a[y + 1]);
+    println("");
+    print_int(a[y * 2]);
+    println("");
+    print_int(a[y << 1]);
+    println("");
+    print_int(a[(y ^ 0) * y]);
+    println("");
+    print_int(a[y & 255]);
+    println("");
+    return 0;
+}

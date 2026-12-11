@@ -1,0 +1,159 @@
+@unsafe
+fn y_id_i32(x: I32) -> I32 {
+    return x;
+}
+
+@unsafe
+fn y_id_i64(x: I64) -> I64 {
+    return x;
+}
+
+@unsafe
+fn y_id_u32(x: U32) -> U32 {
+    return x;
+}
+
+@unsafe
+fn y_id_u8(x: U8) -> U8 {
+    return x;
+}
+
+@unsafe
+fn y_id_i16(x: I16) -> I16 {
+    return x;
+}
+
+@unsafe
+fn g0(@bounds(2, 10) p0: I32, p1: U32, @bounds(2, 3) p2: I32) -> I64 {
+    let mut s: I64 = 0;
+    let a1: [I32; 5] = {};
+    a1[0] = 16;
+    a1[1] = 28;
+    a1[2] = 15;
+    a1[3] = 17;
+    a1[4] = (-1);
+    @min_len(2) let v2: Vec<I32> = Vec::filled(3, 6);
+    @bounds(1, 10) let x3: I32 = (((p2 & a1[p2]) & 7) + 1);
+    let x4: I32 = (p0 ^ (v2[((x3 >> (x3 & 31)) & 1)] | (v2[((p1 as I32) & 1)] << 26)));
+    s = s + (v2[((((p0 >> 4) % 8) & 63) >> 5)] as I64);
+    let h6: I64 = ((p1 as I64) + (x4 as I64));
+    let mut t5: I32 = 0;
+    // no invariant
+    for j5 in 1..h6 step 2147483640 {
+        t5 = t5 + 1;
+        if t5 > 64 {
+            break;
+        }
+        a1[p2] = p0;
+        if (18 == 18) {
+            s = s + (a1[p2] as I64);
+            v2[1] = ((p2 % ((x4 & 7) + 1)) - (a1[2] - a1[((v2[(((h6 ^ h6) as I32) & 1)] - (x4 - a1[p2])) & 3)]));
+            let h8: I32 = (h6 as I32);
+            let h9: I32 = a1[p2];
+            let mut t7: I32 = 0;
+            // no invariant
+            for j7 in h8..h9 {
+                t7 = t7 + 1;
+                if t7 > 64 {
+                    break;
+                }
+                let mut w10: I32 = 0;
+                @invariant(true)
+                while w10 < 0 {
+                    w10 = w10 + 1;
+                    s = s + (v2[2] as I64);
+                    a1[((p2 & 1023) % 5)] = p0;
+                    s = s + (v2[(h8 & 1)] as I64);
+                }
+                if (((p2 & h8) * (x4 + p2)) == 2) {
+                    break;
+                }
+                s = s + (a1[1] as I64);
+            }
+        } else {
+            s = s + ((v2[1] + (p2 / ((2147483646 & 7) + 1))) as I64);
+            let mut t11: I32 = 0;
+            @invariant(true)
+            for j11 in 2147483646..j5 {
+                t11 = t11 + 1;
+                if t11 > 64 {
+                    break;
+                }
+                let x12: I32 = (((p0 << 14) << ((x3 & (-4)) & 31)) | p0);
+            }
+        }
+    }
+    return s;
+}
+
+@unsafe
+fn g1(p0: I64) -> I64 {
+    let mut s: I64 = 0;
+    let a13: [I32; 9] = {};
+    a13[0] = 18;
+    a13[1] = 13;
+    a13[2] = 39;
+    a13[3] = 21;
+    a13[4] = (-3);
+    a13[5] = (-2);
+    let a14: [I32; 7] = {};
+    a14[0] = 17;
+    a14[1] = 25;
+    a14[2] = 33;
+    a14[3] = 16;
+    a14[4] = 21;
+    a14[5] = 5;
+    @min_len(2) let v15: Vec<I32> = Vec::filled(3, 1);
+    let h17: I32 = (12 * (p0 as I32));
+    let mut t16: I32 = 0;
+    @invariant(true)
+    for j16 in h17..16 {
+        t16 = t16 + 1;
+        if t16 > 64 {
+            break;
+        }
+        s = s + (a13[(((3 - h17) & (j16 | a14[(((12 & j16) + (-2147483647)) & 3)])) & 7)] as I64);
+        let h19: I32 = (j16 | a14[(((h17 % 7) ^ (h17 / 256)) & 3)]);
+        let mut t18: I32 = 0;
+        // no invariant
+        for j18 in 0..1 step h19 {
+            t18 = t18 + 1;
+            if t18 > 64 {
+                break;
+            }
+            v15[(((a14[(((((-4) << (a14[(j18 + 1)] & 31)) / 2) & 11) / 3)] as U32) * 2) & 1)] = a13[j18];
+        }
+    }
+    if (v15[(((a13[((6 * ((p0 as I32) >> 20)) & 7)] / 5) + (h17 << 18)) & 1)] <= ((-1073741824) - h17)) {
+        s = s + (a14[((h17 & 1023) % 7)] as I64);
+        s = s + ((v15[1] - (v15[(((h17 * h17) >> 25) & 1)] - a13[(h17 & 7)])) as I64);
+        s = s + (a14[(((h17 / (((a14[(v15[(((3 - (h17 as U32)) & 1023) % 2)] % 7)] | 15) & 7) + 1)) & 7) / 2)] as I64);
+        s = s + (a14[(((h17 - a13[(((-1) & 1023) >> 7)]) | (v15[(31 & 1)] ^ 12)) & 3)] as I64);
+    }
+    if (11 > 2147483653) {
+        @bounds(2, 7) let x20: I32 = (h17 & ((h17 - a14[(((h17 | h17) - (h17 - h17)) & 3)]) - (a13[((a14[(a13[(2147483646 & 7)] & 3)] as I64) % 9)] >> 18)));
+    }
+    return s;
+}
+
+// strict
+fn main() -> I32 {
+    let sel: I64 = args_len();
+    if sel == 0 {
+        print_int(g0(9, 2, 3));
+        println("");
+    }
+    if sel == 1 {
+        print_int(g1(2147483647));
+        println("");
+    }
+    if sel == 2 {
+        print_int(g1(0));
+        println("");
+    }
+    if sel == 3 {
+        print_int(g1(32));
+        println("");
+    }
+    return 0;
+}

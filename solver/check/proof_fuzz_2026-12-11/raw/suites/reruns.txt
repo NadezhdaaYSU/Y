@@ -1,0 +1,7 @@
+reruns start 2026-12-11 22:26:26 sober:running steam:running
+test every_launch_shape_gives_the_exact_totals ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 24.49s
+test compute_sanitizer_finds_no_invalid_access_and_no_race has been running for over 60 seconds
+test compute_sanitizer_finds_no_invalid_access_and_no_race ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 103.71s
+reruns end 2026-12-11 22:28:38 sober:running steam:running

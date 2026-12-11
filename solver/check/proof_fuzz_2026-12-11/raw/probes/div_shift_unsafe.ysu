@@ -1,0 +1,20 @@
+@unsafe
+fn g(d: I32, s: I32) -> I64 {
+    let x: I32 = 7;
+    if d == 0 {
+        println("zero divisor");
+    }
+    print_int(x / d);
+    println("");
+    print_int(x << s);
+    println("");
+    return 0;
+}
+
+fn main() -> I32 {
+    print_int(g(1, 33));
+    println("");
+    print_int(g(0, 1));
+    println("");
+    return 0;
+}

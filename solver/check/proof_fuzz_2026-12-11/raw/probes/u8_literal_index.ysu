@@ -1,0 +1,28 @@
+@unsafe
+fn g(y: U8) -> I64 {
+    let a: [I32; 257] = {};
+    a[1] = 5;
+    a[0] = 3;
+    a[256] = 4;
+    print_int(a[y + 1]);
+    println("");
+    print_int(y + 1);
+    println("");
+    if y + 1 == 0 {
+        println("wraps");
+    } else {
+        println("no wrap");
+    }
+    let v: Vec<I32> = Vec::filled(257, 0);
+    v[0] = 7;
+    v[256] = 8;
+    print_int(v[y + 1]);
+    println("");
+    return 0;
+}
+
+fn main() -> I32 {
+    print_int(g(255));
+    println("");
+    return 0;
+}

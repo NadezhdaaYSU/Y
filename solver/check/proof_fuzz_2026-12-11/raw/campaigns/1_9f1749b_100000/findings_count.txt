@@ -1,0 +1,4 @@
+findings 1862: parsed 1862
+  1843 HARNESS: the twin did not build
+    15 UNSOUND
+     4 STOPPED ELSEWHERE

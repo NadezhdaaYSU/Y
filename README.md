@@ -99,6 +99,15 @@ main, line 4: @invariant(i >= 20): EMPTY PROOF
   a range it does not have (a negative step in `@unsafe` code, a step that
   wraps, a `U32` bound of 2^31 or more), and an index proved from it read
   outside its array with no check ([known issues](docs/known_issues.md#fixed)).
+- A fuzzer, `tests/proof_fuzz.rs`, builds random programs next to twins whose
+  indexes the checker cannot see, so the twin checks every index when it
+  runs: a twin stopping where its program ran on is a proof that was wrong.
+  It finds the bug above, and found four more in the LLVM backend, all fixed.
+  The worst two: `a[x]` with `x: U8 = 200` read element -56 in strict code,
+  and an unsigned value plus a literal was made in the literal's wider type
+  (`1 + 4294967295` as `U32`s was 4294967296; `255 + 1` as `U8`s was 256).
+  On the fixed compiler, 20,000 random programs, with 703,455 proved indexes
+  among them, found nothing more.
 - It does not see the conditions of `if`s around a loop: they are not facts
   of the loop's proofs.
 

@@ -1,0 +1,9 @@
+fn main() -> I32 {
+    let x: I32 = 5;
+    if x + 3000000000 > 0 {
+        println("bigger");
+    } else {
+        println("not bigger");
+    }
+    return 0;
+}

@@ -1,0 +1,21 @@
+@unsafe
+fn g(u: U32, k: I32) -> I64 {
+    let a: [I32; 8] = {};
+    let v: Vec<I32> = Vec::filled(8, 0);
+    if k == 0 {
+        print_int(a[u]);
+    }
+    if k == 1 {
+        print_int(v[u]);
+    }
+    if k == 2 {
+        print_int(a[k - 3]);
+    }
+    return 0;
+}
+
+fn main() -> I32 {
+    let n: I64 = args_len();
+    print_int(g(3000000000, n as I32));
+    return 0;
+}

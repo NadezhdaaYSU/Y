@@ -1,0 +1,8 @@
+kernel kernel_u8_literal(Out: GlobalMemory<U32>, y: U8) {
+    let tid: I32 = thread_idx_x();
+    if y + 1 == 0 {
+        Out[tid] = 1;
+    } else {
+        Out[tid] = 2;
+    }
+}

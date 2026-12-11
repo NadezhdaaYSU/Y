@@ -1,0 +1,8 @@
+start Cum 11 Ara 2026 21:27:22 +03 sober: none, steam: running
+release build exit 0 Cum 11 Ara 2026 21:27:35 +03 sober: none, steam: running
+root exit 101 Cum 11 Ara 2026 21:49:47 +03 sober: none, steam: running
+zk exit 101 Cum 11 Ara 2026 22:12:24 +03 sober: running, steam: running
+y-gpu exit 0 Cum 11 Ara 2026 22:12:28 +03 sober: running, steam: running
+python/tests exit 0 Cum 11 Ara 2026 22:25:08 +03 sober: running, steam: running
+python/y_lang/tests exit 0 Cum 11 Ara 2026 22:26:02 +03 sober: running, steam: running
+end Cum 11 Ara 2026 22:26:02 +03 sober: running, steam: running

@@ -9,6 +9,36 @@ Reviewed 2026-10-11 against every report in the archived backlog (kept locally, 
 most reproduced against the compiler built from the tree rather than read from
 source; each entry there now carries its status. What is still open:
 
+### Integer arithmetic
+
+- An integer divisor of 0, `I32::MIN / -1` (and the same at every width) and a
+  shift by the type's width or more are not checked on the LLVM backend or
+  the JIT. Each is undefined in LLVM, and the program goes on with whatever
+  the optimizer left, in strict code too: `7 / d` with `d = 0` printed
+  4194304 (and another number under `--jit`), `7 << s` with `s = 33`
+  printed 1105199008 in one run, other numbers in others (2026-12-11;
+  `solver/check/proof_fuzz_2026-12-11/`). Q formats trap instead (§20.3); a
+  constant shift by the width is refused by name. `tests/proof_fuzz.rs`
+  keeps its divisors and shift amounts inside the defined range, so it does
+  not exercise this.
+- A signed operand beside an integer literal outside its type (`x + 3000000000`
+  with `x: I32`) is accepted. The LLVM backend computes it in the wider type
+  (5 + 3000000000 is 3000000005), as z3 models two signed operands; PTX
+  computes it in 32 bits (`add.u32`, compared unsigned), and `--emit-cpu`
+  writes `i32::wrapping_add(x, 3000000000)`, which rustc refuses. An
+  unsigned operand beside a literal that fits it is consistent on the host
+  since 2026-12-11 (Fixed, below).
+- 8- and 16-bit integers are computed differently by the backends. PTX
+  refuses a sub-word local but loads a sub-word kernel parameter into a
+  32-bit register and computes in 32 bits: in `kernel k(..., y: U8)`,
+  `y + y` and `y + 1` are `add.u32` with no wrap (read from the PTX,
+  2026-12-11, not run). `--emit-cpu` computes `w + 1` with `w: I8` as
+  `i8::wrapping_add` (127 + 1 is -128) where z3 and LLVM combine two signed
+  operands in `I32` (128), and `y << 1` as a `u8` (254) where LLVM shifts in
+  32 bits (510). Strict code proves no index from such arithmetic (each of
+  `a[y + 1]`, `a[y * 2]`, `a[y << 1]` with `y: U8` is refused), so this
+  gives wrong values, not unchecked reads.
+
 ### Checked by name only
 
 - The self-hosted type checker (`self_hosted/type_checker.ysu`) still checks
@@ -689,6 +719,10 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| An 8- or 16-bit array index went into `getelementptr` unwidened on the LLVM backend and the JIT, and LLVM reads an `i8` index as signed: `a[x]` with `x: U8 = 200` into 256 elements read element -56 in strict code, where the index is proved in bounds and has no check (it printed 4194304 for a 7); where the index was checked, the check compared an `i8` as an `i64` and clang refused the program | The index is widened to 64 bits by its own signedness before the check and the address. `tests/llvm_operand_widths.rs` (`a_narrow_index_is_widened_by_its_signedness`): `U8` 200 and 255 and `U16` 40000, proved, read their elements natively and under `--jit`; checked, they read them and an `I16` -3 stops at index -3. Found 2026-12-11 by `tests/proof_fuzz.rs` |
+| An unsigned operand beside an integer literal of a wider type was computed in the literal's type on the LLVM backend and the JIT, though the type checker, z3 (`smt_operand_types`) and `--emit-cpu` take the pair in the unsigned type: `one + 4294967295` with `one: U32 = 1` was 4294967296, and `y + 1` with `y: U8 = 255` was 256, wherever they were not stored straight into their type - printed, compared (`== 0` false), cast to `I64`, or used as an array or vector index (`v[(p ^ 0) * p]` with `p: U8 = 127` stopped at index 16129, not 1) | A literal that fits the unsigned type (`U8`, `U16`, `U32`) is that operand's: the operator computes in that type, unsigned, and wraps there (`unsigned_beside_literal`); PTX already did for `U32`. A shift keeps the wider type (`y << 8` would be poison in 8 bits), as does a literal outside the type. `tests/llvm_operand_widths.rs` (`a_u32_beside_a_wide_literal_wraps_at_32_bits`, `a_narrow_unsigned_beside_a_literal_wraps_in_its_type`), natively and under `--jit`, next to an `I64` and an `I8` beside a literal, a literal outside `U8` and a shift, unchanged. Found 2026-12-11 by `tests/proof_fuzz.rs` |
+| `i as I64` of a `for` loop's variable was refused by the LLVM backend ("cannot name the type of the operand"): it did not record the variable's Y type, which `as` reads | It records `I32`. `tests/llvm_operand_widths.rs` (`a_loop_variable_can_be_cast`), with a loop from -2 so the variable is read as signed. Found 2026-12-11 by `tests/proof_fuzz.rs` |
+| A `U32` array index that stopped the program (LLVM backend, JIT) was named as signed: `a[u]` with `u = 3000000000` said "index -1294967296", where the same index into a vector said 3000000000. The check itself was right (an unsigned comparison) | The message extends a 32-bit index by its own signedness. `tests/llvm_operand_widths.rs` (`a_u32_index_that_stops_is_named_unsigned`), next to an `I32` of -1, still named -1. Found 2026-12-11 by `tests/proof_fuzz.rs` (a twin stopping at -2147483648 where its program stopped at 2147483648) |
 | A `for` loop's variable was given the range `start..end - 1` of its header values as written, which holds only for a positive step that does not wrap and values inside `I32`; an index proved from it lost its run-time check, and its fact said proved. Four ways it failed, each a read outside the array with no check: `@unsafe` code with `step k` and `k = -1` (an array and a `@min_len` vector, native and `--jit`), `@unsafe` `for i in 7..8 step 2147483641` (`i` = -2147483648), `let st: U32 = 3000000000; for i in st..8` in checked code too (the range [3000000000, 7] holds no value, so the invariant's proof was empty, and `i` ran from -1294967296), and an `I64` start or end cut to 32 bits; also under `Y_ALLOW_UNVERIFIED_INVARIANTS`, a step the skipped proof would have refused. Found 2026-12-11 while extending the empty-proof check to indexes; on the U32 loop the invariant's empty-proof warning fired while the loop ran | The header values are read as the loop reads them (`loop_header_i32`, the twin of the z3 model's `smt_loop_bound`), and `i`'s lower bound is `start` only where the invariant's proof requires a positive step that does not wrap or the step's range shows it. An index whose range, or a name's in it, holds no value is not proved either: its fact is `empty`, a warning names it, and it keeps its check; the vector facts take such a range as no range. `tests/for_loop_ranges.rs` (each case stops at the bad index or is refused, next to the same loop proved and run), `tests/empty_proofs.rs` (`an_index_from_a_range_no_value_lies_in_keeps_its_check`, `a_tile_index_...`). The repository's 292 programs compile to the same tables and modules as before; record `solver/check/for_loop_ranges_2026-12-11/`. |
 | A parameter's `@bounds` (23c083a) was dropped by `--emit-cpu` and `--emit-native`, and a program whose only facts were integer parameters' did not build | With `fn g(@bounds(0, 9) m: I32)`, `g(40)` returned 40 under `--emit-native` and `--emit-cpu`'s Rust had no check; the circuit and co-processor backends had no code for the facts either. On the LLVM backend the check calls `@__y_fact_fail`, which was defined only when the program used a vector, so clang refused the module (`use of undefined value`); every test program of 23c083a used a vector. Found on 2026-12-10 while testing empty-range refusals. Now the range check asks for the helper, and every backend that does not check a parameter fact refuses it by name. `tests/param_facts_every_backend.rs`: every backend flag the CLI knows stops `g(40)`, refuses the fact next to the same program without it, or compiles no such function. |
 | Inductor (torch 2.13.0, Triton 3.7.1) wrote a Triton kernel with a data race: it stored a buffer in one loop and loaded it back in a later loop with no barrier, assuming the storing thread is the loading one, while Triton gave the store layout [1, 2] per thread and the load [1, 4]. Exact training compiled at width 512 lost the CPU's bits after one step (786,357 of 2,097,152 values of one gradient wrong), every check passing; found 2026-11-21 | `y_lang.exact.model` makes Inductor emit `tl.debug_barrier()` before any load of a buffer the same kernel stored (361 such loads in the width-512 training step), and adds a tag to Inductor's cache key so a graph compiled without it is not reused. `python/tests/test_exact_train_lm.py`: the compiled step's generated source has no unguarded reload and has one with the fix removed (the control); a width-512 compiled step has the CPU's weights, target probabilities and Adam state, and with the fix removed it does not. The 5000-step T2 record, compiled and graphed, matches the CPU record at every checkpoint and step (`docs/benchmarks/exact_train_lm_2026-11-21/fast/`). |

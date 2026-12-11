@@ -1,0 +1,8 @@
+kernel kernel_u8_sum(Out: GlobalMemory<U32>, y: U8) {
+    let tid: I32 = thread_idx_x();
+    if y + y == 254 {
+        Out[tid] = 1;
+    } else {
+        Out[tid] = 2;
+    }
+}

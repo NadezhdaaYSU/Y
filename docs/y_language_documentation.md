@@ -1242,7 +1242,7 @@ fn complex_slow_path() {
 ### 9.9 `@safe` and `@unsafe`
 * **Syntax**: `@safe`, `@unsafe`
 * **Usage**: `@safe` on a block or a function; `@unsafe` on a function only.
-* **Function**: Every function and kernel is checked in strict mode unless it is `@unsafe`: every `let` initialised, no raw dereference, an `@invariant` on every loop (proved by z3), every fixed-size array index proved in bounds - including an array reached through a reference such as `a: &mut [I16; 4]`, which until October 2026 was neither proved nor checked. An index's range is computed by interval arithmetic over constants, `@bounds`, loop bounds, the GPU index built-ins, `+ - * /` and - where every backend computes the same non-negative value - `%`, `&`, `|`, `^`, `<<` and `>>` (2026-11-05): `t[(x & 1023) % 8]` and `t[(x & 255) >> 5]` are proved; an operand that can be negative, a divisor that can be 0 or a shift amount that can reach the type's width gives no range, and the index is refused. `@unsafe` turns these off; an array index it cannot prove is then checked when the program runs, and stops it. `@safe { }` turns strict mode back on inside an `@unsafe` function. An index into a pointer whose length the compiler does not know (a `GlobalMemory<T>` parameter) is checked neither way.
+* **Function**: Every function and kernel is checked in strict mode unless it is `@unsafe`: every `let` initialised, no raw dereference, an `@invariant` on every loop (proved by z3), every fixed-size array index proved in bounds - including an array reached through a reference such as `a: &mut [I16; 4]`, which until October 2026 was neither proved nor checked. An index's range is computed by interval arithmetic over constants, `@bounds`, loop bounds, the GPU index built-ins, `+ - * /` and - where every backend computes the same non-negative value - `%`, `&`, `|`, `^`, `<<` and `>>` (2026-11-05): `t[(x & 1023) % 8]` and `t[(x & 255) >> 5]` are proved; an operand that can be negative, a divisor that can be 0 or a shift amount that can reach the type's width gives no range, and the index is refused. `@unsafe` turns these off; an array index it cannot prove is then checked when the program runs, and stops it. `@safe { }` turns strict mode back on inside an `@unsafe` function. An index into a pointer whose length the compiler does not know (a `GlobalMemory<T>` parameter) is checked neither way. `tests/proof_fuzz.rs` (2026-12-11) checks these proofs against programs that run: each random program is built next to a twin that passes every index through a function the checker cannot see into, so the twin checks every index when it runs, and the two must print the same things and stop at the same check.
 * **Example**:
 ```ysu
 @unsafe
@@ -3709,7 +3709,8 @@ variable is an `I32`: each header value is converted to 32 bits (an unsigned
 value keeps its bits, so a `U32` bound of 2^31 or more reads as negative and
 the loop does not run), the loop continues while `i < end` as a signed 32-bit
 comparison, and `i` advances by `s` with 32-bit wraparound. `step 0` is
-refused. The type checker gives `i` the range from `start` to `end - 1` of
+refused. `i` is an `I32`, which `as` converts (`i as I64` was refused by
+the LLVM backend until 2026-12-11). The type checker gives `i` the range from `start` to `end - 1` of
 the header values as the loop reads them, and the lower bound `start` only
 where each step is positive and `i + s` cannot wrap: in checked code the
 invariant's proof requires both (and refuses the program otherwise); in
@@ -4386,6 +4387,24 @@ Y supports the following primitive numeric types. GPU types are only valid in ke
 | `U32` | 32 | No | 0 to 4,294,967,295 | CPU + GPU |
 | `U64` | 64 | No | 0 to 1.8×10¹⁹ | CPU + GPU |
 | `usize` | 32/64 | No | Target pointer width (0 to 2³²−1 / 0 to 2⁶⁴−1) | CPU + GPU |
+
+Arithmetic on the host (the LLVM backend and the JIT) is made in the
+operands' type and wraps at its width. An integer literal beside an
+unsigned operand is read in its type when it fits: `one + 4294967295` with
+`one: U32 = 1` is 0 and `y + 1` with `y: U8 = 255` is 0, as the type checker,
+z3 and `--emit-cpu` take them (a shift keeps 32 bits: `y << 1` is 510).
+Until 2026-12-11 the LLVM backend made such a sum in the literal's wider
+type and cut it only where it was stored, so printed, compared, cast or used
+as an index it was 4294967296 or 256, and `if one + 4294967295 == 0` took
+the else branch. An 8- or 16-bit value
+indexes an array at its own signedness: until 2026-12-11 `a[x]` with
+`x: U8 = 200` read element -56, in strict code, where the index is proved and
+has no check (`tests/llvm_operand_widths.rs`; both found by
+`tests/proof_fuzz.rs`). Not checked yet: a divisor of 0, `I32::MIN / -1` and
+a shift by the width or more are undefined in LLVM, and the program goes on
+with any value (`7 / 0` printed 4194304); a signed operand beside a literal
+outside its type, and 8- and 16-bit arithmetic on PTX, are computed
+differently by the backends (known_issues.md).
 
 ### 20.2 Floating-Point Types
 

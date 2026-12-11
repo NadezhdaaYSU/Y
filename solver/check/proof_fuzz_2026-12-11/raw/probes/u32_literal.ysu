@@ -1,0 +1,26 @@
+@unsafe
+fn g(h: I32) -> I64 {
+    let u: U32 = (h as U32) + 4294967295;
+    print_int(u);
+    println("");
+    let k: U32 = (h as U32) + 4294967295;
+    let w: I64 = ((h as U32) + 4294967295) as I64;
+    print_int(w);
+    println("");
+    let a: [I32; 4] = {};
+    a[0] = 11;
+    print_int(a[k]);
+    println("");
+    print_int(a[(h as U32) + 4294967295]);
+    println("");
+    let v: Vec<I32> = Vec::filled(4, 7);
+    print_int(v[(h as U32) + 4294967295]);
+    println("");
+    return 0;
+}
+
+fn main() -> I32 {
+    print_int(g(1));
+    println("");
+    return 0;
+}
