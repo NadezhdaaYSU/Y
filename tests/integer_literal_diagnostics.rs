@@ -117,7 +117,7 @@ fn nonfinite_float_is_refused() {
 #[test]
 fn ordinary_decimal_floats_and_range_tokens_still_work() {
     let expr = returned_literal("fn value() -> F64 { return 12.25; }");
-    assert!(matches!(expr, Expr::FloatLit(12.25, _)));
+    assert!(matches!(expr, Expr::FloatLit(12.25, ..)));
     let tokens = Lexer::new("0..10").tokenize();
     assert!(matches!(tokens[0].kind, TokenKind::IntLit(0)));
     assert!(matches!(tokens[1].kind, TokenKind::DotDot));

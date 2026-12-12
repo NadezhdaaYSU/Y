@@ -183,7 +183,7 @@ impl LlvmEmitter {
     fn q_literal_raw(expr: &Expr, dst: QFormat) -> Option<Option<i128>> {
         match expr {
             Expr::IntLit(value, _) => Some((*value as i128).checked_mul(1i128 << dst.frac)),
-            Expr::FloatLit(value, _) => {
+            Expr::FloatLit(value, ..) => {
                 // `f64::round` rounds half away from zero.
                 let rounded = (value * 2f64.powi(dst.frac as i32)).round();
                 Some((rounded.is_finite() && rounded.abs() < 2f64.powi(100)).then(|| rounded as i128))
@@ -208,7 +208,7 @@ impl LlvmEmitter {
     fn literal_text(expr: &Expr) -> String {
         match expr {
             Expr::IntLit(v, _) => v.to_string(),
-            Expr::FloatLit(v, _) => v.to_string(),
+            Expr::FloatLit(v, ..) => v.to_string(),
             Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } => format!("-{}", Self::literal_text(operand)),
             _ => "literal".into(),
         }

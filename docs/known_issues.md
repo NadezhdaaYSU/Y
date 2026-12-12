@@ -38,6 +38,36 @@ source; each entry there now carries its status. What is still open:
   `a[y + 1]`, `a[y * 2]`, `a[y << 1]` with `y: U8` is refused), so this
   gives wrong values, not unchecked reads.
 
+### Interval arithmetic
+
+`Interval` and `Tribool` arrived on 2026-12-12 (manual 20.8, record
+`solver/check/interval_2026-12-12/`). What they do not do yet:
+
+- On the CPU they need AVX-512, whose instructions carry their own rounding
+  mode. A host without it, and `--portable`, refuse intervals by name; there
+  is no fallback that switches the rounding mode.
+- The control-register check (MXCSR flushing subnormals or not rounding to
+  nearest stops the program) is tested in native binaries at `-O0` and `-O2`.
+  The JIT runs the same emitted code, but no test changes MXCSR under `--jit`.
+- They are slow. On a Ryzen 9 9950X a Y interval takes 2.1x Boost.Interval's
+  fastest setting on `+`, 3.4x on `*` and 1.6x on a degree-8 polynomial. On an
+  RTX 4070 Ti SUPER the polynomial takes 2.1x the same eight-product method
+  written in CUDA C and 4.5x a CUDA C version that picks two products by the
+  signs of the ends. On the GPU the cause is measured: Y's kernel runs 249
+  FP64-unit instructions per element against 120, the extra ones being the
+  checks for NaI, the empty set, 0 times an infinity and -0 ends in every
+  operation. On the CPU the cause is not measured.
+- Only `+ - * /`, unary `-`, `sqrt`, `abs`, `square`, `pow`, `min`, `max`,
+  `hull` and `intersect`. `exp`, `log`, `sin` and the other C library functions
+  are refused on an interval by name. `pow` holds the true power but is not
+  always the tightest interval.
+- An interval lives only in a local, a parameter or a result. A struct field,
+  an array element, a `GlobalMemory<Interval>` and a kernel parameter are
+  refused by name; a kernel builds its intervals from `F64` values and stores
+  their ends.
+- The SASS check (each `DADD`/`DMUL` still `.RM`/`.RP`, nothing fused into a
+  round-to-nearest `DFMA`) was run for sm_89 only.
+
 ### Checked by name only
 
 - The self-hosted type checker (`self_hosted/type_checker.ysu`) still checks

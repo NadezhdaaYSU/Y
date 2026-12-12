@@ -1892,7 +1892,7 @@ fn ident_of(e: &Expr) -> Option<&str> {
 }
 
 fn is_zero_lit(e: &Expr) -> bool {
-    matches!(e, Expr::IntLit(0, _)) || matches!(e, Expr::FloatLit(v, _) if *v == 0.0)
+    matches!(e, Expr::IntLit(0, _)) || matches!(e, Expr::FloatLit(v, ..) if *v == 0.0)
 }
 
 /// A `step` clause that is absent or literally 1.
@@ -2146,7 +2146,7 @@ pub fn recognize_gemm(body: &Block) -> Option<GemmShape> {
 fn const_f64_of(expr: &Expr) -> Option<f64> {
     match expr {
         Expr::IntLit(v, _) => Some(*v as f64),
-        Expr::FloatLit(v, _) => Some(*v),
+        Expr::FloatLit(v, ..) => Some(*v),
         Expr::UnaryOp { op: crate::ast::UnaryOp::Neg, operand, .. } => {
             const_f64_of(operand).map(|v| -v)
         }

@@ -2215,7 +2215,7 @@ impl Parser {
             }
             TokenKind::FloatLit(v) => {
                 self.advance();
-                Ok(Expr::FloatLit(*v, span))
+                Ok(Expr::FloatLit(*v, span, crate::interval::decimal_cmp_f64(&tok.lexeme, *v)))
             }
             TokenKind::StringLit(s) => {
                 self.advance();

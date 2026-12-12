@@ -1525,6 +1525,23 @@ fn main() {
         .iter()
         .any(|a| a == "--emit-coprocessor" || a == "--target=coprocessor");
 
+    // `Interval` is lowered by the LLVM backend and --emit-ptx only; every
+    // other backend refuses it here, by name, before it runs.
+    for (on, flag) in [
+        (emit_native, "--emit-native"),
+        (emit_cpu, "--emit-cpu"),
+        (emit_r1cs, "--target=r1cs"),
+        (emit_zk_ptx, "--emit-zk-ptx"),
+        (emit_coprocessor, "--emit-coprocessor"),
+    ] {
+        if on {
+            if let Some(site) = y::interval::first_use(&ast) {
+                log_error!("{}", y::interval::backend_refusal(flag, &site));
+                exit(1);
+            }
+        }
+    }
+
     if emit_zk_ptx {
         #[cfg(not(feature = "zk"))]
         {

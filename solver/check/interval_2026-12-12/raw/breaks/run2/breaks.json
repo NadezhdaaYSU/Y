@@ -1,0 +1,38 @@
+[
+ {
+  "id": "O15",
+  "what": "hull and intersect: a NaI second operand ignored",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "O15b",
+  "what": "hull and intersect: a NaI first operand ignored",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "I4",
+  "what": "an integer literal whose F64 is above it not stepped down",
+  "file": "src/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "literals_are_rounded_outward_from_their_decimal"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ }
+]

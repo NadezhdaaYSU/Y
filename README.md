@@ -20,6 +20,7 @@ conditions. What does not work is listed as carefully as what does.
 | **GPU kernels at vendor-library speed.** Tensor-core GEMMs written in Y. | Measured on one RTX 4070 Ti SUPER: FP32 0.96–1.20x cuBLAS, bit-identical to an in-order `fmaf` reference (on a Tesla T4 0.96–1.20x where its tiles fill the SMs, 0.23–2.6x where they do not); FP16 0.99–1.50x; BF16 0.93–1.51x; int8 1.03x cuBLASLt at 4096³. Where Y loses is measured too. | [GPU backend](NOTEBOOK.md#gpu-nvidia-ptx-backend), [where it loses](NOTEBOOK.md#where-the-gpu-backend-loses) |
 | **Kernels with proofs.** Coq proofs of what a kernel's schedule and value are, tied to the emitted code; a PTX-to-SASS translation validator. | 30 proof files, none admitted, checked in the test suite. Each proof says what it does not cover. | [proof inventory](docs/exact_decode_proof_inventory.md), [proof-carrying kernels](docs/proof_carrying_kernels.md), [translation validation](docs/ptxas_translation_validation.md) |
 | **Safety checks at compile time.** `@safe` blocks, `@invariant`s discharged by Z3, interval arithmetic, exactly-once async tokens, `@ZeroDrift` exact accumulation. | Real; a check that cannot be discharged is an error, and a proof that would pass whatever it said is reported, with the lines to blame ([below](#proofs-that-check-nothing)). | [safety and verification](NOTEBOOK.md#safety-and-verification) |
+| **Interval arithmetic.** Floating-point results that are guaranteed bounds: an `Interval` holds the true real result of every operation. | Since 2026-12-12, on the CPU (LLVM, JIT; needs AVX-512) and in GPU kernels. 121,914 results per run, natively, under the JIT and on the GPU, match an exact-rational oracle bit for bit. Slower than the best C code: 1.6x Boost.Interval on a polynomial (CPU), 2.1x hand-written CUDA C (GPU). | [below](#interval-arithmetic), [manual 20.8](docs/y_language_documentation.md#208-interval-arithmetic-interval-and-tribool) |
 | **Zero-knowledge circuits.** R1CS and Groth16, interoperating with circom and snarkjs, plus a circom 2.x front end. | Compiles circomlib 31/31 and circom-ecdsa 17/17. Needs `--features zk`. | [ZK backend](NOTEBOOK.md#zero-knowledge-backend-r1cs--groth16), [circom front end](docs/circom_frontend.md) |
 | **A CPU JIT** for ordinary Y host functions, embeddable from Rust, C and Python. | Real on Linux x86-64, through LLVM ORC. | [CPU JIT](docs/cpu_jit.md) |
 | **Source-level debugging** of host programs in gdb and of GPU kernels in cuda-gdb, with a `verify` command that says what is proved on each line. | Real. | [below](#debugging), [debugging](NOTEBOOK.md#debugging-y-programs) |
@@ -160,6 +161,41 @@ main, line 4: @invariant(i >= 20): EMPTY PROOF
 On the SAT solver in [`solver/`](solver/README.md), none of its 389
 invariant proofs is empty. Details: [the manual, 9.11](docs/y_language_documentation.md#911-invariant),
 [the record](solver/check/empty_proofs_2026-12-10/README.md).
+
+## Interval arithmetic
+
+An `Interval` is a pair of `F64` ends. Every operation rounds the low end
+down and the high end up, so the true real result is always inside.
+Comparisons give a `Tribool` (true, false or unknown), and `if` on one is
+refused: write `certainly(c)` or `possibly(c)`.
+
+```ysu
+// Bisection that cannot lose the root of x * x - 2.
+let f: Interval = square(interval(a, m)) - 2;
+if possibly(contains(f, 0.0)) {
+    b = m;            // the root can be in [a, m]
+} else {
+    a = m;            // surely not: f is never 0 on [a, m]
+}
+```
+
+- On the CPU each end is one AVX-512 instruction with its own rounding mode
+  (`vmulsd {rd-sae}`); on the GPU, `mul.rm.f64` and `mul.rp.f64`. The tests
+  read the optimized x86 assembly and the GPU's SASS to see that no rounding
+  was lost and nothing was fused.
+- `tests/interval.rs` checks 26 operations on 4,689 operand pairs (subnormals,
+  ±0, infinities, NaNs, near overflow, random) natively, under `--jit` and on
+  the GPU against an exact-rational oracle written separately: every end is
+  the tightest `F64`, 0 differences in 121,914 results per run.
+- `exp`, `log`, `sin` and the like are refused on an interval, and the other
+  backends (`--emit-cpu`, `--emit-native`, ...) refuse intervals, by name.
+- Speed, least of 21 rounds: a degree-8 polynomial took 66.6 ns per element on
+  one Ryzen 9 9950X core (Boost.Interval's fastest setting 42.8 ns, MPFI 543 ns)
+  and 0.84 ns on an RTX 4070 Ti SUPER (the same method in CUDA C 0.41 ns).
+
+Details: [the manual, 20.8](docs/y_language_documentation.md#208-interval-arithmetic-interval-and-tribool),
+[known issues](docs/known_issues.md#interval-arithmetic),
+[the record](solver/check/interval_2026-12-12/README.md).
 
 ## Backends
 

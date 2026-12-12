@@ -1,0 +1,783 @@
+[
+ {
+  "id": "O1",
+  "what": "add: the high end rounded down",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit",
+   "the_cpu_assembly_keeps_each_rounding",
+   "the_gpu_code_keeps_each_rounding"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "O2",
+  "what": "sub: the low end takes y's low end",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O3",
+  "what": "mul: a NaN product (0 times inf) kept, not made 0",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O4",
+  "what": "mul: one of the four end products left out",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit",
+   "the_gpu_code_keeps_each_rounding"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O5",
+  "what": "div: a divisor whose low end is 0 not counted as holding 0",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O6",
+  "what": "div: a divisor with high end 0 counted as negative",
+  "file": "src/interval/ops.rs",
+  "expect": "same",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O7",
+  "what": "div: the low end's divisor chosen as if 0 were positive or negative",
+  "file": "src/interval/ops.rs",
+  "expect": "same",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O8",
+  "what": "div: the high end's divisor chosen the wrong way",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O9",
+  "what": "sqrt: [0, x] refused as if below 0",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O10",
+  "what": "sqrt: a negative low end not refused",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O11",
+  "what": "-0 ends kept, not made +0",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "O12",
+  "what": "an empty operand not giving the empty set",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O13",
+  "what": "empty decided after NaI (NaI with an empty operand gives empty)",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O14",
+  "what": "interval(+inf, +inf) accepted",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O15",
+  "what": "hull and intersect: a NaI second operand ignored",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O16",
+  "what": "intersect: touching intervals made empty",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "O17",
+  "what": "width rounded down",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit",
+   "the_cpu_assembly_keeps_each_rounding"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O18",
+  "what": "mid: an overflowing lo + hi not halved first",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O19",
+  "what": "mid: [-inf, +inf] not 0",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O20",
+  "what": "x < y surely true when x's high end equals y's low end",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O21",
+  "what": "x == y surely true without y being a point",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O22",
+  "what": "contains: an infinite value counted as inside",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "O23",
+  "what": "subset: a NaI second operand ignored",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O24",
+  "what": "pow: a negative exponent not refused",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O25",
+  "what": "pow: an even power straddling 0 not starting at 0",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "O26",
+  "what": "pow: x^0 not [1, 1]",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "O27",
+  "what": "abs: a straddling interval's low end not 0",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "O28",
+  "what": "max: the high end takes the least",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "O29",
+  "what": "square: a straddling interval's high end from the low end only",
+  "file": "src/interval/ops.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "I1",
+  "what": "a decimal literal above its F64 not rounded up",
+  "file": "src/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "literals_are_rounded_outward_from_their_decimal"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "I2",
+  "what": "a decimal literal below its F64 not rounded down",
+  "file": "src/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "literals_are_rounded_outward_from_their_decimal"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "I3",
+  "what": "every decimal taken as equal to its F64",
+  "file": "src/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "literals_are_rounded_outward_from_their_decimal"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "I4",
+  "what": "an integer literal whose F64 is above it not stepped down",
+  "file": "src/interval.rs",
+  "expect": "caught",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "I5",
+  "what": "an integer literal whose F64 is below it not stepped up",
+  "file": "src/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "literals_are_rounded_outward_from_their_decimal"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "L1",
+  "what": "CPU: rounding modes swapped (down rounds up)",
+  "file": "src/llvm_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "a_flushing_or_rounding_mxcsr_stops_the_program",
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_under_the_jit",
+   "loops_and_assignment_agree_between_the_jit_and_the_gpu",
+   "the_cpu_assembly_keeps_each_rounding"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "L2",
+  "what": "CPU: round to nearest (mode 8) for both",
+  "file": "src/llvm_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "a_flushing_or_rounding_mxcsr_stops_the_program",
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_under_the_jit",
+   "loops_and_assignment_agree_between_the_jit_and_the_gpu",
+   "the_cpu_assembly_keeps_each_rounding"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "L3",
+  "what": "CPU: the control-register check misses flush-to-zero",
+  "file": "src/llvm_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "a_flushing_or_rounding_mxcsr_stops_the_program"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "L4",
+  "what": "CPU: the control-register check misses denormals-are-zero",
+  "file": "src/llvm_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "a_flushing_or_rounding_mxcsr_stops_the_program"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "L5",
+  "what": "CPU: no control-register check at function entry",
+  "file": "src/llvm_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "a_flushing_or_rounding_mxcsr_stops_the_program"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "L6",
+  "what": "CPU pow: the up product of |xl| rounded down",
+  "file": "src/llvm_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_natively",
+   "every_operation_matches_the_exact_oracle_under_the_jit"
+  ],
+  "build_failed": false,
+  "seconds": 2.9
+ },
+ {
+  "id": "L7",
+  "what": "CPU pow: the exponent halved with an arithmetic shift",
+  "file": "src/llvm_emitter/interval.rs",
+  "expect": "same",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "P1",
+  "what": "GPU: rounding down made round to nearest",
+  "file": "src/ptx_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "loops_and_assignment_agree_between_the_jit_and_the_gpu",
+   "the_gpu_code_keeps_each_rounding"
+  ],
+  "build_failed": false,
+  "seconds": 2.7
+ },
+ {
+  "id": "P2",
+  "what": "GPU: sqrt rounding up made round to nearest",
+  "file": "src/ptx_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "the_gpu_code_keeps_each_rounding"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "P3",
+  "what": "GPU pow: running products' rounding swapped",
+  "file": "src/ptx_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_on_the_gpu"
+  ],
+  "build_failed": false,
+  "seconds": 3.3
+ },
+ {
+  "id": "P4",
+  "what": "GPU pow: the exponent halved unsigned",
+  "file": "src/ptx_emitter/interval.rs",
+  "expect": "same",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 3.2
+ },
+ {
+  "id": "P5",
+  "what": "GPU: lo(x) returns the interval's register, not a copy",
+  "file": "src/ptx_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "loops_and_assignment_agree_between_the_jit_and_the_gpu"
+  ],
+  "build_failed": false,
+  "seconds": 3.3
+ },
+ {
+  "id": "P6",
+  "what": "GPU: assignment rebinds the name instead of writing its registers",
+  "file": "src/ptx_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "loops_and_assignment_agree_between_the_jit_and_the_gpu"
+  ],
+  "build_failed": false,
+  "seconds": 3.5
+ },
+ {
+  "id": "P9",
+  "what": "GPU: compound assignment rebinds the name instead of writing its registers",
+  "file": "src/ptx_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "loops_and_assignment_agree_between_the_jit_and_the_gpu"
+  ],
+  "build_failed": false,
+  "seconds": 3.2
+ },
+ {
+  "id": "P7",
+  "what": "GPU: a kernel never marked as using intervals",
+  "file": "src/ptx_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_on_the_gpu",
+   "literals_are_rounded_outward_from_their_decimal",
+   "loops_and_assignment_agree_between_the_jit_and_the_gpu",
+   "misuses_are_refused_by_name_next_to_the_accepted_form",
+   "the_gpu_code_keeps_each_rounding"
+  ],
+  "build_failed": false,
+  "seconds": 3.2
+ },
+ {
+  "id": "P8",
+  "what": "GPU: mid halves with 0.25",
+  "file": "src/ptx_emitter/interval.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "every_operation_matches_the_exact_oracle_on_the_gpu"
+  ],
+  "build_failed": false,
+  "seconds": 3.1
+ },
+ {
+  "id": "C1",
+  "what": "checker: a Tribool `if` condition not refused by name",
+  "file": "src/type_checker.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "C2",
+  "what": "checker: an Interval beside an F64 accepted",
+  "file": "src/type_checker/intervals.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "build_failed": false,
+  "seconds": 2.9
+ },
+ {
+  "id": "C3",
+  "what": "checker: exp and the others accepted on an Interval",
+  "file": "src/type_checker/intervals.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "build_failed": false,
+  "seconds": 2.9
+ },
+ {
+  "id": "C4",
+  "what": "checker: interval(2.0, 1.0) accepted",
+  "file": "src/type_checker/intervals.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "build_failed": false,
+  "seconds": 2.9
+ },
+ {
+  "id": "C5",
+  "what": "checker: an alias of Interval accepted",
+  "file": "src/type_checker.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "C6",
+  "what": "checker: an Interval stored into another type",
+  "file": "src/type_checker.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "C7",
+  "what": "checker: an Interval passed to a built-in that does not take one",
+  "file": "src/type_checker.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "M1",
+  "what": "--emit-native not refusing intervals",
+  "file": "src/main.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "backends_without_intervals_refuse_them_by_name"
+  ],
+  "build_failed": false,
+  "seconds": 2.8
+ },
+ {
+  "id": "M2",
+  "what": "debug info: Tribool not described",
+  "file": "src/debug_info.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "the_debugger_shows_intervals_and_tribools"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ },
+ {
+  "id": "M3",
+  "what": "debug info: Interval not described",
+  "file": "src/debug_info.rs",
+  "expect": "caught",
+  "exit": 101,
+  "failed_tests": [
+   "the_debugger_shows_intervals_and_tribools"
+  ],
+  "build_failed": false,
+  "seconds": 2.6
+ }
+]

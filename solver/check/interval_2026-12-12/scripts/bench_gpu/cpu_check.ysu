@@ -1,0 +1,27 @@
+// The CPU's checksum of poly_iv, to compare with the GPU's.
+@unsafe
+fn poly_iv(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h - 1.0;
+        let x: Interval = interval(a, a + h);
+        let p: Interval = 0.5;
+        p = p * x - 0.75;
+        p = p * x + 1.25;
+        p = p * x - 0.375;
+        p = p * x + 2.0;
+        p = p * x - 1.5;
+        p = p * x + 0.625;
+        p = p * x - 0.25;
+        p = p * x + 3.0;
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(p));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(p));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+fn main() -> I32 {
+    return 0;
+}

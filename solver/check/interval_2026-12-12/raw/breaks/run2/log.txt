@@ -1,0 +1,3 @@
+O15 SURVIVED  [] 
+O15b caught  ['every_operation_matches_the_exact_oracle_natively', 'every_operation_matches_the_exact_oracle_on_the_gpu', 'every_operation_matches_the_exact_oracle_under_the_jit'] 
+I4 caught  ['literals_are_rounded_outward_from_their_decimal'] 

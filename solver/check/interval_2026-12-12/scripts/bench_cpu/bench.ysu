@@ -1,0 +1,152 @@
+// Speed of Interval against plain F64 (solver/check/interval_2026-12-12/).
+// n is a power of two, so h, k * h and a + h are exact in every variant, and
+// the coefficients are dyadic, so every variant evaluates the same points.
+// An interval variant returns a checksum of its results' bits (rotate, then
+// xor), which no rounding mode changes.
+@unsafe
+fn poly_iv(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h - 1.0;
+        let x: Interval = interval(a, a + h);
+        let p: Interval = 0.5;
+        p = p * x - 0.75;
+        p = p * x + 1.25;
+        p = p * x - 0.375;
+        p = p * x + 2.0;
+        p = p * x - 1.5;
+        p = p * x + 0.625;
+        p = p * x - 0.25;
+        p = p * x + 3.0;
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(p));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(p));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+@unsafe
+fn poly_f64(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let acc: F64 = 0.0;
+    for k in 0..n {
+        let x: F64 = (k as F64) * h - 1.0;
+        let p: F64 = 0.5;
+        p = p * x - 0.75;
+        p = p * x + 1.25;
+        p = p * x - 0.375;
+        p = p * x + 2.0;
+        p = p * x - 1.5;
+        p = p * x + 0.625;
+        p = p * x - 0.25;
+        p = p * x + 3.0;
+        acc = acc + p;
+    }
+    return acc;
+}
+
+@unsafe
+fn add_iv(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let y: Interval = interval(0.75, 1.25);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h;
+        let x: Interval = interval(a, a + h);
+        let r: Interval = x + y;
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(r));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(r));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+
+@unsafe
+fn add_f64(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let acc: F64 = 0.0;
+    for k in 0..n {
+        let x: F64 = (k as F64) * h;
+        acc = acc + x + 1.25;
+    }
+    return acc;
+}
+
+@unsafe
+fn mul_iv(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let y: Interval = interval(0.75, 1.25);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h;
+        let x: Interval = interval(a, a + h);
+        let r: Interval = x * y;
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(r));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(r));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+
+@unsafe
+fn mul_f64(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let acc: F64 = 0.0;
+    for k in 0..n {
+        let x: F64 = (k as F64) * h;
+        acc = acc + x * 1.25;
+    }
+    return acc;
+}
+
+@unsafe
+fn div_iv(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let y: Interval = interval(0.75, 1.25);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h;
+        let x: Interval = interval(a, a + h);
+        let r: Interval = x / y;
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(r));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(r));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+
+@unsafe
+fn div_f64(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let acc: F64 = 0.0;
+    for k in 0..n {
+        let x: F64 = (k as F64) * h;
+        acc = acc + x / 1.25;
+    }
+    return acc;
+}
+
+@unsafe
+fn sqrt_iv(n: I32, which: I32) -> F64 {
+    let h: F64 = 2.0 / (n as F64);
+    let y: Interval = interval(0.75, 1.25);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h;
+        let x: Interval = interval(a, a + h);
+        let r: Interval = sqrt(x);
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(r));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(r));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+
+fn main() -> I32 {
+    return 0;
+}

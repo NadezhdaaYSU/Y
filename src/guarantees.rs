@@ -199,7 +199,7 @@ pub fn render(expr: &Expr) -> String {
     match expr {
         Expr::Ident(n, _) => n.clone(),
         Expr::IntLit(v, _) => v.to_string(),
-        Expr::FloatLit(v, _) => v.to_string(),
+        Expr::FloatLit(v, ..) => v.to_string(),
         Expr::BoolLit(v, _) => v.to_string(),
         Expr::StringLit(v, _) => format!("{:?}", v),
         Expr::CharLit(v, _) => format!("{:?}", v),

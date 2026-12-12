@@ -1,0 +1,5 @@
+poly_f64: 40 instructions; FP64 unit 8: DFMA 8, BRA 1
+poly_iv: 688 instructions; FP64 unit 249: DMUL 60, DADD 16, DSETP 173, FSEL 408, BRA 1
+ref_f64: 40 instructions; FP64 unit 8: DFMA 8, BRA 1
+ref_iv_sign: 504 instructions; FP64 unit 211: DMUL 116, DADD 16, DSETP 79, FSEL 14, SEL 28, BRA 102
+ref_iv: 424 instructions; FP64 unit 120: DMUL 60, DADD 16, DSETP 44, FSEL 44, SEL 44, BRA 1

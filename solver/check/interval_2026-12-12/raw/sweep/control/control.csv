@@ -1,0 +1,4 @@
+program,guarantees,llvm_module,llvm_module_g,ptx
+huge2.ysu,same_refusal,same_refusal,same_refusal,same_refusal
+huge.ysu,same_refusal,same_refusal,same_refusal,same_refusal
+sqrt2.ysu,DIFFERENT,DIFFERENT,DIFFERENT,DIFFERENT

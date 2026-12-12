@@ -355,7 +355,12 @@ pub enum MatchPattern {
 pub enum Expr {
     Ident(String, Span),
     IntLit(i64, Span),
-    FloatLit(f64, Span),
+    /// A decimal literal (`digits.digits`): the nearest F64, its place, and
+    /// how the decimal as written compares with that F64 (`Less`: the
+    /// decimal is below it). An `Interval` rounds a literal outward from the
+    /// decimal, not from the F64, so `0.1` there holds the real 0.1
+    /// (`crate::interval::literal_bounds`). `None` if it is not known.
+    FloatLit(f64, Span, Option<std::cmp::Ordering>),
     StringLit(String, Span),
     CharLit(char, Span),
     /// `expr1(expr2, ...)` or `cp_async(...)`
@@ -434,7 +439,7 @@ impl Expr {
             Expr::ZeroInit(s) => s.clone(),
             Expr::Ident(_, s) => s.clone(),
             Expr::IntLit(_, s) => s.clone(),
-            Expr::FloatLit(_, s) => s.clone(),
+            Expr::FloatLit(_, s, _) => s.clone(),
             Expr::StringLit(_, s) => s.clone(),
             Expr::CharLit(_, s) => s.clone(),
             Expr::BoolLit(_, s) => s.clone(),

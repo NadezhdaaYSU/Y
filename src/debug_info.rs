@@ -95,6 +95,10 @@ pub enum DbgTy {
     /// An enum declared in the program.
     Enum(String),
     Array(Box<DbgTy>, u64),
+    /// `Interval`: `{ double lo, double hi }` (`crate::interval`).
+    Interval,
+    /// `Tribool`: one byte holding 0 (false), 1 (true) or 2 (unknown).
+    Tribool,
 }
 
 /// A function the emitter is defining, keyed by its LLVM symbol.
@@ -573,6 +577,8 @@ impl DebugInfo {
             "bool" => Some(DbgTy::Bool),
             "char" => Some(DbgTy::Char),
             "String" => Some(DbgTy::Str),
+            "Interval" => Some(DbgTy::Interval),
+            "Tribool" => Some(DbgTy::Tribool),
             "Vec" | "ptr" => Some(DbgTy::Ptr(None)),
             other if self.structs.contains_key(other) || self.ir_structs.contains_key(other) => {
                 Some(DbgTy::Struct(other.to_string()))
@@ -617,8 +623,9 @@ impl DebugInfo {
     pub fn size_bits(&self, t: &DbgTy) -> Option<u64> {
         Some(match t {
             DbgTy::Int { bits, .. } | DbgTy::Float { bits, .. } => *bits,
-            DbgTy::Bool | DbgTy::Char => 8,
+            DbgTy::Bool | DbgTy::Char | DbgTy::Tribool => 8,
             DbgTy::Ptr(_) | DbgTy::Str => 64,
+            DbgTy::Interval => 128,
             DbgTy::Array(e, n) => self.size_bits(e)? * n,
             DbgTy::Struct(n) => {
                 ir_size_align(&format!("%{}", n), &self.ir_structs, &self.enums)?.0 * 8
@@ -1016,6 +1023,40 @@ impl TypeNodes {
                 )
             }
             DbgTy::Enum(name) => self.enum_node(info, md, t, name),
+            DbgTy::Interval => {
+                let f64t = self.node(info, md, &DbgTy::Float { name: "F64".into(), bits: 64 });
+                let id = md.reserve();
+                let lo = md.push(format!(
+                    "!DIDerivedType(tag: DW_TAG_member, name: \"lo\", scope: !{id}, baseType: {f64t}, size: 64, offset: 0)"
+                ));
+                let hi = md.push(format!(
+                    "!DIDerivedType(tag: DW_TAG_member, name: \"hi\", scope: !{id}, baseType: {f64t}, size: 64, offset: 64)"
+                ));
+                md.define(
+                    id,
+                    format!(
+                        "!DICompositeType(tag: DW_TAG_structure_type, name: \"Interval\", size: 128, \
+                         elements: !{{!{lo}, !{hi}}})"
+                    ),
+                );
+                format!("!{id}")
+            }
+            DbgTy::Tribool => {
+                let u8t = self.node(info, md, &DbgTy::Int { name: "U8".into(), bits: 8, signed: false });
+                let names: Vec<String> = ["false", "true", "unknown"]
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| format!("!{}", md.push(format!("!DIEnumerator(name: \"{n}\", value: {i}, isUnsigned: true)"))))
+                    .collect();
+                format!(
+                    "!{}",
+                    md.push(format!(
+                        "!DICompositeType(tag: DW_TAG_enumeration_type, name: \"Tribool\", baseType: {u8t}, \
+                         size: 8, flags: DIFlagEnumClass, elements: !{{{}}})",
+                        names.join(", ")
+                    ))
+                )
+            }
             DbgTy::Struct(name) => {
                 let id = md.reserve();
                 self.ids.insert(t.clone(), format!("!{}", id));
@@ -1153,6 +1194,7 @@ fn ir_size_align(
         "i16" | "half" => (2, 2),
         "i32" | "float" => (4, 4),
         "i64" | "double" | "ptr" => (8, 8),
+        "{ double, double }" => (16, 8),
         _ => {
             if let Some(name) = ir.strip_prefix('%') {
                 if let Some(e) = enums.get(name) {

@@ -37,6 +37,7 @@ pub mod cpu_gemm;
 pub mod exact_attention_certificate;
 pub mod exact_gemm_certificate;
 pub mod guarantees;
+pub mod interval;
 
 #[cfg(feature = "zk")]
 pub mod circom_lexer;

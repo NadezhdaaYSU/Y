@@ -28,12 +28,14 @@ use std::fmt::Write;
 
 mod fixed;
 use fixed::QFormat;
+mod interval;
+use interval::Kind as IvKind;
 
 /// A literal's value, for reading `@bounds` at compile time.
 fn const_f64_of(expr: &Expr) -> Option<f64> {
     match expr {
         Expr::IntLit(v, _) => Some(*v as f64),
-        Expr::FloatLit(v, _) => Some(*v),
+        Expr::FloatLit(v, ..) => Some(*v),
         Expr::UnaryOp {
             op: UnaryOp::Neg,
             operand,
@@ -240,6 +242,16 @@ pub struct LlvmEmitter {
     vf_handled_calls: HashMap<String, usize>,
     /// The Q format the function being emitted returns, if it returns one.
     current_ret_q: Option<QFormat>,
+    /// The function returns an `Interval` or a `Tribool` (`interval.rs`).
+    current_ret_iv: Option<IvKind>,
+    /// An interval helper was called: the helpers are defined at the end.
+    needs_interval: bool,
+    /// The current function computed on intervals: it checks MXCSR first.
+    iv_used_in_fn: bool,
+    /// The next `emit_expr` lowers a call as a call (`iv_user_call`).
+    iv_raw_call: bool,
+    /// The hardware profile has AVX-512 (`interval.rs` needs it).
+    host_avx512: bool,
     /// Track local variables and their LLVM IR types
     locals: BTreeMap<String, String>,
     /// Map local variables to their AST type
@@ -979,6 +991,11 @@ impl LlvmEmitter {
             vf_entry_flags: Vec::new(),
             vf_handled_calls: HashMap::new(),
             current_ret_q: None,
+            current_ret_iv: None,
+            needs_interval: false,
+            iv_used_in_fn: false,
+            iv_raw_call: false,
+            host_avx512: false,
             locals: BTreeMap::new(),
             locals_ast_type: BTreeMap::new(),
             pointee_types: BTreeMap::new(),
@@ -2095,6 +2112,8 @@ impl LlvmEmitter {
                 "char" | "i8" | "u8" => "i8".into(),
                 "I16" | "u16" | "i16" => "i16".into(),
                 "String" | "Vec" | "ptr" => "ptr".into(),
+                crate::interval::INTERVAL => interval::IV.into(),
+                crate::interval::TRIBOOL => interval::TRI.into(),
                 other => {
                     if other == "ptr" {
                         "ptr".into()
@@ -2884,6 +2903,7 @@ impl LlvmEmitter {
         if self.needs_io {
             self.output.push_str(IO_HELPERS);
         }
+        self.iv_finish_module();
         if self.needs_fflush && !self.output.contains("declare i32 @fflush(") {
             self.wln("declare i32 @fflush(ptr)");
         }
@@ -2958,6 +2978,7 @@ impl LlvmEmitter {
         self.wln("");
 
         // Dynamically inject LLVM function attributes based on Sentinel Probe
+        self.host_avx512 = profile.has_avx512;
         let (cpu, features) = Self::host_cpu_attrs(profile);
         if features.is_empty() {
             self.wln(&format!("attributes #0 = {{ \"target-cpu\"=\"{}\" }}", cpu));
@@ -2979,6 +3000,8 @@ impl LlvmEmitter {
         self.vf_vecs.clear();
         self.vec_fill_ty = None;
         self.current_ret_q = None;
+        self.current_ret_iv = None;
+        self.iv_used_in_fn = false;
         self.tmp_counter = 0;
         self.label_counter = 0;
         self.locals.clear();
@@ -4173,6 +4196,10 @@ impl LlvmEmitter {
             Some(Type::Primitive(n, _)) | Some(Type::Ident(n, _)) => QFormat::parse(n),
             _ => None,
         };
+        self.current_ret_iv = match &f.ret_ty {
+            Some(Type::Primitive(n, _)) | Some(Type::Ident(n, _)) => IvKind::of_name(n),
+            _ => None,
+        };
         self.runtime_locals = self.prove_runtime_locals(f);
         self.runtime_vector_sizes = self.prove_runtime_vector_sizes(f);
         let prev_ptx = self.in_ptx_emit;
@@ -4297,6 +4324,7 @@ impl LlvmEmitter {
 
         self.emit_param_fact_checks(f, &func_name, !linkage.is_empty());
 
+        let iv_entry = self.output.len();
         self.emit_block_body(&f.body, &ret_type);
 
         // The implicit return belongs to the body's last statement under `-g`.
@@ -4307,7 +4335,10 @@ impl LlvmEmitter {
             _ => None,
         };
         // Add default return if the block didn't terminate
-        if !self.block_terminated {
+        if !self.block_terminated && self.current_ret_iv.is_some() {
+            let kind = self.current_ret_iv.unwrap();
+            writeln!(&mut self.output, "  ret {} {}", kind.llvm(), kind.claims_nothing()).unwrap();
+        } else if !self.block_terminated {
             if ret_type == "void" {
                 self.wln("  ret void");
             } else if ret_type == "ptr" {
@@ -4328,6 +4359,7 @@ impl LlvmEmitter {
 
         self.wln("}");
         self.wln("");
+        self.iv_finish_function(iv_entry, f.span.line);
         self.in_ptx_emit = prev_ptx;
     }
 
@@ -5611,6 +5643,13 @@ nest as written"
                 self.emit_store(&fixed, &format!("%{}", name), repr.llvm_type());
                 self.emit_drift_range_check(name, &fixed, repr.llvm_type(), span.line);
             }
+            Stmt::Let { name, init: Some(init_expr), .. }
+                if self.locals_ast_type.get(name).and_then(|n| IvKind::of_name(n)).is_some() =>
+            {
+                let kind = IvKind::of_name(&self.locals_ast_type[name]).unwrap();
+                let v = self.iv_kind_value(init_expr, kind);
+                self.emit_store(&v, &format!("%{}", name), kind.llvm());
+            }
             Stmt::Let { name, init: Some(init_expr), .. } if self.local_q_format(name).is_some() => {
                 let fmt = self.local_q_format(name).unwrap();
                 let raw = self.q_value(init_expr, fmt);
@@ -5761,6 +5800,12 @@ representation, and whether that is lossless depends on the expression.",
                     span.line, name, name, name, name, name
                 ));
             }
+            Stmt::Assign { target: target @ Expr::Ident(..), value, .. } if self.iv_kind(target).is_some() => {
+                let kind = self.iv_kind(target).unwrap();
+                let addr = self.emit_lvalue(target);
+                let v = self.iv_kind_value(value, kind);
+                self.emit_store(&v, &addr, kind.llvm());
+            }
             Stmt::Assign { target, value, .. } if self.q_format(target).is_some() => {
                 let fmt = self.q_format(target).unwrap();
                 let addr = self.emit_lvalue(target);
@@ -5840,6 +5885,12 @@ representation, and whether that is lossless depends on the expression.",
                         self.emit_store_with_attrs(&coerced, &target_addr, &dst_ty, attrs);
                     }
                 }
+            }
+            Stmt::Return(Some(e), _) if self.current_ret_iv.is_some() => {
+                let kind = self.current_ret_iv.unwrap();
+                let v = self.iv_kind_value(e, kind);
+                writeln!(&mut self.output, "  ret {} {}", kind.llvm(), v).unwrap();
+                self.block_terminated = true;
             }
             Stmt::Return(Some(e), _) if self.current_ret_q.is_some() => {
                 let fmt = self.current_ret_q.unwrap();
@@ -6102,6 +6153,13 @@ representation, and whether that is lossless depends on the expression.",
                     self.emit_drift_accumulate(matches!(op, BinaryOp::Sub), ity, &loaded, &rhs_fixed, span.line);
                 self.emit_store(&result, &addr, ity);
                 self.emit_drift_range_check(&name, &result, ity, span.line);
+            }
+            Stmt::CompoundAssign { target: target @ Expr::Ident(..), op, value, .. }
+                if self.iv_kind(target) == Some(IvKind::Interval) =>
+            {
+                let v = self.iv_compound(target, op, value);
+                let addr = self.emit_lvalue(target);
+                self.emit_store(&v, &addr, interval::IV);
             }
             Stmt::CompoundAssign { target, op, value, .. } if self.q_format(target).is_some() => {
                 let fmt = self.q_format(target).unwrap();
@@ -6928,11 +6986,14 @@ representation, and whether that is lossless depends on the expression.",
         if let Some(value) = self.emit_q_expr(expr) {
             return value;
         }
+        if let Some(value) = self.emit_interval_expr(expr) {
+            return value;
+        }
         match expr {
             Expr::IntLit(val, _) => format!("{}", val),
             // LLVM's hexadecimal form preserves every parsed IEEE-754 bit.
             // Decimal output with six places rounded 1.0000001 to 1.000000.
-            Expr::FloatLit(val, _) => format!("0x{:016X}", val.to_bits()),
+            Expr::FloatLit(val, ..) => format!("0x{:016X}", val.to_bits()),
             Expr::BoolLit(b, _) => {
                 if *b {
                     "1".into()
@@ -7424,13 +7485,20 @@ representation, and whether that is lossless depends on the expression.",
                     } else {
                         None
                     };
-                    let mut arg_val = match q_param {
-                        Some(fmt) => self.q_value(a, fmt),
-                        None => self.emit_expr(a, None, None),
+                    let iv_param = if self.fn_llvm_params.contains_key(&func_name) {
+                        IvKind::of_name(param_ty)
+                    } else {
+                        None
                     };
-                    let arg_ty = match q_param {
-                        Some(fmt) => fmt.llvm(),
-                        None => self.infer_type(a),
+                    let mut arg_val = match (q_param, iv_param) {
+                        (Some(fmt), _) => self.q_value(a, fmt),
+                        (None, Some(kind)) => self.iv_kind_value(a, kind),
+                        (None, None) => self.emit_expr(a, None, None),
+                    };
+                    let arg_ty = match (q_param, iv_param) {
+                        (Some(fmt), _) => fmt.llvm(),
+                        (None, Some(kind)) => kind.llvm().to_string(),
+                        (None, None) => self.infer_type(a),
                     };
                     let arg_ast = self.infer_ast_type(a);
 
@@ -8864,6 +8932,9 @@ representation, and whether that is lossless depends on the expression.",
     }
 
     fn infer_ast_type(&self, expr: &Expr) -> String {
+        if let Some(t) = self.interval_infer_ast_type(expr) {
+            return t;
+        }
         if matches!(expr, Expr::BinaryOp { op: BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul | BinaryOp::Div | BinaryOp::Mod, .. }
             | Expr::UnaryOp { op: UnaryOp::Neg, .. })
         {
@@ -9014,7 +9085,7 @@ representation, and whether that is lossless depends on the expression.",
             }
             Expr::StringLit(_, _) => "String".into(),
             Expr::IntLit(_, _) => "i64".into(),
-            Expr::FloatLit(_, _) => "f64".into(),
+            Expr::FloatLit(_, ..) => "f64".into(),
             Expr::BoolLit(_, _) => "bool".into(),
             Expr::CharLit(_, _) => "char".into(),
             Expr::StructLit { name, .. } => name.clone(),
@@ -9024,6 +9095,9 @@ representation, and whether that is lossless depends on the expression.",
     }
 
     fn infer_type(&self, expr: &Expr) -> String {
+        if let Some(t) = self.interval_infer_type(expr) {
+            return t;
+        }
         if matches!(expr, Expr::BinaryOp { op: BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul | BinaryOp::Div | BinaryOp::Mod, .. }
             | Expr::UnaryOp { op: UnaryOp::Neg, .. })
         {
@@ -9049,7 +9123,7 @@ representation, and whether that is lossless depends on the expression.",
                     "i32".into()
                 }
             }
-            Expr::FloatLit(_, _) => "double".into(),
+            Expr::FloatLit(_, ..) => "double".into(),
             Expr::BoolLit(_, _) => "i1".into(),
             Expr::CharLit(_, _) => "i8".into(),
             Expr::StringLit(_, _) => "ptr".into(),

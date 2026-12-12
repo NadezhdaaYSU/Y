@@ -1,0 +1,39 @@
+// Encloses sqrt(2) by bisection. Each step keeps the half of [a, b] on which
+// f(x) = x * x - 2 can be zero. Interval arithmetic makes "can" a guarantee:
+// a half is dropped only when f is surely not zero anywhere on it.
+@unsafe
+fn sqrt2_box(steps: I32) -> Interval {
+    let a: F64 = 1.0;
+    let b: F64 = 2.0;
+    for i in 0..steps {
+        let m: F64 = mid(interval(a, b));
+        let f: Interval = square(interval(a, m)) - 2;
+        if possibly(contains(f, 0.0)) {
+            b = m;
+        } else {
+            a = m;
+        }
+    }
+    return interval(a, b);
+}
+
+fn main() -> I32 {
+    let x: Interval = sqrt2_box(40);
+    print_int(lo(x) * 1000000000000.0);
+    print_int(hi(x) * 1000000000000.0);
+    // 2 is inside x * x: the box holds sqrt(2).
+    let holds: Tribool = contains(square(x), 2);
+    if certainly(holds) {
+        print_int(1);
+    }
+    // x < 1.5 is surely true; x < 1.4142135 is surely false.
+    let c: Tribool = x < 1.5;
+    if certainly(c) {
+        print_int(2);
+    }
+    let d: Tribool = x < 1.4142135;
+    if !possibly(d) {
+        print_int(3);
+    }
+    return 0;
+}

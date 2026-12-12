@@ -1,0 +1,16 @@
+measured 2026-12-12
+cpu: AMD Ryzen 9 9950X 16-Core Processor
+cpu flag avx512f: present
+kernel: Linux 7.3.6-2-cachyos
+gpu: NVIDIA GeForce RTX 4070 Ti SUPER, 620.73.04
+rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
+clang: clang version 23.1.5
+gcc: gcc (GCC) 16.2.1 20261122
+nvcc/ptxas: Build cuda_13.5.r13.5/compiler.39125733_0
+python: Python 3.14.10
+gdb: GNU gdb (GDB) 18.1
+mpfr: mpfr 4.2.2-1.1
+gmp: gmp 6.3.0-3.1
+boost: 1.87.0, headers only, from https://archives.boost.io/release/1.87.0/source/boost_1_87_0.tar.bz2 sha256 af57be25cb4c4f4b413ed692fe378affb4352ea50fbe294a11ef548f4d527d89
+mpfi: 1.5.4, built static with gcc -O2 (configure --disable-shared CFLAGS=-O2), from https://perso.ens-lyon.fr/nathalie.revol/softwares/mpfi-1.5.4.tar.bz2 sha256 d20ba56a8d57d0816f028be8b18a4aa909a068efcb9a260e69577939e4199752
+old compiler: 41ceb05 (release build); new compiler: this tree (release build)

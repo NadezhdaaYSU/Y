@@ -2721,6 +2721,58 @@ fn main() -> I32 {
 }
 ```
 
+### Example 22: Enclosing a Root with Interval Arithmetic
+
+Bisection that cannot lose the root: a half is dropped only when interval
+arithmetic shows the function is surely not zero on it (§20.8). Built natively
+or run with `--jit`, it prints the box's ends times 10^12 (1414213562372 and
+1414213562373; sqrt(2) times 10^12 is 1414213562373.095...), then
+`x * x surely holds 2` and `1.4142135 <= x < 1.5`.
+
+```ysu
+// Encloses sqrt(2) by bisection. Each step keeps the half of [a, b] on which
+// f(x) = x * x - 2 can be zero. Interval arithmetic makes "can" a guarantee:
+// a half is dropped only when f is surely not zero anywhere on it.
+@unsafe
+fn sqrt2_box(steps: I32) -> Interval {
+    let a: F64 = 1.0;
+    let b: F64 = 2.0;
+    for i in 0..steps {
+        let m: F64 = mid(interval(a, b));
+        let f: Interval = square(interval(a, m)) - 2;
+        if possibly(contains(f, 0.0)) {
+            b = m;
+        } else {
+            a = m;
+        }
+    }
+    return interval(a, b);
+}
+
+fn main() -> I32 {
+    let x: Interval = sqrt2_box(40);
+    // The ends times 10^12, their fractions dropped.
+    print_int(lo(x) * 1000000000000.0);
+    println("");
+    print_int(hi(x) * 1000000000000.0);
+    println("");
+    // 2 is inside x * x, so the box holds sqrt(2).
+    let holds: Tribool = contains(square(x), 2);
+    if certainly(holds) {
+        println("x * x surely holds 2");
+    }
+    // Surely below 1.5; surely not below 1.4142135.
+    let c: Tribool = x < 1.5;
+    let d: Tribool = x < 1.4142135;
+    if certainly(c) {
+        if !possibly(d) {
+            println("1.4142135 <= x < 1.5");
+        }
+    }
+    return 0;
+}
+```
+
 ---
 
 ## 11. Hardware-Sentient Dual-Accelerator Co-Processing Pipeline
@@ -4828,6 +4880,124 @@ A 64-bit value reached a `.b32` shuffle that ptxas rejects.
 `tests/ptx_typed_collectives.rs` runs every type through all three on the GPU,
 bit for bit against a CPU emulation of the same butterfly
 (`docs/benchmarks/typed_collectives_2026-10-26/`).
+
+### 20.8 Interval arithmetic: `Interval` and `Tribool`
+
+An `Interval` is a pair of `F64` ends, `[lo, hi]`, that stands for every real
+number between them. Each operation rounds its low end down and its high end
+up, so the true real result is always inside. Use it where a floating-point
+answer has to be a guarantee: a bound on a function over a box, a root
+enclosure, a check that a value is surely positive.
+
+```ysu
+let x: Interval = interval(a, b);     // a and b are F64 values
+let y: Interval = x * x - 0.1;        // 0.1 is the smallest interval holding the decimal 0.1
+let c: Tribool = y < 1;               // true, false or unknown
+if certainly(c) { ... }               // only when it is surely true
+let w: F64 = width(y);                // hi - lo, rounded up
+```
+
+**The values.** Each interval is one of these:
+
+- a non-empty interval: `lo <= hi`, no NaN, `lo` is not +inf, `hi` is not
+  -inf. An end that is zero is +0, never -0.
+- the empty set, `empty()`, held as `[+inf, -inf]`.
+- NaI ("not an interval"), both ends NaN. It is the result when no interval
+  is the answer: `interval(a, b)` with `a > b`, a NaN end, `a = +inf` or
+  `b = -inf`; a divisor that holds 0; `sqrt` of an interval that reaches
+  below 0; `pow(x, n)` with `n < 0`.
+
+An operation with a NaI operand gives NaI. Otherwise an operation with an empty
+operand gives the empty set (`hull` excepted: the empty set is its identity).
+`entire()` is `[-inf, +inf]`. `is_valid(x)` is false for NaI, `is_empty(x)` true
+for the empty set.
+
+**The operations.** Each end is the exact result rounded once, the tightest
+interval possible, for every operation except `pow`.
+
+| Operation | Result |
+|---|---|
+| `x + y`, `x - y`, `-x` | `[rd(xl + yl), ru(xh + yh)]`, `[rd(xl - yh), ru(xh - yl)]`, `[-xh, -xl]` |
+| `x * y` | the least of the four end products rounded down, the greatest rounded up; 0 times an infinity counts as 0 |
+| `x / y` | NaI if `y` holds 0; otherwise from the end quotients |
+| `sqrt(x)`, `abs(x)`, `square(x)` | NaI for `sqrt` if `xl < 0`; `square([-2, 3])` is `[0, 9]` |
+| `pow(x, n)`, `n: I32` | NaI if `n < 0`, `[1, 1]` if `n = 0`; else binary powering, each product rounded outward. Always holds the true power, but not always the tightest interval |
+| `min`, `max`, `hull`, `intersect` | end by end; `intersect` gives the empty set if they do not meet |
+| `lo(x)`, `hi(x)`, `width(x)`, `mid(x)` | `F64`: the ends; `hi - lo` rounded up; `(lo + hi) / 2` rounded to nearest (`lo / 2 + hi / 2` if the sum overflows, 0 for `[-inf, +inf]`, `-MAX` or `MAX` for one infinite end). NaN for NaI and the empty set |
+| `x < y`, `<=`, `>`, `>=`, `==`, `!=` | `Tribool`: true if it holds for every real in `x` and every real in `y`, false if for none, unknown otherwise (and for NaI and the empty set). `x == y` is true only for two equal single points |
+| `contains(x, v)`, `subset(x, y)` | `Tribool`. `contains` is unknown for NaI or a NaN `v`, false for an infinite `v` |
+
+A literal is rounded outward from the decimal as written, not from the `F64`
+nearest it: `x + 0.1` adds an interval that holds the real 0.1. A literal
+operand is the only value that combines with an interval; an `F64` value must
+be written `interval(v, v)`. A literal so large that it would round to
+infinity is refused by the lexer, as it always was.
+
+**`Tribool`** has three values: false, true and unknown. `if c` on a `Tribool`
+is refused, because unknown is neither. Write `certainly(c)` (true only when it
+is surely true) or `possibly(c)` (true unless it is surely false); each gives a
+`bool`. `!`, `&&` and `||` on a `Tribool` are refused for the same reason.
+
+**Where they can be used.** Locals, parameters and results of host functions;
+locals of a kernel, built from `F64` values (`interval(X[0], X[1])`). Stored
+only into a variable of the same type: to keep an interval in memory, store its
+ends with `lo(x)` and `hi(x)`. These are refused by name: a struct field, an
+array element, a kernel parameter, a `GlobalMemory<Interval>`, an alias
+(`type B = Interval`), `match` on an interval, and passing one to a built-in that does
+not take it (`print_int(x)`, `f64_to_bits(x)`). `exp`, `log`, `sin`, `cos`, `tan`
+and the other C library functions are refused on an interval: the C library
+does not round them correctly, so no end of their result could be rounded
+outward exactly.
+
+**Backends.**
+
+- *LLVM, the default, `--emit-llvm` and `--jit`.* Each rounded end is one
+  AVX-512 instruction that carries its own rounding mode (`vaddsd {rd-sae}`,
+  `vmulsd {ru-sae}`, ...). The rounding mode is never switched, so the
+  optimizer cannot move an operation to where a different mode is set; the
+  tests read the optimized assembly (`clang -O2`) and find every rounded
+  operation still rounded and no fused multiply-add. This needs a CPU with
+  AVX-512: on a host without it, and with `--portable`, the backend refuses
+  intervals by name. Every function that uses intervals first reads the CPU's
+  floating-point control register (MXCSR); if it flushes subnormal numbers to
+  zero (FTZ, DAZ) or rounds other than to nearest, the program stops:
+  `Y: line N: the CPU's floating-point control register (MXCSR ...) flushes
+  subnormal numbers to zero or rounds other than to nearest, so interval ends
+  would be wrong`, with the register's value.
+- *PTX, `--emit-ptx`.* `add`, `sub`, `mul`, `div` and `sqrt` `.rm.f64` for low
+  ends and `.rp.f64` for high ends, never `.ftz` or `.approx`; `mid` uses
+  `.rn`. The tests read the SASS ptxas makes for sm_89 from `x * y + z` and
+  find each `DADD` and `DMUL` still `.RM` or `.RP` and nothing fused into a
+  round-to-nearest `DFMA`.
+- *`--emit-cpu`, `--emit-native`, `--target=r1cs`, `--emit-zk-ptx`,
+  `--emit-coprocessor`* refuse a program that uses `Interval` or `Tribool`,
+  naming the first function that does.
+
+The debugger (`-g`) shows an interval as `{lo = 1, hi = 2}` and a `Tribool`
+as `true`, `false` or `unknown`.
+
+**How it is checked.** `tests/interval.rs` runs 26 operations on 4,689
+operand pairs (every pair of 33 hand-picked intervals: zeros of both signs,
+the least subnormal, 1's neighbours, near sqrt(MAX), the largest `F64`,
+infinite ends, the empty set, NaI; 3,000 random cases whose ends include
+subnormals, NaNs and infinities; 600 at the edges of overflow and underflow) natively at `-O0` and `-O2`, under `--jit` and on the
+GPU: 121,914 results each. An exact oracle written separately in Python
+(`tests/interval_oracle.py`, exact rationals) computes every result's ends and
+all four runs agree with it bit for bit, 0 differences; `pow` is also
+checked to hold the exact power. Literals are checked the same way. The record
+is in `solver/check/interval_2026-12-12/`.
+
+**Speed** (measured 2026-12-12, nanoseconds per element, the least of 21
+interleaved rounds; Steam was running). On one core of a Ryzen 9 9950X, a
+degree-8 polynomial by Horner's rule took 66.6 ns as a Y interval, 1.6 ns as a
+Y `F64`, 42.8 ns with Boost.Interval's fastest setting and 543 ns with MPFI.
+Y computes all eight rounded end products of each `*` and checks for NaI, the
+empty set and 0 times an infinity in every operation. It is 1.6x slower than
+that Boost setting on the polynomial and 3.4x on `*` alone, and faster on `/`
+and `sqrt`. On an RTX 4070 Ti SUPER the same polynomial took 0.84 ns per element
+as a Y interval, 0.41 ns written in CUDA C with the same eight products and none
+of those checks, 0.19 ns in CUDA C choosing two products by the signs of the
+ends, and 0.04 ns as plain `F64`. The record has every number.
 
 ---
 

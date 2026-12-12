@@ -1058,7 +1058,7 @@ impl CpuEmitter {
             Expr::IntLit(val, _) => val.to_string(),
             // `{:?}` rather than `{}` so `1.0` does not print as `1` and get
             // re-typed as an integer by rustc.
-            Expr::FloatLit(val, _) => format!("{:?}", val),
+            Expr::FloatLit(val, ..) => format!("{:?}", val),
             Expr::BoolLit(val, _) => val.to_string(),
             Expr::StringLit(val, _) => format!("{:?}", val),
             Expr::CharLit(val, _) => format!("{:?}", val),

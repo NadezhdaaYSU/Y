@@ -21,6 +21,7 @@ use crate::zk_emitter::*;
 /// `@tile` FP32 GEMM on CUDA cores (`emit_f32_simt_gemm_kernel`).
 mod f32_simt_gemm;
 mod int8_staged_gemm;
+mod interval;
 
 /// L2-locality grid-swizzle group size for `emit_tensor_core_gemm_kernel`
 /// (see `emit_grid_swizzle_code`'s doc comment for the algorithm).
@@ -1021,7 +1022,7 @@ fn carry_spec(name: &str) -> Option<(&'static str, usize)> {
 fn ptx_const_f64(expr: &Expr) -> Option<f64> {
     match expr {
         Expr::IntLit(v, _) => Some(*v as f64),
-        Expr::FloatLit(v, _) => Some(*v),
+        Expr::FloatLit(v, ..) => Some(*v),
         Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } => ptx_const_f64(operand).map(|v| -v),
         _ => None,
     }
@@ -1388,6 +1389,14 @@ pub struct PtxEmitter {
     /// a predicated load is not a merge candidate. One `v4` instruction moves
     /// 16 bytes and keeps the predicate.
     vec_vars: std::collections::HashMap<String, [String; 4]>,
+    /// An `Interval` local's two `.f64` registers (`ptx_emitter/interval.rs`).
+    iv_vars: std::collections::HashMap<String, (String, String)>,
+    /// A `Tribool` local's `.u32` register.
+    tri_vars: std::collections::HashMap<String, String>,
+    /// The kernel being emitted can hold an interval (`kernel_uses_intervals`).
+    iv_active: bool,
+    /// The program's functions, whose names are not interval built-ins.
+    iv_user_fns: std::collections::HashSet<String>,
     /// The names the kernel being emitted assigns (`x = ..`, `x += ..`),
     /// as renamed apart. See `copy_if_lane_assigned`.
     assigned_names: std::collections::HashSet<String>,
@@ -1844,6 +1853,10 @@ impl PtxEmitter {
             variables: std::collections::HashMap::new(),
             reg_ty: std::collections::HashMap::new(),
             vec_vars: std::collections::HashMap::new(),
+            iv_vars: std::collections::HashMap::new(),
+            tri_vars: std::collections::HashMap::new(),
+            iv_active: false,
+            iv_user_fns: std::collections::HashSet::new(),
             assigned_names: std::collections::HashSet::new(),
             ident_refs: std::collections::HashMap::new(),
             lane_lets: Vec::new(),
@@ -2702,7 +2715,7 @@ impl PtxEmitter {
         };
         let zero = match &init {
             None | Some(Expr::IntLit(0, _)) => true,
-            Some(Expr::FloatLit(v, _)) => *v == 0.0,
+            Some(Expr::FloatLit(v, ..)) => *v == 0.0,
             _ => false,
         };
         if !zero {
@@ -2886,7 +2899,7 @@ impl PtxEmitter {
                 };
                 let zero = match &init {
                     None | Some(Expr::IntLit(0, _)) => true,
-                    Some(Expr::FloatLit(v, _)) => *v == 0.0,
+                    Some(Expr::FloatLit(v, ..)) => *v == 0.0,
                     _ => false,
                 };
                 if !zero {
@@ -5774,6 +5787,7 @@ or `shared_alloc_u32` for a shared-memory array.",
             self.ptx_buffer.insert_str(at, &files);
         }
         let mut kernels = 0usize;
+        self.iv_user_fns = interval::function_names(prog);
         for item in &prog.items {
             if let Item::Kernel(k) = item {
                 self.emit_kernel(k, hw_profile);
@@ -5918,6 +5932,9 @@ or `shared_alloc_u32` for a shared-memory array.",
         self.variables.clear();
         self.reg_ty.clear();
         self.vec_vars.clear();
+        self.iv_vars.clear();
+        self.tri_vars.clear();
+        self.iv_active = interval::kernel_uses_intervals(kernel, &self.iv_user_fns);
         self.assigned_names.clear();
         self.lane_lets.clear();
         crate::ast::for_each_stmt_in(&kernel.body.stmts, &mut |st| match st {
@@ -7109,6 +7126,9 @@ or `shared_alloc_u32` for a shared-memory array.",
     }
 
     fn emit_stmt_inner(&mut self, stmt: &Stmt, hw_profile: &HardwareProfile) {
+        if self.emit_interval_stmt(stmt, hw_profile) {
+            return;
+        }
         match stmt {
             // `@ZeroDrift`: the accumulator lives in a 64-bit integer register
             // and every term is converted into its domain on the way in, so the
@@ -7947,6 +7967,9 @@ declare it as a Q format.\n{}",
         cache_policy: Option<&CachePolicyAttr>,
         hw_profile: &HardwareProfile,
     ) -> String {
+        if let Some(r) = self.emit_interval_expr(expr, hw_profile) {
+            return r;
+        }
         match expr {
             // An integer literal is typed by its VALUE, not fixed at I32.
             //
@@ -7991,7 +8014,7 @@ declare it as a Q format.\n{}",
                 .unwrap();
                 reg
             }
-            Expr::FloatLit(val, _) => {
+            Expr::FloatLit(val, ..) => {
                 let reg = self.alloc_regf32();
                 let mut val_str = format!("{}", *val);
                 if !val_str.contains('.') && !val_str.contains('e') && !val_str.contains('E') {

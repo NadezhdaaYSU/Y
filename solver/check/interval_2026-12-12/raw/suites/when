@@ -1,0 +1,8 @@
+start Paz 13 Ara 2026 00:00:58 +03 sober: running, steam: running
+release build exit 0 Paz 13 Ara 2026 00:00:58 +03 sober: running, steam: running
+root exit 0 Paz 13 Ara 2026 00:23:26 +03 sober: running, steam: running
+zk exit 0 Paz 13 Ara 2026 00:45:52 +03 sober: none, steam: running
+y-gpu exit 0 Paz 13 Ara 2026 00:46:00 +03 sober: none, steam: running
+python/tests exit 0 Paz 13 Ara 2026 00:57:57 +03 sober: none, steam: running
+python/y_lang/tests exit 0 Paz 13 Ara 2026 00:58:53 +03 sober: none, steam: running
+end Paz 13 Ara 2026 00:58:53 +03 sober: none, steam: running

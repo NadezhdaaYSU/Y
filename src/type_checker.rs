@@ -19,6 +19,8 @@ use std::io::Write;
 
 mod vec_facts;
 use vec_facts::{SymRange, VecFactInfo};
+mod intervals;
+use intervals::{is_interval, is_tribool};
 
 thread_local! {
     pub static SAFE_INDICES: std::cell::RefCell<std::collections::HashSet<(usize, usize)>> = std::cell::RefCell::new(std::collections::HashSet::new());
@@ -1995,6 +1997,14 @@ not know its length",
     /// Unknown is not evidence of a boolean. Named functions and scalar
     /// operators now carry result types, so a condition must resolve to bool.
     fn require_bool_condition(&mut self, ty: &SemanticType, kw: &str, span: Span) {
+        if is_tribool(ty) {
+            self.errors.push(format!(
+                "Line {}: `{}` condition is a Tribool, which may be unknown. Write `{} certainly(c)` \
+                 (only when it is surely true) or `{} possibly(c)` (unless it is surely false).",
+                span.line, kw, kw, kw
+            ));
+            return;
+        }
         if !matches!(ty, SemanticType::Primitive(name) if name.eq_ignore_ascii_case("bool")) {
             self.errors.push(format!(
                 "Line {}: `{}` condition has type {}, not a boolean. Y has no implicit truthiness; write a comparison such as `{} x != 0`.",
@@ -2047,8 +2057,14 @@ not know its length",
         fn named_types(tc: &mut TypeChecker, items: &[Item]) {
             for item in items {
                 match item {
-                    Item::Struct(s) => { tc.structs.insert(s.name.clone(), HashMap::new()); }
-                    Item::Enum(e) => { tc.enums.insert(e.name.clone(), e.clone()); }
+                    Item::Struct(s) => {
+                        tc.refuse_reserved_type_name(&s.name, "struct", s.span.line);
+                        tc.structs.insert(s.name.clone(), HashMap::new());
+                    }
+                    Item::Enum(e) => {
+                        tc.refuse_reserved_type_name(&e.name, "enum", e.span.line);
+                        tc.enums.insert(e.name.clone(), e.clone());
+                    }
                     Item::Module(m) => named_types(tc, &m.items),
                     _ => {}
                 }
@@ -2141,12 +2157,18 @@ not know its length",
                 self.functions.insert(f.name.clone(), FunctionSignature { params, result });
             }
             Item::Kernel(k) => {
-                let params = k.params.iter().map(|p| self.resolve_type(&p.ty)).collect();
+                let params: Vec<SemanticType> = k.params.iter().map(|p| self.resolve_type(&p.ty)).collect();
+                for (p, t) in k.params.iter().zip(&params) {
+                    self.refuse_interval_slot(t, &format!("kernel parameter `{}`", p.name), k.span.line);
+                }
                 self.functions.insert(k.name.clone(), FunctionSignature { params, result: SemanticType::Void });
             }
             Item::Enum(e) => {
                 for variant in &e.variants {
-                        let params = variant.fields.iter().flatten().map(|t| self.resolve_type(t)).collect();
+                        let params: Vec<SemanticType> = variant.fields.iter().flatten().map(|t| self.resolve_type(t)).collect();
+                        for t in &params {
+                            self.refuse_interval_slot(t, &format!("a field of enum variant `{}::{}`", e.name, variant.name), e.span.line);
+                        }
                         self.functions.insert(format!("{}_{}", e.name, variant.name), FunctionSignature {
                             params, result: SemanticType::Primitive(e.name.clone()),
                         });
@@ -2164,12 +2186,15 @@ not know its length",
             }
             Item::Const(c) => {
                 let resolved = self.resolve_type(&c.ty);
+                self.refuse_interval_slot(&resolved, &format!("constant `{}`", c.name), c.span.line);
                 self.insert_var(c.name.clone(), resolved);
             }
             Item::Struct(s) => {
                 let mut fields = HashMap::new();
                 for f in &s.fields {
-                    fields.insert(f.name.clone(), self.resolve_type(&f.ty));
+                    let t = self.resolve_type(&f.ty);
+                    self.refuse_interval_slot(&t, &format!("field `{}` of struct `{}`", f.name, s.name), s.span.line);
+                    fields.insert(f.name.clone(), t);
                 }
                 self.structs.insert(s.name.clone(), fields);
             }
@@ -2673,6 +2698,20 @@ representation the backend selects, and anything else is refused"
                 if let Some(explicit_ty) = ty {
                     explicit_resolved = Some(self.resolve_type(explicit_ty));
                 }
+                if let Some(t) = explicit_resolved.as_ref().filter(|t| is_interval(t) || is_tribool(t)) {
+                    if init.is_none() {
+                        self.errors.push(format!(
+                            "Line {}: `let {}: {}` needs a value: an {} has no default.",
+                            span.line, name, Self::semantic_type_name(t), Self::semantic_type_name(t)
+                        ));
+                    }
+                    if bounds.is_some() || zero_drift.is_some() {
+                        self.errors.push(format!(
+                            "Line {}: `@bounds` and `@ZeroDrift` take an integer or float, not an {}.",
+                            span.line, Self::semantic_type_name(t)
+                        ));
+                    }
+                }
 
                 if !self.in_unsafe && init.is_none() {
                     self.errors.push(format!(
@@ -2826,7 +2865,18 @@ so the stored value is tested and a value outside the range stops the program"
                 }
             }
             Stmt::TypeAlias { name, ty, span } => {
+                self.refuse_reserved_type_name(name, "type alias", span.line);
                 let mut resolved = self.resolve_type(ty);
+                if is_interval(&resolved) || is_tribool(&resolved) {
+                    self.errors.push(format!(
+                        "Line {}: `type {} = {}`: an alias of `{}` is not supported. Write `{}` itself.",
+                        span.line,
+                        name,
+                        Self::semantic_type_name(&resolved),
+                        Self::semantic_type_name(&resolved),
+                        Self::semantic_type_name(&resolved)
+                    ));
+                }
                 // If defining a new SmemLayout, run the Bank Conflict Prover!
                 if let SemanticType::SharedMemoryTile {
                     rows,
@@ -3067,6 +3117,15 @@ so the stored value is tested and a value outside the range stops the program"
                         "Line {}: Invalid assignment, types do not match.",
                         span.line
                     ));
+                } else if (is_interval(&t2) || is_tribool(&t2)) && t1 != t2 {
+                    // A buffer element's type is not always known here; an
+                    // interval goes only where an interval was declared.
+                    self.errors.push(format!(
+                        "Line {}: {} can only be assigned to a variable of that type. Store its \
+                         ends with lo(x) and hi(x).",
+                        span.line,
+                        intervals::a_type(&t2)
+                    ));
                 }
                 if let Expr::Index { base, span: ispan, .. } = target {
                     if let Expr::Ident(vname, _) = &**base {
@@ -3246,6 +3305,13 @@ so the stored value is tested and a value outside the range stops the program"
                 // The scrutinee runs whatever the arms do, so it is evaluated
                 // outside the conditional.
                 let scrutinee_ty = self.check_expr(scrutinee);
+                if is_interval(&scrutinee_ty) || is_tribool(&scrutinee_ty) {
+                    self.errors.push(format!(
+                        "Line {}: `match` on a `{}` is not supported: compare with `<`, `>`, ... and test \
+                         the Tribool with certainly(c) or possibly(c).",
+                        scrutinee.span().line, Self::semantic_type_name(&scrutinee_ty)
+                    ));
+                }
                 // A `match` IS a branch, and the linear tracker was never told.
                 // `if n { pipe.wait(t); }` was rejected as an await on one path
                 // out of two, and `match n { _ => pipe.wait(t) }` - the same
@@ -3403,6 +3469,7 @@ so the stored value is tested and a value outside the range stops the program"
                     _ => return None,
                 };
                 self.functions.get(&name).map(|s| s.result.clone())
+                    .or_else(|| self.interval_call_type(&name))
                     .or_else(|| crate::intrinsics::scalar_return_type(&name).map(|t| SemanticType::Primitive(t.into())))
             }
             _ => None,
@@ -3410,6 +3477,9 @@ so the stored value is tested and a value outside the range stops the program"
     }
 
     fn binary_result_type(&mut self, op: &BinaryOp, lhs: &SemanticType, rhs: &SemanticType, span: &Span) -> SemanticType {
+        if let Some(t) = self.interval_binary(op, lhs, rhs, span) {
+            return t;
+        }
         if matches!(op, BinaryOp::And | BinaryOp::Or) {
             self.require_bool_condition(lhs, "boolean operator", span.clone());
             self.require_bool_condition(rhs, "boolean operator", span.clone());
@@ -3481,6 +3551,11 @@ so the stored value is tested and a value outside the range stops the program"
             self.errors.push(format!("Line {}: `{}` is a variable, not callable.", span.line, name));
         }
         let signature = self.functions.get(name).cloned();
+        if signature.is_none() {
+            if let Some(t) = self.check_interval_call(name, args, span) {
+                return t;
+            }
+        }
         let print_takes = if signature.is_none() { Self::print_builtin_takes(name) } else { None };
         if let Some(takes) = print_takes {
             if args.len() != 1 {
@@ -3568,6 +3643,19 @@ so the stored value is tested and a value outside the range stops the program"
                 }
             }
             arg_types.push(actual);
+        }
+        // A built-in that is not one of the interval built-ins does not know
+        // the type: it would read one end, or the bits, as something else.
+        if signature.is_none() && print_takes.is_none() {
+            if let Some(t) = arg_types.iter().find(|t| is_interval(t) || is_tribool(t)) {
+                self.errors.push(format!(
+                    "Line {}: `{}` does not take {}. Pass its ends, lo(x) and hi(x), or a test \
+                     such as certainly(c).",
+                    span.line,
+                    name,
+                    intervals::a_type(t)
+                ));
+            }
         }
         // Without an alias/effect model, a callee receiving a reference can
         // invalidate any caller range fact. Keeping an initializer's interval
@@ -4074,6 +4162,9 @@ so the stored value is tested and a value outside the range stops the program"
                 }
 
                 let result = self.binary_result_type(op, &lhs, &rhs, span);
+                if is_tribool(&result) || is_interval(&result) {
+                    return result;
+                }
                 // Y's backends also expose comparisons as integer 0/1 in an
                 // explicitly numeric result context (including nested integer
                 // expressions). In a condition/inferred binding they are bool.
@@ -4096,6 +4187,7 @@ so the stored value is tested and a value outside the range stops the program"
                 }
                 let operand_ty = self.check_expr_with_expected(operand, expected_type);
                 self.reject_transfer_escape(&operand_ty, &operand.span(), "in a unary expression");
+                self.interval_unary(op, &operand_ty, &span);
                 if let (crate::ast::UnaryOp::Ref { .. }, Expr::Index { base, .. }) = (op, &**operand) {
                     if self.is_typed_vec_ident(base) {
                         // A vector's elements move when it grows, so an
@@ -4199,13 +4291,15 @@ so the stored value is tested and a value outside the range stops the program"
                 SemanticType::Unknown
             }
             Expr::IntLit(..) => match expected_type {
-                Some(SemanticType::Primitive(p)) if Self::is_numeric_primitive(p) => {
+                Some(SemanticType::Primitive(p)) if Self::is_numeric_primitive(p) || p == crate::interval::INTERVAL => {
                     SemanticType::Primitive(p.clone())
                 }
                 _ => SemanticType::Primitive("I32".into()),
             },
             Expr::FloatLit(..) => match expected_type {
-                Some(SemanticType::Primitive(p)) if p.starts_with('F') || p.starts_with('f') || p.starts_with('Q') => {
+                Some(SemanticType::Primitive(p))
+                    if p.starts_with('F') || p.starts_with('f') || p.starts_with('Q') || p == crate::interval::INTERVAL =>
+                {
                     SemanticType::Primitive(p.clone())
                 }
                 _ => SemanticType::Primitive("F32".into()),
@@ -4248,8 +4342,14 @@ so the stored value is tested and a value outside the range stops the program"
     // ── Type Resolution ─────────────────────────────────────
 
     fn resolve_type(&mut self, ast_ty: &Type) -> SemanticType {
+        if !matches!(ast_ty, Type::Primitive(..) | Type::Ident(..)) {
+            self.refuse_nested_interval(ast_ty);
+        }
         match ast_ty {
             Type::Primitive(name, _) => SemanticType::Primitive(name.clone()),
+            Type::Ident(name, _) if name == crate::interval::INTERVAL || name == crate::interval::TRIBOOL => {
+                SemanticType::Primitive(name.clone())
+            }
             Type::Ident(name, _) => {
                 if name == "ptr" {
                     SemanticType::Primitive("ptr".into())
@@ -6669,7 +6769,7 @@ fn expr_to_string(expr: &Expr) -> String {
     match expr {
         Expr::Ident(name, _) => name.clone(),
         Expr::IntLit(val, _) => val.to_string(),
-        Expr::FloatLit(val, _) => val.to_string(),
+        Expr::FloatLit(val, ..) => val.to_string(),
         Expr::StringLit(val, _) => format!("\"{}\"", val),
         Expr::CharLit(val, _) => format!("'{}'", val),
         Expr::BoolLit(val, _) => val.to_string(),
