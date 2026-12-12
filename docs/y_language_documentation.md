@@ -1242,7 +1242,7 @@ fn complex_slow_path() {
 ### 9.9 `@safe` and `@unsafe`
 * **Syntax**: `@safe`, `@unsafe`
 * **Usage**: `@safe` on a block or a function; `@unsafe` on a function only.
-* **Function**: Every function and kernel is checked in strict mode unless it is `@unsafe`: every `let` initialised, no raw dereference, an `@invariant` on every loop (proved by z3), every fixed-size array index proved in bounds - including an array reached through a reference such as `a: &mut [I16; 4]`, which until October 2026 was neither proved nor checked. An index's range is computed by interval arithmetic over constants, `@bounds`, loop bounds, the GPU index built-ins, `+ - * /` and - where every backend computes the same non-negative value - `%`, `&`, `|`, `^`, `<<` and `>>` (2026-11-05): `t[(x & 1023) % 8]` and `t[(x & 255) >> 5]` are proved; an operand that can be negative, a divisor that can be 0 or a shift amount that can reach the type's width gives no range, and the index is refused. `@unsafe` turns these off; an array index it cannot prove is then checked when the program runs, and stops it. `@safe { }` turns strict mode back on inside an `@unsafe` function. An index into a pointer whose length the compiler does not know (a `GlobalMemory<T>` parameter) is checked neither way. `tests/proof_fuzz.rs` (2026-12-11) checks these proofs against programs that run: each random program is built next to a twin that passes every index through a function the checker cannot see into, so the twin checks every index when it runs, and the two must print the same things and stop at the same check.
+* **Function**: Every function and kernel is checked in strict mode unless it is `@unsafe`: every `let` initialised, no raw dereference, an `@invariant` on every loop (proved by z3), every fixed-size array index proved in bounds - including an array reached through a reference such as `a: &mut [I16; 4]`, which until October 2026 was neither proved nor checked. An index's range is computed by interval arithmetic over constants, `@bounds`, loop bounds, the GPU index built-ins, `+ - * /` and - where every backend computes the same non-negative value - `%`, `&`, `|`, `^`, `<<` and `>>` (2026-11-05): `t[(x & 1023) % 8]` and `t[(x & 255) >> 5]` are proved; an operand that can be negative, a divisor that can be 0 or a shift amount that can reach the type's width gives no range, and the index is refused. `@unsafe` turns these off; an array index it cannot prove is then checked when the program runs, and stops it. `@safe { }` turns strict mode back on inside an `@unsafe` function. An index into a pointer whose length the compiler does not know (a `GlobalMemory<T>` parameter) is checked neither way. `tests/proof_fuzz.rs` (2026-12-11) checks these proofs against programs that run: each random program is built next to a twin that passes every index through a function the checker cannot see into, so the twin checks every index when it runs, and the two must print the same things and stop at the same check. Since 2026-12-12 one divisor or shift amount in ten is any value: a divisor of 0, `MIN / -1` or an amount outside the width then stops both at the same line (§20.1).
 * **Example**:
 ```ysu
 @unsafe
@@ -4400,11 +4400,21 @@ the else branch. An 8- or 16-bit value
 indexes an array at its own signedness: until 2026-12-11 `a[x]` with
 `x: U8 = 200` read element -56, in strict code, where the index is proved and
 has no check (`tests/llvm_operand_widths.rs`; both found by
-`tests/proof_fuzz.rs`). Not checked yet: a divisor of 0, `I32::MIN / -1` and
-a shift by the width or more are undefined in LLVM, and the program goes on
-with any value (`7 / 0` printed 4194304); a signed operand beside a literal
-outside its type, and 8- and 16-bit arithmetic on PTX, are computed
-differently by the backends (known_issues.md).
+`tests/proof_fuzz.rs`). An integer `/` or `%` (and `/=`) by 0, the least
+value of a signed type divided by -1, and a `<<` or `>>` by an amount
+outside 0 to the width - 1 stop the program with the line, in strict and
+`@unsafe` code: `Y: line 7: division by zero`, `Y: line 7: -2147483648 / -1
+does not fit in 32 bits`, `Y: line 7: shift amount 33 is outside 0 to 31`.
+The width is the type the operator computes in: `y << s` with `y` and `s`
+both `U8` is an 8-bit shift, while `y << 8` (a literal amount) shifts in 32
+bits. A literal divisor other than 0 and a literal amount inside the width
+are not checked, and LLVM removes the other checks where it can show they
+never fail (`a >> (k & 31)`). Until 2026-12-12 each of these was undefined
+in LLVM and the program went on with any value (`7 / d` with `d = 0`
+printed 4194304) (`tests/llvm_arith_checks.rs`). Still computed differently
+by the backends: a signed operand beside a literal outside its type, 8- and
+16-bit arithmetic on PTX, and these same faults on PTX, `--emit-cpu` and
+`--emit-native`, which do not stop with a message (known_issues.md).
 
 ### 20.2 Floating-Point Types
 

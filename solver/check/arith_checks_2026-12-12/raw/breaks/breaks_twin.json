@@ -1,0 +1,25 @@
+[
+ {
+  "id": "F4",
+  "what": "the twin cuts an 8- or 16-bit index computed in 32 bits (before seed 309139)",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "the_twin_keeps_a_narrow_index_as_computed"
+  ],
+  "build_failed": false,
+  "seconds": 25.2
+ },
+ {
+  "id": "F5",
+  "what": "the twin casts an index of literals alone",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "proved_checks_hold_when_the_program_runs",
+   "the_twin_keeps_a_narrow_index_as_computed"
+  ],
+  "build_failed": false,
+  "seconds": 20.5
+ }
+]

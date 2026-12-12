@@ -1,0 +1,52 @@
+== probe.ysu, old compiler (build exit 0)
+c=0 rc=0 : 31-21474836480-2147483648112899 
+c=1 rc=0 : 31-21474836480-21474836481128199 
+c=2 rc=0 : 31-21474836480-21474836481128199 
+c=3 rc=0 : 31-21474836480-21474836481128199 
+c=4 rc=0 : 31-21474836480-21474836481128199 
+c=5 rc=0 : 31-21474836480-21474836481128199 
+c=6 rc=0 : 31-21474836480-21474836481128199 
+c=7 rc=0 : 31-21474836480-21474836481128199 
+c=8 rc=0 : 31-21474836480-21474836481128199 
+c=9 rc=0 : 31-21474836480-21474836481128199 
+c=10 rc=0 : 31-21474836480-21474836481128199 
+c=11 rc=0 : 31-21474836480-21474836481128199 
+== probe.ysu, new compiler (build exit 0)
+c=0 rc=0 : 31-21474836480-2147483648112899 
+c=1 rc=1 : 31-21474836480-21474836481128Y: line 26: division by zero 
+c=2 rc=1 : 31-21474836480-21474836481128Y: line 27: division by zero 
+c=3 rc=1 : 31-21474836480-21474836481128Y: line 28: -2147483648 / -1 does not fit in 32 bits 
+c=4 rc=1 : 31-21474836480-21474836481128Y: line 29: -2147483648 % -1 does not fit in 32 bits 
+c=5 rc=1 : 31-21474836480-21474836481128Y: line 30: shift amount 33 is outside 0 to 31 
+c=6 rc=1 : 31-21474836480-21474836481128Y: line 31: shift amount -1 is outside 0 to 31 
+c=7 rc=1 : 31-21474836480-21474836481128Y: line 32: shift amount 4294967295 is outside 0 to 31 
+c=8 rc=1 : 31-21474836480-21474836481128Y: line 33: shift amount 64 is outside 0 to 63 
+c=9 rc=1 : 31-21474836480-21474836481128Y: line 34: shift amount 8 is outside 0 to 7 
+c=10 rc=1 : 31-21474836480-21474836481128Y: line 35: division by zero 
+c=11 rc=1 : 31-21474836480-21474836481128Y: line 36: -2147483648 / -1 does not fit in 32 bits 
+== strict.ysu, old compiler (build exit 0)
+c=0 rc=0 : 35198 
+c=1 rc=0 : 75198 
+c=2 rc=136 :  
+== strict.ysu, new compiler (build exit 0)
+c=0 rc=0 : 35198 
+c=1 rc=0 : 75198 
+c=2 rc=1 : Y: line 2: division by zero 
+== lit.ysu, old compiler (build exit 0)
+c=0 rc=0 : end 
+c=1 rc=0 : 0end 
+c=2 rc=0 : 0end 
+== lit.ysu, new compiler (build exit 0)
+c=0 rc=0 : end 
+c=1 rc=1 : Y: line 3: division by zero 
+c=2 rc=1 : Y: line 7: shift amount 40 is outside 0 to 31 
+== native_div0.ysu, new compiler, --emit-native (build exit 0)
+probes.sh: Floating point exception   (core dumped) (the probe)
+exit 136
+== native_shl33.ysu, new compiler, --emit-native (build exit 0)
+exit 14
+== native_min_div.ysu, new compiler, --emit-native (build exit 0)
+probes.sh: Floating point exception   (core dumped) (the probe)
+exit 136
+== native_control.ysu, new compiler, --emit-native (build exit 0)
+exit 3

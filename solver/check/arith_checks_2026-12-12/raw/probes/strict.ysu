@@ -1,0 +1,24 @@
+fn quot(a: I32, b: I32) -> I32 {
+    return a / b;
+}
+
+fn by_four(a: I32) -> I32 {
+    return a / 4 + (a % 3) + (a >> 2) + (a << 31);
+}
+
+fn odd(a: I32, k: I32) -> I32 {
+    return a / (k | 1);
+}
+
+fn masked(a: I32, k: I32) -> I32 {
+    return a >> (k & 31);
+}
+
+fn main() -> I32 {
+    let c: I32 = args_len() as I32;
+    print_int(quot(7, 2 - c));
+    print_int(by_four(100));
+    print_int(odd(9, 0));
+    print_int(masked(64, 35));
+    return 0;
+}

@@ -1,0 +1,17 @@
+test the_optimizer_removes_the_checks_it_can_prove ... FAILED
+test the_jit_stops_at_the_same_lines ... FAILED
+test each_undefined_division_and_shift_stops_at_its_line ... FAILED
+test literal_operands_need_no_check_unless_they_are_undefined ... FAILED
+thread 'the_optimizer_removes_the_checks_it_can_prove' (1730907) panicked at tests/llvm_arith_checks.rs:385:5:
+  left: []
+ right: ["__y_div_zero", "__y_div_overflow"]
+thread 'the_jit_stops_at_the_same_lines' (1730906) panicked at tests/llvm_arith_checks.rs:210:9:
+  left: (Some(0), "93888848385992\n3\n-2147483648\n0\n0\n-16384\n4\n3\n-2147483648\n5\n-1\n1\n128\n-7\n0\n-1073741824\nend\n")
+ right: (Some(1), "Y: line 2: division by zero\n")
+thread 'each_undefined_division_and_shift_stops_at_its_line' (1730904) panicked at tests/llvm_arith_checks.rs:193:9:
+  left: (Some(0), "3\n3\n-2147483648\n0\n0\n-16384\n4\n3\n-2147483648\n5\n-1\n1\n128\n-7\n0\n-1073741824\nend\n")
+ right: (Some(1), "Y: line 2: division by zero\n")
+thread 'literal_operands_need_no_check_unless_they_are_undefined' (1730905) panicked at tests/llvm_arith_checks.rs:306:5:
+  left: (Some(0), "0end\n")
+ right: (Some(1), "Y: line 3: division by zero\n")
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s

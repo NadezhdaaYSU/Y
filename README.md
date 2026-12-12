@@ -149,6 +149,11 @@ main, line 4: @invariant(i >= 20): EMPTY PROOF
   (`1 + 4294967295` as `U32`s was 4294967296; `255 + 1` as `U8`s was 256).
   On the fixed compiler, 20,000 random programs, with 703,455 proved indexes
   among them, found nothing more.
+- Since 2026-12-12 an integer divisor of 0, `MIN / -1` and a shift amount
+  outside the width stop the program with the line, on the LLVM backend and
+  the JIT. They were undefined in LLVM: `7 / 0` printed whatever the
+  optimizer left (4194304 in one program) and the program went on. The
+  fuzzer now tries such values too: 20,000 programs, no difference.
 - It does not see the conditions of `if`s around a loop: they are not facts
   of the loop's proofs.
 

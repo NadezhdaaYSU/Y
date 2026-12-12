@@ -18,8 +18,10 @@
 //! a check that a run reaches with a value outside: a proof was wrong.
 //!
 //! Generated programs mix strict and `@unsafe` functions, `I32`, `I64`,
-//! `U32`, `U8` and `I16` values, casts, every integer operator (divisors and
-//! shift amounts are kept where no backend's behaviour is undefined), `if`s,
+//! `U32`, `U8` and `I16` values, casts, every integer operator (nine in ten
+//! divisors and shift amounts are kept where every value is defined; the
+//! tenth is any value, and a divisor of 0, MIN / -1 or an amount outside the
+//! width stops P and M at the same check), `if`s,
 //! `for` loops with any header (a step back, a step that wraps, a bound of
 //! another type), `while` loops, `break` (Y has no `continue`), calls to
 //! earlier functions, `@bounds` `let`s and parameters,
@@ -232,7 +234,7 @@ fn r(e: &E, m: bool) -> String {
         E::Var(n, _) => n.clone(),
         E::Bin(op, a, b) => format!("({} {} {})", r(a, m), op, r(b, m)),
         E::Cast(x, t) => format!("({} as {})", r(x, m), t.name()),
-        E::Read(base, i) => format!("{}[{}]", base, hide(i, m)),
+        E::Read(base, i) => format!("{}[{}]", base, hide_index(i, m)),
     }
 }
 
@@ -242,6 +244,21 @@ fn hide(e: &E, m: bool) -> String {
         format!("{}({})", e.ty().id(), r(e, m))
     } else {
         r(e, m)
+    }
+}
+
+/// An index as written in P; in M, hidden. The LLVM backend computes an 8-
+/// or 16-bit operator beside a literal in 32 bits (`p0 << 6` with `p0: I16 =
+/// 32767` is 2097088), and P indexes with that value, where `y_id_i16` would
+/// cut it to -64. So such an index goes through `y_id_i64` as an `I64`,
+/// which keeps the value as computed (seed 309139, 2026-12-12). One of
+/// literals alone cannot be cast (`as` refuses a literal), and is small: an
+/// index form masks, divides or takes the remainder of it.
+fn hide_index(e: &E, m: bool) -> String {
+    if m && e.ty().narrow() && matches!(e, E::Bin(..)) && e.has_name() {
+        format!("y_id_i64(({} as I64))", r(e, m))
+    } else {
+        hide(e, m)
     }
 }
 
@@ -301,7 +318,7 @@ fn rs(s: &S, m: bool, ind: usize, out: &mut String, cx: &mut Lines) {
         }
         S::Store { base, idx, val, elems } => {
             let v = if *elems { hide(val, m) } else { r(val, m) };
-            writeln!(out, "{p}{base}[{}] = {v};", hide(idx, m)).unwrap();
+            writeln!(out, "{p}{base}[{}] = {v};", hide_index(idx, m)).unwrap();
             cx.own(k, first, out);
         }
         S::Push { base, val, elems } => {
@@ -715,20 +732,27 @@ impl G {
         let op = self.rng.pick(OPS);
         let a = self.expr(t, d - 1);
         let b = match op {
+            // One in ten divisors and amounts is any value: a divisor of 0,
+            // MIN / -1 and an amount outside the width stop the program
+            // (since 2026-12-12), so P and M must stop at the same check.
             "/" | "%" => {
                 if self.rng.pct(70) {
                     E::Lit(self.rng.pick(&[1, 2, 3, 4, 5, 7, 8, 16, 17, 256]), t)
-                } else {
+                } else if self.rng.pct(67) {
                     let x = self.expr(t, d - 1);
                     E::Bin("+", Box::new(E::Bin("&", Box::new(x), Box::new(E::Lit(7, t)))), Box::new(E::Lit(1, t)))
+                } else {
+                    self.expr(t, d - 1)
                 }
             }
             "<<" | ">>" => {
                 if self.rng.pct(70) {
                     E::Lit(self.rng.range(0, t.bits() - 1), t)
-                } else {
+                } else if self.rng.pct(67) {
                     let x = self.expr(t, d - 1);
                     E::Bin("&", Box::new(x), Box::new(E::Lit(t.bits() - 1, t)))
+                } else {
+                    self.expr(t, d - 1)
                 }
             }
             _ => self.expr(t, d - 1),
@@ -1234,6 +1258,12 @@ fn stop_kind(l: &str) -> String {
         "@elems or parameter".into()
     } else if l.contains("@min_len") {
         "@min_len".into()
+    } else if l.ends_with("division by zero") {
+        "division by zero".into()
+    } else if l.contains(" -1 does not fit in ") {
+        "MIN / -1".into()
+    } else if l.contains("shift amount") {
+        "shift amount".into()
     } else {
         l.chars().take(60).collect()
     }
@@ -1557,6 +1587,13 @@ fn proved_checks_hold_when_the_program_runs() {
     let proved: usize = t.facts.iter().filter(|(k, _)| k.starts_with("index proved")).map(|(_, n)| n).sum();
     assert!(t.compared * 2 >= t.programs as usize, "fewer than half the programs were compared:\n{text}");
     assert!(proved >= t.compared, "fewer proved indexes than programs compared:\n{text}");
+    // A run that never divides by 0 or shifts too far leaves those checks
+    // untested (about one call in twenty stops at each, in both P and M).
+    if t.compared >= 100 {
+        for kind in ["division by zero", "shift amount"] {
+            assert!(t.stops.get(kind).is_some_and(|&n| n > 0), "no call stopped at `{kind}`:\n{text}");
+        }
+    }
 }
 
 /// `PF_SEED=n cargo test --test proof_fuzz -- --ignored --nocapture`:
@@ -1598,6 +1635,30 @@ fn the_comparison_names_each_difference() {
 
 /// Every index of a twin goes through `y_id_*`, and P and M have the same
 /// lines, so a stop names the same line in both.
+/// An `I16` shifted by a literal is computed in 32 bits, so M must not pass
+/// it through `y_id_i16` (seed 309139 stopped P at index 2097088 and M at
+/// -64, the same value cut to 16 bits).
+#[test]
+fn the_twin_keeps_a_narrow_index_as_computed() {
+    let e = E::Bin("<<", Box::new(E::Var("p0".into(), Ty::I16)), Box::new(E::Lit(6, Ty::I16)));
+    assert_eq!(hide_index(&e, false), "(p0 << 6)");
+    assert_eq!(hide_index(&e, true), "y_id_i64(((p0 << 6) as I64))");
+    let v = E::Var("p0".into(), Ty::I16);
+    assert_eq!(hide_index(&v, true), "y_id_i16(p0)");
+    let lits = E::Bin("&", Box::new(E::Lit(200, Ty::U8)), Box::new(E::Lit(7, Ty::U8)));
+    assert_eq!(hide_index(&lits, true), "y_id_u8((200 & 7))");
+    if !verification::clang_host() {
+        return;
+    }
+    let dir = pinned::pinned_scratch("pf_twin_narrow", pinned::SM_PINNED);
+    let tally = Mutex::new(Tally::default());
+    match check(Path::new(env!("CARGO_BIN_EXE_Y")), 309139, &dir, &tally) {
+        Verdict::Same { stops } => assert!(stops.iter().any(Option::is_some), "seed 309139 no longer stops"),
+        Verdict::Refused(why) => panic!("seed 309139 refused: {why}"),
+        Verdict::Finding(what) => panic!("seed 309139: {what}"),
+    }
+}
+
 #[test]
 fn the_twin_hides_every_index() {
     for seed in 1..80 {

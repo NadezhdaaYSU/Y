@@ -11,16 +11,15 @@ source; each entry there now carries its status. What is still open:
 
 ### Integer arithmetic
 
-- An integer divisor of 0, `I32::MIN / -1` (and the same at every width) and a
-  shift by the type's width or more are not checked on the LLVM backend or
-  the JIT. Each is undefined in LLVM, and the program goes on with whatever
-  the optimizer left, in strict code too: `7 / d` with `d = 0` printed
-  4194304 (and another number under `--jit`), `7 << s` with `s = 33`
-  printed 1105199008 in one run, other numbers in others (2026-12-11;
-  `solver/check/proof_fuzz_2026-12-11/`). Q formats trap instead (§20.3); a
-  constant shift by the width is refused by name. `tests/proof_fuzz.rs`
-  keeps its divisors and shift amounts inside the defined range, so it does
-  not exercise this.
+- A divisor of 0, the least value of a signed type divided by -1 and a shift
+  amount outside 0 to the width - 1 stop the program on the LLVM backend
+  and the JIT since 2026-12-12 (Fixed, below), but not on the other
+  backends, which do what their target does: per the PTX ISA (not run) a divisor of 0 gives an unspecified value and a shift amount past
+  the width is clamped to it; the Rust `--emit-cpu` writes panics on a
+  divisor of 0 and on MIN / -1 and, in a release build, masks a shift
+  amount; a program built by `--emit-native` dies of SIGFPE (exit 136) on
+  both, and its `shl` masks the amount to 5 bits (`7 << 33` returned 14;
+  run 2026-12-12).
 - A signed operand beside an integer literal outside its type (`x + 3000000000`
   with `x: I32`) is accepted. The LLVM backend computes it in the wider type
   (5 + 3000000000 is 3000000005), as z3 models two signed operands; PTX
@@ -719,6 +718,7 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| An integer divisor of 0, the least value of a signed type divided by -1 (`/`, `%` and `/=`, at every width) and a shift by an amount outside 0 to the width - 1 were not checked on the LLVM backend or the JIT. Each is undefined in LLVM, and the program went on with whatever the optimizer left and exited 0, in strict code too: `7 / d` with `d = 0` printed 4194304 in one program, 3 in another, and under `--jit` a 14-digit number that changed from run to run; `7 << s` with `s = 33` printed 1105199008 in one run and other numbers in others. No proof used these cases: z3 requires a divisor other than 0 and not MIN / -1, and a shift amount that can reach the width gives no range | Each such operator stops the program with its line (`emit_int_op_guard`): `Y: line N: division by zero`, `Y: line N: -2147483648 / -1 does not fit in 32 bits`, `Y: line N: shift amount 33 is outside 0 to 31`. A literal divisor other than 0 and a literal amount inside the width are not checked; LLVM removes the other checks where it can show they never fail (`a / (k \| 1)` keeps only the MIN / -1 check, `a >> (k & 31)` none; the solver's `cdcl` builds to the same bytes as before). `tests/llvm_arith_checks.rs`: 13 cases in strict and `@unsafe` code, `I16` to `I64` and `U8` to `U32`, natively and under `--jit`, each next to the same operation on defined values; all four tests fail on the old compiler. `tests/proof_fuzz.rs` makes one divisor or shift amount in ten any value: on 2,000 programs the old compiler gave 97 differences between a program and its twin, the new one none, and none on 20,000 more (2,564 calls stopped at a division by 0 and 4,801 at a shift amount, P and its twin at the same line). Record `solver/check/arith_checks_2026-12-12/` |
 | An 8- or 16-bit array index went into `getelementptr` unwidened on the LLVM backend and the JIT, and LLVM reads an `i8` index as signed: `a[x]` with `x: U8 = 200` into 256 elements read element -56 in strict code, where the index is proved in bounds and has no check (it printed 4194304 for a 7); where the index was checked, the check compared an `i8` as an `i64` and clang refused the program | The index is widened to 64 bits by its own signedness before the check and the address. `tests/llvm_operand_widths.rs` (`a_narrow_index_is_widened_by_its_signedness`): `U8` 200 and 255 and `U16` 40000, proved, read their elements natively and under `--jit`; checked, they read them and an `I16` -3 stops at index -3. Found 2026-12-11 by `tests/proof_fuzz.rs` |
 | An unsigned operand beside an integer literal of a wider type was computed in the literal's type on the LLVM backend and the JIT, though the type checker, z3 (`smt_operand_types`) and `--emit-cpu` take the pair in the unsigned type: `one + 4294967295` with `one: U32 = 1` was 4294967296, and `y + 1` with `y: U8 = 255` was 256, wherever they were not stored straight into their type - printed, compared (`== 0` false), cast to `I64`, or used as an array or vector index (`v[(p ^ 0) * p]` with `p: U8 = 127` stopped at index 16129, not 1) | A literal that fits the unsigned type (`U8`, `U16`, `U32`) is that operand's: the operator computes in that type, unsigned, and wraps there (`unsigned_beside_literal`); PTX already did for `U32`. A shift keeps the wider type (`y << 8` would be poison in 8 bits), as does a literal outside the type. `tests/llvm_operand_widths.rs` (`a_u32_beside_a_wide_literal_wraps_at_32_bits`, `a_narrow_unsigned_beside_a_literal_wraps_in_its_type`), natively and under `--jit`, next to an `I64` and an `I8` beside a literal, a literal outside `U8` and a shift, unchanged. Found 2026-12-11 by `tests/proof_fuzz.rs` |
 | `i as I64` of a `for` loop's variable was refused by the LLVM backend ("cannot name the type of the operand"): it did not record the variable's Y type, which `as` reads | It records `I32`. `tests/llvm_operand_widths.rs` (`a_loop_variable_can_be_cast`), with a loop from -2 so the variable is read as signed. Found 2026-12-11 by `tests/proof_fuzz.rs` |

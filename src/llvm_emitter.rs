@@ -354,6 +354,10 @@ pub struct LlvmEmitter {
     /// A typed `Vec<T>` was used: its helpers (`VEC_HELPERS`) and messages are
     /// defined at the end of the module.
     needs_vec: bool,
+    /// An integer `/`, `%`, `<<` or `>>` is checked when the program runs
+    /// (`emit_int_op_guard`): its helpers (`ARITH_HELPERS`) and messages are
+    /// defined at the end of the module.
+    needs_arith: bool,
     /// `args_len`, `arg`, `read_file`, `write_file` or `append_file` was
     /// called: their helpers (`IO_HELPERS`) and the runtime's declarations
     /// are added at the end.
@@ -785,6 +789,33 @@ const VEC_TBAA: &str = "
 ";
 const VEC_TBAA_ELEM: &str = ", !tbaa !90005";
 
+/// What stops a program at an integer `/` or `%` by 0, the least value of a
+/// signed type divided by -1, and a shift by an amount outside 0 to the
+/// width - 1 (`emit_int_op_guard`).
+const ARITH_HELPERS: &str = "
+define internal void @__y_div_zero(i32 %line) cold noreturn noinline {
+entry:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_div_zero, i32 %line)
+  call void @exit(i32 1)
+  unreachable
+}
+
+define internal void @__y_div_overflow(i32 %line, i64 %a, i32 %op, i32 %bits) cold noreturn noinline {
+entry:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_div_overflow, i32 %line, i64 %a, i32 %op, i32 %bits)
+  call void @exit(i32 1)
+  unreachable
+}
+
+define internal void @__y_shift_range(i32 %line, i64 %k, i32 %bits) cold noreturn noinline {
+entry:
+  %m = sub i32 %bits, 1
+  %p = call i32 (ptr, ...) @printf(ptr @.y_shift_range, i32 %line, i64 %k, i32 %m)
+  call void @exit(i32 1)
+  unreachable
+}
+";
+
 fn vec_elem_bytes(llvm: &str) -> u64 {
     match llvm {
         "i1" | "i8" => 1,
@@ -989,6 +1020,7 @@ impl LlvmEmitter {
             needs_bounds_messages: false,
             needs_operand_scan: false,
             needs_vec: false,
+            needs_arith: false,
             needs_io: false,
             needs_fflush: false,
             drift_range: BTreeMap::new(),
@@ -2832,6 +2864,22 @@ impl LlvmEmitter {
             }
             self.output.push_str(VEC_HELPERS);
             self.output.push_str(VEC_TBAA);
+        }
+        if self.needs_arith {
+            for (global, text) in [
+                (".y_div_zero", "Y: line %d: division by zero\n"),
+                (".y_div_overflow", "Y: line %d: %lld %c -1 does not fit in %d bits\n"),
+                (".y_shift_range", "Y: line %d: shift amount %lld is outside 0 to %d\n"),
+            ] {
+                writeln!(
+                    &mut self.output,
+                    "@{global} = private unnamed_addr constant [{} x i8] c\"{}\\00\"",
+                    text.len() + 1,
+                    crate::cpu_gemm::llvm_escape(text)
+                )
+                .unwrap();
+            }
+            self.output.push_str(ARITH_HELPERS);
         }
         if self.needs_io {
             self.output.push_str(IO_HELPERS);
@@ -6064,7 +6112,7 @@ representation, and whether that is lossless depends on the expression.",
                 self.emit_store(&result, &addr, &fmt.llvm());
             }
             Stmt::CompoundAssign {
-                target, op, value, ..
+                target, op, value, span,
             } => {
                 // A vector's element: the value first (see `Stmt::Assign`).
                 let vec_target = matches!(target, Expr::Index { base, .. } if self.typed_vec_elem(base).is_some());
@@ -6086,6 +6134,7 @@ representation, and whether that is lossless depends on the expression.",
                 let (loaded, rhs, op_ty) =
                     self.promote_binary_values(op, target, value, &loaded, &rhs);
                 let unsigned = self.binary_is_unsigned(op, target, value);
+                self.emit_int_op_guard(op, &op_ty, &loaded, &rhs, value, unsigned, span.line);
                 let result = self.fresh_tmp();
                 let op_str = self.binop_to_llvm(op, &op_ty, unsigned);
                 writeln!(
@@ -7009,6 +7058,7 @@ representation, and whether that is lossless depends on the expression.",
                     return tmp;
                 }
 
+                self.emit_int_op_guard(op, &ty, &l, &r, right, unsigned, expr.span().line);
                 let instr = self.binop_to_llvm(op, &ty, unsigned);
                 writeln!(
                     &mut self.output,
@@ -7820,6 +7870,94 @@ representation, and whether that is lossless depends on the expression.",
                 "0".into()
             }
         }
+    }
+
+    /// An integer `/` or `%` stops the program on a divisor of 0, and a
+    /// signed one on the least value of its type divided by -1; `<<` and
+    /// `>>` stop it on an amount outside 0 to the width - 1. Each is
+    /// undefined in LLVM (`udiv`, `sdiv`, `urem` and `srem` are undefined
+    /// behaviour there; `shl`, `lshr` and `ashr` give poison), and until
+    /// 2026-12-12 the program went on with whatever the optimizer left, in
+    /// strict code too: `7 / d` with `d = 0` printed 4194304, `7 << s` with
+    /// `s = 33` a different number on each run. A proof never uses these
+    /// cases: `expr_to_smt` requires a divisor other than 0 and not MIN / -1,
+    /// and `eval_interval` gives no range to a shift whose amount can reach
+    /// the width. So only programs that did something undefined change.
+    /// `r` is the right operand in `ty`, the type the operator computes in,
+    /// widened by its own signedness, so a negative amount is caught as a
+    /// large unsigned one. A literal divisor other than 0 and a literal
+    /// amount inside the width need no check; LLVM removes the others where
+    /// it can show they never fail (`x / (k | 1)`, `x >> (k & 31)`).
+    fn emit_int_op_guard(&mut self, op: &BinaryOp, ty: &str, l: &str, r: &str, right: &Expr, unsigned: bool, line: usize) {
+        if !matches!(ty, "i8" | "i16" | "i32" | "i64") {
+            return;
+        }
+        let bits = Self::int_bits(ty) as i64;
+        match op {
+            BinaryOp::Div | BinaryOp::Mod => {
+                if matches!(right, Expr::IntLit(k, _) if *k > 0) {
+                    return;
+                }
+                self.needs_arith = true;
+                let zero = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = icmp eq {} {}, 0", zero, ty, r).unwrap();
+                self.emit_stop_if(&zero, &format!("call void @__y_div_zero(i32 {})", line));
+                if unsigned {
+                    return;
+                }
+                // The left operand is the least value exactly when this
+                // fails, so the message names that value.
+                let min = -(1i128 << (bits - 1));
+                let minus_one = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = icmp eq {} {}, -1", minus_one, ty, r).unwrap();
+                let least = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = icmp eq {} {}, {}", least, ty, l, min).unwrap();
+                let both = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = and i1 {}, {}", both, minus_one, least).unwrap();
+                let opc = if *op == BinaryOp::Div { b'/' } else { b'%' };
+                self.emit_stop_if(
+                    &both,
+                    &format!("call void @__y_div_overflow(i32 {}, i64 {}, i32 {}, i32 {})", line, min, opc, bits),
+                );
+            }
+            BinaryOp::Shl | BinaryOp::Shr => {
+                if matches!(right, Expr::IntLit(k, _) if *k >= 0 && *k < bits) {
+                    return;
+                }
+                self.needs_arith = true;
+                let wide = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = icmp uge {} {}, {}", wide, ty, r, bits).unwrap();
+                // The amount as it was written: a negative I32 is named -1,
+                // not 4294967295. The widening happens on the failing path.
+                let fail = self.fresh_label("arith_fail");
+                let ok = self.fresh_label("arith_ok");
+                writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", wide, fail, ok).unwrap();
+                writeln!(&mut self.output, "{}:", fail).unwrap();
+                let k = if ty == "i64" {
+                    r.to_string()
+                } else {
+                    let ext = if self.expr_is_unsigned(right) { "zext" } else { "sext" };
+                    let t = self.fresh_tmp();
+                    writeln!(&mut self.output, "  {} = {} {} {} to i64", t, ext, ty, r).unwrap();
+                    t
+                };
+                writeln!(&mut self.output, "  call void @__y_shift_range(i32 {}, i64 {}, i32 {})", line, k, bits).unwrap();
+                writeln!(&mut self.output, "  unreachable").unwrap();
+                writeln!(&mut self.output, "{}:", ok).unwrap();
+                self.block_terminated = false;
+            }
+            _ => {}
+        }
+    }
+
+    /// Branch to a block that makes `call` (a helper that never returns)
+    /// when `bad` holds; the code after this goes on in the other block.
+    fn emit_stop_if(&mut self, bad: &str, call: &str) {
+        let fail = self.fresh_label("arith_fail");
+        let ok = self.fresh_label("arith_ok");
+        writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", bad, fail, ok).unwrap();
+        writeln!(&mut self.output, "{}:\n  {}\n  unreachable\n{}:", fail, call, ok).unwrap();
+        self.block_terminated = false;
     }
 
     /// `v` (an i64) lies in `[lo, hi]`, or the program stops.

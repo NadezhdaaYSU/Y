@@ -1,0 +1,16 @@
+@unsafe
+fn f(x: I32) -> I32 {
+    return x / 0;
+}
+
+fn g(x: I32) -> I32 {
+    return x << 40;
+}
+
+fn main() -> I32 {
+    let c: I32 = args_len() as I32;
+    if c == 1 { print_int(f(7)); }
+    if c == 2 { print_int(g(7)); }
+    println("end");
+    return 0;
+}

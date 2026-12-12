@@ -1,0 +1,16 @@
+[
+ {
+  "id": "H2",
+  "what": "the helpers not defined after a shift check",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "emitter_uses_funnel_shifts_and_the_option_preserves_generic_lowering",
+   "literal_operands_need_no_check_unless_they_are_undefined",
+   "repeated_calls_and_index_side_effects_are_evaluated_twice_in_order",
+   "signed_near_miss_and_unproved_counts_keep_the_original_ir_contract"
+  ],
+  "build_failed": false,
+  "seconds": 49.2
+ }
+]

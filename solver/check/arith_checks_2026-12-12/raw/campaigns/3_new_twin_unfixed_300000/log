@@ -1,0 +1,59 @@
+
+running 1 test
+test proved_checks_hold_when_the_program_runs has been running for over 60 seconds
+programs 10000, compared 9024: 35786 calls, 18322 stopped by the same check in both
+what stopped them: {"@bounds let": 2123, "@elems or parameter": 1094, "@min_len": 1356, "array index": 3497, "division by zero": 1295, "shift amount": 2504, "vector index": 6453}
+facts of the compared programs: {"bounds checked": 13648, "bounds run-time": 8087, "index empty": 4737, "index proved": 351055, "index run-time": 96084, "invariant empty": 2743, "invariant not-checked": 30640, "invariant proved": 5068, "safe checked": 12632, "safe not-checked": 59372, "vec_facts checked": 17248, "vec_facts run-time": 3578}
+refused 976:
+    381  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[N, N]`.
+    166  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[-N, N]`.
+    136  [Error] Line N: [Strict Safety] Out of bounds: possible overflow index access (inferred max: N >= array size N).
+     99  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [N, N] exceeds declared bounds [N, N] of `xN`.
+     69  [Error] Line N: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+     37  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[-N, -N]`.
+     22  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, -N] exceeds declared bounds [N, N] of `xN`.
+     16  [Error] Line N: [Strict Safety] Out of bounds: possible negative index access (inferred min: -N).
+     13  [Error] Line N: `step N` never advances the loop variable, so the loop would never end.
+      9  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [N, N] exceeds declared bounds [-N, N] of `xN`.
+      7  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, -N] exceeds declared bounds [-N, N] of `xN`.
+      6  [Error] Line N: [SMT Safety Verification Failed] Loop invariant preservation check failed. Invariant `true` is not preserved by the loop body. ZN returned: sat
+      5  [Error] Line N: [SMT Safety Verification Failed] Loop condition arithmetic is not provably representable for invariant `true`. ZN returned: sat
+      5  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, N] exceeds declared bounds [N, N] of `xN`.
+      2  [Error] Line N: [SMT Safety Verification Failed] Loop invariant initiation check failed. Invariant `true` may not hold on loop entry. ZN returned: sat
+findings 1:
+  seed 309139: call 4: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 2097088, array size 9`, M at `Index out of bounds panic: index -64, array size 9`
+
+
+thread 'proved_checks_hold_when_the_program_runs' (713940) panicked at tests/proof_fuzz.rs:1570:5:
+programs 10000, compared 9024: 35786 calls, 18322 stopped by the same check in both
+what stopped them: {"@bounds let": 2123, "@elems or parameter": 1094, "@min_len": 1356, "array index": 3497, "division by zero": 1295, "shift amount": 2504, "vector index": 6453}
+facts of the compared programs: {"bounds checked": 13648, "bounds run-time": 8087, "index empty": 4737, "index proved": 351055, "index run-time": 96084, "invariant empty": 2743, "invariant not-checked": 30640, "invariant proved": 5068, "safe checked": 12632, "safe not-checked": 59372, "vec_facts checked": 17248, "vec_facts run-time": 3578}
+refused 976:
+    381  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[N, N]`.
+    166  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[-N, N]`.
+    136  [Error] Line N: [Strict Safety] Out of bounds: possible overflow index access (inferred max: N >= array size N).
+     99  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [N, N] exceeds declared bounds [N, N] of `xN`.
+     69  [Error] Line N: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+     37  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[-N, -N]`.
+     22  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, -N] exceeds declared bounds [N, N] of `xN`.
+     16  [Error] Line N: [Strict Safety] Out of bounds: possible negative index access (inferred min: -N).
+     13  [Error] Line N: `step N` never advances the loop variable, so the loop would never end.
+      9  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [N, N] exceeds declared bounds [-N, N] of `xN`.
+      7  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, -N] exceeds declared bounds [-N, N] of `xN`.
+      6  [Error] Line N: [SMT Safety Verification Failed] Loop invariant preservation check failed. Invariant `true` is not preserved by the loop body. ZN returned: sat
+      5  [Error] Line N: [SMT Safety Verification Failed] Loop condition arithmetic is not provably representable for invariant `true`. ZN returned: sat
+      5  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, N] exceeds declared bounds [N, N] of `xN`.
+      2  [Error] Line N: [SMT Safety Verification Failed] Loop invariant initiation check failed. Invariant `true` may not hold on loop entry. ZN returned: sat
+findings 1:
+  seed 309139: call 4: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 2097088, array size 9`, M at `Index out of bounds panic: index -64, array size 9`
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test proved_checks_hold_when_the_program_runs ... FAILED
+
+failures:
+
+failures:
+    proved_checks_hold_when_the_program_runs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 878.21s
+

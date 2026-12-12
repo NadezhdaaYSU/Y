@@ -1,0 +1,6 @@
+start 2026-12-12 20:14:57 sober:none steam:running
+run 1 (cargo, debug): test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 15.49s
+run 2 (cargo, debug): test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 16.03s
+run 3 (cargo, debug): test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 16.64s
+run 4 (--features zk): test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 16.77s
+end 2026-12-12 20:16:06 sober:none steam:running

@@ -1,0 +1,39 @@
+@unsafe fn pick(k: I32) -> I32 {
+    return k;
+}
+
+fn main() -> I32 {
+    let c: I32 = args_len() as I32;
+    let zero: I32 = pick(0);
+    let two: I32 = pick(2);
+    let m1: I32 = pick(0 - 1);
+    let least: I32 = pick(0 - 2147483647 - 1);
+    let s33: I32 = pick(33);
+    let s31: I32 = pick(31);
+    let big: U32 = 4294967295;
+    let one64: I64 = 1;
+    let s64: I64 = 64;
+    let y: U8 = 1;
+    let s8: U8 = 8;
+    let s7: U8 = 7;
+    print_int(7 / two);
+    print_int(7 % two);
+    print_int(least / 1);
+    print_int(least % two);
+    print_int(1 << s31);
+    print_int(big / big);
+    print_int((y << s7) as I64);
+    if c == 1 { print_int(7 / zero); }
+    if c == 2 { print_int(7 % zero); }
+    if c == 3 { print_int(least / m1); }
+    if c == 4 { print_int(least % m1); }
+    if c == 5 { print_int(7 << s33); }
+    if c == 6 { print_int(7 >> m1); }
+    if c == 7 { print_int((1 >> big) as I64); }
+    if c == 8 { print_int(one64 << s64); }
+    if c == 9 { print_int((y << s8) as I64); }
+    if c == 10 { let mut x: I32 = 9; x /= zero; print_int(x); }
+    if c == 11 { let mut x: I32 = least; x /= m1; print_int(x); }
+    print_int(99);
+    return 0;
+}

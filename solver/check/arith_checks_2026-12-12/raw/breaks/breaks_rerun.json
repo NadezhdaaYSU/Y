@@ -1,0 +1,22 @@
+[
+ {
+  "id": "H1",
+  "what": "the helpers not defined after a division check",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "literal_operands_need_no_check_unless_they_are_undefined"
+  ],
+  "build_failed": false,
+  "seconds": 41.6
+ },
+ {
+  "id": "H3",
+  "what": "the block after a stop not marked open",
+  "file": "src/llvm_emitter.rs",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 43.8
+ }
+]

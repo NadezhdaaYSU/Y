@@ -1,0 +1,387 @@
+[
+ {
+  "id": "D1",
+  "what": "no check for a divisor of 0",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "literal_operands_need_no_check_unless_they_are_undefined",
+   "proved_checks_hold_when_the_program_runs",
+   "the_jit_stops_at_the_same_lines",
+   "the_optimizer_removes_the_checks_it_can_prove"
+  ],
+  "build_failed": false,
+  "seconds": 36.0
+ },
+ {
+  "id": "D2",
+  "what": "no check for MIN / -1",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines",
+   "the_optimizer_removes_the_checks_it_can_prove"
+  ],
+  "build_failed": false,
+  "seconds": 35.9
+ },
+ {
+  "id": "D3",
+  "what": "the MIN / -1 check made for unsigned operators too",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 35.5
+ },
+ {
+  "id": "D4",
+  "what": "MIN / -1 checked as MIN / anything",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 35.5
+ },
+ {
+  "id": "D5",
+  "what": "MIN / -1 checked as anything / -1",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line"
+  ],
+  "build_failed": false,
+  "seconds": 38.2
+ },
+ {
+  "id": "D6",
+  "what": "a literal divisor of 0 left unchecked",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "literal_operands_need_no_check_unless_they_are_undefined"
+  ],
+  "build_failed": false,
+  "seconds": 42.7
+ },
+ {
+  "id": "D7",
+  "what": "a literal divisor checked too",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "literal_operands_need_no_check_unless_they_are_undefined"
+  ],
+  "build_failed": false,
+  "seconds": 40.9
+ },
+ {
+  "id": "D8",
+  "what": "`%` not checked",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line"
+  ],
+  "build_failed": false,
+  "seconds": 41.7
+ },
+ {
+  "id": "D9",
+  "what": "`/=` not checked",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 41.7
+ },
+ {
+  "id": "D10",
+  "what": "an operator in an expression not checked",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "literal_operands_need_no_check_unless_they_are_undefined",
+   "proved_checks_hold_when_the_program_runs",
+   "the_jit_stops_at_the_same_lines",
+   "the_optimizer_removes_the_checks_it_can_prove"
+  ],
+  "build_failed": false,
+  "seconds": 44.4
+ },
+ {
+  "id": "D11",
+  "what": "the check placed after the operation",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "proved_checks_hold_when_the_program_runs",
+   "the_jit_stops_at_the_same_lines",
+   "the_optimizer_removes_the_checks_it_can_prove"
+  ],
+  "build_failed": false,
+  "seconds": 42.3
+ },
+ {
+  "id": "D12",
+  "what": "8- and 16-bit operators not checked",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 41.8
+ },
+ {
+  "id": "D13",
+  "what": "the least value always that of 32 bits",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 41.4
+ },
+ {
+  "id": "D14",
+  "what": "the overflow message names `/` for `%`",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line"
+  ],
+  "build_failed": false,
+  "seconds": 42.5
+ },
+ {
+  "id": "D15",
+  "what": "the division message one line off",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "literal_operands_need_no_check_unless_they_are_undefined",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 42.5
+ },
+ {
+  "id": "D16",
+  "what": "the overflow message gives 32 bits always",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 42.2
+ },
+ {
+  "id": "S1",
+  "what": "no shift check",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "literal_operands_need_no_check_unless_they_are_undefined",
+   "proved_checks_hold_when_the_program_runs",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 44.7
+ },
+ {
+  "id": "S2",
+  "what": "an amount equal to the width let through",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 41.7
+ },
+ {
+  "id": "S3",
+  "what": "the amount compared signed (a negative one let through)",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "proved_checks_hold_when_the_program_runs",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 44.4
+ },
+ {
+  "id": "S4",
+  "what": "the width taken as 32 always",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 42.3
+ },
+ {
+  "id": "S5",
+  "what": "`>>` not checked",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "proved_checks_hold_when_the_program_runs",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 42.3
+ },
+ {
+  "id": "S6",
+  "what": "a literal amount past the width left unchecked",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "literal_operands_need_no_check_unless_they_are_undefined",
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 41.7
+ },
+ {
+  "id": "S7",
+  "what": "a literal amount inside the width checked too",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "literal_operands_need_no_check_unless_they_are_undefined"
+  ],
+  "build_failed": false,
+  "seconds": 41.7
+ },
+ {
+  "id": "S8",
+  "what": "the amount named unsigned always",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 42.2
+ },
+ {
+  "id": "S9",
+  "what": "the amount named signed always",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 42.3
+ },
+ {
+  "id": "S10",
+  "what": "the message's top of the range wrong",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "each_undefined_division_and_shift_stops_at_its_line",
+   "literal_operands_need_no_check_unless_they_are_undefined",
+   "the_jit_stops_at_the_same_lines"
+  ],
+  "build_failed": false,
+  "seconds": 41.9
+ },
+ {
+  "id": "H1",
+  "what": "the helpers not defined after a division check",
+  "file": "src/llvm_emitter.rs",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 41.4
+ },
+ {
+  "id": "H2",
+  "what": "the helpers not defined after a shift check",
+  "file": "src/llvm_emitter.rs",
+  "exit": 101,
+  "failed_tests": [
+   "emitter_uses_funnel_shifts_and_the_option_preserves_generic_lowering",
+   "repeated_calls_and_index_side_effects_are_evaluated_twice_in_order",
+   "signed_near_miss_and_unproved_counts_keep_the_original_ir_contract"
+  ],
+  "build_failed": false,
+  "seconds": 40.8
+ },
+ {
+  "id": "H3",
+  "what": "the block after a stop not marked open",
+  "file": "src/llvm_emitter.rs",
+  "exit": 0,
+  "failed_tests": [],
+  "build_failed": false,
+  "seconds": 41.9
+ },
+ {
+  "id": "F1",
+  "what": "the fuzzer makes no divisor that can be 0",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 43.4
+ },
+ {
+  "id": "F2",
+  "what": "the fuzzer makes no amount outside the width",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 24.6
+ },
+ {
+  "id": "F3",
+  "what": "the fuzzer's tally not naming the new stops",
+  "file": "tests/proof_fuzz.rs",
+  "exit": 101,
+  "failed_tests": [
+   "proved_checks_hold_when_the_program_runs"
+  ],
+  "build_failed": false,
+  "seconds": 24.1
+ }
+]

@@ -1,0 +1,249 @@
+
+running 1 test
+test proved_checks_hold_when_the_program_runs has been running for over 60 seconds
+programs 2000, compared 1795: 6729 calls, 2920 stopped by the same check in both
+what stopped them: {"@bounds let": 415, "@elems or parameter": 239, "@min_len": 220, "array index": 730, "time out": 2, "vector index": 1314}
+facts of the compared programs: {"bounds checked": 2715, "bounds run-time": 1644, "index empty": 954, "index proved": 70842, "index run-time": 18845, "invariant empty": 564, "invariant not-checked": 6172, "invariant proved": 967, "safe checked": 2502, "safe not-checked": 11836, "vec_facts checked": 3419, "vec_facts run-time": 664}
+refused 205:
+     72  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[N, N]`.
+     41  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[-N, N]`.
+     26  [Error] Line N: [Strict Safety] Out of bounds: possible overflow index access (inferred max: N >= array size N).
+     23  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [N, N] exceeds declared bounds [N, N] of `xN`.
+     13  [Error] Line N: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+      9  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, -N] exceeds declared bounds [N, N] of `xN`.
+      8  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[-N, -N]`.
+      3  [Error] Line N: `step N` never advances the loop variable, so the loop would never end.
+      2  [Error] Line N: [SMT Safety Verification Failed] Loop condition arithmetic is not provably representable for invariant `true`. ZN returned: sat
+      2  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, -N] exceeds declared bounds [-N, N] of `xN`.
+      2  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [N, N] exceeds declared bounds [-N, N] of `xN`.
+      2  [Error] Line N: [Strict Safety] Out of bounds: possible negative index access (inferred min: -N).
+      1  [Error] Line N: [SMT Safety Verification Failed] Loop invariant preservation check failed. Invariant `true` is not preserved by the loop body. ZN returned: sat
+      1  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, N] exceeds declared bounds [N, N] of `xN`.
+findings 97:
+  seed 300001: call 1: STOPPED ELSEWHERE: P at `Y: line 90: index 256 is outside a Vec of length 7`, M at `Index out of bounds panic: index 134992, array size 3`
+  seed 300037: call 0: STOPPED ELSEWHERE: P at `Y: line 95: -1073741824 lies outside @bounds(3, 15); stopping`, M at `Index out of bounds panic: index 134992, array size 256`
+  seed 300062: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 9); P exited Some(0)
+  seed 300082: call 6: STOPPED ELSEWHERE: P at `Y: line 151: index 1 is outside a Vec of length 6`, M at `Index out of bounds panic: index 1, array size 4`
+  seed 300123: call 1: STOPPED ELSEWHERE: P at `Y: line 123: index 0 is outside a Vec of length 0`, M at `Y: line 107: index 7 is outside a Vec of length 7`
+  seed 300194: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 9, array size 5); P exited Some(0)
+  seed 300262: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 300294: call 3: STOPPED ELSEWHERE: P at `Y: line 114: index 0 is outside a Vec of length 0`, M at `Y: line 98: index 3 is outside a Vec of length 4`
+  seed 300303: call 2: UNSOUND: M stopped at a check P does not have (Y: line 36: a Vec of length 1 is shorter than its @min_len 1); P exited None
+  seed 300331: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134912, array size 9); P exited Some(0)
+  seed 300394: call 1: HARNESS: P stopped (Y: line 59: index 3 is outside a Vec of length 4) and M did not
+  seed 300412: call 0: UNSOUND: M stopped at a check P does not have (Y: line 45: index 1 is outside a Vec of length 4); P exited Some(0)
+  seed 300434: call 1: STOPPED ELSEWHERE: P at `Y: line 114: 2142 lies outside @bounds(3, 16); stopping`, M at `Index out of bounds panic: index 134217728, array size 2`
+  seed 300437: call 2: STOPPED ELSEWHERE: P at `Y: line 79: index 5 is outside a Vec of length 11`, M at `Y: line 79: 11 lies outside @bounds(1, 16); stopping`
+  seed 300446: call 4: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 6, array size 4); P exited Some(0)
+  seed 300452: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 300466: call 0: UNSOUND: M stopped at a check P does not have (Y: line 40: a Vec of length 7 is shorter than its @min_len 7); P exited None
+  seed 300475: call 1: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 6, array size 16); P exited Some(0)
+  seed 300531: call 2: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 300548: call 4: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134913, array size 7); P exited Some(0)
+  seed 300575: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 300625: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 17); P exited Some(0)
+  seed 300651: call 2: UNSOUND: M stopped at a check P does not have (Y: line 43: 0 lies outside @bounds(2, 9); stopping); P exited None
+  seed 300652: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 32); P exited Some(0)
+  seed 300670: call 0: UNSOUND: M stopped at a check P does not have (Y: line 44: 0 lies outside @bounds(3, 11); stopping); P exited Some(0)
+  seed 300673: call 1: UNSOUND: M stopped at a check P does not have (Y: line 105: 32 lies outside @bounds(-1, 5); stopping); P exited None
+  seed 300690: call 0: STOPPED ELSEWHERE: P at `Y: line 83: index 1 is outside a Vec of length 1`, M at `Y: line 85: index -1 is outside a Vec of length 4`
+  seed 300710: call 0: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 0, array size 4`, M at `Index out of bounds panic: index 6, array size 4`
+  seed 300719: call 1: STOPPED ELSEWHERE: P at `Y: line 112: index 7 is outside a Vec of length 11`, M at `Index out of bounds panic: index 11, array size 4`
+  seed 300768: call 2: DIFFERENT: P exited None and M Some(0), and printed differently
+  seed 300781: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 300793: call 1: UNSOUND: M stopped at a check P does not have (Y: line 85: a Vec of length 8 is shorter than its @min_len 6); P exited None
+  seed 300832: call 3: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 32); P exited Some(0)
+  seed 300859: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 1000, array size 4); P exited Some(0)
+  seed 300865: call 1: STOPPED ELSEWHERE: P at `Y: line 48: -17408 lies outside @bounds(1, 1); stopping`, M at `Index out of bounds panic: index 134217728, array size 7`
+  seed 300893: call 4: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 4); P exited Some(0)
+  seed 300930: call 2: STOPPED ELSEWHERE: P at `Y: line 39: index -1073741824 is outside a Vec of length 4`, M at `Index out of bounds panic: index 16, array size 32`
+  seed 300953: call 0: STOPPED ELSEWHERE: P at `Y: line 48: index 6 is outside a Vec of length 6`, M at `Index out of bounds panic: index 11, array size 4`
+  seed 300967: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 17); P exited Some(0)
+  seed 300969: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 8, array size 4); P exited Some(0)
+  seed 301018: call 0: STOPPED ELSEWHERE: P at `Y: line 81: index -32767 is outside a Vec of length 5`, M at `Index out of bounds panic: index 0, array size 5`
+  seed 301060: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 8); P exited Some(0)
+  seed 301064: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 1, array size 17); P exited Some(0)
+  seed 301077: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 301092: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 301142: call 1: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 2, array size 256`, M at `Y: line 64: index 10 is outside a Vec of length 10`
+  seed 301172: call 1: HARNESS: P stopped (Y: line 39: index 3 is outside a Vec of length 6) and M did not
+  seed 301169: call 2: STOPPED ELSEWHERE: P at `Y: line 114: index 1 is outside a Vec of length 1`, M at `Index out of bounds panic: index 4, array size 17`
+  seed 301179: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 7); P exited Some(0)
+  seed 301228: call 3: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 32); P exited Some(0)
+  seed 301231: call 4: STOPPED ELSEWHERE: P at `Index out of bounds panic: index -67, array size 256`, M at `Index out of bounds panic: index 134217728, array size 256`
+  seed 301234: call 3: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301299: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301309: call 0: HARNESS: P stopped (Y: line 37: index 0 is outside a Vec of length 0) and M did not
+  seed 301310: call 1: HARNESS: P stopped (Y: line 46: 14 is outside [2, 2], the range its @elems or @bounds states) and M did not
+  seed 301337: call 0: HARNESS: P stopped (Y: line 46: index 0 is outside a Vec of length 0) and M did not
+  seed 301383: call 0: STOPPED ELSEWHERE: P at `Y: line 42: index 2 is outside a Vec of length 5`, M at `Y: line 41: a Vec of length 5 is shorter than its @min_len 5`
+  seed 301394: call 2: STOPPED ELSEWHERE: P at `Y: line 136: index -1 is outside a Vec of length 8`, M at `Index out of bounds panic: index 134992, array size 7`
+  seed 301400: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 16); P exited Some(0)
+  seed 301407: call 1: STOPPED ELSEWHERE: P at `Y: line 44: index 1 is outside a Vec of length 7`, M at `Index out of bounds panic: index 1, array size 32`
+  seed 301421: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301468: call 0: UNSOUND: M stopped at a check P does not have (Y: line 81: 11 lies outside @bounds(0, 14); stopping); P exited Some(0)
+  seed 301484: call 3: STOPPED ELSEWHERE: P at `Y: line 185: index 0 is outside a Vec of length 5`, M at `Y: line 205: index -1 is outside a Vec of length 5`
+  seed 301491: call 5: STOPPED ELSEWHERE: P at `Y: line 189: index -3 is outside a Vec of length 10`, M at `Index out of bounds panic: index 0, array size 7`
+  seed 301493: call 1: DIFFERENT: P exited None and M Some(1), and printed differently
+  seed 301499: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 301508: call 2: STOPPED ELSEWHERE: P at `Y: line 33: a Vec of length 11 is shorter than its @min_len 12`, M at `Index out of bounds panic: index 134217728, array size 5`
+  seed 301519: call 0: UNSOUND: M stopped at a check P does not have (Y: line 43: a Vec of length 10 is shorter than its @min_len 10); P exited None
+  seed 301538: call 3: UNSOUND: M stopped at a check P does not have (Y: line 109: 3 lies outside @bounds(0, 2); stopping); P exited Some(0)
+  seed 301537: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index -1, array size 256); P exited None
+  seed 301570: call 2: STOPPED ELSEWHERE: P at `Y: line 109: index 3 is outside a Vec of length 3`, M at `Y: line 123: index -1 is outside a Vec of length 6`
+  seed 301594: call 4: UNSOUND: M stopped at a check P does not have (Y: line 162: index 127 is outside a Vec of length 10); P exited None
+  seed 301625: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 4); P exited Some(0)
+  seed 301599: call 0: DIFFERENT: P exited None and M Some(1), and printed differently
+  seed 301578: call 1: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134801, array size 17); P exited None
+  seed 301634: call 2: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301636: call 3: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 1, array size 3); P exited Some(0)
+  seed 301645: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301691: call 1: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 3, array size 1`, M at `Y: line 159: 1 lies outside @bounds(3, 13); stopping`
+  seed 301689: call 1: STOPPED ELSEWHERE: P at `Y: line 97: index 0 is outside a Vec of length 3`, M at `Y: line 89: a Vec of length 3 is shorter than its @min_len 2`
+  seed 301703: call 1: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 32); P exited Some(0)
+  seed 301728: call 4: STOPPED ELSEWHERE: P at `Y: line 144: index 0 is outside a Vec of length 0`, M at `Y: line 145: index 5 is outside a Vec of length 10`
+  seed 301731: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 7); P exited Some(0)
+  seed 301757: call 2: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301773: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 0, array size 256); P exited Some(0)
+  seed 301784: call 0: UNSOUND: M stopped at a check P does not have (Y: line 48: index 126 is outside a Vec of length 11); P exited None
+  seed 301804: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301856: call 0: UNSOUND: M stopped at a check P does not have (Y: line 37: 5 lies outside @bounds(3, 9); stopping); P exited None
+  seed 301889: call 2: STOPPED ELSEWHERE: P at `Y: line 79: index 1 is outside a Vec of length 11`, M at `Index out of bounds panic: index 11, array size 3`
+  seed 301899: call 0: STOPPED ELSEWHERE: P at `Y: line 71: index 11 is outside a Vec of length 10`, M at `Index out of bounds panic: index 0, array size 3`
+  seed 301927: call 4: HARNESS: P stopped (Y: line 154: index 3 is outside a Vec of length 5) and M did not
+  seed 301930: call 2: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 8, array size 8`, M at `Index out of bounds panic: index 134217728, array size 8`
+  seed 301936: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 9); P exited Some(0)
+  seed 301944: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 5); P exited Some(0)
+  seed 301986: call 0: HARNESS: P stopped (Y: line 96: index 7 is outside a Vec of length 36) and M did not
+  seed 301847: call 1: DIFFERENT: only P ran past 10 s
+  seed 301989: call 3: DIFFERENT: only P ran past 10 s
+
+
+thread 'proved_checks_hold_when_the_program_runs' (451279) panicked at tests/proof_fuzz.rs:1570:5:
+programs 2000, compared 1795: 6729 calls, 2920 stopped by the same check in both
+what stopped them: {"@bounds let": 415, "@elems or parameter": 239, "@min_len": 220, "array index": 730, "time out": 2, "vector index": 1314}
+facts of the compared programs: {"bounds checked": 2715, "bounds run-time": 1644, "index empty": 954, "index proved": 70842, "index run-time": 18845, "invariant empty": 564, "invariant not-checked": 6172, "invariant proved": 967, "safe checked": 2502, "safe not-checked": 11836, "vec_facts checked": 3419, "vec_facts run-time": 664}
+refused 205:
+     72  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[N, N]`.
+     41  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[-N, N]`.
+     26  [Error] Line N: [Strict Safety] Out of bounds: possible overflow index access (inferred max: N >= array size N).
+     23  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [N, N] exceeds declared bounds [N, N] of `xN`.
+     13  [Error] Line N: [Strict Safety] Array access is unsafe: index has no statically provable bounds. Annotate the index variable with @bounds(min, max).
+      9  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, -N] exceeds declared bounds [N, N] of `xN`.
+      8  [Error] Line N: `Vec::filled`'s value must be proved inside `@elems[-N, -N]`.
+      3  [Error] Line N: `step N` never advances the loop variable, so the loop would never end.
+      2  [Error] Line N: [SMT Safety Verification Failed] Loop condition arithmetic is not provably representable for invariant `true`. ZN returned: sat
+      2  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, -N] exceeds declared bounds [-N, N] of `xN`.
+      2  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [N, N] exceeds declared bounds [-N, N] of `xN`.
+      2  [Error] Line N: [Strict Safety] Out of bounds: possible negative index access (inferred min: -N).
+      1  [Error] Line N: [SMT Safety Verification Failed] Loop invariant preservation check failed. Invariant `true` is not preserved by the loop body. ZN returned: sat
+      1  [Error] Line N: [Strict Safety] Bounds Violation: assigned value range [-N, N] exceeds declared bounds [N, N] of `xN`.
+findings 97:
+  seed 300001: call 1: STOPPED ELSEWHERE: P at `Y: line 90: index 256 is outside a Vec of length 7`, M at `Index out of bounds panic: index 134992, array size 3`
+  seed 300037: call 0: STOPPED ELSEWHERE: P at `Y: line 95: -1073741824 lies outside @bounds(3, 15); stopping`, M at `Index out of bounds panic: index 134992, array size 256`
+  seed 300062: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 9); P exited Some(0)
+  seed 300082: call 6: STOPPED ELSEWHERE: P at `Y: line 151: index 1 is outside a Vec of length 6`, M at `Index out of bounds panic: index 1, array size 4`
+  seed 300123: call 1: STOPPED ELSEWHERE: P at `Y: line 123: index 0 is outside a Vec of length 0`, M at `Y: line 107: index 7 is outside a Vec of length 7`
+  seed 300194: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 9, array size 5); P exited Some(0)
+  seed 300262: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 300294: call 3: STOPPED ELSEWHERE: P at `Y: line 114: index 0 is outside a Vec of length 0`, M at `Y: line 98: index 3 is outside a Vec of length 4`
+  seed 300303: call 2: UNSOUND: M stopped at a check P does not have (Y: line 36: a Vec of length 1 is shorter than its @min_len 1); P exited None
+  seed 300331: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134912, array size 9); P exited Some(0)
+  seed 300394: call 1: HARNESS: P stopped (Y: line 59: index 3 is outside a Vec of length 4) and M did not
+  seed 300412: call 0: UNSOUND: M stopped at a check P does not have (Y: line 45: index 1 is outside a Vec of length 4); P exited Some(0)
+  seed 300434: call 1: STOPPED ELSEWHERE: P at `Y: line 114: 2142 lies outside @bounds(3, 16); stopping`, M at `Index out of bounds panic: index 134217728, array size 2`
+  seed 300437: call 2: STOPPED ELSEWHERE: P at `Y: line 79: index 5 is outside a Vec of length 11`, M at `Y: line 79: 11 lies outside @bounds(1, 16); stopping`
+  seed 300446: call 4: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 6, array size 4); P exited Some(0)
+  seed 300452: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 300466: call 0: UNSOUND: M stopped at a check P does not have (Y: line 40: a Vec of length 7 is shorter than its @min_len 7); P exited None
+  seed 300475: call 1: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 6, array size 16); P exited Some(0)
+  seed 300531: call 2: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 300548: call 4: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134913, array size 7); P exited Some(0)
+  seed 300575: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 300625: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 17); P exited Some(0)
+  seed 300651: call 2: UNSOUND: M stopped at a check P does not have (Y: line 43: 0 lies outside @bounds(2, 9); stopping); P exited None
+  seed 300652: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 32); P exited Some(0)
+  seed 300670: call 0: UNSOUND: M stopped at a check P does not have (Y: line 44: 0 lies outside @bounds(3, 11); stopping); P exited Some(0)
+  seed 300673: call 1: UNSOUND: M stopped at a check P does not have (Y: line 105: 32 lies outside @bounds(-1, 5); stopping); P exited None
+  seed 300690: call 0: STOPPED ELSEWHERE: P at `Y: line 83: index 1 is outside a Vec of length 1`, M at `Y: line 85: index -1 is outside a Vec of length 4`
+  seed 300710: call 0: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 0, array size 4`, M at `Index out of bounds panic: index 6, array size 4`
+  seed 300719: call 1: STOPPED ELSEWHERE: P at `Y: line 112: index 7 is outside a Vec of length 11`, M at `Index out of bounds panic: index 11, array size 4`
+  seed 300768: call 2: DIFFERENT: P exited None and M Some(0), and printed differently
+  seed 300781: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 300793: call 1: UNSOUND: M stopped at a check P does not have (Y: line 85: a Vec of length 8 is shorter than its @min_len 6); P exited None
+  seed 300832: call 3: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 32); P exited Some(0)
+  seed 300859: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 1000, array size 4); P exited Some(0)
+  seed 300865: call 1: STOPPED ELSEWHERE: P at `Y: line 48: -17408 lies outside @bounds(1, 1); stopping`, M at `Index out of bounds panic: index 134217728, array size 7`
+  seed 300893: call 4: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 4); P exited Some(0)
+  seed 300930: call 2: STOPPED ELSEWHERE: P at `Y: line 39: index -1073741824 is outside a Vec of length 4`, M at `Index out of bounds panic: index 16, array size 32`
+  seed 300953: call 0: STOPPED ELSEWHERE: P at `Y: line 48: index 6 is outside a Vec of length 6`, M at `Index out of bounds panic: index 11, array size 4`
+  seed 300967: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 17); P exited Some(0)
+  seed 300969: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 8, array size 4); P exited Some(0)
+  seed 301018: call 0: STOPPED ELSEWHERE: P at `Y: line 81: index -32767 is outside a Vec of length 5`, M at `Index out of bounds panic: index 0, array size 5`
+  seed 301060: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 8); P exited Some(0)
+  seed 301064: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 1, array size 17); P exited Some(0)
+  seed 301077: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 301092: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 301142: call 1: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 2, array size 256`, M at `Y: line 64: index 10 is outside a Vec of length 10`
+  seed 301172: call 1: HARNESS: P stopped (Y: line 39: index 3 is outside a Vec of length 6) and M did not
+  seed 301169: call 2: STOPPED ELSEWHERE: P at `Y: line 114: index 1 is outside a Vec of length 1`, M at `Index out of bounds panic: index 4, array size 17`
+  seed 301179: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 7); P exited Some(0)
+  seed 301228: call 3: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 32); P exited Some(0)
+  seed 301231: call 4: STOPPED ELSEWHERE: P at `Index out of bounds panic: index -67, array size 256`, M at `Index out of bounds panic: index 134217728, array size 256`
+  seed 301234: call 3: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301299: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301309: call 0: HARNESS: P stopped (Y: line 37: index 0 is outside a Vec of length 0) and M did not
+  seed 301310: call 1: HARNESS: P stopped (Y: line 46: 14 is outside [2, 2], the range its @elems or @bounds states) and M did not
+  seed 301337: call 0: HARNESS: P stopped (Y: line 46: index 0 is outside a Vec of length 0) and M did not
+  seed 301383: call 0: STOPPED ELSEWHERE: P at `Y: line 42: index 2 is outside a Vec of length 5`, M at `Y: line 41: a Vec of length 5 is shorter than its @min_len 5`
+  seed 301394: call 2: STOPPED ELSEWHERE: P at `Y: line 136: index -1 is outside a Vec of length 8`, M at `Index out of bounds panic: index 134992, array size 7`
+  seed 301400: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 16); P exited Some(0)
+  seed 301407: call 1: STOPPED ELSEWHERE: P at `Y: line 44: index 1 is outside a Vec of length 7`, M at `Index out of bounds panic: index 1, array size 32`
+  seed 301421: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301468: call 0: UNSOUND: M stopped at a check P does not have (Y: line 81: 11 lies outside @bounds(0, 14); stopping); P exited Some(0)
+  seed 301484: call 3: STOPPED ELSEWHERE: P at `Y: line 185: index 0 is outside a Vec of length 5`, M at `Y: line 205: index -1 is outside a Vec of length 5`
+  seed 301491: call 5: STOPPED ELSEWHERE: P at `Y: line 189: index -3 is outside a Vec of length 10`, M at `Index out of bounds panic: index 0, array size 7`
+  seed 301493: call 1: DIFFERENT: P exited None and M Some(1), and printed differently
+  seed 301499: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 3); P exited Some(0)
+  seed 301508: call 2: STOPPED ELSEWHERE: P at `Y: line 33: a Vec of length 11 is shorter than its @min_len 12`, M at `Index out of bounds panic: index 134217728, array size 5`
+  seed 301519: call 0: UNSOUND: M stopped at a check P does not have (Y: line 43: a Vec of length 10 is shorter than its @min_len 10); P exited None
+  seed 301538: call 3: UNSOUND: M stopped at a check P does not have (Y: line 109: 3 lies outside @bounds(0, 2); stopping); P exited Some(0)
+  seed 301537: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index -1, array size 256); P exited None
+  seed 301570: call 2: STOPPED ELSEWHERE: P at `Y: line 109: index 3 is outside a Vec of length 3`, M at `Y: line 123: index -1 is outside a Vec of length 6`
+  seed 301594: call 4: UNSOUND: M stopped at a check P does not have (Y: line 162: index 127 is outside a Vec of length 10); P exited None
+  seed 301625: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 4); P exited Some(0)
+  seed 301599: call 0: DIFFERENT: P exited None and M Some(1), and printed differently
+  seed 301578: call 1: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134801, array size 17); P exited None
+  seed 301634: call 2: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301636: call 3: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 1, array size 3); P exited Some(0)
+  seed 301645: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301691: call 1: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 3, array size 1`, M at `Y: line 159: 1 lies outside @bounds(3, 13); stopping`
+  seed 301689: call 1: STOPPED ELSEWHERE: P at `Y: line 97: index 0 is outside a Vec of length 3`, M at `Y: line 89: a Vec of length 3 is shorter than its @min_len 2`
+  seed 301703: call 1: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 32); P exited Some(0)
+  seed 301728: call 4: STOPPED ELSEWHERE: P at `Y: line 144: index 0 is outside a Vec of length 0`, M at `Y: line 145: index 5 is outside a Vec of length 10`
+  seed 301731: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 7); P exited Some(0)
+  seed 301757: call 2: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301773: call 2: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 0, array size 256); P exited Some(0)
+  seed 301784: call 0: UNSOUND: M stopped at a check P does not have (Y: line 48: index 126 is outside a Vec of length 11); P exited None
+  seed 301804: call 0: DIFFERENT: P exited Some(0) and M Some(0), and printed differently
+  seed 301856: call 0: UNSOUND: M stopped at a check P does not have (Y: line 37: 5 lies outside @bounds(3, 9); stopping); P exited None
+  seed 301889: call 2: STOPPED ELSEWHERE: P at `Y: line 79: index 1 is outside a Vec of length 11`, M at `Index out of bounds panic: index 11, array size 3`
+  seed 301899: call 0: STOPPED ELSEWHERE: P at `Y: line 71: index 11 is outside a Vec of length 10`, M at `Index out of bounds panic: index 0, array size 3`
+  seed 301927: call 4: HARNESS: P stopped (Y: line 154: index 3 is outside a Vec of length 5) and M did not
+  seed 301930: call 2: STOPPED ELSEWHERE: P at `Index out of bounds panic: index 8, array size 8`, M at `Index out of bounds panic: index 134217728, array size 8`
+  seed 301936: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 9); P exited Some(0)
+  seed 301944: call 0: UNSOUND: M stopped at a check P does not have (Index out of bounds panic: index 134217728, array size 5); P exited Some(0)
+  seed 301986: call 0: HARNESS: P stopped (Y: line 96: index 7 is outside a Vec of length 36) and M did not
+  seed 301847: call 1: DIFFERENT: only P ran past 10 s
+  seed 301989: call 3: DIFFERENT: only P ran past 10 s
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test proved_checks_hold_when_the_program_runs ... FAILED
+
+failures:
+
+failures:
+    proved_checks_hold_when_the_program_runs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 122.12s
+

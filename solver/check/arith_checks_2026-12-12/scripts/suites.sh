@@ -1,0 +1,13 @@
+#!/bin/sh
+# The suites CLAUDE.md lists, one after another, each with its log, after a
+# release build (the Python suites load target/release/liby.so).
+L="$1"
+games() { echo "sober: $(pgrep -x sober >/dev/null && echo running || echo none), steam: $(pgrep -x steam >/dev/null && echo running || echo none)"; }
+echo "start $(date) $(games)" > "$L/when"
+cargo build --release > "$L/build.log" 2>&1; echo "release build exit $? $(date) $(games)" >> "$L/when"
+cargo test --no-fail-fast > "$L/root.log" 2>&1; echo "root exit $? $(date) $(games)" >> "$L/when"
+cargo test --features zk --no-fail-fast > "$L/zk.log" 2>&1; echo "zk exit $? $(date) $(games)" >> "$L/when"
+cargo test -p y-gpu > "$L/ygpu.log" 2>&1; echo "y-gpu exit $? $(date) $(games)" >> "$L/when"
+PYTHONPATH=python python3 -m unittest discover -s python/tests -p 'test_*.py' > "$L/py1.log" 2>&1; echo "python/tests exit $? $(date) $(games)" >> "$L/when"
+PYTHONPATH=python python3 -m unittest discover -s python/y_lang/tests -p 'test_*.py' > "$L/py2.log" 2>&1; echo "python/y_lang/tests exit $? $(date) $(games)" >> "$L/when"
+echo "end $(date) $(games)" >> "$L/when"
