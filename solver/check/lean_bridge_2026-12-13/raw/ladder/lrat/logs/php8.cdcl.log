@@ -1,0 +1,8 @@
+c eliminated 9 variables, 72 resolvents, 0 clauses strengthened, at 0 conflicts
+c probed 63 of 63 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 2001 conflicts
+c probed 63 of 63 candidates, 0 conflicts
+c eliminated 0 variables, 0 resolvents, 0 clauses strengthened, at 6002 conflicts
+c probed 61 of 61 candidates, 0 conflicts
+s UNSATISFIABLE
+c conflicts 7709 propagations 93947

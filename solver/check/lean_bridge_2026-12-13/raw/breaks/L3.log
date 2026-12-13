@@ -1,0 +1,72 @@
+✖ [3118/3124] Building YCert.Lrat (458ms)
+trace: .> LEAN_PATH=R/proofs/lean/.lake/packages/Cli/.lake/build/lib/lean:R/proofs/lean/.lake/packages/batteries/.lake/build/lib/lean:R/proofs/lean/.lake/packages/Qq/.lake/build/lib/lean:R/proofs/lean/.lake/packages/aesop/.lake/build/lib/lean:R/proofs/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:R/proofs/lean/.lake/packages/importGraph/.lake/build/lib/lean:R/proofs/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:R/proofs/lean/.lake/packages/plausible/.lake/build/lib/lean:R/proofs/lean/.lake/packages/mathlib/.lake/build/lib/lean:R/proofs/lean/.lake/build/lib/lean ~/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean R/proofs/lean/YCert/Lrat.lean -o R/proofs/lean/.lake/build/lib/lean/YCert/Lrat.olean -i R/proofs/lean/.lake/build/lib/lean/YCert/Lrat.ilean -c R/proofs/lean/.lake/build/ir/YCert/Lrat.c --setup R/proofs/lean/.lake/build/ir/YCert/Lrat.setup.json --json
+warning: YCert/Lrat.lean:75:10: `Int.ofNat_eq_coe` has been deprecated: Use `Int.ofNat_eq_natCast` instead
+
+Hint: Replace the deprecated name:
+  Int.ofNat_eq_c̵o̵e̵n̲a̲t̲C̲a̲s̲t̲
+warning: YCert/Lrat.lean:363:9: Variable name `db` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _db
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: YCert/Lrat.lean:363:21: Variable name `c` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _c
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: YCert/Lrat.lean:363:36: Variable name `hints` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hints
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+error: YCert/Lrat.lean:370:25: Application type mismatch: The argument
+  h
+has type
+  rup db c hints = true
+but is expected to have type
+  prop db ?m.9 ?m.10 = true
+in the application
+  prop_sound hdb ?m.11 h
+error: YCert/Lrat.lean:371:8: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+a : Nat → Bool
+db : Trie
+hdb : Trie.All (SatC a) db
+c hints : List Nat
+h : rup db c hints = true
+hns : ¬SatC a c
+⊢ Nat
+⚠ [3120/3124] Built YCert.Interval (1.4s)
+warning: YCert/Interval.lean: imports `Mathlib.Analysis.Real.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Data.Rat.Cast.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Data.Rat.Cast.Order` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Algebra.Order.Ring.Abs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Data.List.Forall2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean:780:8: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: YCert/Interval.lean:929:36: This simp argument is unused:
+  decide_eq_true_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [decides] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3121/3124] Ran YCert.Interval:irArts
+warning: YCert/Interval.lean: imports `Mathlib.Analysis.Real.Sqrt` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Data.Rat.Cast.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Data.Rat.Cast.Order` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Algebra.Order.Ring.Abs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Data.List.Forall2` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: YCert/Interval.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Some required targets logged failures:
+- YCert.Lrat
+error: build failed

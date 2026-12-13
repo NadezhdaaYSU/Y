@@ -22,6 +22,7 @@ conditions. What does not work is listed as carefully as what does.
 | **Safety checks at compile time.** `@safe` blocks, `@invariant`s discharged by Z3, interval arithmetic, exactly-once async tokens, `@ZeroDrift` exact accumulation. | Real; a check that cannot be discharged is an error, and a proof that would pass whatever it said is reported, with the lines to blame ([below](#proofs-that-check-nothing)). | [safety and verification](NOTEBOOK.md#safety-and-verification) |
 | **Interval arithmetic.** Floating-point results that are guaranteed bounds: an `Interval` holds the true real result of every operation. | Since 2026-12-12, on the CPU (LLVM, JIT; needs AVX-512) and in GPU kernels. 121,914 results per run, natively, under the JIT and on the GPU, match an exact-rational oracle bit for bit. On a degree-8 polynomial, 1.8x faster than Boost.Interval at its fastest setting (CPU); on the GPU 1.9x faster than CUDA C computing all eight products, 1.08x slower than CUDA C that picks two by sign and checks nothing. | [below](#interval-arithmetic), [manual 20.8](docs/y_language_documentation.md#208-interval-arithmetic-interval-and-tribool) |
 | **Statements proved over a box.** `prove p: forall x in [a, b], ... { lhs > rhs }` is proved at compile time by splitting the box until interval evaluation decides each piece, with a certificate that a separate exact-rational checker reads. | Since 2026-12-13, on CPU threads and the GPU. Polynomial problems from the literature (Flyspeck 4717061266, heart, caprasse, magnetism, six-hump camel) proved in 0.046 to 0.084 s each with the faster split rule (prover time); 88 of 88 FPBench-derived bounds proved; a false statement is reported false, never proved. Plain interval evaluation only: a statement that touches its bound is not proved. | [below](#proving-statements-over-a-box), [manual 20.9](docs/y_language_documentation.md#209-proving-a-statement-over-a-box-prove-blocks) |
+| **Proofs Lean checks.** A proved `prove` block becomes a Lean 4 theorem over the reals, and an UNSAT answer of Y's SAT solver the theorem that its CNF has no satisfying assignment, each checked by Lean's kernel with a checker proved correct once in Lean. | Since 2026-12-13. No `native_decide`; a gate builds each file next to its own statement and allows only the three standard axioms. Checked with a 12 GB cap: Flyspeck 4717061266 (26,590 leaves) in 269 s; up to 172,374 leaves and 3.4 MB LRAT proofs; bigger ones were killed at the cap. An UNSAT theorem is about the CNF, not yet about the QF_BV problem. | [below](#proofs-lean-checks), [manual 20.10](docs/y_language_documentation.md#2010-proofs-that-lean-checks) |
 | **Zero-knowledge circuits.** R1CS and Groth16, interoperating with circom and snarkjs, plus a circom 2.x front end. | Compiles circomlib 31/31 and circom-ecdsa 17/17. Needs `--features zk`. | [ZK backend](NOTEBOOK.md#zero-knowledge-backend-r1cs--groth16), [circom front end](docs/circom_frontend.md) |
 | **A CPU JIT** for ordinary Y host functions, embeddable from Rust, C and Python. | Real on Linux x86-64, through LLVM ORC. | [CPU JIT](docs/cpu_jit.md) |
 | **Source-level debugging** of host programs in gdb and of GPU kernels in cuda-gdb, with a `verify` command that says what is proved on each line. | Real. | [below](#debugging), [debugging](NOTEBOOK.md#debugging-y-programs) |
@@ -233,6 +234,54 @@ prove below_root: forall x in [1, 1.4142135] { x * x - 2 < 0 }
 Details: [the manual, 20.9](docs/y_language_documentation.md#209-proving-a-statement-over-a-box-prove-blocks)
 and Example 23, [known issues](docs/known_issues.md#prove-blocks),
 [the record](solver/check/prove_2026-12-13/README.md).
+
+## Proofs Lean checks
+
+A proved `prove` block can become a Lean 4 theorem, and an UNSAT answer of
+`solver/cdcl.ysu` the theorem that its CNF has no satisfying assignment.
+Lean's kernel checks each one without trusting Y, the C compiler or
+`native_decide`:
+
+```sh
+Y prog.ysu --prove-lean                  # writes prog.NAME.lean per proved block
+python3 tools/lean_gate.py prog.ysu NAME prog.NAME.lean
+python3 tools/lrat_to_lean.py f.cnf f.lrat f.lean
+python3 tools/lean_gate.py --cnf f.cnf f.lean
+```
+
+- The theorem is stated over the reals, with the expression from the Y
+  source: `theorem pos : ∀ x ∈ Set.Icc (-1 : ℝ) 2, ∀ y ∈ Set.Icc (0 : ℝ) 1,
+  let t := x * y; ((x * x) - t) + (1 : ℝ) > (0 : ℝ)`. The proof runs a checker in
+  Lean's kernel (`decide +kernel`), in exact rational interval arithmetic for
+  a box proof and by unit propagation for an LRAT proof; each checker is
+  proved correct once in `proofs/lean/YCert/` (Lean 4.36.0, Mathlib
+  v4.36.0).
+- `tools/lean_gate.py` writes the statement itself from the program (or the
+  DIMACS file), requires Lean to accept that the file proves exactly it,
+  requires `#print axioms` to list only `propext`, `Classical.choice` and
+  `Quot.sound`, refuses `sorry`, `native_decide`, `axiom` and anything else
+  Y does not write, and replays the proof with `leanchecker`.
+  `tests/lean_bridge.rs` plants each cheat and a proof of a weaker or
+  different statement, and the gate rejects each.
+- An UNSAT theorem is about the CNF: the bit-blaster `solver/bvblast.ysu` is
+  not proved, so it is not yet a theorem about the original QF_BV problem.
+- Measured (2026-12-13, Ryzen 9 9950X, 12 GB cap per check): Flyspeck
+  4717061266 (26,590 leaves) in 269 s and 4.2 GiB; 172,374 leaves in 1,299 s;
+  php8's LRAT proof (907 KB) in 239 s; a 3.4 MB LRAT proof in 946 s. A
+  303,216-leaf certificate and an 8.2 MB LRAT proof were killed at the cap.
+- Speed: Lean is much slower than Y. Flyspeck 4717061266: Y proves it in
+  0.06 s, the Python checker reads its certificate in 2.4 s, Lean checks it
+  in 269 s. Every file costs 7 to 13 s to load Lean and Mathlib; then about
+  3.4 to 10 ms per leaf, or about 270 s per MB of LRAT proof (cdcl solves
+  php8 in 0.08 s; Lean checks its proof in 239 s). The checker runs in
+  Lean's kernel, which interprets; each proof is checked twice (the build
+  and `leanchecker`, about half the time each); and a file is one Lean
+  process on one core. Checking the parts of a proof in parallel, as
+  separate files, has not been tried.
+
+Details: [the manual, 20.10](docs/y_language_documentation.md#2010-proofs-that-lean-checks),
+[known issues](docs/known_issues.md#lean-bridge),
+[the record](solver/check/lean_bridge_2026-12-13/README.md).
 
 ## Backends
 

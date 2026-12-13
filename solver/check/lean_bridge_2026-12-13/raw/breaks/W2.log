@@ -1,0 +1,54 @@
+
+running 3 tests
+test the_option_and_the_names_it_refuses ... ok
+test a_long_proof_is_checked_in_parts ... FAILED
+test proved_statements_become_lean_theorems_the_gate_accepts ... FAILED
+
+failures:
+
+---- a_long_proof_is_checked_in_parts stdout ----
+
+thread 'a_long_proof_is_checked_in_parts' (1121633) panicked at tests/lean_bridge.rs:201:5:
+lean_gate: REJECTED: lake build failed:
+error: Gen/Proof.lean:2270:50: (kernel) application type mismatch
+error: Gen/Proof.lean:2822:50: (kernel) application type mismatch
+error: Gen/Proof.lean:3382:50: Tactic `decide` proved that the proposition
+error: Gen/Proof.lean:3932:50: (kernel) application type mismatch
+error: Gen/Proof.lean:4832:72: (kernel) application type mismatch
+error: Gen/Proof.lean:5398:52: Tactic `decide` proved that the proposition
+error: Gen/Proof.lean:5716:52: (kernel) application type mismatch
+error: build failed
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- proved_statements_become_lean_theorems_the_gate_accepts stdout ----
+
+thread 'proved_statements_become_lean_theorems_the_gate_accepts' (1121634) panicked at tests/lean_bridge.rs:172:9:
+pos: lean_gate: REJECTED: lake build failed:
+error: Gen/Proof.lean:38:50: Tactic `decide` proved that the proposition
+error: build failed
+
+
+
+failures:
+    a_long_proof_is_checked_in_parts
+    proved_statements_become_lean_theorems_the_gate_accepts
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 4 filtered out; finished in 10.91s
+
+   Compiling Y-compiler v1.0.0 (R)
+warning: variable does not need to be mutable
+   --> src/prove/lean.rs:168:17
+    |
+168 |     let (mut m, mut e) = if field == 0 { (frac, -1074) } else { (frac | (1 << 52), field - 1075) };
+    |                 ----^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `Y-compiler` (lib) generated 1 warning (run `cargo fix --lib -p Y-compiler` to apply 1 suggestion)
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.42s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

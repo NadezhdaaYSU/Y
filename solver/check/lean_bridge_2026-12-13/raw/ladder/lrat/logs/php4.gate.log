@@ -1,0 +1,2 @@
+php4 rc=0 seconds=6.84 max_rss_kb=899572 cpu_s=6.87
+lean_gate: OK: Lean proves that php4.cnf has no satisfying assignment (php4.lean; lake build 2.9 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 3.4 s)

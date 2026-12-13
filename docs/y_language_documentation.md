@@ -2783,7 +2783,9 @@ greatest value, at `x = 1` and `x = 2`) but not proved: on the piece
 `[1, 1 + 2^-52]` the bound of the difference is `[-2^-52, 2^-52]`, which does
 not decide `<= 0`, and no `F64` lies inside the piece to split it. Writing
 `1.4142135` in `above_root` makes the statement false, and compiling stops
-with the piece where it fails.
+with the piece where it fails. With `--prove-lean`, each proved statement
+also becomes a Lean theorem, and `tools/lean_gate.py` accepts all four
+(§20.10).
 
 ```ysu
 // sqrt(2) lies between 1.4142135 and 1.4142136: x * x - 2 is below 0 up to
@@ -5149,6 +5151,92 @@ threads alone, because most of the time is the prover's own bookkeeping
 between rounds, on one thread. By default the GPU was never started. The
 time limit depends on the machine: a statement proved here near
 `--prove-seconds=` may stop at the limit on a slower one.
+
+### 20.10 Proofs that Lean checks
+
+A proved `prove` block (§20.9) and an UNSAT answer of the SAT solver
+`solver/cdcl.ysu` can each become a Lean 4 theorem that Lean's kernel checks
+without trusting Y, the C compiler, compiled Lean code or `native_decide`.
+
+**Setting up Lean.** Install elan, then once:
+
+```sh
+cd proofs/lean && lake exe cache get && lake build
+```
+
+`proofs/lean` pins Lean 4.36.0 and Mathlib `v4.36.0`; Mathlib's prebuilt
+files are downloaded (about 10 GB with the toolchain), and only the two
+checkers in `proofs/lean/YCert/` are compiled.
+
+**A prove block.** `Y prog.ysu --prove-lean` proves each block as before and
+also writes `prog.NAME.lean` beside the program for each proved statement:
+
+```lean
+theorem pos : ∀ x ∈ Set.Icc (-1 : ℝ) 2, ∀ y ∈ Set.Icc (0 : ℝ) 1, let t := x * y; ((x * x) - t) + 1 > 0
+```
+
+The statement is over the reals, with the numbers as written (`0.1` is the
+rational 1/10). A statement with a division or a square root also gets
+`theorem defined`: at every point of the box every divisor is not 0 and
+every square root's argument is at least 0 (Lean's `x / 0` is 0 and the
+square root of a negative number is 0, so the statement alone would say
+less than Y means). The proof re-checks Y's split tree in Lean's kernel
+(`decide +kernel`), in exact rational interval arithmetic, with a checker
+proved correct once in `proofs/lean/YCert/Interval.lean`. A long tree is
+checked in parts, each its own theorem. A variable or let named like a Lean
+keyword is written `«name»`; the names `min`, `max`, `abs`, `Real`, `Set`,
+`List`, `Rat`, `YCert`, `YProve`, `True` and `False` are refused by name with
+`--prove-lean`. `--prove-lean` takes no value and, like the other `--prove-`
+options, is refused on a program with no prove block.
+
+**An UNSAT answer.** `cdcl FORMULA.cnf PROOF.lrat` writes an LRAT proof of
+each UNSAT answer; then
+
+```sh
+python3 tools/lrat_to_lean.py FORMULA.cnf PROOF.lrat OUT.lean
+```
+
+writes `theorem unsat : ¬ ∃ a : Nat → Bool, ∀ c ∈ cnf, ∃ l ∈ c, a l.natAbs
+= decide (0 < l)`, checked by an LRAT checker that runs in the kernel and is
+proved sound once in `proofs/lean/YCert/Lrat.lean`. **The theorem is about
+the CNF.** The bit-blaster `solver/bvblast.ysu` is not proved, so for a
+CNF it wrote from a QF_BV problem this is not a theorem about that problem.
+Only RUP steps and deletions are accepted; a RAT step is refused by name.
+
+**Checking a file.** Do not trust a generated file; run the gate:
+
+```sh
+python3 tools/lean_gate.py prog.ysu NAME prog.NAME.lean
+python3 tools/lean_gate.py --cnf FORMULA.cnf OUT.lean
+```
+
+It prints `lean_gate: OK: ...` or `lean_gate: REJECTED: ` and the reason.
+It refuses any text Y does not write (`sorry`, `native_decide`, `axiom`,
+`set_option` other than five, `#` commands, attributes, and about 30 other
+words); writes the statement itself from the program (or the DIMACS file);
+builds the file with `lake build` beside a theorem that requires the file's
+proof to prove exactly that statement; requires `#print axioms` to list only
+`propext`, `Classical.choice` and `Quot.sound`; and replays the proof with
+`leanchecker`. A proof of a weaker or different statement fails the build.
+
+**Measured** (record `solver/check/lean_bridge_2026-12-13/`; one Ryzen 9
+9950X, each check alone under a 12 GB memory cap). The gate's time is the
+build and `leanchecker`'s replay, about half each.
+
+| proof | size | gate | peak memory |
+|---|---|---|---|
+| a small statement or CNF | | 7 to 13 s | 0.9 to 2.5 GiB |
+| Flyspeck 4717061266 (6 variables) | 26,590 leaves, 1.2 MB of Lean | 269 s | 4.2 GiB |
+| Motzkin `> -0.01` | 80,024 leaves, 2.4 MB | 469 s | 6.8 GiB |
+| FPBench kepler1, upper bound | 172,374 leaves, 7.4 MB | 1,299 s | 12.1 GiB |
+| FPBench 3x3 determinant, widest split | 303,216 leaves, 8.7 MB | killed at the cap | |
+| php8 (9 pigeons, 8 holes) | 907 KB of LRAT, 7,827 lemmas | 239 s | 3.4 GiB |
+| random 3-SAT, 225 variables | 3.4 MB of LRAT, 22,761 lemmas | 946 s | 7.9 GiB |
+| random 3-SAT, 240 variables | 8.2 MB of LRAT, 47,920 lemmas | killed at the cap | |
+
+With 12 GB, then, interval certificates of up to about 170,000 leaves and
+LRAT proofs of up to about 3.4 MB were checked; time and memory grow about
+linearly with the size.
 
 ---
 

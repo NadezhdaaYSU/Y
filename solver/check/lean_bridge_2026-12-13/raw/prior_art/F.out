@@ -1,0 +1,10 @@
+F rc=1 seconds=0.20 max_rss_kb=673928 cpu_s=0.18
+F.lean:31:61: error: Tactic `decide` failed to reduce
+  @decide (goF 10 (State.ofCNF cnf) proof.toList = true)
+    (instDecidableEqBool (goF 10 (State.ofCNF cnf) proof.toList) true)
+to `true` or `false`.
+
+Reduction got stuck at
+  match Assignment.ofClause (conv #[1]) with
+  | some assignment => (State.ofCNF cnf).checkPropagate assignment #[1, 2]
+  | x => pure true

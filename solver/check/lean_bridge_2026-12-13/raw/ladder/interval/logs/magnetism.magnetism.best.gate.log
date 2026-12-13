@@ -1,0 +1,2 @@
+magnetism.magnetism.best rc=0 seconds=21.20 max_rss_kb=2576796 cpu_s=22.80
+lean_gate: OK: Lean proves that prove magnetism of magnetism.ysu (magnetism.magnetism.lean; lake build 10.6 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 10.1 s)

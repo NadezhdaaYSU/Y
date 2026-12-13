@@ -1,0 +1,2 @@
+fptaylor_tests_test04_dqmom9.upper.best rc=0 seconds=59.59 max_rss_kb=3082948 cpu_s=63.30
+lean_gate: OK: Lean proves that prove upper of fptaylor_tests_test04_dqmom9.ysu (fptaylor_tests_test04_dqmom9.upper.lean; lake build 30.5 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 28.4 s)

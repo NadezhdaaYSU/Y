@@ -1,0 +1,8 @@
+6c6
+<         return e if is_num(e) else ident(e)
+---
+>         return f"({e} : ℝ)" if is_num(e) else ident(e)
+19c19
+<         return f"({lean(args[0])} ^ {int(args[1])})"
+---
+>         return f"({lean(args[0])} ^ ({int(args[1])} : ℕ))"

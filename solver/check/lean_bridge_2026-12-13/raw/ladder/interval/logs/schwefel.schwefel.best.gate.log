@@ -1,0 +1,2 @@
+schwefel.schwefel.best rc=0 seconds=9.15 max_rss_kb=2200768 cpu_s=9.92
+lean_gate: OK: Lean proves that prove schwefel of schwefel.ysu (schwefel.schwefel.lean; lake build 4.5 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 4.2 s)

@@ -1,0 +1,2 @@
+php8 rc=0 seconds=238.71 max_rss_kb=3523608 cpu_s=259.59
+lean_gate: OK: Lean proves that php8.cnf has no satisfying assignment (php8.lean; lake build 123.7 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 113.1 s)

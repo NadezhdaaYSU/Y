@@ -1,0 +1,25 @@
+
+running 1 test
+test an_unsat_answer_becomes_a_lean_theorem ... FAILED
+
+failures:
+
+---- an_unsat_answer_becomes_a_lean_theorem stdout ----
+
+thread 'an_unsat_answer_becomes_a_lean_theorem' (1241056) panicked at tests/lean_bridge.rs:440:9:
+php2: lean_gate: REJECTED: lake build failed:
+error: Gen/Proof.lean:47:18: Application type mismatch: The argument
+error: Gen/Proof.lean:44:87: unsolved goals
+error: build failed
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    an_unsat_answer_becomes_a_lean_theorem
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 5.33s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

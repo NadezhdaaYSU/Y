@@ -1,0 +1,2 @@
+fptaylor_extra_nonlin2.lower.widest rc=0 seconds=9.36 max_rss_kb=2204472 cpu_s=10.23
+lean_gate: OK: Lean proves that prove lower of fptaylor_extra_nonlin2.ysu (fptaylor_extra_nonlin2.lower.lean; lake build 4.5 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 4.3 s)

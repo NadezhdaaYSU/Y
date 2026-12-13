@@ -1,0 +1,30 @@
+
+running 3 tests
+test the_option_and_the_names_it_refuses ... ok
+test a_long_proof_is_checked_in_parts ... FAILED
+test proved_statements_become_lean_theorems_the_gate_accepts has been running for over 60 seconds
+test proved_statements_become_lean_theorems_the_gate_accepts ... ok
+
+failures:
+
+---- a_long_proof_is_checked_in_parts stdout ----
+
+thread 'a_long_proof_is_checked_in_parts' (1133726) panicked at tests/lean_bridge.rs:201:5:
+lean_gate: REJECTED: lake build failed:
+error: Gen/Proof.lean:538:50: (kernel) application type mismatch
+error: Gen/Proof.lean:5716:52: (kernel) application type mismatch
+error: build failed
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_long_proof_is_checked_in_parts
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 61.67s
+
+   Compiling Y-compiler v1.0.0 (R)
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.41s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

@@ -1,0 +1,29 @@
+
+running 3 tests
+test the_option_and_the_names_it_refuses ... ok
+test a_long_proof_is_checked_in_parts ... ok
+test proved_statements_become_lean_theorems_the_gate_accepts ... FAILED
+
+failures:
+
+---- proved_statements_become_lean_theorems_the_gate_accepts stdout ----
+
+thread 'proved_statements_become_lean_theorems_the_gate_accepts' (1144839) panicked at tests/lean_bridge.rs:172:9:
+pos: lean_gate: REJECTED: lake build failed:
+error: Gen/Proof.lean:38:50: Tactic `decide` proved that the proposition
+error: Gen/Proof.lean:53:2: Type mismatch
+error: build failed
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    proved_statements_become_lean_theorems_the_gate_accepts
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 21.18s
+
+   Compiling Y-compiler v1.0.0 (R)
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

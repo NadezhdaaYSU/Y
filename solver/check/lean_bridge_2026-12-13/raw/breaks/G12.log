@@ -1,0 +1,22 @@
+
+running 1 test
+test an_unsat_answer_becomes_a_lean_theorem ... FAILED
+
+failures:
+
+---- an_unsat_answer_becomes_a_lean_theorem stdout ----
+
+thread 'an_unsat_answer_becomes_a_lean_theorem' (1243046) panicked at tests/lean_bridge.rs:447:5:
+lean_gate: OK: Lean proves that php3.cnf has no satisfying assignment (more.lean; lake build 3.1 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed the proof)
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    an_unsat_answer_becomes_a_lean_theorem
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 56.42s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

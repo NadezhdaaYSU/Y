@@ -1,0 +1,19 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+
+running 7 tests
+test the_option_and_the_names_it_refuses ... ok
+test a_long_proof_is_checked_in_parts ... ok
+test a_weaker_or_different_statement_is_rejected has been running for over 60 seconds
+test an_unsat_answer_becomes_a_lean_theorem has been running for over 60 seconds
+test proved_statements_become_lean_theorems_the_gate_accepts has been running for over 60 seconds
+test the_gate_catches_each_planted_cheat has been running for over 60 seconds
+test the_text_check_refuses_what_y_does_not_write has been running for over 60 seconds
+test the_text_check_refuses_what_y_does_not_write ... ok
+test an_unsat_answer_becomes_a_lean_theorem ... ok
+test proved_statements_become_lean_theorems_the_gate_accepts ... ok
+test a_weaker_or_different_statement_is_rejected ... ok
+test the_gate_catches_each_planted_cheat ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 239.30s
+

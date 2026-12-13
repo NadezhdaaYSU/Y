@@ -1,0 +1,2 @@
+r3_225_1013_1 rc=0 seconds=946.10 max_rss_kb=8267980 cpu_s=1026.05
+lean_gate: OK: Lean proves that r3_225_1013_1.cnf has no satisfying assignment (r3_225_1013_1.lean; lake build 508.5 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 433.5 s)

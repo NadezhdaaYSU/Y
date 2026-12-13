@@ -1,0 +1,2 @@
+rosa_sine.lower.best rc=0 seconds=9.16 max_rss_kb=2203656 cpu_s=10.07
+lean_gate: OK: Lean proves that prove lower of rosa_sine.ysu (rosa_sine.lower.lean; lake build 4.4 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 4.2 s)

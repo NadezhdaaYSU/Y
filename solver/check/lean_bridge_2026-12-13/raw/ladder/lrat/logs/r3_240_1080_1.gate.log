@@ -1,0 +1,4 @@
+r3_240_1080_1 rc=1 seconds=156.99 max_rss_kb=12671448 cpu_s=300.61
+lean_gate: REJECTED: lake build failed:
+error: Lean exited with code 137
+error: build failed

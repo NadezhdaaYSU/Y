@@ -1,0 +1,43 @@
+Running unittests src/lib.rs (target/debug/deps/y-7cdd9ac756901c73)
+test result: ok. 277 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+Running unittests src/main.rs (target/debug/deps/Y-6f562ac4bfa53152)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running unittests src/bin/autotune_verify.rs (target/debug/deps/autotune_verify-a641ad6d672e097c)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running unittests src/ypm.rs (target/debug/deps/ypm-37dd7084ec9d8ff0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running unittests src/ysu_gpu_probe.rs (target/debug/deps/ysu_gpu_probe-12091a399b755b7f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/adaptive_jit_ffi_gpu.rs (target/debug/deps/adaptive_jit_ffi_gpu-f31afd19ab46b0e1)
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/adaptive_jit_gpu.rs (target/debug/deps/adaptive_jit_gpu-03e458306c247c77)
+test result: ok. 0 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/adaptive_jit_screening_gpu.rs (target/debug/deps/adaptive_jit_screening_gpu-c872353fb6ec26da)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/args_and_files.rs (target/debug/deps/args_and_files-6295d4a690a528d4)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+Running tests/attention_certificate.rs (target/debug/deps/attention_certificate-c5889e89f8de6b84)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 123.04s
+Running tests/attention_kfix_is_checked_at_launch.rs (target/debug/deps/attention_kfix_is_checked_at_launch-fc29ce0d9dc28aac)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.46s
+Running tests/attention_quantization_error.rs (target/debug/deps/attention_quantization_error-877310ebea57d210)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+Running tests/avx512_probes_agree.rs (target/debug/deps/avx512_probes_agree-5e979a643dd0b24e)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+Running tests/backend_differential.rs (target/debug/deps/backend_differential-dfaca5ec99928aff)
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.97s
+Running tests/backend_function_state.rs (target/debug/deps/backend_function_state-fc579d93469ea574)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-b86f77d3f5237404)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.87s
+Running tests/bit_reinterpretation.rs (target/debug/deps/bit_reinterpretation-34541f6c8d994d19)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+Running tests/bitwise_index_bounds.rs (target/debug/deps/bitwise_index_bounds-16b1bd22353c38bc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+Running tests/bounds_control_flow.rs (target/debug/deps/bounds_control_flow-2be5e7a37bc79e70)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/bounds_enforcement.rs (target/debug/deps/bounds_enforcement-7066f5189f72ddfd)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+Running tests/bounds_runtime_check.rs (target/debug/deps/bounds_runtime_check-12f8575011e21304)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s
+Running tests/build_is_warning_free.rs (target/debug/deps/build_is_warning_free-cec4629ea3f69428)

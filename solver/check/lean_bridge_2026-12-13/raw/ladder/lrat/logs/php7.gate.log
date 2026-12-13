@@ -1,0 +1,2 @@
+php7 rc=0 seconds=53.76 max_rss_kb=1847488 cpu_s=58.38
+lean_gate: OK: Lean proves that php7.cnf has no satisfying assignment (php7.lean; lake build 27.5 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 25.6 s)

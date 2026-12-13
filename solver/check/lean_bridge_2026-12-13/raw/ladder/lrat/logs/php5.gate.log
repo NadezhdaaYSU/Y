@@ -1,0 +1,2 @@
+php5 rc=0 seconds=8.29 max_rss_kb=899724 cpu_s=8.30
+lean_gate: OK: Lean proves that php5.cnf has no satisfying assignment (php5.lean; lake build 3.8 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 4.0 s)

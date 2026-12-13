@@ -1,0 +1,2 @@
+rosa_turbine2.upper.widest rc=0 seconds=11.38 max_rss_kb=2307364 cpu_s=12.53
+lean_gate: OK: Lean proves that prove upper of rosa_turbine2.ysu (rosa_turbine2.upper.lean; lake build 5.5 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 5.4 s)

@@ -1,0 +1,2 @@
+flyspeck_4717061266.delta.best rc=0 seconds=268.79 max_rss_kb=4385356 cpu_s=284.43
+lean_gate: OK: Lean proves that prove delta of flyspeck_4717061266.ysu (flyspeck_4717061266.delta.lean; lake build 140.1 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 127.7 s)

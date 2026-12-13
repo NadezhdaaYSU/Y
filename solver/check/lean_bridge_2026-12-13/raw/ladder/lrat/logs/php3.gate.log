@@ -1,0 +1,2 @@
+php3 rc=0 seconds=6.69 max_rss_kb=897716 cpu_s=6.71
+lean_gate: OK: Lean proves that php3.cnf has no satisfying assignment (php3.lean; lake build 2.9 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 3.4 s)

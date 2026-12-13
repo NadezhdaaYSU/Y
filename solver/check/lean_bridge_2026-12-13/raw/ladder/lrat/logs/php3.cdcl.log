@@ -1,0 +1,4 @@
+c eliminated 10 variables, 34 resolvents, 12 clauses strengthened, at 0 conflicts
+c probed 0 of 0 candidates, 0 conflicts
+s UNSATISFIABLE
+c conflicts 2 propagations 82

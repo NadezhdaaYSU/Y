@@ -1,0 +1,79 @@
+
+running 3 tests
+test proved_statements_become_lean_theorems_the_gate_accepts ... FAILED
+test the_option_and_the_names_it_refuses ... ok
+test a_long_proof_is_checked_in_parts ... FAILED
+
+failures:
+
+---- proved_statements_become_lean_theorems_the_gate_accepts stdout ----
+
+thread 'proved_statements_become_lean_theorems_the_gate_accepts' (1153669) panicked at tests/lean_bridge.rs:164:5:
+-- prove frac of p.ysu, as a Lean theorem, written by Y (--prove-lean).
+-- Check it with: python3 tools/lean_gate.py p.ysu frac THIS_FILE
+import YCert.Interval
+
+set_option autoImplicit false
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+set_option linter.unusedSimpArgs false
+
+namespace YProve
+namespace frac
+open YCert
+
+noncomputable def prog : Prog where
+  lets := []
+  lhs := (.div (.const 1) (.var 0))
+  rhs := (.const 0.4)
+  rel := .gt
+
+noncomputable def dom : List (ℚ × ℚ) := [(1, 2)]
+
+noncomputable def lo0 : Q := Q.ofRat (1 : ℚ)
+noncomputable def hi0 : Q := Q.ofRat (2 : ℚ)
+
+noncomputable def b0 : List I := rootBox dom
+noncomputable def c0 : List Tok := [
+  .L []]
+theorem part0 : partOk prog b0 c0 [] = true := by decide +kernel
+theorem h0 : Holds prog [b0] := partOk_sound part0 (holds_nil prog)
+
+/-- Lean's kernel has checked every part. -/
+theorem root : Holds prog [rootBox dom] := h0
+
+end frac
+
+theorem frac : ∀ x ∈ Set.Icc (1 : ℝ) 2, 1 / x > 0.4 := by
+  intro x «h 0»
+  have «the check» := (YCert.holds_start YProve.frac.root [x]
+    (.cons (YCert.inR_of_mem (by norm_num) (by norm_num) «h 0») .nil)).1
+  simp only [YProve.frac.prog, YCert.Prog.holds, YCert.letVals, YCert.E.eval, YCert.Rel.holds,
+    List.getD_cons_zero, List.getD_cons_succ, List.nil_append, List.cons_append,
+    Rat.cast_ofScientific, Rat.cast_ofNat, Rat.cast_zero, Rat.cast_one] at «the check»
+  exact «the check»
+
+end YProve
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_long_proof_is_checked_in_parts stdout ----
+
+thread 'a_long_proof_is_checked_in_parts' (1153668) panicked at tests/lean_bridge.rs:201:5:
+lean_gate: REJECTED: lake build failed:
+error: Gen/Check.lean:5:47: Unknown constant `YProve.upper.defined`
+error: build failed
+
+
+
+failures:
+    a_long_proof_is_checked_in_parts
+    proved_statements_become_lean_theorems_the_gate_accepts
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 4 filtered out; finished in 8.92s
+
+   Compiling Y-compiler v1.0.0 (R)
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.40s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

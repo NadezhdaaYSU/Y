@@ -1,0 +1,2 @@
+php6 rc=0 seconds=16.51 max_rss_kb=1248712 cpu_s=17.19
+lean_gate: OK: Lean proves that php6.cnf has no satisfying assignment (php6.lean; lake build 8.3 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 7.7 s)

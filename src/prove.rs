@@ -35,6 +35,8 @@
 //! certificate in exact rational arithmetic.
 
 use crate::ast::{Item, ProveDecl, ProveExpr, ProveRel, Program};
+
+pub mod lean;
 use std::collections::HashMap;
 use std::io::Write;
 use std::sync::Mutex;
@@ -74,6 +76,8 @@ pub struct Options {
     /// CPU threads; 0 for one per hardware thread.
     pub threads: usize,
     pub split: Split,
+    /// Also write each proved statement as a Lean theorem (`--prove-lean`).
+    pub lean: bool,
 }
 
 /// Which side of a piece is split.
@@ -88,7 +92,7 @@ pub enum Split {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { limits: Limits::default(), devices: None, threads: 0, split: Split::Best }
+        Options { limits: Limits::default(), devices: None, threads: 0, split: Split::Best, lean: false }
     }
 }
 
@@ -98,6 +102,14 @@ pub fn options_from_args(args: &[String]) -> Result<(Options, Vec<String>), Stri
     let mut given = Vec::new();
     for a in args {
         let Some(rest) = a.strip_prefix("--prove-") else { continue };
+        if rest == "lean" {
+            o.lean = true;
+            given.push(a.clone());
+            continue;
+        }
+        if rest.starts_with("lean=") {
+            return Err(format!("{a}: --prove-lean takes no value"));
+        }
         let Some((key, value)) = rest.split_once('=') else {
             return Err(format!("{a}: write it as --prove-{rest}=VALUE"));
         };
@@ -137,7 +149,8 @@ pub fn options_from_args(args: &[String]) -> Result<(Options, Vec<String>), Stri
             _ => {
                 return Err(format!(
                     "{a}: unknown; the prove options are --prove-depth=, --prove-boxes=, \
-                     --prove-seconds=, --prove-on=, --prove-threads= and --prove-split="
+                     --prove-seconds=, --prove-on=, --prove-threads=, --prove-split= and \
+                     --prove-lean"
                 ))
             }
         }
@@ -1088,6 +1101,8 @@ pub struct Report {
     pub end_line: usize,
     pub statement: String,
     pub certificate: std::path::PathBuf,
+    /// The Lean file, with `--prove-lean`.
+    pub lean: Option<std::path::PathBuf>,
     pub proof: Proof,
 }
 
@@ -1155,6 +1170,12 @@ pub fn run_program(
                 continue;
             }
         };
+        if o.lean {
+            if let Err(e) = lean::check_names(&d) {
+                errors.push(e);
+                continue;
+            }
+        }
         match prove(&p, o) {
             Ok(proof) => {
                 let stem = source.file_stem().map_or("program".into(), |s| s.to_string_lossy().into_owned());
@@ -1175,12 +1196,36 @@ pub fn run_program(
                     ));
                     continue;
                 }
+                let mut lean_path = None;
+                if o.lean {
+                    let path = source.with_file_name(format!("{stem}.{}.lean", p.name));
+                    let tmp = source.with_file_name(format!(".{stem}.{}.lean.part", p.name));
+                    let program = source.file_name().map_or("program".into(), |s| s.to_string_lossy().into_owned());
+                    let written = (|| -> std::io::Result<()> {
+                        let f = std::fs::File::create(&tmp)?;
+                        let mut w = std::io::BufWriter::new(f);
+                        lean::write_lean(&d, &p, &proof, &program, &mut w)?;
+                        w.flush()?;
+                        drop(w);
+                        std::fs::rename(&tmp, &path)
+                    })();
+                    if let Err(e) = written {
+                        let _ = std::fs::remove_file(&tmp);
+                        errors.push(format!(
+                            "Line {}: prove {}: proved, but its Lean file could not be written to {}: {e}",
+                            p.line, p.name, path.display()
+                        ));
+                        continue;
+                    }
+                    lean_path = Some(path);
+                }
                 reports.push(Report {
                     name: p.name.clone(),
                     line: p.line,
                     end_line: d.end_line,
                     statement: p.text.join("; "),
                     certificate: path,
+                    lean: lean_path,
                     proof,
                 });
             }

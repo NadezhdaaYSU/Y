@@ -100,6 +100,37 @@ source; each entry there now carries its status. What is still open:
   `l / 2 + h / 2` is not strictly inside) was never reached in a search of
   8,772,708 pairs, so no test covers it.
 
+### Lean bridge
+
+`--prove-lean`, `tools/lrat_to_lean.py` and `tools/lean_gate.py` arrived on
+2026-12-13 (manual 20.10, record `solver/check/lean_bridge_2026-12-13/`).
+What they do not do yet:
+
+- **An UNSAT theorem is about the CNF.** `solver/bvblast.ysu` is not proved,
+  so a CNF it wrote for a QF_BV problem gives no theorem about that problem.
+- **Size.** With a 12 GB memory cap, Lean checked interval certificates of
+  up to 172,374 leaves (a 7.4 MB Lean file, 1,299 s) and LRAT proofs of up
+  to 3.4 MB (946 s); 303,216 leaves and an 8.2 MB LRAT proof were killed at
+  the cap. Time and memory grow about linearly with the size, and each
+  proof is checked twice (the build and `leanchecker`).
+- **Speed.** Lean is far slower than Y and than the Python checker:
+  Flyspeck 4717061266 takes 0.06 s to prove, 2.4 s for `tools/ycert_check.py`
+  and 269 s for the gate. Each file costs 7 to 13 s to load Lean and
+  Mathlib, then about 3.4 to 10 ms per leaf or 30 to 42 ms per LRAT lemma.
+  One Lean process checks a whole file on one core; checking parts in
+  parallel as separate files has not been tried.
+- RUP steps only: an LRAT proof with a RAT step is refused by the converter
+  (cdcl writes none).
+- The gate's statement comes from its own reading of the program (the parser
+  of `tools/ycert_check.py`) and of the DIMACS file; those readers, Python,
+  Lean's kernel and Mathlib's definitions of the reals are trusted.
+- `#print axioms` sees only what a theorem uses. A `native_decide` elsewhere
+  in a file is caught by the gate's text check alone, which refuses the word
+  anywhere outside comments.
+- Lean must be set up (`cd proofs/lean && lake exe cache get && lake build`;
+  about 10 GB with the toolchain). Without it the tests that run Lean print
+  SKIPPED and pass, unless `Y_REQUIRE_LEAN=1`.
+
 ### Checked by name only
 
 - The self-hosted type checker (`self_hosted/type_checker.ysu`) still checks

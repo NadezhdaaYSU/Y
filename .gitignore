@@ -90,6 +90,14 @@ tools/ptxas_tval/**/*.cubin
 # came from, and a committed copy would outlive the program it certifies.
 *.ycert
 
+# The same statement as a Lean theorem (--prove-lean), written beside the
+# program as <program>.<name>.lean, through a partial file renamed when
+# complete. Generated like the certificate: tools/lean_gate.py checks one
+# against the program. (The proof library's own files, proofs/lean/*.lean,
+# have one dot and are not matched.)
+*.*.lean
+*.lean.part
+
 # The Python JIT's disk cache. `y_lang.compiler.get_cache_dir` puts it in
 # `.ysu/cache/` under the CURRENT directory, and since `python/` moved inside
 # the cargo project the documented test commands run from the repo root - so
@@ -103,3 +111,9 @@ python/*.egg-info/
 
 # Wheels built by the commands in python/README.md and tools/wheel_glibc228/.
 /dist/
+
+# The Lean project's build folder (proofs/lean): Mathlib's sources and its
+# downloaded build (several GB) and our own build. `lake update` (or
+# `lake exe cache get`) in proofs/lean fetches it again, at the revisions
+# pinned by lake-manifest.json and lean-toolchain.
+proofs/lean/.lake/

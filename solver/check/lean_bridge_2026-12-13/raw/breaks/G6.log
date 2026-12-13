@@ -1,0 +1,37 @@
+
+running 4 tests
+test a_weaker_or_different_statement_is_rejected ... FAILED
+test proved_statements_become_lean_theorems_the_gate_accepts ... FAILED
+test the_text_check_refuses_what_y_does_not_write ... ok
+test the_gate_catches_each_planted_cheat has been running for over 60 seconds
+test the_gate_catches_each_planted_cheat ... ok
+
+failures:
+
+---- a_weaker_or_different_statement_is_rejected stdout ----
+
+thread 'a_weaker_or_different_statement_is_rejected' (1206871) panicked at tests/lean_bridge.rs:316:9:
+>= for >: the twin's own statement: lean_gate: REJECTED: lake build failed:
+error: Gen/Check.lean:4:41: Type mismatch
+error: build failed
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- proved_statements_become_lean_theorems_the_gate_accepts stdout ----
+
+thread 'proved_statements_become_lean_theorems_the_gate_accepts' (1206872) panicked at tests/lean_bridge.rs:172:9:
+mixed: lean_gate: REJECTED: lake build failed:
+error: Gen/Check.lean:4:41: Type mismatch
+error: build failed
+
+
+
+failures:
+    a_weaker_or_different_statement_is_rejected
+    proved_statements_become_lean_theorems_the_gate_accepts
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 3 filtered out; finished in 67.89s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

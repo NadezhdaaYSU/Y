@@ -1,0 +1,82 @@
+
+running 3 tests
+test proved_statements_become_lean_theorems_the_gate_accepts ... FAILED
+test the_option_and_the_names_it_refuses ... ok
+test a_long_proof_is_checked_in_parts ... ok
+
+failures:
+
+---- proved_statements_become_lean_theorems_the_gate_accepts stdout ----
+
+thread 'proved_statements_become_lean_theorems_the_gate_accepts' (1127291) panicked at tests/lean_bridge.rs:162:5:
+-- prove mixed of p.ysu, as a Lean theorem, written by Y (--prove-lean).
+-- Check it with: python3 tools/lean_gate.py p.ysu mixed THIS_FILE
+import YCert.Interval
+
+set_option autoImplicit false
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+set_option linter.unusedSimpArgs false
+
+namespace YProve
+namespace mixed
+open YCert
+
+noncomputable def prog : Prog where
+  lets := [(.sqrt (.add (.var 0) (.const 1)))]
+  lhs := (.sub (.add (.div (.letv 0) (.sub (.var 1) (.const 1))) (.mul (.abs (.var 1)) (.square (.var 0)))) (.pow (.var 1) 3))
+  rhs := (.neg (.const 10))
+  rel := .ge
+
+noncomputable def dom : List (ℚ × ℚ) := [(0.5, 3), (-2, -0.25)]
+
+noncomputable def lo0 : Q := Q.ofRat (0.5 : ℚ)
+noncomputable def hi0 : Q := Q.ofRat (3 : ℚ)
+noncomputable def lo1 : Q := Q.ofRat (-2 : ℚ)
+noncomputable def hi1 : Q := Q.ofRat (-0.25 : ℚ)
+
+noncomputable def b0 : List I := rootBox dom
+noncomputable def c0 : List Tok := [
+  .L [((dp 2757880273211543 51), (dP 1 1))]]
+theorem part0 : partOk prog b0 c0 [] = true := by decide +kernel
+theorem h0 : Holds prog [b0] := partOk_sound part0 (holds_nil prog)
+
+/-- Lean's kernel has checked every part. -/
+theorem root : Holds prog [rootBox dom] := h0
+
+/-- Every divisor is not 0 and every square root's argument is at least 0. -/
+theorem defined : ∀ x ∈ Set.Icc (0.5 : ℝ) 3, ∀ y ∈ Set.Icc (-2 : ℝ) (-0.25), let r := Real.sqrt (x + 1); y - 1 ≠ 0 := by
+  intro x «h 0» y «h 1»
+  have «the check» := (YCert.holds_start YProve.mixed.root [x, y]
+    (.cons (YCert.inR_of_mem (by norm_num) (by norm_num) «h 0») (.cons (YCert.inR_of_mem (by norm_num) (by norm_num) «h 1») .nil))).2
+  simp only [YProve.mixed.prog, YCert.Prog.defined, YCert.letsOk, YCert.E.ok, YCert.letVals, YCert.E.eval,
+    List.getD_cons_zero, List.getD_cons_succ, List.nil_append, List.cons_append,
+    Rat.cast_ofScientific, Rat.cast_ofNat, Rat.cast_zero, Rat.cast_one, true_and, and_true, and_assoc] at «the check»
+  exact «the check»
+
+end mixed
+
+theorem mixed : ∀ x ∈ Set.Icc (0.5 : ℝ) 3, ∀ y ∈ Set.Icc (-2 : ℝ) (-0.25), let r := Real.sqrt (x + 1); ((r / (y - 1)) + ((|y|) * (x ^ 2))) - (y ^ 3) ≥ -10 := by
+  intro x «h 0» y «h 1»
+  have «the check» := (YCert.holds_start YProve.mixed.root [x, y]
+    (.cons (YCert.inR_of_mem (by norm_num) (by norm_num) «h 0») (.cons (YCert.inR_of_mem (by norm_num) (by norm_num) «h 1») .nil))).1
+  simp only [YProve.mixed.prog, YCert.Prog.holds, YCert.letVals, YCert.E.eval, YCert.Rel.holds,
+    List.getD_cons_zero, List.getD_cons_succ, List.nil_append, List.cons_append,
+    Rat.cast_ofScientific, Rat.cast_ofNat, Rat.cast_zero, Rat.cast_one] at «the check»
+  exact «the check»
+
+end YProve
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    proved_statements_become_lean_theorems_the_gate_accepts
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 17.74s
+
+   Compiling Y-compiler v1.0.0 (R)
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.70s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

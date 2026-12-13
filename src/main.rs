@@ -1376,9 +1376,12 @@ fn main() {
         for r in &reports {
             let p = &r.proof;
             let cert = r.certificate.file_name().map_or(String::new(), |n| n.to_string_lossy().into_owned());
+            let lean = r.lean.as_ref().and_then(|l| l.file_name()).map_or(String::new(), |n| {
+                format!("; Lean theorem {}", n.to_string_lossy())
+            });
             println!(
-                "      -> prove {}: proved: {} pieces evaluated, {} leaves, depth {}, {:.3} s (on the CPU: {}, on the GPU: {}); certificate {}",
-                r.name, p.boxes, p.leaves, p.depth, p.seconds, p.on_cpu, p.on_gpu, cert
+                "      -> prove {}: proved: {} pieces evaluated, {} leaves, depth {}, {:.3} s (on the CPU: {}, on the GPU: {}); certificate {}{}",
+                r.name, p.boxes, p.leaves, p.depth, p.seconds, p.on_cpu, p.on_gpu, cert, lean
             );
             prove_facts.push(y::guarantees::Fact {
                 item: format!("prove {}", r.name),

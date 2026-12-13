@@ -1,0 +1,17 @@
+kind,problem,statement,split,size_label,size,source_bytes,lean_bytes,lean_sha256,parts,make_s,gate_rc,gate_s,lake_build_s,leanchecker_s,max_rss_kb,cpu_s,result,when,sober,steam
+interval,schwefel,schwefel,best,leaves,1,434,2234,27636ed926faacb761644a0c760b65ee76f8e081f509ff61fecfd3f6b27778cc,1,0.05,0,9.15,4.5,4.2,2200768,9.92,OK,2026-12-13 22:45:52,running,running
+interval,rosa_sine,lower,best,leaves,23,1887,3596,b58647023c1f4740b6c72c58ce35b4427f6c71fff8eeab61a53592576096abf2,1,0.09,0,9.16,4.4,4.2,2203656,10.07,OK,2026-12-13 22:46:01,running,running
+interval,fptaylor_extra_nonlin2,lower,widest,leaves,157,10809,9152,ea193f2281a65efe0fcd73c94ada9b597fcb284aab94fcfc69ac2620104af092,1,0.13,0,9.36,4.5,4.3,2204472,10.23,OK,2026-12-13 22:46:11,running,running
+interval,rosa_jetengine,lower,best,leaves,245,14001,10374,8c5f511a1134cb497813b7d7590240403d71320e754f5d1aa35dc81f0a71bdb8,1,0.12,0,12.92,6.3,6.1,2658592,13.91,OK,2026-12-13 22:46:20,running,running
+interval,rosa_turbine2,upper,widest,leaves,677,46598,31079,9fba6a13d88287835e8dec6291b32a2bf69807cc791a6cda41f2ec2b27c8d796,3,0.08,0,11.38,5.5,5.4,2307364,12.53,OK,2026-12-13 22:46:33,running,running
+interval,magnetism,magnetism,best,leaves,1428,77325,48200,10f46cfaf7da2c81b569a6040e5921394e8ffbec81719e8931dea50b4fe09e53,6,0.07,0,21.20,10.6,10.1,2576796,22.80,OK,2026-12-13 22:46:45,running,running
+interval,fptaylor_tests_test05_nonlin1_r4,upper,widest,leaves,2818,185084,122573,3827458159ac7491d36cd20e468e60281682f457c11f2281f7cf8991de870e97,10,0.07,0,17.57,8.7,8.3,2457156,19.92,OK,2026-12-13 22:47:06,running,running
+interval,fptaylor_tests_test04_dqmom9,upper,best,leaves,5432,389046,240266,adb47ca548227ee77091fa2a8d0ab4b0bd35e8f1a6ee5d7eb0c4021b78b052ca,18,0.16,0,59.59,30.5,28.4,3082948,63.30,OK,2026-12-13 22:47:24,running,running
+interval,heart,heart,best,leaves,5783,364053,241208,c6b346b537fffed5a4095eca28ba98cac4b2e5c628e3a5428cddda1ec9cc4b2e,20,0.10,0,77.29,39.9,36.8,3125288,80.90,OK,2026-12-13 22:48:24,running,running
+interval,flyspeck_4717061266,delta,best,leaves,26590,1826813,1154784,617454a876d003fce9bcc0666e4197487eaea893c18586f7ca08bddd8a8cf748,81,0.10,0,268.79,140.1,127.7,4385356,284.43,OK,2026-12-13 22:49:41,running,running
+interval,motzkin_margin,motzkin,best,leaves,80024,4436312,2368256,587ce158bf44364acbdae70d2f091bb251063ee2610a601dd4b46b8117f88eba,247,0.09,0,468.76,245.8,221.5,7082888,517.46,OK,2026-12-13 22:54:10,running,running
+interval,daisy_matrixdeterminant,upper,best,leaves,84688,2800081,2419352,13db5467b8d654dbf7eb3892cf337875d7bc6cbfc2dd3f5d58498a55230bdfe8,241,0.24,0,541.38,283.4,256.4,7387292,592.89,OK,2026-12-13 23:01:59,running,running
+interval,fptaylor_extra_nonlin2,upper,best,leaves,127244,8429637,5472295,f57a34b104f24eb2c874524e3b66786d453d00afcd038c9342c34695bdc76600,441,0.14,0,434.91,230.0,202.3,9606604,519.59,OK,2026-12-13 23:11:01,running,running
+interval,caprasse,caprasse,best,leaves,169512,8659180,5382877,c742f245c4f29cb12b48a90241df6c5a73adc6faaeb932df0c850d1431ee202b,507,0.18,0,1898.11,1005.0,890.4,12621040,2007.64,OK,2026-12-13 23:18:16,running,running
+interval,fptaylor_real2float_kepler1,upper,best,leaves,172374,11957658,7409381,53a4707ab15498bbfa1d391104eccf51ca8768bb53267a6f6a50cce14d0f07e9,529,0.19,0,1299.12,682.1,612.3,12696880,1411.82,OK,2026-12-13 23:49:54,none,running
+interval,daisy_matrixdeterminant,upper,widest,leaves,303216,10080361,8709656,9ed00860f6cb67a193d3c47fce0582e95f03d2a8e7e05966f50f3249cc7eaeff,985,0.45,1,93.33,,,14305456,189.63,REJECTED: lake build failed:,2026-12-14 00:11:34,none,running

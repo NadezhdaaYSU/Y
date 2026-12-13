@@ -1,0 +1,8 @@
+T rc=1 seconds=0.32 max_rss_kb=666984 cpu_s=0.19
+T.lean:16:51: error: Tactic `decide` failed to reduce
+  @decide (check proof cnf = true) (instDecidableEqBool (check proof cnf) true)
+to `true` or `false`.
+
+Reduction got stuck at
+  Std.Tactic.BVDecide.LRAT.Internal.check.go✝ (Internal.State.ofCNF cnf) proof 0
+'t' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

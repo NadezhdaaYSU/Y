@@ -1,0 +1,45 @@
+W1	CAUGHT	14s	a dyadic's sign flipped	a_long_proof_is_checked_in_parts,proved_statements_become_lean_theorems_the_gate_accepts
+W2	CAUGHT	12s	a dyadic's exponent not adjusted for the zeros shifted out	a_long_proof_is_checked_in_parts,proved_statements_become_lean_theorems_the_gate_accepts
+W3	CAUGHT	23s	prog's relation >= where the statement says >	proved_statements_become_lean_theorems_the_gate_accepts
+W4	CAUGHT	31s	square(x) stated as x * x	proved_statements_become_lean_theorems_the_gate_accepts
+W5	CAUGHT	19s	the square root's condition left out of `defined`	proved_statements_become_lean_theorems_the_gate_accepts
+W6	CAUGHT	64s	the parts left to others in preorder, not last first	a_long_proof_is_checked_in_parts
+W7	CAUGHT	63s	a part's box with the domain's high end for its low end	a_long_proof_is_checked_in_parts
+W8	CAUGHT	62s	the upper half's box the lower half's	a_long_proof_is_checked_in_parts
+W9	CAUGHT	32s	a square root's bound written high end first	proved_statements_become_lean_theorems_the_gate_accepts
+W10	CAUGHT	23s	prog's + written as -	proved_statements_become_lean_theorems_the_gate_accepts
+W11	CAUGHT	31s	a negative high end of the domain without parentheses	proved_statements_become_lean_theorems_the_gate_accepts
+W12	CAUGHT	72s	a variable named Real no longer refused	the_option_and_the_names_it_refuses
+W13	CAUGHT	10s	`defined` written only for two conditions or more	proved_statements_become_lean_theorems_the_gate_accepts,a_long_proof_is_checked_in_parts
+W14	CAUGHT	19s	a Lean keyword as a name not written «name»	proved_statements_become_lean_theorems_the_gate_accepts
+W15	CAUGHT	55s	the tree never cut into parts	a_long_proof_is_checked_in_parts
+W16	CAUGHT	2s	--prove-lean writes nothing	a_long_proof_is_checked_in_parts,proved_statements_become_lean_theorems_the_gate_accepts,the_option_and_the_names_it_refuses
+W17	CAUGHT	72s	--prove-lean=VALUE not refused as taking no value	the_option_and_the_names_it_refuses
+W18	CAUGHT	19s	the report does not name the Lean file	proved_statements_become_lean_theorems_the_gate_accepts
+W19	CAUGHT	31s	unary minus dropped from the statement	proved_statements_become_lean_theorems_the_gate_accepts
+W20	CAUGHT	19s	`defined`'s conditions in another order	proved_statements_become_lean_theorems_the_gate_accepts
+G1	CAUGHT	146s	sorryAx allowed	the_gate_catches_each_planted_cheat
+G2	CAUGHT	99s	leanchecker not run	the_gate_catches_each_planted_cheat
+G3	CAUGHT	126s	leanchecker run on the checks only, not the proof	the_gate_catches_each_planted_cheat
+G4	CAUGHT	132s	the text check lets sorry through	the_gate_catches_each_planted_cheat
+G5	CAUGHT	158s	`defined` not required	a_weaker_or_different_statement_is_rejected
+G6	CAUGHT	68s	the gate states >= as >	a_weaker_or_different_statement_is_rejected,proved_statements_become_lean_theorems_the_gate_accepts
+G7	CAUGHT	59s	the proof's statement not compared	a_weaker_or_different_statement_is_rejected,proved_statements_become_lean_theorems_the_gate_accepts,the_gate_catches_each_planted_cheat
+G8	MISSED	53s	the CNF the proof states not compared with the file's	
+G9	CAUGHT	151s	the text check lets any command through	the_text_check_refuses_what_y_does_not_write
+G10	CAUGHT	158s	the text check lets # commands through	the_text_check_refuses_what_y_does_not_write
+G11	CAUGHT	18s	the axioms line misread	a_weaker_or_different_statement_is_rejected,proved_statements_become_lean_theorems_the_gate_accepts,the_gate_catches_each_planted_cheat,the_text_check_refuses_what_y_does_not_write
+C1	CAUGHT	2s	a RAT step not refused	an_unsat_answer_becomes_a_lean_theorem
+C2	CAUGHT	63s	a clause last used at a part's first step not passed to it	an_unsat_answer_becomes_a_lean_theorem
+C3	MISSED	58s	deletions ignored when passing clauses between parts	
+C4	CAUGHT	5s	a literal's code with the sign flipped	an_unsat_answer_becomes_a_lean_theorem
+C5	CAUGHT	5s	-v written as -(v + 1)	an_unsat_answer_becomes_a_lean_theorem
+C6	CAUGHT	2s	never split into parts	an_unsat_answer_becomes_a_lean_theorem
+C7	CAUGHT	5s	the last part need not prove the empty clause	an_unsat_answer_becomes_a_lean_theorem
+C8	CAUGHT	2s	reading goes on past the empty clause	an_unsat_answer_becomes_a_lean_theorem
+L1	CAUGHT	6s	> decided from the high end	lake build failed
+L2	CAUGHT	2s	a product's low end from three of the four products	lake build failed
+L3	CAUGHT	2s	every lemma accepted	lake build failed
+L4	CAUGHT	1s	a clause passed to the next part need not be in the database	lake build failed
+L5	CAUGHT	1s	a part's end not checked	lake build failed
+rebuild rc=0 1s

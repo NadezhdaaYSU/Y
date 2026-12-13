@@ -1,0 +1,27 @@
+
+running 1 test
+test a_weaker_or_different_statement_is_rejected has been running for over 60 seconds
+test a_weaker_or_different_statement_is_rejected ... FAILED
+
+failures:
+
+---- a_weaker_or_different_statement_is_rejected stdout ----
+
+thread 'a_weaker_or_different_statement_is_rejected' (1494011) panicked at tests/lean_bridge.rs:354:5:
+lean_gate: REJECTED: lake build failed:
+error: Gen/Check.lean:6:41: Type mismatch
+error: build failed
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_weaker_or_different_statement_is_rejected
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 63.71s
+
+   Compiling Y-compiler v1.0.0 (R)
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.41s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

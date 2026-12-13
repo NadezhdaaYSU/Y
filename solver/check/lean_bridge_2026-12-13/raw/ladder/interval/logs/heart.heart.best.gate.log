@@ -1,0 +1,2 @@
+heart.heart.best rc=0 seconds=77.29 max_rss_kb=3125288 cpu_s=80.90
+lean_gate: OK: Lean proves that prove heart of heart.ysu (heart.heart.lean; lake build 39.9 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 36.8 s)

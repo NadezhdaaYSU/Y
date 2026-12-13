@@ -1,0 +1,83 @@
+
+running 3 tests
+test proved_statements_become_lean_theorems_the_gate_accepts ... FAILED
+test the_option_and_the_names_it_refuses ... ok
+test a_long_proof_is_checked_in_parts ... ok
+
+failures:
+
+---- proved_statements_become_lean_theorems_the_gate_accepts stdout ----
+
+thread 'proved_statements_become_lean_theorems_the_gate_accepts' (1154961) panicked at tests/lean_bridge.rs:166:5:
+-- prove kw of p.ysu, as a Lean theorem, written by Y (--prove-lean).
+-- Check it with: python3 tools/lean_gate.py p.ysu kw THIS_FILE
+import YCert.Interval
+
+set_option autoImplicit false
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+set_option linter.unusedSimpArgs false
+
+namespace YProve
+namespace kw
+open YCert
+
+noncomputable def prog : Prog where
+  lets := [(.mul (.var 0) (.var 1))]
+  lhs := (.sub (.add (.var 0) (.letv 0)) (.var 1))
+  rhs := (.const 0)
+  rel := .gt
+
+noncomputable def dom : List (ℚ × ℚ) := [(1, 2), (0, 1)]
+
+noncomputable def lo0 : Q := Q.ofRat (1 : ℚ)
+noncomputable def hi0 : Q := Q.ofRat (2 : ℚ)
+noncomputable def lo1 : Q := Q.ofRat (0 : ℚ)
+noncomputable def hi1 : Q := Q.ofRat (1 : ℚ)
+
+noncomputable def b0 : List I := rootBox dom
+noncomputable def c0 : List Tok := [
+  .S 1 (dp 1 1),
+  .L [],
+  .L []]
+theorem part0 : partOk prog b0 c0 [] = true := by decide +kernel
+theorem h0 : Holds prog [b0] := partOk_sound part0 (holds_nil prog)
+
+/-- Lean's kernel has checked every part. -/
+theorem root : Holds prog [rootBox dom] := h0
+
+end kw
+
+theorem kw : ∀ fun ∈ Set.Icc (1 : ℝ) 2, ∀ at ∈ Set.Icc (0 : ℝ) 1, let have := fun * at; (fun + have) - at > 0 := by
+  intro fun «h 0» at «h 1»
+  have «the check» := (YCert.holds_start YProve.kw.root [fun, at]
+    (.cons (YCert.inR_of_mem (by norm_num) (by norm_num) «h 0») (.cons (YCert.inR_of_mem (by norm_num) (by norm_num) «h 1») .nil))).1
+  simp only [YProve.kw.prog, YCert.Prog.holds, YCert.letVals, YCert.E.eval, YCert.Rel.holds,
+    List.getD_cons_zero, List.getD_cons_succ, List.nil_append, List.cons_append,
+    Rat.cast_ofScientific, Rat.cast_ofNat, Rat.cast_zero, Rat.cast_one] at «the check»
+  exact «the check»
+
+end YProve
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    proved_statements_become_lean_theorems_the_gate_accepts
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 17.47s
+
+   Compiling Y-compiler v1.0.0 (R)
+warning: constant `KEYWORDS` is never used
+  --> src/prove/lean.rs:39:7
+   |
+39 | const KEYWORDS: &[&str] = &[
+   |       ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `Y-compiler` (lib) generated 1 warning
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.39s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

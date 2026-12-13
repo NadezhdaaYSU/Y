@@ -1,0 +1,34 @@
+
+running 3 tests
+test a_long_proof_is_checked_in_parts ... FAILED
+test the_option_and_the_names_it_refuses ... ok
+test proved_statements_become_lean_theorems_the_gate_accepts ... ok
+
+failures:
+
+---- a_long_proof_is_checked_in_parts stdout ----
+
+thread 'a_long_proof_is_checked_in_parts' (1156575) panicked at tests/lean_bridge.rs:196:5:
+1 parts
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_long_proof_is_checked_in_parts
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 53.34s
+
+   Compiling Y-compiler v1.0.0 (R)
+warning: constant `PART` is never used
+  --> src/prove/lean.rs:36:7
+   |
+36 | const PART: usize = 500;
+   |       ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `Y-compiler` (lib) generated 1 warning
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.35s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+error: test failed, to rerun pass `--test lean_bridge`

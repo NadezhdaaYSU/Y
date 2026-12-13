@@ -1,0 +1,4 @@
+daisy_matrixdeterminant.upper.widest rc=1 seconds=93.33 max_rss_kb=14305456 cpu_s=189.63
+lean_gate: REJECTED: lake build failed:
+error: Lean exited with code 137
+error: build failed

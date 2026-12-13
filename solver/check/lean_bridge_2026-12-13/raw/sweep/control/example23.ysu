@@ -1,0 +1,14 @@
+// sqrt(2) lies between 1.4142135 and 1.4142136: x * x - 2 is below 0 up to
+// the first and above 0 from the second, and it is continuous.
+prove below_root: forall x in [1, 1.4142135] { x * x - 2 < 0 }
+prove above_root: forall x in [1.4142136, 2] { x * x - 2 > 0 }
+
+// Newton's step for sqrt(2), x / 2 + 1 / x, maps [1, 2] into [1.414, 1.5001):
+// started anywhere in [1, 2], it stays there.
+prove newton_low: forall x in [1, 2] { x / 2 + 1 / x >= 1.414 }
+prove newton_high: forall x in [1, 2] { x / 2 + 1 / x < 1.5001 }
+
+fn main() -> I32 {
+    println("proved at compile time");
+    return 0;
+}

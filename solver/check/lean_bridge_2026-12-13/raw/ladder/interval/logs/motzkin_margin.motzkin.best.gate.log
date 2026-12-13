@@ -1,0 +1,2 @@
+motzkin_margin.motzkin.best rc=0 seconds=468.76 max_rss_kb=7082888 cpu_s=517.46
+lean_gate: OK: Lean proves that prove motzkin of motzkin_margin.ysu (motzkin_margin.motzkin.lean; lake build 245.8 s; axioms: Classical.choice, Quot.sound, propext; leanchecker replayed it in 221.5 s)
