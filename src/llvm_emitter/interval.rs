@@ -5,6 +5,9 @@
 //! high end); a `Tribool` is an `i8` holding 0 (false), 1 (true) or
 //! 2 (unknown). Each operation is a call to a helper defined at the end of
 //! the module (`alwaysinline`, so it is inlined at every level, -O0 included).
+//! `+`, `-`, `*`, `/`, `-x`, `sqrt` and `square` have a fast path for
+//! ordinary operands and call the full operation, kept out of line, for the
+//! others (`ops`, "the fast paths").
 //!
 //! **Rounding.** Each end is computed by one AVX-512 instruction that carries
 //! its own rounding: `vaddsd {rd-sae}` for a low end, `{ru-sae}` for a high
@@ -167,6 +170,13 @@ impl Builder for F {
     fn tric(&self, v: u32) -> String {
         v.to_string()
     }
+    /// `x + 0` rounded up: exactly `x`, except -0 + +0, which is +0 in
+    /// every rounding but down. One instruction, where the compare and
+    /// select of the default are two.
+    fn fix(&mut self, x: &str) -> String {
+        let z = self.f64c(0.0);
+        self.round(Op::Add, true, x, &z)
+    }
 }
 
 fn define(out: &mut String, sig: &str, f: F, ret: &str) {
@@ -190,6 +200,56 @@ fn binary(out: &mut String, name: &str, op: impl FnOnce(&mut F, &Iv, &Iv) -> Iv)
     let r = op(&mut f, &x, &y);
     let r = f.pair(&r);
     define(out, &format!("{IV} @__y_iv_{name}({IV} %x, {IV} %y)"), f, &format!("{IV} {r}"));
+}
+
+/// An operation with a fast path: `@__y_iv_{name}` computes `fast`, a
+/// result and a test that it is the full operation's (expected to hold),
+/// and returns that result, else calls `@__y_iv_{name}_full`, the full
+/// operation, kept out of line (`noinline cold`) so that each use carries
+/// only the fast path and a call. `args` are the interval parameters. The
+/// fast path's operations have no side effect, so computing them before the
+/// test is the same as after it.
+fn with_fast_path(
+    out: &mut String,
+    name: &str,
+    args: &[&str],
+    full: impl FnOnce(&mut F, &[Iv]) -> Iv,
+    fast: impl FnOnce(&mut F, &[Iv]) -> (Iv, String),
+) {
+    let params = args.iter().map(|a| format!("{IV} {a}")).collect::<Vec<_>>().join(", ");
+    let mut f = F::new();
+    let xs: Vec<Iv> = args.iter().map(|a| f.ends(a)).collect();
+    let r = full(&mut f, &xs);
+    let r = f.pair(&r);
+    writeln!(out, "define internal {IV} @__y_iv_{name}_full({params}) noinline cold #0 {{\nentry:\n{}  ret {IV} {r}\n}}\n", f.body)
+        .unwrap();
+    let mut f = F::new();
+    let xs: Vec<Iv> = args.iter().map(|a| f.ends(a)).collect();
+    let (r, p) = fast(&mut f, &xs);
+    let r = f.pair(&r);
+    let likely = f.v(format!("call i1 @llvm.expect.i1(i1 {p}, i1 true)"));
+    writeln!(
+        out,
+        "define internal {IV} @__y_iv_{name}({params}) alwaysinline #0 {{\nentry:\n{}  br i1 {likely}, label %fast, label %slow\n\
+         fast:\n  ret {IV} {r}\nslow:\n  %full = call {IV} @__y_iv_{name}_full({params})\n  ret {IV} %full\n}}\n",
+        f.body
+    )
+    .unwrap();
+}
+
+fn binary_fast(out: &mut String, name: &str, full: fn(&mut F, &Iv, &Iv) -> Iv, fast: fn(&mut F, &Iv, &Iv) -> (Iv, String)) {
+    with_fast_path(out, name, &["%x", "%y"], |f, v| full(f, &v[0], &v[1]), |f, v| fast(f, &v[0], &v[1]));
+}
+
+fn unary_fast(out: &mut String, name: &str, full: fn(&mut F, &Iv) -> Iv, fast: fn(&mut F, &Iv) -> (Iv, String)) {
+    with_fast_path(out, name, &["%x"], |f, v| full(f, &v[0]), |f, v| fast(f, &v[0]));
+}
+
+/// A result with no NaN end: enough for `+`, `-`, `-x` and `sqrt`
+/// (`ops`, "the fast paths").
+fn no_nan(f: &mut F, r: Iv) -> (Iv, String) {
+    let p = f.ordered(&r.0, &r.1);
+    (r, p)
 }
 
 /// Every helper, the intrinsics they call, and the stop message.
@@ -228,14 +288,36 @@ fn helpers() -> String {
     let r = f.pair(&r);
     define(&mut out, &format!("{IV} @__y_iv_make(double %a, double %b)"), f, &format!("{IV} {r}"));
 
-    binary(&mut out, "add", ops::add);
-    binary(&mut out, "sub", ops::sub);
-    binary(&mut out, "mul", ops::mul);
-    binary(&mut out, "div", ops::div);
-    unary(&mut out, "neg", ops::neg);
-    unary(&mut out, "sqrt", ops::sqrt);
+    out.push_str("declare i1 @llvm.expect.i1(i1, i1)\n\n");
+    binary_fast(&mut out, "add", ops::add, |f, x, y| {
+        let r = ops::add_fast(f, x, y);
+        no_nan(f, r)
+    });
+    binary_fast(&mut out, "sub", ops::sub, |f, x, y| {
+        let r = ops::sub_fast(f, x, y);
+        no_nan(f, r)
+    });
+    binary_fast(&mut out, "mul", ops::mul, |f, x, y| {
+        let p = ops::mul_finite_ok(f, x, y);
+        (ops::mul_fast_products(f, x, y), p)
+    });
+    binary_fast(&mut out, "div", ops::div, |f, x, y| {
+        let p = ops::div_finite_ok(f, x, y);
+        (ops::div_fast(f, x, y), p)
+    });
+    unary_fast(&mut out, "neg", ops::neg, |f, x| {
+        let r = ops::neg_fast(f, x);
+        no_nan(f, r)
+    });
+    unary_fast(&mut out, "sqrt", ops::sqrt, |f, x| {
+        let r = ops::sqrt_fast(f, x);
+        no_nan(f, r)
+    });
     unary(&mut out, "abs", |f, x| ops::abs_or_square(f, x, false));
-    unary(&mut out, "square", |f, x| ops::abs_or_square(f, x, true));
+    unary_fast(&mut out, "square", |f, x| ops::abs_or_square(f, x, true), |f, x| {
+        let p = ops::valid(f, x);
+        (ops::square_fast(f, x), p)
+    });
     binary(&mut out, "min", |f, x, y| ops::min_max(f, x, y, false));
     binary(&mut out, "max", |f, x, y| ops::min_max(f, x, y, true));
     binary(&mut out, "hull", ops::hull);

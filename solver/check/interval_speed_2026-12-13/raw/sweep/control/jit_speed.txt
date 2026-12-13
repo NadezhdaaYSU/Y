@@ -1,0 +1,13 @@
+========================================
+=== Y Compiler v1.0 ===
+========================================
+
+[1;36m[*][0m Reading source: sqrt2.ysu
+[1;32m[1/4][0m Running Lexer...
+      -> Extracted 209 tokens.
+[1;32m[2/4][0m Constructing AST...
+      -> Successfully parsed 2 item(s).
+[1;32m[3/4][0m Checking and JIT-compiling CPU functions...
+[CPU JIT] LLVM 23.1.5, 2 functions, compile 24.091 ms
+[1;32m[4/4][0m Running main...
+14142135623721414213562373123

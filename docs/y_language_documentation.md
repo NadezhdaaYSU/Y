@@ -4987,17 +4987,20 @@ all four runs agree with it bit for bit, 0 differences; `pow` is also
 checked to hold the exact power. Literals are checked the same way. The record
 is in `solver/check/interval_2026-12-12/`.
 
-**Speed** (measured 2026-12-12, nanoseconds per element, the least of 21
-interleaved rounds; Steam was running). On one core of a Ryzen 9 9950X, a
-degree-8 polynomial by Horner's rule took 66.6 ns as a Y interval, 1.6 ns as a
-Y `F64`, 42.8 ns with Boost.Interval's fastest setting and 543 ns with MPFI.
-Y computes all eight rounded end products of each `*` and checks for NaI, the
-empty set and 0 times an infinity in every operation. It is 1.6x slower than
-that Boost setting on the polynomial and 3.4x on `*` alone, and faster on `/`
-and `sqrt`. On an RTX 4070 Ti SUPER the same polynomial took 0.84 ns per element
-as a Y interval, 0.41 ns written in CUDA C with the same eight products and none
-of those checks, 0.19 ns in CUDA C choosing two products by the signs of the
-ends, and 0.04 ns as plain `F64`. The record has every number.
+**Speed** (measured 2026-12-13, nanoseconds per element, the least of 21
+interleaved rounds; Steam was running). `+`, `-`, `*`, `/`, unary `-`,
+`sqrt` and `square` take a fast path when a cheap test shows the operands are
+ordinary (finite ends, a divisor away from 0, ...), and the full operation
+otherwise; both give the same bits. On one core of a Ryzen 9 9950X, a
+degree-8 polynomial by Horner's rule took 23.4 ns as a Y interval, 1.6 ns as
+a Y `F64`, 42.7 ns with Boost.Interval's fastest setting and 540 ns with MPFI:
+Y is 1.8x faster than that Boost setting here, 2.0x on `/` alone and 5.8x on
+`sqrt`, and 1.29x slower on `*` alone and 1.15x on `+`. On an RTX 4070 Ti
+SUPER the same polynomial took 0.204 ns per element as a Y interval, 0.391 ns
+in CUDA C computing all eight end products and checking nothing, 0.189 ns in
+CUDA C choosing two products by the signs of the ends, and 0.039 ns as plain
+`F64`. The records (`solver/check/interval_2026-12-12/`,
+`solver/check/interval_speed_2026-12-13/`) have every number.
 
 ---
 

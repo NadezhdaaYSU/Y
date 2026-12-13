@@ -1,0 +1,3 @@
+TSC ticks per 8 ops: thr plain add 3.13, thr ru add 3.11, thr plain mul 3.11, thr ru mul 3.12 | lat plain add 12.41, lat ru add 12.43, lat plain mul 18.63, lat rd mul 18.62 | thr ru addpd zmm 3.14
+TSC ticks per 8 ops: thr plain add 3.16, thr ru add 3.11, thr plain mul 3.11, thr ru mul 3.12 | lat plain add 12.41, lat ru add 12.41, lat plain mul 18.61, lat rd mul 18.60 | thr ru addpd zmm 3.12
+TSC ticks per 8 ops: thr plain add 3.11, thr ru add 3.11, thr plain mul 3.11, thr ru mul 3.11 | lat plain add 12.41, lat ru add 12.44, lat plain mul 18.72, lat rd mul 18.68 | thr ru addpd zmm 3.12

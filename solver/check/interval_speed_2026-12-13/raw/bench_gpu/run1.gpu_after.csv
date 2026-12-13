@@ -1,0 +1,2 @@
+name, driver_version, vbios_version, clocks.max.sm [MHz], clocks.max.memory [MHz], temperature.gpu, power.draw [W], utilization.gpu [%]
+NVIDIA GeForce RTX 4070 Ti SUPER, 620.73.04, 95.03.45.C0.10, 3120 MHz, 10501 MHz, 57.33, 84.13 W, 100 %

@@ -1,0 +1,3 @@
+core GHz 5.540, TSC GHz 4.300
+core GHz 5.529, TSC GHz 4.300
+core GHz 5.518, TSC GHz 4.300

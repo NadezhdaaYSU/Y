@@ -1,0 +1,37 @@
+Running as unit: run-p3520436-i3476592.scope; invocation ID: 6ffc7e7d84994df194152585ff1e7084
+   Compiling Y-compiler v1.0.0 (R)
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.08s
+     Running tests/interval.rs (target/debug/deps/interval-2a9a3ffcdf837c37)
+
+running 12 tests
+test a_flushing_or_rounding_mxcsr_stops_the_program ... ok
+test backends_without_intervals_refuse_them_by_name ... ok
+test every_operation_matches_the_exact_oracle_natively ... native-O0: 121914 results, 0 missing
+native-O2: 121914 results, 0 missing
+pow results checked to hold the exact range: 3239
+differences: 0
+
+ok
+test every_operation_matches_the_exact_oracle_on_the_gpu ... gpu: 121914 results, 0 missing
+pow results checked to hold the exact range: 3239
+differences: 0
+
+ok
+test every_operation_matches_the_exact_oracle_under_the_jit ... jit: 121914 results, 0 missing
+pow results checked to hold the exact range: 3239
+differences: 0
+
+ok
+test literals_are_rounded_outward_from_their_decimal ... literals: 96 checked, 0 differences
+
+ok
+test loops_and_assignment_agree_between_the_jit_and_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test the_cpu_assembly_keeps_each_rounding ... ok
+test the_debugger_shows_intervals_and_tribools ... ok
+test the_gpu_code_keeps_each_rounding ... ok
+test the_oracle_fails_wrong_results_and_passes_exact_ones ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.29s
+

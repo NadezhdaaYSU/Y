@@ -59,6 +59,15 @@ impl P<'_> {
         writeln!(self.e.ptx_buffer, "    {line};").unwrap();
         p
     }
+    /// The bits of an F64 register in a `.b64` register (a move, which
+    /// ptxas removes: both live in the same 64-bit registers). Every operand
+    /// of the fast paths' tests is a register: constants are moved into one
+    /// first (`iv_const`).
+    fn bits(&mut self, x: &str) -> String {
+        let r = self.e.alloc_ty(ScalarTy::U64);
+        writeln!(self.e.ptx_buffer, "    mov.b64 {r}, {x};").unwrap();
+        r
+    }
 }
 
 impl Builder for P<'_> {
@@ -122,6 +131,31 @@ impl Builder for P<'_> {
     }
     fn tric(&self, v: u32) -> String {
         v.to_string()
+    }
+    // The fast paths' tests on the bits, with integer instructions: the
+    // GPU's F64 unit is many times slower than its integer one.
+    /// `|x|`'s bits below +inf's.
+    fn finite(&mut self, x: &str) -> String {
+        let r = self.bits(x);
+        let a = self.e.alloc_ty(ScalarTy::U64);
+        writeln!(self.e.ptx_buffer, "    and.b64 {a}, {r}, 0x7FFFFFFFFFFFFFFF;").unwrap();
+        self.pred(|p| format!("setp.lt.u64 {p}, {a}, 0x7FF0000000000000"))
+    }
+    /// The sign bit clear: `x >= 0` for an `x` that is not NaN and not -0.
+    fn nonneg(&mut self, x: &str) -> String {
+        let r = self.bits(x);
+        self.pred(|p| format!("setp.ge.s64 {p}, {r}, 0"))
+    }
+    /// The sign bit set, or +0: `x <= 0` for an `x` that is not NaN.
+    fn nonpos(&mut self, x: &str) -> String {
+        let r = self.bits(x);
+        self.pred(|p| format!("setp.le.s64 {p}, {r}, 0"))
+    }
+    /// -0's bits replaced by +0's.
+    fn fix(&mut self, x: &str) -> String {
+        let r = self.bits(x);
+        let c = self.pred(|p| format!("setp.eq.b64 {p}, {r}, 0x8000000000000000"));
+        self.f64(|d| format!("selp.f64 {d}, 0d0000000000000000, {x}, {c}"))
     }
 }
 
@@ -278,11 +312,18 @@ impl PtxEmitter {
                     "empty" => (self.iv_const(f64::INFINITY), self.iv_const(f64::NEG_INFINITY)),
                     "sqrt" | "abs" | "square" => {
                         let x = self.iv_value(&args[0], hw);
-                        let mut p = self.iv_ops();
                         match name.as_str() {
-                            "sqrt" => ops::sqrt(&mut p, &x),
-                            "abs" => ops::abs_or_square(&mut p, &x, false),
-                            _ => ops::abs_or_square(&mut p, &x, true),
+                            "sqrt" => self.iv_fast_path(
+                                |p| ops::sqrt_fast_ok(p, &x),
+                                |p| ops::sqrt_fast(p, &x),
+                                |p| ops::sqrt(p, &x),
+                            ),
+                            "abs" => ops::abs_or_square(&mut self.iv_ops(), &x, false),
+                            _ => self.iv_fast_path(
+                                |p| ops::fast_ok(p, &[&x.0, &x.1]),
+                                |p| ops::square_fast(p, &x),
+                                |p| ops::abs_or_square(p, &x, true),
+                            ),
                         }
                     }
                     "pow" => {
@@ -318,23 +359,54 @@ impl PtxEmitter {
                 }
                 let x = self.iv_value(left, hw);
                 let y = self.iv_value(right, hw);
-                let mut p = self.iv_ops();
+                let finite = |p: &mut P| ops::fast_ok(p, &[&x.0, &x.1, &y.0, &y.1]);
                 match op {
-                    BinaryOp::Add => ops::add(&mut p, &x, &y),
-                    BinaryOp::Sub => ops::sub(&mut p, &x, &y),
-                    BinaryOp::Mul => ops::mul(&mut p, &x, &y),
-                    _ => ops::div(&mut p, &x, &y),
+                    BinaryOp::Add => self.iv_fast_path(finite, |p| ops::add_fast(p, &x, &y), |p| ops::add(p, &x, &y)),
+                    BinaryOp::Sub => self.iv_fast_path(finite, |p| ops::sub_fast(p, &x, &y), |p| ops::sub(p, &x, &y)),
+                    BinaryOp::Mul => {
+                        self.iv_fast_path(finite, |p| ops::mul_fast_signs(p, &x, &y), |p| ops::mul(p, &x, &y))
+                    }
+                    _ => self.iv_fast_path(
+                        |p| ops::div_fast_ok(p, &x, &y),
+                        |p| ops::div_fast(p, &x, &y),
+                        |p| ops::div(p, &x, &y),
+                    ),
                 }
             }
             Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } => {
                 let x = self.iv_value(operand, hw);
-                ops::neg(&mut self.iv_ops(), &x)
+                self.iv_fast_path(
+                    |p| ops::fast_ok(p, &[&x.0, &x.1]),
+                    |p| ops::neg_fast(p, &x),
+                    |p| ops::neg(p, &x),
+                )
             }
             _ => {
                 self.iv_refuse(line, "this expression has no Interval lowering in a kernel");
                 self.iv_nai()
             }
         }
+    }
+
+    /// An operation with a fast path (`ops`, "the fast paths"): where `ok`
+    /// holds the kernel runs `fast`, elsewhere the full operation `full`;
+    /// both leave the ends in the same two registers.
+    fn iv_fast_path(
+        &mut self,
+        ok: impl FnOnce(&mut P) -> String,
+        fast: impl FnOnce(&mut P) -> Iv,
+        full: impl FnOnce(&mut P) -> Iv,
+    ) -> Iv {
+        let p = ok(&mut self.iv_ops());
+        let slow = self.alloc_label("IV_FULL");
+        let done = self.alloc_label("IV_DONE");
+        let (rl, rh) = (self.alloc_ty(ScalarTy::F64), self.alloc_ty(ScalarTy::F64));
+        writeln!(self.ptx_buffer, "    @!{p} bra {slow};").unwrap();
+        let f = fast(&mut self.iv_ops());
+        writeln!(self.ptx_buffer, "    mov.f64 {rl}, {};\n    mov.f64 {rh}, {};\n    bra {done};\n{slow}:", f.0, f.1).unwrap();
+        let g = full(&mut self.iv_ops());
+        writeln!(self.ptx_buffer, "    mov.f64 {rl}, {};\n    mov.f64 {rh}, {};\n{done}:", g.0, g.1).unwrap();
+        (rl, rh)
     }
 
     /// `pow(x, n)`: four binary powerings at once, of `|xl|` and `|xh|`, each

@@ -1,0 +1,2 @@
+old: 3cf3a7d, release build from git archive 3cf3a7d, sha256 09e5464fa4c1c1b99c14eac5dce723517e4c1f59cbbe3d0f6921b55b7eac3f9a (the same bytes as the compiler binary kept from the 3cf3a7d work)
+new: this change, release build, sha256 d6ed159f10f49e3eb17cb8f702fa5b93ed15d9c843d75c7b927435b6c850fadd

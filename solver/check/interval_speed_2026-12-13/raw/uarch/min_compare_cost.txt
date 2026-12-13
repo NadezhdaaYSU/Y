@@ -1,0 +1,3 @@
+TSC per 8: thr vminsd 3.12, lat vminsd 12.45, thr vcmpunordsd->k 3.14, thr vucomisd 3.12, thr 4 mul+4 min 2.34
+TSC per 8: thr vminsd 3.11, lat vminsd 12.41, thr vcmpunordsd->k 3.12, thr vucomisd 3.11, thr 4 mul+4 min 2.34
+TSC per 8: thr vminsd 3.12, lat vminsd 12.46, thr vcmpunordsd->k 3.13, thr vucomisd 3.12, thr 4 mul+4 min 2.35

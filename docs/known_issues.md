@@ -49,14 +49,16 @@ source; each entry there now carries its status. What is still open:
 - The control-register check (MXCSR flushing subnormals or not rounding to
   nearest stops the program) is tested in native binaries at `-O0` and `-O2`.
   The JIT runs the same emitted code, but no test changes MXCSR under `--jit`.
-- They are slow. On a Ryzen 9 9950X a Y interval takes 2.1x Boost.Interval's
-  fastest setting on `+`, 3.4x on `*` and 1.6x on a degree-8 polynomial. On an
-  RTX 4070 Ti SUPER the polynomial takes 2.1x the same eight-product method
-  written in CUDA C and 4.5x a CUDA C version that picks two products by the
-  signs of the ends. On the GPU the cause is measured: Y's kernel runs 249
-  FP64-unit instructions per element against 120, the extra ones being the
-  checks for NaI, the empty set, 0 times an infinity and -0 ends in every
-  operation. On the CPU the cause is not measured.
+- Speed (2026-12-13, record `solver/check/interval_speed_2026-12-13/`): on a
+  Ryzen 9 9950X core a degree-8 polynomial takes 23.4 ns per element, 1.8x
+  faster than Boost.Interval's fastest setting, but `*` alone is still 1.29x
+  slower than Boost and `+` 1.15x (Boost picks products with branches, always
+  predicted right in that benchmark). On an RTX 4070 Ti SUPER the polynomial
+  takes 1.08x the time of CUDA C that picks two products by sign and checks
+  nothing. Only `+ - * /`, `-x`, `sqrt` and `square` have a fast path; the
+  other operations are as slow as before. No test measures speed: a change
+  that sends ordinary operands to the full operation passes every test (one
+  of the deliberate breaks did).
 - Only `+ - * /`, unary `-`, `sqrt`, `abs`, `square`, `pow`, `min`, `max`,
   `hull` and `intersect`. `exp`, `log`, `sin` and the other C library functions
   are refused on an interval by name. `pow` holds the true power but is not

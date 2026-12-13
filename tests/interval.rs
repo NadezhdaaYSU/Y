@@ -945,8 +945,13 @@ fn the_cpu_assembly_keeps_each_rounding() {
         let out = Command::new("clang").args([opt, "-S", "-Wno-override-module", "-o", "-"]).arg(dir.join("iv.ll")).output().unwrap();
         assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
         let asm = String::from_utf8_lossy(&out.stdout);
-        for name in ["add", "sub", "mul", "div", "sqrt", "square", "pow", "width", "lt", "contains"] {
-            let start = asm.find(&format!("\nr_{name}:")).unwrap_or_else(|| panic!("no r_{name} in the {opt} assembly"));
+        // Each r_NAME, and the full operations its fast path calls (kept out
+        // of line, so not part of any r_NAME).
+        let fulls = ["add", "sub", "mul", "div", "sqrt", "square", "neg"].map(|n| format!("__y_iv_{n}_full"));
+        let names = ["add", "sub", "mul", "div", "sqrt", "square", "pow", "width", "lt", "contains"].map(|n| format!("r_{n}"));
+        for name in names.iter().chain(fulls.iter()) {
+            let name = name.as_str();
+            let start = asm.find(&format!("\n{name}:")).unwrap_or_else(|| panic!("no {name} in the {opt} assembly"));
             let body = &asm[start..];
             let body = &body[..body.find("\n.Lfunc_end").unwrap_or(body.len())];
             let mut down = 0;
@@ -954,7 +959,7 @@ fn the_cpu_assembly_keeps_each_rounding() {
             for l in body.lines() {
                 let l = l.trim();
                 if l.contains("fmadd") || l.contains("fmsub") {
-                    panic!("{opt} r_{name}: fused multiply-add `{l}`");
+                    panic!("{opt} {name}: fused multiply-add `{l}`");
                 }
                 let m = l.split_whitespace().next().unwrap_or("");
                 if ["vaddsd", "vsubsd", "vmulsd", "vdivsd", "vsqrtsd", "addsd", "subsd", "mulsd", "divsd", "sqrtsd"].contains(&m) {
@@ -963,19 +968,20 @@ fn the_cpu_assembly_keeps_each_rounding() {
                     } else if l.contains("{ru-sae}") {
                         up += 1;
                     } else {
-                        panic!("{opt} r_{name}: `{l}` rounds by MXCSR, not by the instruction");
+                        panic!("{opt} {name}: `{l}` rounds by MXCSR, not by the instruction");
                     }
                 }
             }
-            // `width` rounds up only; the comparisons round nothing.
+            // `width` rounds up only; the comparisons round nothing; `-x`
+            // rounds only to make a zero end +0 (`x + 0` rounded up).
             let (need_down, need_up) = match name {
-                "lt" | "contains" => (false, false),
-                "width" => (false, true),
+                "r_lt" | "r_contains" => (false, false),
+                "r_width" | "__y_iv_neg_full" => (false, true),
                 _ => (true, true),
             };
             assert!(
                 (!need_down || down > 0) && (!need_up || up > 0) && (need_down || down == 0),
-                "{opt} r_{name}: {down} rounded down, {up} rounded up"
+                "{opt} {name}: {down} rounded down, {up} rounded up"
             );
         }
     }
@@ -983,9 +989,12 @@ fn the_cpu_assembly_keeps_each_rounding() {
 
 /// The PTX and the SASS ptxas makes from it. The PTX: every `.f64`
 /// operation carries `.rm`, `.rp` or (`mid`'s five) `.rn`, and nothing is `.ftz`,
-/// `.approx` or `.f32`. The SASS: an interval `x * y + z` is four `DMUL.RM`,
-/// four `DMUL.RP`, one `DADD.RM`, one `DADD.RP` and no `DFMA` (nothing
-/// contracted); division and the square root end in `DFMA.RM` / `DFMA.RP`.
+/// `.approx` or `.f32`. The SASS: an interval `x * y + z` is six `DMUL.RM`
+/// and six `DMUL.RP` (two each on the multiplication's fast path, four on
+/// its full one), two `DADD.RM`, five `DADD.RP` (one each on the addition's
+/// two paths, and one for each `interval(a, b)`: its test, `b - a` rounded
+/// up) and no `DFMA` (nothing contracted); division and the square root end
+/// in `DFMA.RM` / `DFMA.RP`.
 #[test]
 fn the_gpu_code_keeps_each_rounding() {
     let dir = scratch("sass");
@@ -1033,7 +1042,7 @@ fn the_gpu_code_keeps_each_rounding() {
                    let z: Interval = interval(X[4], X[5]);\n    let r: Interval = x * y + z;\n    \
                    Out[0] = lo(r);\n    Out[1] = hi(r);\n}\nfn main() {}\n";
     let s = sass_of(fma_src, "fma");
-    for (m, n) in [("DMUL.RM", 4), ("DMUL.RP", 4), ("DADD.RM", 1), ("DADD.RP", 1)] {
+    for (m, n) in [("DMUL.RM", 6), ("DMUL.RP", 6), ("DADD.RM", 2), ("DADD.RP", 5)] {
         assert_eq!(count(&s, m), n, "{m} in the SASS of x * y + z:\n{s}");
     }
     for m in ["DFMA", "DMUL", "DADD", "DFMA.RM", "DFMA.RP"] {
