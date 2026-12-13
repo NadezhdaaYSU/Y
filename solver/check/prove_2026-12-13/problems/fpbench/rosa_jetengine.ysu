@@ -1,0 +1,19 @@
+// FPBench rosa.fpcore: jetEngine
+// Sampled range [-1658.0846599084527, 4817.307692307692]; bounds moved out by 1% of it.
+prove upper: forall x1 in [-5, 5], x2 in [-20, 5] {
+    let t = ((((3 * x1) * x1) + (2 * x2)) - x1);
+    let t_ = ((((3 * x1) * x1) - (2 * x2)) - x1);
+    let d = ((x1 * x1) + 1);
+    let s = (t / d);
+    let s_ = (t_ / d);
+    (x1 + (((((((((2 * x1) * s) * (s - 3)) + ((x1 * x1) * ((4 * s) - 6))) * d) + (((3 * x1) * x1) * s)) + ((x1 * x1) * x1)) + x1) + (3 * s_))) < 4882.07
+}
+prove lower: forall x1 in [-5, 5], x2 in [-20, 5] {
+    let t = ((((3 * x1) * x1) + (2 * x2)) - x1);
+    let t_ = ((((3 * x1) * x1) - (2 * x2)) - x1);
+    let d = ((x1 * x1) + 1);
+    let s = (t / d);
+    let s_ = (t_ / d);
+    (x1 + (((((((((2 * x1) * s) * (s - 3)) + ((x1 * x1) * ((4 * s) - 6))) * d) + (((3 * x1) * x1) * s)) + ((x1 * x1) * x1)) + x1) + (3 * s_))) > -1722.84
+}
+fn main() {}

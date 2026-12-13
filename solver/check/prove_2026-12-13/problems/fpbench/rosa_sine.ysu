@@ -1,0 +1,9 @@
+// FPBench rosa.fpcore: sine
+// Sampled range [-0.9998434996800197, 0.9998434996807177]; bounds moved out by 1% of it.
+prove upper: forall x in [-1.57079632679, 1.57079632679] {
+    (((x - (((x * x) * x) / 6)) + (((((x * x) * x) * x) * x) / 120)) - (((((((x * x) * x) * x) * x) * x) * x) / 5040)) < 1.01985
+}
+prove lower: forall x in [-1.57079632679, 1.57079632679] {
+    (((x - (((x * x) * x) / 6)) + (((((x * x) * x) * x) * x) / 120)) - (((((((x * x) * x) * x) * x) * x) * x) / 5040)) > -1.01985
+}
+fn main() {}

@@ -1,0 +1,9 @@
+// FPBench fptaylor-real2float.fpcore: kepler1
+// Sampled range [-248.1621120000001, -32.03916898254095]; bounds moved out by 1% of it.
+prove upper: forall x1 in [4, 6.36], x2 in [4, 6.36], x3 in [4, 6.36], x4 in [4, 6.36] {
+    ((((((((x1 * x4) * ((((-x1) + x2) + x3) - x4)) + (x2 * (((x1 - x2) + x3) + x4))) + (x3 * (((x1 + x2) - x3) + x4))) - ((x2 * x3) * x4)) - (x1 * x3)) - (x1 * x2)) - x4) < -29.8779
+}
+prove lower: forall x1 in [4, 6.36], x2 in [4, 6.36], x3 in [4, 6.36], x4 in [4, 6.36] {
+    ((((((((x1 * x4) * ((((-x1) + x2) + x3) - x4)) + (x2 * (((x1 - x2) + x3) + x4))) + (x3 * (((x1 + x2) - x3) + x4))) - ((x2 * x3) * x4)) - (x1 * x3)) - (x1 * x2)) - x4) > -250.324
+}
+fn main() {}

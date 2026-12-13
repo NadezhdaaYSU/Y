@@ -1,0 +1,11 @@
+// FPBench rosa.fpcore: doppler1
+// Sampled range [-137.63857182634177, -0.033951812476267086]; bounds moved out by 1% of it.
+prove upper: forall u in [-100, 100], v in [20, 20000], T in [-30, 50] {
+    let t1 = (331.4 + (0.6 * T));
+    (((-t1) * v) / ((t1 + u) * (t1 + u))) < 1.3421
+}
+prove lower: forall u in [-100, 100], v in [20, 20000], T in [-30, 50] {
+    let t1 = (331.4 + (0.6 * T));
+    (((-t1) * v) / ((t1 + u) * (t1 + u))) > -139.015
+}
+fn main() {}

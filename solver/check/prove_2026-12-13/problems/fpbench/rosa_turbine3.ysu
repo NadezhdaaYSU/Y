@@ -1,0 +1,9 @@
+// FPBench rosa.fpcore: turbine3
+// Sampled range [0.5717268902038133, 11.427199617476541]; bounds moved out by 1% of it.
+prove upper: forall v in [-4.5, -0.3], w in [0.4, 0.9], r in [3.8, 7.8] {
+    (((3 - (2 / (r * r))) - (((0.125 * (1 + (2 * v))) * (((w * w) * r) * r)) / (1 - v))) - 0.5) < 11.5358
+}
+prove lower: forall v in [-4.5, -0.3], w in [0.4, 0.9], r in [3.8, 7.8] {
+    (((3 - (2 / (r * r))) - (((0.125 * (1 + (2 * v))) * (((w * w) * r) * r)) / (1 - v))) - 0.5) > 0.463172
+}
+fn main() {}

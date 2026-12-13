@@ -38,6 +38,7 @@ const GENERATED: &[(&str, &str)] = &[
     ),
     (".ysu/cache/0123abcd.ptx", "the Python JIT's disk cache, keyed on source text only"),
     ("proofs/ExactGemmWhole.vo", "coqc output beside a proof"),
+    ("tests/sqrt2.pos.ycert", "a prove block's certificate, written beside the program"),
     ("proofs/ExactGemmWhole.glob", "coqc output beside a proof"),
     ("proofs/.lia.cache", "the lia tactic's cache"),
     ("proofs/.nra.cache", "the nra tactic's cache"),

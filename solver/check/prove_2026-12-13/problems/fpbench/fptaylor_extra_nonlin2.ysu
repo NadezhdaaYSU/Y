@@ -1,0 +1,11 @@
+// FPBench fptaylor-extra.fpcore: nonlin2
+// Sampled range [0.2, 0.49950024999986375]; bounds moved out by 1% of it.
+prove upper: forall x in [1.001, 2], y in [1.001, 2] {
+    let t = (x * y);
+    ((t - 1) / ((t * t) - 1)) < 0.502496
+}
+prove lower: forall x in [1.001, 2], y in [1.001, 2] {
+    let t = (x * y);
+    ((t - 1) / ((t * t) - 1)) > 0.197004
+}
+fn main() {}

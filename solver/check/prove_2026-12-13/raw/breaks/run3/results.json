@@ -1,0 +1,18 @@
+[
+ {
+  "id": "P10",
+  "file": "src/prove.rs",
+  "what": "a split scored by its better half",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_split_rule_changes_the_pieces_not_the_answer"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 41.2
+ }
+]

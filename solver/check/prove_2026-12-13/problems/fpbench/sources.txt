@@ -1,0 +1,13 @@
+FPBench benchmark files, downloaded 2026-12-13 from github.com/FPBench/FPBench (benchmarks/),
+the repository's root git tree 408c85c030990e6bf08b7b9f5abeb6b23ac452e7 at the time.
+SHA-256 of each file as downloaded:
+964eeffb073b600d27468e2ae5d0dad5f51682ea24c63cb0fcd60a07eac4af40  daisy.fpcore
+a3832b85f20e16e923b60e482bd3e4d70bd68aa03a09acb104d2531bbb4dda87  fptaylor-extra.fpcore
+ec16d12889ad2818bcd4405dcd69deb9e2bcd1786fa09f88b23afce7db12f43d  fptaylor-real2float.fpcore
+ab05567929205045f6bcae6a0d1c78879227309cba6928e0ef811111179434da  fptaylor-tests.fpcore
+17caef3eb6065513600918f56f294a5c2401cf5593026d30aefe1bf4e62db09f  rosa.fpcore
+55efbe73367e8a1e80d065c0c3740e58e3404c9026dda2ea4b05b6910316b2ca  rump.fpcore
+0bf118e96d5177c2b9315ed88be415d9524e85e29044e24e968d10d9b94cebc2  salsa.fpcore
+
+scripts/fpbench_to_y.py turned them into the .ysu files here (benchmarks.csv: every benchmark, its
+sampled range, the bounds L and U, or why it was skipped).

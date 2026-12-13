@@ -1,0 +1,21 @@
+// FPBench rosa.fpcore: carbonGas
+// Sampled range [4303230.0, 16739009.2]; bounds moved out by 1% of it.
+prove upper: forall v in [0.1, 0.5] {
+    let p = 35000000;
+    let a = 0.401;
+    let b = 0.0000427;
+    let t = 300;
+    let n = 1000;
+    let k = 0.000000000000000000000013806503;
+    (((p + ((a * (n / v)) * (n / v))) * (v - (n * b))) - ((k * n) * t)) < 16863400
+}
+prove lower: forall v in [0.1, 0.5] {
+    let p = 35000000;
+    let a = 0.401;
+    let b = 0.0000427;
+    let t = 300;
+    let n = 1000;
+    let k = 0.000000000000000000000013806503;
+    (((p + ((a * (n / v)) * (n / v))) * (v - (n * b))) - ((k * n) * t)) > 4178870
+}
+fn main() {}

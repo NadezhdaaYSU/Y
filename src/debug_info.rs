@@ -1276,7 +1276,7 @@ pub fn item_names(item: &Item) -> Vec<String> {
         Item::Impl(imp) => {
             imp.methods.iter().map(|m| format!("{}_{}", imp.target_type, m.name)).collect()
         }
-        Item::Import(_) | Item::StaticAssert(_) | Item::Const(_) | Item::Module(_) => Vec::new(),
+        Item::Import(_) | Item::StaticAssert(_) | Item::Const(_) | Item::Module(_) | Item::Prove(_) => Vec::new(),
     }
 }
 

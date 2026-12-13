@@ -1,0 +1,13 @@
+// FPBench rosa.fpcore: verhulst
+// Sampled range [0.3669421487603306, 0.9446808510638298]; bounds moved out by 1% of it.
+prove upper: forall x in [0.1, 0.3] {
+    let r = 4;
+    let K = 1.11;
+    ((r * x) / (1 + (x / K))) < 0.950459
+}
+prove lower: forall x in [0.1, 0.3] {
+    let r = 4;
+    let K = 1.11;
+    ((r * x) / (1 + (x / K))) > 0.361164
+}
+fn main() {}

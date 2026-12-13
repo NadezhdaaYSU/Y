@@ -1,0 +1,9 @@
+// FPBench rosa.fpcore: rigidBody2
+// Sampled range [-56010.0, 58740.0]; bounds moved out by 1% of it.
+prove upper: forall x1 in [-15, 15], x2 in [-15, 15], x3 in [-15, 15] {
+    (((((((2 * x1) * x2) * x3) + ((3 * x3) * x3)) - (((x2 * x1) * x2) * x3)) + ((3 * x3) * x3)) - x2) < 59887.5
+}
+prove lower: forall x1 in [-15, 15], x2 in [-15, 15], x3 in [-15, 15] {
+    (((((((2 * x1) * x2) * x3) + ((3 * x3) * x3)) - (((x2 * x1) * x2) * x3)) + ((3 * x3) * x3)) - x2) > -57157.5
+}
+fn main() {}

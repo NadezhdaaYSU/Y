@@ -2241,6 +2241,17 @@ not know its length",
                 self.zk_allow_unconstrained_stack.pop();
                 self.zk_safe_stack.pop();
             }
+            // The Y command line proves prove blocks and takes them out of
+            // the program before it is checked (`crate::prove::run_program`).
+            // Any other way here (the CPU JIT's source API, the C API) does
+            // not run them, so the program is refused rather than compiled
+            // with the statement unproved.
+            Item::Prove(d) => self.errors.push(format!(
+                "Line {}: prove {}: this entry point does not run prove blocks, so it refuses \
+                 the program rather than drop the statement unproved; compile it with the Y \
+                 command line (`Y program.ysu`), which proves it",
+                d.span.line, d.name
+            )),
             _ => {}
         }
     }

@@ -1,0 +1,84 @@
+[
+ {
+  "id": "P6",
+  "file": "src/prove.rs",
+  "what": "no fallback when the rounded middle is not strictly inside",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 41.5
+ },
+ {
+  "id": "P10",
+  "file": "src/prove.rs",
+  "what": "a split scored by its better half",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 41.4
+ },
+ {
+  "id": "P19",
+  "file": "src/prove.rs",
+  "what": "the GPU takes every piece of a shared round",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 41.4
+ },
+ {
+  "id": "P26",
+  "file": "src/prove.rs",
+  "what": "control: adding +0.0 to the low end (the same value for any non-NaN end but -0)",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 41.3
+ },
+ {
+  "id": "C14",
+  "file": "tools/ycert_check.py",
+  "what": "checker: abs of an interval holding 0 keeps the high end",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_computes_each_operation_exactly"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 28.2
+ },
+ {
+  "id": "C15",
+  "file": "tools/ycert_check.py",
+  "what": "checker: a divisor with an end at 0 accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_computes_each_operation_exactly"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.6
+ }
+]

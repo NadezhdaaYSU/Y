@@ -1,0 +1,144 @@
+
+=== P6 src/prove.rs: no fallback when the rounded middle is not strictly inside
+$ cargo test --release --test prove  [0, 28.5 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.70s
+$ cargo test --release --lib prove::tests  [0, 13.0 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P6: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== P10 src/prove.rs: a split scored by its better half
+$ cargo test --release --test prove  [0, 28.4 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.46s
+$ cargo test --release --lib prove::tests  [0, 13.0 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P10: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== P19 src/prove.rs: the GPU takes every piece of a shared round
+$ cargo test --release --test prove  [0, 28.4 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.50s
+$ cargo test --release --lib prove::tests  [0, 13.0 s]
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P19: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== P26 src/prove.rs: control: adding +0.0 to the low end (the same value for any non-NaN end but -0)
+$ cargo test --release --test prove  [0, 28.4 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.57s
+$ cargo test --release --lib prove::tests  [0, 12.9 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P26: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== C14 tools/ycert_check.py: checker: abs of an interval holding 0 keeps the high end
+$ cargo test --release --test prove  [101, 28.2 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.41s
+error: test failed, to rerun pass `--test prove`
+--> C14: CAUGHT ['the_checker_computes_each_operation_exactly'] unit=None
+
+=== C15 tools/ycert_check.py: checker: a divisor with an end at 0 accepted
+$ cargo test --release --test prove  [101, 14.6 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test the_certificate_does_not_depend_on_the_processor ... ok
+    raise ZeroDivisionError('Fraction(%s, 0)' % db)
+ZeroDivisionError: Fraction(1, 0)
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.49s
+error: test failed, to rerun pass `--test prove`
+--> C15: CAUGHT ['the_checker_computes_each_operation_exactly'] unit=None

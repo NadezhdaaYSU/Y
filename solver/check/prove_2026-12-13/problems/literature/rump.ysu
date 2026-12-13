@@ -1,0 +1,6 @@
+// Rump's example (S. M. Rump, 1988): f(77617, 33096) = -0.8273960599...,
+// which floating-point evaluation gets wrong by about 10^21.
+prove rump: forall a in [77617, 77617], b in [33096, 33096] {
+    333.75 * pow(b, 6) + pow(a, 2) * (11 * pow(a, 2) * pow(b, 2) - pow(b, 6) - 121 * pow(b, 4) - 2) + 5.5 * pow(b, 8) + a / (2 * b) < 0
+}
+fn main() {}

@@ -1,0 +1,5 @@
+// The same bound one ten-thousandth too high: false.
+prove camel6_false: forall x in [-3, 3], y in [-2, 2] {
+    4 * pow(x, 2) - 2.1 * pow(x, 4) + pow(x, 6) / 3 + x * y - 4 * pow(y, 2) + 4 * pow(y, 4) > -1.0316
+}
+fn main() {}

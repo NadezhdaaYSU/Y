@@ -1,0 +1,5 @@
+// The same bound above the least value 3: false.
+prove gp_false: forall x in [-2, 2], y in [-2, 2] {
+    (1 + pow(x + y + 1, 2) * (19 - 14 * x + 3 * pow(x, 2) - 14 * y + 6 * x * y + 3 * pow(y, 2))) * (30 + pow(2 * x - 3 * y, 2) * (18 - 32 * x + 12 * pow(x, 2) + 48 * y - 36 * x * y + 27 * pow(y, 2))) > 3.001
+}
+fn main() {}

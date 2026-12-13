@@ -79,7 +79,8 @@ pub fn check_program(program: &Program, hw: &HardwareProfile) -> (usize, Vec<Str
                 | Item::Import(_)
                 | Item::StaticAssert(_)
                 | Item::Impl(_)
-                | Item::Const(_) => {}
+                | Item::Const(_)
+                | Item::Prove(_) => {}
             }
         }
     }
@@ -135,7 +136,8 @@ not about the card the program later runs on"
                 | Item::Import(_)
                 | Item::StaticAssert(_)
                 | Item::Impl(_)
-                | Item::Const(_) => {}
+                | Item::Const(_)
+                | Item::Prove(_) => {}
             }
         }
     }

@@ -1,0 +1,9 @@
+// FPBench rosa.fpcore: sqroot
+// Sampled range [1.0, 1.3984375]; bounds moved out by 1% of it.
+prove upper: forall x in [0, 1] {
+    ((((1 + (0.5 * x)) - ((0.125 * x) * x)) + (((0.0625 * x) * x) * x)) - ((((0.0390625 * x) * x) * x) * x)) < 1.40243
+}
+prove lower: forall x in [0, 1] {
+    ((((1 + (0.5 * x)) - ((0.125 * x) * x)) + (((0.0625 * x) * x) * x)) - ((((0.0390625 * x) * x) * x) * x)) > 0.996015
+}
+fn main() {}

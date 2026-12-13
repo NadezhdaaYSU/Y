@@ -70,6 +70,36 @@ source; each entry there now carries its status. What is still open:
 - The SASS check (each `DADD`/`DMUL` still `.RM`/`.RP`, nothing fused into a
   round-to-nearest `DFMA`) was run for sm_89 only.
 
+### Prove blocks
+
+`prove` blocks arrived on 2026-12-13 (manual 20.9, record
+`solver/check/prove_2026-12-13/`). What they do not do yet:
+
+- Plain interval evaluation only: no Taylor models, no derivatives, no
+  Bernstein bounds. A statement that holds with no room at some point is
+  never proved (`x * x > 0` on `[-1, 1]`; the Motzkin polynomial `>= 0`), and
+  some with a little room are not proved within 20,000,000 pieces
+  (Goldstein-Price `> 2.999`; with one split rule or the other, magnetism,
+  and two FPBench lower bounds and both bounds of `test04_dqmom9`).
+- `F64` ends only: a statement that needs more precision, such as Rump's
+  expression at one point, is not proved.
+- The domain is a box. Preconditions such as `a + b > c` (19 FPBench
+  benchmarks) cannot be written. `exp`, `log`, `sin` and the others are
+  refused (20 FPBench benchmarks).
+- The GPU does not help on the measured problems: `--prove-on=gpu` and
+  `both` were slower than 32 CPU threads, and the default never started the
+  GPU. 32 threads were only 1.1 to 1.6 times faster than one: the work
+  between rounds (building halves, choosing splits) runs on one thread.
+- The time limit (`--prove-seconds=`, 60 by default) depends on the
+  machine, so a statement proved near it here may stop at it elsewhere.
+- Certificates can be large and the Python checker slow: up to 482 MB, and
+  632 s to check 6.9 million leaves.
+- Library entry points (the CPU JIT's source API, the C API) refuse a
+  program with a prove block rather than prove it.
+- The split point's fallback (the `F64` after the low end, when
+  `l / 2 + h / 2` is not strictly inside) was never reached in a search of
+  8,772,708 pairs, so no test covers it.
+
 ### Checked by name only
 
 - The self-hosted type checker (`self_hosted/type_checker.ysu`) still checks
@@ -626,6 +656,12 @@ The wheel builds and installs outside the repository since e94e29a
   (a)-(d), 2437 (a)).
 - Without z3 the tests whose programs carry an `@invariant` fail, by design: an
   invariant that cannot be checked fails the build (archive 2214 (f)).
+- `exact_gemm_thread_sanitizer`'s `the_sanitizer_reports_a_race_when_there_is_one`
+  is flaky on a loaded machine: ThreadSanitizer sometimes does not report the
+  test's deliberate race (eight threads writing one global after a barrier).
+  Measured 2026-12-13: it failed once in a `cargo test` run while other jobs
+  were running and 1 of 20 times beside 32 busy loops, and passed 4 of 4
+  times otherwise (record `solver/check/prove_2026-12-13/`, Suites).
 
 ### Debugger
 

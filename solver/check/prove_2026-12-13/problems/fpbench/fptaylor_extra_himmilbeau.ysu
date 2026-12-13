@@ -1,0 +1,13 @@
+// FPBench fptaylor-extra.fpcore: himmilbeau
+// Sampled range [0.0008272485130484163, 890.0]; bounds moved out by 1% of it.
+prove upper: forall x1 in [-5, 5], x2 in [-5, 5] {
+    let a = (((x1 * x1) + x2) - 11);
+    let b = ((x1 + (x2 * x2)) - 7);
+    ((a * a) + (b * b)) < 898.9
+}
+prove lower: forall x1 in [-5, 5], x2 in [-5, 5] {
+    let a = (((x1 * x1) + x2) - 11);
+    let b = ((x1 + (x2 * x2)) - 7);
+    ((a * a) + (b * b)) > -8.89917
+}
+fn main() {}

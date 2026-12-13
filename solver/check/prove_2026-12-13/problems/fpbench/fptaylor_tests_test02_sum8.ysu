@@ -1,0 +1,9 @@
+// FPBench fptaylor-tests.fpcore: test02_sum8
+// Sampled range [8.0, 16.0]; bounds moved out by 1% of it.
+prove upper: forall x0 in [1, 2], x1 in [1, 2], x2 in [1, 2], x3 in [1, 2], x4 in [1, 2], x5 in [1, 2], x6 in [1, 2], x7 in [1, 2] {
+    (((((((x0 + x1) + x2) + x3) + x4) + x5) + x6) + x7) < 16.08
+}
+prove lower: forall x0 in [1, 2], x1 in [1, 2], x2 in [1, 2], x3 in [1, 2], x4 in [1, 2], x5 in [1, 2], x6 in [1, 2], x7 in [1, 2] {
+    (((((((x0 + x1) + x2) + x3) + x4) + x5) + x6) + x7) > 7.92
+}
+fn main() {}

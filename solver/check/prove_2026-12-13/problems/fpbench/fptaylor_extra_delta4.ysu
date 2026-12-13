@@ -1,0 +1,9 @@
+// FPBench fptaylor-extra.fpcore: delta4
+// Sampled range [-19.376340479999993, 70.17954047999999]; bounds moved out by 1% of it.
+prove upper: forall x1 in [4, 6.3504], x2 in [4, 6.3504], x3 in [4, 6.3504], x4 in [4, 6.3504], x5 in [4, 6.3504], x6 in [4, 6.3504] {
+    (((((((-x2) * x3) - (x1 * x4)) + (x2 * x5)) + (x3 * x6)) - (x5 * x6)) + (x1 * ((((((-x1) + x2) + x3) - x4) + x5) + x6))) < 71.0751
+}
+prove lower: forall x1 in [4, 6.3504], x2 in [4, 6.3504], x3 in [4, 6.3504], x4 in [4, 6.3504], x5 in [4, 6.3504], x6 in [4, 6.3504] {
+    (((((((-x2) * x3) - (x1 * x4)) + (x2 * x5)) + (x3 * x6)) - (x5 * x6)) + (x1 * ((((((-x1) + x2) + x3) - x4) + x5) + x6))) > -20.2719
+}
+fn main() {}

@@ -1,0 +1,9 @@
+// FPBench rosa.fpcore: bspline3
+// Sampled range [-0.16666666666666666, -0.0]; bounds moved out by 1% of it.
+prove upper: forall u in [0, 1] {
+    ((-((u * u) * u)) / 6) < 0.00166667
+}
+prove lower: forall u in [0, 1] {
+    ((-((u * u) * u)) / 6) > -0.168334
+}
+fn main() {}

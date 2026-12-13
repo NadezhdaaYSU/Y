@@ -1,0 +1,9 @@
+// FPBench fptaylor-extra.fpcore: sqrt_add
+// Sampled range [0.015807437428955823, 0.4142135623730951]; bounds moved out by 1% of it.
+prove upper: forall x in [1, 1000] {
+    (1 / (sqrt((x + 1)) + sqrt(x))) < 0.418198
+}
+prove lower: forall x in [1, 1000] {
+    (1 / (sqrt((x + 1)) + sqrt(x))) > 0.0118233
+}
+fn main() {}

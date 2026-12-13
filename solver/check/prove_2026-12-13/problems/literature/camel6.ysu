@@ -1,0 +1,6 @@
+// The six-hump camel function (Dixon and Szego, 1978): least value
+// -1.0316284534898774 at (0.0898, -0.7126) and (-0.0898, 0.7126).
+prove camel6: forall x in [-3, 3], y in [-2, 2] {
+    4 * pow(x, 2) - 2.1 * pow(x, 4) + pow(x, 6) / 3 + x * y - 4 * pow(y, 2) + 4 * pow(y, 4) > -1.0317
+}
+fn main() {}

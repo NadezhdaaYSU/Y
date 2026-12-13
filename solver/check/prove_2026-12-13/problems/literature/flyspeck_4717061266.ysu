@@ -1,0 +1,7 @@
+// Flyspeck inequality 4717061266 (Hales et al.; as stated in Solovyev and
+// Hales, "Formal verification of nonlinear inequalities with Taylor interval
+// approximations", NFM 2013, section 5.3): Delta(x) > 0 for 4 <= xi <= 6.3504.
+prove delta: forall x1 in [4, 6.3504], x2 in [4, 6.3504], x3 in [4, 6.3504], x4 in [4, 6.3504], x5 in [4, 6.3504], x6 in [4, 6.3504] {
+    x1 * x4 * (-x1 + x2 + x3 - x4 + x5 + x6) + x2 * x5 * (x1 - x2 + x3 + x4 - x5 + x6) + x3 * x6 * (x1 + x2 - x3 + x4 + x5 - x6) - x2 * x3 * x4 - x1 * x3 * x5 - x1 * x2 * x6 - x4 * x5 * x6 > 0
+}
+fn main() {}

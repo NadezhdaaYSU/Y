@@ -34,6 +34,7 @@ pub enum Item {
     Impl(ImplBlock),
     Const(ConstDecl),
     Module(ModuleDecl),
+    Prove(ProveDecl),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -126,6 +127,47 @@ pub struct ImplBlock {
 pub struct ImportDecl {
     pub path: Vec<String>,
     pub span: Span,
+}
+
+/// `prove NAME: forall x in [a, b], ... { let t = e; ...; lhs REL rhs }`: a
+/// statement about every point of a box, proved when the program is compiled
+/// (`crate::prove`). Its expressions have their own small form, which keeps
+/// each literal's digits as written.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProveDecl {
+    pub name: String,
+    /// Each variable, with its domain's low and high end as written (`-1`,
+    /// `0.25`).
+    pub vars: Vec<(String, String, String)>,
+    pub lets: Vec<(String, ProveExpr)>,
+    pub lhs: ProveExpr,
+    pub rel: ProveRel,
+    pub rhs: ProveExpr,
+    pub span: Span,
+    /// The line of its closing `}`.
+    pub end_line: usize,
+}
+
+/// A prove block's relation: `lhs - rhs` above 0, at least 0, below 0, at
+/// most 0.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProveRel {
+    Gt,
+    Ge,
+    Lt,
+    Le,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ProveExpr {
+    Name(String, Span),
+    /// A literal's digits as written (`2`, `0.1`); a sign is a `Neg`.
+    Num(String, Span),
+    Neg(Box<ProveExpr>),
+    /// `+`, `-`, `*` or `/`.
+    Bin(char, Box<ProveExpr>, Box<ProveExpr>),
+    /// A call by name; `crate::prove` checks the name and the arguments.
+    Call(String, Vec<ProveExpr>, Span),
 }
 
 /// `@static_assert(condition, "message");`
@@ -672,7 +714,7 @@ fn walk_item(item: &Item, f: &mut dyn FnMut(&Stmt)) {
                 }
             }
         }
-        Item::Enum(_) | Item::Import(_) => {}
+        Item::Enum(_) | Item::Import(_) | Item::Prove(_) => {}
     }
 }
 

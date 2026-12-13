@@ -1,0 +1,15 @@
+// FPBench fptaylor-tests.fpcore: test01_sum3
+// Sampled range [3.0, 6.0]; bounds moved out by 1% of it.
+prove upper: forall x0 in [1, 2], x1 in [1, 2], x2 in [1, 2] {
+    let p0 = ((x0 + x1) - x2);
+    let p1 = ((x1 + x2) - x0);
+    let p2 = ((x2 + x0) - x1);
+    ((p0 + p1) + p2) < 6.03
+}
+prove lower: forall x0 in [1, 2], x1 in [1, 2], x2 in [1, 2] {
+    let p0 = ((x0 + x1) - x2);
+    let p1 = ((x1 + x2) - x0);
+    let p2 = ((x2 + x0) - x1);
+    ((p0 + p1) + p2) > 2.97
+}
+fn main() {}

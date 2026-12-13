@@ -186,6 +186,10 @@ impl NativeEmitter {
                 | Item::Impl(_)
                 | Item::Const(_)
                 | Item::Module(_) => {}
+                // Proved and taken out of the program before any backend
+                // (`crate::prove::run_program`); refused by the type checker
+                // on every other path.
+                Item::Prove(_) => {}
             }
         }
 

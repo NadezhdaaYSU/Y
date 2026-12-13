@@ -1,0 +1,11 @@
+// FPBench rosa.fpcore: triangle
+// Sampled range [6.258236572709614, 8.611476354261223]; bounds moved out by 1% of it.
+prove upper: forall a in [9, 9], b in [4.71, 4.89], c in [4.71, 4.89] {
+    let s = (((a + b) + c) / 2);
+    sqrt((((s * (s - a)) * (s - b)) * (s - c))) < 8.63501
+}
+prove lower: forall a in [9, 9], b in [4.71, 4.89], c in [4.71, 4.89] {
+    let s = (((a + b) + c) / 2);
+    sqrt((((s * (s - a)) * (s - b)) * (s - c))) > 6.2347
+}
+fn main() {}

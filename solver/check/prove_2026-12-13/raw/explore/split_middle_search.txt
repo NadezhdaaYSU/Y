@@ -1,0 +1,7 @@
+start 2026-12-13 17:40:43
+sober: none, steam: none
+set 1 done: 4498500
+sets 1-2 done: 4775532
+all sets done: 8772708 pairs with an F64 strictly between
+pairs whose middle is not strictly inside: 0
+end 2026-12-13 17:40:46

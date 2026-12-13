@@ -1,0 +1,6 @@
+// The Motzkin polynomial (T. S. Motzkin, 1967): non-negative, zero at
+// (+-1, +-1), and not a sum of squares.
+prove motzkin_ge: forall x in [-2, 2], y in [-2, 2] {
+    pow(x, 4) * pow(y, 2) + pow(x, 2) * pow(y, 4) - 3 * pow(x, 2) * pow(y, 2) + 1 >= 0
+}
+fn main() {}

@@ -1,0 +1,55 @@
+# The five suites, run by scripts/suites.sh on this tree (record folder marked with git add -N)
+== root
+passed 1555 failed 1 ignored 27
+test the_sanitizer_reports_a_race_when_there_is_one ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+== zk
+passed 1814 failed 0 ignored 51
+== ygpu
+passed 8 failed 0 ignored 1
+== py1
+Ran 268 tests in 720.816s
+OK
+== py2
+Ran 199 tests in 51.175s
+OK
+
+== the failure (root suite, tests/exact_gemm_thread_sanitizer.rs)
+---- the_sanitizer_reports_a_race_when_there_is_one stdout ----
+
+thread 'the_sanitizer_reports_a_race_when_there_is_one' (790846) panicked at tests/exact_gemm_thread_sanitizer.rs:423:5:
+ThreadSanitizer did not report a deliberate unsynchronised global write, so its silence everywhere else means nothing:
+checksum -415683214 same 1
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_sanitizer_reports_a_race_when_there_is_one
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+== reruns
+rerun start 2026-12-13 18:46:07 sober: none, steam: none, other jobs: 1 lean
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+rerun end 2026-12-13 18:46:11
+load start 18:46:52
+under 32 busy loops: passed 19 failed 1 18:47:18
+(the load: 32 shell busy loops, 120 s, started just before; the test binary run 20 times, one after another)

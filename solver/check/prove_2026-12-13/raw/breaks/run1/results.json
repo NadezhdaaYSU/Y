@@ -1,0 +1,796 @@
+[
+ {
+  "id": "P1",
+  "file": "src/prove.rs",
+  "what": "`>` decided by a low end of 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_are_never_proved",
+   "not_proved_names_the_piece_where_it_fails",
+   "one_statement_not_proved_does_not_hide_the_others",
+   "tampered_certificates_are_rejected",
+   "the_split_rule_changes_the_pieces_not_the_answer",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.8
+ },
+ {
+  "id": "P2",
+  "file": "src/prove.rs",
+  "what": "`<=` not decided by a high end of 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_are_never_proved",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.9
+ },
+ {
+  "id": "P3",
+  "file": "src/prove.rs",
+  "what": "`>=` refuted by a high end of 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_are_never_proved",
+   "the_checker_does_not_trust_the_bounds"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.7
+ },
+ {
+  "id": "P4",
+  "file": "src/prove.rs",
+  "what": "`<` not refuted by a low end of 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_are_never_proved"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.5
+ },
+ {
+  "id": "P5",
+  "file": "src/prove.rs",
+  "what": "a split point may be an end of the piece",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "not_proved_names_the_piece_where_it_fails"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "prove::tests::a_split_point_lies_strictly_inside"
+   ]
+  },
+  "caught": true,
+  "seconds": 40.5
+ },
+ {
+  "id": "P6",
+  "file": "src/prove.rs",
+  "what": "no fallback when the rounded middle is not strictly inside",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 40.8
+ },
+ {
+  "id": "P7",
+  "file": "src/prove.rs",
+  "what": "the look-ahead tries only the widest side",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_split_rule_changes_the_pieces_not_the_answer"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "prove::tests::a_split_point_lies_strictly_inside"
+   ]
+  },
+  "caught": true,
+  "seconds": 44.3
+ },
+ {
+  "id": "P8",
+  "file": "src/prove.rs",
+  "what": "`widest` picks the narrowest side",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_are_never_proved",
+   "the_certificate_does_not_depend_on_the_processor",
+   "the_split_rule_changes_the_pieces_not_the_answer"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "prove::tests::a_split_point_lies_strictly_inside"
+   ]
+  },
+  "caught": true,
+  "seconds": 32.2
+ },
+ {
+  "id": "P9",
+  "file": "src/prove.rs",
+  "what": "the look-ahead never gains, so always the widest side",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_split_rule_changes_the_pieces_not_the_answer"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 44.9
+ },
+ {
+  "id": "P10",
+  "file": "src/prove.rs",
+  "what": "a split scored by its better half",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 41.1
+ },
+ {
+  "id": "P11",
+  "file": "src/prove.rs",
+  "what": "a square root's bounds taken from its argument",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_square_root_that_overflows_is_never_certified",
+   "tampered_certificates_are_rejected",
+   "the_checker_computes_each_operation_exactly",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.2
+ },
+ {
+  "id": "P12",
+  "file": "src/prove.rs",
+  "what": "a decimal domain end taken as its nearest F64",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_root_box_holds_the_decimal_domain",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 41.4
+ },
+ {
+  "id": "P13",
+  "file": "src/prove.rs",
+  "what": "dyadic drops the exponent shift",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_square_root_that_overflows_is_never_certified",
+   "false_statements_are_never_proved",
+   "one_statement_not_proved_does_not_hide_the_others",
+   "tampered_certificates_are_rejected",
+   "the_certificate_does_not_depend_on_the_processor",
+   "the_checker_computes_each_operation_exactly",
+   "the_checker_does_not_trust_the_bounds",
+   "the_root_box_holds_the_decimal_domain",
+   "the_split_rule_changes_the_pieces_not_the_answer",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "prove::tests::dyadic_is_exact"
+   ]
+  },
+  "caught": true,
+  "seconds": 29.6
+ },
+ {
+  "id": "P14",
+  "file": "src/prove.rs",
+  "what": "the certificate writes the right piece first",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_certificates_are_rejected",
+   "the_certificate_does_not_depend_on_the_processor",
+   "the_root_box_holds_the_decimal_domain",
+   "the_split_rule_changes_the_pieces_not_the_answer",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 33.1
+ },
+ {
+  "id": "P15",
+  "file": "src/prove.rs",
+  "what": "a leaf with an infinite square root bound is certified",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_square_root_that_overflows_is_never_certified"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 41.1
+ },
+ {
+  "id": "P16",
+  "file": "src/prove.rs",
+  "what": "the GPU kernel's piece index",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_certificate_does_not_depend_on_the_processor"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 31.8
+ },
+ {
+  "id": "P17",
+  "file": "src/prove.rs",
+  "what": "the GPU's output chunks sized like its input",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_certificate_does_not_depend_on_the_processor"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 31.9
+ },
+ {
+  "id": "P18",
+  "file": "src/prove.rs",
+  "what": "the CPU's output chunks sized like its input",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_certificate_does_not_depend_on_the_processor",
+   "the_split_rule_changes_the_pieces_not_the_answer"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 31.8
+ },
+ {
+  "id": "P19",
+  "file": "src/prove.rs",
+  "what": "the GPU takes every piece of a shared round",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 40.5
+ },
+ {
+  "id": "P20",
+  "file": "src/prove.rs",
+  "what": "the prove blocks stay in the program",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_square_root_that_overflows_is_never_certified",
+   "each_limit_stops_with_an_undecided_piece",
+   "entry_points_that_do_not_prove_refuse_prove_blocks",
+   "false_statements_are_never_proved",
+   "misuses_are_refused_by_name",
+   "not_proved_names_the_piece_where_it_fails",
+   "tampered_certificates_are_rejected",
+   "the_certificate_does_not_depend_on_the_processor",
+   "the_checker_computes_each_operation_exactly",
+   "the_checker_does_not_trust_the_bounds",
+   "the_guarantees_table_lists_proved_statements",
+   "the_root_box_holds_the_decimal_domain",
+   "the_split_rule_changes_the_pieces_not_the_answer",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 26.5
+ },
+ {
+  "id": "P21",
+  "file": "src/prove.rs",
+  "what": "two blocks of one name accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "misuses_are_refused_by_name"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.8
+ },
+ {
+  "id": "P22",
+  "file": "src/prove.rs",
+  "what": "the depth limit one deeper",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "each_limit_stops_with_an_undecided_piece"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.8
+ },
+ {
+  "id": "P23",
+  "file": "src/prove.rs",
+  "what": "the box limit checked after the round",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "each_limit_stops_with_an_undecided_piece"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.7
+ },
+ {
+  "id": "P24",
+  "file": "src/prove.rs",
+  "what": "no time limit",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "each_limit_stops_with_an_undecided_piece"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.9
+ },
+ {
+  "id": "P25",
+  "file": "src/prove.rs",
+  "what": "no piece is shown false",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_are_never_proved",
+   "not_proved_names_the_piece_where_it_fails",
+   "one_statement_not_proved_does_not_hide_the_others"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 41.0
+ },
+ {
+  "id": "P27",
+  "file": "src/prove.rs",
+  "what": "the certificate leaves out the square root bounds",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_square_root_that_overflows_is_never_certified",
+   "tampered_certificates_are_rejected",
+   "the_checker_computes_each_operation_exactly",
+   "the_checker_does_not_trust_the_bounds",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 40.3
+ },
+ {
+  "id": "P28",
+  "file": "src/prove.rs",
+  "what": "a piece left open at depth 3 is taken as a leaf",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_are_never_proved",
+   "not_proved_names_the_piece_where_it_fails",
+   "the_certificate_does_not_depend_on_the_processor",
+   "the_checker_computes_each_operation_exactly",
+   "the_root_box_holds_the_decimal_domain",
+   "the_split_rule_changes_the_pieces_not_the_answer",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 31.7
+ },
+ {
+  "id": "M3",
+  "file": "src/main.rs",
+  "what": "proved statements not reported when another fails",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "one_statement_not_proved_does_not_hide_the_others"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 28.0
+ },
+ {
+  "id": "P26",
+  "file": "src/prove.rs",
+  "what": "control: adding +0.0 to the low end (the same value for any non-NaN end but -0)",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 40.3
+ },
+ {
+  "id": "R1",
+  "file": "src/parser.rs",
+  "what": "`a - b + c` read as `a - (b + c)`",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "each_limit_stops_with_an_undecided_piece",
+   "false_statements_are_never_proved",
+   "tampered_certificates_are_rejected",
+   "the_certificate_does_not_depend_on_the_processor",
+   "the_split_rule_changes_the_pieces_not_the_answer",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 18.8
+ },
+ {
+  "id": "R2",
+  "file": "src/parser.rs",
+  "what": "`>=` read as `>`",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_are_never_proved",
+   "the_checker_does_not_trust_the_bounds",
+   "true_statements_are_proved_and_their_certificates_pass"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 27.8
+ },
+ {
+  "id": "R3",
+  "file": "src/parser.rs",
+  "what": "a function attribute before a prove block not named",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "misuses_are_refused_by_name"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 27.8
+ },
+ {
+  "id": "T1",
+  "file": "src/type_checker.rs",
+  "what": "the type checker accepts a prove block",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "entry_points_that_do_not_prove_refuse_prove_blocks"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 27.8
+ },
+ {
+  "id": "M1",
+  "file": "src/main.rs",
+  "what": "a prove option on a program with no prove block accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "misuses_are_refused_by_name"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 28.3
+ },
+ {
+  "id": "M2",
+  "file": "src/main.rs",
+  "what": "proved statements left out of --emit-guarantees",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_guarantees_table_lists_proved_statements"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 15.8
+ },
+ {
+  "id": "C1",
+  "file": "tools/ycert_check.py",
+  "what": "checker: a square root of values below 0 accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_does_not_trust_the_bounds"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 15.6
+ },
+ {
+  "id": "C2",
+  "file": "tools/ycert_check.py",
+  "what": "checker: a square root's low end not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_certificates_are_rejected",
+   "the_checker_computes_each_operation_exactly"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.7
+ },
+ {
+  "id": "C3",
+  "file": "tools/ycert_check.py",
+  "what": "checker: a square root's high end not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_certificates_are_rejected",
+   "the_checker_computes_each_operation_exactly"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.7
+ },
+ {
+  "id": "C4",
+  "file": "tools/ycert_check.py",
+  "what": "checker: `>` decided by a low end of 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_does_not_trust_the_bounds"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.6
+ },
+ {
+  "id": "C5",
+  "file": "tools/ycert_check.py",
+  "what": "checker: the leaf's bound not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_certificates_are_rejected",
+   "the_checker_computes_each_operation_exactly",
+   "the_checker_does_not_trust_the_bounds"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.3
+ },
+ {
+  "id": "C6",
+  "file": "tools/ycert_check.py",
+  "what": "checker: a leaf line with extra words accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_certificates_are_rejected"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.5
+ },
+ {
+  "id": "C7",
+  "file": "tools/ycert_check.py",
+  "what": "checker: the root box not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_certificates_are_rejected",
+   "the_root_box_holds_the_decimal_domain"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.7
+ },
+ {
+  "id": "C8",
+  "file": "tools/ycert_check.py",
+  "what": "checker: the statement not compared with the program's",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_certificates_are_rejected"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.5
+ },
+ {
+  "id": "C9",
+  "file": "tools/ycert_check.py",
+  "what": "checker: the node count not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_certificates_are_rejected"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.7
+ },
+ {
+  "id": "C10",
+  "file": "tools/ycert_check.py",
+  "what": "checker: a split point outside its piece accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_certificates_are_rejected"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.3
+ },
+ {
+  "id": "C11",
+  "file": "tools/ycert_check.py",
+  "what": "checker: a product without its cross terms",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_computes_each_operation_exactly"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 13.8
+ },
+ {
+  "id": "C12",
+  "file": "tools/ycert_check.py",
+  "what": "checker: a quotient from two of its four end quotients",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_computes_each_operation_exactly"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.8
+ },
+ {
+  "id": "C13",
+  "file": "tools/ycert_check.py",
+  "what": "checker: odd and even powers swapped",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_computes_each_operation_exactly"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.6
+ },
+ {
+  "id": "C14",
+  "file": "tools/ycert_check.py",
+  "what": "checker: abs of an interval holding 0 keeps the high end",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 14.7
+ },
+ {
+  "id": "C15",
+  "file": "tools/ycert_check.py",
+  "what": "checker: a divisor with an end at 0 accepted",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 14.5
+ }
+]

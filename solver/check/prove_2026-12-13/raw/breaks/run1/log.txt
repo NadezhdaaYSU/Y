@@ -1,0 +1,1252 @@
+
+=== P1 src/prove.rs: `>` decided by a low end of 0
+$ cargo test --release --test prove  [101, 28.1 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... FAILED
+test not_proved_names_the_piece_where_it_fails ... FAILED
+test tampered_certificates_are_rejected ... FAILED
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test false_statements_are_never_proved ... FAILED
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 9 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.54s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.7 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P1: CAUGHT ['false_statements_are_never_proved', 'not_proved_names_the_piece_where_it_fails', 'one_statement_not_proved_does_not_hide_the_others', 'tampered_certificates_are_rejected', 'the_split_rule_changes_the_pieces_not_the_answer', 'true_statements_are_proved_and_their_certificates_pass'] unit={'exit': 0, 'failed': []}
+
+=== P2 src/prove.rs: `<=` not decided by a high end of 0
+$ cargo test --release --test prove  [101, 28.3 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... FAILED
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+    [1;31m[Error][0m Line 12: prove le: not proved: on the piece
+    [1;31m[Error][0m Line 1: prove s: not proved: the next round would pass the limit of 1000000 pieces (--prove-boxes=), with 262144 pieces still undecided; the first is
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.64s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.6 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P2: CAUGHT ['false_statements_are_never_proved', 'true_statements_are_proved_and_their_certificates_pass'] unit={'exit': 0, 'failed': []}
+
+=== P3 src/prove.rs: `>=` refuted by a high end of 0
+$ cargo test --release --test prove  [101, 28.0 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test the_checker_does_not_trust_the_bounds ... FAILED
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test false_statements_are_never_proved ... FAILED
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+    [1;31m[Error][0m Line 1: prove z: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 1: prove s: not proved: the statement is false. At every point of the piece
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.59s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.6 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P3: CAUGHT ['false_statements_are_never_proved', 'the_checker_does_not_trust_the_bounds'] unit={'exit': 0, 'failed': []}
+
+=== P4 src/prove.rs: `<` not refuted by a low end of 0
+$ cargo test --release --test prove  [101, 27.9 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... FAILED
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+    [1;31m[Error][0m Line 1: prove s: not proved: the next round would pass the limit of 1000000 pieces (--prove-boxes=), with 262144 pieces still undecided; the first is
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.40s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.6 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P4: CAUGHT ['false_statements_are_never_proved'] unit={'exit': 0, 'failed': []}
+
+=== P5 src/prove.rs: a split point may be an end of the piece
+$ cargo test --release --test prove  [101, 27.9 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test not_proved_names_the_piece_where_it_fails ... FAILED
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+    [1;31m[Error][0m Line 1: prove c: not proved: the statement is false. At every point of the piece
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.39s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [101, 12.6 s]
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::a_split_point_lies_strictly_inside ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P5: CAUGHT ['not_proved_names_the_piece_where_it_fails'] unit={'exit': 101, 'failed': ['prove::tests::a_split_point_lies_strictly_inside']}
+
+=== P6 src/prove.rs: no fallback when the rounded middle is not strictly inside
+$ cargo test --release --test prove  [0, 28.2 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.77s
+$ cargo test --release --lib prove::tests  [0, 12.5 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P6: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== P7 src/prove.rs: the look-ahead tries only the widest side
+$ cargo test --release --test prove  [101, 31.7 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.19s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [101, 12.6 s]
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::a_split_point_lies_strictly_inside ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P7: CAUGHT ['the_split_rule_changes_the_pieces_not_the_answer'] unit={'exit': 101, 'failed': ['prove::tests::a_split_point_lies_strictly_inside']}
+
+=== P8 src/prove.rs: `widest` picks the narrowest side
+$ cargo test --release --test prove  [101, 19.4 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test the_certificate_does_not_depend_on_the_processor ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... FAILED
+test the_checker_computes_each_operation_exactly ... ok
+    [1;31m[Error][0m Line 1: prove s: not proved: the next round would pass the limit of 1000000 pieces (--prove-boxes=), with 131072 pieces still undecided; the first is
+    [1;31m[Error][0m Line 1: prove d: not proved: the next round would pass the limit of 5000000 pieces (--prove-boxes=), with 1048576 pieces still undecided; the first is
+    [1;31m[Error][0m Line 1: prove s: not proved: the next round would pass the limit of 1000000 pieces (--prove-boxes=), with 131072 pieces still undecided; the first is
+test result: FAILED. 12 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.69s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [101, 12.8 s]
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::a_split_point_lies_strictly_inside ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P8: CAUGHT ['false_statements_are_never_proved', 'the_certificate_does_not_depend_on_the_processor', 'the_split_rule_changes_the_pieces_not_the_answer'] unit={'exit': 101, 'failed': ['prove::tests::a_split_point_lies_strictly_inside']}
+
+=== P9 src/prove.rs: the look-ahead never gains, so always the widest side
+$ cargo test --release --test prove  [101, 32.1 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.39s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.8 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P9: CAUGHT ['the_split_rule_changes_the_pieces_not_the_answer'] unit={'exit': 0, 'failed': []}
+
+=== P10 src/prove.rs: a split scored by its better half
+$ cargo test --release --test prove  [0, 27.6 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.22s
+$ cargo test --release --lib prove::tests  [0, 13.5 s]
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P10: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== P11 src/prove.rs: a square root's bounds taken from its argument
+$ cargo test --release --test prove  [101, 27.7 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test tampered_certificates_are_rejected ... FAILED
+test a_square_root_that_overflows_is_never_certified ... FAILED
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 11 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.41s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.5 s]
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P11: CAUGHT ['a_square_root_that_overflows_is_never_certified', 'tampered_certificates_are_rejected', 'the_checker_computes_each_operation_exactly', 'true_statements_are_proved_and_their_certificates_pass'] unit={'exit': 0, 'failed': []}
+
+=== P12 src/prove.rs: a decimal domain end taken as its nearest F64
+$ cargo test --release --test prove  [101, 28.0 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... FAILED
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.47s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 13.4 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P12: CAUGHT ['the_root_box_holds_the_decimal_domain', 'true_statements_are_proved_and_their_certificates_pass'] unit={'exit': 0, 'failed': []}
+
+=== P13 src/prove.rs: dyadic drops the exponent shift
+$ cargo test --release --test prove  [101, 16.5 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... FAILED
+test the_root_box_holds_the_decimal_domain ... FAILED
+test the_checker_computes_each_operation_exactly ... FAILED
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test tampered_certificates_are_rejected ... FAILED
+test a_square_root_that_overflows_is_never_certified ... FAILED
+test false_statements_are_never_proved ... FAILED
+test not_proved_names_the_piece_where_it_fails ... ok
+test the_checker_does_not_trust_the_bounds ... FAILED
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test misuses_are_refused_by_name ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_certificate_does_not_depend_on_the_processor ... FAILED
+test result: FAILED. 5 passed; 10 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.25s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [101, 13.1 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P13: CAUGHT ['a_square_root_that_overflows_is_never_certified', 'false_statements_are_never_proved', 'one_statement_not_proved_does_not_hide_the_others', 'tampered_certificates_are_rejected', 'the_certificate_does_not_depend_on_the_processor', 'the_checker_computes_each_operation_exactly', 'the_checker_does_not_trust_the_bounds', 'the_root_box_holds_the_decimal_domain', 'the_split_rule_changes_the_pieces_not_the_answer', 'true_statements_are_proved_and_their_certificates_pass'] unit={'exit': 101, 'failed': ['prove::tests::dyadic_is_exact']}
+
+=== P14 src/prove.rs: the certificate writes the right piece first
+$ cargo test --release --test prove  [101, 19.8 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test the_root_box_holds_the_decimal_domain ... FAILED
+test tampered_certificates_are_rejected ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test misuses_are_refused_by_name ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_certificate_does_not_depend_on_the_processor ... FAILED
+test the_checker_computes_each_operation_exactly ... ok
+test result: FAILED. 10 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.82s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 13.2 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P14: CAUGHT ['tampered_certificates_are_rejected', 'the_certificate_does_not_depend_on_the_processor', 'the_root_box_holds_the_decimal_domain', 'the_split_rule_changes_the_pieces_not_the_answer', 'true_statements_are_proved_and_their_certificates_pass'] unit={'exit': 0, 'failed': []}
+
+=== P15 src/prove.rs: a leaf with an infinite square root bound is certified
+$ cargo test --release --test prove  [101, 28.7 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... FAILED
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.50s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.5 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P15: CAUGHT ['a_square_root_that_overflows_is_never_certified'] unit={'exit': 0, 'failed': []}
+
+=== P16 src/prove.rs: the GPU kernel's piece index
+$ cargo test --release --test prove  [101, 18.8 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_certificate_does_not_depend_on_the_processor ... FAILED
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+    [1;31m[Error][0m Line 1: prove d: not proved: the statement is false. At every point of the piece
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.55s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 13.0 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P16: CAUGHT ['the_certificate_does_not_depend_on_the_processor'] unit={'exit': 0, 'failed': []}
+
+=== P17 src/prove.rs: the GPU's output chunks sized like its input
+$ cargo test --release --test prove  [101, 19.3 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_certificate_does_not_depend_on_the_processor ... FAILED
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+    [1;31m[Error][0m Line 1: prove d: not proved: evaluating the pieces failed: memcpy_dtoh_at out of range: offset 0 + 4573440 bytes > buffer 4194304 bytes
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.61s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.6 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P17: CAUGHT ['the_certificate_does_not_depend_on_the_processor'] unit={'exit': 0, 'failed': []}
+
+=== P18 src/prove.rs: the CPU's output chunks sized like its input
+$ cargo test --release --test prove  [101, 19.1 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test the_certificate_does_not_depend_on_the_processor ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+    [1;31m[Error][0m Line 1: prove d: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 1: prove s: not proved: the statement is false. At every point of the piece
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.6 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P18: CAUGHT ['the_certificate_does_not_depend_on_the_processor', 'the_split_rule_changes_the_pieces_not_the_answer'] unit={'exit': 0, 'failed': []}
+
+=== P19 src/prove.rs: the GPU takes every piece of a shared round
+$ cargo test --release --test prove  [0, 27.9 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.45s
+$ cargo test --release --lib prove::tests  [0, 12.6 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P19: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== P20 src/prove.rs: the prove blocks stay in the program
+$ cargo test --release --test prove  [101, 13.9 s]
+test each_limit_stops_with_an_undecided_piece ... FAILED
+test misuses_are_refused_by_name ... FAILED
+test the_checker_computes_each_operation_exactly ... FAILED
+test the_guarantees_table_lists_proved_statements ... FAILED
+test the_root_box_holds_the_decimal_domain ... FAILED
+test tampered_certificates_are_rejected ... FAILED
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test entry_points_that_do_not_prove_refuse_prove_blocks ... FAILED
+test false_statements_are_never_proved ... FAILED
+test a_square_root_that_overflows_is_never_certified ... FAILED
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test not_proved_names_the_piece_where_it_fails ... FAILED
+test the_checker_does_not_trust_the_bounds ... FAILED
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test the_certificate_does_not_depend_on_the_processor ... FAILED
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove q: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove p: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove c: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove g: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove d: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove t: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove s: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove s: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove r: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove c: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove f: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 11 semantic errors:
+    [1;31m[Error][0m Line 3: prove pos: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 8: prove ge: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 10: prove lt: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 12: prove le: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 14: prove root: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 16: prove ratio: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 18: prove quartic: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 20: prove mins: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 22: prove maxs: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 24: prove cube: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+    [1;31m[Error][0m Line 26: prove hyp: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+[1;31m[!][0m The Type-Checker caught 1 semantic errors:
+    [1;31m[Error][0m Line 1: prove d: this entry point does not run prove blocks, so it refuses the program rather than drop the statement unproved; compile it with the Y command line (`Y program.ysu`), which proves it
+test result: FAILED. 1 passed; 14 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.6 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P20: CAUGHT ['a_square_root_that_overflows_is_never_certified', 'each_limit_stops_with_an_undecided_piece', 'entry_points_that_do_not_prove_refuse_prove_blocks', 'false_statements_are_never_proved', 'misuses_are_refused_by_name', 'not_proved_names_the_piece_where_it_fails', 'tampered_certificates_are_rejected', 'the_certificate_does_not_depend_on_the_processor', 'the_checker_computes_each_operation_exactly', 'the_checker_does_not_trust_the_bounds', 'the_guarantees_table_lists_proved_statements', 'the_root_box_holds_the_decimal_domain', 'the_split_rule_changes_the_pieces_not_the_answer', 'true_statements_are_proved_and_their_certificates_pass'] unit={'exit': 0, 'failed': []}
+
+=== P21 src/prove.rs: two blocks of one name accepted
+$ cargo test --release --test prove  [101, 28.2 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... FAILED
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.51s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.6 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P21: CAUGHT ['misuses_are_refused_by_name'] unit={'exit': 0, 'failed': []}
+
+=== P22 src/prove.rs: the depth limit one deeper
+$ cargo test --release --test prove  [101, 28.1 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test each_limit_stops_with_an_undecided_piece ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+    [1;31m[Error][0m Line 1: prove q: not proved: on the piece
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.51s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.7 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P22: CAUGHT ['each_limit_stops_with_an_undecided_piece'] unit={'exit': 0, 'failed': []}
+
+=== P23 src/prove.rs: the box limit checked after the round
+$ cargo test --release --test prove  [101, 28.0 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test each_limit_stops_with_an_undecided_piece ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+    [1;31m[Error][0m Line 1: prove q: not proved: the next round would pass the limit of 3 pieces (--prove-boxes=), with 4 pieces still undecided; the first is
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.44s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.7 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P23: CAUGHT ['each_limit_stops_with_an_undecided_piece'] unit={'exit': 0, 'failed': []}
+
+=== P24 src/prove.rs: no time limit
+$ cargo test --release --test prove  [101, 28.2 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test each_limit_stops_with_an_undecided_piece ... FAILED
+test the_root_box_holds_the_decimal_domain ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.54s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.7 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P24: CAUGHT ['each_limit_stops_with_an_undecided_piece'] unit={'exit': 0, 'failed': []}
+
+=== P25 src/prove.rs: no piece is shown false
+$ cargo test --release --test prove  [101, 28.3 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test false_statements_are_never_proved ... FAILED
+test not_proved_names_the_piece_where_it_fails ... FAILED
+test one_statement_not_proved_does_not_hide_the_others ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+    [1;31m[Error][0m Line 1: prove s: not proved: the next round would pass the limit of 1000000 pieces (--prove-boxes=), with 370728 pieces still undecided; the first is
+    [1;31m[Error][0m Line 1: prove b: not proved: the next round would pass the limit of 1000000 pieces (--prove-boxes=), with 370728 pieces still undecided; the first is
+    [1;31m[Error][0m Line 2: prove b: not proved: the next round would pass the limit of 1000000 pieces (--prove-boxes=), with 370728 pieces still undecided; the first is
+test result: FAILED. 12 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.54s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.7 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P25: CAUGHT ['false_statements_are_never_proved', 'not_proved_names_the_piece_where_it_fails', 'one_statement_not_proved_does_not_hide_the_others'] unit={'exit': 0, 'failed': []}
+
+=== P27 src/prove.rs: the certificate leaves out the square root bounds
+$ cargo test --release --test prove  [101, 27.7 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test tampered_certificates_are_rejected ... FAILED
+test a_square_root_that_overflows_is_never_certified ... FAILED
+test not_proved_names_the_piece_where_it_fails ... ok
+test the_checker_does_not_trust_the_bounds ... FAILED
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 10 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.30s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.5 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::dyadic_is_exact ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P27: CAUGHT ['a_square_root_that_overflows_is_never_certified', 'tampered_certificates_are_rejected', 'the_checker_computes_each_operation_exactly', 'the_checker_does_not_trust_the_bounds', 'true_statements_are_proved_and_their_certificates_pass'] unit={'exit': 0, 'failed': []}
+
+=== P28 src/prove.rs: a piece left open at depth 3 is taken as a leaf
+$ cargo test --release --test prove  [101, 19.2 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test not_proved_names_the_piece_where_it_fails ... FAILED
+test the_root_box_holds_the_decimal_domain ... FAILED
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test false_statements_are_never_proved ... FAILED
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_certificate_does_not_depend_on_the_processor ... FAILED
+test the_checker_computes_each_operation_exactly ... FAILED
+test result: FAILED. 8 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.80s
+error: test failed, to rerun pass `--test prove`
+$ cargo test --release --lib prove::tests  [0, 12.5 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P28: CAUGHT ['false_statements_are_never_proved', 'not_proved_names_the_piece_where_it_fails', 'the_certificate_does_not_depend_on_the_processor', 'the_checker_computes_each_operation_exactly', 'the_root_box_holds_the_decimal_domain', 'the_split_rule_changes_the_pieces_not_the_answer', 'true_statements_are_proved_and_their_certificates_pass'] unit={'exit': 0, 'failed': []}
+
+=== M3 src/main.rs: proved statements not reported when another fails
+$ cargo test --release --test prove  [101, 28.0 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+    [1;31m[Error][0m Line 2: prove b: not proved: the statement is false. At every point of the piece
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.56s
+error: test failed, to rerun pass `--test prove`
+--> M3: CAUGHT ['one_statement_not_proved_does_not_hide_the_others'] unit=None
+
+=== P26 src/prove.rs: control: adding +0.0 to the low end (the same value for any non-NaN end but -0)
+$ cargo test --release --test prove  [0, 27.8 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.33s
+$ cargo test --release --lib prove::tests  [0, 12.6 s]
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+--> P26: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== R1 src/parser.rs: `a - b + c` read as `a - (b + c)`
+$ cargo test --release --test prove  [101, 18.8 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test each_limit_stops_with_an_undecided_piece ... FAILED
+test the_split_rule_changes_the_pieces_not_the_answer ... FAILED
+test tampered_certificates_are_rejected ... FAILED
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test the_certificate_does_not_depend_on_the_processor ... FAILED
+test not_proved_names_the_piece_where_it_fails ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... FAILED
+test the_checker_computes_each_operation_exactly ... ok
+    [1;31m[Error][0m Line 1: prove q: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 1: prove s: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 1: prove t: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 3: prove pos: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 18: prove quartic: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 22: prove maxs: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 24: prove cube: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 26: prove hyp: not proved: the statement is false. At every point of the piece
+    [1;31m[Error][0m Line 1: prove d: not proved: the statement is false. At every point of the piece
+test result: FAILED. 9 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.56s
+error: test failed, to rerun pass `--test prove`
+--> R1: CAUGHT ['each_limit_stops_with_an_undecided_piece', 'false_statements_are_never_proved', 'tampered_certificates_are_rejected', 'the_certificate_does_not_depend_on_the_processor', 'the_split_rule_changes_the_pieces_not_the_answer', 'true_statements_are_proved_and_their_certificates_pass'] unit=None
+
+=== R2 src/parser.rs: `>=` read as `>`
+$ cargo test --release --test prove  [101, 27.8 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test true_statements_are_proved_and_their_certificates_pass ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test false_statements_are_never_proved ... FAILED
+test the_checker_does_not_trust_the_bounds ... FAILED
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+    [1;31m[Error][0m Line 8: prove ge: not proved: on the piece
+    [1;31m[Error][0m Line 1: prove s: not proved: on the piece
+    [1;31m[Error][0m Line 1: prove z: not proved: the statement is false. At every point of the piece
+test result: FAILED. 12 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.41s
+error: test failed, to rerun pass `--test prove`
+--> R2: CAUGHT ['false_statements_are_never_proved', 'the_checker_does_not_trust_the_bounds', 'true_statements_are_proved_and_their_certificates_pass'] unit=None
+
+=== R3 src/parser.rs: a function attribute before a prove block not named
+$ cargo test --release --test prove  [101, 27.8 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test misuses_are_refused_by_name ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+[!] Syntax Error:
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.45s
+error: test failed, to rerun pass `--test prove`
+--> R3: CAUGHT ['misuses_are_refused_by_name'] unit=None
+
+=== T1 src/type_checker.rs: the type checker accepts a prove block
+$ cargo test --release --test prove  [101, 27.8 s]
+test entry_points_that_do_not_prove_refuse_prove_blocks ... FAILED
+test the_guarantees_table_lists_proved_statements ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.36s
+error: test failed, to rerun pass `--test prove`
+--> T1: CAUGHT ['entry_points_that_do_not_prove_refuse_prove_blocks'] unit=None
+
+=== M1 src/main.rs: a prove option on a program with no prove block accepted
+$ cargo test --release --test prove  [101, 28.3 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... FAILED
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.64s
+error: test failed, to rerun pass `--test prove`
+--> M1: CAUGHT ['misuses_are_refused_by_name'] unit=None
+
+=== M2 src/main.rs: proved statements left out of --emit-guarantees
+$ cargo test --release --test prove  [101, 15.8 s]
+test the_guarantees_table_lists_proved_statements ... FAILED
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.72s
+error: test failed, to rerun pass `--test prove`
+--> M2: CAUGHT ['the_guarantees_table_lists_proved_statements'] unit=None
+
+=== C1 tools/ycert_check.py: checker: a square root of values below 0 accepted
+$ cargo test --release --test prove  [101, 15.6 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test the_checker_does_not_trust_the_bounds ... FAILED
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.48s
+error: test failed, to rerun pass `--test prove`
+--> C1: CAUGHT ['the_checker_does_not_trust_the_bounds'] unit=None
+
+=== C2 tools/ycert_check.py: checker: a square root's low end not checked
+$ cargo test --release --test prove  [101, 14.7 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test tampered_certificates_are_rejected ... FAILED
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.55s
+error: test failed, to rerun pass `--test prove`
+--> C2: CAUGHT ['tampered_certificates_are_rejected', 'the_checker_computes_each_operation_exactly'] unit=None
+
+=== C3 tools/ycert_check.py: checker: a square root's high end not checked
+$ cargo test --release --test prove  [101, 14.7 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test tampered_certificates_are_rejected ... FAILED
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.55s
+error: test failed, to rerun pass `--test prove`
+--> C3: CAUGHT ['tampered_certificates_are_rejected', 'the_checker_computes_each_operation_exactly'] unit=None
+
+=== C4 tools/ycert_check.py: checker: `>` decided by a low end of 0
+$ cargo test --release --test prove  [101, 14.6 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... FAILED
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.49s
+error: test failed, to rerun pass `--test prove`
+--> C4: CAUGHT ['the_checker_does_not_trust_the_bounds'] unit=None
+
+=== C5 tools/ycert_check.py: checker: the leaf's bound not checked
+$ cargo test --release --test prove  [101, 14.3 s]
+test the_checker_does_not_trust_the_bounds ... FAILED
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test tampered_certificates_are_rejected ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test false_statements_are_never_proved ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 12 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.17s
+error: test failed, to rerun pass `--test prove`
+--> C5: CAUGHT ['tampered_certificates_are_rejected', 'the_checker_computes_each_operation_exactly', 'the_checker_does_not_trust_the_bounds'] unit=None
+
+=== C6 tools/ycert_check.py: checker: a leaf line with extra words accepted
+$ cargo test --release --test prove  [101, 14.5 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test tampered_certificates_are_rejected ... FAILED
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.37s
+error: test failed, to rerun pass `--test prove`
+--> C6: CAUGHT ['tampered_certificates_are_rejected'] unit=None
+
+=== C7 tools/ycert_check.py: checker: the root box not checked
+$ cargo test --release --test prove  [101, 14.7 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test the_root_box_holds_the_decimal_domain ... FAILED
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test tampered_certificates_are_rejected ... FAILED
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test misuses_are_refused_by_name ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.55s
+error: test failed, to rerun pass `--test prove`
+--> C7: CAUGHT ['tampered_certificates_are_rejected', 'the_root_box_holds_the_decimal_domain'] unit=None
+
+=== C8 tools/ycert_check.py: checker: the statement not compared with the program's
+$ cargo test --release --test prove  [101, 14.5 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test tampered_certificates_are_rejected ... FAILED
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.35s
+error: test failed, to rerun pass `--test prove`
+--> C8: CAUGHT ['tampered_certificates_are_rejected'] unit=None
+
+=== C9 tools/ycert_check.py: checker: the node count not checked
+$ cargo test --release --test prove  [101, 14.7 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... FAILED
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.55s
+error: test failed, to rerun pass `--test prove`
+--> C9: CAUGHT ['tampered_certificates_are_rejected'] unit=None
+
+=== C10 tools/ycert_check.py: checker: a split point outside its piece accepted
+$ cargo test --release --test prove  [101, 14.3 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test tampered_certificates_are_rejected ... FAILED
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.15s
+error: test failed, to rerun pass `--test prove`
+--> C10: CAUGHT ['tampered_certificates_are_rejected'] unit=None
+
+=== C11 tools/ycert_check.py: checker: a product without its cross terms
+$ cargo test --release --test prove  [101, 13.8 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test false_statements_are_never_proved ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.64s
+error: test failed, to rerun pass `--test prove`
+--> C11: CAUGHT ['the_checker_computes_each_operation_exactly'] unit=None
+
+=== C12 tools/ycert_check.py: checker: a quotient from two of its four end quotients
+$ cargo test --release --test prove  [101, 14.8 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test false_statements_are_never_proved ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.70s
+error: test failed, to rerun pass `--test prove`
+--> C12: CAUGHT ['the_checker_computes_each_operation_exactly'] unit=None
+
+=== C13 tools/ycert_check.py: checker: odd and even powers swapped
+$ cargo test --release --test prove  [101, 14.6 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... FAILED
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.50s
+error: test failed, to rerun pass `--test prove`
+--> C13: CAUGHT ['the_checker_computes_each_operation_exactly'] unit=None
+
+=== C14 tools/ycert_check.py: checker: abs of an interval holding 0 keeps the high end
+$ cargo test --release --test prove  [0, 14.7 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.53s
+--> C14: MISSED [] unit=None
+
+=== C15 tools/ycert_check.py: checker: a divisor with an end at 0 accepted
+$ cargo test --release --test prove  [0, 14.5 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.36s
+--> C15: MISSED [] unit=None

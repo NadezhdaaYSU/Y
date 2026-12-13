@@ -1,0 +1,5 @@
+// The Motzkin polynomial with a margin of 0.01.
+prove motzkin: forall x in [-2, 2], y in [-2, 2] {
+    pow(x, 4) * pow(y, 2) + pow(x, 2) * pow(y, 4) - 3 * pow(x, 2) * pow(y, 2) + 1 > -0.01
+}
+fn main() {}

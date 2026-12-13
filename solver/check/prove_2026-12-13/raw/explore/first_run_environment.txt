@@ -1,0 +1,11 @@
+date 2026-12-13 15:25:26
+commit 38575c2 plus the Stage 2 files
+compiler sha256 d5db2df95ca21a8d7b4ff0c0307d9af7e369ac64ff10dce5da46d7c7c804d746
+CPU(s):                                  32
+Model name:                              AMD Ryzen 9 9950X 16-Core Processor
+Thread(s) per core:                      2
+CPU(s) scaling MHz:                      65%
+NVIDIA GeForce RTX 4070 Ti SUPER, 620.73.04, 16376 MiB
+7.3.6-2-cachyos
+Python 3.14.10
+Mem:              46           9          23           0          14          37

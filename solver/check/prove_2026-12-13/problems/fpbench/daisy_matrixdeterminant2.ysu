@@ -1,0 +1,9 @@
+// FPBench daisy.fpcore: matrixDeterminant2
+// Sampled range [-4000.0, 4000.0]; bounds moved out by 1% of it.
+prove upper: forall a in [-10, 10], b in [-10, 10], c in [-10, 10], d in [-10, 10], e in [-10, 10], f in [-10, 10], g in [-10, 10], h in [-10, 10], i in [-10, 10] {
+    (((a * (e * i)) + ((g * (b * f)) + (c * (d * h)))) - ((e * (c * g)) + ((i * (b * d)) + (a * (f * h))))) < 4080
+}
+prove lower: forall a in [-10, 10], b in [-10, 10], c in [-10, 10], d in [-10, 10], e in [-10, 10], f in [-10, 10], g in [-10, 10], h in [-10, 10], i in [-10, 10] {
+    (((a * (e * i)) + ((g * (b * f)) + (c * (d * h)))) - ((e * (c * g)) + ((i * (b * d)) + (a * (f * h))))) > -4080
+}
+fn main() {}

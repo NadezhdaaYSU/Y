@@ -1,0 +1,12 @@
+   Compiling Y-compiler v1.0.0 (the Y folder)
+    Finished `release` profile [optimized] target(s) in 12.92s
+     Running unittests src/lib.rs (target/release/deps/y-d86b2c491acdc593)
+
+running 3 tests
+test prove::tests::decimals_compare_exactly ... ok
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::dyadic_is_exact ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.00s
+
+rc=0

@@ -1,0 +1,6 @@
+// "heart" (Munoz and Narkawicz, Bernstein polynomials; as stated in Solovyev
+// and Hales, NFM 2013, Table 1).
+prove heart: forall x1 in [-0.1, 0.4], x2 in [0.4, 1], x3 in [-0.7, -0.4], x4 in [-0.7, 0.4], x5 in [0.1, 0.2], x6 in [-0.1, 0.2], x7 in [-0.3, 1.1], x8 in [-1.1, -0.3] {
+    -x1 * pow(x6, 3) + 3 * x1 * x6 * pow(x7, 2) - x3 * pow(x7, 3) + 3 * x3 * x7 * pow(x6, 2) - x2 * pow(x5, 3) + 3 * x2 * x5 * pow(x8, 2) - x4 * pow(x8, 3) + 3 * x4 * x8 * pow(x5, 2) - 0.9563453 > -1.7435
+}
+fn main() {}

@@ -1,0 +1,13 @@
+// FPBench rosa.fpcore: predatorPrey
+// Sampled range [0.03967796473713872, 0.33549353301565693]; bounds moved out by 1% of it.
+prove upper: forall x in [0.1, 0.3] {
+    let r = 4;
+    let K = 1.11;
+    (((r * x) * x) / (1 + ((x / K) * (x / K)))) < 0.338452
+}
+prove lower: forall x in [0.1, 0.3] {
+    let r = 4;
+    let K = 1.11;
+    (((r * x) * x) / (1 + ((x / K) * (x / K)))) > 0.0367198
+}
+fn main() {}

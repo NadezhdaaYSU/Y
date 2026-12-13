@@ -199,6 +199,18 @@ impl Parser {
             }
         }
 
+        // `prove NAME: ...` (`prove` is a word only here, so a program may
+        // still use it as a name).
+        if self.at_prove_start() {
+            if zk_target.is_some() || is_zk_safe || is_zk_allow_unconstrained {
+                return Err(format!(
+                    "Line {}: an attribute cannot precede a prove block",
+                    self.peek().line
+                ));
+            }
+            return Ok(Item::Prove(self.parse_prove()?));
+        }
+
         // Handle module declarations
         if self.check(TokenKind::Module) {
             let m = self.parse_module(is_zk_safe, is_zk_allow_unconstrained, zk_target)?;
@@ -350,6 +362,12 @@ impl Parser {
                 } else {
                     break;
                 }
+            }
+            if self.at_prove_start() {
+                return Err(format!(
+                    "Line {}: an attribute cannot precede a prove block",
+                    self.peek().line
+                ));
             }
             self.expect(TokenKind::Fn, "'fn' after function attributes")?;
             let f = self.parse_func_decl(is_safe, is_zk_safe, is_zk_allow_unconstrained, is_ptx, is_ghost, is_hdl_emit, tile)?;
@@ -2362,6 +2380,229 @@ impl Parser {
 
         self.expect(TokenKind::Semicolon, "';' after import declaration")?;
         Ok(ImportDecl { path, span })
+    }
+
+    // ── prove ───────────────────────────────────────────────
+
+    /// `prove NAME: forall x in [a, b], ... { let t = e; ... lhs REL rhs }`,
+    /// from `prove` (see `crate::prove`). `prove` and `forall` are words only
+    /// here: everywhere else they are ordinary names. The expressions get their
+    /// own small parser, which keeps each literal's digits as written (the
+    /// certificate repeats them, and its checker reads them from the source)
+    /// and refuses by name what a prove block cannot hold.
+    fn parse_prove(&mut self) -> Result<ProveDecl, String> {
+        let start = self.advance_and_take(); // `prove`
+        let span = Span { line: start.line, col: start.col };
+        let name = match &self.peek().kind {
+            TokenKind::Ident(n) => n.clone(),
+            _ => unreachable!("parse_item checked the name"),
+        };
+        self.advance();
+        let at = |msg: String| format!("Line {}: prove {}: {}", span.line, name, msg);
+        self.advance(); // `:`, checked by parse_item
+        if !matches!(&self.peek().kind, TokenKind::Ident(w) if w == "forall") {
+            return Err(at(format!(
+                "expected `forall` after `:`, found {}",
+                Self::describe_token(&self.peek().kind)
+            )));
+        }
+        self.advance();
+        let mut vars = Vec::new();
+        loop {
+            let v = match &self.peek().kind {
+                TokenKind::Ident(v) => v.clone(),
+                other => {
+                    return Err(at(format!("expected a variable name, found {}", Self::describe_token(other))))
+                }
+            };
+            self.advance();
+            if !self.match_token(TokenKind::In) {
+                return Err(at(format!("expected `in [low, high]` after `{v}`")));
+            }
+            if !self.match_token(TokenKind::LBracket) {
+                return Err(at(format!("expected `[` to open the domain of `{v}`")));
+            }
+            let lo = self.parse_prove_end(&at)?;
+            if !self.match_token(TokenKind::Comma) {
+                return Err(at(format!("expected `,` between the ends of the domain of `{v}`")));
+            }
+            let hi = self.parse_prove_end(&at)?;
+            if !self.match_token(TokenKind::RBracket) {
+                return Err(at(format!("expected `]` to close the domain of `{v}`")));
+            }
+            vars.push((v, lo, hi));
+            if !self.match_token(TokenKind::Comma) {
+                break;
+            }
+        }
+        if !self.match_token(TokenKind::LBrace) {
+            return Err(at(format!(
+                "expected `{{` to open the statement, found {}",
+                Self::describe_token(&self.peek().kind)
+            )));
+        }
+        let mut lets = Vec::new();
+        while self.match_token(TokenKind::Let) {
+            let n = match &self.peek().kind {
+                TokenKind::Ident(n) => n.clone(),
+                other => return Err(at(format!("expected a name after `let`, found {}", Self::describe_token(other)))),
+            };
+            self.advance();
+            if self.check(TokenKind::Colon) {
+                return Err(at(format!(
+                    "a let in a prove block takes no type: every value is an interval; write `let {n} = ...;`"
+                )));
+            }
+            if !self.match_token(TokenKind::Assign) {
+                return Err(at(format!("expected `=` after `let {n}`")));
+            }
+            let e = self.parse_prove_expr(&at)?;
+            if !self.match_token(TokenKind::Semicolon) {
+                return Err(at(format!(
+                    "expected `;` after `let {n} = ...`, found {}",
+                    Self::describe_token(&self.peek().kind)
+                )));
+            }
+            lets.push((n, e));
+        }
+        let lhs = self.parse_prove_expr(&at)?;
+        let rel = match self.peek().kind {
+            TokenKind::Gt => ProveRel::Gt,
+            TokenKind::GtEq => ProveRel::Ge,
+            TokenKind::Lt => ProveRel::Lt,
+            TokenKind::LtEq => ProveRel::Le,
+            TokenKind::EqEq | TokenKind::NotEq => {
+                return Err(at(
+                    "`==` and `!=` cannot be proved by interval evaluation (a piece decides `==` \
+                     only where both sides are one point); write `<=` and `>=` as two prove blocks"
+                        .to_string(),
+                ))
+            }
+            ref other => {
+                return Err(at(format!(
+                    "the statement's last line must be `lhs REL rhs` with REL one of `>`, `>=`, \
+                     `<`, `<=`; found {}",
+                    Self::describe_token(other)
+                )))
+            }
+        };
+        self.advance();
+        let rhs = self.parse_prove_expr(&at)?;
+        if matches!(
+            self.peek().kind,
+            TokenKind::Gt | TokenKind::GtEq | TokenKind::Lt | TokenKind::LtEq | TokenKind::EqEq | TokenKind::NotEq
+        ) {
+            return Err(at("one comparison per prove block; write `a < b < c` as two blocks".to_string()));
+        }
+        self.match_token(TokenKind::Semicolon);
+        let end_line = self.peek().line;
+        if !self.match_token(TokenKind::RBrace) {
+            return Err(at(format!(
+                "expected `}}` after the comparison, the statement's last line; found {}",
+                Self::describe_token(&self.peek().kind)
+            )));
+        }
+        Ok(ProveDecl { name, vars, lets, lhs, rel, rhs, span, end_line })
+    }
+
+    /// A domain end: a number, possibly negative, as written.
+    fn parse_prove_end(&mut self, at: &dyn Fn(String) -> String) -> Result<String, String> {
+        let neg = self.match_token(TokenKind::Minus);
+        let tok = self.peek().clone();
+        match tok.kind {
+            TokenKind::IntLit(_) | TokenKind::FloatLit(_) => {
+                self.advance();
+                Ok(format!("{}{}", if neg { "-" } else { "" }, tok.lexeme))
+            }
+            ref other => Err(at(format!(
+                "a domain end must be a number such as -1 or 0.25, found {}",
+                Self::describe_token(other)
+            ))),
+        }
+    }
+
+    /// `+` and `-`, left to right, below `*` and `/`, below unary `-`: the
+    /// same precedence as every other Y expression.
+    fn parse_prove_expr(&mut self, at: &dyn Fn(String) -> String) -> Result<ProveExpr, String> {
+        let mut e = self.parse_prove_term(at)?;
+        loop {
+            let op = match self.peek().kind {
+                TokenKind::Plus => '+',
+                TokenKind::Minus => '-',
+                _ => return Ok(e),
+            };
+            self.advance();
+            let r = self.parse_prove_term(at)?;
+            e = ProveExpr::Bin(op, Box::new(e), Box::new(r));
+        }
+    }
+
+    fn parse_prove_term(&mut self, at: &dyn Fn(String) -> String) -> Result<ProveExpr, String> {
+        let mut e = self.parse_prove_unary(at)?;
+        loop {
+            let op = match self.peek().kind {
+                TokenKind::Star => '*',
+                TokenKind::Slash => '/',
+                TokenKind::Percent => {
+                    return Err(at(
+                        "`%` is not available in a prove block: it accepts numbers, its variables \
+                         and lets, `+`, `-`, `*`, `/`, unary `-`, sqrt, abs, square, pow, min and max"
+                            .to_string(),
+                    ))
+                }
+                _ => return Ok(e),
+            };
+            self.advance();
+            let r = self.parse_prove_unary(at)?;
+            e = ProveExpr::Bin(op, Box::new(e), Box::new(r));
+        }
+    }
+
+    fn parse_prove_unary(&mut self, at: &dyn Fn(String) -> String) -> Result<ProveExpr, String> {
+        if self.match_token(TokenKind::Minus) {
+            return Ok(ProveExpr::Neg(Box::new(self.parse_prove_unary(at)?)));
+        }
+        let tok = self.peek().clone();
+        let span = Span { line: tok.line, col: tok.col };
+        match &tok.kind {
+            TokenKind::IntLit(_) | TokenKind::FloatLit(_) => {
+                self.advance();
+                Ok(ProveExpr::Num(tok.lexeme.clone(), span))
+            }
+            TokenKind::Ident(n) => {
+                self.advance();
+                if !self.match_token(TokenKind::LParen) {
+                    return Ok(ProveExpr::Name(n.clone(), span));
+                }
+                let mut args = vec![self.parse_prove_expr(at)?];
+                while self.match_token(TokenKind::Comma) {
+                    args.push(self.parse_prove_expr(at)?);
+                }
+                if !self.match_token(TokenKind::RParen) {
+                    return Err(at(format!("expected `)` to close {n}(...)")));
+                }
+                Ok(ProveExpr::Call(n.clone(), args, span))
+            }
+            TokenKind::LParen => {
+                self.advance();
+                let e = self.parse_prove_expr(at)?;
+                if !self.match_token(TokenKind::RParen) {
+                    return Err(at("expected `)`".to_string()));
+                }
+                Ok(e)
+            }
+            other => Err(at(format!(
+                "expected a number, a name, a call or `(`, found {}",
+                Self::describe_token(other)
+            ))),
+        }
+    }
+
+    /// Whether the next tokens are `prove NAME :`.
+    fn at_prove_start(&self) -> bool {
+        matches!(&self.peek().kind, TokenKind::Ident(w) if w == "prove")
+            && matches!(self.tokens.get(self.pos + 1).map(|t| &t.kind), Some(TokenKind::Ident(_)))
+            && matches!(self.tokens.get(self.pos + 2).map(|t| &t.kind), Some(TokenKind::Colon))
     }
 
     // ── Static Assert ───────────────────────────────────────

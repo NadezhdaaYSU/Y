@@ -1,0 +1,29 @@
+   Compiling Y-compiler v1.0.0 (TREE)
+   Compiling y-gpu v0.1.0 (TREE/crates/y-gpu)
+    Finished `release` profile [optimized] target(s) in 13.60s
+  Executable tests/prove.rs (target/release/deps/prove-920bf675b928000e)
+   Compiling Y-compiler v1.0.0 (TREE)
+    Finished `release` profile [optimized] target(s) in 12.62s
+  Executable unittests src/lib.rs (target/release/deps/y-d86b2c491acdc593)
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running tests/prove.rs (target/release/deps/prove-920bf675b928000e)
+
+running 15 tests
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.27s
+

@@ -84,6 +84,12 @@ tools/ptxas_tval/**/*.cubin
 *_certificate.v
 *_certificate_[0-9]*.v
 
+# A `prove` block's certificate (src/prove.rs), written beside the program as
+# <program>.<name>.ycert by every compile that proves it. Generated, like the
+# certificates above: tools/ycert_check.py checks one against the program it
+# came from, and a committed copy would outlive the program it certifies.
+*.ycert
+
 # The Python JIT's disk cache. `y_lang.compiler.get_cache_dir` puts it in
 # `.ysu/cache/` under the CURRENT directory, and since `python/` moved inside
 # the cargo project the documented test commands run from the repo root - so

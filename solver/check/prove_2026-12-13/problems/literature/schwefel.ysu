@@ -1,0 +1,5 @@
+// "schwefel" (Munoz and Narkawicz; Solovyev and Hales, NFM 2013, Table 1).
+prove schwefel: forall x1 in [-10, 10], x2 in [-10, 10], x3 in [-10, 10] {
+    pow(x1 - pow(x2, 2), 2) + pow(x2 - 1, 2) + pow(x1 - pow(x3, 2), 2) + pow(x3 - 1, 2) > -0.00000000058806
+}
+fn main() {}

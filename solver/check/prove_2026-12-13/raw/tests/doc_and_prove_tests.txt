@@ -1,0 +1,154 @@
+   Compiling Y-compiler v1.0.0 (the Y folder)
+    Finished `release` profile [optimized] target(s) in 0.80s
+     Running tests/attention_certificate.rs (target/release/deps/attention_certificate-c6679f963a7ed2ae)
+
+running 6 tests
+test the_certificate_states_its_obligation_and_evaluates_its_model ... ok
+test the_certificate_states_the_ptxas_boundary ... ok
+test the_ptxas_item_is_a_checked_claim_and_not_a_remembered_count ... ok
+test suppression_is_available_and_says_so ... ok
+test the_certificate_refuses_exactly_the_lengths_the_compiler_refuses has been running for over 60 seconds
+test the_emitted_kernel_carries_a_certificate_that_checks has been running for over 60 seconds
+test the_emitted_kernel_carries_a_certificate_that_checks ... ok
+test the_certificate_refuses_exactly_the_lengths_the_compiler_refuses ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 118.52s
+
+     Running tests/chisel_register_scope.rs (target/release/deps/chisel_register_scope-c9cd7740195791a8)
+
+running 8 tests
+test the_reference_documents_the_convention_the_compiler_implements ... ok
+test the_faq_names_only_flags_the_cli_recognises ... ok
+test a_vector_variable_is_refused_rather_than_substituted ... ok
+test a_name_that_is_neither_a_variable_nor_a_special_register_is_refused ... ok
+test the_llvm_backend_refuses_ptx_chisel_and_still_lowers_host_chisel ... ok
+test the_documented_naming_convention_resolves_to_the_allocated_register ... ok
+test a_ptx_special_register_passes_through ... ok
+test a_chisel_block_with_no_variable_references_still_compiles ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/directives_are_consumed_or_refused.rs (target/release/deps/directives_are_consumed_or_refused-d9929fdc69387c20)
+
+running 8 tests
+test the_refusal_reaches_nested_functions ... ok
+test ghost_on_a_function_is_refused_and_the_other_forms_still_work ... ok
+test hdl_emit_is_refused_by_every_backend ... ok
+test every_funcdecl_attribute_has_a_consumer ... ok
+test only_sealed_or_ignored_copies_are_exempt ... ok
+test tile_is_refused_on_a_loop_and_a_fn_and_kept_on_a_kernel ... ok
+test a_ghost_block_is_emitted_not_stripped ... ok
+test no_gated_document_has_a_second_copy ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/emit_cpu_claims_no_simd.rs (target/release/deps/emit_cpu_claims_no_simd-ab30ccf831482826)
+
+running 4 tests
+test the_documentation_does_not_advertise_simd_it_cannot_emit ... ok
+test the_backend_does_not_advertise_simd_it_cannot_emit ... ok
+test an_ordinary_program_still_emits_a_blob_containing_its_code ... ok
+test no_emitted_blob_contains_simd ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests/generated_files_are_ignored.rs (target/release/deps/generated_files_are_ignored-ee3fe1e199ffa4c4)
+
+running 2 tests
+test every_generated_path_is_ignored ... ok
+test no_tracked_file_is_ignored ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/llvm_operand_widths.rs (target/release/deps/llvm_operand_widths-b998f36257fb67d1)
+
+running 5 tests
+test a_u32_index_that_stops_is_named_unsigned ... ok
+test a_u32_beside_a_wide_literal_wraps_at_32_bits ... ok
+test a_narrow_unsigned_beside_a_literal_wraps_in_its_type ... ok
+test a_loop_variable_can_be_cast ... ok
+test a_narrow_index_is_widened_by_its_signedness ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/manual_examples.rs (target/release/deps/manual_examples-46a6fcb7ba250bde)
+
+running 2 tests
+test the_compile_helper_can_tell_the_two_apart ... ok
+test every_example_compiles_or_says_it_does_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/proofs_are_checked.rs (target/release/deps/proofs_are_checked-eb5bc519352a379e)
+
+running 8 tests
+test assumption_command_count_ignores_comments_and_handles_coq_whitespace ... ok
+test proof_content_controls_ignore_comments_and_require_whole_names ... ok
+test every_proof_has_a_content_control ... ok
+test only_the_capstone_states_a_global_negative ... ok
+test nothing_in_any_proof_is_admitted ... ok
+test every_path_a_proof_or_a_gate_cites_exists ... ok
+test each_proof_still_proves_the_thing_it_exists_for ... ok
+test every_coq_proof_still_checks_and_rests_on_no_axioms has been running for over 60 seconds
+test every_coq_proof_still_checks_and_rests_on_no_axioms ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 119.80s
+
+     Running tests/prove.rs (target/release/deps/prove-920bf675b928000e)
+
+running 15 tests
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.67s
+
+     Running tests/require_is_enforced.rs (target/release/deps/require_is_enforced-84a644b523a0c9ef)
+
+running 8 tests
+test cpu_features_come_from_the_machine_not_the_cached_profile ... ok
+test the_architecture_section_names_the_module_that_does_the_work ... ok
+test the_manual_lists_exactly_the_features_the_compiler_answers ... ok
+test require_on_a_non_kernel_item_is_refused_not_discarded ... ok
+test what_it_cannot_answer_is_refused_rather_than_assumed ... ok
+test an_unsatisfiable_requirement_stops_every_backend ... ok
+test the_condition_is_actually_evaluated ... ok
+test a_satisfiable_requirement_still_compiles ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.26s
+
+     Running tests/shared_memory_surface.rs (target/release/deps/shared_memory_surface-9e81f7a09fc191c7)
+
+running 4 tests
+test the_tile_parameter_is_refused_by_name ... ok
+test the_working_shared_memory_surface_still_compiles ... ok
+test the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake ... ok
+test no_backend_accepts_a_shared_memory_tile ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/source_surface.rs (target/release/deps/source_surface-e22b8d4c2ca51bbc)
+
+running 6 tests
+test every_lexed_directive_is_matched_by_the_parser ... ok
+test the_readme_layout_names_only_files_that_exist ... ok
+test every_source_file_is_either_a_module_or_a_binary ... ok
+test the_ypm_docs_name_the_right_binary_and_the_right_manifest ... ok
+test an_unknown_directive_is_still_refused_with_a_line_number ... ok
+test every_documented_y_command_over_a_repo_fixture_succeeds ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+rc=0

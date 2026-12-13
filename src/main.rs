@@ -939,6 +939,7 @@ fn main() {
                 && !a.starts_with("--output=")
                 && !a.starts_with("-I")
                 && !a.starts_with("--lib-path=")
+                && !a.starts_with("--prove-")
             {
                 log_error!(
                     "--emit-guarantees writes the front end's table of what it checked and \
@@ -1096,7 +1097,7 @@ fn main() {
         "--target=jit",
     ];
     /// Options that carry their value in the same argument.
-    const KNOWN_FLAG_PREFIXES: &[&str] = &["--output=", "--lib-path=", "-I", "-l"];
+    const KNOWN_FLAG_PREFIXES: &[&str] = &["--output=", "--lib-path=", "-I", "-l", "--prove-"];
     let mut unknown_flags: Vec<String> = Vec::new();
     let mut i = 1;
     while i < args.len() {
@@ -1291,6 +1292,23 @@ fn main() {
                                 let mut sub_parser = Parser::new(sub_tokens);
                                 match sub_parser.parse_program() {
                                     Ok(mut sub_prog) => {
+                                        // A prove block is proved in the file
+                                        // Y compiles: its certificate goes
+                                        // beside that file, and the checker
+                                        // reads the statement from it.
+                                        if let Some(Item::Prove(d)) = sub_prog
+                                            .items
+                                            .iter()
+                                            .find(|i| matches!(i, Item::Prove(_)))
+                                        {
+                                            log_error!(
+                                                "Line {}: prove {} is in an imported file, {}; move it to the file you compile",
+                                                d.span.line,
+                                                d.name,
+                                                target_file.display()
+                                            );
+                                            exit(1);
+                                        }
                                         sub_prog.items.retain(|item| {
                                             if let Item::Func(f) = item {
                                                 f.name != "main"
@@ -1338,6 +1356,57 @@ fn main() {
         .into_iter()
         .filter(|item| !matches!(item, Item::Import(_)))
         .collect();
+
+    // `prove` blocks (src/prove.rs) are proved here, before the CPU JIT, the
+    // type checker and every backend, and taken out of the program. One that
+    // is not proved stops the compile.
+    let (prove_options, prove_flags) = match y::prove::options_from_args(&args) {
+        Ok(o) => o,
+        Err(e) => {
+            log_error!("{}", e);
+            exit(1);
+        }
+    };
+    let mut prove_facts = Vec::new();
+    if y::prove::has_prove(&ast) {
+        let source = source_file.as_deref().expect("a program is read from a file");
+        log_info!("Proving the prove blocks...");
+        let (reports, errors) =
+            y::prove::run_program(&mut ast, std::path::Path::new(source), &prove_options);
+        for r in &reports {
+            let p = &r.proof;
+            let cert = r.certificate.file_name().map_or(String::new(), |n| n.to_string_lossy().into_owned());
+            println!(
+                "      -> prove {}: proved: {} pieces evaluated, {} leaves, depth {}, {:.3} s (on the CPU: {}, on the GPU: {}); certificate {}",
+                r.name, p.boxes, p.leaves, p.depth, p.seconds, p.on_cpu, p.on_gpu, cert
+            );
+            prove_facts.push(y::guarantees::Fact {
+                item: format!("prove {}", r.name),
+                line: r.line,
+                col: 1,
+                end_line: r.end_line,
+                kind: "prove",
+                status: y::guarantees::Status::Checked,
+                what: format!("prove {}", r.name),
+                detail: format!(
+                    "{}: decided on every one of {} pieces by interval arithmetic; certificate {} (tools/ycert_check.py checks it)",
+                    r.statement, p.leaves, cert
+                ),
+                rests_on: Vec::new(),
+            });
+        }
+        if !errors.is_empty() {
+            log_error!("{} prove block(s) not proved:", errors.len());
+            for e in &errors {
+                eprintln!("    \x1b[1;31m[Error]\x1b[0m {}", e);
+            }
+            eprintln!("\nCompilation aborted: a statement that is not proved is never assumed.");
+            exit(1);
+        }
+    } else if let Some(flag) = prove_flags.first() {
+        log_error!("{} applies to prove blocks, and this program has none", flag);
+        exit(1);
+    }
 
     if jit_mode {
         log_step!("3/4", "Checking and JIT-compiling CPU functions...");
@@ -1465,6 +1534,7 @@ fn main() {
     // it; `--emit-guarantees` writes it.
     let mut guarantees = std::mem::take(&mut type_checker.guarantees);
     guarantees.facts.extend(require::facts(&ast, &hw_profile));
+    guarantees.facts.extend(prove_facts);
     if emit_guarantees {
         write_guarantees(
             &guarantees,

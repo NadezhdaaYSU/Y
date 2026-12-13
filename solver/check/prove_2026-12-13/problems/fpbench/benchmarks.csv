@@ -1,0 +1,91 @@
+id,name,file,vars,sample_min,sample_max,L,U,skipped
+daisy_carthesiantopolar_radius,"carthesianToPolar, radius",daisy.fpcore,2,1.4142135623730951,141.4213562373095,0.0141421,142.822,
+daisy_carthesiantopolar_theta,"carthesianToPolar, theta",daisy.fpcore,2,,,,,operation atan
+daisy_polartocarthesian_x,"polarToCarthesian, x",daisy.fpcore,2,,,,,operation cos
+daisy_polartocarthesian_y,"polarToCarthesian, y",daisy.fpcore,2,,,,,operation sin
+daisy_instantaneouscurrent,instantaneousCurrent,daisy.fpcore,5,,,,,operation atan
+daisy_matrixdeterminant,matrixDeterminant,daisy.fpcore,9,-4000.0,4000.0,-4080.00,4080.00,
+daisy_matrixdeterminant2,matrixDeterminant2,daisy.fpcore,9,-4000.0,4000.0,-4080.00,4080.00,
+fptaylor_extra_intro_example_mixed,intro-example-mixed,fptaylor-extra.fpcore,1,,,,,operation cast
+fptaylor_extra_delta4,delta4,fptaylor-extra.fpcore,6,-19.376340479999993,70.17954047999999,-20.2719,71.0751,
+fptaylor_extra_delta,delta,fptaylor-extra.fpcore,6,128.0,512.1925300961279,124.158,516.035,
+fptaylor_extra_sqrt_add,sqrt_add,fptaylor-extra.fpcore,1,0.015807437428955823,0.4142135623730951,0.0118233,0.418198,
+fptaylor_extra_exp1x,exp1x,fptaylor-extra.fpcore,1,,,,,operation exp
+fptaylor_extra_exp1x_32,exp1x_32,fptaylor-extra.fpcore,1,,,,,operation exp
+fptaylor_extra_floudas,floudas,fptaylor-extra.fpcore,2,,,,,"precondition ['<=', ['+', 'x1', 'x2'], '2'] is not a range"
+fptaylor_extra_exp1x_log,exp1x_log,fptaylor-extra.fpcore,1,,,,,operation exp
+fptaylor_extra_x_by_xy,x_by_xy,fptaylor-extra.fpcore,2,0.2,0.8,0.194000,0.806000,
+fptaylor_extra_hypot,hypot,fptaylor-extra.fpcore,2,1.4142135623730951,141.4213562373095,0.0141421,142.822,
+fptaylor_extra_hypot32,hypot32,fptaylor-extra.fpcore,2,1.4142135623730951,141.4213562373095,0.0141421,142.822,
+fptaylor_extra_logexp,logexp,fptaylor-extra.fpcore,1,,,,,operation log
+fptaylor_extra_sum,sum,fptaylor-extra.fpcore,3,3.0,6.0,2.97000,6.03000,
+fptaylor_extra_nonlin1,nonlin1,fptaylor-extra.fpcore,1,0.0,0.999,-0.00999000,1.00899,
+fptaylor_extra_nonlin2,nonlin2,fptaylor-extra.fpcore,2,0.2,0.49950024999986375,0.197004,0.502496,
+fptaylor_extra_i4,i4,fptaylor-extra.fpcore,2,0.321604923483306,5.916079783099616,0.265660,5.97203,
+fptaylor_extra_i6,i6,fptaylor-extra.fpcore,2,,,,,operation sin
+fptaylor_extra_himmilbeau,himmilbeau,fptaylor-extra.fpcore,2,0.0008272485130484163,890.0,-8.89917,898.900,
+fptaylor_real2float_logexp,logexp,fptaylor-real2float.fpcore,1,,,,,operation exp
+fptaylor_real2float_sphere,sphere,fptaylor-real2float.fpcore,4,,,,,operation sin
+fptaylor_real2float_azimuth,azimuth,fptaylor-real2float.fpcore,4,,,,,operation sin
+fptaylor_real2float_floudas1,floudas1,fptaylor-real2float.fpcore,6,,,,,"precondition ['>=', ['-', ['+', ['*', ['-', 'x3', '3'], ['-', 'x3', '3']], 'x4'], '4'], '0'] is not a range"
+fptaylor_real2float_floudas2,floudas2,fptaylor-real2float.fpcore,2,,,,,"precondition ['>=', ['-', ['+', ['-', ['*', '2', ['*', ['*', 'x1', 'x1'], ['*', 'x1', 'x1']]], ['*', ['*', '8', ['*', 'x1', 'x1']], 'x1']], ['*', ['*', '8', 'x1'], 'x1']], 'x2'], '0'] is not a range"
+fptaylor_real2float_floudas3,floudas3,fptaylor-real2float.fpcore,2,,,,,"precondition ['>=', ['+', ['*', '-2', ['*', ['*', 'x1', 'x1'], ['*', 'x1', 'x1']]], '2'], 'x2'] is not a range"
+fptaylor_real2float_hartman3,hartman3,fptaylor-real2float.fpcore,3,,,,,operation exp
+fptaylor_real2float_hartman6,hartman6,fptaylor-real2float.fpcore,6,,,,,operation exp
+fptaylor_real2float_kepler0,kepler0,fptaylor-real2float.fpcore,6,20.860799999999998,95.90880000000001,20.1103,96.6593,
+fptaylor_real2float_kepler1,kepler1,fptaylor-real2float.fpcore,4,-248.1621120000001,-32.03916898254095,-250.324,-29.8779,
+fptaylor_real2float_kepler2,kepler2,fptaylor-real2float.fpcore,6,128.0,514.5189120000005,124.134,518.385,
+fptaylor_tests_intro_example,intro-example,fptaylor-tests.fpcore,1,0.0,0.999,-0.00999000,1.00899,
+fptaylor_tests_sec4_example,sec4-example,fptaylor-tests.fpcore,2,0.2,0.49950024999986375,0.197004,0.502496,
+fptaylor_tests_test01_sum3,test01_sum3,fptaylor-tests.fpcore,3,3.0,6.0,2.97000,6.03000,
+fptaylor_tests_test02_sum8,test02_sum8,fptaylor-tests.fpcore,8,8.0,16.0,7.92000,16.0800,
+fptaylor_tests_test03_nonlin2,test03_nonlin2,fptaylor-tests.fpcore,2,-1.0,0.8181818181818181,-1.01819,0.836364,
+fptaylor_tests_test04_dqmom9,test04_dqmom9,fptaylor-tests.fpcore,9,-899999.9999999997,899999.9999999997,-918000,918000,
+fptaylor_tests_test05_nonlin1_r4,"test05_nonlin1, r4",fptaylor-tests.fpcore,1,0.3333333333333333,0.4999975000122931,0.331666,0.501665,
+fptaylor_tests_test05_nonlin1_test2,"test05_nonlin1, test2",fptaylor-tests.fpcore,1,0.3333333333333333,0.49999750001249993,0.331666,0.501665,
+fptaylor_tests_test06_sums4_sum1,"test06_sums4, sum1",fptaylor-tests.fpcore,4,-1e-05,4.00001,-0.0400102,4.04002,
+fptaylor_tests_test06_sums4_sum2,"test06_sums4, sum2",fptaylor-tests.fpcore,4,-1e-05,4.00001,-0.0400102,4.04002,
+rosa_doppler1,doppler1,rosa.fpcore,3,-137.63857182634177,-0.033951812476267086,-139.015,1.34210,
+rosa_doppler2,doppler2,rosa.fpcore,3,-230.99054516774393,-0.022729732387200146,-233.301,2.28695,
+rosa_doppler3,doppler3,rosa.fpcore,3,-83.06529260381363,-0.5074423485982976,-83.8909,0.318137,
+rosa_rigidbody1,rigidBody1,rosa.fpcore,3,-705.0,705.0,-719.100,719.100,
+rosa_rigidbody2,rigidBody2,rosa.fpcore,3,-56010.0,58740.0,-57157.5,59887.5,
+rosa_jetengine,jetEngine,rosa.fpcore,2,-1658.0846599084527,4817.307692307692,-1722.84,4882.07,
+rosa_turbine1,turbine1,rosa.fpcore,3,-18.525726890203813,-1.9916049357844372,-18.6911,-1.82626,
+rosa_turbine2,turbine2,rosa.fpcore,3,-28.554836363636362,3.803155806899613,-28.8785,4.12674,
+rosa_turbine3,turbine3,rosa.fpcore,3,0.5717268902038133,11.427199617476541,0.463172,11.5358,
+rosa_verhulst,verhulst,rosa.fpcore,1,0.3669421487603306,0.9446808510638298,0.361164,0.950459,
+rosa_predatorprey,predatorPrey,rosa.fpcore,1,0.03967796473713872,0.33549353301565693,0.0367198,0.338452,
+rosa_carbongas,carbonGas,rosa.fpcore,1,4303230.0,16739009.2,4.17887E+6,1.68634E+7,
+rosa_sine,sine,rosa.fpcore,1,-0.9998434996800197,0.9998434996807177,-1.01985,1.01985,
+rosa_sqroot,sqroot,rosa.fpcore,1,1.0,1.3984375,0.996015,1.40243,
+rosa_sineorder3,sineOrder3,rosa.fpcore,1,-0.999999999910897,0.9999999999976736,-1.02000,1.02000,
+rosa_smartroot,smartRoot,rosa.fpcore,1,,,,,"precondition ['let', [['a', '3'], ['b', '3.5']], ['and', ['<=', '-2', 'c', '2'], ['>', ['-', ['*', 'b', 'b'], ['*', ['*', 'a', 'c'], '4.0']], '0.1']]] is not a range"
+rosa_cav10,cav10,rosa.fpcore,1,,,,,operation if
+rosa_squareroot3,squareRoot3,rosa.fpcore,1,,,,,operation if
+rosa_squareroot3invalid,squareRoot3Invalid,rosa.fpcore,1,,,,,operation if
+rosa_triangle,triangle,rosa.fpcore,3,6.258236572709614,8.611476354261223,6.23470,8.63501,
+rosa_triangle1,triangle1,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '0.1']] is not a range"
+rosa_triangle2,triangle2,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-2']] is not a range"
+rosa_triangle3,triangle3,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-3']] is not a range"
+rosa_triangle4,triangle4,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-4']] is not a range"
+rosa_triangle5,triangle5,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-5']] is not a range"
+rosa_triangle6,triangle6,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-6']] is not a range"
+rosa_triangle7,triangle7,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-7']] is not a range"
+rosa_triangle8,triangle8,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-8']] is not a range"
+rosa_triangle9,triangle9,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-9']] is not a range"
+rosa_triangle10,triangle10,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-10']] is not a range"
+rosa_triangle11,triangle11,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-11']] is not a range"
+rosa_triangle12,triangle12,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-12']] is not a range"
+rosa_bspline3,bspline3,rosa.fpcore,1,-0.16666666666666666,-0.0,-0.168334,0.00166667,
+rosa_trianglesorted,triangleSorted,rosa.fpcore,3,,,,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-6']] is not a range"
+rosa_n_body_simulation,N Body Simulation,rosa.fpcore,6,,,,,operation while
+rosa_pendulum,Pendulum,rosa.fpcore,3,,,,,a variable has no range
+rosa_sine_newton,Sine Newton,rosa.fpcore,1,,,,,operation while
+rump_rump_s_example_with_pow,"Rump's example, with pow",rump.fpcore,2,,,,,no precondition
+rump_rump_s_example_from_c_program,"Rump's example, from C program",rump.fpcore,2,,,,,no precondition
+rump_rump_s_example_revisited_for_floating_point,Rump's example revisited for floating point,rump.fpcore,2,,,,,no precondition
+salsa_odometry,Odometry,salsa.fpcore,2,,,,,"precondition ['<', '0.05', 'sl*', ['*', '2', 'PI']] has a non-numeric end"
+salsa_pid,PID,salsa.fpcore,5,,,,,no precondition
+salsa_rocket_trajectory,Rocket Trajectory,salsa.fpcore,2,,,,,no precondition
+salsa_eigenvalue_computation,Eigenvalue Computation,salsa.fpcore,20,,,,,no precondition

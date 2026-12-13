@@ -2773,6 +2773,35 @@ fn main() -> I32 {
 }
 ```
 
+### Example 23: Proving Bounds at Compile Time
+
+Four statements about `x * x - 2` and Newton's step for sqrt(2), proved by the
+compiler before it compiles `main` (§20.9). Each writes a certificate beside
+the program, which `python3 tools/ycert_check.py PROGRAM.ysu
+PROGRAM.*.ycert` checks. Writing `<= 1.5` in the last one is true (1.5 is the
+greatest value, at `x = 1` and `x = 2`) but not proved: on the piece
+`[1, 1 + 2^-52]` the bound of the difference is `[-2^-52, 2^-52]`, which does
+not decide `<= 0`, and no `F64` lies inside the piece to split it. Writing
+`1.4142135` in `above_root` makes the statement false, and compiling stops
+with the piece where it fails.
+
+```ysu
+// sqrt(2) lies between 1.4142135 and 1.4142136: x * x - 2 is below 0 up to
+// the first and above 0 from the second, and it is continuous.
+prove below_root: forall x in [1, 1.4142135] { x * x - 2 < 0 }
+prove above_root: forall x in [1.4142136, 2] { x * x - 2 > 0 }
+
+// Newton's step for sqrt(2), x / 2 + 1 / x, maps [1, 2] into [1.414, 1.5001):
+// started anywhere in [1, 2], it stays there.
+prove newton_low: forall x in [1, 2] { x / 2 + 1 / x >= 1.414 }
+prove newton_high: forall x in [1, 2] { x / 2 + 1 / x < 1.5001 }
+
+fn main() -> I32 {
+    println("proved at compile time");
+    return 0;
+}
+```
+
 ---
 
 ## 11. Hardware-Sentient Dual-Accelerator Co-Processing Pipeline
@@ -5001,6 +5030,125 @@ in CUDA C computing all eight end products and checking nothing, 0.189 ns in
 CUDA C choosing two products by the signs of the ends, and 0.039 ns as plain
 `F64`. The records (`solver/check/interval_2026-12-12/`,
 `solver/check/interval_speed_2026-12-13/`) have every number.
+
+### 20.9 Proving a statement over a box: `prove` blocks
+
+A `prove` block states that a relation holds at every point of a box. The
+compiler proves it before it compiles anything else, or stops:
+
+```ysu
+prove pos: forall x in [-1, 2], y in [0, 1] {
+    let t = x * y;
+    x * x - t + 1 > 0
+}
+```
+
+The relation is one of `>`, `>=`, `<` and `<=`. Each side is an expression in
+the block's variables and lets, with numbers, `+`, `-`, `*`, `/`, unary `-`,
+`sqrt`, `abs`, `square`, `pow(x, n)` (`n` a whole-number literal), `min` and
+`max`. Every value is an interval (§20.8). A domain end is a number as written
+(`-1`, `0.25`): the box is every real point between the ends, so `[0.1, 0.9]`
+starts at the decimal 0.1, not at the `F64` nearest it. `prove` and `forall`
+are words only here; elsewhere they are still ordinary names.
+
+**How it is proved.** The compiler evaluates `lhs - rhs` with interval
+arithmetic over the whole box. If the bound decides the relation (for `>`, its
+low end is above 0; for `>=`, at least 0), the statement holds on the box.
+Otherwise the box is split in two at an `F64` near the middle of a side
+(`l / 2 + h / 2` computed in `F64`), and each half is evaluated, until every
+piece is decided. By default
+(`--prove-split=best`) the compiler evaluates the halves of a split of every
+side and keeps the split whose worse half comes closest to deciding; if that
+closes less than a tenth of the remaining gap, it splits the widest side,
+measured as a share of the domain. `--prove-split=widest` always splits the
+widest side. Neither rule is better on every statement (see below).
+
+The pieces of each round are evaluated in parallel: on CPU threads, and on the
+GPU as well once the proof has spent half a second evaluating and a round has
+16,384 pieces or more. `--prove-on=cpu`, `--prove-on=gpu` and
+`--prove-on=both` choose; `--prove-threads=N` sets the threads. The CPU and the
+GPU give the same bits, so the certificate is the same byte for byte
+whichever evaluated the pieces.
+
+**Not proved.** A statement that is not proved is never assumed: compiling
+stops, names the statement and a piece, and gives the piece's bound.
+
+- *The statement is false*: on a piece, the bound shows the relation fails at
+  every point (for `>`, its high end is at most 0). Every piece meets the
+  domain, so the statement is false there.
+- *A limit*: the depth (`--prove-depth=`, 128 splits), the pieces evaluated
+  (`--prove-boxes=`, 1,000,000) or the time (`--prove-seconds=`, 60). The
+  message names the first undecided piece.
+- *The piece cannot be split*: no `F64` lies strictly inside any side.
+- *A square root's bound is infinite* (its argument overflowed): such a piece
+  is split further and never certified.
+
+Interval evaluation cannot prove a statement that holds with no room at some
+point: `x * x > 0` on `[-1, 1]` (0 at `x = 0`), or a polynomial that touches
+its bound. The pieces around that point are never decided, and compiling stops
+at a limit. A margin (`x * x > -0.001`), or the closed relation where it is
+exact (`0 * x >= 0`), is the way out. The other statements in the file are
+still proved and reported.
+
+**The certificate.** Each proved statement writes
+`<program>.<name>.ycert` beside the program: the statement and its domain as
+written, the split tree with every split point as an exact dyadic number
+(`MpE` is M times 2^E), and for each leaf, in order, the bound of
+`lhs - rhs` and the bound of each square root. A leaf's box is not written
+again: it is the one its splits give, so the leaves tile the root box and a
+gap between pieces cannot be written. `--emit-guarantees` lists each proved
+statement as checked, with its certificate.
+
+`python3 tools/ycert_check.py PROGRAM.ysu CERTIFICATE...` checks certificates
+with code that shares nothing with the compiler. It reads the statement from
+the program with its own parser and requires the certificate's copy to be the
+same; checks that the root box holds the domain, the decimals taken as exact
+rationals; rebuilds every piece from the splits (each point strictly inside
+its piece); and on each leaf evaluates `lhs - rhs` in exact rational interval
+arithmetic and requires the result to lie inside the stated bound and the
+bound to decide the relation. A square root has no exact rational value, so
+the checker takes the stated bound `[l, h]` for an argument `[a, b]` when
+`a >= 0`, `l <= 0` or `l * l <= a`, and `b <= h * h`, and goes on with
+`[l, h]`. It prints `OK` or the first reason a certificate fails.
+
+**Refused by name**: `==` and `!=`; two comparisons in one block; `%`;
+`lo`, `hi`, `width` and `mid`; `exp`, `log`, `sin` and the other C library
+functions; a name that is neither a variable nor an earlier let; a let with a
+type; an empty domain; a variable named twice; two blocks of one name; a block
+in a module or in an imported file; an attribute before a block; a `--prove-`
+option on a program with no block. Library entry points (the CPU JIT's source
+API, the C API) do not run prove blocks, so they refuse a program that has
+one.
+
+**Measured** (record `solver/check/prove_2026-12-13/`; one Ryzen 9 9950X,
+an RTX 4070 Ti SUPER, `--prove-boxes=20000000`, `--prove-seconds=600`). The
+prover's time is its own; the check is the Python checker's.
+
+| problem | variables | `best`: pieces, prover, check | `widest`: pieces, prover, check |
+|---|---|---|---|
+| Flyspeck 4717061266 | 6 | 319,069, 0.060 s, 2.4 s | 57,543, 0.055 s, 2.5 s |
+| heart | 8 | 92,513, 0.073 s, 0.7 s | 6,636,397, 0.424 s, 357.5 s |
+| caprasse | 4 | 1,356,089, 0.100 s, 14.2 s | 399,423, 0.084 s, 16.6 s |
+| magnetism | 7 | 19,979, 0.046 s, 0.1 s | not proved (box limit) |
+| six-hump camel > -1.0317 | 2 | 1,557,925, 0.076 s, 19.7 s | 1,989,451, 0.105 s, 51.2 s |
+| six-hump camel > -1.0316 | 2 | false (9,676,029 pieces) | false (10,539,683 pieces) |
+| Goldstein-Price > 2.999 | 2 | not proved (box limit) | not proved (box limit) |
+| Motzkin > -0.01 / >= 0 | 2 | 320,093, 0.045 s, 3.0 s / box limit | 161,895, 0.045 s, 3.0 s / box limit |
+| Rump's expression < 0 | 2 | cannot be split | cannot be split |
+
+FPBench: 44 of 90 benchmarks have a box domain and only these operations;
+each gave an upper and a lower bound found by sampling (probably true, not
+known to be). Of the 88 statements, `best` proved 86 and `widest` 86, each
+leaving two at the box limit, different ones; every one of the 88 was proved
+by one rule or the other. All 185 certificates of both runs passed the
+checker; the largest was 482 MB and took 632 s to check.
+
+On these problems the GPU does not help: 32 CPU threads were 1.1 to 1.6
+times faster than one, and `--prove-on=gpu` or `both` was slower than the CPU
+threads alone, because most of the time is the prover's own bookkeeping
+between rounds, on one thread. By default the GPU was never started. The
+time limit depends on the machine: a statement proved here near
+`--prove-seconds=` may stop at the limit on a slower one.
 
 ---
 

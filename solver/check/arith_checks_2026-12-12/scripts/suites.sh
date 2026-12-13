@@ -1,5 +1,5 @@
 #!/bin/sh
-# The suites CLAUDE.md lists, one after another, each with its log, after a
+# The five suites of the build instructions, one after another, each with its log, after a
 # release build (the Python suites load target/release/liby.so).
 L="$1"
 games() { echo "sober: $(pgrep -x sober >/dev/null && echo running || echo none), steam: $(pgrep -x steam >/dev/null && echo running || echo none)"; }

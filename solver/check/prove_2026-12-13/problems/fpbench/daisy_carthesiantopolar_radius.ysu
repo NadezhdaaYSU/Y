@@ -1,0 +1,9 @@
+// FPBench daisy.fpcore: carthesianToPolar, radius
+// Sampled range [1.4142135623730951, 141.4213562373095]; bounds moved out by 1% of it.
+prove upper: forall x in [1, 100], y in [1, 100] {
+    sqrt(((x * x) + (y * y))) < 142.822
+}
+prove lower: forall x in [1, 100], y in [1, 100] {
+    sqrt(((x * x) + (y * y))) > 0.0141421
+}
+fn main() {}

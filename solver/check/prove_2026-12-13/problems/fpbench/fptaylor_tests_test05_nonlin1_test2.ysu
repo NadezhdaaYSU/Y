@@ -1,0 +1,9 @@
+// FPBench fptaylor-tests.fpcore: test05_nonlin1, test2
+// Sampled range [0.3333333333333333, 0.49999750001249993]; bounds moved out by 1% of it.
+prove upper: forall x in [1.00001, 2] {
+    (1 / (x + 1)) < 0.501665
+}
+prove lower: forall x in [1.00001, 2] {
+    (1 / (x + 1)) > 0.331666
+}
+fn main() {}

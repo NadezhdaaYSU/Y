@@ -1,0 +1,9 @@
+// FPBench fptaylor-tests.fpcore: intro-example
+// Sampled range [0.0, 0.999]; bounds moved out by 1% of it.
+prove upper: forall t in [0, 999] {
+    (t / (t + 1)) < 1.00899
+}
+prove lower: forall t in [0, 999] {
+    (t / (t + 1)) > -0.00999
+}
+fn main() {}

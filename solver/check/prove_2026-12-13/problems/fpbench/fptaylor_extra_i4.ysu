@@ -1,0 +1,9 @@
+// FPBench fptaylor-extra.fpcore: i4
+// Sampled range [0.321604923483306, 5.916079783099616]; bounds moved out by 1% of it.
+prove upper: forall x in [0.1, 10], y in [-5, 5] {
+    sqrt((x + (y * y))) < 5.97203
+}
+prove lower: forall x in [0.1, 10], y in [-5, 5] {
+    sqrt((x + (y * y))) > 0.26566
+}
+fn main() {}

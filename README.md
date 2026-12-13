@@ -21,6 +21,7 @@ conditions. What does not work is listed as carefully as what does.
 | **Kernels with proofs.** Coq proofs of what a kernel's schedule and value are, tied to the emitted code; a PTX-to-SASS translation validator. | 30 proof files, none admitted, checked in the test suite. Each proof says what it does not cover. | [proof inventory](docs/exact_decode_proof_inventory.md), [proof-carrying kernels](docs/proof_carrying_kernels.md), [translation validation](docs/ptxas_translation_validation.md) |
 | **Safety checks at compile time.** `@safe` blocks, `@invariant`s discharged by Z3, interval arithmetic, exactly-once async tokens, `@ZeroDrift` exact accumulation. | Real; a check that cannot be discharged is an error, and a proof that would pass whatever it said is reported, with the lines to blame ([below](#proofs-that-check-nothing)). | [safety and verification](NOTEBOOK.md#safety-and-verification) |
 | **Interval arithmetic.** Floating-point results that are guaranteed bounds: an `Interval` holds the true real result of every operation. | Since 2026-12-12, on the CPU (LLVM, JIT; needs AVX-512) and in GPU kernels. 121,914 results per run, natively, under the JIT and on the GPU, match an exact-rational oracle bit for bit. On a degree-8 polynomial, 1.8x faster than Boost.Interval at its fastest setting (CPU); on the GPU 1.9x faster than CUDA C computing all eight products, 1.08x slower than CUDA C that picks two by sign and checks nothing. | [below](#interval-arithmetic), [manual 20.8](docs/y_language_documentation.md#208-interval-arithmetic-interval-and-tribool) |
+| **Statements proved over a box.** `prove p: forall x in [a, b], ... { lhs > rhs }` is proved at compile time by splitting the box until interval evaluation decides each piece, with a certificate that a separate exact-rational checker reads. | Since 2026-12-13, on CPU threads and the GPU. Polynomial problems from the literature (Flyspeck 4717061266, heart, caprasse, magnetism, six-hump camel) proved in 0.046 to 0.084 s each with the faster split rule (prover time); 88 of 88 FPBench-derived bounds proved; a false statement is reported false, never proved. Plain interval evaluation only: a statement that touches its bound is not proved. | [below](#proving-statements-over-a-box), [manual 20.9](docs/y_language_documentation.md#209-proving-a-statement-over-a-box-prove-blocks) |
 | **Zero-knowledge circuits.** R1CS and Groth16, interoperating with circom and snarkjs, plus a circom 2.x front end. | Compiles circomlib 31/31 and circom-ecdsa 17/17. Needs `--features zk`. | [ZK backend](NOTEBOOK.md#zero-knowledge-backend-r1cs--groth16), [circom front end](docs/circom_frontend.md) |
 | **A CPU JIT** for ordinary Y host functions, embeddable from Rust, C and Python. | Real on Linux x86-64, through LLVM ORC. | [CPU JIT](docs/cpu_jit.md) |
 | **Source-level debugging** of host programs in gdb and of GPU kernels in cuda-gdb, with a `verify` command that says what is proved on each line. | Real. | [below](#debugging), [debugging](NOTEBOOK.md#debugging-y-programs) |
@@ -200,6 +201,38 @@ Details: [the manual, 20.8](docs/y_language_documentation.md#208-interval-arithm
 [known issues](docs/known_issues.md#interval-arithmetic),
 [the record](solver/check/interval_2026-12-12/README.md),
 [the speed record](solver/check/interval_speed_2026-12-13/README.md).
+
+## Proving statements over a box
+
+A `prove` block states that a relation holds at every point of a box. The
+compiler proves it before compiling anything else, or stops:
+
+```ysu
+// sqrt(2) is above 1.4142135: x * x - 2 < 0 up to there.
+prove below_root: forall x in [1, 1.4142135] { x * x - 2 < 0 }
+```
+
+- It evaluates `lhs - rhs` with interval arithmetic and splits the box until
+  every piece is decided. A piece whose bound shows the relation fails
+  everywhere makes the statement false; a piece still undecided at a limit
+  (depth, pieces, seconds) stops the compile, naming the piece and its bound.
+  A statement that is not proved is never assumed.
+- Each proved statement writes a certificate (`<program>.<name>.ycert`): the
+  statement, the split tree with exact dyadic split points, and each leaf's
+  bound. `tools/ycert_check.py`, which shares no code with the compiler,
+  checks it in exact rational arithmetic: the leaves tile the domain as
+  written, and each leaf's bound holds. Tampered certificates (a bound, a
+  dropped leaf, a gap, the expression) are rejected in `tests/prove.rs`.
+- Measured (2026-12-13, Ryzen 9 9950X): Flyspeck 4717061266 (6 variables)
+  57,543 pieces in 0.055 s, caprasse 399,423 in 0.084 s, heart 92,513 in
+  0.073 s; Goldstein-Price `> 2.999`, the Motzkin polynomial `>= 0` and
+  Rump's expression were not proved. Of 88 bounds on FPBench expressions, 86
+  were proved by each split rule and all 88 by one or the other. The GPU did
+  not help on these problems (the work between rounds runs on one thread).
+
+Details: [the manual, 20.9](docs/y_language_documentation.md#209-proving-a-statement-over-a-box-prove-blocks)
+and Example 23, [known issues](docs/known_issues.md#prove-blocks),
+[the record](solver/check/prove_2026-12-13/README.md).
 
 ## Backends
 

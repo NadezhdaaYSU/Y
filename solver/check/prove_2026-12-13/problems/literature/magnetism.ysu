@@ -1,0 +1,5 @@
+// "magnetism" (Munoz and Narkawicz; Solovyev and Hales, NFM 2013, Table 1).
+prove magnetism: forall x1 in [-1, 1], x2 in [-1, 1], x3 in [-1, 1], x4 in [-1, 1], x5 in [-1, 1], x6 in [-1, 1], x7 in [-1, 1] {
+    pow(x1, 2) + 2 * pow(x2, 2) + 2 * pow(x3, 2) + 2 * pow(x4, 2) + 2 * pow(x5, 2) + 2 * pow(x6, 2) + 2 * pow(x7, 2) - x1 > -0.25001
+}
+fn main() {}

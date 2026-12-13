@@ -1,0 +1,9 @@
+// FPBench fptaylor-tests.fpcore: test03_nonlin2
+// Sampled range [-1.0, 0.8181818181818181]; bounds moved out by 1% of it.
+prove upper: forall x in [0, 1], y in [-1, -0.1] {
+    ((x + y) / (x - y)) < 0.836364
+}
+prove lower: forall x in [0, 1], y in [-1, -0.1] {
+    ((x + y) / (x - y)) > -1.01819
+}
+fn main() {}
