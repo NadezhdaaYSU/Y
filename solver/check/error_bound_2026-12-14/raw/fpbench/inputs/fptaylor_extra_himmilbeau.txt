@@ -1,0 +1,8 @@
+Variables
+  float64 x1 in [-5, 5];
+  float64 x2 in [-5, 5];
+Definitions
+  a rnd64= (((x1 * x1) + x2) - 11);
+  b rnd64= ((x1 + (x2 * x2)) - 7);
+Expressions
+  fptaylor_extra_himmilbeau rnd64= ((a * a) + (b * b));

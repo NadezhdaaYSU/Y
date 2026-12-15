@@ -1069,6 +1069,7 @@ fn main() {
         "-O3",
         "--lineinfo",
         "--emit-guarantees",
+        "--emit-gappa",
         "--explain-proofs",
         "--portable",
         "--autotune",
@@ -1406,9 +1407,32 @@ fn main() {
             eprintln!("\nCompilation aborted: a statement that is not proved is never assumed.");
             exit(1);
         }
+    } else if y::error_bound::first_use(&ast).is_some() {
+        // An `@error_bound` is proved on the CPU when a backend emits its
+        // function, with the limits, threads and split rule given here.
+        if let Some(flag) = prove_flags.iter().find(|f| f.starts_with("--prove-on=") || *f == "--prove-lean") {
+            log_error!(
+                "{} applies to prove blocks, and this program has none (an @error_bound takes \
+                 --prove-depth=, --prove-boxes=, --prove-seconds=, --prove-threads= and --prove-split=)",
+                flag
+            );
+            exit(1);
+        }
     } else if let Some(flag) = prove_flags.first() {
-        log_error!("{} applies to prove blocks, and this program has none", flag);
+        log_error!("{} applies to prove blocks, and this program has none (nor an @error_bound)", flag);
         exit(1);
+    }
+    y::error_bound::set_options(&prove_options);
+    if args.iter().any(|a| a == "--emit-gappa") {
+        if y::error_bound::first_use(&ast).is_none() {
+            log_error!("--emit-gappa writes the Gappa script of each proved @error_bound, and this program has none");
+            exit(1);
+        }
+        let Some(source) = source_file.as_deref() else {
+            log_error!("--emit-gappa writes beside the program, and this program is not read from a file");
+            exit(1);
+        };
+        y::error_bound::set_gappa(Some(std::path::Path::new(source).with_extension("")));
     }
 
     if jit_mode {
@@ -1610,6 +1634,10 @@ fn main() {
         if on {
             if let Some(site) = y::interval::first_use(&ast) {
                 log_error!("{}", y::interval::backend_refusal(flag, &site));
+                exit(1);
+            }
+            if let Some(site) = y::error_bound::first_use(&ast) {
+                log_error!("{}", y::error_bound::backend_refusal(flag, &site));
                 exit(1);
             }
         }
@@ -2174,6 +2202,9 @@ fn main() {
         for line in &emitter.drift_report {
             println!("      -> @ZeroDrift {}", line);
         }
+        for line in &emitter.error_bound_report {
+            println!("      -> {}", line);
+        }
         if !emitter.emit_errors.is_empty() {
             for e in &emitter.emit_errors {
                 log_error!("{}", e);
@@ -2341,6 +2372,9 @@ fn main() {
         for line in &emitter.drift_report {
             println!("      -> @ZeroDrift {}", line);
         }
+        for line in &emitter.error_bound_report {
+            println!("      -> {}", line);
+        }
         if !emitter.emit_errors.is_empty() {
             for e in &emitter.emit_errors {
                 log_error!("{}", e);
@@ -2411,6 +2445,9 @@ fn main() {
         let ll_output = emitter.emit_program(&ast, &hw_profile);
         for line in &emitter.drift_report {
             println!("      -> @ZeroDrift {}", line);
+        }
+        for line in &emitter.error_bound_report {
+            println!("      -> {}", line);
         }
 
         // This path did not check the emitter's errors at all, so a construct

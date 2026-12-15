@@ -143,6 +143,7 @@ pub enum TokenKind {
     AtClockDomain,     // @clock_domain attribute / block
     AtZkTarget,
     AtZkSafe,
+    AtErrorBound,      // @error_bound(abs = E, rel = R) on a float function
     AtZkAllowUnconstrained,
     AtMaxIterations,   // @max_iterations(N) attribute
     AtLaunchBounds,    // @launch_bounds(N[, M]) on a kernel
@@ -571,6 +572,7 @@ impl Lexer {
             "@clock_domain" => TokenKind::AtClockDomain,
             "@zk_target" => TokenKind::AtZkTarget,
             "@zk_safe" => TokenKind::AtZkSafe,
+            "@error_bound" => TokenKind::AtErrorBound,
             "@zk_allow_unconstrained" => TokenKind::AtZkAllowUnconstrained,
             "@max_iterations" => TokenKind::AtMaxIterations,
             "@launch_bounds" => TokenKind::AtLaunchBounds,

@@ -1,0 +1,7 @@
+@error_bound(abs = __E__)
+fn fptaylor_extra_x_by_xy(@bounds(1, 4) x: F32, @bounds(1, 4) y: F32) -> F32 {
+    return (x / (x + y));
+}
+fn main() -> I32 {
+    return 0;
+}

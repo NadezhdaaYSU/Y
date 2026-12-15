@@ -1,0 +1,11 @@
+@error_bound(abs = __E__)
+fn rosa_sine(@bounds(-1.57079632679, 1.57079632679) x: F64) -> F64 {
+    return (((x - (((x * x) * x) / 6.0)) + (((((x * x) * x) * x) * x) / 120.0)) - (((((((x * x) * x) * x) * x) * x) * x) / 5040.0));
+}
+kernel k_rosa_sine(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = rosa_sine(A[1 * i + 0]);
+    }
+}
+fn main() {}

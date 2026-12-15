@@ -131,6 +131,41 @@ What they do not do yet:
   about 10 GB with the toolchain). Without it the tests that run Lean print
   SKIPPED and pass, unless `Y_REQUIRE_LEAN=1`.
 
+### Error bounds
+
+`@error_bound` arrived on 2026-12-14 (manual 20.11, record
+`solver/check/error_bound_2026-12-14/`). What it does not do yet:
+
+- **The error formulas are proved on paper, not in Lean.** With
+  `--emit-gappa` Gappa can check a proved bound independently, except two
+  things it cannot: Y's reading of the PTX ISA's 2 ulp for
+  `div.approx.f32` (3 * 2^-23 of the exact quotient plus 3 * 2^-149, stated
+  in the script as an assumption) and the absence of overflow (Gappa's
+  formats have no largest value; Y proves it itself).
+- **Gappa does not always confirm a bound.** It proved every test script
+  at Y's least bound, but on FPBench it confirmed 59 of Y's 76 least
+  bounds (record, FPBench section). Where it fails it prints its own best
+  enclosure, which there was wider than Y's bound, so the check says
+  nothing either way.
+- **A small subset.** Typed lets, `+ - * /`, unary `-`, casts and float
+  literals only: no `sqrt`, calls, branches or loops. 38 of FPBench's 90
+  benchmarks fit.
+- **First-order analysis**, with no correlation between errors, so the
+  bound can be loose where values cancel. On the 34 binary64 FPBench
+  benchmarks that fit, FPTaylor's bound is tighter than Y's on 29, by
+  1.24x to 1.99x (the record's FPBench section).
+- **Resolution.** The prover's ends are `F64`s, so a bound below about
+  4.9e-324 cannot be proved (the least Y proves for subnormal `F64` products
+  is 1e-323).
+- **`F32` on the LLVM backend** runs an operation with a literal in `F64`,
+  so its bound is for that computation, not for one that rounds every
+  operation to `F32`.
+- The bound is proved again at every build that emits code, and only for
+  PTX where a kernel calls the function; `--emit-guarantees` proves nothing.
+- Six of 78 deliberate breaks change no test's verdict, each explained in
+  the record (for example `F64`'s subnormal term halved, which is below the
+  least `F64` the prover can tell apart).
+
 ### Checked by name only
 
 - The self-hosted type checker (`self_hosted/type_checker.ysu`) still checks

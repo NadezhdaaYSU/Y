@@ -1,0 +1,1745 @@
+
+=== M1: F64's unit roundoff halved (2^-54)
+$ cargo test --release --test error_bound  [101, 46.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 8 passed; 6 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.60s
+error: test failed, to rerun pass `--test error_bound`
+--> M1: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== M2: F32's unit roundoff halved (2^-25)
+$ cargo test --release --test error_bound  [101, 45.9 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 10 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.89s
+error: test failed, to rerun pass `--test error_bound`
+--> M2: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M3: F32's subnormal term halved (2^-151)
+$ cargo test --release --test error_bound  [101, 46.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 10 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.62s
+error: test failed, to rerun pass `--test error_bound`
+--> M3: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M4: F64's subnormal term halved (2^-1076)
+$ cargo test --release --test error_bound  [0, 44.8 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.30s
+$ cargo test --release --lib error_bound::tests  [0, 13.5 s]
+test error_bound::tests::decimals_are_exact ... ok
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> M4: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== M5: F32 overflows at F64's largest value
+$ cargo test --release --test error_bound  [101, 44.9 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.03s
+error: test failed, to rerun pass `--test error_bound`
+--> M5: CAUGHT ['error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== M6: `*` drops |b| e_a
+$ cargo test --release --test error_bound  [101, 45.1 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 12 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.15s
+error: test failed, to rerun pass `--test error_bound`
+--> M6: CAUGHT ['error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M7: `*` drops the second-order e_a e_b
+$ cargo test --release --test error_bound  [0, 47.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 32.36s
+$ cargo test --release --lib error_bound::tests  [0, 13.9 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> M7: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== M8: fma drops the addend's error
+$ cargo test --release --test error_bound  [101, 43.8 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.39s
+error: test failed, to rerun pass `--test error_bound`
+--> M8: CAUGHT ['error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M9: fma drops the product's first-order error
+$ cargo test --release --test error_bound  [0, 43.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.39s
+$ cargo test --release --lib error_bound::tests  [0, 12.8 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> M9: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== M10: `+` drops the right operand's error
+$ cargo test --release --test error_bound  [0, 43.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.34s
+$ cargo test --release --lib error_bound::tests  [0, 12.7 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> M10: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== M11: `-` drops the right operand's error
+$ cargo test --release --test error_bound  [0, 43.2 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.20s
+$ cargo test --release --lib error_bound::tests  [0, 12.8 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> M11: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== M12: `/` drops |a| e_b
+$ cargo test --release --test error_bound  [101, 43.2 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 12 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.25s
+error: test failed, to rerun pass `--test error_bound`
+--> M12: CAUGHT ['error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M13: `/`'s divisor room |b| + e_b, not |b| - e_b
+$ cargo test --release --test error_bound  [0, 43.2 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.18s
+$ cargo test --release --lib error_bound::tests  [0, 12.8 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> M13: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== M14: div.approx's least divisor 2^-127
+$ cargo test --release --test error_bound  [0, 43.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.47s
+$ cargo test --release --lib error_bound::tests  [0, 12.8 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> M14: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== M15: div.approx's largest divisor 2^127
+$ cargo test --release --test error_bound  [101, 43.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.26s
+error: test failed, to rerun pass `--test error_bound`
+--> M15: CAUGHT ['error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== M16: div.approx within 2 * 2^-23, not 3 * 2^-23
+$ cargo test --release --test error_bound  [101, 43.2 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.28s
+error: test failed, to rerun pass `--test error_bound`
+--> M16: CAUGHT ['error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M17: div.approx's subnormal term 2^-149, not 3 * 2^-149
+$ cargo test --release --test error_bound  [101, 44.8 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.71s
+error: test failed, to rerun pass `--test error_bound`
+--> M17: CAUGHT ['error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M18: div.approx's quotient may reach 2^128
+$ cargo test --release --test error_bound  [101, 45.7 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.28s
+error: test failed, to rerun pass `--test error_bound`
+--> M18: CAUGHT ['error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== M19: no subnormal term in a rounding
+$ cargo test --release --test error_bound  [101, 44.9 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 10 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.35s
+error: test failed, to rerun pass `--test error_bound`
+--> M19: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M20: a rounding's relative term from |v|, not |v| + p (second order)
+$ cargo test --release --test error_bound  [0, 43.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.35s
+$ cargo test --release --lib error_bound::tests  [0, 12.8 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> M20: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== M21: no overflow condition
+$ cargo test --release --test error_bound  [101, 43.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.36s
+error: test failed, to rerun pass `--test error_bound`
+--> M21: CAUGHT ['error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== M22: the abs bound not compared with the error
+$ cargo test --release --test error_bound  [101, 68.5 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test result: FAILED. 8 passed; 6 failed; 1 ignored; 0 measured; 0 filtered out; finished in 54.54s
+error: test failed, to rerun pass `--test error_bound`
+--> M22: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== M23: the rel bound read as an abs bound
+$ cargo test --release --test error_bound  [101, 19.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test result: FAILED. 10 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.29s
+error: test failed, to rerun pass `--test error_bound`
+--> M23: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M24: the terms joined by min, not max
+$ cargo test --release --test error_bound  [101, 71.5 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test result: FAILED. 8 passed; 6 failed; 1 ignored; 0 measured; 0 filtered out; finished in 57.45s
+error: test failed, to rerun pass `--test error_bound`
+--> M24: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== M25: a literal's rounding error dropped
+$ cargo test --release --test error_bound  [101, 43.0 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 28.85s
+error: test failed, to rerun pass `--test error_bound`
+--> M25: CAUGHT ['error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M26: abs_decimal_diff subtracts across signs
+$ cargo test --release --test error_bound  [0, 43.7 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.69s
+$ cargo test --release --lib error_bound::tests  [101, 12.8 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... FAILED
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> M26: CAUGHT [] unit={'exit': 101, 'failed': ['error_bound::tests::decimals_are_exact']}
+
+=== M27: rounding to F32 taken as exact
+$ cargo test --release --test error_bound  [101, 43.0 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 11 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.06s
+error: test failed, to rerun pass `--test error_bound`
+--> M27: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== M28: a negated literal keeps its positive decimal
+$ cargo test --release --test error_bound  [101, 43.6 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.49s
+error: test failed, to rerun pass `--test error_bound`
+--> M28: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== L1: PTX: an F32 literal modelled as its F64
+$ cargo test --release --test error_bound  [101, 19.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test result: FAILED. 11 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.33s
+error: test failed, to rerun pass `--test error_bound`
+--> L1: CAUGHT ['error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== L2: PTX: div.approx.f32 modelled and read as a correctly rounded `/`
+$ cargo test --release --test error_bound  [101, 43.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.18s
+error: test failed, to rerun pass `--test error_bound`
+--> L2: CAUGHT ['error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== L3: PTX: no fused multiply-add in the model
+$ cargo test --release --test error_bound  [101, 19.1 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gpu_trap_child ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+test result: FAILED. 9 passed; 5 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.16s
+error: test failed, to rerun pass `--test error_bound`
+--> L3: CAUGHT ['error_bound::an_argument_outside_the_bounds_traps_on_the_gpu', 'error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::gpu_trap_child', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== L4: PTX: a fused subtraction negates the wrong operand
+$ cargo test --release --test error_bound  [101, 19.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test result: FAILED. 10 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.30s
+error: test failed, to rerun pass `--test error_bound`
+--> L4: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== L5: mixed F32/F64 operations modelled in F32
+$ cargo test --release --test error_bound  [101, 20.5 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test every_function_is_within_its_bound_natively ... FAILED
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test result: FAILED. 9 passed; 5 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.29s
+error: test failed, to rerun pass `--test error_bound`
+--> L5: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== R1: LLVM: a check's constant not compared with the bound
+$ cargo test --release --test error_bound  [101, 47.1 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 32.04s
+error: test failed, to rerun pass `--test error_bound`
+--> R1: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R2: LLVM: a check's branch may go on when it fails
+$ cargo test --release --test error_bound  [101, 47.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 32.07s
+error: test failed, to rerun pass `--test error_bound`
+--> R2: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R3: LLVM: the MXCSR check not required
+$ cargo test --release --test error_bound  [101, 45.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.47s
+error: test failed, to rerun pass `--test error_bound`
+--> R3: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R4: LLVM: the @bounds checks not required
+$ cargo test --release --test error_bound  [101, 47.0 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_natively ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.74s
+error: test failed, to rerun pass `--test error_bound`
+--> R4: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R5: LLVM: a stop block need not end in `unreachable`
+$ cargo test --release --test error_bound  [0, 45.0 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.62s
+$ cargo test --release --lib error_bound::tests  [0, 13.6 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> R5: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== R6: same: constants not compared
+$ cargo test --release --test error_bound  [101, 46.1 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.95s
+error: test failed, to rerun pass `--test error_bound`
+--> R6: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R7: same: parameters not told apart
+$ cargo test --release --test error_bound  [101, 46.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.52s
+error: test failed, to rerun pass `--test error_bound`
+--> R7: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R8: same: an operation's precision not compared
+$ cargo test --release --test error_bound  [0, 44.9 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.92s
+$ cargo test --release --lib error_bound::tests  [0, 14.1 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> R8: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== R9: PTX: a check's constant not compared with the bound
+$ cargo test --release --test error_bound  [101, 46.6 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.66s
+error: test failed, to rerun pass `--test error_bound`
+--> R9: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R10: PTX: ordered compares (a NaN passes) accepted as checks
+$ cargo test --release --test error_bound  [101, 46.5 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.15s
+error: test failed, to rerun pass `--test error_bound`
+--> R10: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R11: PTX: the checks not required before the body (the end marker still requires them)
+$ cargo test --release --test error_bound  [0, 45.5 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.16s
+$ cargo test --release --lib error_bound::tests  [0, 13.3 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> R11: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== R12: PTX: the checks not required at the end marker (the body still requires them)
+$ cargo test --release --test error_bound  [0, 46.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.61s
+$ cargo test --release --lib error_bound::tests  [0, 13.5 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> R12: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== R13: PTX: a decimal constant read as its F64
+$ cargo test --release --test error_bound  [101, 46.9 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.76s
+error: test failed, to rerun pass `--test error_bound`
+--> R13: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R14: PTX: a flush-to-zero multiply accepted
+$ cargo test --release --test error_bound  [101, 46.7 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.69s
+error: test failed, to rerun pass `--test error_bound`
+--> R14: CAUGHT ['error_bound::code_that_differs_from_the_model_is_refused'] unit=None
+
+=== R15: PTX: one check's predicate may guard two traps
+$ cargo test --release --test error_bound  [0, 46.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.26s
+$ cargo test --release --lib error_bound::tests  [0, 13.6 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> R15: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== B1: LLVM: MXCSR's flush-to-zero and denormals-are-zero bits not checked
+$ cargo test --release --test error_bound  [101, 46.6 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.58s
+error: test failed, to rerun pass `--test error_bound`
+--> B1: CAUGHT ['error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program'] unit=None
+
+=== B2: LLVM: an unordered high-end check (a NaN passes)
+$ cargo test --release --test error_bound  [101, 18.0 s]
+test gpu_trap_child ... ignored
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... FAILED
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... FAILED
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test every_function_is_within_its_bound_natively ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test result: FAILED. 4 passed; 10 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.39s
+error: test failed, to rerun pass `--test error_bound`
+--> B2: CAUGHT ['error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program', 'error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::misuses_are_refused_by_name_next_to_the_accepted_form', 'error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_gappa_script_carries_a_literals_rounding', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== B3: LLVM: no entry checks
+$ cargo test --release --test error_bound  [101, 17.8 s]
+test gpu_trap_child ... ignored
+test misuses_are_refused_by_name_next_to_the_accepted_form ... FAILED
+test code_that_differs_from_the_model_is_refused ... FAILED
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test result: FAILED. 4 passed; 10 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.22s
+error: test failed, to rerun pass `--test error_bound`
+--> B3: CAUGHT ['error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program', 'error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::misuses_are_refused_by_name_next_to_the_accepted_form', 'error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_gappa_script_carries_a_literals_rounding', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== B4: LLVM: the bound not checked or proved
+$ cargo test --release --test error_bound  [101, 18.3 s]
+test gpu_trap_child ... ignored
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test every_function_is_within_its_bound_natively ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test result: FAILED. 7 passed; 7 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.46s
+error: test failed, to rerun pass `--test error_bound`
+--> B4: CAUGHT ['error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_gappa_script_carries_a_literals_rounding', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== B5: PTX: ordered checks emitted (a NaN passes)
+$ cargo test --release --test error_bound  [101, 19.8 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gpu_trap_child ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+test result: FAILED. 8 passed; 6 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.24s
+error: test failed, to rerun pass `--test error_bound`
+--> B5: CAUGHT ['error_bound::an_argument_outside_the_bounds_traps_on_the_gpu', 'error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::gpu_trap_child', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== B6: PTX: the bounds not checked or proved
+$ cargo test --release --test error_bound  [101, 32.1 s]
+test gpu_trap_child ... ignored
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test result: FAILED. 10 passed; 4 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.22s
+error: test failed, to rerun pass `--test error_bound`
+--> B6: CAUGHT ['error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== B7: PTX: decimal F32 constants in an inlined body
+$ cargo test --release --test error_bound  [101, 20.1 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gpu_trap_child ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+test result: FAILED. 9 passed; 5 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.32s
+error: test failed, to rerun pass `--test error_bound`
+--> B7: CAUGHT ['error_bound::an_argument_outside_the_bounds_traps_on_the_gpu', 'error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::gpu_trap_child', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== B8: PTX: only the first function's bound proved
+$ cargo test --release --test error_bound  [101, 44.6 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test result: FAILED. 12 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.63s
+error: test failed, to rerun pass `--test error_bound`
+--> B8: CAUGHT ['error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins'] unit=None
+
+=== B9: PTX: a bound proved once per call, not once per function
+$ cargo test --release --test error_bound  [0, 46.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.37s
+--> B9: MISSED [] unit=None
+
+=== B10: PTX: no traps after the checks
+$ cargo test --release --test error_bound  [101, 20.0 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gpu_trap_child ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+test result: FAILED. 8 passed; 6 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.21s
+error: test failed, to rerun pass `--test error_bound`
+--> B10: CAUGHT ['error_bound::an_argument_outside_the_bounds_traps_on_the_gpu', 'error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::gpu_trap_child', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== B11: --emit-cpu does not refuse
+$ cargo test --release --test error_bound  [0, 46.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.51s
+--> B11: MISSED [] unit=None
+
+=== B12: --emit-native does not refuse
+$ cargo test --release --test error_bound  [0, 46.7 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.89s
+--> B12: MISSED [] unit=None
+
+=== B13: r1cs, --emit-zk-ptx and --emit-coprocessor (and the CPU/native flags' early stop) do not refuse
+$ cargo test --release --test error_bound  [101, 46.1 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.17s
+error: test failed, to rerun pass `--test error_bound`
+$ cargo test --release --test prove  [0, 15.4 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.42s
+--> B13: CAUGHT ['error_bound::backends_without_error_bounds_refuse_them_by_name'] unit=None
+
+=== F1: parser: a negative bound not named as such
+$ cargo test --release --test error_bound  [101, 46.0 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.19s
+error: test failed, to rerun pass `--test error_bound`
+--> F1: CAUGHT ['error_bound::misuses_are_refused_by_name_next_to_the_accepted_form'] unit=None
+
+=== F2: parser: abs and rel swapped
+$ cargo test --release --test error_bound  [101, 19.7 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... FAILED
+test code_that_differs_from_the_model_is_refused ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test result: FAILED. 5 passed; 9 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.03s
+error: test failed, to rerun pass `--test error_bound`
+--> F2: CAUGHT ['error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program', 'error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_gappa_script_carries_a_literals_rounding', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== F3: parser: literals not recorded
+$ cargo test --release --test error_bound  [101, 15.1 s]
+test gpu_trap_child ... ignored
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test backends_without_error_bounds_refuse_them_by_name ... FAILED
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test code_that_differs_from_the_model_is_refused ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... FAILED
+test gpu_trap_child ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+test result: FAILED. 1 passed; 13 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.31s
+error: test failed, to rerun pass `--test error_bound`
+--> F3: CAUGHT ['error_bound::an_argument_outside_the_bounds_traps_on_the_gpu', 'error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program', 'error_bound::backends_without_error_bounds_refuse_them_by_name', 'error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::gpu_trap_child', 'error_bound::misuses_are_refused_by_name_next_to_the_accepted_form', 'error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_gappa_script_carries_a_literals_rounding', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== F4: parser: an @error_bound in a module accepted
+$ cargo test --release --test error_bound  [101, 46.6 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.89s
+error: test failed, to rerun pass `--test error_bound`
+--> F4: CAUGHT ['error_bound::misuses_are_refused_by_name_next_to_the_accepted_form'] unit=None
+
+=== F5: parser: two @error_bound accepted
+$ cargo test --release --test error_bound  [0, 45.3 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.63s
+--> F5: MISSED [] unit=None
+
+=== F6: parser: a bound of 0 accepted
+$ cargo test --release --test error_bound  [101, 45.7 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.01s
+error: test failed, to rerun pass `--test error_bound`
+--> F6: CAUGHT ['error_bound::misuses_are_refused_by_name_next_to_the_accepted_form'] unit=None
+
+=== F7: parser: the parameters' @bounds dropped
+$ cargo test --release --test error_bound  [101, 15.0 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... FAILED
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test unprovable_bounds_are_refused_next_to_provable_twins ... FAILED
+test code_that_differs_from_the_model_is_refused ... FAILED
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test every_function_is_within_its_bound_under_the_jit ... FAILED
+test every_function_is_within_its_bound_on_the_gpu ... FAILED
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... FAILED
+test every_function_is_within_its_bound_natively ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... FAILED
+test gpu_trap_child ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+test result: FAILED. 1 passed; 13 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.22s
+error: test failed, to rerun pass `--test error_bound`
+--> F7: CAUGHT ['error_bound::an_argument_outside_the_bounds_traps_on_the_gpu', 'error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program', 'error_bound::backends_without_error_bounds_refuse_them_by_name', 'error_bound::code_that_differs_from_the_model_is_refused', 'error_bound::every_function_is_within_its_bound_natively', 'error_bound::every_function_is_within_its_bound_on_the_gpu', 'error_bound::every_function_is_within_its_bound_under_the_jit', 'error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::gpu_trap_child', 'error_bound::misuses_are_refused_by_name_next_to_the_accepted_form', 'error_bound::prove_options_set_the_limits_of_an_error_bound', 'error_bound::the_gappa_script_carries_a_literals_rounding', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves', 'error_bound::unprovable_bounds_are_refused_next_to_provable_twins'] unit=None
+
+=== F8: type checker: the subset not checked (the backends still check it)
+$ cargo test --release --test error_bound  [101, 45.7 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.96s
+error: test failed, to rerun pass `--test error_bound`
+--> F8: CAUGHT ['error_bound::misuses_are_refused_by_name_next_to_the_accepted_form'] unit=None
+
+=== F9: the --prove- options not passed on
+$ cargo test --release --test error_bound  [101, 45.2 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.76s
+error: test failed, to rerun pass `--test error_bound`
+$ cargo test --release --test prove  [0, 15.3 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.46s
+--> F9: CAUGHT ['error_bound::prove_options_set_the_limits_of_an_error_bound'] unit=None
+
+=== F10: --prove-on= and --prove-lean accepted for an @error_bound
+$ cargo test --release --test error_bound  [101, 32.4 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... FAILED
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.28s
+error: test failed, to rerun pass `--test error_bound`
+$ cargo test --release --test prove  [0, 14.8 s]
+test the_guarantees_table_lists_proved_statements ... ok
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test misuses_are_refused_by_name ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.66s
+--> F10: CAUGHT ['error_bound::prove_options_set_the_limits_of_an_error_bound'] unit=None
+
+=== F11: the prover may use the GPU (its default)
+$ cargo test --release --test error_bound  [0, 46.2 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.26s
+$ cargo test --release --lib error_bound::tests  [0, 13.3 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> F11: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== G1: Gappa: F64 operations written as F32 roundings
+$ cargo test --release --test error_bound  [101, 33.9 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test result: FAILED. 11 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 19.15s
+error: test failed, to rerun pass `--test error_bound`
+--> G1: CAUGHT ['error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_gappa_script_carries_a_literals_rounding', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== G2: Gappa: a literal's exact value is its float
+$ cargo test --release --test error_bound  [101, 47.5 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: FAILED. 13 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 32.96s
+error: test failed, to rerun pass `--test error_bound`
+--> G2: CAUGHT ['error_bound::the_gappa_script_carries_a_literals_rounding'] unit=None
+
+=== G3: Gappa: div.approx's relative error 2^-23
+$ cargo test --release --test error_bound  [0, 46.1 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.27s
+$ cargo test --release --lib error_bound::tests  [0, 13.6 s]
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+--> G3: MISSED [] unit={'exit': 0, 'failed': []}
+
+=== G4: Gappa: the goal states a bound of 1
+$ cargo test --release --test error_bound  [101, 20.6 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test result: FAILED. 12 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.94s
+error: test failed, to rerun pass `--test error_bound`
+--> G4: CAUGHT ['error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_gappa_script_carries_a_literals_rounding'] unit=None
+
+=== G5: Gappa: a constant's exponent not adjusted
+$ cargo test --release --test error_bound  [101, 27.1 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test the_gappa_script_carries_a_literals_rounding ... FAILED
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test result: FAILED. 11 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 12.24s
+error: test failed, to rerun pass `--test error_bound`
+--> G5: CAUGHT ['error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_gappa_script_carries_a_literals_rounding', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None
+
+=== G6: Gappa: the rewriting hint drops div.approx's subnormal term
+$ cargo test --release --test error_bound  [101, 45.1 s]
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... FAILED
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... FAILED
+test result: FAILED. 12 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.45s
+error: test failed, to rerun pass `--test error_bound`
+--> G6: CAUGHT ['error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins', 'error_bound::the_least_bound_y_proves_is_one_gappa_proves'] unit=None

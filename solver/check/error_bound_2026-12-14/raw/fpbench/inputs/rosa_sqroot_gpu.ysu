@@ -1,0 +1,11 @@
+@error_bound(abs = __E__)
+fn rosa_sqroot(@bounds(0, 1) x: F64) -> F64 {
+    return ((((1.0 + (0.5 * x)) - ((0.125 * x) * x)) + (((0.0625 * x) * x) * x)) - ((((0.0390625 * x) * x) * x) * x));
+}
+kernel k_rosa_sqroot(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = rosa_sqroot(A[1 * i + 0]);
+    }
+}
+fn main() {}

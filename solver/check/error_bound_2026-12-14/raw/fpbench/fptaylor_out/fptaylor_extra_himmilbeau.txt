@@ -1,0 +1,66 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/fptaylor_extra_himmilbeau.txt
+Processing: fptaylor_extra_himmilbeau
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64(rnd64((rnd64((rnd64((rnd64(x1) * rnd64(x1))) + rnd64(x2))) - rnd64(11)))) * rnd64(rnd64((rnd64((rnd64((rnd64(x1) * rnd64(x1))) + rnd64(x2))) - rnd64(11)))))) + rnd64((rnd64(rnd64((rnd64((rnd64(x1) + rnd64((rnd64(x2) * rnd64(x2))))) - rnd64(7)))) * rnd64(rnd64((rnd64((rnd64(x1) + rnd64((rnd64(x2) * rnd64(x2))))) - rnd64(7))))))))
+
+Conservative bound: [-0.000000, 890.000000]
+
+Simplified rounding: rnd[64,ne,1.00,-53,0]((rnd64((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x1 * x1)) + x2)) - 11)) * rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x1 * x1)) + x2)) - 11)))) + rnd64((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + rnd64((x2 * x2)))) - 7)) * rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + rnd64((x2 * x2)))) - 7))))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = (((((x1 * x1) + x2) - 11) * (((x1 * x1) + x2) - 11)) + (((x1 + (x2 * x2)) - 7) * ((x1 + (x2 * x2)) - 7)))
+-1: exp = -53: (1266637395197953/2475880078570760549798248448)
+1: exp = -53: (((((x1 * x1) + x2) - 11) * floor_power2(((x1 * x1) + 0))) + ((((x1 * x1) + x2) - 11) * floor_power2(((x1 * x1) + 0))))
+2: exp = -53: (((((x1 * x1) + x2) - 11) * floor_power2((((x1 * x1) + x2) + interval(-1.77635683940025085911e-15, 1.77635683940025085911e-15)))) + ((((x1 * x1) + x2) - 11) * floor_power2((((x1 * x1) + x2) + interval(-1.77635683940025085911e-15, 1.77635683940025085911e-15)))))
+3: exp = -53: (((((x1 * x1) + x2) - 11) * floor_power2(((((x1 * x1) + x2) - 11) + interval(-3.55271367880050171822e-15, 3.55271367880050171822e-15)))) + ((((x1 * x1) + x2) - 11) * floor_power2(((((x1 * x1) + x2) - 11) + interval(-3.55271367880050171822e-15, 3.55271367880050171822e-15)))))
+4: exp = -53: floor_power2((((((x1 * x1) + x2) - 11) * (((x1 * x1) + x2) - 11)) + interval(-2.02504679691628653947e-13, 2.02504679691628653947e-13)))
+5: exp = -53: ((((x1 + (x2 * x2)) - 7) * floor_power2(((x2 * x2) + 0))) + (((x1 + (x2 * x2)) - 7) * floor_power2(((x2 * x2) + 0))))
+6: exp = -53: ((((x1 + (x2 * x2)) - 7) * floor_power2(((x1 + (x2 * x2)) + interval(-1.77635683940025085911e-15, 1.77635683940025085911e-15)))) + (((x1 + (x2 * x2)) - 7) * floor_power2(((x1 + (x2 * x2)) + interval(-1.77635683940025085911e-15, 1.77635683940025085911e-15)))))
+7: exp = -53: ((((x1 + (x2 * x2)) - 7) * floor_power2((((x1 + (x2 * x2)) - 7) + interval(-3.55271367880050171822e-15, 3.55271367880050171822e-15)))) + (((x1 + (x2 * x2)) - 7) * floor_power2((((x1 + (x2 * x2)) - 7) + interval(-3.55271367880050171822e-15, 3.55271367880050171822e-15)))))
+8: exp = -53: floor_power2(((((x1 + (x2 * x2)) - 7) * ((x1 + (x2 * x2)) - 7)) + interval(-2.45137243837234665100e-13, 2.45137243837234665100e-13)))
+9: exp = -53: floor_power2(((((((x1 * x1) + x2) - 11) * (((x1 * x1) + x2) - 11)) + (((x1 + (x2 * x2)) - 7) * ((x1 + (x2 * x2)) - 7))) + interval(-5.32907051820075442326e-13, 5.32907051820075442326e-13)))
+
+Corresponding original subexpressions:
+1: rnd64((x1 * x1))
+2: rnd[64,ne,1.00,-53,0]((rnd64((x1 * x1)) + x2))
+3: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x1 * x1)) + x2)) - 11))
+4: rnd64((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x1 * x1)) + x2)) - 11)) * rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x1 * x1)) + x2)) - 11))))
+5: rnd64((x2 * x2))
+6: rnd[64,ne,1.00,-53,0]((x1 + rnd64((x2 * x2))))
+7: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + rnd64((x2 * x2)))) - 7))
+8: rnd64((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + rnd64((x2 * x2)))) - 7)) * rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + rnd64((x2 * x2)))) - 7))))
+9: rnd[64,ne,1.00,-53,0]((rnd64((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x1 * x1)) + x2)) - 11)) * rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x1 * x1)) + x2)) - 11)))) + rnd64((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + rnd64((x2 * x2)))) - 7)) * rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + rnd64((x2 * x2)))) - 7))))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 5.115908e-13 (low = 5.115908e-13, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb-eval
+exact bound (exp = -53): 5.312000e+03 (low = 5.312000e+03, subopt = 0.0%)
+total2: 5.679799e-29 (low = 5.679799e-29, subopt = 0.0%)
+exact total: 5.897505e-13 (low = 5.897505e-13, subopt = 0.0%)
+
+Elapsed time: 0.00871
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: fptaylor_extra_himmilbeau
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 5.897504e-13 (0x1.4bffffffffffdp-41) (suboptimality = 0.0%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 5.897505e-13 (0x1.4c00000000005p-41)
+
+Elapsed time: 0.01
+
+

@@ -1,0 +1,93 @@
+.version 7.0
+.target sm_80
+.address_size 64
+
+.visible .entry k(
+    .param .u64 A_0,
+    .param .u64 O_1,
+    .param .b32 N_2
+)
+    // [ADVANCED WARP REGISTER ALLOCATOR] Estimated registers per thread: 47
+    // [ADVANCED WARP REGISTER ALLOCATOR] Selected register limit: 64 (to maximize SM occupancy)
+    // [ADVANCED WARP REGISTER ALLOCATOR] Estimated occupancy: 66.67% (4 active blocks per SM)
+.maxnreg 64
+{
+    .reg .b32 %r<17>;
+    .reg .f32 %f<2>;
+    .reg .b64 %rd<14>;
+    .reg .pred %p<8>;
+    .reg .f64 %fd<15>;
+
+    ld.param.u64 %rd0, [A_0];
+    ld.param.u64 %rd1, [O_1];
+    ld.param.u32 %r0, [N_2];
+    mov.u32 %r1, %ctaid.x;
+    mov.u32 %r2, 256;
+    mul.lo.s32 %r3, %r1, %r2;
+    mov.u32 %r4, %tid.x;
+    add.s32 %r5, %r3, %r4;
+    setp.lt.s32 %p0, %r5, %r0;
+    selp.u32 %r6, 1, 0, %p0;
+    // [HEURISTIC] Branch Divergence Penalty is 4.5 cycles.
+    // if: emitting BRANCH execution (block cost 1 cy).
+    setp.eq.u32 %p1, %r6, 0;
+    @%p1 bra $IF_END_1;
+    mov.u32 %r7, 3;
+    mul.lo.s32 %r8, %r7, %r5;
+    cvt.u64.u32 %rd2, %r8;
+    shl.b64 %rd3, %rd2, 3;
+    add.u64 %rd4, %rd0, %rd3;
+    ld.global.ca.f64 %fd0, [%rd4];
+    mov.f64 %fd1, %fd0;
+    mov.u32 %r9, 3;
+    mul.lo.s32 %r10, %r9, %r5;
+    mov.u32 %r11, 1;
+    add.s32 %r12, %r10, %r11;
+    cvt.u64.u32 %rd5, %r12;
+    shl.b64 %rd6, %rd5, 3;
+    add.u64 %rd7, %rd0, %rd6;
+    ld.global.ca.f64 %fd2, [%rd7];
+    mov.f64 %fd3, %fd2;
+    mov.u32 %r13, 3;
+    mul.lo.s32 %r14, %r13, %r5;
+    mov.u32 %r15, 2;
+    add.s32 %r16, %r14, %r15;
+    cvt.u64.u32 %rd8, %r16;
+    shl.b64 %rd9, %rd8, 3;
+    add.u64 %rd10, %rd0, %rd9;
+    ld.global.ca.f64 %fd4, [%rd10];
+    mov.f64 %fd5, %fd4;
+    // [Y ERROR BOUND] begin doppler %fd1 %fd3 %fd5
+    // `u` of `doppler` lies in @bounds(-100, 100), checked when the program runs
+    setp.ltu.f64 %p2, %fd1, 0dC059000000000000;
+    @%p2 trap;
+    setp.gtu.f64 %p3, %fd1, 0d4059000000000000;
+    @%p3 trap;
+    // `v` of `doppler` lies in @bounds(20, 20000), checked when the program runs
+    setp.ltu.f64 %p4, %fd3, 0d4034000000000000;
+    @%p4 trap;
+    setp.gtu.f64 %p5, %fd3, 0d40D3880000000000;
+    @%p5 trap;
+    // `t` of `doppler` lies in @bounds(-30, 50), checked when the program runs
+    setp.ltu.f64 %p6, %fd5, 0dC03E000000000000;
+    @%p6 trap;
+    setp.gtu.f64 %p7, %fd5, 0d4049000000000000;
+    @%p7 trap;
+    mov.f32 %f0, 0f43A5B333;
+    mov.f32 %f1, 0f3F19999A;
+    mov.f64 %fd6, 0d3FE3333333333333;
+    mov.f64 %fd7, 0d4074B66666666666;
+    fma.rn.f64 %fd8, %fd6, %fd5, %fd7;
+    neg.f64 %fd9, %fd8;
+    mul.rn.f64 %fd10, %fd9, %fd3;
+    add.f64 %fd11, %fd8, %fd1;
+    add.f64 %fd12, %fd8, %fd1;
+    mul.rn.f64 %fd13, %fd11, %fd12;
+    div.rn.f64 %fd14, %fd10, %fd13;
+    // [Y ERROR BOUND] end doppler %fd14
+    cvt.u64.u32 %rd11, %r5;
+    shl.b64 %rd12, %rd11, 3;
+    add.u64 %rd13, %rd1, %rd12;
+    st.global.f64 [%rd13], %fd14;
+    $IF_END_1:
+}

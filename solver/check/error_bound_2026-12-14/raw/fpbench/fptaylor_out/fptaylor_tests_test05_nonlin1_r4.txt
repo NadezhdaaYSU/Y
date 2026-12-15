@@ -1,0 +1,56 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/fptaylor_tests_test05_nonlin1_r4.txt
+Processing: fptaylor_tests_test05_nonlin1_r4
+
+*************************************
+Taylor form for: rnd64((rnd64(rnd64((rnd64(x) - rnd64(1)))) / rnd64((rnd64(rnd64((rnd64(x) * rnd64(x)))) - rnd64(1)))))
+
+Conservative bound: [0.000003, 49999.750005]
+
+Simplified rounding: rnd64((rnd[64,ne,1.00,-53,0]((x - 1)) / rnd[64,ne,1.00,-53,0]((rnd64((x * x)) - 1))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = ((x - 1) * (1 / ((x * x) - 1)))
+-1: exp = -53: (3999950001082545/18014398509481984)
+1: exp = -53: ((1 / ((x * x) - 1)) * floor_power2(((x - 1) + 0)))
+2: exp = -53: ((x - 1) * (-((floor_power2(((x * x) + 0)) / (((x * x) - 1) * ((x * x) - 1))))))
+3: exp = -53: ((x - 1) * (-((floor_power2((((x * x) - 1) + interval(-2.22044604925031357389e-16, 2.22044604925031357389e-16))) / (((x * x) - 1) * ((x * x) - 1))))))
+4: exp = -53: floor_power2((((x - 1) * (1 / ((x * x) - 1))) + interval(-1.11021469810500194500e-06, 1.11021469810500194500e-06)))
+
+Corresponding original subexpressions:
+1: rnd[64,ne,1.00,-53,0]((x - 1))
+2: rnd64((x * x))
+3: rnd[64,ne,1.00,-53,0]((rnd64((x * x)) - 1))
+4: rnd64((rnd[64,ne,1.00,-53,0]((x - 1)) / rnd[64,ne,1.00,-53,0]((rnd64((x * x)) - 1))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 2.220418e-01 (low = 2.220418e-01, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb-eval
+exact bound (exp = -53): 1.986207e+07 (low = 2.500076e+04, subopt = 99.9%)
+total2: 2.465160e-17 (low = 2.465160e-17, subopt = 0.0%)
+exact total: 2.205132e-09 (low = 2.775667e-12, subopt = 99.9%)
+
+Elapsed time: 0.00530
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: fptaylor_tests_test05_nonlin1_r4
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 2.775666e-12 (0x1.86a3f09e05a33p-39) (suboptimality = 99.9%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 2.205133e-9 (0x1.2f123245ffe73p-29)
+
+Elapsed time: 0.01
+
+

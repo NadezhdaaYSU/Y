@@ -1,0 +1,4 @@
+Variables
+  float64 u in [0, 1];
+Expressions
+  rosa_bspline3 rnd64= ((-((u * u) * u)) / 6);

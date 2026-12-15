@@ -1,0 +1,54 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/fptaylor_tests_test03_nonlin2.txt
+Processing: fptaylor_tests_test03_nonlin2
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64(x) + rnd64(y))) / rnd64((rnd64(x) - rnd64(y)))))
+
+Conservative bound: [-10.000000, 9.000000]
+
+Simplified rounding: rnd64((rnd[64,ne,1.00,-53,0]((x + y)) / rnd[64,ne,1.00,-53,0]((x - y))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = ((x + y) * (1 / (x - y)))
+-1: exp = -53: (2308974418329609/19807040628566084398385987584)
+1: exp = -53: ((1 / (x - y)) * floor_power2(((x + y) + 0)))
+2: exp = -53: ((x + y) * (-((floor_power2(((x - y) + 0)) / ((x - y) * (x - y))))))
+3: exp = -53: floor_power2((((x + y) * (1 / (x - y))) + interval(-1.16573417585641626071e-14, 1.16573417585641626071e-14)))
+
+Corresponding original subexpressions:
+1: rnd[64,ne,1.00,-53,0]((x + y))
+2: rnd[64,ne,1.00,-53,0]((x - y))
+3: rnd64((rnd[64,ne,1.00,-53,0]((x + y)) / rnd[64,ne,1.00,-53,0]((x - y))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 1.165734e-13 (low = 1.165734e-13, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb-eval
+exact bound (exp = -53): 3.124454e+00 (low = 2.496880e+00, subopt = 20.1%)
+total2: 1.294225e-29 (low = 1.294225e-29, subopt = 0.0%)
+exact total: 3.468840e-16 (low = 2.772094e-16, subopt = 20.1%)
+
+Elapsed time: 0.00794
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: fptaylor_tests_test03_nonlin2
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 2.772093e-16 (0x1.3f99c27f00769p-52) (suboptimality = 20.1%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 3.468841e-16 (0x1.8fee1940f228cp-52)
+
+Elapsed time: 0.01
+
+

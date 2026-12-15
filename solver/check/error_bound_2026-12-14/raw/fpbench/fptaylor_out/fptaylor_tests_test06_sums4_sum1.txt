@@ -1,0 +1,54 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/fptaylor_tests_test06_sums4_sum1.txt
+Processing: fptaylor_tests_test06_sums4_sum1
+
+*************************************
+Taylor form for: rnd32((rnd32((rnd32((rnd32(x0) + rnd32(x1))) + rnd32(x2))) + rnd32(x3)))
+
+Conservative bound: [-0.000010, 4.000011]
+
+Simplified rounding: rnd[32,ne,1.00,-24,0]((rnd[32,ne,1.00,-24,0]((rnd[32,ne,1.00,-24,0]((x0 + x1)) + x2)) + x3))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = (((x0 + x1) + x2) + x3)
+-1: exp = -24: 0
+1: exp = -24: floor_power2(((x0 + x1) + 0))
+2: exp = -24: floor_power2((((x0 + x1) + x2) + interval(-1.19209289550781250000e-07, 1.19209289550781250000e-07)))
+3: exp = -24: floor_power2(((((x0 + x1) + x2) + x3) + interval(-2.38418579101562500000e-07, 2.38418579101562500000e-07)))
+
+Corresponding original subexpressions:
+1: rnd[32,ne,1.00,-24,0]((x0 + x1))
+2: rnd[32,ne,1.00,-24,0]((rnd[32,ne,1.00,-24,0]((x0 + x1)) + x2))
+3: rnd[32,ne,1.00,-24,0]((rnd[32,ne,1.00,-24,0]((rnd[32,ne,1.00,-24,0]((x0 + x1)) + x2)) + x3))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -24: 0.000000e+00 (low = 0.000000e+00, subopt = -nan%)
+
+Solving the exact optimization problem
+Selected optimization method: bb
+exact bound (exp = -24): 8.000000e+00 (low = 8.000000e+00, subopt = 0.0%)
+total2: 0.000000e+00 (low = 0.000000e+00, subopt = -nan%)
+exact total: 4.768372e-07 (low = 4.768372e-07, subopt = 0.0%)
+
+Elapsed time: 0.09380
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: fptaylor_tests_test06_sums4_sum1
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 4.768371e-7 (0x1p-21) (suboptimality = 0.0%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 4.768372e-7 (0x1p-21)
+
+Elapsed time: 0.09
+
+

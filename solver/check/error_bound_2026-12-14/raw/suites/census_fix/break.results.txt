@@ -1,0 +1,8 @@
+Running tests/host_cache_directives.rs (target/debug/deps/host_cache_directives-c0902c5248ed9546)
+test a_policy_is_found_in_every_place_a_let_can_be_written ... ok
+test gpu_uncached_is_volatile_and_never_non_temporal ... ok
+test prefetch_stride_is_refused_on_every_backend ... ok
+test every_backend_honours_or_refuses_a_cache_policy ... FAILED
+thread 'every_backend_honours_or_refuses_a_cache_policy' (510691) panicked at tests/host_cache_directives.rs:318:17:
+--emit-gappa built the control and wrote no Gappa script:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s

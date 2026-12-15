@@ -1,0 +1,10 @@
+    Finished `release` profile [optimized] target(s) in 0.10s
+     Running unittests src/lib.rs (target/release/deps/y-d86b2c491acdc593)
+
+running 3 tests
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test error_bound::tests::each_error_formula_covers_its_worst_case_operands ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 277 filtered out; finished in 0.00s
+

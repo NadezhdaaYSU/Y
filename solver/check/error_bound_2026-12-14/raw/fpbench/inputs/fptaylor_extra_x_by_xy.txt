@@ -1,0 +1,5 @@
+Variables
+  float32 x in [1, 4];
+  float32 y in [1, 4];
+Expressions
+  fptaylor_extra_x_by_xy rnd32= (x / (x + y));

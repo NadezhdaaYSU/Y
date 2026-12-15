@@ -1,0 +1,7 @@
+@error_bound(abs = __E__)
+fn fptaylor_real2float_kepler1(@bounds(4, 6.36) x1: F64, @bounds(4, 6.36) x2: F64, @bounds(4, 6.36) x3: F64, @bounds(4, 6.36) x4: F64) -> F64 {
+    return ((((((((x1 * x4) * ((((-x1) + x2) + x3) - x4)) + (x2 * (((x1 - x2) + x3) + x4))) + (x3 * (((x1 + x2) - x3) + x4))) - ((x2 * x3) * x4)) - (x1 * x3)) - (x1 * x2)) - x4);
+}
+fn main() -> I32 {
+    return 0;
+}

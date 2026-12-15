@@ -1,0 +1,54 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/rosa_bspline3.txt
+Processing: rosa_bspline3
+
+*************************************
+Taylor form for: rnd64((rnd64((-(rnd64((rnd64((rnd64(u) * rnd64(u))) * rnd64(u)))))) / rnd64(6)))
+
+Conservative bound: [-0.166667, 0.000000]
+
+Simplified rounding: rnd64(((-(rnd64((rnd64((u * u)) * u)))) / 6))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = ((-(((u * u) * u))) * (1 / 6))
+-1: exp = -53: (3002399751580331/11235582092889474423308157442431404585112356118389416079589380072358292237843810195794279832650471001320007117491962084853674360550901038905802964414967132773610493339054092829768888725077880882465817684505312860552384417646403930092119569408801702322709406917786643639996702871154982269052209770601514008576)
+1: exp = -53: ((1 / 6) * (-((u * floor_power2(((u * u) + 0))))))
+2: exp = -53: ((1 / 6) * (-(floor_power2((((u * u) * u) + interval(-5.55111512312578393471e-17, 5.55111512312578393471e-17))))))
+3: exp = -53: floor_power2((((-(((u * u) * u))) * (1 / 6)) + interval(-2.77555756156289196736e-17, 2.77555756156289196736e-17)))
+
+Corresponding original subexpressions:
+1: rnd64((u * u))
+2: rnd64((rnd64((u * u)) * u))
+3: rnd64(((-(rnd64((rnd64((u * u)) * u)))) / 6))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 2.672224e-292 (low = 2.672224e-292, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb-eval
+exact bound (exp = -53): 3.750000e-01 (low = 2.916667e-01, subopt = 22.2%)
+total2: 2.966765e-308 (low = 2.966765e-308, subopt = 0.0%)
+exact total: 4.163336e-17 (low = 3.238150e-17, subopt = 22.2%)
+
+Elapsed time: 0.00498
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: rosa_bspline3
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 3.238150e-17 (0x1.2aaaaaaaaaaaap-55) (suboptimality = 22.2%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 4.163337e-17 (0x1.8000000000002p-55)
+
+Elapsed time: 0.00
+
+

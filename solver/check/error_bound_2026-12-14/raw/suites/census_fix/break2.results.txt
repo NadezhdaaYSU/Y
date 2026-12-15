@@ -1,0 +1,6 @@
+Running tests/param_facts_every_backend.rs (target/debug/deps/param_facts_every_backend-ec960e769d8383ee)
+test a_parameter_fact_is_found_in_every_kind_of_item ... ok
+test every_backend_checks_or_refuses_a_parameter_fact ... FAILED
+thread 'every_backend_checks_or_refuses_a_parameter_fact' (510945) panicked at tests/param_facts_every_backend.rs:183:17:
+--emit-gappa wrote no Gappa script:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s

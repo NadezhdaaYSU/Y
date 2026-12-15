@@ -1,0 +1,76 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/fptaylor_real2float_kepler0.txt
+Processing: fptaylor_real2float_kepler0
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64((rnd64((rnd64((rnd64(x2) * rnd64(x5))) + rnd64((rnd64(x3) * rnd64(x6))))) - rnd64((rnd64(x2) * rnd64(x3))))) - rnd64((rnd64(x5) * rnd64(x6))))) + rnd64((rnd64(x1) * rnd64((rnd64((rnd64((rnd64((rnd64((rnd64((-(rnd64(x1)))) + rnd64(x2))) + rnd64(x3))) - rnd64(x4))) + rnd64(x5))) + rnd64(x6)))))))
+
+Conservative bound: [-35.779200, 159.817600]
+
+Simplified rounding: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x2 * x5)) + rnd64((x3 * x6)))) - rnd64((x2 * x3)))) - rnd64((x5 * x6)))) + rnd64((x1 * rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(x1)) + x2)) + x3)) - x4)) + x5)) + x6))))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = (((((x2 * x5) + (x3 * x6)) - (x2 * x3)) - (x5 * x6)) + (x1 * ((((((-(x1)) + x2) + x3) - x4) + x5) + x6)))
+-1: exp = -53: (5/4989600773836799529140931782592096415168628151088643853756368106093029729672410164462394913731589252723356117110481238109931094970983984151847929495712078550800014182377714191293844303610907467956633391861359809983327026137802175972222138171120110393767802267189390104105896238075860024819712)
+1: exp = -53: floor_power2(((x2 * x5) + 0))
+2: exp = -53: floor_power2(((x3 * x6) + 0))
+3: exp = -53: floor_power2((((x2 * x5) + (x3 * x6)) + interval(-7.10542735760100343643e-15, 7.10542735760100343643e-15)))
+4: exp = -53: (-(floor_power2(((x2 * x3) + 0))))
+5: exp = -53: floor_power2(((((x2 * x5) + (x3 * x6)) - (x2 * x3)) + interval(-1.77635683940025078022e-14, 1.77635683940025078022e-14)))
+6: exp = -53: (-(floor_power2(((x5 * x6) + 0))))
+7: exp = -53: floor_power2((((((x2 * x5) + (x3 * x6)) - (x2 * x3)) - (x5 * x6)) + interval(-2.84217094304040137457e-14, 2.84217094304040137457e-14)))
+8: exp = -53: (x1 * floor_power2((((-(x1)) + x2) + 0)))
+9: exp = -53: (x1 * floor_power2(((((-(x1)) + x2) + x3) + interval(-2.22044604925031308085e-16, 2.22044604925031308085e-16))))
+10: exp = -53: (x1 * floor_power2((((((-(x1)) + x2) + x3) - x4) + interval(-1.11022302462515654042e-15, 1.11022302462515654042e-15))))
+11: exp = -53: (x1 * floor_power2(((((((-(x1)) + x2) + x3) - x4) + x5) + interval(-1.55431223447521915659e-15, 1.55431223447521915659e-15))))
+12: exp = -53: (x1 * floor_power2((((((((-(x1)) + x2) + x3) - x4) + x5) + x6) + interval(-2.44249065417534438893e-15, 2.44249065417534438893e-15))))
+13: exp = -53: floor_power2(((x1 * ((((((-(x1)) + x2) + x3) - x4) + x5) + x6)) + interval(-2.68318700591407903372e-14, 2.68318700591407903372e-14)))
+14: exp = -53: floor_power2(((((((x2 * x5) + (x3 * x6)) - (x2 * x3)) - (x5 * x6)) + (x1 * ((((((-(x1)) + x2) + x3) - x4) + x5) + x6))) + interval(-6.59117205259463258036e-14, 6.59117205259463258036e-14)))
+
+Corresponding original subexpressions:
+1: rnd64((x2 * x5))
+2: rnd64((x3 * x6))
+3: rnd[64,ne,1.00,-53,0]((rnd64((x2 * x5)) + rnd64((x3 * x6))))
+4: rnd64((x2 * x3))
+5: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x2 * x5)) + rnd64((x3 * x6)))) - rnd64((x2 * x3))))
+6: rnd64((x5 * x6))
+7: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x2 * x5)) + rnd64((x3 * x6)))) - rnd64((x2 * x3)))) - rnd64((x5 * x6))))
+8: rnd[64,ne,1.00,-53,0](((-(x1)) + x2))
+9: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(x1)) + x2)) + x3))
+10: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(x1)) + x2)) + x3)) - x4))
+11: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(x1)) + x2)) + x3)) - x4)) + x5))
+12: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(x1)) + x2)) + x3)) - x4)) + x5)) + x6))
+13: rnd64((x1 * rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(x1)) + x2)) + x3)) - x4)) + x5)) + x6))))
+14: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((x2 * x5)) + rnd64((x3 * x6)))) - rnd64((x2 * x3)))) - rnd64((x5 * x6)))) + rnd64((x1 * rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(x1)) + x2)) + x3)) - x4)) + x5)) + x6))))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 1.002084e-291 (low = 1.002084e-291, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb
+exact bound (exp = -53): 5.271964e+02 (low = 5.263892e+02, subopt = 0.2%)
+total2: 1.112537e-307 (low = 1.112537e-307, subopt = 0.0%)
+exact total: 5.853056e-14 (low = 5.844094e-14, subopt = 0.2%)
+
+Elapsed time: 1.48365
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: fptaylor_real2float_kepler0
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 5.844094e-14 (0x1.0731d1eb851eap-44) (suboptimality = 0.2%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 5.853056e-14 (0x1.079923d70a3d9p-44)
+
+Elapsed time: 1.48
+
+

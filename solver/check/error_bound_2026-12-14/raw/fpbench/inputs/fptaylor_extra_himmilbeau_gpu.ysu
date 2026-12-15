@@ -1,0 +1,13 @@
+@error_bound(abs = __E__)
+fn fptaylor_extra_himmilbeau(@bounds(-5, 5) x1: F64, @bounds(-5, 5) x2: F64) -> F64 {
+    let a: F64 = (((x1 * x1) + x2) - 11.0);
+    let b: F64 = ((x1 + (x2 * x2)) - 7.0);
+    return ((a * a) + (b * b));
+}
+kernel k_fptaylor_extra_himmilbeau(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = fptaylor_extra_himmilbeau(A[2 * i + 0], A[2 * i + 1]);
+    }
+}
+fn main() {}

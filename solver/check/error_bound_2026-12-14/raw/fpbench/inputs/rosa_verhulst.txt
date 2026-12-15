@@ -1,0 +1,7 @@
+Variables
+  float64 x in [0.1, 0.3];
+Definitions
+  r rnd64= 4;
+  K rnd64= 1.11;
+Expressions
+  rosa_verhulst rnd64= ((r * x) / (1 + (x / K)));

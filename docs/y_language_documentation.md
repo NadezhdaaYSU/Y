@@ -2804,6 +2804,35 @@ fn main() -> I32 {
 }
 ```
 
+### Example 24: A Proved Rounding-Error Bound
+
+The Doppler shift of FPBench's `rosa_doppler1` with `@error_bound`
+(§20.11): for every argument inside the `@bounds`, the computed result is
+within 3e-13 of the exact one, proved for the code the LLVM backend emits
+(a kernel that calls `doppler` gets it proved for its PTX too). The least
+bound Y proves for this function is about 1.81e-13; the largest error
+measured on 2,008 inputs is 5.3e-14. Writing `abs = 1e-13` refuses the
+build, naming a piece of the box where the analysis's bound fails. Built
+natively, the program prints 48771806 (the exact result is -48.7718065...).
+With `--emit-gappa` the compile also writes `PROGRAM.doppler.llvm.g`,
+which Gappa proves.
+
+```ysu
+// The Doppler shift of FPBench's rosa_doppler1: for every argument inside
+// the @bounds, the computed result is within 3e-13 of the exact one.
+@error_bound(abs = 3e-13)
+fn doppler(@bounds(-100, 100) u: F64, @bounds(20, 20000) v: F64, @bounds(-30, 50) t: F64) -> F64 {
+    let t1: F64 = 331.4 + 0.6 * t;
+    return (-t1 * v) / ((t1 + u) * (t1 + u));
+}
+
+fn main() -> I32 {
+    let r: F64 = doppler(-20.0, 15000.0, 25.0);
+    print_int((r * -1000000.0) as I32);
+    return 0;
+}
+```
+
 ---
 
 ## 11. Hardware-Sentient Dual-Accelerator Co-Processing Pipeline
@@ -5237,6 +5266,157 @@ build and `leanchecker`'s replay, about half each.
 With 12 GB, then, interval certificates of up to about 170,000 leaves and
 LRAT proofs of up to about 3.4 MB were checked; time and memory grow about
 linearly with the size.
+
+### 20.11 Proved rounding-error bounds: `@error_bound`
+
+`@error_bound(abs = E)`, `@error_bound(rel = R)` or both, on a float
+function, says how far its computed result may be from the exact one. The
+compiler proves it for the instructions each backend emits, or refuses to
+build for that backend:
+
+```ysu
+@error_bound(abs = 3e-13)
+fn doppler(@bounds(-100, 100) u: F64, @bounds(20, 20000) v: F64, @bounds(-30, 50) t: F64) -> F64 {
+    let t1: F64 = 331.4 + 0.6 * t;
+    return (-t1 * v) / ((t1 + u) * (t1 + u));
+}
+```
+
+```
+@error_bound on `doppler` proved for the LLVM backend (native, --emit-llvm, --jit): |computed - exact| <= 0.0000000000003 (25 pieces, 0.134 s)
+```
+
+Example 24 (chapter 10) is a complete program using it.
+
+**What it means.** The *exact* result is the body read over the real
+numbers: every operation exact, every literal the decimal written (`0.6` is
+6/10), a cast the identity. The *computed* result is what the emitted
+instructions give for float arguments inside the parameters' `@bounds`. The
+bound says `|computed - exact| <= E` (`abs`), or `<= R * |exact|` (`rel`), at
+every such input. Every parameter must be `F32` or `F64` with
+`@bounds(lo, hi)` given as two number literals, and the function must return
+`F32` or `F64`. `E` and `R` are numbers above 0 (`1e-13`, `0.000001`).
+
+**The subset.** The body holds only typed lets (`let t: F64 = ...;`) and a
+final `return`, over the parameters, earlier lets, float literals, `+`, `-`,
+`*`, `/`, unary `-` and `as F32` / `as F64`. Each of these is refused by
+name: an integer literal (write `2.0`), a call, `if`, a loop, an assignment,
+`%`, an untyped let, a name defined twice, an operation on two literals
+(write the value as one literal), a cast of a literal, a method, a function
+in a module, and `@error_bound` given twice or with a key other than `abs`
+and `rel`.
+
+**Each backend is proved on its own**, because each lowers the body its own
+way:
+
+- LLVM (native, `--emit-llvm`, `--jit`): a float literal is an `F64`, so an
+  `F32` operation with a literal runs in `F64` and is rounded to `F32` at the
+  `let` or `return`. Every operation rounds to nearest.
+- PTX (`--emit-ptx`, each call from a kernel, inlined): a literal takes the
+  other operand's type and is written as its exact bits; `a * b + c`,
+  `c + a * b`, `a * b - c` and `c - a * b` become one `fma.rn`; an `F32` `/`
+  is `div.approx.f32`, an `F64` `/` is `div.rn.f64`.
+
+The compiler builds the computation each backend should emit, reads the
+same computation back from the code it did emit (the LLVM function, or the
+PTX between two markers around each inlined call), and requires the two to
+be the same before it proves anything. An instruction it does not know
+(`rcp.approx`, `ex2.approx`, `.ftz`, a fast-math flag, a branch, a decimal
+PTX constant) refuses the bound. It then writes, for each instruction, the
+exact value and a bound on the error as formulas of the parameters:
+
+- round to nearest: `|round(z) - z| <= u|z| + eta`, `u` = 2^-24 (`F32`) or
+  2^-53 (`F64`), `eta` half the least subnormal (2^-150, 2^-1075), so
+  subnormal results are covered;
+- `div.approx.f32`: the PTX ISA says "For `|b|` in [2^-126, 2^126], the
+  maximum `ulp` error is 2." The ISA does not say whether the ulp is the
+  quotient's or the result's, nor whether the error is from the exact or
+  the rounded quotient, so Y takes 3 * 2^-23 of the exact quotient plus
+  3 * 2^-149, which covers every reading;
+- conditions: no result may overflow (for `div.approx.f32`, may reach
+  2^127), no divisor may reach 0, and the divisor of `div.approx.f32` must
+  stay in [2^-126, 2^126] (above it the ISA says the result is 0; below it
+  the ISA gives no figure).
+
+The statement "the bound and every condition hold" is proved over the box by
+the prover of `prove` blocks (§20.9). `--prove-depth=`, `--prove-boxes=`,
+`--prove-seconds=`, `--prove-threads=` and `--prove-split=` apply; the proof
+runs on the CPU (`--prove-on=` and `--prove-lean` are refused for a program
+whose only proofs are error bounds). A bound not proved stops the build for
+that backend and names what failed: the bound itself, or a condition
+(``the divisor of `/` at line 3 keeps away from 0``), and a piece of the box
+where it fails.
+
+A bound below the true error is never proved. A bound above it may still be
+refused, because the analysis follows each error through the computation
+and so can be loose where values cancel.
+
+**Checked when the program runs.** The proof holds only inside the bounds
+and with round-to-nearest arithmetic, so the function checks both. On the
+LLVM backend, on entry, it checks that MXCSR rounds to nearest with no flush
+to zero, and that each argument is inside its `@bounds` and is not NaN;
+otherwise the program stops with the line (`Y: line 2: argument 1 is outside
+its parameter's @bounds, or is NaN, where the @error_bound is not proved`).
+In a PTX kernel an argument outside its bounds, or NaN, traps. The code
+reader requires these checks, with the exact float ends, before it accepts
+the code.
+
+**A Gappa certificate.** With `--emit-gappa`, each proved bound also writes
+`<program>.<function>.<llvm|ptx>.g` beside the program, and the report names
+it. It is a script for Gappa (<https://gappa.gitlabpages.inria.fr/>), an
+independent prover of rounding errors: the same computation in Gappa's own
+rounding operators (`float<ieee_64, ne>`), the exact value with each literal
+as its decimal, and the goal `|n - m| <= E`. Gappa proves it, or not, by its
+own rules, with none of Y's formulas or code. `div.approx.f32` has no Gappa
+operator, so its error appears as two stated assumptions (`d in [-3b-23,
+3b-23]`, `f in [-3b-149, 3b-149]`): Gappa checks the arithmetic given Y's
+reading of the ISA, not the reading. Gappa's formats have no largest value,
+so it does not check overflow; Y proves that separately. Gappa may also
+fail to prove a true bound: its method differs from Y's, and on some
+functions its own best enclosure is wider than Y's bound. Then it exits
+with "some properties were not satisfied" and prints that enclosure; the
+script says nothing either way. A warning such as "maximum number of
+iterations reached" does not change a proof Gappa reports.
+
+```sh
+Y prog.ysu --emit-llvm -o prog.ll --emit-gappa
+gappa prog.doppler.llvm.g        # exit 0: proved
+```
+
+**Other backends.** `--emit-cpu`, `--emit-native`, `--target=r1cs`,
+`--emit-zk-ptx` and `--emit-coprocessor` refuse a program with an
+`@error_bound`, naming the function; so does the C API's
+`y_interpret_kernel`.
+
+**What is trusted.** The error formulas are proved on paper (this section
+and `src/error_bound.rs`), not in Lean; Gappa can check a proved bound
+independently when asked, where its own method is strong enough. After the check, clang compiles the LLVM module
+without fast-math, which keeps each IEEE operation (it may fuse a multiply
+and an add into one rounding; the bound covers that, since each unfused
+product's error term includes 0); `ptxas` likewise.
+
+**Measured** (record `solver/check/error_bound_2026-12-14/`).
+
+- Ten test functions on about 2,000 inputs each, natively at -O0 and -O2,
+  under the JIT and on the GPU, against an exact rational oracle: no error
+  above the proved bound, and each bound set just below the largest
+  measured error is refused on that backend. Gappa proves the least bound
+  Y proves for each function and backend.
+- FPBench: 38 of its 90 benchmarks fit the subset (34 binary64, 4
+  binary32, 1 to 9 variables), and Y proves a bound for all 38 on both
+  backends. Against FPTaylor (its default configuration) on binary64 and
+  the LLVM backend, where both bound the same computation, FPTaylor's
+  bound is tighter on 29 of 34, by 1.24x to 1.99x; Y's is tighter on 5,
+  each where FPTaylor reports that its optimizer stopped far from the
+  maximum (by up to 14,300x, on `dqmom9`). One compile took 0.05 to 1.1 s
+  (median 0.15 s), one FPTaylor run 0.009 to 45 s (median 0.10 s):
+  FPTaylor is faster with one or two variables, Y with three or more (15
+  of 21). Gappa, given the script Y writes, proved Y's least bound on 59 of
+  the 76 (a median 0.05 s); on the other 17 its own best bound was above
+  Y's. Asked for its own bound, Gappa is tighter than Y on 46 of 72 (by at
+  most 2.43x) and Y on 26, in a median 5.5 s. On 682,178 sampled points
+  of the 34 binary64 benchmarks, evaluated exactly, no error was above
+  Y's bound on either backend (at most 0.74 of it).
 
 ---
 

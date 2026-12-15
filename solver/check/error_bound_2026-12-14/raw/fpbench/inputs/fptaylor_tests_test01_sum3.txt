@@ -1,0 +1,10 @@
+Variables
+  float32 x0 in [1, 2];
+  float32 x1 in [1, 2];
+  float32 x2 in [1, 2];
+Definitions
+  p0 rnd32= ((x0 + x1) - x2);
+  p1 rnd32= ((x1 + x2) - x0);
+  p2 rnd32= ((x2 + x0) - x1);
+Expressions
+  fptaylor_tests_test01_sum3 rnd32= ((p0 + p1) + p2);

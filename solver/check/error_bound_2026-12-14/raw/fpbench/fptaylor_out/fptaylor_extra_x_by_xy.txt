@@ -1,0 +1,52 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/fptaylor_extra_x_by_xy.txt
+Processing: fptaylor_extra_x_by_xy
+
+*************************************
+Taylor form for: rnd32((rnd32(x) / rnd32((rnd32(x) + rnd32(y)))))
+
+Conservative bound: [0.125000, 2.000000]
+
+Simplified rounding: rnd32((x / rnd[32,ne,1.00,-24,0]((x + y))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = (x * (1 / (x + y)))
+-1: exp = -24: (2251800618991809/4722366482869645213696)
+1: exp = -24: (x * (-((floor_power2(((x + y) + 0)) / ((x + y) * (x + y))))))
+2: exp = -24: floor_power2(((x * (1 / (x + y))) + interval(-2.38418607523282147739e-07, 2.38418607523282147739e-07)))
+
+Corresponding original subexpressions:
+1: rnd[32,ne,1.00,-24,0]((x + y))
+2: rnd32((x / rnd[32,ne,1.00,-24,0]((x + y))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -24: 4.768373e-07 (low = 4.768373e-07, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb-eval
+exact bound (exp = -24): 1.259874e+00 (low = 1.248051e+00, subopt = 0.9%)
+total2: 2.842172e-14 (low = 2.842172e-14, subopt = 0.0%)
+exact total: 7.509434e-08 (low = 7.438965e-08, subopt = 0.9%)
+
+Elapsed time: 0.00544
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: fptaylor_extra_x_by_xy
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 7.438964e-8 (0x1.3f8047ffc0af3p-24) (suboptimality = 0.9%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 7.509435e-8 (0x1.42871a2c69225p-24)
+
+Elapsed time: 0.01
+
+

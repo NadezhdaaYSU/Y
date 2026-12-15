@@ -1,0 +1,58 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/rosa_rigidbody1.txt
+Processing: rosa_rigidbody1
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64((rnd64((-(rnd64((rnd64(x1) * rnd64(x2)))))) - rnd64((rnd64((rnd64(2) * rnd64(x2))) * rnd64(x3))))) - rnd64(x1))) - rnd64(x3)))
+
+Conservative bound: [-705.000000, 705.000000]
+
+Simplified rounding: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(rnd64((x1 * x2)))) - rnd64(((2 * x2) * x3)))) - x1)) - x3))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = ((((-((x1 * x2))) - ((2 * x2) * x3)) - x1) - x3)
+-1: exp = -53: (1/2494800386918399764570465891296048207584314075544321926878184053046514864836205082231197456865794626361678058555240619054965547485491992075923964747856039275400007091188857095646922151805453733978316695930679904991663513068901087986111069085560055196883901133594695052052948119037930012409856)
+1: exp = -53: (-(floor_power2(((x1 * x2) + 0))))
+2: exp = -53: (-(floor_power2((((2 * x2) * x3) + 0))))
+3: exp = -53: floor_power2((((-((x1 * x2))) - ((2 * x2) * x3)) + interval(-4.26325641456060174632e-14, 4.26325641456060174632e-14)))
+4: exp = -53: floor_power2(((((-((x1 * x2))) - ((2 * x2) * x3)) - x1) + interval(-9.94759830064140386437e-14, 9.94759830064140386437e-14)))
+5: exp = -53: floor_power2((((((-((x1 * x2))) - ((2 * x2) * x3)) - x1) - x3) + interval(-1.56319401867222066135e-13, 1.56319401867222066135e-13)))
+
+Corresponding original subexpressions:
+1: rnd64((x1 * x2))
+2: rnd64(((2 * x2) * x3))
+3: rnd[64,ne,1.00,-53,0](((-(rnd64((x1 * x2)))) - rnd64(((2 * x2) * x3))))
+4: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(rnd64((x1 * x2)))) - rnd64(((2 * x2) * x3)))) - x1))
+5: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0](((-(rnd64((x1 * x2)))) - rnd64(((2 * x2) * x3)))) - x1)) - x3))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 4.008337e-292 (low = 4.008337e-292, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb
+exact bound (exp = -53): 1.920000e+03 (low = 1.920000e+03, subopt = 0.0%)
+total2: 4.450148e-308 (low = 4.450148e-308, subopt = 0.0%)
+exact total: 2.131628e-13 (low = 2.131628e-13, subopt = 0.0%)
+
+Elapsed time: 0.09037
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: rosa_rigidbody1
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 2.131628e-13 (0x1.ep-43) (suboptimality = 0.0%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 2.131629e-13 (0x1.e000000000001p-43)
+
+Elapsed time: 0.09
+
+

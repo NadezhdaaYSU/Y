@@ -1422,6 +1422,16 @@ pub struct PtxEmitter {
     /// name it is that variable's F32 value (the type checker types `let y =
     /// 0.1` as F32) and may be reassigned, so `emit_convert` checks ownership.
     float_lit: std::collections::HashMap<String, f64>,
+    /// The program's functions with `@error_bound`, by name: a call from a
+    /// kernel is inlined, and the inlined code is checked against the error
+    /// model and its bound proved (`crate::error_bound`).
+    error_bound_fns: std::collections::HashMap<String, FuncDecl>,
+    /// While such a function is inlined: an F32 literal is written as its
+    /// exact bits (`0f...`), since the PTX ISA does not say how `ptxas`
+    /// rounds a decimal constant to F32.
+    exact_float_lits: bool,
+    /// One line per proved error bound, for the compiler to print.
+    pub error_bound_report: Vec<String>,
     /// Registers that hold an ELEMENT VALUE loaded by reading `A[i]` in a
     /// value position. None of them may appear inside `[...]`: Y cannot turn
     /// an element's value into a pointer, so one there means an address
@@ -1862,6 +1872,9 @@ impl PtxEmitter {
             lane_lets: Vec::new(),
             ptr_elem: std::collections::HashMap::new(),
             float_lit: std::collections::HashMap::new(),
+            error_bound_fns: std::collections::HashMap::new(),
+            exact_float_lits: false,
+            error_bound_report: Vec::new(),
             element_value_regs: std::collections::HashSet::new(),
             type_aliases: std::collections::HashMap::new(),
             zero_drift: std::collections::HashMap::new(),
@@ -5789,6 +5802,13 @@ or `shared_alloc_u32` for a shared-memory array.",
         let mut kernels = 0usize;
         self.iv_user_fns = interval::function_names(prog);
         for item in &prog.items {
+            if let Item::Func(f) = item {
+                if f.error_bound.is_some() {
+                    self.error_bound_fns.insert(f.name.clone(), f.clone());
+                }
+            }
+        }
+        for item in &prog.items {
             if let Item::Kernel(k) = item {
                 self.emit_kernel(k, hw_profile);
                 kernels += 1;
@@ -5827,7 +5847,166 @@ or `shared_alloc_u32` for a shared-memory array.",
         // point (the split-K reduction included) gets it alike.
         self.ptx_buffer = strength_reduce_constant_division(&self.ptx_buffer);
         self.finish_debug_info();
+        self.check_error_bounds();
         self.ptx_buffer.clone()
+    }
+
+    /// A call of a function with `@error_bound` from a kernel, inlined: each
+    /// argument converted to its parameter's type in a register of its own
+    /// and checked against the parameter's `@bounds` (a value outside, or a
+    /// NaN, traps), then the body, between two markers that
+    /// `check_error_bounds` reads the code back from.
+    fn emit_error_bound_call(
+        &mut self,
+        f: &FuncDecl,
+        args: &[Expr],
+        span: &Span,
+        cache_policy: Option<&CachePolicyAttr>,
+        hw_profile: &HardwareProfile,
+    ) -> String {
+        use crate::error_bound::{Prec, PTX_BEGIN, PTX_END};
+        let params = match crate::error_bound::parameters(f) {
+            Ok(p) => p,
+            Err(e) => {
+                self.emit_errors.push(e);
+                return "".into();
+            }
+        };
+        if args.len() != params.len() {
+            self.emit_errors.push(format!(
+                "Line {}: `{}` takes {} argument(s), and {} were given",
+                span.line,
+                f.name,
+                params.len(),
+                args.len()
+            ));
+            return "".into();
+        }
+        let scalar = |p: Prec| if p == Prec::F32 { ScalarTy::F32 } else { ScalarTy::F64 };
+        let mut regs = Vec::new();
+        for (a, (_, prec, _, _)) in args.iter().zip(&params) {
+            let v = self.emit_expr(a, cache_policy, hw_profile);
+            if v.is_empty() {
+                return "".into();
+            }
+            let t = scalar(*prec);
+            let v = self.emit_convert(&v, t);
+            let r = self.alloc_ty(t);
+            writeln!(&mut self.ptx_buffer, "    mov.{} {}, {};", t.arith(), r, v).unwrap();
+            regs.push(r);
+        }
+        writeln!(&mut self.ptx_buffer, "    {} {} {}", PTX_BEGIN, f.name, regs.join(" ")).unwrap();
+        // Each argument lies in its parameter's `@bounds`, or the kernel
+        // traps; the error-bound reader requires these checks.
+        for (r, (name, prec, lo, hi)) in regs.iter().zip(&params) {
+            let t = scalar(*prec);
+            let Some((flo, fhi)) = crate::error_bound::float_bounds(*prec, lo, hi) else {
+                self.emit_errors.push(format!("Line {}: the `@bounds({lo}, {hi})` of `{name}` holds no {:?}", f.span.line, prec));
+                return "".into();
+            };
+            let imm = |x: f64| match prec {
+                Prec::F32 => format!("0f{:08X}", (x as f32).to_bits()),
+                Prec::F64 => Self::ptx_f64(x),
+            };
+            writeln!(
+                &mut self.ptx_buffer,
+                "    // `{name}` of `{}` lies in @bounds({lo}, {hi}), checked when the program runs",
+                f.name
+            )
+            .unwrap();
+            for (cmp, x) in [("ltu", flo), ("gtu", fhi)] {
+                let pred = self.alloc_pred();
+                writeln!(&mut self.ptx_buffer, "    setp.{cmp}.{} {pred}, {r}, {};", t.arith(), imm(x)).unwrap();
+                writeln!(&mut self.ptx_buffer, "    @{pred} trap;").unwrap();
+            }
+        }
+        // The function's names hide the kernel's while its body is emitted.
+        let mut names: Vec<String> = f.params.iter().map(|p| p.name.clone()).collect();
+        for s in &f.body.stmts {
+            if let Stmt::Let { name, .. } = s {
+                names.push(name.clone());
+            }
+        }
+        let saved: Vec<_> = names
+            .iter()
+            .map(|n| (n.clone(), self.variables.remove(n), self.zero_drift.remove(n), self.vec_vars.remove(n)))
+            .collect();
+        for (p, r) in f.params.iter().zip(&regs) {
+            self.variables.insert(p.name.clone(), r.clone());
+        }
+        let prev = std::mem::replace(&mut self.exact_float_lits, true);
+        let mut out = String::new();
+        if let Some((Stmt::Return(Some(e), _), lets)) = f.body.stmts.split_last() {
+            for s in lets {
+                self.loc_enter(&s.span());
+                self.emit_stmt_inner(s, hw_profile);
+                self.loc_leave();
+            }
+            let v = self.emit_expr(e, cache_policy, hw_profile);
+            if !v.is_empty() {
+                let rt = f.ret_ty.as_ref().and_then(Prec::of_type).map(scalar).unwrap_or(ScalarTy::F32);
+                out = self.emit_convert(&v, rt);
+            }
+        } else {
+            self.emit_errors.push(format!("Line {}: `{}` does not end with `return ...;`", f.span.line, f.name));
+        }
+        self.exact_float_lits = prev;
+        for n in &names {
+            self.variables.remove(n);
+        }
+        for (n, var, drift, vec) in saved {
+            if let Some(v) = var {
+                self.variables.insert(n.clone(), v);
+            }
+            if let Some(v) = drift {
+                self.zero_drift.insert(n.clone(), v);
+            }
+            if let Some(v) = vec {
+                self.vec_vars.insert(n, v);
+            }
+        }
+        if out.is_empty() {
+            return out;
+        }
+        writeln!(&mut self.ptx_buffer, "    {} {} {}", PTX_END, f.name, out).unwrap();
+        out
+    }
+
+    /// Each inlined call of a function with `@error_bound` is read back from
+    /// the finished module and compared with the error model, and each such
+    /// function's bound is proved once; a failure refuses the module.
+    fn check_error_bounds(&mut self) {
+        use crate::error_bound::{Backend, PTX_BEGIN, PTX_END};
+        let mut seen: Vec<String> = Vec::new();
+        let mut errors = Vec::new();
+        let text = self.ptx_buffer.clone();
+        let mut rest = text.as_str();
+        while let Some(i) = rest.find(PTX_BEGIN) {
+            let region = &rest[i..];
+            let name = region[PTX_BEGIN.len()..].split_whitespace().next().unwrap_or("").to_string();
+            let Some(f) = self.error_bound_fns.get(&name).cloned() else {
+                errors.push(format!("[PTX] an inlined error-bound region names `{name}`, which has no @error_bound"));
+                break;
+            };
+            let end = match region.find(PTX_END) {
+                Some(j) => j + region[j..].find('\n').unwrap_or(region.len() - j),
+                None => region.len(),
+            };
+            if let Err(e) = crate::error_bound::conforms(&f, Backend::Ptx, &region[..end]) {
+                errors.push(e);
+            } else if !seen.contains(&name) {
+                seen.push(name.clone());
+                match crate::error_bound::prove_bound(&f, Backend::Ptx) {
+                    Ok(p) => self.error_bound_report.push(p.report()),
+                    Err(e) => errors.push(e),
+                }
+            }
+            rest = &region[end.min(region.len())..];
+            if end == 0 {
+                break;
+            }
+        }
+        self.emit_errors.extend(errors);
     }
 
     /// Under `-g`: `.target <arch>, debug`, and the DWARF sections at the end
@@ -8020,6 +8199,9 @@ declare it as a Q format.\n{}",
                 if !val_str.contains('.') && !val_str.contains('e') && !val_str.contains('E') {
                     val_str = format!("{}.0", val_str);
                 }
+                if self.exact_float_lits {
+                    val_str = format!("0f{:08X}", (*val as f32).to_bits());
+                }
                 writeln!(&mut self.ptx_buffer, "    mov.f32 {}, {};", reg, val_str).unwrap();
                 // The F32 default above is right where nothing else is
                 // expected; an F64 context re-materialises the exact value.
@@ -8166,6 +8348,10 @@ declare it as a Q format.\n{}",
             }
             Expr::Call { func, args, span: call_span } => {
                 match &**func {
+                    Expr::Ident(fname, _) if self.error_bound_fns.contains_key(fname.as_str()) => {
+                        let f = self.error_bound_fns[fname.as_str()].clone();
+                        self.emit_error_bound_call(&f, args, call_span, cache_policy, hw_profile)
+                    }
                     Expr::Ident(fname, _) => {
                         // Arity gate, before any lowering runs, in BOTH
                         // directions - see `builtin_arity`: a short call reads

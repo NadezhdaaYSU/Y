@@ -1,0 +1,60 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/rosa_predatorprey.txt
+Processing: rosa_predatorprey
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64((rnd64(rnd64(4)) * rnd64(x))) * rnd64(x))) / rnd64((rnd64(1) + rnd64((rnd64((rnd64(x) / rnd64(rnd64((111/100))))) * rnd64((rnd64(x) / rnd64(rnd64((111/100)))))))))))
+
+Conservative bound: [0.037277, 0.357102]
+
+Simplified rounding: rnd64((rnd64(((4 * x) * x)) / rnd[64,ne,1.00,-53,0]((1 + rnd64((rnd64((x / rnd64((111/100)))) * rnd64((x / rnd64((111/100))))))))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = (((4 * x) * x) * (1 / (1 + ((x * (1 / (111/100))) * (x * (1 / (111/100)))))))
+-1: exp = -53: (4675437312178911/40564819207303340847894502572032)
+1: exp = -53: ((1 / (1 + ((x * (1 / (111/100))) * (x * (1 / (111/100)))))) * floor_power2((((4 * x) * x) + 0)))
+2: exp = -53: (((4 * x) * x) * (-(((((x * (1 / (111/100))) * (x * (-(((-22/25) / ((111/100) * (111/100))))))) + ((x * (1 / (111/100))) * (x * (-(((-22/25) / ((111/100) * (111/100)))))))) / ((1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))) * (1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))))))))
+3: exp = -53: (((4 * x) * x) * (-(((((x * (1 / (111/100))) * floor_power2(((x * (1 / (111/100))) + interval(-2.37885624950118943170e-17, 2.37885624950118943170e-17)))) + ((x * (1 / (111/100))) * floor_power2(((x * (1 / (111/100))) + interval(-2.37885624950118943170e-17, 2.37885624950118943170e-17))))) / ((1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))) * (1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))))))))
+4: exp = -53: (((4 * x) * x) * (-((floor_power2((((x * (1 / (111/100))) * (x * (1 / (111/100)))) + interval(-2.78616962760220754416e-17, 2.78616962760220754416e-17))) / ((1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))) * (1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))))))))
+5: exp = -53: (((4 * x) * x) * (-((floor_power2(((1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))) + interval(-3.48005901799293038192e-17, 3.48005901799293038192e-17))) / ((1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))) * (1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))))))))
+6: exp = -53: floor_power2(((((4 * x) * x) * (1 / (1 + ((x * (1 / (111/100))) * (x * (1 / (111/100))))))) + interval(-7.91864807033545496704e-17, 7.91864807033545496704e-17)))
+
+Corresponding original subexpressions:
+1: rnd64(((4 * x) * x))
+2: rnd64(0)
+3: rnd64((x / rnd64((111/100))))
+4: rnd64((rnd64((x / rnd64((111/100)))) * rnd64((x / rnd64((111/100))))))
+5: rnd[64,ne,1.00,-53,0]((1 + rnd64((rnd64((x / rnd64((111/100)))) * rnd64((x / rnd64((111/100))))))))
+6: rnd64((rnd64(((4 * x) * x)) / rnd[64,ne,1.00,-53,0]((1 + rnd64((rnd64((x / rnd64((111/100)))) * rnd64((x / rnd64((111/100))))))))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 1.152584e-16 (low = 1.152584e-16, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb-eval
+exact bound (exp = -53): 9.052794e-01 (low = 8.936406e-01, subopt = 1.3%)
+total2: 1.279626e-32 (low = 1.279626e-32, subopt = 0.0%)
+exact total: 1.005062e-16 (low = 9.921403e-17, subopt = 1.3%)
+
+Elapsed time: 0.01117
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: rosa_predatorprey
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 9.921403e-17 (0x1.c98b417f0c8e7p-54) (suboptimality = 1.3%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 1.005063e-16 (0x1.cf80c948df69dp-54)
+
+Elapsed time: 0.01
+
+

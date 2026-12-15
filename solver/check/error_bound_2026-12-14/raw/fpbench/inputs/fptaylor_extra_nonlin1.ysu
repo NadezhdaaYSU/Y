@@ -1,0 +1,7 @@
+@error_bound(abs = __E__)
+fn fptaylor_extra_nonlin1(@bounds(0, 999) z: F64) -> F64 {
+    return (z / (z + 1.0));
+}
+fn main() -> I32 {
+    return 0;
+}

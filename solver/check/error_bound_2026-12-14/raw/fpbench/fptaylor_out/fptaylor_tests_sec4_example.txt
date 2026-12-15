@@ -1,0 +1,58 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/fptaylor_tests_sec4_example.txt
+Processing: fptaylor_tests_sec4_example
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64(rnd64((rnd64(x) * rnd64(y)))) - rnd64(1))) / rnd64((rnd64((rnd64(rnd64((rnd64(x) * rnd64(y)))) * rnd64(rnd64((rnd64(x) * rnd64(y)))))) - rnd64(1)))))
+
+Conservative bound: [0.000133, 748.875937]
+
+Simplified rounding: rnd64((rnd[64,ne,1.00,-53,0]((rnd64((x * y)) - 1)) / rnd[64,ne,1.00,-53,0]((rnd64((rnd64((x * y)) * rnd64((x * y)))) - 1))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = (((x * y) - 1) * (1 / (((x * y) * (x * y)) - 1)))
+-1: exp = -53: (2446917765209049/295147905179352825856)
+1: exp = -53: ((((x * y) - 1) * (-(((((x * y) * floor_power2(((x * y) + 0))) + ((x * y) * floor_power2(((x * y) + 0)))) / ((((x * y) * (x * y)) - 1) * (((x * y) * (x * y)) - 1)))))) + ((1 / (((x * y) * (x * y)) - 1)) * floor_power2(((x * y) + 0))))
+2: exp = -53: ((1 / (((x * y) * (x * y)) - 1)) * floor_power2((((x * y) - 1) + interval(-2.22044604925031357389e-16, 2.22044604925031357389e-16))))
+3: exp = -53: (((x * y) - 1) * (-((floor_power2((((x * y) * (x * y)) + interval(-1.77635683940025085911e-15, 1.77635683940025085911e-15))) / ((((x * y) * (x * y)) - 1) * (((x * y) * (x * y)) - 1))))))
+4: exp = -53: (((x * y) - 1) * (-((floor_power2(((((x * y) * (x * y)) - 1) + interval(-3.55271367880050171822e-15, 3.55271367880050171822e-15))) / ((((x * y) * (x * y)) - 1) * (((x * y) * (x * y)) - 1))))))
+5: exp = -53: floor_power2(((((x * y) - 1) * (1 / (((x * y) * (x * y)) - 1))) + interval(-8.30228638226212792358e-10, 8.30228638226212792358e-10)))
+
+Corresponding original subexpressions:
+1: rnd64((x * y))
+2: rnd[64,ne,1.00,-53,0]((rnd64((x * y)) - 1))
+3: rnd64((rnd64((x * y)) * rnd64((x * y))))
+4: rnd[64,ne,1.00,-53,0]((rnd64((rnd64((x * y)) * rnd64((x * y)))) - 1))
+5: rnd64((rnd[64,ne,1.00,-53,0]((rnd64((x * y)) - 1)) / rnd[64,ne,1.00,-53,0]((rnd64((rnd64((x * y)) * rnd64((x * y)))) - 1))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 8.290480e-06 (low = 8.290480e-06, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb-eval
+exact bound (exp = -53): 3.359666e+03 (low = 1.261620e+02, subopt = 96.2%)
+total2: 9.204282e-22 (low = 9.204282e-22, subopt = 0.0%)
+exact total: 3.729979e-13 (low = 1.400680e-14, subopt = 96.2%)
+
+Elapsed time: 0.00746
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: fptaylor_tests_sec4_example
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 1.400679e-14 (0x1.f8a5ea37c757cp-47) (suboptimality = 96.2%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 3.729979e-13 (0x1.a3f551ffb2c7ap-42)
+
+Elapsed time: 0.01
+
+

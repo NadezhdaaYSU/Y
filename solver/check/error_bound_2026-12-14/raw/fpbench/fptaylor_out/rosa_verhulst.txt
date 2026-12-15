@@ -1,0 +1,56 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/rosa_verhulst.txt
+Processing: rosa_verhulst
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64(rnd64(4)) * rnd64(x))) / rnd64((rnd64(1) + rnd64((rnd64(x) / rnd64(rnd64((111/100)))))))))
+
+Conservative bound: [0.314894, 1.100826]
+
+Simplified rounding: rnd64(((4 * x) / rnd[64,ne,1.00,-53,0]((1 + rnd64((x / rnd64((111/100))))))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = ((4 * x) * (1 / (1 + (x * (1 / (111/100))))))
+-1: exp = -53: (2429467137964837/10141204801825835211973625643008)
+1: exp = -53: ((4 * x) * (-(((x * (-(((-22/25) / ((111/100) * (111/100)))))) / ((1 + (x * (1 / (111/100)))) * (1 + (x * (1 / (111/100)))))))))
+2: exp = -53: ((4 * x) * (-((floor_power2(((x * (1 / (111/100))) + interval(-2.37885624950118943170e-17, 2.37885624950118943170e-17))) / ((1 + (x * (1 / (111/100)))) * (1 + (x * (1 / (111/100)))))))))
+3: exp = -53: ((4 * x) * (-((floor_power2(((1 + (x * (1 / (111/100)))) + interval(-5.15441381106408109091e-17, 5.15441381106408109091e-17))) / ((1 + (x * (1 / (111/100)))) * (1 + (x * (1 / (111/100)))))))))
+4: exp = -53: floor_power2((((4 * x) * (1 / (1 + (x * (1 / (111/100)))))) + interval(-1.64167566229235315011e-16, 1.64167566229235315011e-16)))
+
+Corresponding original subexpressions:
+1: rnd64(0)
+2: rnd64((x / rnd64((111/100))))
+3: rnd[64,ne,1.00,-53,0]((1 + rnd64((x / rnd64((111/100))))))
+4: rnd64(((4 * x) / rnd[64,ne,1.00,-53,0]((1 + rnd64((x / rnd64((111/100))))))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 2.395640e-16 (low = 2.395640e-16, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb-eval
+exact bound (exp = -53): 1.608522e+00 (low = 1.588954e+00, subopt = 1.2%)
+total2: 2.659694e-32 (low = 2.659694e-32, subopt = 0.0%)
+exact total: 1.785818e-16 (low = 1.764094e-16, subopt = 1.2%)
+
+Elapsed time: 0.00753
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: rosa_verhulst
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 1.764093e-16 (0x1.96c5b522a6a61p-53) (suboptimality = 1.2%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 1.785818e-16 (0x1.9bc815a5d9f51p-53)
+
+Elapsed time: 0.01
+
+

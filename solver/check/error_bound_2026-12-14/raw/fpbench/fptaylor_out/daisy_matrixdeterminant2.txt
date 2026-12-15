@@ -1,0 +1,82 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/daisy_matrixdeterminant2.txt
+Processing: daisy_matrixdeterminant2
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64((rnd64(a) * rnd64((rnd64(e) * rnd64(i))))) + rnd64((rnd64((rnd64(g) * rnd64((rnd64(b) * rnd64(f))))) + rnd64((rnd64(c) * rnd64((rnd64(d) * rnd64(h))))))))) - rnd64((rnd64((rnd64(e) * rnd64((rnd64(c) * rnd64(g))))) + rnd64((rnd64((rnd64(i) * rnd64((rnd64(b) * rnd64(d))))) + rnd64((rnd64(a) * rnd64((rnd64(f) * rnd64(h)))))))))))
+
+Conservative bound: [-6000.000000, 6000.000000]
+
+Simplified rounding: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((a * rnd64((e * i)))) + rnd[64,ne,1.00,-53,0]((rnd64((g * rnd64((b * f)))) + rnd64((c * rnd64((d * h)))))))) - rnd[64,ne,1.00,-53,0]((rnd64((e * rnd64((c * g)))) + rnd[64,ne,1.00,-53,0]((rnd64((i * rnd64((b * d)))) + rnd64((a * rnd64((f * h))))))))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = (((a * (e * i)) + ((g * (b * f)) + (c * (d * h)))) - ((e * (c * g)) + ((i * (b * d)) + (a * (f * h)))))
+-1: exp = -53: (33/2494800386918399764570465891296048207584314075544321926878184053046514864836205082231197456865794626361678058555240619054965547485491992075923964747856039275400007091188857095646922151805453733978316695930679904991663513068901087986111069085560055196883901133594695052052948119037930012409856)
+1: exp = -53: (a * floor_power2(((e * i) + 0)))
+2: exp = -53: floor_power2(((a * (e * i)) + interval(-7.10542735760100312089e-14, 7.10542735760100312089e-14)))
+3: exp = -53: (g * floor_power2(((b * f) + 0)))
+4: exp = -53: floor_power2(((g * (b * f)) + interval(-7.10542735760100312089e-14, 7.10542735760100312089e-14)))
+5: exp = -53: (c * floor_power2(((d * h) + 0)))
+6: exp = -53: floor_power2(((c * (d * h)) + interval(-7.10542735760100312089e-14, 7.10542735760100312089e-14)))
+7: exp = -53: floor_power2((((g * (b * f)) + (c * (d * h))) + interval(-2.55795384873636117401e-13, 2.55795384873636117401e-13)))
+8: exp = -53: floor_power2((((a * (e * i)) + ((g * (b * f)) + (c * (d * h)))) + interval(-4.97379915032070231084e-13, 4.97379915032070231084e-13)))
+9: exp = -53: (-((e * floor_power2(((c * g) + 0)))))
+10: exp = -53: (-(floor_power2(((e * (c * g)) + interval(-7.10542735760100312089e-14, 7.10542735760100312089e-14)))))
+11: exp = -53: (-((i * floor_power2(((b * d) + 0)))))
+12: exp = -53: (-(floor_power2(((i * (b * d)) + interval(-7.10542735760100312089e-14, 7.10542735760100312089e-14)))))
+13: exp = -53: (-((a * floor_power2(((f * h) + 0)))))
+14: exp = -53: (-(floor_power2(((a * (f * h)) + interval(-7.10542735760100312089e-14, 7.10542735760100312089e-14)))))
+15: exp = -53: (-(floor_power2((((i * (b * d)) + (a * (f * h))) + interval(-2.55795384873636117401e-13, 2.55795384873636117401e-13)))))
+16: exp = -53: (-(floor_power2((((e * (c * g)) + ((i * (b * d)) + (a * (f * h)))) + interval(-4.97379915032070231084e-13, 4.97379915032070231084e-13)))))
+17: exp = -53: floor_power2(((((a * (e * i)) + ((g * (b * f)) + (c * (d * h)))) - ((e * (c * g)) + ((i * (b * d)) + (a * (f * h))))) + interval(-1.44950718095060458113e-12, 1.44950718095060458113e-12)))
+
+Corresponding original subexpressions:
+1: rnd64((e * i))
+2: rnd64((a * rnd64((e * i))))
+3: rnd64((b * f))
+4: rnd64((g * rnd64((b * f))))
+5: rnd64((d * h))
+6: rnd64((c * rnd64((d * h))))
+7: rnd[64,ne,1.00,-53,0]((rnd64((g * rnd64((b * f)))) + rnd64((c * rnd64((d * h))))))
+8: rnd[64,ne,1.00,-53,0]((rnd64((a * rnd64((e * i)))) + rnd[64,ne,1.00,-53,0]((rnd64((g * rnd64((b * f)))) + rnd64((c * rnd64((d * h))))))))
+9: rnd64((c * g))
+10: rnd64((e * rnd64((c * g))))
+11: rnd64((b * d))
+12: rnd64((i * rnd64((b * d))))
+13: rnd64((f * h))
+14: rnd64((a * rnd64((f * h))))
+15: rnd[64,ne,1.00,-53,0]((rnd64((i * rnd64((b * d)))) + rnd64((a * rnd64((f * h))))))
+16: rnd[64,ne,1.00,-53,0]((rnd64((e * rnd64((c * g)))) + rnd[64,ne,1.00,-53,0]((rnd64((i * rnd64((b * d)))) + rnd64((a * rnd64((f * h))))))))
+17: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((a * rnd64((e * i)))) + rnd[64,ne,1.00,-53,0]((rnd64((g * rnd64((b * f)))) + rnd64((c * rnd64((d * h)))))))) - rnd[64,ne,1.00,-53,0]((rnd64((e * rnd64((c * g)))) + rnd[64,ne,1.00,-53,0]((rnd64((i * rnd64((b * d)))) + rnd64((a * rnd64((f * h))))))))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 1.322751e-290 (low = 1.322751e-290, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb
+exact bound (exp = -53): 1.408000e+04 (low = 1.403000e+04, subopt = 0.4%)
+total2: 1.468549e-306 (low = 1.468549e-306, subopt = 0.0%)
+exact total: 1.563194e-12 (low = 1.557643e-12, subopt = 0.4%)
+
+Elapsed time: 6.94922
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: daisy_matrixdeterminant2
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 1.557642e-12 (0x1.b67p-40) (suboptimality = 0.4%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 1.563195e-12 (0x1.b800000000001p-40)
+
+Elapsed time: 6.95
+
+

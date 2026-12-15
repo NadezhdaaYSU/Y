@@ -23,6 +23,7 @@ conditions. What does not work is listed as carefully as what does.
 | **Interval arithmetic.** Floating-point results that are guaranteed bounds: an `Interval` holds the true real result of every operation. | Since 2026-12-12, on the CPU (LLVM, JIT; needs AVX-512) and in GPU kernels. 121,914 results per run, natively, under the JIT and on the GPU, match an exact-rational oracle bit for bit. On a degree-8 polynomial, 1.8x faster than Boost.Interval at its fastest setting (CPU); on the GPU 1.9x faster than CUDA C computing all eight products, 1.08x slower than CUDA C that picks two by sign and checks nothing. | [below](#interval-arithmetic), [manual 20.8](docs/y_language_documentation.md#208-interval-arithmetic-interval-and-tribool) |
 | **Statements proved over a box.** `prove p: forall x in [a, b], ... { lhs > rhs }` is proved at compile time by splitting the box until interval evaluation decides each piece, with a certificate that a separate exact-rational checker reads. | Since 2026-12-13, on CPU threads and the GPU. Polynomial problems from the literature (Flyspeck 4717061266, heart, caprasse, magnetism, six-hump camel) proved in 0.046 to 0.084 s each with the faster split rule (prover time); 88 of 88 FPBench-derived bounds proved; a false statement is reported false, never proved. Plain interval evaluation only: a statement that touches its bound is not proved. | [below](#proving-statements-over-a-box), [manual 20.9](docs/y_language_documentation.md#209-proving-a-statement-over-a-box-prove-blocks) |
 | **Proofs Lean checks.** A proved `prove` block becomes a Lean 4 theorem over the reals, and an UNSAT answer of Y's SAT solver the theorem that its CNF has no satisfying assignment, each checked by Lean's kernel with a checker proved correct once in Lean. | Since 2026-12-13. No `native_decide`; a gate builds each file next to its own statement and allows only the three standard axioms. Checked with a 12 GB cap: Flyspeck 4717061266 (26,590 leaves) in 269 s; up to 172,374 leaves and 3.4 MB LRAT proofs; bigger ones were killed at the cap. An UNSAT theorem is about the CNF, not yet about the QF_BV problem. | [below](#proofs-lean-checks), [manual 20.10](docs/y_language_documentation.md#2010-proofs-that-lean-checks) |
+| **Proved rounding-error bounds.** `@error_bound(abs = E)` or `(rel = R)` on an `F32`/`F64` function with `@bounds` inputs is proved for the instructions each backend emits (LLVM: round to nearest; PTX: `fma.rn` and `div.approx.f32` with the PTX ISA's 2 ulp), or the build is refused for that backend. | Since 2026-12-14. Measured errors on about 2,000 inputs per function, natively, under the JIT and on the GPU, never above the proved bound, and a bound set just below a measured error is refused. `--emit-gappa` writes a script Gappa can check (it confirmed 59 of Y's 76 FPBench bounds). FPBench: a bound proved for all 38 benchmarks that fit; FPTaylor's is tighter on 29 of the 34 binary64 ones (by at most 1.99x), Y's on 5 (up to 14,300x, where FPTaylor's optimizer stopped early). | [below](#proved-error-bounds), [manual 20.11](docs/y_language_documentation.md#2011-proved-rounding-error-bounds-error_bound) |
 | **Zero-knowledge circuits.** R1CS and Groth16, interoperating with circom and snarkjs, plus a circom 2.x front end. | Compiles circomlib 31/31 and circom-ecdsa 17/17. Needs `--features zk`. | [ZK backend](NOTEBOOK.md#zero-knowledge-backend-r1cs--groth16), [circom front end](docs/circom_frontend.md) |
 | **A CPU JIT** for ordinary Y host functions, embeddable from Rust, C and Python. | Real on Linux x86-64, through LLVM ORC. | [CPU JIT](docs/cpu_jit.md) |
 | **Source-level debugging** of host programs in gdb and of GPU kernels in cuda-gdb, with a `verify` command that says what is proved on each line. | Real. | [below](#debugging), [debugging](NOTEBOOK.md#debugging-y-programs) |
@@ -282,6 +283,56 @@ python3 tools/lean_gate.py --cnf f.cnf f.lean
 Details: [the manual, 20.10](docs/y_language_documentation.md#2010-proofs-that-lean-checks),
 [known issues](docs/known_issues.md#lean-bridge),
 [the record](solver/check/lean_bridge_2026-12-13/README.md).
+
+## Proved error bounds
+
+`@error_bound` on a float function states how far its computed result may
+be from the exact one, and the compiler proves it for the code each backend
+emits:
+
+```ysu
+@error_bound(abs = 3e-13)
+fn doppler(@bounds(-100, 100) u: F64, @bounds(20, 20000) v: F64, @bounds(-30, 50) t: F64) -> F64 {
+    let t1: F64 = 331.4 + 0.6 * t;
+    return (-t1 * v) / ((t1 + u) * (t1 + u));
+}
+```
+
+- The exact value reads the body over the reals (`0.6` is 6/10). The
+  compiler models what each backend emits (on PTX `fma.rn` and
+  `div.approx.f32`, whose 2 ulp comes from the PTX ISA), reads the same
+  computation back from the emitted code, and proves the bound with the
+  prover of `prove` blocks. Code that differs from the model, an
+  instruction with no known error bound, or a bound not proved refuses the
+  build for that backend.
+- At run time the function checks its arguments against `@bounds` (and
+  NaN) and, on the CPU, that MXCSR rounds to nearest without flushing
+  subnormals; the code reader requires those checks.
+- `--emit-gappa` writes each proved bound as a Gappa script, which Gappa
+  1.6.0 can check with none of Y's code. It proved every test script at
+  Y's least bound and 59 of Y's 76 least bounds on FPBench; where it fails,
+  its own enclosure is wider than Y's bound.
+- Tested (`tests/error_bound.rs`): ten functions, about 2,000 inputs each,
+  natively at -O0 and -O2, under the JIT and on the GPU, against an exact
+  rational oracle; a bound set below the largest measured error is
+  refused; Gappa proves the least bound Y proves for each function and
+  backend. 78 deliberate breaks, 72 caught, the rest explained in the
+  record.
+- FPBench, 38 of its 90 benchmarks (the rest need `sqrt`, `exp`, branches
+  or a precondition that is not a box): Y proves a bound for every one on
+  both backends. FPTaylor's bound is tighter on 29 of the 34 binary64
+  ones, by 1.24x to 1.99x, because it keeps the correlation between
+  errors and Y's first-order bound does not; Y's is tighter on the other 5,
+  where FPTaylor's optimizer stopped far from the maximum (up to 14,300x).
+  A compile took a median 0.15 s against FPTaylor's 0.10 s; FPTaylor is
+  faster with one or two variables, Y with three or more. Gappa, asked
+  for its own bound, is tighter than Y on 46 of 72 and Y on 26. On
+  682,178 sampled points, evaluated exactly, no error was above Y's
+  bound.
+
+Details: [the manual, 20.11](docs/y_language_documentation.md#2011-proved-rounding-error-bounds-error_bound),
+[known issues](docs/known_issues.md#error-bounds),
+[the record](solver/check/error_bound_2026-12-14/README.md).
 
 ## Backends
 

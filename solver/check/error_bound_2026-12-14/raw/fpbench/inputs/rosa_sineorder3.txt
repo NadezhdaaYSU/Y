@@ -1,0 +1,4 @@
+Variables
+  float64 x in [-2, 2];
+Expressions
+  rosa_sineorder3 rnd64= ((0.954929658551372 * x) - (0.12900613773279798 * ((x * x) * x)));

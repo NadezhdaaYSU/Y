@@ -1,0 +1,12 @@
+@error_bound(abs = __E__)
+fn fptaylor_tests_sec4_example(@bounds(1.001, 2) x: F64, @bounds(1.001, 2) y: F64) -> F64 {
+    let t: F64 = (x * y);
+    return ((t - 1.0) / ((t * t) - 1.0));
+}
+kernel k_fptaylor_tests_sec4_example(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = fptaylor_tests_sec4_example(A[2 * i + 0], A[2 * i + 1]);
+    }
+}
+fn main() {}

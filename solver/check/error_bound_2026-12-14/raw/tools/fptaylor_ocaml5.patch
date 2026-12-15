@@ -1,0 +1,44 @@
+diff --git a/lib.ml b/lib.ml
+index 888d0d3..c5f7bd4 100644
+--- a/lib.ml
++++ b/lib.ml
+@@ -139,14 +139,14 @@ let rec concat_env_paths paths =
+ let load_and_close_channel do_close ic = 
+   let rec lf ichan a = 
+     try
+-      lf ic (Pervasives.input_line ic :: a)
++      lf ic (Stdlib.input_line ic :: a)
+     with End_of_file -> a in
+   let rs = lf ic [] in
+-  if do_close then Pervasives.close_in ic;
++  if do_close then Stdlib.close_in ic;
+   List.rev rs
+ 
+ let load_file filename = 
+-  let ic = Pervasives.open_in filename in
++  let ic = Stdlib.open_in filename in
+   load_and_close_channel true ic
+ 
+ let run_cmd cmd =
+diff --git a/log.ml b/log.ml
+index ef78f52..97a9049 100644
+--- a/log.ml
++++ b/log.ml
+@@ -22,7 +22,7 @@ let close () =
+   match !log_out with
+   | None -> ()
+   | Some c ->
+-     Pervasives.close_out c;
++     Stdlib.close_out c;
+      log_out := None;
+      log_fmt := None
+               
+@@ -38,7 +38,7 @@ let open_log ?(base_dir = "log") fname =
+   try
+     let base_log_dir = Lib.get_dir base_dir in
+     let log_name = Filename.concat base_log_dir fname in
+-    let c = Pervasives.open_out log_name in
++    let c = Stdlib.open_out log_name in
+     log_out := Some c;
+     log_fmt := Some (formatter_of_out_channel c)
+   with Failure str ->

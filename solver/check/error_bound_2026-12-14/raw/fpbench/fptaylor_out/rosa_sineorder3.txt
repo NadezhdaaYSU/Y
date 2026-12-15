@@ -1,0 +1,60 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/rosa_sineorder3.txt
+Processing: rosa_sineorder3
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64((238732414637843/250000000000000)) * rnd64(x))) - rnd64((rnd64((6450306886639899/50000000000000000)) * rnd64((rnd64((rnd64(x) * rnd64(x))) * rnd64(x)))))))
+
+Conservative bound: [-2.941908, 2.941908]
+
+Simplified rounding: rnd[64,ne,1.00,-53,0]((rnd64((rnd64((238732414637843/250000000000000)) * x)) - rnd64((rnd64((6450306886639899/50000000000000000)) * rnd64((rnd64((x * x)) * x))))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = (((238732414637843/250000000000000) * x) - ((6450306886639899/50000000000000000) * ((x * x) * x)))
+-1: exp = -53: (7436513028186725/324518553658426726783156020576256)
+1: exp = -53: ((x * (-4985785332/30517578125)) + (-((((x * x) * x) * (-52491429563/3051757812500)))))
+2: exp = -53: floor_power2((((238732414637843/250000000000000) * x) + interval(-3.62763627490494425308e-17, 3.62763627490494425308e-17)))
+3: exp = -53: (-(((6450306886639899/50000000000000000) * (x * floor_power2(((x * x) + 0))))))
+4: exp = -53: (-(((6450306886639899/50000000000000000) * floor_power2((((x * x) * x) + interval(-4.44089209850062714777e-16, 4.44089209850062714777e-16))))))
+5: exp = -53: (-(floor_power2((((6450306886639899/50000000000000000) * ((x * x) * x)) + interval(-1.87147717979031136091e-16, 1.87147717979031136091e-16)))))
+6: exp = -53: floor_power2(((((238732414637843/250000000000000) * x) - ((6450306886639899/50000000000000000) * ((x * x) * x))) + interval(-4.45468685653111905195e-16, 4.45468685653111905195e-16)))
+
+Corresponding original subexpressions:
+1: rnd64(0)
+2: rnd64((rnd64((238732414637843/250000000000000)) * x))
+3: rnd64((x * x))
+4: rnd64((rnd64((x * x)) * x))
+5: rnd64((rnd64((6450306886639899/50000000000000000)) * rnd64((rnd64((x * x)) * x))))
+6: rnd[64,ne,1.00,-53,0]((rnd64((rnd64((238732414637843/250000000000000)) * x)) - rnd64((rnd64((6450306886639899/50000000000000000)) * rnd64((rnd64((x * x)) * x))))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 2.291552e-17 (low = 2.291552e-17, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb-eval
+exact bound (exp = -53): 4.238825e+00 (low = 3.721194e+00, subopt = 12.2%)
+total2: 2.544134e-33 (low = 2.544134e-33, subopt = 0.0%)
+exact total: 4.706041e-16 (low = 4.131356e-16, subopt = 12.2%)
+
+Elapsed time: 0.00814
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: rosa_sineorder3
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 4.131355e-16 (0x1.dc50191503111p-52) (suboptimality = 12.2%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 4.706042e-16 (0x1.0f48e97681015p-51)
+
+Elapsed time: 0.01
+
+

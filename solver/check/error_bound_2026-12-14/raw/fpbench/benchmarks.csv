@@ -1,0 +1,91 @@
+id,name,file,precision,variables,skipped
+daisy_carthesiantopolar_radius,"carthesianToPolar, radius",daisy.fpcore,binary64,,operation sqrt
+daisy_carthesiantopolar_theta,"carthesianToPolar, theta",daisy.fpcore,binary64,,operation atan
+daisy_polartocarthesian_x,"polarToCarthesian, x",daisy.fpcore,binary64,,operation cos
+daisy_polartocarthesian_y,"polarToCarthesian, y",daisy.fpcore,binary64,,operation sin
+daisy_instantaneouscurrent,instantaneousCurrent,daisy.fpcore,binary64,,operation sqrt
+daisy_matrixdeterminant,matrixDeterminant,daisy.fpcore,binary64,"a:[-10,10] b:[-10,10] c:[-10,10] d:[-10,10] e:[-10,10] f:[-10,10] g:[-10,10] h:[-10,10] i:[-10,10]",
+daisy_matrixdeterminant2,matrixDeterminant2,daisy.fpcore,binary64,"a:[-10,10] b:[-10,10] c:[-10,10] d:[-10,10] e:[-10,10] f:[-10,10] g:[-10,10] h:[-10,10] i:[-10,10]",
+fptaylor_extra_intro_example_mixed,intro-example-mixed,fptaylor-extra.fpcore,binary32,,operation cast
+fptaylor_extra_delta4,delta4,fptaylor-extra.fpcore,binary64,"x1:[4,6.3504] x2:[4,6.3504] x3:[4,6.3504] x4:[4,6.3504] x5:[4,6.3504] x6:[4,6.3504]",
+fptaylor_extra_delta,delta,fptaylor-extra.fpcore,binary64,"x1:[4,6.3504] x2:[4,6.3504] x3:[4,6.3504] x4:[4,6.3504] x5:[4,6.3504] x6:[4,6.3504]",
+fptaylor_extra_sqrt_add,sqrt_add,fptaylor-extra.fpcore,binary64,,operation sqrt
+fptaylor_extra_exp1x,exp1x,fptaylor-extra.fpcore,binary64,,operation exp
+fptaylor_extra_exp1x_32,exp1x_32,fptaylor-extra.fpcore,binary32,,operation exp
+fptaylor_extra_floudas,floudas,fptaylor-extra.fpcore,binary64,,"precondition ['<=', ['+', 'x1', 'x2'], '2'] is not a range"
+fptaylor_extra_exp1x_log,exp1x_log,fptaylor-extra.fpcore,binary64,,operation exp
+fptaylor_extra_x_by_xy,x_by_xy,fptaylor-extra.fpcore,binary32,"x:[1,4] y:[1,4]",
+fptaylor_extra_hypot,hypot,fptaylor-extra.fpcore,binary64,,operation sqrt
+fptaylor_extra_hypot32,hypot32,fptaylor-extra.fpcore,binary32,,operation sqrt
+fptaylor_extra_logexp,logexp,fptaylor-extra.fpcore,binary64,,operation log
+fptaylor_extra_sum,sum,fptaylor-extra.fpcore,binary64,"x0:[1,2] x1:[1,2] x2:[1,2]",
+fptaylor_extra_nonlin1,nonlin1,fptaylor-extra.fpcore,binary64,"z:[0,999]",
+fptaylor_extra_nonlin2,nonlin2,fptaylor-extra.fpcore,binary64,"x:[1.001,2] y:[1.001,2]",
+fptaylor_extra_i4,i4,fptaylor-extra.fpcore,binary32,,operation sqrt
+fptaylor_extra_i6,i6,fptaylor-extra.fpcore,binary32,,operation sin
+fptaylor_extra_himmilbeau,himmilbeau,fptaylor-extra.fpcore,binary64,"x1:[-5,5] x2:[-5,5]",
+fptaylor_real2float_logexp,logexp,fptaylor-real2float.fpcore,binary64,,operation exp
+fptaylor_real2float_sphere,sphere,fptaylor-real2float.fpcore,binary64,,operation sin
+fptaylor_real2float_azimuth,azimuth,fptaylor-real2float.fpcore,binary64,,operation sin
+fptaylor_real2float_floudas1,floudas1,fptaylor-real2float.fpcore,binary64,,"precondition ['>=', ['-', ['+', ['*', ['-', 'x3', '3'], ['-', 'x3', '3']], 'x4'], '4'], '0'] is not a range"
+fptaylor_real2float_floudas2,floudas2,fptaylor-real2float.fpcore,binary64,,"precondition ['>=', ['-', ['+', ['-', ['*', '2', ['*', ['*', 'x1', 'x1'], ['*', 'x1', 'x1']]], ['*', ['*', '8', ['*', 'x1', 'x1']], 'x1']], ['*', ['*', '8', 'x1'], 'x1']], 'x2'], '0'] is not a range"
+fptaylor_real2float_floudas3,floudas3,fptaylor-real2float.fpcore,binary64,,"precondition ['>=', ['+', ['*', '-2', ['*', ['*', 'x1', 'x1'], ['*', 'x1', 'x1']]], '2'], 'x2'] is not a range"
+fptaylor_real2float_hartman3,hartman3,fptaylor-real2float.fpcore,binary64,,operation exp
+fptaylor_real2float_hartman6,hartman6,fptaylor-real2float.fpcore,binary64,,operation exp
+fptaylor_real2float_kepler0,kepler0,fptaylor-real2float.fpcore,binary64,"x1:[4,6.36] x2:[4,6.36] x3:[4,6.36] x4:[4,6.36] x5:[4,6.36] x6:[4,6.36]",
+fptaylor_real2float_kepler1,kepler1,fptaylor-real2float.fpcore,binary64,"x1:[4,6.36] x2:[4,6.36] x3:[4,6.36] x4:[4,6.36]",
+fptaylor_real2float_kepler2,kepler2,fptaylor-real2float.fpcore,binary64,"x1:[4,6.36] x2:[4,6.36] x3:[4,6.36] x4:[4,6.36] x5:[4,6.36] x6:[4,6.36]",
+fptaylor_tests_intro_example,intro-example,fptaylor-tests.fpcore,binary64,"t:[0,999]",
+fptaylor_tests_sec4_example,sec4-example,fptaylor-tests.fpcore,binary64,"x:[1.001,2] y:[1.001,2]",
+fptaylor_tests_test01_sum3,test01_sum3,fptaylor-tests.fpcore,binary32,"x0:[1,2] x1:[1,2] x2:[1,2]",
+fptaylor_tests_test02_sum8,test02_sum8,fptaylor-tests.fpcore,binary64,"x0:[1,2] x1:[1,2] x2:[1,2] x3:[1,2] x4:[1,2] x5:[1,2] x6:[1,2] x7:[1,2]",
+fptaylor_tests_test03_nonlin2,test03_nonlin2,fptaylor-tests.fpcore,binary64,"x:[0,1] y:[-1,-0.1]",
+fptaylor_tests_test04_dqmom9,test04_dqmom9,fptaylor-tests.fpcore,binary64,"m0:[-1,1] m1:[-1,1] m2:[-1,1] w0:[0.00001,1] w1:[0.00001,1] w2:[0.00001,1] a0:[0.00001,1] a1:[0.00001,1] a2:[0.00001,1]",
+fptaylor_tests_test05_nonlin1_r4,"test05_nonlin1, r4",fptaylor-tests.fpcore,binary64,"x:[1.00001,2]",
+fptaylor_tests_test05_nonlin1_test2,"test05_nonlin1, test2",fptaylor-tests.fpcore,binary64,"x:[1.00001,2]",
+fptaylor_tests_test06_sums4_sum1,"test06_sums4, sum1",fptaylor-tests.fpcore,binary32,"x0:[-0.00001,1.00001] x1:[0,1] x2:[0,1] x3:[0,1]",
+fptaylor_tests_test06_sums4_sum2,"test06_sums4, sum2",fptaylor-tests.fpcore,binary32,"x0:[-0.00001,1.00001] x1:[0,1] x2:[0,1] x3:[0,1]",
+rosa_doppler1,doppler1,rosa.fpcore,binary64,"u:[-100,100] v:[20,20000] T:[-30,50]",
+rosa_doppler2,doppler2,rosa.fpcore,binary64,"u:[-125,125] v:[15,25000] T:[-40,60]",
+rosa_doppler3,doppler3,rosa.fpcore,binary64,"u:[-30,120] v:[320,20300] T:[-50,30]",
+rosa_rigidbody1,rigidBody1,rosa.fpcore,binary64,"x1:[-15,15] x2:[-15,15] x3:[-15,15]",
+rosa_rigidbody2,rigidBody2,rosa.fpcore,binary64,"x1:[-15,15] x2:[-15,15] x3:[-15,15]",
+rosa_jetengine,jetEngine,rosa.fpcore,binary64,"x1:[-5,5] x2:[-20,5]",
+rosa_turbine1,turbine1,rosa.fpcore,binary64,"v:[-4.5,-0.3] w:[0.4,0.9] r:[3.8,7.8]",
+rosa_turbine2,turbine2,rosa.fpcore,binary64,"v:[-4.5,-0.3] w:[0.4,0.9] r:[3.8,7.8]",
+rosa_turbine3,turbine3,rosa.fpcore,binary64,"v:[-4.5,-0.3] w:[0.4,0.9] r:[3.8,7.8]",
+rosa_verhulst,verhulst,rosa.fpcore,binary64,"x:[0.1,0.3]",
+rosa_predatorprey,predatorPrey,rosa.fpcore,binary64,"x:[0.1,0.3]",
+rosa_carbongas,carbonGas,rosa.fpcore,binary64,"v:[0.1,0.5]",
+rosa_sine,sine,rosa.fpcore,binary64,"x:[-1.57079632679,1.57079632679]",
+rosa_sqroot,sqroot,rosa.fpcore,binary64,"x:[0,1]",
+rosa_sineorder3,sineOrder3,rosa.fpcore,binary64,"x:[-2,2]",
+rosa_smartroot,smartRoot,rosa.fpcore,binary64,,"precondition ['let', [['a', '3'], ['b', '3.5']], ['and', ['<=', '-2', 'c', '2'], ['>', ['-', ['*', 'b', 'b'], ['*', ['*', 'a', 'c'], '4.0']], '0.1']]] is not a range"
+rosa_cav10,cav10,rosa.fpcore,binary64,,operation if
+rosa_squareroot3,squareRoot3,rosa.fpcore,binary64,,operation if
+rosa_squareroot3invalid,squareRoot3Invalid,rosa.fpcore,binary64,,operation if
+rosa_triangle,triangle,rosa.fpcore,binary64,,operation sqrt
+rosa_triangle1,triangle1,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '0.1']] is not a range"
+rosa_triangle2,triangle2,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-2']] is not a range"
+rosa_triangle3,triangle3,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-3']] is not a range"
+rosa_triangle4,triangle4,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-4']] is not a range"
+rosa_triangle5,triangle5,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-5']] is not a range"
+rosa_triangle6,triangle6,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-6']] is not a range"
+rosa_triangle7,triangle7,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-7']] is not a range"
+rosa_triangle8,triangle8,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-8']] is not a range"
+rosa_triangle9,triangle9,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-9']] is not a range"
+rosa_triangle10,triangle10,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-10']] is not a range"
+rosa_triangle11,triangle11,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-11']] is not a range"
+rosa_triangle12,triangle12,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-12']] is not a range"
+rosa_bspline3,bspline3,rosa.fpcore,binary64,"u:[0,1]",
+rosa_trianglesorted,triangleSorted,rosa.fpcore,binary64,,"precondition ['>', ['+', 'a', 'b'], ['+', 'c', '1e-6']] is not a range"
+rosa_n_body_simulation,N Body Simulation,rosa.fpcore,binary64,,operation while
+rosa_pendulum,Pendulum,rosa.fpcore,binary64,,a variable has no range
+rosa_sine_newton,Sine Newton,rosa.fpcore,binary64,,operation while
+rump_rump_s_example_with_pow,"Rump's example, with pow",rump.fpcore,binary64,,no precondition
+rump_rump_s_example_from_c_program,"Rump's example, from C program",rump.fpcore,binary64,,no precondition
+rump_rump_s_example_revisited_for_floating_point,Rump's example revisited for floating point,rump.fpcore,binary64,,no precondition
+salsa_odometry,Odometry,salsa.fpcore,binary32,,"precondition ['<', '0.05', 'sl*', ['*', '2', 'PI']] has a non-numeric end"
+salsa_pid,PID,salsa.fpcore,binary64,,no precondition
+salsa_rocket_trajectory,Rocket Trajectory,salsa.fpcore,binary64,,no precondition
+salsa_eigenvalue_computation,Eigenvalue Computation,salsa.fpcore,binary64,,no precondition

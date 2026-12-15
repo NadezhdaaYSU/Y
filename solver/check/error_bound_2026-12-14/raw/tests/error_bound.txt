@@ -1,0 +1,89 @@
+   Compiling Y-compiler v1.0.0 (<repo>)
+    Finished `release` profile [optimized] target(s) in 1.53s
+     Running tests/error_bound.rs (target/release/deps/error_bound-20f1255bece10af1)
+
+running 15 tests
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test every_function_is_within_its_bound_natively ... native-O0    chain      2012 results  largest error 1.110965e-16  largest relative error 5.875188e-06  bound abs = 2e-16
+native-O2    chain      2012 results  largest error 1.110965e-16  largest relative error 5.875188e-06  bound abs = 2e-16
+native-O0    doppler    2008 results  largest error 5.343064e-14  largest relative error 5.660686e-16  bound abs = 3e-13
+native-O2    doppler    2008 results  largest error 5.343064e-14  largest relative error 5.660686e-16  bound abs = 3e-13
+native-O0    mixed      2012 results  largest error 8.221950e-07  largest relative error 3.334135e+00  bound abs = 2e-6
+native-O2    mixed      2012 results  largest error 8.221950e-07  largest relative error 3.334135e+00  bound abs = 2e-6
+native-O0    poly32     2016 results  largest error 4.608429e-07  largest relative error 1.481039e+00  bound abs = 1e-5
+native-O2    poly32     2016 results  largest error 4.608429e-07  largest relative error 1.481039e+00  bound abs = 1e-5
+native-O0    ratio32    2012 results  largest error 4.768372e-07  largest relative error 1.007674e-07  bound abs = 1e-5
+native-O2    ratio32    2012 results  largest error 4.768372e-07  largest relative error 1.007674e-07  bound abs = 1e-5
+native-O0    relfma     2004 results  largest error 6.660421e-16  largest relative error 1.634666e-16  bound rel = 1e-15
+native-O2    relfma     2004 results  largest error 6.660421e-16  largest relative error 1.634666e-16  bound rel = 1e-15
+native-O0    rigid      2008 results  largest error 1.207923e-13  largest relative error 3.107193e-14  bound abs = 1e-12
+native-O2    rigid      2008 results  largest error 1.207923e-13  largest relative error 3.107193e-14  bound abs = 1e-12
+native-O0    tiny32     2004 results  largest error 7.006354e-46  largest relative error 5.506811e-02  bound abs = 1e-45
+native-O2    tiny32     2004 results  largest error 7.006354e-46  largest relative error 5.506811e-02  bound abs = 1e-45
+native-O0    tiny64     2004 results  largest error 2.470254e-324  largest relative error 1.513559e-04  bound abs = 1e-322
+native-O2    tiny64     2004 results  largest error 2.470254e-324  largest relative error 1.513559e-04  bound abs = 1e-322
+native-O0    tinydiv32   2012 results  largest error 7.006493e-46  largest relative error 1.111112e-01  bound abs = 5e-45
+native-O2    tinydiv32   2012 results  largest error 7.006493e-46  largest relative error 1.111112e-01  bound abs = 5e-45
+every result is within its bound
+
+ok
+test every_function_is_within_its_bound_on_the_gpu ... gpu          chain      2012 results  largest error 1.110965e-16  largest relative error 8.115816e-11  bound abs = 2e-16
+gpu          doppler    2008 results  largest error 5.343064e-14  largest relative error 5.660686e-16  bound abs = 3e-13
+gpu          mixed      2012 results  largest error 4.851193e-07  largest relative error 4.334135e+00  bound abs = 2e-6
+gpu          poly32     2016 results  largest error 4.580113e-07  largest relative error 1.481039e+00  bound abs = 1e-5
+gpu          ratio32    2012 results  largest error 7.030401e-07  largest relative error 1.627254e-07  bound abs = 1e-5
+gpu          relfma     2004 results  largest error 4.440893e-16  largest relative error 1.110224e-16  bound rel = 1e-15
+gpu          rigid      2008 results  largest error 1.043223e-13  largest relative error 2.409346e-14  bound abs = 1e-12
+gpu          tiny32     2004 results  largest error 7.006354e-46  largest relative error 5.506811e-02  bound abs = 1e-45
+gpu          tiny64     2004 results  largest error 2.470254e-324  largest relative error 1.513559e-04  bound abs = 1e-322
+gpu          tinydiv32   2012 results  largest error 7.006493e-46  largest relative error 1.111112e-01  bound abs = 5e-45
+every result is within its bound
+
+ok
+test every_function_is_within_its_bound_under_the_jit ... jit          chain      2012 results  largest error 1.110965e-16  largest relative error 5.875188e-06  bound abs = 2e-16
+jit          doppler    2008 results  largest error 5.343064e-14  largest relative error 5.660686e-16  bound abs = 3e-13
+jit          mixed      2012 results  largest error 8.221950e-07  largest relative error 3.334135e+00  bound abs = 2e-6
+jit          poly32     2016 results  largest error 4.608429e-07  largest relative error 1.481039e+00  bound abs = 1e-5
+jit          ratio32    2012 results  largest error 4.768372e-07  largest relative error 1.007674e-07  bound abs = 1e-5
+jit          relfma     2004 results  largest error 6.660421e-16  largest relative error 1.634666e-16  bound rel = 1e-15
+jit          rigid      2008 results  largest error 1.207923e-13  largest relative error 3.107193e-14  bound abs = 1e-12
+jit          tiny32     2004 results  largest error 7.006354e-46  largest relative error 5.506811e-02  bound abs = 1e-45
+jit          tiny64     2004 results  largest error 2.470254e-324  largest relative error 1.513559e-04  bound abs = 1e-322
+jit          tinydiv32   2012 results  largest error 7.006493e-46  largest relative error 1.111112e-01  bound abs = 5e-45
+every result is within its bound
+
+ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+test gpu_trap_child ... ignored
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... doppler llvm: least bound Y proves abs = 1.812889e-13 (refused at abs = 1.780569e-13), Gappa proves it
+doppler ptx: least bound Y proves abs = 1.780569e-13 (refused at abs = 1.748825e-13), Gappa proves it
+rigid llvm: least bound Y proves abs = 3.586638e-13 (refused at abs = 3.522695e-13), Gappa proves it
+rigid ptx: least bound Y proves abs = 3.337625e-13 (refused at abs = 3.278121e-13), Gappa proves it
+poly32 llvm: least bound Y proves abs = 1.263463e-6 (refused at abs = 1.240938e-6), Gappa proves it
+poly32 ptx: least bound Y proves abs = 1.263463e-6 (refused at abs = 1.240938e-6), Gappa proves it
+ratio32 llvm: least bound Y proves abs = 6.611690e-7 (refused at abs = 6.493816e-7), Gappa proves it
+ratio32 ptx: least bound Y proves abs = 5.327979e-6 (refused at abs = 5.232991e-6), Gappa proves it
+mixed llvm: least bound Y proves abs = 1.473050e-6 (refused at abs = 1.446788e-6), Gappa proves it
+mixed ptx: least bound Y proves abs = 7.708458e-7 (refused at abs = 7.571030e-7), Gappa proves it
+relfma llvm: least bound Y proves rel = 2.016915e-16 (refused at rel = 1.980957e-16), Gappa proves it
+relfma ptx: least bound Y proves rel = 1.154782e-16 (refused at rel = 1.134194e-16), Gappa proves it
+tiny32 llvm: least bound Y proves abs = 7.104974e-46 (refused at abs = 6.978306e-46), Gappa proves it
+tiny32 ptx: least bound Y proves abs = 7.104974e-46 (refused at abs = 6.978306e-46), Gappa proves it
+tiny64 llvm: least bound Y proves abs = 1.000000e-323 (refused at abs = 9.821719e-324), Gappa proves it
+tiny64 ptx: least bound Y proves abs = 1.000000e-323 (refused at abs = 9.821719e-324), Gappa proves it
+chain llvm: least bound Y proves abs = 1.145098e-16 (refused at abs = 1.124683e-16), Gappa proves it
+chain ptx: least bound Y proves abs = 1.124683e-16 (refused at abs = 1.104632e-16), Gappa proves it
+tinydiv32 llvm: least bound Y proves abs = 7.037323e-46 (refused at abs = 6.911861e-46), Gappa proves it
+tinydiv32 ptx: least bound Y proves abs = 4.252629e-45 (refused at abs = 4.176813e-45), Gappa proves it
+ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 58.53s
+

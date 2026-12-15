@@ -335,6 +335,10 @@ pub struct LlvmEmitter {
     pub emit_errors: Vec<String>,
     /// One line per `@ZeroDrift` binding: what was chosen, and on what basis.
     pub drift_report: Vec<String>,
+    /// One line per function whose `@error_bound` was proved.
+    pub error_bound_report: Vec<String>,
+    /// A function with `@error_bound` was emitted: its helpers are needed.
+    needs_error_bound: bool,
     /// One entry per exact `vpdpwssd` GEMM this compilation SUBSTITUTED.
     ///
     /// The certificate is only meaningful where a kernel was actually swapped
@@ -804,6 +808,44 @@ const VEC_TBAA_ELEM: &str = ", !tbaa !90005";
 /// What stops a program at an integer `/` or `%` by 0, the least value of a
 /// signed type divided by -1, and a shift by an amount outside 0 to the
 /// width - 1 (`emit_int_op_guard`).
+/// The helpers of functions with `@error_bound`: the floating-point
+/// environment check (MXCSR's flush-to-zero, denormals-are-zero and rounding
+/// bits, mask 0xE040) and the stop for an argument outside its `@bounds`.
+const EB_HELPERS: &str = "
+define internal void @__y_eb_check_fpenv(i32 %line) alwaysinline #0 {
+entry:
+  %m = alloca i32, align 4
+  call void @llvm.x86.sse.stmxcsr(ptr %m)
+  %v = load volatile i32, ptr %m, align 4
+  %b = and i32 %v, 57408
+  %bad = icmp ne i32 %b, 0
+  br i1 %bad, label %stop, label %ok
+stop:
+  call void @__y_eb_fpenv_stop(i32 %line, i32 %v)
+  unreachable
+ok:
+  ret void
+}
+
+define internal void @__y_eb_fpenv_stop(i32 %line, i32 %m) cold noreturn noinline {
+entry:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_eb_fpenv, i32 %line, i32 %m)
+  call void @exit(i32 1)
+  unreachable
+}
+
+define internal void @__y_eb_bounds_fail(i32 %line, i32 %k) cold noreturn noinline {
+entry:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_eb_bounds, i32 %line, i32 %k)
+  call void @exit(i32 1)
+  unreachable
+}
+";
+
+const EB_FPENV_MESSAGE: &str = "Y: line %d: the CPU's floating-point control register (MXCSR %#x) flushes subnormal numbers to zero or rounds other than to nearest, so the proved @error_bound would not hold\n";
+
+const EB_BOUNDS_MESSAGE: &str = "Y: line %d: argument %d is outside its parameter's @bounds, or is NaN, where the @error_bound is not proved\n";
+
 const ARITH_HELPERS: &str = "
 define internal void @__y_div_zero(i32 %line) cold noreturn noinline {
 entry:
@@ -1026,6 +1068,8 @@ impl LlvmEmitter {
             drift_costs: crate::zero_drift::CostTable::new(),
             emit_errors: Vec::new(),
             drift_report: Vec::new(),
+            error_bound_report: Vec::new(),
+            needs_error_bound: false,
             exact_gemm_certificates: Vec::new(),
             current_load_hint: None,
             called_functions: Vec::new(),
@@ -2904,6 +2948,21 @@ impl LlvmEmitter {
             self.output.push_str(IO_HELPERS);
         }
         self.iv_finish_module();
+        if self.needs_error_bound {
+            for (global, text) in [(".y_eb_fpenv", EB_FPENV_MESSAGE), (".y_eb_bounds", EB_BOUNDS_MESSAGE)] {
+                writeln!(
+                    self.output,
+                    "@{global} = private unnamed_addr constant [{} x i8] c\"{}\\00\"",
+                    text.len() + 1,
+                    crate::cpu_gemm::llvm_escape(text)
+                )
+                .unwrap();
+            }
+            if !self.output.contains("declare void @llvm.x86.sse.stmxcsr(") {
+                self.output.push_str("declare void @llvm.x86.sse.stmxcsr(ptr)\n");
+            }
+            self.output.push_str(EB_HELPERS);
+        }
         if self.needs_fflush && !self.output.contains("declare i32 @fflush(") {
             self.wln("declare i32 @fflush(ptr)");
         }
@@ -4181,6 +4240,7 @@ impl LlvmEmitter {
     }
 
     fn emit_func(&mut self, f: &FuncDecl) {
+        let source = f;
         // Every binding gets a name - and so a slot - of its own: this backend
         // keeps one slot per name per function, and without the renaming a
         // nested or repeated `let` wrote the slot of the binding it shadows
@@ -4299,6 +4359,7 @@ impl LlvmEmitter {
         // type checker saw - this module's - may reach the function.
         let elems_param = f.params.iter().any(|p| p.vec_facts.as_ref().is_some_and(|v| v.elems.is_some()));
         let linkage = if (self.local_linkage || elems_param) && func_name != "ysu_main" { "internal " } else { "" };
+        let fn_start = self.output.len();
         writeln!(
             &mut self.output,
             "define {}{} @{}({}) #0 {{",
@@ -4323,6 +4384,7 @@ impl LlvmEmitter {
         self.emit_alloca_for_block(&f.body);
 
         self.emit_param_fact_checks(f, &func_name, !linkage.is_empty());
+        self.emit_error_bound_entry(source);
 
         let iv_entry = self.output.len();
         self.emit_block_body(&f.body, &ret_type);
@@ -4361,6 +4423,55 @@ impl LlvmEmitter {
         self.wln("");
         self.iv_finish_function(iv_entry, f.span.line);
         self.in_ptx_emit = prev_ptx;
+        if source.error_bound.is_some() && self.current_impl_target.is_none() {
+            let text = self.output[fn_start..].to_string();
+            match crate::error_bound::check(source, crate::error_bound::Backend::Llvm, &text) {
+                Ok(p) => self.error_bound_report.push(p.report()),
+                Err(e) => self.emit_errors.push(e),
+            }
+        }
+    }
+
+    /// On entry to a function with `@error_bound`: the floating-point
+    /// environment the proof assumes (round to nearest, no flushing of
+    /// subnormals), and each float parameter inside its `@bounds` (a NaN is
+    /// outside), or the program stops naming the line.
+    fn emit_error_bound_entry(&mut self, f: &FuncDecl) {
+        use crate::error_bound::Prec;
+        if f.error_bound.is_none() {
+            return;
+        }
+        let params = match crate::error_bound::parameters(f) {
+            Ok(p) => p,
+            Err(e) => {
+                self.emit_errors.push(e);
+                return;
+            }
+        };
+        self.needs_error_bound = true;
+        writeln!(&mut self.output, "  call void @__y_eb_check_fpenv(i32 {})", f.span.line).unwrap();
+        for (k, (name, prec, lo, hi)) in params.iter().enumerate() {
+            let Some((flo, fhi)) = crate::error_bound::float_bounds(*prec, lo, hi) else {
+                self.emit_errors.push(format!("Line {}: the `@bounds({lo}, {hi})` of `{name}` holds no {:?}", f.span.line, prec));
+                return;
+            };
+            let t = if *prec == Prec::F32 { "float" } else { "double" };
+            let line = f.params.iter().find(|p| &p.name == name).map_or(f.span.line, |p| p.span.line);
+            let a = self.fresh_tmp();
+            writeln!(&mut self.output, "  {} = fcmp oge {} %{}.arg, 0x{:016X}", a, t, name, flo.to_bits()).unwrap();
+            let b = self.fresh_tmp();
+            writeln!(&mut self.output, "  {} = fcmp ole {} %{}.arg, 0x{:016X}", b, t, name, fhi.to_bits()).unwrap();
+            let ok = self.fresh_tmp();
+            writeln!(&mut self.output, "  {} = and i1 {}, {}", ok, a, b).unwrap();
+            let in_l = self.fresh_label("eb_in");
+            let out_l = self.fresh_label("eb_out");
+            writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", ok, in_l, out_l).unwrap();
+            writeln!(&mut self.output, "{}:", out_l).unwrap();
+            writeln!(&mut self.output, "  call void @__y_eb_bounds_fail(i32 {}, i32 {})", line, k + 1).unwrap();
+            writeln!(&mut self.output, "  unreachable").unwrap();
+            writeln!(&mut self.output, "{}:", in_l).unwrap();
+        }
+        self.block_terminated = false;
     }
 
     fn emit_alloca_for_block(&mut self, block: &Block) {

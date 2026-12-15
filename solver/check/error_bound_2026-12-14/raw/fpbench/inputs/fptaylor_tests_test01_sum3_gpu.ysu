@@ -1,0 +1,14 @@
+@error_bound(abs = __E__)
+fn fptaylor_tests_test01_sum3(@bounds(1, 2) x0: F32, @bounds(1, 2) x1: F32, @bounds(1, 2) x2: F32) -> F32 {
+    let p0: F32 = ((x0 + x1) - x2);
+    let p1: F32 = ((x1 + x2) - x0);
+    let p2: F32 = ((x2 + x0) - x1);
+    return ((p0 + p1) + p2);
+}
+kernel k_fptaylor_tests_test01_sum3(A: GlobalMemory<F32>, O: GlobalMemory<F32>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = fptaylor_tests_test01_sum3(A[3 * i + 0], A[3 * i + 1], A[3 * i + 2]);
+    }
+}
+fn main() {}

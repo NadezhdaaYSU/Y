@@ -1,0 +1,4 @@
+Variables
+  float64 z in [0, 999];
+Expressions
+  fptaylor_extra_nonlin1 rnd64= (z / (z + 1));

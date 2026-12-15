@@ -1,0 +1,11 @@
+@error_bound(abs = __E__)
+fn rosa_sineorder3(@bounds(-2, 2) x: F64) -> F64 {
+    return ((0.954929658551372 * x) - (0.12900613773279798 * ((x * x) * x)));
+}
+kernel k_rosa_sineorder3(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = rosa_sineorder3(A[1 * i + 0]);
+    }
+}
+fn main() {}

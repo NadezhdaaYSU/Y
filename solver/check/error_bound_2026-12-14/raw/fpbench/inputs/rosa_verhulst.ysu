@@ -1,0 +1,9 @@
+@error_bound(abs = __E__)
+fn rosa_verhulst(@bounds(0.1, 0.3) x: F64) -> F64 {
+    let r: F64 = 4.0;
+    let K: F64 = 1.11;
+    return ((r * x) / (1.0 + (x / K)));
+}
+fn main() -> I32 {
+    return 0;
+}

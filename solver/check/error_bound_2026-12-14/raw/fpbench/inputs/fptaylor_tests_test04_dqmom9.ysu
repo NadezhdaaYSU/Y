@@ -1,0 +1,10 @@
+@error_bound(abs = __E__)
+fn fptaylor_tests_test04_dqmom9(@bounds(-1, 1) m0: F64, @bounds(-1, 1) m1: F64, @bounds(-1, 1) m2: F64, @bounds(0.00001, 1) w0: F64, @bounds(0.00001, 1) w1: F64, @bounds(0.00001, 1) w2: F64, @bounds(0.00001, 1) a0: F64, @bounds(0.00001, 1) a1: F64, @bounds(0.00001, 1) a2: F64) -> F64 {
+    let v2: F64 = ((w2 * (0.0 - m2)) * ((-3.0) * ((1.0 * (a2 / w2)) * (a2 / w2))));
+    let v1: F64 = ((w1 * (0.0 - m1)) * ((-3.0) * ((1.0 * (a1 / w1)) * (a1 / w1))));
+    let v0: F64 = ((w0 * (0.0 - m0)) * ((-3.0) * ((1.0 * (a0 / w0)) * (a0 / w0))));
+    return (0.0 + ((v0 * 1.0) + ((v1 * 1.0) + ((v2 * 1.0) + 0.0))));
+}
+fn main() -> I32 {
+    return 0;
+}

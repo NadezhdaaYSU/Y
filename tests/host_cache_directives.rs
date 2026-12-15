@@ -166,7 +166,19 @@ enum Class {
     /// It must run the control (its exit status is `main`'s result) and refuse
     /// the policy by name.
     Jit,
+    /// `--emit-gappa` selects no backend: it builds with the default LLVM
+    /// backend and also writes the Gappa script of each proved
+    /// `@error_bound`, and it refuses a program with none. Checked on the
+    /// scalar programs with an `@error_bound` function added: the control
+    /// must build, return 9 and write its script, and the policy must be
+    /// refused by name.
+    AddsGappa,
 }
+
+/// A function with a proved `@error_bound`, for `--emit-gappa`, which refuses
+/// a program without one. Its script is `<program>.ef.llvm.g`.
+const ERROR_BOUND_FN: &str =
+    "@error_bound(abs = 1e-12)\nfn ef(@bounds(-1, 1) x: F64) -> F64 {\n    let y: F64 = x * x;\n    return y + 1.0;\n}\n";
 
 fn classify(flag: &str) -> Option<Class> {
     match flag {
@@ -182,6 +194,7 @@ fn classify(flag: &str) -> Option<Class> {
         "--emit-attention-ptx" | "--emit-verifier" => Some(Class::NoSource),
         "--emit-guarantees" => Some(Class::NoCode),
         "--target=jit" => Some(Class::Jit),
+        "--emit-gappa" => Some(Class::AddsGappa),
         _ => None,
     }
 }
@@ -293,6 +306,21 @@ fn every_backend_honours_or_refuses_a_cache_policy() {
                 assert!(
                     code != Some(9) && code != Some(0) && names_the_refusal(&out),
                     "{shown} ran `@cache_policy` or refused it without naming it:\n{out}"
+                );
+                refused += 1;
+            }
+            Class::AddsGappa => {
+                let with_bound = |policy: bool| format!("{}\n{ERROR_BOUND_FN}", scalar_program(flag, policy));
+                let (ok, out) = compile(&d, "ctl", &with_bound(false), flag);
+                assert!(ok, "{shown} must compile the control program, or a refusal below says nothing:\n{out}");
+                let ran = Command::new(d.join("ctl.out")).status().expect("run the control");
+                assert_eq!(ran.code(), Some(9), "{shown}: the control returns sq(3)");
+                assert!(d.join("ctl.ef.llvm.g").is_file(), "{shown} built the control and wrote no Gappa script:\n{out}");
+                let (ok, out) = compile(&d, "pol", &with_bound(true), flag);
+                assert!(
+                    !ok && names_the_refusal(&out),
+                    "{shown} builds with the default backend, which has no cache-policy lowering, \
+                     so it must refuse the directive by name:\n{out}"
                 );
                 refused += 1;
             }

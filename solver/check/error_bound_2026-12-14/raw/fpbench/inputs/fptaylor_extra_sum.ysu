@@ -1,0 +1,10 @@
+@error_bound(abs = __E__)
+fn fptaylor_extra_sum(@bounds(1, 2) x0: F64, @bounds(1, 2) x1: F64, @bounds(1, 2) x2: F64) -> F64 {
+    let p0: F64 = ((x0 + x1) - x2);
+    let p1: F64 = ((x1 + x2) - x0);
+    let p2: F64 = ((x2 + x0) - x1);
+    return ((p0 + p1) + p2);
+}
+fn main() -> I32 {
+    return 0;
+}

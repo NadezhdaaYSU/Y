@@ -1,0 +1,12 @@
+@error_bound(abs = __E__)
+fn rosa_jetengine(@bounds(-5, 5) x1: F64, @bounds(-20, 5) x2: F64) -> F64 {
+    let t: F64 = ((((3.0 * x1) * x1) + (2.0 * x2)) - x1);
+    let t_: F64 = ((((3.0 * x1) * x1) - (2.0 * x2)) - x1);
+    let d: F64 = ((x1 * x1) + 1.0);
+    let s: F64 = (t / d);
+    let s_: F64 = (t_ / d);
+    return (x1 + (((((((((2.0 * x1) * s) * (s - 3.0)) + ((x1 * x1) * ((4.0 * s) - 6.0))) * d) + (((3.0 * x1) * x1) * s)) + ((x1 * x1) * x1)) + x1) + (3.0 * s_)));
+}
+fn main() -> I32 {
+    return 0;
+}

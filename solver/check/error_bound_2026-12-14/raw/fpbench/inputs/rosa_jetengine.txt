@@ -1,0 +1,11 @@
+Variables
+  float64 x1 in [-5, 5];
+  float64 x2 in [-20, 5];
+Definitions
+  t rnd64= ((((3 * x1) * x1) + (2 * x2)) - x1);
+  t_ rnd64= ((((3 * x1) * x1) - (2 * x2)) - x1);
+  d rnd64= ((x1 * x1) + 1);
+  s rnd64= (t / d);
+  s_ rnd64= (t_ / d);
+Expressions
+  rosa_jetengine rnd64= (x1 + (((((((((2 * x1) * s) * (s - 3)) + ((x1 * x1) * ((4 * s) - 6))) * d) + (((3 * x1) * x1) * s)) + ((x1 * x1) * x1)) + x1) + (3 * s_)));

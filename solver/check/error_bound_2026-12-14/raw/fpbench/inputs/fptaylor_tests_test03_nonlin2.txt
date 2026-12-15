@@ -1,0 +1,5 @@
+Variables
+  float64 x in [0, 1];
+  float64 y in [-1, -0.1];
+Expressions
+  fptaylor_tests_test03_nonlin2 rnd64= ((x + y) / (x - y));

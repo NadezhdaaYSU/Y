@@ -1,0 +1,12 @@
+@error_bound(abs = __E__)
+fn rosa_doppler1(@bounds(-100, 100) u: F64, @bounds(20, 20000) v: F64, @bounds(-30, 50) T: F64) -> F64 {
+    let t1: F64 = (331.4 + (0.6 * T));
+    return (((-t1) * v) / ((t1 + u) * (t1 + u)));
+}
+kernel k_rosa_doppler1(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = rosa_doppler1(A[3 * i + 0], A[3 * i + 1], A[3 * i + 2]);
+    }
+}
+fn main() {}

@@ -1,0 +1,7 @@
+@error_bound(abs = __E__)
+fn daisy_matrixdeterminant(@bounds(-10, 10) a: F64, @bounds(-10, 10) b: F64, @bounds(-10, 10) c: F64, @bounds(-10, 10) d: F64, @bounds(-10, 10) e: F64, @bounds(-10, 10) f: F64, @bounds(-10, 10) g: F64, @bounds(-10, 10) h: F64, @bounds(-10, 10) i: F64) -> F64 {
+    return (((((a * e) * i) + ((b * f) * g)) + ((c * d) * h)) - ((((c * e) * g) + ((b * d) * i)) + ((a * f) * h)));
+}
+fn main() -> I32 {
+    return 0;
+}

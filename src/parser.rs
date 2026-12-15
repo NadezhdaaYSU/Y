@@ -38,6 +38,13 @@ pub struct Parser {
     /// was involved — a generative fuzzer over the surface syntax reaches the
     /// front end as well.
     no_struct_literal: bool,
+    /// A parsed `@error_bound`, waiting for the `fn` it precedes.
+    pending_error_bound: Option<ErrorBoundAttr>,
+    /// While a function with `@error_bound` is parsed: each float literal's
+    /// line, column and text.
+    recorded_literals: Option<Vec<(usize, usize, String)>>,
+    /// How many `module { ... }` bodies enclose the item being parsed.
+    module_depth: usize,
 }
 
 impl Parser {
@@ -46,7 +53,69 @@ impl Parser {
             tokens,
             pos: 0,
             no_struct_literal: false,
+            pending_error_bound: None,
+            recorded_literals: None,
+            module_depth: 0,
         }
+    }
+
+    /// `@error_bound(abs = E, rel = R)`, either part or both, after the
+    /// `@error_bound` token. `E` and `R` are decimals with an optional
+    /// exponent (`1e-15`, `2.5E-3`), which the lexer reads as several tokens;
+    /// they are joined when they touch.
+    fn parse_error_bound_attr(&mut self) -> Result<ErrorBoundAttr, String> {
+        let at = self.advance_and_take();
+        let line = at.line;
+        let usage = "write `@error_bound(abs = E)`, `@error_bound(rel = R)` or \
+                     `@error_bound(abs = E, rel = R)`, with E and R numbers such as 1e-12 or 0.001";
+        if self.module_depth > 0 {
+            return Err(format!(
+                "Line {line}: `@error_bound` is inside a module; write the function at the top level"
+            ));
+        }
+        self.expect(TokenKind::LParen, "'(' after @error_bound")?;
+        let (mut abs, mut rel) = (None, None);
+        loop {
+            let key = self.peek().clone();
+            let which = match &key.kind {
+                TokenKind::Ident(k) if k == "abs" || k == "rel" => k.clone(),
+                _ => return Err(format!("Line {}: `@error_bound` takes `abs = E` and `rel = R`; {usage}", key.line)),
+            };
+            self.advance();
+            self.expect(TokenKind::Assign, "'=' after `abs` or `rel` in @error_bound")?;
+            // The tokens of one number: they touch, on one line.
+            let first = self.peek().clone();
+            let mut text = String::new();
+            let mut end = (first.line, first.col);
+            while !self.check(TokenKind::Eof) {
+                let t = self.peek().clone();
+                if (t.line, t.col) != end || matches!(t.kind, TokenKind::Comma | TokenKind::RParen) {
+                    break;
+                }
+                text.push_str(&t.lexeme);
+                end = (t.line, t.col + t.lexeme.chars().count());
+                self.advance();
+            }
+            if text.starts_with('-') {
+                return Err(format!("Line {}: `{which} = {text}`: the bound must be above 0", first.line));
+            }
+            let value = crate::error_bound::plain_decimal(&text).ok_or_else(|| {
+                format!("Line {}: `{which} = {text}` is not a number; {usage}", first.line)
+            })?;
+            if crate::prove::decimal_cmp(&value, "0") != std::cmp::Ordering::Greater {
+                return Err(format!("Line {}: `{which} = {text}`: the bound must be above 0", first.line));
+            }
+            let slot = if which == "abs" { &mut abs } else { &mut rel };
+            if slot.is_some() {
+                return Err(format!("Line {}: `{which}` is given twice in @error_bound", key.line));
+            }
+            *slot = Some(value);
+            if !self.match_token(TokenKind::Comma) {
+                break;
+            }
+        }
+        self.expect(TokenKind::RParen, "')' after @error_bound")?;
+        Ok(ErrorBoundAttr { abs, rel, literals: Vec::new(), bounds: Vec::new(), span: Span { line, col: at.col } })
     }
 
     /// Parse an expression that is immediately followed by a block, so a `{`
@@ -308,6 +377,7 @@ impl Parser {
             let e = self.parse_enum_decl()?;
             Ok(Item::Enum(e))
         } else if self.check(TokenKind::AtPtxEmit)
+            || self.check(TokenKind::AtErrorBound)
             || self.check(TokenKind::AtSafe)
             || self.check(TokenKind::AtZkSafe)
             || self.check(TokenKind::AtZkAllowUnconstrained)
@@ -323,8 +393,16 @@ impl Parser {
             let mut is_ghost = false;
             let mut is_hdl_emit = false;
             let mut tile = None;
+            let mut error_bound = None;
             loop {
-                if self.match_token(TokenKind::AtPtxEmit) {
+                if self.check(TokenKind::AtErrorBound) {
+                    let line = self.peek().line;
+                    let a = self.parse_error_bound_attr()?;
+                    if error_bound.is_some() {
+                        return Err(format!("Line {line}: `@error_bound` is given twice"));
+                    }
+                    error_bound = Some(a);
+                } else if self.match_token(TokenKind::AtPtxEmit) {
                     is_ptx = true;
                 } else if self.match_token(TokenKind::AtSafe) {
                     is_safe = true;
@@ -369,9 +447,20 @@ impl Parser {
                     self.peek().line
                 ));
             }
+            if let Some(a) = &error_bound {
+                if !self.check(TokenKind::Fn) {
+                    return Err(format!(
+                        "Line {}: `@error_bound` applies to a `fn`; it is followed here by something else",
+                        a.span.line
+                    ));
+                }
+            }
             self.expect(TokenKind::Fn, "'fn' after function attributes")?;
-            let f = self.parse_func_decl(is_safe, is_zk_safe, is_zk_allow_unconstrained, is_ptx, is_ghost, is_hdl_emit, tile)?;
-            Ok(Item::Func(f))
+            self.pending_error_bound = error_bound;
+            let f = self.parse_func_decl(is_safe, is_zk_safe, is_zk_allow_unconstrained, is_ptx, is_ghost, is_hdl_emit, tile);
+            self.pending_error_bound = None;
+            self.recorded_literals = None;
+            Ok(Item::Func(f?))
         } else if self.match_token(TokenKind::Fn) {
             let f = self.parse_func_decl(true, false, false, false, false, false, None)?;
             Ok(Item::Func(f))
@@ -751,6 +840,11 @@ impl Parser {
                     is_ghost = true;
                 } else if self.match_token(TokenKind::AtHdlEmit) {
                     is_hdl_emit = true;
+                } else if self.check(TokenKind::AtErrorBound) {
+                    return Err(format!(
+                        "Line {}: `@error_bound` applies to a top-level `fn`, not a method",
+                        self.peek().line
+                    ));
                 } else if self.match_token(TokenKind::AtDivergenceUniform) {
                     // consumed — uniformity is tracked elsewhere
                 } else if self.match_token(TokenKind::AtTile) {
@@ -803,6 +897,10 @@ impl Parser {
             line: name_tok.line,
             col: name_tok.col,
         };
+        let mut error_bound = self.pending_error_bound.take();
+        if error_bound.is_some() {
+            self.recorded_literals = Some(Vec::new());
+        }
 
         self.expect(TokenKind::LParen, "'('")?;
         let mut params = Vec::new();
@@ -837,6 +935,14 @@ impl Parser {
             };
             self.expect(TokenKind::Colon, "':'")?;
             let ty = self.parse_type()?;
+            // A float parameter's `@bounds` belongs to the error bound.
+            if let Some(a) = &mut error_bound {
+                if matches!(&ty, Type::Primitive(n, _) | Type::Ident(n, _) if n == "F32" || n == "F64") {
+                    if let Some(b) = p_bounds.take() {
+                        a.bounds.push((p_name.clone(), b));
+                    }
+                }
+            }
             params.push(Param {
                 name: p_name,
                 ty,
@@ -859,6 +965,9 @@ impl Parser {
         }
 
         let body = self.parse_block()?;
+        if let Some(a) = &mut error_bound {
+            a.literals = self.recorded_literals.take().unwrap_or_default();
+        }
         Ok(FuncDecl {
             name,
             is_safe,
@@ -871,6 +980,7 @@ impl Parser {
             ret_ty,
             body,
             tile,
+            error_bound,
             span,
         })
     }
@@ -2233,6 +2343,9 @@ impl Parser {
             }
             TokenKind::FloatLit(v) => {
                 self.advance();
+                if let Some(r) = &mut self.recorded_literals {
+                    r.push((tok.line, tok.col, tok.lexeme.clone()));
+                }
                 Ok(Expr::FloatLit(*v, span, crate::interval::decimal_cmp_f64(&tok.lexeme, *v)))
             }
             TokenKind::StringLit(s) => {
@@ -2743,9 +2856,17 @@ impl Parser {
         
         self.expect(TokenKind::LBrace, "'{' after module name")?;
         let mut items = Vec::new();
+        self.module_depth += 1;
         while !self.check(TokenKind::RBrace) && !self.check(TokenKind::Eof) {
-            items.push(self.parse_item()?);
+            match self.parse_item() {
+                Ok(item) => items.push(item),
+                Err(e) => {
+                    self.module_depth -= 1;
+                    return Err(e);
+                }
+            }
         }
+        self.module_depth -= 1;
         self.expect(TokenKind::RBrace, "'}' to end module body")?;
         
         Ok(ModuleDecl {

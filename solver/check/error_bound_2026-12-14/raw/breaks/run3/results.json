@@ -1,0 +1,167 @@
+[
+ {
+  "id": "M4",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "F64's subnormal term halved (2^-1076)",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 61.4
+ },
+ {
+  "id": "M7",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "`*` drops the second-order e_a e_b",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "error_bound::tests::each_error_formula_covers_its_worst_case_operands"
+   ]
+  },
+  "caught": true,
+  "seconds": 59.8
+ },
+ {
+  "id": "M13",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "`/`'s divisor room |b| + e_b, not |b| - e_b",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "error_bound::tests::each_error_formula_covers_its_worst_case_operands"
+   ]
+  },
+  "caught": true,
+  "seconds": 65.5
+ },
+ {
+  "id": "M20",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "a rounding's relative term from |v|, not |v| + p (second order)",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "error_bound::tests::each_error_formula_covers_its_worst_case_operands"
+   ]
+  },
+  "caught": true,
+  "seconds": 60.5
+ },
+ {
+  "id": "R8",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "same: an operation's precision not compared",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 59.7
+ },
+ {
+  "id": "R11",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: the checks not required before the body (the end marker still requires them)",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 59.1
+ },
+ {
+  "id": "R15",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: one check's predicate may guard two traps",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 59.6
+ },
+ {
+  "id": "B9",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a bound proved once per call, not once per function",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 46.5
+ },
+ {
+  "id": "F11",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "the prover may use the GPU (its default)",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 60.3
+ }
+]

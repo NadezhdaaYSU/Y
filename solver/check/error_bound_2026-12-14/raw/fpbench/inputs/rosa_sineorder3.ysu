@@ -1,0 +1,7 @@
+@error_bound(abs = __E__)
+fn rosa_sineorder3(@bounds(-2, 2) x: F64) -> F64 {
+    return ((0.954929658551372 * x) - (0.12900613773279798 * ((x * x) * x)));
+}
+fn main() -> I32 {
+    return 0;
+}

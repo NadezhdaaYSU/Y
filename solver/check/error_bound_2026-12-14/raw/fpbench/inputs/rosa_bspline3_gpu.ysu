@@ -1,0 +1,11 @@
+@error_bound(abs = __E__)
+fn rosa_bspline3(@bounds(0, 1) u: F64) -> F64 {
+    return ((-((u * u) * u)) / 6.0);
+}
+kernel k_rosa_bspline3(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = rosa_bspline3(A[1 * i + 0]);
+    }
+}
+fn main() {}

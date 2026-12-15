@@ -1,0 +1,69 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/rosa_turbine2.txt
+Processing: rosa_turbine2
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64((rnd64(6) * rnd64(v))) - rnd64((rnd64((rnd64((rnd64((1/2)) * rnd64(v))) * rnd64((rnd64((rnd64((rnd64(w) * rnd64(w))) * rnd64(r))) * rnd64(r))))) / rnd64((rnd64(1) - rnd64(v))))))) - rnd64((5/2))))
+
+Conservative bound: [-29.436989, 80.993000]
+
+Simplified rounding: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((6 * v)) - rnd64((rnd64((rnd[64,ne,1.00,0,-1022](((1/2) * v)) * rnd64((rnd64((rnd64((w * w)) * r)) * r)))) / rnd[64,ne,1.00,-53,0]((1 - v)))))) - (5/2)))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = (((6 * v) - ((((1/2) * v) * (((w * w) * r) * r)) * (1 / (1 - v)))) - (5/2))
+-1: exp = -53: (1602598703152981/9903520314283042199192993792)
+-1: exp = -1022: (-(((1 / (1 - v)) * ((((w * w) * r) * r) * 1))))
+1: exp = -53: floor_power2(((6 * v) + 0))
+2: exp = -53: (-(((1 / (1 - v)) * (((1/2) * v) * (r * (r * floor_power2(((w * w) + 0))))))))
+3: exp = -53: (-(((1 / (1 - v)) * (((1/2) * v) * (r * floor_power2((((w * w) * r) + interval(-4.32986979603811139512e-16, 4.32986979603811139512e-16))))))))
+4: exp = -53: (-(((1 / (1 - v)) * (((1/2) * v) * floor_power2(((((w * w) * r) * r) + interval(-6.84119427774021668468e-15, 6.84119427774021668468e-15)))))))
+5: exp = -53: (-(((1 / (1 - v)) * floor_power2(((((1/2) * v) * (((w * w) * r) * r)) + interval(-2.33862929022166173926e-14, 2.33862929022166173926e-14))))))
+6: exp = -53: (-(((((1/2) * v) * (((w * w) * r) * r)) * (-((floor_power2(((1 - v) + 0)) / ((1 - v) * (1 - v))))))))
+7: exp = -53: (-(floor_power2((((((1/2) * v) * (((w * w) * r) * r)) * (1 / (1 - v))) + interval(-5.25918624888916036490e-14, 5.25918624888916036490e-14)))))
+8: exp = -53: floor_power2((((6 * v) - ((((1/2) * v) * (((w * w) * r) * r)) * (1 / (1 - v)))) + interval(-6.14736466858928622832e-14, 6.14736466858928622832e-14)))
+9: exp = -53: floor_power2(((((6 * v) - ((((1/2) * v) * (((w * w) * r) * r)) * (1 / (1 - v)))) - (5/2)) + interval(-6.85790740434938641419e-14, 6.85790740434938641419e-14)))
+
+Corresponding original subexpressions:
+1: rnd64((6 * v))
+2: rnd64((w * w))
+3: rnd64((rnd64((w * w)) * r))
+4: rnd64((rnd64((rnd64((w * w)) * r)) * r))
+5: rnd64((rnd[64,ne,1.00,0,-1022](((1/2) * v)) * rnd64((rnd64((rnd64((w * w)) * r)) * r))))
+6: rnd[64,ne,1.00,-53,0]((1 - v))
+7: rnd64((rnd64((rnd[64,ne,1.00,0,-1022](((1/2) * v)) * rnd64((rnd64((rnd64((w * w)) * r)) * r)))) / rnd[64,ne,1.00,-53,0]((1 - v))))
+8: rnd[64,ne,1.00,-53,0]((rnd64((6 * v)) - rnd64((rnd64((rnd[64,ne,1.00,0,-1022](((1/2) * v)) * rnd64((rnd64((rnd64((w * w)) * r)) * r)))) / rnd[64,ne,1.00,-53,0]((1 - v))))))
+9: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd64((6 * v)) - rnd64((rnd64((rnd[64,ne,1.00,0,-1022](((1/2) * v)) * rnd64((rnd64((rnd64((w * w)) * r)) * r)))) / rnd[64,ne,1.00,-53,0]((1 - v)))))) - (5/2)))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 1.618211e-13 (low = 1.618211e-13, subopt = 0.0%)
+Selected optimization method: bb
+-1: exp = -1022: 3.790800e+01 (low = 3.790800e+01, subopt = 0.0%)
+
+Solving the exact optimization problem
+Selected optimization method: bb
+exact bound (exp = -53): 1.125010e+02 (low = 1.116793e+02, subopt = 0.7%)
+total2: 1.796575e-29 (low = 1.796575e-29, subopt = 0.0%)
+exact total: 1.249012e-14 (low = 1.239889e-14, subopt = 0.7%)
+
+Elapsed time: 0.19990
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: rosa_turbine2
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 1.239889e-14 (0x1.beb79a1cc2708p-47) (suboptimality = 0.7%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 1.249012e-14 (0x1.c200fdc8d2d17p-47)
+
+Elapsed time: 0.20
+
+

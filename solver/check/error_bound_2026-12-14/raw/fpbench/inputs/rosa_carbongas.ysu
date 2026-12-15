@@ -1,0 +1,13 @@
+@error_bound(abs = __E__)
+fn rosa_carbongas(@bounds(0.1, 0.5) v: F64) -> F64 {
+    let p: F64 = 35000000.0;
+    let a: F64 = 0.401;
+    let b: F64 = 0.0000427;
+    let t: F64 = 300.0;
+    let n: F64 = 1000.0;
+    let k: F64 = 0.000000000000000000000013806503;
+    return (((p + ((a * (n / v)) * (n / v))) * (v - (n * b))) - ((k * n) * t));
+}
+fn main() -> I32 {
+    return 0;
+}

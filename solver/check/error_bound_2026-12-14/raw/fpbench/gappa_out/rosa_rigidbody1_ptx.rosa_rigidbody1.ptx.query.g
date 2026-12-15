@@ -1,0 +1,27 @@
+# @error_bound on `rosa_rigidbody1` (line 2), the PTX backend.
+# n_k: what instruction k computes, as Y's error model reads the emitted code;
+# m_k: its exact value (each literal the decimal written). Gappa's formats
+# have no largest value: Y proves separately that no result overflows.
+@r64 = float<ieee_64, ne>;
+@r32 = float<ieee_32, ne>;
+x0 = r64(in_x1);  # parameter `x1`, an F64
+x1 = r64(in_x2);  # parameter `x2`, an F64
+x2 = r64(in_x3);  # parameter `x3`, an F64
+n3 = 1b1;
+n4 = r64(n3 * x1);
+m4 = n3 * x1;
+n5 = r64(x0 * x1);
+m5 = x0 * x1;
+n6 = -n5;
+m6 = -m5;
+n7 = -n4;
+m7 = -m4;
+n8 = r64(n7 * x2 + n6);
+m8 = m7 * x2 + m6;
+n9 = r64(n8 - x0);
+m9 = m8 - x0;
+n10 = r64(n9 - x2);
+m10 = m9 - x2;
+{ x0 in [-15, 15] /\ x1 in [-15, 15] /\ x2 in [-15, 15] ->
+  n10 - m10 in ? }
+$ x2 in 16, x1 in 16, x0 in 16;

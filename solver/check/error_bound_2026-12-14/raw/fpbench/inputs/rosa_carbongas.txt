@@ -1,0 +1,11 @@
+Variables
+  float64 v in [0.1, 0.5];
+Definitions
+  p rnd64= 35000000;
+  a rnd64= 0.401;
+  b rnd64= 0.0000427;
+  t rnd64= 300;
+  n rnd64= 1000;
+  k rnd64= 0.000000000000000000000013806503;
+Expressions
+  rosa_carbongas rnd64= (((p + ((a * (n / v)) * (n / v))) * (v - (n * b))) - ((k * n) * t));

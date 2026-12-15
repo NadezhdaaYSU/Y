@@ -58,6 +58,26 @@ pub struct FuncDecl {
     pub ret_ty: Option<Type>,
     pub body: Block,
     pub tile: Option<TileAttr>,
+    /// `@error_bound(abs = E, rel = R)`: a bound on the rounding error,
+    /// proved for each backend's code (`crate::error_bound`).
+    pub error_bound: Option<ErrorBoundAttr>,
+    pub span: Span,
+}
+
+/// `@error_bound(abs = E, rel = R)` on a function (either or both).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ErrorBoundAttr {
+    /// `E` as a plain decimal (`1e-15` is `0.000000000000001`).
+    pub abs: Option<String>,
+    /// `R` as a plain decimal.
+    pub rel: Option<String>,
+    /// Each float literal of the function (its parameters' `@bounds` and its
+    /// body) as written, by line and column: the error analysis takes a
+    /// literal's value from its decimal, which `Expr::FloatLit` does not keep.
+    pub literals: Vec<(usize, usize, String)>,
+    /// The `@bounds` of each F32 or F64 parameter, by name. The parser keeps
+    /// them here, not in `Param::bounds`, which holds integer facts only.
+    pub bounds: Vec<(String, BoundsAttr)>,
     pub span: Span,
 }
 

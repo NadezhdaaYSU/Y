@@ -1,0 +1,1479 @@
+[
+ {
+  "id": "M1",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "F64's unit roundoff halved (2^-54)",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 60.7
+ },
+ {
+  "id": "M2",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "F32's unit roundoff halved (2^-25)",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.6
+ },
+ {
+  "id": "M3",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "F32's subnormal term halved (2^-151)",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.7
+ },
+ {
+  "id": "M4",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "F64's subnormal term halved (2^-1076)",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 60.6
+ },
+ {
+  "id": "M5",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "F32 overflows at F64's largest value",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.4
+ },
+ {
+  "id": "M6",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "`*` drops |b| e_a",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.8
+ },
+ {
+  "id": "M7",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "`*` drops the second-order e_a e_b",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 60.7
+ },
+ {
+  "id": "M8",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "fma drops the addend's error",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.5
+ },
+ {
+  "id": "M9",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "fma drops the product's first-order error",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.5
+ },
+ {
+  "id": "M10",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "`+` drops the right operand's error",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.7
+ },
+ {
+  "id": "M11",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "`-` drops the right operand's error",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.6
+ },
+ {
+  "id": "M12",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "`/` drops |a| e_b",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.0
+ },
+ {
+  "id": "M13",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "`/`'s divisor room |b| + e_b, not |b| - e_b",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 60.3
+ },
+ {
+  "id": "M14",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "div.approx's least divisor 2^-127",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.0
+ },
+ {
+  "id": "M15",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "div.approx's largest divisor 2^127",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.8
+ },
+ {
+  "id": "M16",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "div.approx within 2 * 2^-23, not 3 * 2^-23",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.2
+ },
+ {
+  "id": "M17",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "div.approx's subnormal term 2^-149, not 3 * 2^-149",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.5
+ },
+ {
+  "id": "M18",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "div.approx's quotient may reach 2^128",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.6
+ },
+ {
+  "id": "M19",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "no subnormal term in a rounding",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.3
+ },
+ {
+  "id": "M20",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "a rounding's relative term from |v|, not |v| + p (second order)",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 61.5
+ },
+ {
+  "id": "M21",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "no overflow condition",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.8
+ },
+ {
+  "id": "M22",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "the abs bound not compared with the error",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 73.3
+ },
+ {
+  "id": "M23",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "the rel bound read as an abs bound",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 20.5
+ },
+ {
+  "id": "M24",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "the terms joined by min, not max",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 77.7
+ },
+ {
+  "id": "M25",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "a literal's rounding error dropped",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.7
+ },
+ {
+  "id": "M26",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "abs_decimal_diff subtracts across signs",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "error_bound::tests::decimals_are_exact"
+   ]
+  },
+  "caught": true,
+  "seconds": 61.9
+ },
+ {
+  "id": "M27",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "rounding to F32 taken as exact",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.4
+ },
+ {
+  "id": "M28",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "a negated literal keeps its positive decimal",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.4
+ },
+ {
+  "id": "L1",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: an F32 literal modelled as its F64",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 20.0
+ },
+ {
+  "id": "L2",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: div.approx.f32 modelled and read as a correctly rounded `/`",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.0
+ },
+ {
+  "id": "L3",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: no fused multiply-add in the model",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::an_argument_outside_the_bounds_traps_on_the_gpu",
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::gpu_trap_child",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 19.6
+ },
+ {
+  "id": "L4",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: a fused subtraction negates the wrong operand",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 19.9
+ },
+ {
+  "id": "L5",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "mixed F32/F64 operations modelled in F32",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 19.7
+ },
+ {
+  "id": "R1",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "LLVM: a check's constant not compared with the bound",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.7
+ },
+ {
+  "id": "R2",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "LLVM: a check's branch may go on when it fails",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 49.5
+ },
+ {
+  "id": "R3",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "LLVM: the MXCSR check not required",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 49.7
+ },
+ {
+  "id": "R4",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "LLVM: the @bounds checks not required",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 49.0
+ },
+ {
+  "id": "R5",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "LLVM: a stop block need not end in `unreachable`",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.0
+ },
+ {
+  "id": "R6",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "same: constants not compared",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.7
+ },
+ {
+  "id": "R7",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "same: parameters not told apart",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.9
+ },
+ {
+  "id": "R8",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "same: an operation's precision not compared",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 66.5
+ },
+ {
+  "id": "R9",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: a check's constant not compared with the bound",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.5
+ },
+ {
+  "id": "R10",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: ordered compares (a NaN passes) accepted as checks",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.8
+ },
+ {
+  "id": "R11",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: the checks not required before the body (the end marker still requires them)",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 60.5
+ },
+ {
+  "id": "R12",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: the checks not required at the end marker (the body still requires them)",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.3
+ },
+ {
+  "id": "R13",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: a decimal constant read as its F64",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.6
+ },
+ {
+  "id": "R14",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: a flush-to-zero multiply accepted",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::code_that_differs_from_the_model_is_refused"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.2
+ },
+ {
+  "id": "R15",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "PTX: one check's predicate may guard two traps",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 62.6
+ },
+ {
+  "id": "B1",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: MXCSR's flush-to-zero and denormals-are-zero bits not checked",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.3
+ },
+ {
+  "id": "B2",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: an unordered high-end check (a NaN passes)",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program",
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::misuses_are_refused_by_name_next_to_the_accepted_form",
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_gappa_script_carries_a_literals_rounding",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 18.6
+ },
+ {
+  "id": "B3",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: no entry checks",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program",
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::misuses_are_refused_by_name_next_to_the_accepted_form",
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_gappa_script_carries_a_literals_rounding",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 18.4
+ },
+ {
+  "id": "B4",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: the bound not checked or proved",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_gappa_script_carries_a_literals_rounding",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 18.8
+ },
+ {
+  "id": "B5",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: ordered checks emitted (a NaN passes)",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::an_argument_outside_the_bounds_traps_on_the_gpu",
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::gpu_trap_child",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 20.2
+ },
+ {
+  "id": "B6",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the bounds not checked or proved",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 33.1
+ },
+ {
+  "id": "B7",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: decimal F32 constants in an inlined body",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::an_argument_outside_the_bounds_traps_on_the_gpu",
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::gpu_trap_child",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 20.1
+ },
+ {
+  "id": "B8",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: only the first function's bound proved",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.9
+ },
+ {
+  "id": "B9",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a bound proved once per call, not once per function",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 48.5
+ },
+ {
+  "id": "B10",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: no traps after the checks",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::an_argument_outside_the_bounds_traps_on_the_gpu",
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::gpu_trap_child",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 19.6
+ },
+ {
+  "id": "B11",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu does not refuse",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::backends_without_error_bounds_refuse_them_by_name"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.2
+ },
+ {
+  "id": "B12",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native does not refuse",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::backends_without_error_bounds_refuse_them_by_name"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.2
+ },
+ {
+  "id": "B13",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "r1cs, --emit-zk-ptx and --emit-coprocessor (and the CPU/native flags' early stop) do not refuse",
+  "built": true,
+  "exit": [
+   101,
+   0
+  ],
+  "failed": [
+   "error_bound::backends_without_error_bounds_refuse_them_by_name"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 62.9
+ },
+ {
+  "id": "F1",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: a negative bound not named as such",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.8
+ },
+ {
+  "id": "F2",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: abs and rel swapped",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program",
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_gappa_script_carries_a_literals_rounding",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 19.6
+ },
+ {
+  "id": "F3",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: literals not recorded",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::an_argument_outside_the_bounds_traps_on_the_gpu",
+   "error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program",
+   "error_bound::backends_without_error_bounds_refuse_them_by_name",
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::gpu_trap_child",
+   "error_bound::misuses_are_refused_by_name_next_to_the_accepted_form",
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_gappa_script_carries_a_literals_rounding",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 15.5
+ },
+ {
+  "id": "F4",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: an @error_bound in a module accepted",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.5
+ },
+ {
+  "id": "F5",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: two @error_bound accepted",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.8
+ },
+ {
+  "id": "F6",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: a bound of 0 accepted",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.6
+ },
+ {
+  "id": "F7",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: the parameters' @bounds dropped",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::an_argument_outside_the_bounds_traps_on_the_gpu",
+   "error_bound::arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program",
+   "error_bound::backends_without_error_bounds_refuse_them_by_name",
+   "error_bound::code_that_differs_from_the_model_is_refused",
+   "error_bound::every_function_is_within_its_bound_natively",
+   "error_bound::every_function_is_within_its_bound_on_the_gpu",
+   "error_bound::every_function_is_within_its_bound_under_the_jit",
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::gpu_trap_child",
+   "error_bound::misuses_are_refused_by_name_next_to_the_accepted_form",
+   "error_bound::prove_options_set_the_limits_of_an_error_bound",
+   "error_bound::the_gappa_script_carries_a_literals_rounding",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves",
+   "error_bound::unprovable_bounds_are_refused_next_to_provable_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 14.6
+ },
+ {
+  "id": "F8",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "type checker: the subset not checked (the backends still check it)",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::misuses_are_refused_by_name_next_to_the_accepted_form"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.0
+ },
+ {
+  "id": "F9",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "the --prove- options not passed on",
+  "built": true,
+  "exit": [
+   101,
+   0
+  ],
+  "failed": [
+   "error_bound::prove_options_set_the_limits_of_an_error_bound"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 62.9
+ },
+ {
+  "id": "F10",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "--prove-on= and --prove-lean accepted for an @error_bound",
+  "built": true,
+  "exit": [
+   101,
+   0
+  ],
+  "failed": [
+   "error_bound::prove_options_set_the_limits_of_an_error_bound"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 49.1
+ },
+ {
+  "id": "F11",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "the prover may use the GPU (its default)",
+  "built": true,
+  "exit": [
+   0
+  ],
+  "failed": [],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": false,
+  "seconds": 62.4
+ },
+ {
+  "id": "G1",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "Gappa: F64 operations written as F32 roundings",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_gappa_script_carries_a_literals_rounding",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 35.2
+ },
+ {
+  "id": "G2",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "Gappa: a literal's exact value is its float",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::the_gappa_script_carries_a_literals_rounding"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 49.6
+ },
+ {
+  "id": "G3",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "Gappa: div.approx's relative error 2^-23",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.7
+ },
+ {
+  "id": "G4",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "Gappa: the goal states a bound of 1",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_gappa_script_carries_a_literals_rounding"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 20.5
+ },
+ {
+  "id": "G5",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "Gappa: a constant's exponent not adjusted",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_gappa_script_carries_a_literals_rounding",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 27.9
+ },
+ {
+  "id": "G6",
+  "files": [
+   "src/error_bound.rs"
+  ],
+  "what": "Gappa: the rewriting hint drops div.approx's subnormal term",
+  "built": true,
+  "exit": [
+   101
+  ],
+  "failed": [
+   "error_bound::gappa_checks_every_proved_bound_and_rejects_broken_twins",
+   "error_bound::the_least_bound_y_proves_is_one_gappa_proves"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.1
+ }
+]

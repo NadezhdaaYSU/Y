@@ -1,0 +1,13 @@
+@error_bound(abs = __E__)
+fn fptaylor_tests_test05_nonlin1_r4(@bounds(1.00001, 2) x: F64) -> F64 {
+    let r1: F64 = (x - 1.0);
+    let r2: F64 = (x * x);
+    return (r1 / (r2 - 1.0));
+}
+kernel k_fptaylor_tests_test05_nonlin1_r4(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = fptaylor_tests_test05_nonlin1_r4(A[1 * i + 0]);
+    }
+}
+fn main() {}

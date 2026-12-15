@@ -1,0 +1,7 @@
+@error_bound(abs = __E__)
+fn fptaylor_tests_test05_nonlin1_test2(@bounds(1.00001, 2) x: F64) -> F64 {
+    return (1.0 / (x + 1.0));
+}
+fn main() -> I32 {
+    return 0;
+}

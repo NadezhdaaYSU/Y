@@ -1,0 +1,4 @@
+Variables
+  float64 t in [0, 999];
+Expressions
+  fptaylor_tests_intro_example rnd64= (t / (t + 1));

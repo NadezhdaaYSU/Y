@@ -1,0 +1,7 @@
+Running unittests src/lib.rs (target/debug/deps/y_gpu-50b3a11d824c86fd)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/prove.rs (target/debug/deps/prove-a21a7f9450cf6d3c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+Running tests/ptx_is_not_stale.rs (target/debug/deps/ptx_is_not_stale-a30001474e12d122)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,86 @@
+# @error_bound on `fptaylor_real2float_kepler2` (line 2), the LLVM backend (native, --emit-llvm, --jit).
+# n_k: what instruction k computes, as Y's error model reads the emitted code;
+# m_k: its exact value (each literal the decimal written). Gappa's formats
+# have no largest value: Y proves separately that no result overflows.
+@r64 = float<ieee_64, ne>;
+@r32 = float<ieee_32, ne>;
+x0 = r64(in_x1);  # parameter `x1`, an F64
+x1 = r64(in_x2);  # parameter `x2`, an F64
+x2 = r64(in_x3);  # parameter `x3`, an F64
+x3 = r64(in_x4);  # parameter `x4`, an F64
+x4 = r64(in_x5);  # parameter `x5`, an F64
+x5 = r64(in_x6);  # parameter `x6`, an F64
+n6 = r64(x0 * x3);
+m6 = x0 * x3;
+n7 = -x0;
+n8 = r64(n7 + x1);
+m8 = n7 + x1;
+n9 = r64(n8 + x2);
+m9 = m8 + x2;
+n10 = r64(n9 - x3);
+m10 = m9 - x3;
+n11 = r64(n10 + x4);
+m11 = m10 + x4;
+n12 = r64(n11 + x5);
+m12 = m11 + x5;
+n13 = r64(n6 * n12);
+m13 = m6 * m12;
+n14 = r64(x1 * x4);
+m14 = x1 * x4;
+n15 = r64(x0 - x1);
+m15 = x0 - x1;
+n16 = r64(n15 + x2);
+m16 = m15 + x2;
+n17 = r64(n16 + x3);
+m17 = m16 + x3;
+n18 = r64(n17 - x4);
+m18 = m17 - x4;
+n19 = r64(n18 + x5);
+m19 = m18 + x5;
+n20 = r64(n14 * n19);
+m20 = m14 * m19;
+n21 = r64(n13 + n20);
+m21 = m13 + m20;
+n22 = r64(x2 * x5);
+m22 = x2 * x5;
+n23 = r64(x0 + x1);
+m23 = x0 + x1;
+n24 = r64(n23 - x2);
+m24 = m23 - x2;
+n25 = r64(n24 + x3);
+m25 = m24 + x3;
+n26 = r64(n25 + x4);
+m26 = m25 + x4;
+n27 = r64(n26 - x5);
+m27 = m26 - x5;
+n28 = r64(n22 * n27);
+m28 = m22 * m27;
+n29 = r64(n21 + n28);
+m29 = m21 + m28;
+n30 = r64(x1 * x2);
+m30 = x1 * x2;
+n31 = r64(n30 * x3);
+m31 = m30 * x3;
+n32 = r64(n29 - n31);
+m32 = m29 - m31;
+n33 = r64(x0 * x2);
+m33 = x0 * x2;
+n34 = r64(n33 * x4);
+m34 = m33 * x4;
+n35 = r64(n32 - n34);
+m35 = m32 - m34;
+n36 = r64(x0 * x1);
+m36 = x0 * x1;
+n37 = r64(n36 * x5);
+m37 = m36 * x5;
+n38 = r64(n35 - n37);
+m38 = m35 - m37;
+n39 = r64(x3 * x4);
+m39 = x3 * x4;
+n40 = r64(n39 * x5);
+m40 = m39 * x5;
+n41 = r64(n38 - n40);
+m41 = m38 - m40;
+{ x0 in [4, 6.36] /\ x1 in [4, 6.36] /\ x2 in [4, 6.36] /\ x3 in [4, 6.36] /\ x4 in [4, 6.36] /\ x5 in [4, 6.36] ->
+  n41 - m41 in ? }
+$ x5 in 4, x4 in 4, x3 in 4, x2 in 4, x1 in 4, x0 in 4;

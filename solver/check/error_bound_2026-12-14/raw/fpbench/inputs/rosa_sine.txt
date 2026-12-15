@@ -1,0 +1,4 @@
+Variables
+  float64 x in [-1.57079632679, 1.57079632679];
+Expressions
+  rosa_sine rnd64= (((x - (((x * x) * x) / 6)) + (((((x * x) * x) * x) * x) / 120)) - (((((((x * x) * x) * x) * x) * x) * x) / 5040));

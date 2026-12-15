@@ -1,0 +1,77 @@
+id,backend,y_least,gappa_bound,gappa_s,check_y_least_ok,check_warnings,check_s,note
+daisy_matrixdeterminant,llvm,2.66551e-12,1.904255e-12,1.974,yes,0,0.078,1472 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+daisy_matrixdeterminant,ptx,2.22667e-12,1.676881e-12,1.584,yes,0,0.054,1472 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+daisy_matrixdeterminant2,llvm,2.66551e-12,1.904255e-12,2.039,yes,0,0.082,1472 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+daisy_matrixdeterminant2,ptx,2.22667e-12,1.676881e-12,1.620,yes,0,0.061,1472 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_extra_delta,llvm,1.82692e-12,,300.022,yes,0,0.578,Gappa gave no enclosure: timeout
+fptaylor_extra_delta,ptx,1.59634e-12,,300.023,yes,0,0.384,Gappa gave no enclosure: timeout
+fptaylor_extra_delta4,llvm,7.70405e-14,7.229914e-14,76.525,yes,0,0.201,6784 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_extra_delta4,ptx,4.82607e-14,5.453558e-14,44.578,yes,10325,69.881,6707 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_extra_himmilbeau,llvm,9.13982e-13,4.426876e-13,10.914,yes,0,0.019,1021 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_extra_himmilbeau,ptx,6.37805e-13,2.629008e-13,7.834,yes,0,0.012,207 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_extra_nonlin1,llvm,2.22667e-16,1.664224e-16,0.176,yes,0,0.003,
+fptaylor_extra_nonlin1,ptx,2.22667e-16,1.664224e-16,0.177,yes,0,0.003,
+fptaylor_extra_nonlin2,llvm,6.97831e-14,2.278444e-12,4.951,yes,0,0.284,
+fptaylor_extra_nonlin2,ptx,5.62342e-14,1.823662e-12,3.432,yes,0,0.199,
+fptaylor_extra_sum,llvm,3.13396e-15,2.220446e-15,38.192,yes,0,0.022,4502 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_extra_sum,ptx,3.13396e-15,2.220446e-15,37.848,yes,0,0.022,4502 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_extra_x_by_xy,llvm,9.56024e-8,7.473506e-8,0.898,yes,0,0.003,
+fptaylor_extra_x_by_xy,ptx,3.36778e-7,3.261292e-7,1.227,yes,0,0.005,
+fptaylor_real2float_kepler0,llvm,7.63507e-14,6.878054e-14,52.279,yes,0,0.055,6772 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_real2float_kepler0,ptx,5.18614e-14,5.812240e-14,34.743,no,3513,19.458,6658 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_real2float_kepler1,llvm,2.68959e-13,3.037123e-13,123.613,no,6890,156.421,5186 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_real2float_kepler1,ptx,2.26709e-13,2.544983e-13,72.304,no,5828,74.853,5123 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_real2float_kepler2,llvm,1.84342e-12,,300.028,yes,0,0.600,Gappa gave no enclosure: timeout
+fptaylor_real2float_kepler2,ptx,1.61076e-12,,300.030,yes,0,0.441,Gappa gave no enclosure: timeout
+fptaylor_tests_intro_example,llvm,2.22667e-16,1.664224e-16,0.193,yes,0,0.003,
+fptaylor_tests_intro_example,ptx,2.22667e-16,1.664224e-16,0.188,yes,0,0.003,
+fptaylor_tests_sec4_example,llvm,6.97831e-14,2.278444e-12,5.308,yes,0,0.294,
+fptaylor_tests_sec4_example,ptx,5.62342e-14,1.823662e-12,3.735,yes,0,0.198,
+fptaylor_tests_test01_sum3,llvm,1.66977e-6,1.192093e-6,40.563,yes,0,0.021,4455 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_tests_test01_sum3,ptx,1.66977e-6,1.192093e-6,40.801,yes,0,0.021,4455 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_tests_test02_sum8,llvm,7.77366e-15,4.662937e-15,6.522,yes,0,0.043,704 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_tests_test02_sum8,ptx,7.77366e-15,4.662937e-15,6.773,yes,0,0.043,704 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_tests_test03_nonlin2,llvm,3.33762e-16,3.955170e-16,1.477,no,0,0.593,
+fptaylor_tests_test03_nonlin2,ptx,3.33762e-16,3.955170e-16,1.460,no,0,0.573,
+fptaylor_tests_test04_dqmom9,llvm,1.20791e-9,4.173245e-5,3.521,no,2052,4.916,1472 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_tests_test04_dqmom9,ptx,1.104e-9,4.173245e-5,3.165,no,1992,4.482,1472 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_tests_test05_nonlin1_r4,llvm,2.78813e-12,1.087021e-9,0.577,yes,0,0.318,
+fptaylor_tests_test05_nonlin1_r4,ptx,2.78813e-12,1.087021e-9,0.570,yes,0,0.311,
+fptaylor_tests_test05_nonlin1_test2,llvm,1.11397e-16,8.326645e-17,0.146,yes,0,0.003,
+fptaylor_tests_test05_nonlin1_test2,ptx,1.11397e-16,8.326645e-17,0.159,yes,0,0.004,
+fptaylor_tests_test06_sums4_sum1,llvm,5.37613e-7,4.768378e-7,9.239,yes,0,0.008,5118 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_tests_test06_sums4_sum1,ptx,5.37613e-7,4.768378e-7,9.129,yes,0,0.007,5118 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_tests_test06_sums4_sum2,llvm,4.78286e-7,4.172331e-7,5.784,yes,0,0.005,4617 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+fptaylor_tests_test06_sums4_sum2,ptx,4.78286e-7,4.172331e-7,5.848,yes,0,0.005,4617 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_bspline3,llvm,5.57307e-17,9.934107e-9,0.408,yes,0,0.264,
+rosa_bspline3,ptx,5.57307e-17,9.934107e-9,0.405,yes,0,0.267,
+rosa_carbongas,llvm,8.05843e-9,4.878059e-9,1.394,yes,0,0.740,
+rosa_carbongas,ptx,5.93523e-9,3.873031e-9,0.704,yes,0,0.421,
+rosa_doppler1,llvm,1.81056e-13,1.438455e-13,5.412,yes,0,0.009,4096 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_doppler1,ptx,1.77828e-13,1.381109e-13,5.078,yes,0,0.008,4096 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_doppler2,llvm,3.27812e-13,2.483687e-13,5.423,yes,0,0.036,4096 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_doppler2,ptx,3.19085e-13,2.320729e-13,5.224,yes,0,0.009,4096 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_doppler3,llvm,1e-13,7.555067e-14,5.633,yes,0,0.009,4096 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_doppler3,ptx,9.73378e-14,7.286403e-14,5.343,yes,0,0.008,4096 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_jetengine,llvm,1.73094e-11,3.883663e+6,16.634,no,2102,27.733,1024 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_jetengine,ptx,1.26347e-11,3.883673e+6,14.224,no,2095,21.687,1024 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_predatorprey,llvm,1.61076e-16,9.961411e-17,0.481,yes,0,0.006,
+rosa_predatorprey,ptx,1.58205e-16,9.742336e-17,0.390,yes,0,0.006,
+rosa_rigidbody1,llvm,3.55452e-13,2.131628e-13,8.793,yes,0,0.017,4112 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_rigidbody1,ptx,3.05053e-13,1.847411e-13,7.311,yes,0,0.013,4101 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_rigidbody2,llvm,3.99542e-11,2.271605e-11,12.551,yes,0,0.033,4244 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_rigidbody2,ptx,3.33762e-11,1.856648e-11,8.751,yes,0,0.028,4099 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_sine,llvm,5.93523e-16,3.080220e-7,7.910,no,62,6.667,
+rosa_sine,ptx,5.93523e-16,3.080220e-7,7.878,no,62,6.206,
+rosa_sineorder3,llvm,7.10498e-16,4.076811e-16,0.781,yes,0,0.007,
+rosa_sineorder3,ptx,4.95807e-16,3.040211e-16,0.534,yes,0,0.239,
+rosa_sqroot,llvm,7.5667e-16,4.762791e-16,8.113,yes,0,0.038,
+rosa_sqroot,ptx,6.79253e-16,4.635065e-16,3.738,yes,0,0.023,
+rosa_turbine1,llvm,1.94564e-14,4.187677e-14,23.130,no,4861,21.061,4401 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_turbine1,ptx,1.91095e-14,4.201578e-14,21.714,no,5108,21.547,4372 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_turbine2,llvm,2.05352e-14,5.905436e-14,11.665,no,3496,7.291,4096 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_turbine2,ptx,1.74658e-14,5.897880e-14,9.789,no,3413,6.476,4096 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_turbine3,llvm,1.20791e-14,3.238518e-14,21.184,no,6381,28.682,4343 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_turbine3,ptx,1.09411e-14,3.141849e-14,19.504,no,6185,25.399,4343 warnings 'maximum number of iterations reached' (the enclosure is still proved)
+rosa_verhulst,llvm,3.55452e-16,1.768171e-16,0.255,yes,0,0.004,
+rosa_verhulst,ptx,3.55452e-16,1.768171e-16,0.253,yes,0,0.004,

@@ -2596,6 +2596,40 @@ not know its length",
 
     fn check_func(&mut self, f: &FuncDecl) {
         self.refuse_inert_attributes(f);
+        // A function with `@error_bound` must be in the subset the error
+        // analysis covers on both backends that prove it; the bound itself is
+        // proved when a backend emits the function (`crate::error_bound`).
+        if let Some(a) = &f.error_bound {
+            let mut ok = true;
+            for b in [crate::error_bound::Backend::Llvm, crate::error_bound::Backend::Ptx] {
+                if let Err(e) = crate::error_bound::model(f, b) {
+                    ok = false;
+                    if !self.errors.contains(&e) {
+                        self.errors.push(e);
+                    }
+                }
+            }
+            if ok {
+                let parts: Vec<String> = [a.abs.as_ref().map(|e| format!("abs = {e}")), a.rel.as_ref().map(|r| format!("rel = {r}"))]
+                    .into_iter()
+                    .flatten()
+                    .collect();
+                let end_line = crate::ast::last_line(&f.body).max(f.span.line);
+                self.fact(
+                    "error_bound",
+                    Status::Checked,
+                    &a.span,
+                    end_line,
+                    format!("@error_bound({}) on fn {}", parts.join(", "), f.name),
+                    "proved by the compiler for the code each backend emits, when it emits it (the LLVM \
+backend for native code, --emit-llvm and --jit; --emit-ptx for each call from a kernel), and a bound \
+not proved refuses that build; --emit-guarantees emits no code and proves nothing itself. Each float \
+parameter's @bounds, and on the CPU the rounding mode, are checked when the function is called"
+                        .to_string(),
+                    0,
+                );
+            }
+        }
         self.zk_safe_stack.push(f.is_safe || f.is_zk_safe);
         self.zk_allow_unconstrained_stack.push(f.is_zk_allow_unconstrained);
         self.push_scope();

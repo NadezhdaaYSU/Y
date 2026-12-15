@@ -1,0 +1,8 @@
+@error_bound(abs = __E__)
+fn fptaylor_tests_sec4_example(@bounds(1.001, 2) x: F64, @bounds(1.001, 2) y: F64) -> F64 {
+    let t: F64 = (x * y);
+    return ((t - 1.0) / ((t * t) - 1.0));
+}
+fn main() -> I32 {
+    return 0;
+}

@@ -1,0 +1,12 @@
+Variables
+  float64 a in [-10, 10];
+  float64 b in [-10, 10];
+  float64 c in [-10, 10];
+  float64 d in [-10, 10];
+  float64 e in [-10, 10];
+  float64 f in [-10, 10];
+  float64 g in [-10, 10];
+  float64 h in [-10, 10];
+  float64 i in [-10, 10];
+Expressions
+  daisy_matrixdeterminant rnd64= (((((a * e) * i) + ((b * f) * g)) + ((c * d) * h)) - ((((c * e) * g) + ((b * d) * i)) + ((a * f) * h)));

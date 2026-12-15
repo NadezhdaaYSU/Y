@@ -1,0 +1,11 @@
+@error_bound(abs = __E__)
+fn daisy_matrixdeterminant2(@bounds(-10, 10) a: F64, @bounds(-10, 10) b: F64, @bounds(-10, 10) c: F64, @bounds(-10, 10) d: F64, @bounds(-10, 10) e: F64, @bounds(-10, 10) f: F64, @bounds(-10, 10) g: F64, @bounds(-10, 10) h: F64, @bounds(-10, 10) i: F64) -> F64 {
+    return (((a * (e * i)) + ((g * (b * f)) + (c * (d * h)))) - ((e * (c * g)) + ((i * (b * d)) + (a * (f * h)))));
+}
+kernel k_daisy_matrixdeterminant2(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = daisy_matrixdeterminant2(A[9 * i + 0], A[9 * i + 1], A[9 * i + 2], A[9 * i + 3], A[9 * i + 4], A[9 * i + 5], A[9 * i + 6], A[9 * i + 7], A[9 * i + 8]);
+    }
+}
+fn main() {}

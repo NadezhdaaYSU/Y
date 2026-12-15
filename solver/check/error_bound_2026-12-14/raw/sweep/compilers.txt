@@ -1,0 +1,2 @@
+old: 1dc7ca5 (git archive of the commit, cargo build --release), sha256 ee18eb3075254d7a
+new: this tree before the Gappa hint change (scripts/sweep.sh), sha256 24e861e116df0370

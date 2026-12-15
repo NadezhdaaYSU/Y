@@ -1,0 +1,64 @@
+FPTaylor, version 0.9.4+dev
+Loading configuration file: <fptaylor>/default.cfg
+
+Loading: <fpb>/fptaylor_extra_sum.txt
+Processing: fptaylor_extra_sum
+
+*************************************
+Taylor form for: rnd64((rnd64((rnd64(rnd64((rnd64((rnd64(x0) + rnd64(x1))) - rnd64(x2)))) + rnd64(rnd64((rnd64((rnd64(x1) + rnd64(x2))) - rnd64(x0)))))) + rnd64(rnd64((rnd64((rnd64(x2) + rnd64(x0))) - rnd64(x1))))))
+
+Conservative bound: [-0.000000, 9.000000]
+
+Simplified rounding: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x0 + x1)) - x2)) + rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + x2)) - x0)))) + rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x2 + x0)) - x1))))
+Building Taylor forms...
+Simplifying Taylor forms...
+success
+v0 = ((((x0 + x1) - x2) + ((x1 + x2) - x0)) + ((x2 + x0) - x1))
+-1: exp = -53: 0
+1: exp = -53: floor_power2(((x0 + x1) + 0))
+2: exp = -53: floor_power2((((x0 + x1) - x2) + interval(-2.22044604925031308085e-16, 2.22044604925031308085e-16)))
+3: exp = -53: floor_power2(((x1 + x2) + 0))
+4: exp = -53: floor_power2((((x1 + x2) - x0) + interval(-2.22044604925031308085e-16, 2.22044604925031308085e-16)))
+5: exp = -53: floor_power2(((((x0 + x1) - x2) + ((x1 + x2) - x0)) + interval(-8.88178419700125232339e-16, 8.88178419700125232339e-16)))
+6: exp = -53: floor_power2(((x2 + x0) + 0))
+7: exp = -53: floor_power2((((x2 + x0) - x1) + interval(-2.22044604925031308085e-16, 2.22044604925031308085e-16)))
+8: exp = -53: floor_power2((((((x0 + x1) - x2) + ((x1 + x2) - x0)) + ((x2 + x0) - x1)) + interval(-1.77635683940025046468e-15, 1.77635683940025046468e-15)))
+
+Corresponding original subexpressions:
+1: rnd[64,ne,1.00,-53,0]((x0 + x1))
+2: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x0 + x1)) - x2))
+3: rnd[64,ne,1.00,-53,0]((x1 + x2))
+4: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + x2)) - x0))
+5: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x0 + x1)) - x2)) + rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + x2)) - x0))))
+6: rnd[64,ne,1.00,-53,0]((x2 + x0))
+7: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x2 + x0)) - x1))
+8: rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x0 + x1)) - x2)) + rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x1 + x2)) - x0)))) + rnd[64,ne,1.00,-53,0]((rnd[64,ne,1.00,-53,0]((x2 + x0)) - x1))))
+
+bounds: [-inf, inf]
+
+Computing absolute errors
+Selected optimization method: bb-eval
+-1: exp = -53: 0.000000e+00 (low = 0.000000e+00, subopt = -nan%)
+
+Solving the exact optimization problem
+Selected optimization method: bb
+exact bound (exp = -53): 2.000000e+01 (low = 1.600000e+01, subopt = 20.0%)
+total2: 0.000000e+00 (low = 0.000000e+00, subopt = -nan%)
+exact total: 2.220446e-15 (low = 1.776357e-15, subopt = 20.0%)
+
+Elapsed time: 0.24188
+*************************************
+
+-------------------------------------------------------------------------------
+Problem: fptaylor_extra_sum
+
+Optimization lower bounds for error models:
+The absolute error (exact) model: 1.776356e-15 (0x1p-49) (suboptimality = 20.0%)
+
+Bounds (without rounding): [-inf, +inf]
+
+Absolute error (exact): 2.220447e-15 (0x1.4p-49)
+
+Elapsed time: 0.24
+
+

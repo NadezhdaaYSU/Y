@@ -90,7 +90,17 @@ enum Class {
     NoSource,
     /// Writes the front end's table and no code.
     NoCode,
+    /// `--emit-gappa` selects no backend: it builds with the default backend
+    /// and also writes the Gappa script of each proved `@error_bound`, and it
+    /// refuses a program with none. Checked as `Runs` with an `@error_bound`
+    /// function added, and the script must be written.
+    AddsGappa,
 }
+
+/// A function with a proved `@error_bound`, for `--emit-gappa`, which refuses
+/// a program without one. Written after `main`, so `g(40)` stays on line 6.
+const ERROR_BOUND_FN: &str =
+    "@error_bound(abs = 1e-12)\nfn ef(@bounds(-1, 1) x: F64) -> F64 {\n    let y: F64 = x * x;\n    return y + 1.0;\n}\n";
 
 fn classify(flag: &str) -> Option<Class> {
     match flag {
@@ -104,6 +114,7 @@ fn classify(flag: &str) -> Option<Class> {
         "--emit-c" | "--target=c" | "--c" => Some(Class::Removed),
         "--emit-attention-ptx" | "--emit-verifier" => Some(Class::NoSource),
         "--emit-guarantees" => Some(Class::NoCode),
+        "--emit-gappa" => Some(Class::AddsGappa),
         _ => None,
     }
 }
@@ -159,6 +170,19 @@ fn every_backend_checks_or_refuses_a_parameter_fact() {
                 assert!(ok, "{shown} must build a program whose only fact is a parameter's:\n{out}");
                 assert_eq!(run(&dir.join(format!("{tag}_ok.out"))), (Some(3), String::new()), "{shown}");
                 let (ok, out, dir) = compile(&format!("{tag}_bad"), &host(40, true), flag);
+                assert!(ok, "{shown}:\n{out}");
+                let (code, text) = run(&dir.join(format!("{tag}_bad.out")));
+                assert_eq!(code, Some(1), "{shown}: g(40) must stop the program, not return:\n{text}");
+                assert!(text.contains(STOP), "{shown}: the stop names the call and the range:\n{text}");
+                checked += 1;
+            }
+            Class::AddsGappa => {
+                let with_bound = |arg: i64| format!("{}\n{ERROR_BOUND_FN}", host(arg, true));
+                let (ok, out, dir) = compile(&format!("{tag}_ok"), &with_bound(3), flag);
+                assert!(ok, "{shown} must build a program with a parameter fact and an @error_bound:\n{out}");
+                assert!(dir.join(format!("{tag}_ok.ef.llvm.g")).is_file(), "{shown} wrote no Gappa script:\n{out}");
+                assert_eq!(run(&dir.join(format!("{tag}_ok.out"))), (Some(3), String::new()), "{shown}");
+                let (ok, out, dir) = compile(&format!("{tag}_bad"), &with_bound(40), flag);
                 assert!(ok, "{shown}:\n{out}");
                 let (code, text) = run(&dir.join(format!("{tag}_bad.out")));
                 assert_eq!(code, Some(1), "{shown}: g(40) must stop the program, not return:\n{text}");

@@ -1,0 +1,5 @@
+start Sal 15 Ara 2026 18:49:27 +03 sober: none, steam: running
+both census tests, without zk and with --features zk, finished Sal 15 Ara 2026 18:49:34 +03
+cache census break finished Sal 15 Ara 2026 18:49:43 +03
+parameter census break finished Sal 15 Ara 2026 18:49:49 +03
+main.rs restored and its hash checked after each break; debug rebuild finished Sal 15 Ara 2026 18:49:55 +03

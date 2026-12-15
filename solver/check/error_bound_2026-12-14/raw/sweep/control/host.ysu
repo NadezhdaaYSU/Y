@@ -1,0 +1,11 @@
+@error_bound(abs = 3e-13)
+fn doppler(@bounds(-100, 100) u: F64, @bounds(20, 20000) v: F64, @bounds(-30, 50) t: F64) -> F64 {
+    let t1: F64 = 331.4 + 0.6 * t;
+    return (-t1 * v) / ((t1 + u) * (t1 + u));
+}
+
+fn main() -> I32 {
+    let r: F64 = doppler(10.0, 1000.0, 20.0);
+    print_int((r * -1000000.0) as I32);
+    return 0;
+}

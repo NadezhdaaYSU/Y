@@ -1,0 +1,7 @@
+@error_bound(abs = __E__)
+fn rosa_bspline3(@bounds(0, 1) u: F64) -> F64 {
+    return ((-((u * u) * u)) / 6.0);
+}
+fn main() -> I32 {
+    return 0;
+}

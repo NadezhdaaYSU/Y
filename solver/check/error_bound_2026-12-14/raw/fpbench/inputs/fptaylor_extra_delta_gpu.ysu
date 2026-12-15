@@ -1,0 +1,11 @@
+@error_bound(abs = __E__)
+fn fptaylor_extra_delta(@bounds(4, 6.3504) x1: F64, @bounds(4, 6.3504) x2: F64, @bounds(4, 6.3504) x3: F64, @bounds(4, 6.3504) x4: F64, @bounds(4, 6.3504) x5: F64, @bounds(4, 6.3504) x6: F64) -> F64 {
+    return ((((((((x1 * x4) * ((((((-x1) + x2) + x3) - x4) + x5) + x6)) + ((x2 * x5) * (((((x1 - x2) + x3) + x4) - x5) + x6))) + ((x3 * x6) * (((((x1 + x2) - x3) + x4) + x5) - x6))) + (((-x2) * x3) * x4)) + (((-x1) * x3) * x5)) + (((-x1) * x2) * x6)) + (((-x4) * x5) * x6));
+}
+kernel k_fptaylor_extra_delta(A: GlobalMemory<F64>, O: GlobalMemory<F64>, N: I32) {
+    let i: I32 = block_idx_x() * 256 + thread_idx_x();
+    if i < N {
+        O[i] = fptaylor_extra_delta(A[6 * i + 0], A[6 * i + 1], A[6 * i + 2], A[6 * i + 3], A[6 * i + 4], A[6 * i + 5]);
+    }
+}
+fn main() {}
