@@ -1058,7 +1058,7 @@ fd747b4600d57a1f966ab5cb33122a3ffc4ee8b06c54fe1bf41f4b0d7a679e29  ./raw/sweep/wh
 6543652ade57ef73292b65e984ddc1f61e6fc76c974fcaf5a7ffed8848af5994  ./raw/tests/run1_before_the_fix/when
 6cdbd872ba79a4778ebb9a11a15de4d1af134bdf20038fdfa1202206f4074c9b  ./raw/tests/run2_final/lean_bridge.txt
 8cad3381ee8f4034ed11b99c8320882678fc9d2a27e76f4f6a399c57c2225355  ./raw/tests/run2_final/when
-8ab1e8c2517e0c34ae63503c7e37ce14ad4441d6704d52a8c75905ea6b9c499a  ./README.md
+0daac619f5b0678f56f6f82ed512d10b97ff737eacb9a8d5309e1607ac026bc9  ./README.md
 5e8b96880d50a27ec17979f83165634866290f56f854dbaa4c786f7cc5c3db6d  ./scripts/breaks.py
 35a9ccce665f3859922e8f8881e6abf5e465e9311816467fe46355857c64a301  ./scripts/ladder.py
 5bba02d7d0be23b51faf4e8b68f2a9c78e2e67b1cb8417d4e2d3b0a63ad39c60  ./scripts/ladder_table.py
@@ -1071,3 +1071,9 @@ b6f5ac244c4e7c32d3ae32de723aa0d61a3e2e79fcb6dd5ec9be8fa26bb23113  ./scripts/suit
 1ddc5eb6ed58b072d9233cb39675c1f93f0debd7915ebe07fb770b31d18851fb  ./scripts/sweep.sh
 6006cb1cb21bce1b35ffad5c47771127fd092d877ea4aafcba2b9fe9ce461da4  ./scripts/sweep_timing.sh
 83b5a0195ad816845998c006c42c40a32f4ab5a0469c577f3886f303a5a557f2  ./scripts/timed.py
+c4837ce53243654e3d128a1c5453cfa746d4a1cc680060c3fa6d6e9027db7cf3  ./raw/suites_full/py1.results.txt
+f612734293f4767eed414522f464f993010fd8584bf1f63cdc882287619edaa9  ./raw/suites_full/py2.results.txt
+36291d3c48fa090b073c6b31ce99422ad3a997347c82d08291a95b706657ac03  ./raw/suites_full/root.results.txt
+665a27ad4fbe6fc3be6c3f99455dde9e35072b37979516165a3ab0bdeef9231c  ./raw/suites_full/when
+8503b9b3c8338f425eeed4c9c4df48991e0c04e1d67600467710cfccf3c47468  ./raw/suites_full/ygpu.results.txt
+aa78feeb35a545ab0fcd889e3e932506487c7557752892ade5072d36e3d79893  ./raw/suites_full/zk.results.txt

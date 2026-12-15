@@ -556,6 +556,14 @@ during `cargo test`: 21 test files had finished, 349 tests passed, 0 failed,
 (`raw/tests/`). The full suites run first thing in the next session; any
 failure gets fixed in a new commit.
 
+**Run in full afterwards, on the pushed commit 1dc7ca5:** `scripts/suites.sh`
+(with `Y_REQUIRE_LEAN=1`) on 2026-12-14 from 16:20:14 to 17:24:02, the GPU
+visible, neither Sober nor Steam running (`raw/suites_full/`). Every suite
+passed: `cargo test` 1563 passed, 0 failed, 27 ignored; `--features zk` 1821
+passed, 0 failed, 51 ignored; `-p y-gpu` 8 passed, 0 failed, 1 ignored;
+`python/tests` 268 OK; `python/y_lang/tests` 199 OK. The ignored tests are
+those of the earlier records. No fix was needed.
+
 ## Files
 
 - `README.md`: this file. `SHA256`: a hash of every other file here.
@@ -569,6 +577,9 @@ failure gets fixed in a new commit.
 - `raw/breaks/`: `summary.tsv` and one log per break; `rebuild.log`.
 - `raw/suites/`: `when` (start, each step, the stop, game status) and
   `results.txt` (each test file run and its result line).
+- `raw/suites_full/`: the full run afterwards: `when`, and per suite the
+  test files run and their result lines (`root`, `zk`, `ygpu`) or the
+  summary (`py1`, `py2`).
 - `raw/sweep/`: `results.csv`, `counts.txt`, `timing_masked.csv`,
   `per_program/` (exit codes and hashes per way), `programs.txt`,
   `compilers.txt`, `when`; `control/` (Example 23 with `--prove-lean`: both
