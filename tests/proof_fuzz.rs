@@ -45,6 +45,9 @@ use std::time::{Duration, Instant};
 #[path = "common/pinned.rs"]
 mod pinned;
 
+#[path = "common/one_thread_launch.rs"]
+mod one_thread_launch;
+
 #[path = "common/verification.rs"]
 mod verification;
 
@@ -1676,4 +1679,873 @@ fn the_twin_hides_every_index() {
         // P only defines them.
         assert_eq!(render(&p, false).matches("y_id_").count(), ALL_TYS.len(), "seed {seed}");
     }
+}
+
+// ================================================ the cross-backend differential
+//
+// One random program, run by every backend: the LLVM backend's native
+// program, the CPU JIT (`--jit`), `--emit-cpu`'s Rust built by rustc, and a
+// PTX kernel launched on the GPU in a process of its own (a stop poisons the
+// CUDA context). Each must print the same bytes and stop at the same line
+// with the same message as `xb_run`, an interpreter written here from the
+// manual's rule (20.1), which shares nothing with the compiler.
+//
+// A program is one body: `let mut` values of every integer type, `=`, `+=`,
+// `-=`, `*=`, `/=`, every integer operator, casts, negation, literals at the
+// edges of each type (in an operation, beside an unsigned value of at most
+// 32 bits, a literal that fits is read in its type), `if`/`else` on
+// comparisons joined by `&&` and `||` (which do not evaluate their right
+// side when the left decides), `while` loops with `@invariant(true)` and a
+// counter, `break` (not where the program runs on the GPU too: the PTX
+// backend refuses it by name), and `print_int` / `println`. Seven in ten divisors and
+// amounts are literals the checks skip; the rest can be 0, -1 or outside the
+// width, so about one program in three stops. Programs with an odd seed use
+// only 32- and 64-bit values and run on the GPU too; even seeds add the 8-
+// and 16-bit types (no backend computes those on the GPU: a PTX register
+// holds 32 or 64 bits, and the PTX backend refuses an 8- or 16-bit value).
+//
+// `XB_N` (programs, default 200), `XB_SEED` (first seed, default 1),
+// `XB_JOBS` (default 4), `XB_Y` (the compiler, default this build's) and
+// `XB_KEEP` (a folder: each difference's files are copied there).
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct XT {
+    bits: u32,
+    signed: bool,
+}
+
+const XI8: XT = XT { bits: 8, signed: true };
+const XI16: XT = XT { bits: 16, signed: true };
+const XI32: XT = XT { bits: 32, signed: true };
+const XI64: XT = XT { bits: 64, signed: true };
+const XU8: XT = XT { bits: 8, signed: false };
+const XU16: XT = XT { bits: 16, signed: false };
+const XU32: XT = XT { bits: 32, signed: false };
+const XU64: XT = XT { bits: 64, signed: false };
+
+impl XT {
+    fn name(self) -> String {
+        format!("{}{}", if self.signed { "I" } else { "U" }, self.bits)
+    }
+    fn lo(self) -> i128 {
+        if self.signed { -(1i128 << (self.bits - 1)) } else { 0 }
+    }
+    fn hi(self) -> i128 {
+        if self.signed { (1i128 << (self.bits - 1)) - 1 } else { (1i128 << self.bits) - 1 }
+    }
+}
+
+/// `v` as a value of `t`: its low `t.bits` bits, read in `t`'s signedness.
+/// Every conversion of the manual is this (`as`, a `let`, an assignment,
+/// an operand extended to the operation's width by its own signedness).
+fn xwrap(v: i128, t: XT) -> i128 {
+    let m = 1i128 << t.bits;
+    let low = v.rem_euclid(m);
+    if t.signed && low >= m / 2 { low - m } else { low }
+}
+
+#[derive(Clone, Debug)]
+enum XE {
+    /// A literal as written (at least 0).
+    Lit(i64),
+    /// `(-e)`.
+    Neg(Box<XE>),
+    Var(usize),
+    Bin(&'static str, Box<XE>, Box<XE>),
+    Cast(Box<XE>, XT),
+}
+
+#[derive(Clone, Debug)]
+enum XC {
+    Cmp(&'static str, XE, XE),
+    And(Box<XC>, Box<XC>),
+    Or(Box<XC>, Box<XC>),
+}
+
+#[derive(Clone, Debug)]
+enum XS {
+    Set(usize, XE),
+    Op(usize, &'static str, XE),
+    Print(XE),
+    Newline,
+    If(XC, Vec<XS>, Vec<XS>),
+    /// The counter's variable, the limit, the body.
+    While(usize, i64, Vec<XS>),
+    Break(XC),
+}
+
+struct XProg {
+    tys: Vec<XT>,
+    body: Vec<XS>,
+    wide: bool,
+}
+
+// ------------------------------------------------ the manual's rule
+
+/// The type of a literal on its own (20.1): `I32` when it fits, else `I64`.
+fn xlit_ty(v: i64) -> XT {
+    if i32::try_from(v).is_ok() { XI32 } else { XI64 }
+}
+
+/// An operand: its type, and its value when it is a literal as written.
+fn xoperand(e: &XE, tys: &[XT]) -> (XT, Option<i64>) {
+    match e {
+        XE::Lit(v) => (xlit_ty(*v), Some(*v)),
+        _ => (xty(e, tys), None),
+    }
+}
+
+/// The type `a OP b` computes in, from the manual: beside an unsigned
+/// value of at most 32 bits, a literal that fits it is read in its type
+/// (not for a shift); otherwise the wider width, signed for a shift when
+/// the left operand is, and for any other operator unless an unsigned
+/// operand is at least as wide as the other.
+fn xop_ty(shift: bool, a: (XT, Option<i64>), b: (XT, Option<i64>)) -> XT {
+    if !shift {
+        for (x, y) in [(a, b), (b, a)] {
+            if let ((t, None), (_, Some(v))) = (x, y) {
+                if !t.signed && t.bits <= 32 && v >= 0 && (v as i128) <= t.hi() {
+                    return t;
+                }
+            }
+        }
+    }
+    let (ta, tb) = (a.0, b.0);
+    let bits = ta.bits.max(tb.bits);
+    let signed = if shift {
+        ta.signed
+    } else if ta.signed == tb.signed {
+        ta.signed
+    } else {
+        let unsigned_bits = if ta.signed { tb.bits } else { ta.bits };
+        let signed_bits = if ta.signed { ta.bits } else { tb.bits };
+        unsigned_bits < signed_bits
+    };
+    XT { bits, signed }
+}
+
+fn xty(e: &XE, tys: &[XT]) -> XT {
+    match e {
+        XE::Lit(v) => xlit_ty(*v),
+        XE::Neg(x) => xty(x, tys),
+        XE::Var(i) => tys[*i],
+        XE::Bin(op, a, b) => xop_ty(matches!(*op, "<<" | ">>"), xoperand(a, tys), xoperand(b, tys)),
+        XE::Cast(_, t) => *t,
+    }
+}
+
+/// `a OP b` on values already computed, or the message the program stops
+/// with.
+fn xapply(op: &str, a: (XT, Option<i64>), b: (XT, Option<i64>), va: i128, vb: i128, line: usize) -> Result<i128, String> {
+    let shift = matches!(op, "<<" | ">>");
+    let t = xop_ty(shift, a, b);
+    let (x, y) = (xwrap(va, t), xwrap(vb, t));
+    Ok(match op {
+        "+" => xwrap(x + y, t),
+        "-" => xwrap(x - y, t),
+        // Two U64 values multiply past i128's range, and a debug build
+        // stops on that; the product mod 2^128 has the same low 64 bits.
+        "*" => xwrap(x.wrapping_mul(y), t),
+        "&" => xwrap(x & y, t),
+        "|" => xwrap(x | y, t),
+        "^" => xwrap(x ^ y, t),
+        "/" | "%" => {
+            if y == 0 {
+                return Err(format!("Y: line {line}: division by zero\n"));
+            }
+            if t.signed && x == t.lo() && y == -1 {
+                return Err(format!("Y: line {line}: {} {op} -1 does not fit in {} bits\n", t.lo(), t.bits));
+            }
+            // Rust's `/` and `%` on integers truncate toward 0.
+            if op == "/" { x / y } else { x % y }
+        }
+        "<<" | ">>" => {
+            let amount = y.rem_euclid(1i128 << t.bits);
+            if amount >= t.bits as i128 {
+                // Named as written: `vb` read as an I64.
+                return Err(format!(
+                    "Y: line {line}: shift amount {} is outside 0 to {}\n",
+                    xwrap(vb, XI64),
+                    t.bits - 1
+                ));
+            }
+            if op == "<<" {
+                xwrap(x.rem_euclid(1i128 << t.bits) << amount, t)
+            } else {
+                x >> amount
+            }
+        }
+        _ => unreachable!("{op}"),
+    })
+}
+
+fn xeval(e: &XE, tys: &[XT], vals: &[i128], line: usize) -> Result<i128, String> {
+    Ok(match e {
+        XE::Lit(v) => *v as i128,
+        XE::Neg(x) => xwrap(-xeval(x, tys, vals, line)?, xty(x, tys)),
+        XE::Var(i) => vals[*i],
+        XE::Bin(op, a, b) => {
+            let va = xeval(a, tys, vals, line)?;
+            let vb = xeval(b, tys, vals, line)?;
+            xapply(op, xoperand(a, tys), xoperand(b, tys), va, vb, line)?
+        }
+        XE::Cast(x, t) => xwrap(xeval(x, tys, vals, line)?, *t),
+    })
+}
+
+fn xcond(c: &XC, tys: &[XT], vals: &[i128], line: usize) -> Result<bool, String> {
+    Ok(match c {
+        XC::Cmp(op, a, b) => {
+            let va = xeval(a, tys, vals, line)?;
+            let vb = xeval(b, tys, vals, line)?;
+            let t = xop_ty(false, xoperand(a, tys), xoperand(b, tys));
+            let (x, y) = (xwrap(va, t), xwrap(vb, t));
+            match *op {
+                "<" => x < y,
+                "<=" => x <= y,
+                ">" => x > y,
+                ">=" => x >= y,
+                "==" => x == y,
+                _ => x != y,
+            }
+        }
+        XC::And(a, b) => xcond(a, tys, vals, line)? && xcond(b, tys, vals, line)?,
+        XC::Or(a, b) => xcond(a, tys, vals, line)? || xcond(b, tys, vals, line)?,
+    })
+}
+
+/// How many statements `body` writes, those inside included.
+fn count_xs(body: &[XS]) -> usize {
+    body.iter()
+        .map(|s| match s {
+            XS::If(_, a, b) => 1 + count_xs(a) + count_xs(b),
+            XS::While(_, _, b) => 1 + count_xs(b),
+            _ => 1,
+        })
+        .sum()
+}
+
+/// Runs `body`, whose first statement is number `at` in the order
+/// `xb_render` writes them (`lines` holds each one's line). `Ok(true)` when
+/// a `break` left the loop; `Err` with the message a stop prints.
+fn run_xs(body: &[XS], p: &XProg, lines: &[usize], at: &mut usize, vals: &mut Vec<i128>, out: &mut String) -> Result<bool, String> {
+    let tys = &p.tys;
+    let mut k = 0;
+    while k < body.len() {
+        let s = &body[k];
+        k += 1;
+        let line = lines[*at];
+        *at += 1;
+        match s {
+            XS::Set(i, e) => vals[*i] = xwrap(xeval(e, tys, vals, line)?, tys[*i]),
+            XS::Op(i, op, e) => {
+                let v = xeval(e, tys, vals, line)?;
+                let r = xapply(op, (tys[*i], None), xoperand(e, tys), vals[*i], v, line)?;
+                vals[*i] = xwrap(r, tys[*i]);
+            }
+            XS::Print(e) => {
+                let v = xeval(e, tys, vals, line)?;
+                write!(out, "{}", xwrap(v, XI64)).unwrap();
+            }
+            XS::Newline => out.push('\n'),
+            XS::If(c, a, b) => {
+                let take = xcond(c, tys, vals, line)?;
+                let (start_a, start_b) = (*at, *at + count_xs(a));
+                let after = start_b + count_xs(b);
+                let broke = if take {
+                    *at = start_a;
+                    run_xs(a, p, lines, at, vals, out)?
+                } else {
+                    *at = start_b;
+                    run_xs(b, p, lines, at, vals, out)?
+                };
+                *at = after;
+                if broke {
+                    return Ok(true);
+                }
+            }
+            XS::While(i, limit, b) => {
+                vals[*i] = 0;
+                let start = *at;
+                let after = start + count_xs(b);
+                while vals[*i] < *limit as i128 {
+                    vals[*i] += 1;
+                    *at = start;
+                    if run_xs(b, p, lines, at, vals, out)? {
+                        break;
+                    }
+                }
+                *at = after;
+            }
+            XS::Break(c) => {
+                if xcond(c, tys, vals, line)? {
+                    return Ok(true);
+                }
+            }
+        }
+    }
+    Ok(false)
+}
+
+/// What the program prints, its stop message included, and whether it
+/// stops.
+fn xb_run(p: &XProg) -> (String, bool) {
+    let (_, lines) = xb_render(p, false);
+    let mut vals = vec![0i128; p.tys.len()];
+    let mut out = String::new();
+    match run_xs(&p.body, p, &lines, &mut 0, &mut vals, &mut out) {
+        Ok(_) => (out, false),
+        Err(stop) => {
+            out.push_str(&stop);
+            (out, true)
+        }
+    }
+}
+
+// ------------------------------------------------ rendering
+
+fn xe(e: &XE) -> String {
+    match e {
+        XE::Lit(v) => v.to_string(),
+        XE::Neg(x) => format!("(-{})", xe(x)),
+        XE::Var(i) => format!("v{i}"),
+        XE::Bin(op, a, b) => format!("({} {op} {})", xe(a), xe(b)),
+        XE::Cast(x, t) => format!("({} as {})", xe(x), t.name()),
+    }
+}
+
+fn xc(c: &XC) -> String {
+    match c {
+        XC::Cmp(op, a, b) => format!("({} {op} {})", xe(a), xe(b)),
+        XC::And(a, b) => format!("({} && {})", xc(a), xc(b)),
+        XC::Or(a, b) => format!("({} || {})", xc(a), xc(b)),
+    }
+}
+
+fn xs(s: &XS, p: &XProg, ind: usize, out: &mut String, lines: &mut Vec<usize>) {
+    let pad = "    ".repeat(ind);
+    lines.push(nlines(out) + 1);
+    match s {
+        XS::Set(i, e) => writeln!(out, "{pad}v{i} = {};", xe(e)).unwrap(),
+        XS::Op(i, op, e) => writeln!(out, "{pad}v{i} {op}= {};", xe(e)).unwrap(),
+        XS::Print(e) => {
+            // `print_int` takes no `U64` (one of 2^63 or more would print
+            // negative); the program says how it is read.
+            if xty(e, &p.tys) == XU64 {
+                writeln!(out, "{pad}print_int(({} as I64));", xe(e)).unwrap()
+            } else {
+                writeln!(out, "{pad}print_int({});", xe(e)).unwrap()
+            }
+        }
+        XS::Newline => writeln!(out, "{pad}println(\"\");").unwrap(),
+        XS::If(c, a, b) => {
+            writeln!(out, "{pad}if {} {{", xc(c)).unwrap();
+            for s in a {
+                xs(s, p, ind + 1, out, lines);
+            }
+            if !b.is_empty() {
+                writeln!(out, "{pad}}} else {{").unwrap();
+                for s in b {
+                    xs(s, p, ind + 1, out, lines);
+                }
+            }
+            writeln!(out, "{pad}}}").unwrap();
+        }
+        XS::While(i, limit, b) => {
+            // The counter's own lines carry no check.
+            writeln!(out, "{pad}v{i} = 0;\n{pad}@invariant(true)\n{pad}while v{i} < {limit} {{\n{pad}    v{i} = v{i} + 1;").unwrap();
+            for s in b {
+                xs(s, p, ind + 1, out, lines);
+            }
+            writeln!(out, "{pad}}}").unwrap();
+        }
+        XS::Break(c) => writeln!(out, "{pad}if {} {{\n{pad}    break;\n{pad}}}", xc(c)).unwrap(),
+    }
+}
+
+/// The program as a host `main` (`kernel == false`) or as a kernel `k`,
+/// line for line alike, and each statement's line in the order written.
+fn xb_render(p: &XProg, kernel: bool) -> (String, Vec<usize>) {
+    let mut out = String::new();
+    let mut lines = Vec::new();
+    writeln!(out, "{}", if kernel { "kernel k() {" } else { "fn main() -> I32 {" }).unwrap();
+    // Every variable is declared first, at 0, so a loop counter or a value
+    // set in one branch is in scope everywhere after.
+    for (i, t) in p.tys.iter().enumerate() {
+        writeln!(out, "    let mut v{i}: {} = 0;", t.name()).unwrap();
+    }
+    for s in &p.body {
+        xs(s, p, 1, &mut out, &mut lines);
+    }
+    if !kernel {
+        writeln!(out, "    return 0;").unwrap();
+    }
+    writeln!(out, "}}").unwrap();
+    (out, lines)
+}
+
+// ------------------------------------------------ generating
+
+const XEDGE: &[i64] = &[
+    0, 1, 2, 3, 5, 7, 8, 15, 16, 31, 32, 63, 64, 127, 128, 255, 256, 32767, 32768, 65535, 65536, 2147483647,
+    2147483648, 4294967295, 4294967296, 9223372036854775807,
+];
+const XOPS: &[&str] = &["+", "-", "*", "&", "|", "^", "/", "%", "<<", ">>", "+", "-", "*"];
+const XCMPS: &[&str] = &["<", "<=", ">", ">=", "==", "!="];
+
+struct XG {
+    rng: Rng,
+    tys: Vec<XT>,
+    /// Variables a statement may read and set (not loop counters).
+    free: Vec<usize>,
+    loops: usize,
+    in_loop: bool,
+    wide: bool,
+}
+
+impl XG {
+    fn ty(&mut self) -> XT {
+        if self.wide {
+            self.rng.pick(&[XI32, XI32, XI64, XU32, XU64])
+        } else {
+            self.rng.pick(&[XI32, XI64, XU32, XU64, XI8, XI16, XU8, XU16])
+        }
+    }
+
+    fn lit(&mut self) -> XE {
+        let v = if self.rng.pct(50) { self.rng.range(0, 20) } else { self.rng.pick(XEDGE) };
+        if self.rng.pct(25) && v > 0 { XE::Neg(Box::new(XE::Lit(v))) } else { XE::Lit(v) }
+    }
+
+    fn var(&mut self) -> XE {
+        XE::Var(self.rng.pick(&self.free.clone()))
+    }
+
+    fn has_var(e: &XE) -> bool {
+        match e {
+            XE::Lit(_) => false,
+            XE::Var(_) => true,
+            XE::Neg(x) | XE::Cast(x, _) => Self::has_var(x),
+            XE::Bin(_, a, b) => Self::has_var(a) || Self::has_var(b),
+        }
+    }
+
+    fn expr(&mut self, d: usize) -> XE {
+        if d == 0 || self.rng.pct(25) {
+            return if self.rng.pct(60) { self.var() } else { self.lit() };
+        }
+        match self.rng.below(100) {
+            0..=9 => {
+                let x = self.expr(d - 1);
+                if !Self::has_var(&x) {
+                    return self.var();
+                }
+                let t = self.rng.pick(&[XI32, XI64, XU32, XU64]);
+                XE::Cast(Box::new(x), t)
+            }
+            10..=14 => {
+                let x = self.var();
+                XE::Neg(Box::new(x))
+            }
+            _ => {
+                let op = self.rng.pick(XOPS);
+                let a = self.expr(d - 1);
+                let b = match op {
+                    "/" | "%" => {
+                        if self.rng.pct(70) {
+                            XE::Lit(self.rng.pick(&[1, 2, 3, 5, 7, 16, 256, 65536, 4294967296]))
+                        } else if self.rng.pct(25) {
+                            XE::Neg(Box::new(XE::Lit(1)))
+                        } else if self.rng.pct(50) {
+                            XE::Bin("|", Box::new(self.expr(d - 1)), Box::new(XE::Lit(1)))
+                        } else {
+                            self.expr(d - 1)
+                        }
+                    }
+                    "<<" | ">>" => {
+                        if self.rng.pct(70) {
+                            XE::Lit(self.rng.range(0, 31))
+                        } else if self.rng.pct(50) {
+                            XE::Bin("&", Box::new(self.expr(d - 1)), Box::new(XE::Lit(self.rng.pick(&[7, 15, 31, 63]))))
+                        } else {
+                            self.expr(d - 1)
+                        }
+                    }
+                    _ => self.expr(d - 1),
+                };
+                // Two literals alone are not an operation on a value.
+                if !Self::has_var(&a) && !Self::has_var(&b) {
+                    return XE::Bin(op, Box::new(self.var()), Box::new(b));
+                }
+                XE::Bin(op, Box::new(a), Box::new(b))
+            }
+        }
+    }
+
+    fn cond(&mut self, d: usize) -> XC {
+        if d > 0 && self.rng.pct(25) {
+            let (a, b) = (self.cond(d - 1), self.cond(d - 1));
+            return if self.rng.pct(50) { XC::And(Box::new(a), Box::new(b)) } else { XC::Or(Box::new(a), Box::new(b)) };
+        }
+        let op = self.rng.pick(XCMPS);
+        let a = self.expr(2);
+        let b = if self.rng.pct(50) { self.lit() } else { self.expr(2) };
+        XC::Cmp(op, a, b)
+    }
+
+    fn block(&mut self, n: usize, depth: usize) -> Vec<XS> {
+        let mut out = Vec::new();
+        for _ in 0..n {
+            out.extend(self.stmt(depth));
+        }
+        out
+    }
+
+    fn stmt(&mut self, depth: usize) -> Vec<XS> {
+        let target = |g: &mut XG| g.rng.pick(&g.free.clone());
+        match self.rng.below(100) {
+            // The least value of a signed type, which `/ -1` and `% -1`
+            // cannot divide (`(-9223372036854775807 - 1)` for an `I64`).
+            0..=7 if !self.free.iter().all(|&i| !self.tys[i].signed) => {
+                let signed: Vec<usize> = self.free.iter().copied().filter(|&i| self.tys[i].signed).collect();
+                let i = self.rng.pick(&signed);
+                let least = -(self.tys[i].lo());
+                let e = if least > i64::MAX as i128 {
+                    XE::Bin("-", Box::new(XE::Neg(Box::new(XE::Lit(i64::MAX)))), Box::new(XE::Lit(1)))
+                } else {
+                    XE::Neg(Box::new(XE::Lit(least as i64)))
+                };
+                vec![XS::Set(i, e)]
+            }
+            0..=19 => {
+                let i = target(self);
+                vec![XS::Set(i, self.expr(3))]
+            }
+            20..=34 => {
+                let i = target(self);
+                let op = self.rng.pick(&["+", "-", "*", "/", "+"]);
+                let e = if op == "/" && self.rng.pct(70) {
+                    XE::Lit(self.rng.pick(&[1, 2, 3, 7, 256, 65536]))
+                } else if op == "/" && self.rng.pct(60) {
+                    XE::Neg(Box::new(XE::Lit(1)))
+                } else {
+                    self.expr(2)
+                };
+                vec![XS::Op(i, op, e)]
+            }
+            35..=64 => vec![XS::Print(self.expr(3)), XS::Newline],
+            65..=77 if depth < 2 => {
+                let c = self.cond(1);
+                let (na, nb) = (self.rng.range(1, 3) as usize, self.rng.range(0, 2) as usize);
+                let a = self.block(na, depth + 1);
+                let b = self.block(nb, depth + 1);
+                vec![XS::If(c, a, b)]
+            }
+            78..=87 if depth < 2 && self.loops < 3 => {
+                self.loops += 1;
+                let i = self.tys.len();
+                self.tys.push(XI32);
+                let limit = self.rng.range(1, 4);
+                let was = std::mem::replace(&mut self.in_loop, true);
+                let n = self.rng.range(2, 4) as usize;
+                let body = self.block(n, depth + 1);
+                self.in_loop = was;
+                vec![XS::While(i, limit, body)]
+            }
+            // The PTX backend refuses `break` by name (it keeps no stack of
+            // loop exits), so only the programs it does not run have one.
+            88..=92 if self.in_loop && !self.wide => vec![XS::Break(self.cond(1))],
+            _ => vec![XS::Print(self.expr(2)), XS::Newline],
+        }
+    }
+}
+
+fn xb_generate(seed: u64) -> XProg {
+    let wide = seed % 2 == 1;
+    let mut g = XG { rng: Rng::new(seed ^ 0x5EED_0F_B0C5), tys: Vec::new(), free: Vec::new(), loops: 0, in_loop: false, wide };
+    let n = g.rng.range(3, 6) as usize;
+    let mut body = Vec::new();
+    // Each value starts at a literal of any type, which `=` converts.
+    for i in 0..n {
+        let t = g.ty();
+        g.tys.push(t);
+        g.free.push(i);
+        let e = g.lit();
+        body.push(XS::Set(i, e));
+    }
+    let k = g.rng.range(6, 14) as usize;
+    body.extend(g.block(k, 0));
+    XProg { tys: g.tys, body, wide }
+}
+
+// ------------------------------------------------ running every backend
+
+struct XOut {
+    code: Option<i32>,
+    out: String,
+    err: String,
+}
+
+fn xrun(cmd: &mut Command, dir: &Path, tag: &str, secs: u64) -> XOut {
+    let o = std::fs::File::create(dir.join(format!("{tag}.out"))).unwrap();
+    let e = std::fs::File::create(dir.join(format!("{tag}.err"))).unwrap();
+    let mut child = cmd.current_dir(dir).stdin(Stdio::null()).stdout(o).stderr(e).spawn().expect("start a process");
+    let start = Instant::now();
+    let code = loop {
+        if let Some(st) = child.try_wait().unwrap() {
+            break st.code();
+        }
+        if start.elapsed() > Duration::from_secs(secs) {
+            let _ = child.kill();
+            let _ = child.wait();
+            break Some(-999);
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    };
+    let read = |ext: &str| String::from_utf8_lossy(&std::fs::read(dir.join(format!("{tag}.{ext}"))).unwrap_or_default()).into_owned();
+    XOut { code, out: read("out"), err: read("err") }
+}
+
+/// The GPU arm runs each kernel as one thread in a child process
+/// (`common/one_thread_launch.rs`): exit 3 is a Y stop.
+fn xb_launcher() -> Option<PathBuf> {
+    one_thread_launch::launcher()
+}
+
+#[derive(Default)]
+struct XTally {
+    programs: usize,
+    /// Programs every backend ran (no refusal).
+    compared: usize,
+    gpu_runs: usize,
+    stopped: usize,
+    stops: BTreeMap<String, usize>,
+    /// (backend, what) for each program that differed from the oracle.
+    diffs: Vec<(u64, String, String)>,
+    refused: BTreeMap<String, usize>,
+    refused_seeds: Vec<u64>,
+}
+
+/// What one backend did, against the oracle's text: `None` when the same.
+fn xb_differs(expected: &str, stops: bool, got: &XOut, stop_code: i32) -> Option<String> {
+    if got.code == Some(-999) {
+        return Some("ran past its time limit".into());
+    }
+    let want = if stops { Some(stop_code) } else { Some(0) };
+    if got.out == expected && got.code == want {
+        return None;
+    }
+    let first = expected
+        .lines()
+        .zip(got.out.lines())
+        .position(|(a, b)| a != b)
+        .unwrap_or(expected.lines().count().min(got.out.lines().count()));
+    let at = |s: &str| s.lines().nth(first).unwrap_or("<end>").to_string();
+    Some(format!(
+        "exit {:?} (expected {:?}); output line {}: expected `{}`, got `{}`{}",
+        got.code,
+        want,
+        first + 1,
+        at(expected),
+        at(&got.out),
+        if got.err.trim().is_empty() { String::new() } else { format!("; stderr `{}`", got.err.lines().last().unwrap_or("").trim()) }
+    ))
+}
+
+fn xb_check(y: &Path, seed: u64, dir: &Path, gpu: Option<&Path>, tally: &Mutex<XTally>) {
+    let p = xb_generate(seed);
+    let (host, _) = xb_render(&p, false);
+    std::fs::write(dir.join("x.ysu"), &host).unwrap();
+    let (expected, stops) = xb_run(&p);
+    let mut diffs: Vec<(String, String)> = Vec::new();
+    let mut refused: Vec<String> = Vec::new();
+    let y_cmd = |args: &[&str]| {
+        let mut c = Command::new(y);
+        c.args(args);
+        c
+    };
+    let compile = xrun(&mut y_cmd(&["x.ysu", "-o", "x.bin"]), dir, "build", 120);
+    if compile.code != Some(0) || !dir.join("x.bin").exists() {
+        refused.push(format!("LLVM: {}", refusal(&format!("{}{}", compile.out, compile.err))));
+    } else {
+        let r = xrun(&mut Command::new(dir.join("x.bin")), dir, "native", 20);
+        if let Some(d) = xb_differs(&expected, stops, &r, 1) {
+            diffs.push(("native".into(), d));
+        }
+        let mut j = xrun(&mut y_cmd(&["x.ysu", "--jit"]), dir, "jit", 60);
+        let marker = "Running main...\n";
+        match j.out.find(marker) {
+            Some(i) => {
+                j.out = j.out[i + marker.len()..].to_string();
+                if let Some(d) = xb_differs(&expected, stops, &j, 1) {
+                    diffs.push(("jit".into(), d));
+                }
+            }
+            None => diffs.push(("jit".into(), format!("did not run main: {}", refusal(&format!("{}{}", j.out, j.err))))),
+        }
+    }
+    let rs = xrun(&mut y_cmd(&["x.ysu", "--emit-cpu", "-o", "x.rs"]), dir, "emit_cpu", 120);
+    if rs.code != Some(0) || !dir.join("x.rs").exists() {
+        refused.push(format!("--emit-cpu: {}", refusal(&format!("{}{}", rs.out, rs.err))));
+    } else {
+        let built = xrun(
+            Command::new("rustc").args(["--edition", "2021", "-O", "-A", "warnings", "-o", "x_rs", "x.rs"]),
+            dir,
+            "rustc",
+            120,
+        );
+        if built.code != Some(0) {
+            let first = built.err.lines().find(|l| l.starts_with("error")).unwrap_or("").to_string();
+            diffs.push(("emit-cpu".into(), format!("rustc refused the emitted Rust: {first}")));
+        } else {
+            let r = xrun(&mut Command::new(dir.join("x_rs")), dir, "emit_cpu_run", 20);
+            if let Some(d) = xb_differs(&expected, stops, &r, 1) {
+                diffs.push(("emit-cpu".into(), d));
+            }
+        }
+    }
+    let mut ran_gpu = false;
+    if let (true, Some(launcher)) = (p.wide, gpu) {
+        let (kernel, _) = xb_render(&p, true);
+        std::fs::write(dir.join("k.ysu"), &kernel).unwrap();
+        let c = xrun(&mut y_cmd(&["k.ysu", "--emit-ptx", "-o", "k.ptx"]), dir, "ptx_build", 120);
+        if c.code != Some(0) || !dir.join("k.ptx").exists() {
+            refused.push(format!("PTX: {}", refusal(&format!("{}{}", c.out, c.err))));
+        } else {
+            ran_gpu = true;
+            let r = xrun(Command::new(launcher).arg("k.ptx").arg("k"), dir, "gpu", 30);
+            if let Some(d) = xb_differs(&expected, stops, &r, 3) {
+                diffs.push(("gpu".into(), d));
+            }
+        }
+    }
+    let mut t = tally.lock().unwrap();
+    t.programs += 1;
+    if ran_gpu {
+        t.gpu_runs += 1;
+    }
+    for r in &refused {
+        *t.refused.entry(r.clone()).or_insert(0) += 1;
+        t.refused_seeds.push(seed);
+    }
+    if refused.is_empty() {
+        t.compared += 1;
+        if stops {
+            t.stopped += 1;
+            let last = expected.lines().last().unwrap_or("");
+            *t.stops.entry(stop_kind(last)).or_insert(0) += 1;
+        }
+    }
+    for (b, d) in &diffs {
+        t.diffs.push((seed, b.clone(), d.clone()));
+    }
+    drop(t);
+    if !diffs.is_empty() {
+        if let Some(k) = std::env::var_os("XB_KEEP") {
+            let to = PathBuf::from(k).join(format!("seed_{seed}"));
+            std::fs::create_dir_all(&to).unwrap();
+            for e in std::fs::read_dir(dir).unwrap().flatten() {
+                let name = e.file_name().to_string_lossy().into_owned();
+                if name.ends_with(".ysu") || name.ends_with(".out") || name.ends_with(".err") || name.ends_with(".rs") {
+                    let _ = std::fs::copy(e.path(), to.join(&name));
+                }
+            }
+            std::fs::write(to.join("expected.txt"), &expected).unwrap();
+            let lines: Vec<String> = diffs.iter().map(|(b, d)| format!("{b}: {d}")).collect();
+            std::fs::write(to.join("verdict.txt"), lines.join("\n") + "\n").unwrap();
+        }
+    }
+}
+
+fn xb_fuzz(y: &Path, first: u64, count: u64, jobs: u64, gpu: Option<PathBuf>) -> XTally {
+    let tally = Mutex::new(XTally::default());
+    let next = AtomicUsize::new(0);
+    std::thread::scope(|sc| {
+        for _ in 0..jobs {
+            sc.spawn(|| loop {
+                let i = next.fetch_add(1, Ordering::Relaxed) as u64;
+                if i >= count {
+                    break;
+                }
+                let seed = first + i;
+                let dir = pinned::pinned_scratch(&format!("xb{seed}"), pinned::SM_PINNED);
+                xb_check(y, seed, &dir, gpu.as_deref(), &tally);
+                let _ = std::fs::remove_dir_all(&dir);
+            });
+        }
+    });
+    tally.into_inner().unwrap()
+}
+
+fn xb_report(t: &XTally) -> String {
+    let mut s = String::new();
+    writeln!(
+        s,
+        "programs {}, run by every backend {} ({} on the GPU too), {} of them stopped",
+        t.programs, t.compared, t.gpu_runs, t.stopped
+    )
+    .unwrap();
+    writeln!(s, "stops: {:?}", t.stops).unwrap();
+    writeln!(s, "refused {} (seeds {:?}):", t.refused.values().sum::<usize>(), t.refused_seeds).unwrap();
+    for (why, n) in &t.refused {
+        writeln!(s, "  {n:5}  {why}").unwrap();
+    }
+    let mut by: BTreeMap<&str, usize> = BTreeMap::new();
+    for (_, b, _) in &t.diffs {
+        *by.entry(b.as_str()).or_insert(0) += 1;
+    }
+    writeln!(s, "differences from the oracle {} ({:?}):", t.diffs.len(), by).unwrap();
+    for (seed, b, d) in &t.diffs {
+        writeln!(s, "  seed {seed} {b}: {d}").unwrap();
+    }
+    s
+}
+
+#[test]
+fn every_backend_prints_and_stops_alike() {
+    if !verification::clang_host() {
+        return;
+    }
+    if !verification::prerequisite_available(
+        Command::new("rustc").arg("--version").output().is_ok_and(|o| o.status.success()),
+        "rustc, which builds --emit-cpu's Rust",
+    ) {
+        return;
+    }
+    let gpu = xb_launcher();
+    let have_gpu = verification::prerequisite_available(gpu.is_some(), "an NVIDIA GPU, which runs the PTX arm");
+    let y = std::env::var_os("XB_Y").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_Y")));
+    let t = xb_fuzz(&y, env_num("XB_SEED", 1), env_num("XB_N", 200), env_num("XB_JOBS", 4), gpu);
+    let text = xb_report(&t);
+    eprintln!("{text}");
+    assert!(t.diffs.is_empty(), "{text}");
+    assert!(t.refused.is_empty(), "{text}");
+    // A run that compares nothing, or never stops, passes whatever the
+    // backends do.
+    assert!(t.compared == t.programs && t.compared >= 10, "{text}");
+    if t.compared >= 40 {
+        assert!(t.stopped * 10 >= t.compared, "fewer than one program in ten stopped:\n{text}");
+        // A run of the default size or more stops in each way at least once:
+        // a backend that never reaches one kind of stop is compared on none.
+        if t.compared >= 200 {
+            for kind in ["division by zero", "MIN / -1", "shift amount"] {
+                assert!(t.stops.get(kind).is_some_and(|&n| n > 0), "no program stopped with `{kind}`:\n{text}");
+            }
+        }
+        if have_gpu {
+            assert!(t.gpu_runs * 3 >= t.compared, "fewer than a third ran on the GPU:\n{text}");
+        }
+    }
+}
+
+/// `XB_SEED=n cargo test --test proof_fuzz -- --ignored --nocapture
+/// print_one_differential`: the host program of seed n, then what the
+/// oracle prints.
+#[test]
+#[ignore]
+fn print_one_differential() {
+    let p = xb_generate(env_num("XB_SEED", 1));
+    println!("{}", xb_render(&p, false).0);
+    let (out, stops) = xb_run(&p);
+    println!("--- the oracle ({}):\n{out}", if stops { "stops" } else { "ends" });
 }

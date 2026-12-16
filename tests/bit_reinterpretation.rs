@@ -193,8 +193,8 @@ fn every_reinterpretation_through_emitted_rust_matches_rust() {
     let (ok, log) = y(&dir, "bits.ysu", &["--emit-cpu", "-o", "bits_emitted.rs"]);
     assert!(ok, "--emit-cpu failed:\n{log}");
     let emitted = std::fs::read_to_string(dir.join("bits_emitted.rs")).unwrap();
-    assert!(emitted.contains("pub fn main() -> i32"), "{emitted}");
-    let mut rs = emitted.replace("pub fn main() -> i32", "pub fn y_main() -> i32");
+    assert!(emitted.contains("pub fn __y_main() -> i32"), "{emitted}");
+    let mut rs = emitted.replace("fn main() {\n    std::process::exit((__y_main()) as i32);\n}", "").replace("pub fn __y_main() -> i32", "pub fn y_main() -> i32");
     rs.push_str("\nfn main() {\n    let _ = y_main();\n");
     for (name, from, to, _) in OPS {
         for bits in inputs(from) {

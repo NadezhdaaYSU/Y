@@ -1,0 +1,1048 @@
+[
+ {
+  "id": "IR1",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "rule 2 gone: an unsigned type beside a literal no longer keeps its type",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "int_rules::tests::the_rule_on_the_cases_the_manual_names"
+   ]
+  },
+  "caught": true,
+  "seconds": 63.2
+ },
+ {
+  "id": "IR3",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "rule 2 also for a literal one above the type's maximum",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 64.2
+ },
+ {
+  "id": "IR4",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "every literal is an I32",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_cpu_computes_what_the_llvm_backend_computes",
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "int_rules::tests::the_rule_on_the_cases_the_manual_names"
+   ]
+  },
+  "caught": true,
+  "seconds": 64.2
+ },
+ {
+  "id": "IR5",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "unsigned left, signed right of the same width: signed",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_cpu_computes_what_the_llvm_backend_computes",
+   "every_backend_prints_and_stops_alike"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "int_rules::tests::the_rule_on_the_cases_the_manual_names"
+   ]
+  },
+  "caught": true,
+  "seconds": 63.5
+ },
+ {
+  "id": "IR6",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "signed left, unsigned right of the same width: signed",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "print_int_checks_the_type_the_rule_gives"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 62.8
+ },
+ {
+  "id": "IR7",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "a shift takes the amount's signedness",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "every_reinterpretation_on_the_gpu_matches_rust",
+   "every_reinterpretation_through_emitted_rust_matches_rust",
+   "print_int_checks_the_type_the_rule_gives"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "int_rules::tests::the_rule_on_the_cases_the_manual_names"
+   ]
+  },
+  "caught": true,
+  "seconds": 62.7
+ },
+ {
+  "id": "IR8",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "a shift computes in the left operand's width",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "int_rules::tests::the_rule_on_the_cases_the_manual_names"
+   ]
+  },
+  "caught": true,
+  "seconds": 63.1
+ },
+ {
+  "id": "IR9",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "MIN / -1 message names the maximum",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend",
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 64.5
+ },
+ {
+  "id": "IR10",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "a signed type's least value doubled",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend",
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 66.1
+ },
+ {
+  "id": "PX1",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: no stop on a divisor of 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.8
+ },
+ {
+  "id": "PX2",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: no stop on MIN / -1",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.7
+ },
+ {
+  "id": "PX3",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: MIN / 1 stops instead of MIN / -1",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.1
+ },
+ {
+  "id": "PX4",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: I64's least value written as I32's",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.6
+ },
+ {
+  "id": "PX5",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the MIN / -1 stop on unsigned types instead of signed",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.0
+ },
+ {
+  "id": "PX6",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: shift amount compared signed (a negative amount passes)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.5
+ },
+ {
+  "id": "PX7",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a shift by exactly the width passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.8
+ },
+ {
+  "id": "PX8",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a negative 32-bit amount printed as unsigned",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 49.9
+ },
+ {
+  "id": "PX9",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: no check for any literal amount",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 49.9
+ },
+ {
+  "id": "PX10",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: no check for any literal divisor",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.5
+ },
+ {
+  "id": "PX11",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: && and || evaluate both sides",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.9
+ },
+ {
+  "id": "PX12",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: && and || skip the right side on the wrong left value",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.0
+ },
+ {
+  "id": "PX13",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a division not seen as able to stop (both sides run)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.6
+ },
+ {
+  "id": "PX14",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a shift not seen as able to stop (both sides run)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.4
+ },
+ {
+  "id": "PX15",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: division-by-zero stop names the next line",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.3
+ },
+ {
+  "id": "PX16",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: MIN / -1 message arguments in the wrong places",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.7
+ },
+ {
+  "id": "PX17",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a stop prints and traps without __assertfail",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 57.9
+ },
+ {
+  "id": "PX18",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: __y_stop returns after __assertfail instead of trapping",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 54.1
+ },
+ {
+  "id": "PX19",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the shift stop's format not written into the module",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "every_integer_operator_matches_a_cpu_reference_on_the_gpu"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.2
+ },
+ {
+  "id": "PX20",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a helper written once per use",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_prints_text_as_the_host_does",
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "every_integer_operator_matches_a_cpu_reference_on_the_gpu",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 58.5
+ },
+ {
+  "id": "PX21",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the stops not marked .noreturn",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 69.7
+ },
+ {
+  "id": "PX22",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: println without its newline",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_prints_text_as_the_host_does",
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 70.2
+ },
+ {
+  "id": "PX23",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a % in println's text read as a format",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_prints_text_as_the_host_does"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 75.4
+ },
+ {
+  "id": "PX24",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: 8- and 16-bit kernel parameters accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "ptx_refuses_a_narrow_kernel_parameter_by_name"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 80.6
+ },
+ {
+  "id": "PX25",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: -3000000000 negated in 32 bits",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 73.7
+ },
+ {
+  "id": "PX26",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: + - * & | ^ and comparisons without the rule's conversions",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "the_shipped_gpu_kernels_match_their_sources"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 71.5
+ },
+ {
+  "id": "PX27",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a 32-bit amount compared as a 64-bit one",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 72.2
+ },
+ {
+  "id": "PX28",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the shift amount printed as a 32-bit int",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 69.0
+ },
+ {
+  "id": "PX29",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: print_int cuts a signed value to 32 bits",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_prints_text_as_the_host_does",
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 67.4
+ },
+ {
+  "id": "CX1",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: no stop on a divisor of 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 65.2
+ },
+ {
+  "id": "CX2",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: no stop on MIN / -1",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 64.3
+ },
+ {
+  "id": "CX3",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: a shift by exactly the width passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 64.2
+ },
+ {
+  "id": "CX4",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: a negative amount printed as unsigned",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 68.1
+ },
+ {
+  "id": "CX5",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: a stop exits with status 2",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 65.3
+ },
+ {
+  "id": "CX6",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: a stop does not flush standard output",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 65.4
+ },
+ {
+  "id": "CX7",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: + does not wrap (Rust's +)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "arithmetic_is_not_replaced_by_zero",
+   "control_flow_statements_are_not_dropped",
+   "emit_cpu_computes_what_the_llvm_backend_computes",
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says",
+   "field_arithmetic_wraps_in_a_debug_build_as_the_llvm_backend_does"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 63.9
+ },
+ {
+  "id": "CX8",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: an operation with a literal operand not under the rule",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "control_flow_statements_are_not_dropped",
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 52.0
+ },
+ {
+  "id": "CX9",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: -x is Rust's - (does not wrap)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 53.6
+ },
+ {
+  "id": "CX10",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: main's result is not the exit status",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_cpu_computes_what_the_llvm_backend_computes",
+   "emit_cpu_panics_and_native_refuses",
+   "emit_cpu_reads_the_header_once_and_compares_in_32_bits",
+   "every_conversion_through_emitted_rust_matches_rust_as",
+   "every_dot_product_through_emitted_rust_matches_the_model",
+   "every_reinterpretation_through_emitted_rust_matches_rust"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.7
+ },
+ {
+  "id": "CX11",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu: a literal stored into a narrower type is written as itself",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 52.2
+ },
+ {
+  "id": "NX1",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: no stop on a divisor of 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 52.6
+ },
+ {
+  "id": "NX2",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: no stop on MIN / -1",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.6
+ },
+ {
+  "id": "NX3",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: the MIN / -1 test jumps one byte short",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend",
+   "every_integer_binary_operator_computes_its_own_operation"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.7
+ },
+ {
+  "id": "NX4",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: shift amount compared signed (jge, not jae)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.0
+ },
+ {
+  "id": "NX5",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: a shift by 32 passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.7
+ },
+ {
+  "id": "NX6",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: a stop exits with status 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.0
+ },
+ {
+  "id": "NX7",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: a negative amount's digits from its unsigned value",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.4
+ },
+ {
+  "id": "NX8",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: each message one byte short",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.3
+ },
+ {
+  "id": "NX9",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: no check for any literal amount",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.1
+ },
+ {
+  "id": "NX10",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native: no check for any literal divisor",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "emit_native_stops_like_the_llvm_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.6
+ },
+ {
+  "id": "TX1",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "print_int checks the type from the context again",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "print_int_checks_the_type_the_rule_gives"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.4
+ },
+ {
+  "id": "TX2",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "the checker types a shift like + (the wider operand)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_alike",
+   "print_int_checks_the_type_the_rule_gives"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 50.0
+ },
+ {
+  "id": "IR2",
+  "files": [
+   "src/int_rules.rs"
+  ],
+  "what": "rule 2 also for a negative literal",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_backend_prints_and_stops_as_the_rule_says"
+  ],
+  "unit": {
+   "exit": 0,
+   "failed": []
+  },
+  "caught": true,
+  "seconds": 64.8
+ },
+ {
+  "id": "TX3",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "the checker gives -x no rule type",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "print_int_checks_the_type_the_rule_gives"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 51.0
+ }
+]

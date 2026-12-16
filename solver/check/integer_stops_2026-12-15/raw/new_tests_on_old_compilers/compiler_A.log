@@ -1,0 +1,324 @@
+start 2026-12-15 23:24:34 sober: none, steam: none
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running tests/integer_stops_every_backend.rs (target/release/deps/integer_stops_every_backend-87893177245d27fb)
+
+running 5 tests
+test a_kernel_prints_text_as_the_host_does ... ok
+test emit_native_stops_like_the_llvm_backend ... FAILED
+test every_backend_prints_and_stops_as_the_rule_says ... FAILED
+test print_int_checks_the_type_the_rule_gives ... FAILED
+test ptx_refuses_a_narrow_kernel_parameter_by_name ... FAILED
+
+failures:
+
+---- emit_native_stops_like_the_llvm_backend stdout ----
+
+thread 'emit_native_stops_like_the_llvm_backend' (3766083) panicked at tests/integer_stops_every_backend.rs:492:23:
+assertion `left == right` failed: fn main() -> I32 {
+    let a: I32 = 7;
+    let b: I32 = 0;
+    return a / b;
+}
+
+  left: (None, "")
+ right: (Some(1), "Y: line 4: division by zero\n")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- every_backend_prints_and_stops_as_the_rule_says stdout ----
+
+thread 'every_backend_prints_and_stops_as_the_rule_says' (3766106) panicked at tests/integer_stops_every_backend.rs:339:5:
+i32_div_zero on --emit-cpu: rustc refused the Rust: error: this operation will panic at runtime
+  --> p.rs:24:16
+   |
+24 |     print_int((((a / b)) as i64));
+   |                ^^^^^^^^^ attempt to divide `7_i32` by zero
+   |
+   = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_div_zero on GPU: exit Some(0) (want 3), printed "-1\n" (want "Y: line 4: division by zero\n"); stderr: 
+i32_rem_zero on --emit-cpu: rustc refused the Rust: error: this operation will panic at runtime
+  --> p.rs:24:16
+   |
+24 |     print_int((((a % b)) as i64));
+   |                ^^^^^^^^^ attempt to calculate the remainder of `7_i32` with a divisor of zero
+   |
+   = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_rem_zero on GPU: exit Some(0) (want 3), printed "-1\n" (want "Y: line 4: division by zero\n"); stderr: 
+i32_literal_zero on --emit-cpu: rustc refused the Rust: error: this operation will panic at runtime
+  --> p.rs:24:16
+   |
+24 |     print_int((((a / 0)) as i64));
+   |                ^^^^^^^^^ attempt to divide `7_i32` by zero
+   |
+   = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_literal_zero on GPU: exit Some(0) (want 3), printed "-1\n" (want "Y: line 4: division by zero\n"); stderr: 
+u32_div_zero on --emit-cpu: rustc refused the Rust: error: this operation will panic at runtime
+  --> p.rs:24:16
+   |
+24 |     print_int((((a / b)) as i64));
+   |                ^^^^^^^^^ attempt to divide `u32::MAX` by zero
+   |
+   = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+
+u32_div_zero on GPU: exit Some(0) (want 3), printed "4294967295\n" (want "Y: line 4: division by zero\n"); stderr: 
+u64_rem_zero on --emit-cpu: rustc refused the Rust: error: this operation will panic at runtime
+  --> p.rs:24:16
+   |
+24 |     print_int((((a % b)) as i64));
+   |                ^^^^^^^^^ attempt to calculate the remainder of `5_u64` with a divisor of zero
+   |
+   = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+
+u64_rem_zero on GPU: exit Some(0) (want 3), printed "-1\n" (want "Y: line 4: division by zero\n"); stderr: 
+i32_div_min on --emit-cpu: rustc refused the Rust: error: this operation will panic at runtime
+  --> p.rs:24:16
+   |
+24 |     print_int((((a / b)) as i64));
+   |                ^^^^^^^^^ attempt to compute `i32::MIN / -1_i32`, which would overflow
+   |
+   = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_div_min on GPU: exit Some(0) (want 3), printed "-2147483648\n" (want "Y: line 4: -2147483648 / -1 does not fit in 32 bits\n"); stderr: 
+i32_rem_min on --emit-cpu: rustc refused the Rust: error: this operation will panic at runtime
+  --> p.rs:24:16
+   |
+24 |     print_int((((a % b)) as i64));
+   |                ^^^^^^^^^ attempt to compute `i32::MIN % -1_i32`, which would overflow
+   |
+   = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_rem_min on GPU: exit Some(0) (want 3), printed "0\n" (want "Y: line 4: -2147483648 % -1 does not fit in 32 bits\n"); stderr: 
+i64_div_min on --emit-cpu: rustc refused the Rust: error: literal out of range for `i32`
+  --> p.rs:22:25
+   |
+22 |     let mut a: i64 = ((((-9223372036854775807) - 1)) as i64);
+   |                         ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: the literal `(-9223372036854775807)` does not fit into the type `i32` whose range is `-2147483648..=2147483647`
+   = help: consider using the type `i64` instead
+   = note: `#[deny(overflowing_literals)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i64_div_min on GPU: exit Some(0) (want 3), printed "-9223372036854775808\n" (want "Y: line 4: -9223372036854775808 / -1 does not fit in 64 bits\n"); stderr: 
+i8_div_min on --emit-cpu: rustc refused the Rust: error: this operation will panic at runtime
+  --> p.rs:24:16
+   |
+24 |     print_int((((a / b)) as i64));
+   |                ^^^^^^^^^ attempt to compute `i8::MIN / -1_i8`, which would overflow
+   |
+   = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_shl_32 on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:16
+   |
+24 |     print_int((((a << b)) as i64));
+   |                ^^^^^^^^^^ attempt to shift left by `32_i32`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_shl_32 on GPU: exit Some(0) (want 3), printed "0\n" (want "Y: line 4: shift amount 32 is outside 0 to 31\n"); stderr: 
+i32_shr_neg on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:16
+   |
+24 |     print_int((((a >> b)) as i64));
+   |                ^^^^^^^^^^ attempt to shift right by `-1_i32`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_shr_neg on GPU: exit Some(0) (want 3), printed "-1\n" (want "Y: line 4: shift amount -1 is outside 0 to 31\n"); stderr: 
+i64_shr_64 on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:15
+   |
+24 |     print_int((a >> b));
+   |               ^^^^^^^^ attempt to shift right by `64_i64`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i64_shr_64 on GPU: exit Some(0) (want 3), printed "-1\n" (want "Y: line 4: shift amount 64 is outside 0 to 63\n"); stderr: 
+i64_shl_u32_amount on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:15
+   |
+24 |     print_int((a << b));
+   |               ^^^^^^^^ attempt to shift left by `u32::MAX`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i64_shl_u32_amount on GPU: exit Some(0) (want 3), printed "0\n" (want "Y: line 4: shift amount 4294967295 is outside 0 to 63\n"); stderr: 
+u32_shl_i32_amount on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:16
+   |
+24 |     print_int((((a << b)) as i64));
+   |                ^^^^^^^^^^ attempt to shift left by `-1_i32`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+u32_shl_i32_amount on GPU: exit Some(0) (want 3), printed "0\n" (want "Y: line 4: shift amount -1 is outside 0 to 31\n"); stderr: 
+u32_shr_32 on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:16
+   |
+24 |     print_int((((a >> b)) as i64));
+   |                ^^^^^^^^^^ attempt to shift right by `32_i32`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+u32_shr_32 on GPU: exit Some(0) (want 3), printed "0\n" (want "Y: line 4: shift amount 32 is outside 0 to 31\n"); stderr: 
+i32_literal_amount on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:16
+   |
+24 |     print_int((((a << 40)) as i64));
+   |                ^^^^^^^^^^^ attempt to shift left by `40_i32`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_literal_amount on GPU: exit Some(0) (want 3), printed "0\n" (want "Y: line 4: shift amount 40 is outside 0 to 31\n"); stderr: 
+i16_shl_16 on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:16
+   |
+24 |     print_int((((a << b)) as i64));
+   |                ^^^^^^^^^^ attempt to shift left by `16_i16`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i8_plus_literal on --emit-cpu: exit Some(0) (want 0), printed "-128\n" (want "128\n"); stderr: 
+i16_plus_literal on --emit-cpu: exit Some(0) (want 0), printed "-32768\n" (want "32768\n"); stderr: 
+i8_negate_min on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:16
+   |
+24 |     print_int((((-a)) as i64));
+   |                ^^^^^^ attempt to negate `i8::MIN`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+i32_plus_wide_literal on --emit-cpu: rustc refused the Rust: error: literal out of range for `i32`
+  --> p.rs:24:38
+   |
+24 |     print_int(((i32::wrapping_add(a, 3000000000)) as i64));
+   |                                      ^^^^^^^^^^
+   |
+   = note: the literal `3000000000` does not fit into the type `i32` whose range is `-2147483648..=2147483647`
+   = help: consider using the type `u32` instead
+   = note: `#[deny(overflowing_literals)]` on by default
+
+error: aborting due to 1 previous error
+
+
+negative_wide_literal on GPU: exit Some(0) (want 0), printed "1294967296\n" (want "-3000000000\n"); stderr: 
+u32_plus_least_i64_literal on --emit-cpu: rustc refused the Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  --> p.rs:24:38
+   |
+24 |     print_int(((u32::wrapping_add(a, -9223372036854775808)) as i64));
+   |                                      ^^^^^^^^^^^^^^^^^^^^ cannot apply unary operator `-`
+   |
+   = note: unsigned values cannot be negated
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0600`.
+
+i64_lt_u32 on GPU: exit Some(0) (want 0), printed "0\n" (want "1\n"); stderr: 
+and_unguarded_division on --emit-cpu: rustc refused the Rust: error: this operation will panic at runtime
+  --> p.rs:24:10
+   |
+24 |     if (((a / b) > 1) && (b != 0)) {
+   |          ^^^^^^^ attempt to divide `7_i32` by zero
+   |
+   = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+
+and_unguarded_division on GPU: exit Some(0) (want 3), printed "0\n" (want "Y: line 4: division by zero\n"); stderr: 
+or_unguarded_shift on --emit-cpu: rustc refused the Rust: error: this arithmetic operation will overflow
+  --> p.rs:24:10
+   |
+24 |     if (((a << b) > 1) || (b > 31)) {
+   |          ^^^^^^^^ attempt to shift left by `40_i32`, which would overflow
+   |
+   = note: `#[deny(arithmetic_overflow)]` on by default
+
+error: aborting due to 1 previous error
+
+
+or_unguarded_shift on GPU: exit Some(0) (want 3), printed "1\n" (want "Y: line 4: shift amount 40 is outside 0 to 31\n"); stderr: 
+
+
+---- print_int_checks_the_type_the_rule_gives stdout ----
+
+thread 'print_int_checks_the_type_the_rule_gives' (3768287) panicked at tests/integer_stops_every_backend.rs:402:17:
+assertion `left != right` failed: `print_int(v9 * v1);` compiled
+  left: Some(0)
+ right: Some(0)
+
+---- ptx_refuses_a_narrow_kernel_parameter_by_name stdout ----
+
+thread 'ptx_refuses_a_narrow_kernel_parameter_by_name' (3768305) panicked at tests/integer_stops_every_backend.rs:363:17:
+assertion `left != right` failed: U8: compiled
+  left: Some(0)
+ right: Some(0)
+
+
+failures:
+    emit_native_stops_like_the_llvm_backend
+    every_backend_prints_and_stops_as_the_rule_says
+    print_int_checks_the_type_the_rule_gives
+    ptx_refuses_a_narrow_kernel_parameter_by_name
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.51s
+
+error: test failed, to rerun pass `--test integer_stops_every_backend`
+end 2026-12-15 23:24:43

@@ -158,6 +158,17 @@ main, line 4: @invariant(i >= 20): EMPTY PROOF
   the JIT. They were undefined in LLVM: `7 / 0` printed whatever the
   optimizer left (4194304 in one program) and the program went on. The
   fuzzer now tries such values too: 20,000 programs, no difference.
+- Since 2026-12-15 every backend computes integer arithmetic by the same
+  rule as the type checker and z3, and stops on those three faults with the
+  same message (manual 20.1). On the GPU a stop prints the line and ends
+  the launch with CUDA_ERROR_ASSERT. Before, the GPU gave -1 for `7 / 0`
+  and 0 for `1 << 32`, with no stop; `--emit-cpu`'s Rust did not build when
+  `main` returned an integer; `--emit-native` died of SIGFPE. A second
+  fuzzer runs one random program natively, under `--jit`, through
+  `--emit-cpu` built by rustc and, for half of them, on the GPU: on 10,000
+  programs (3,711 of them stopping) every backend printed the same bytes
+  and stopped at the same line. 8- and 16-bit kernel values are refused by
+  name on the GPU.
 - It does not see the conditions of `if`s around a loop: they are not facts
   of the loop's proofs.
 

@@ -147,7 +147,7 @@ fn emit_cpu_panics_and_native_refuses() {
             .by_ref()
             .take_while(|l| !(l.trim_start_matches('=').is_empty() && l.len() > 20 && !l.starts_with("//")))
             .collect();
-        let blob = blob.join("\n").replace("pub fn main() -> i32", "pub fn y_main() -> i32");
+        let blob = blob.join("\n").replace("fn main() {\n    std::process::exit((__y_main()) as i32);\n}", "").replace("pub fn __y_main() -> i32", "pub fn y_main() -> i32");
         assert!(blob.contains("y_within(i, 0, 3, 8);"), "{blob}");
         let dir = path.parent().unwrap();
         let rs = dir.join("blob.rs");

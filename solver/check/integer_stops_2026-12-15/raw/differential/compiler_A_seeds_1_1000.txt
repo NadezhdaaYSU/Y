@@ -1,0 +1,1222 @@
+start 2026-12-15 23:04:22 sober: running, steam: none
+seeds 1 to 1000, compiler: compiler A (old arithmetic, new printing and __y_main)
+programs 1000, run by every backend 995 (498 on the GPU too), 394 of them stopped
+stops: {"MIN / -1": 16, "division by zero": 67, "shift amount": 311}
+refused 12 (seeds [236, 236, 255, 255, 255, 304, 304, 798, 798, 821, 821, 821]):
+      5  --emit-cpu: [Error] Line N: `print_int` takes one integer that a signed N-bit print shows as it is: a signed integer, an unsigned one of at most N bits (a `UN` of N^N or more would print negative), or an `FN` or `FN`, whose fraction
+      5  LLVM: [Error] Line N: `print_int` takes one integer that a signed N-bit print shows as it is: a signed integer, an unsigned one of at most N bits (a `UN` of N^N or more would print negative), or an `FN` or `FN`, whose fraction
+      2  PTX: [Error] Line N: `print_int` takes one integer that a signed N-bit print shows as it is: a signed integer, an unsigned one of at most N bits (a `UN` of N^N or more would print negative), or an `FN` or `FN`, whose fraction
+differences from the oracle 1209 ({"emit-cpu": 970, "gpu": 239}):
+  seed 8 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 4 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 2 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 6 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 10 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 5 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 7 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 12 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 3 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 3 gpu: exit Some(0) (expected Some(0)); output line 4: expected `0`, got `1`
+  seed 1 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 9 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 16 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 11 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 14 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 18 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 13 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 15 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 15 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 17: shift amount 32770 is outside 0 to 63`, got `0`
+  seed 22 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 17 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 17 gpu: exit Some(0) (expected Some(0)); output line 35: expected `3`, got `0`
+  seed 20 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 19 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 19 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 73: shift amount 82 is outside 0 to 63`, got `91`
+  seed 24 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 21 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 21 gpu: exit Some(0) (expected Some(0)); output line 53: expected `16106127487`, got `-1073741697`
+  seed 26 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 28 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 23 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 30 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 25 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 27 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 34 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 32 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 29 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 29 gpu: exit Some(0) (expected Some(3)); output line 15: expected `Y: line 63: shift amount -2147483648 is outside 0 to 31`, got `2147483647`
+  seed 31 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 36 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 38 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 40 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 37 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 37 gpu: exit Some(0) (expected Some(3)); output line 8: expected `Y: line 32: shift amount -245 is outside 0 to 63`, got `-245`
+  seed 33 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 35 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 35 gpu: exit Some(0) (expected Some(0)); output line 3: expected `-17046725193855`, got `3969`
+  seed 42 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 39 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 39 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 18: shift amount 32768 is outside 0 to 31`, got `4294967212`
+  seed 41 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 44 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 46 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 43 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 43 gpu: exit Some(0) (expected Some(0)); output line 6: expected `5176480`, got `6225056`
+  seed 48 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 50 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 52 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 49 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 47 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 47 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 38: shift amount 150 is outside 0 to 63`, got `0`
+  seed 54 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 45 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 45 gpu: exit Some(0) (expected Some(3)); output line 21: expected `Y: line 91: shift amount -2147483648 is outside 0 to 31`, got `0`
+  seed 56 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u16: Neg` is not satisfied
+  seed 58 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 51 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 51 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 42: shift amount -2147483640 is outside 0 to 31`, got `0`
+  seed 60 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 53 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 53 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 11: shift amount -5 is outside 0 to 31`, got `1536`
+  seed 55 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 55 gpu: exit Some(0) (expected Some(3)); output line 6: expected `0`, got `1`
+  seed 62 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 57 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 64 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 59 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 61 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 61 gpu: exit Some(0) (expected Some(3)); output line 10: expected `Y: line 56: shift amount -2147483648 is outside 0 to 63`, got `32781`
+  seed 66 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 68 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 65 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 65 gpu: exit Some(0) (expected Some(0)); output line 1: expected `-14852`, got `-4294982148`
+  seed 70 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 67 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 69 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 69 gpu: exit Some(0) (expected Some(3)); output line 2: expected `255`, got `30`
+  seed 74 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 72 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 76 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 78 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 80 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 75 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 82 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 79 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 77 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 77 gpu: exit Some(0) (expected Some(3)); output line 47: expected `Y: line 54: shift amount 32767 is outside 0 to 31`, got `42`
+  seed 84 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 86 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 81 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 88 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 90 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 92 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 83 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 94 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 85 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 85 gpu: exit Some(0) (expected Some(0)); output line 5: expected `-9223090561878054226`, got `9223090561878076078`
+  seed 87 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 96 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 98 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 93 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 100 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 102 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 104 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 95 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 95 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 41: shift amount 128 is outside 0 to 31`, got `0`
+  seed 97 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 106 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 99 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 99 gpu: exit Some(0) (expected Some(0)); output line 6: expected `-2147483639`, got `2147483657`
+  seed 108 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 101 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 101 gpu: exit Some(0) (expected Some(3)); output line 8: expected `Y: line 34: shift amount -14 is outside 0 to 31`, got `0`
+  seed 103 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 103 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 15: division by zero`, got `-1`
+  seed 110 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 112 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 105 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 114 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 107 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 107 gpu: exit Some(0) (expected Some(0)); output line 13: expected `-123695058124800`, got `0`
+  seed 116 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 109 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 118 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 111 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 111 gpu: exit Some(0) (expected Some(0)); output line 10: expected `-3074457355639848977`, got `9223372036854775791`
+  seed 120 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 113 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 113 gpu: exit Some(0) (expected Some(3)); output line 1: expected `2`, got `32768`
+  seed 122 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 115 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 115 gpu: exit Some(0) (expected Some(3)); output line 15: expected `Y: line 52: shift amount 4294967278 is outside 0 to 31`, got `0`
+  seed 117 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 117 gpu: exit Some(0) (expected Some(0)); output line 3: expected `0`, got `1`
+  seed 124 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 126 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 119 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 119 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 36: shift amount -2147483648 is outside 0 to 31`, got `-2147483633`
+  seed 128 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 121 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 121 gpu: exit Some(0) (expected Some(0)); output line 5: expected `4294967292`, got `0`
+  seed 123 emit-cpu: exit Some(0) (expected Some(1)); output line 4: expected `Y: line 22: shift amount -8795958804480 is outside 0 to 63`, got `17179344900`
+  seed 123 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 22: shift amount -8795958804480 is outside 0 to 63`, got `0`
+  seed 130 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 132 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 127 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 127 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 27: shift amount -2147483648 is outside 0 to 63`, got `-485433224700097160`
+  seed 134 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 129 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 136 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 138 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 131 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 131 gpu: exit Some(0) (expected Some(0)); output line 3: expected `16`, got `-1101659111422`
+  seed 140 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 133 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 142 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 135 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 135 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 48: shift amount -15 is outside 0 to 63`, got `0`
+  seed 144 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 137 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 146 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 139 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 148 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 141 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 150 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 143 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 152 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 145 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 154 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 147 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 147 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 11: shift amount -7 is outside 0 to 63`, got `0`
+  seed 156 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 158 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 151 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 151 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 18: shift amount 4294246400 is outside 0 to 63`, got `0`
+  seed 149 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 149 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 28: division by zero`, got `-1`
+  seed 160 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 162 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 153 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 153 gpu: exit Some(0) (expected Some(0)); output line 10: expected `-8589934334`, got `258`
+  seed 155 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 164 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 157 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 159 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 166 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 168 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 161 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 170 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 163 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 163 gpu: exit Some(0) (expected Some(3)); output line 8: expected `Y: line 34: shift amount 65541 is outside 0 to 63`, got `7052`
+  seed 167 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 167 gpu: exit Some(0) (expected Some(3)); output line 11: expected `Y: line 42: shift amount -16 is outside 0 to 31`, got `0`
+  seed 172 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 165 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 165 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 32: shift amount 65535 is outside 0 to 63`, got `0`
+  seed 174 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 169 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 176 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 178 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 171 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 171 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 30: shift amount -1 is outside 0 to 31`, got `-2147483616`
+  seed 180 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 173 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 173 gpu: exit Some(0) (expected Some(3)); output line 1: expected `-16`, got `-133143986176`
+  seed 175 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 182 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 177 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 177 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 12: shift amount 255 is outside 0 to 31`, got `9223372036854775748`
+  seed 179 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 184 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u8: Neg` is not satisfied
+  seed 186 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 181 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 188 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 190 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 183 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 183 gpu: exit Some(0) (expected Some(3)); output line 1: expected `-65531`, got `2147418117`
+  seed 185 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 185 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 25: shift amount -31 is outside 0 to 31`, got `-2147483648`
+  seed 192 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 187 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 187 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 25: shift amount -6 is outside 0 to 63`, got `4194304`
+  seed 194 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 196 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 191 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 191 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 27: division by zero`, got `-4294967305`
+  seed 198 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 193 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 200 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 195 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 195 gpu: exit Some(0) (expected Some(3)); output line 11: expected `Y: line 62: shift amount -16321 is outside 0 to 63`, got `-32642`
+  seed 197 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 202 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 199 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 199 gpu: exit Some(0) (expected Some(3)); output line 16: expected `15`, got `7`
+  seed 204 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 206 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 201 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 201 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 18: shift amount 4294967179 is outside 0 to 63`, got `11`
+  seed 208 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 210 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 203 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 203 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 19: shift amount -8 is outside 0 to 31`, got `192`
+  seed 205 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 205 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 15: shift amount 773248 is outside 0 to 63`, got `4294194048`
+  seed 212 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 207 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 209 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 214 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 216 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 211 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 211 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 19: shift amount 4294963215 is outside 0 to 31`, got `0`
+  seed 218 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 213 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 213 gpu: exit Some(0) (expected Some(3)); output line 11: expected `-15`, got `4294967281`
+  seed 222 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 215 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 215 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 31: division by zero`, got `-23092510`
+  seed 220 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 217 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 217 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 27: shift amount -2147483648 is outside 0 to 31`, got `<end>`
+  seed 219 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 221 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 224 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 226 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 228 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 223 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 227 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 227 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 18: shift amount 8388607 is outside 0 to 63`, got `-4294936305`
+  seed 230 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 225 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 225 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 13: shift amount -2147483646 is outside 0 to 63`, got `33684992`
+  seed 232 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 234 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 229 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 229 gpu: exit Some(0) (expected Some(3)); output line 3: expected `17`, got `1179637`
+  seed 231 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 231 gpu: exit Some(0) (expected Some(3)); output line 25: expected `Y: line 43: shift amount -60 is outside 0 to 63`, got `0`
+  seed 238 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 240 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 242 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 233 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 235 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 244 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 246 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 237 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 237 gpu: exit Some(0) (expected Some(3)); output line 16: expected `Y: line 45: shift amount -65528 is outside 0 to 31`, got `65535`
+  seed 239 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 239 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 10: shift amount -63 is outside 0 to 63`, got `127`
+  seed 248 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u8: Neg` is not satisfied
+  seed 241 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 243 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 250 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 252 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 245 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 245 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 30: shift amount -1 is outside 0 to 63`, got `224`
+  seed 254 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 256 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 247 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 247 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 34: shift amount -2147483648 is outside 0 to 31`, got `0`
+  seed 258 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 249 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 249 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 16: shift amount -65535 is outside 0 to 63`, got `0`
+  seed 260 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 251 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 262 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 264 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 253 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 253 gpu: exit Some(0) (expected Some(0)); output line 3: expected `-4100`, got `1152921504606842875`
+  seed 257 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 266 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 268 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 259 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 261 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 270 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 263 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 263 gpu: exit Some(0) (expected Some(0)); output line 7: expected `9223371899415822336`, got `-9223372036854775808`
+  seed 265 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 272 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 274 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 276 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 267 gpu: exit Some(0) (expected Some(0)); output line 7: expected `-4294967300`, got `-4`
+  seed 278 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 280 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 269 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 269 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 25: shift amount 2147483655 is outside 0 to 31`, got `0`
+  seed 273 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 271 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 271 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 35: shift amount -2147483638 is outside 0 to 31`, got `0`
+  seed 282 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 275 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 284 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 277 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 286 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 288 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 279 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 290 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 281 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 281 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 13: shift amount -2 is outside 0 to 63`, got `21`
+  seed 283 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 283 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 36: division by zero`, got `-1`
+  seed 292 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 294 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 285 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 287 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 296 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 289 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 289 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 22: shift amount -9223372036854775807 is outside 0 to 63`, got `6`
+  seed 298 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u8: Neg` is not satisfied
+  seed 291 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 291 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 54: shift amount 2147483647 is outside 0 to 63`, got `0`
+  seed 300 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 293 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 293 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 37: shift amount -2147483648 is outside 0 to 31`, got `-2147483648`
+  seed 302 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 295 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 306 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 299 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 297 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 297 gpu: exit Some(0) (expected Some(3)); output line 12: expected `Y: line 63: shift amount -2147483648 is outside 0 to 31`, got `0`
+  seed 308 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 301 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 301 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 15: shift amount -2147483648 is outside 0 to 63`, got `2147483648`
+  seed 310 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 312 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 303 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 303 gpu: exit Some(0) (expected Some(0)); output line 12: expected `-4294967232`, got `64`
+  seed 307 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 314 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 316 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 318 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 309 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 311 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 311 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 19: division by zero`, got `-32750`
+  seed 320 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 313 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 322 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 324 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 317 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 317 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 14: shift amount 65535 is outside 0 to 63`, got `264`
+  seed 326 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 319 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 319 gpu: exit Some(0) (expected Some(3)); output line 14: expected `Y: line 82: division by zero`, got `-9223372036854775773`
+  seed 328 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 330 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 321 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 321 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 47: shift amount -9223372036854775808 is outside 0 to 63`, got `-195`
+  seed 325 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 323 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 323 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 17: shift amount -1533916688 is outside 0 to 31`, got `0`
+  seed 332 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 334 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 327 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 327 gpu: exit Some(0) (expected Some(3)); output line 1: expected `-4095`, got `4294963201`
+  seed 336 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 338 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 331 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 331 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 30: shift amount 131070 is outside 0 to 63`, got `0`
+  seed 329 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 329 gpu: exit Some(0) (expected Some(0)); output line 17: expected `-8589934605`, got `-13`
+  seed 340 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 333 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 333 gpu: exit Some(0) (expected Some(3)); output line 24: expected `Y: line 51: shift amount 268431360 is outside 0 to 31`, got `4294967282`
+  seed 344 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 342 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 335 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 337 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 337 gpu: exit Some(0) (expected Some(0)); output line 6: expected `2147483886`, got `-2147483410`
+  seed 346 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 339 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 348 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 350 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 341 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 341 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 43: shift amount -2147483617 is outside 0 to 31`, got `-2`
+  seed 343 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 352 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 354 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 345 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 345 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 20: division by zero`, got `0`
+  seed 356 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 349 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 347 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 351 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 351 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 41: shift amount -9223372036854775808 is outside 0 to 63`, got `-140737488355328`
+  seed 358 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 360 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 362 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 353 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 364 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 355 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 355 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 45: shift amount 4294967295 is outside 0 to 63`, got `16`
+  seed 366 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 357 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 359 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 368 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 361 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 361 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 35: shift amount 9223372032559808513 is outside 0 to 63`, got `0`
+  seed 363 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 370 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 372 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 374 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 365 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 365 gpu: exit Some(0) (expected Some(0)); output line 3: expected `-34359214016`, got `524352`
+  seed 376 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 367 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 378 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 369 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 380 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 371 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 375 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 373 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 382 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 384 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 386 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 377 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 377 gpu: exit Some(0) (expected Some(0)); output line 2: expected `2841120908640`, got `-2841120823968`
+  seed 379 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 379 gpu: exit Some(0) (expected Some(0)); output line 2: expected `-40802189312`, got `40802189312`
+  seed 388 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 390 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 381 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 392 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 383 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 385 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 385 gpu: exit Some(0) (expected Some(3)); output line 1: expected `-6442450943`, got `-2147483647`
+  seed 394 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 387 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 396 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 398 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 389 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 389 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 15: shift amount 32768 is outside 0 to 63`, got `15`
+  seed 400 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 391 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 393 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 393 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 13: shift amount 4294967295 is outside 0 to 63`, got `-34359738360`
+  seed 402 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 404 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 399 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 399 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 14: shift amount 8192 is outside 0 to 63`, got `288230373870010529`
+  seed 406 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u16: Neg` is not satisfied
+  seed 397 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 397 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 34: shift amount -9223372036854775808 is outside 0 to 63`, got `0`
+  seed 401 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 401 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 34: shift amount 4294967287 is outside 0 to 63`, got `0`
+  seed 410 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 403 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 412 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 414 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u8: Neg` is not satisfied
+  seed 416 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 407 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 405 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 405 gpu: exit Some(0) (expected Some(0)); output line 5: expected `128`, got `0`
+  seed 409 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 420 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 418 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 411 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 422 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 415 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 413 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 413 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 21: shift amount -256 is outside 0 to 63`, got `0`
+  seed 424 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 426 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 417 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 417 gpu: exit Some(0) (expected Some(3)); output line 3: expected `-1`, got `2251799813685247`
+  seed 428 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 419 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 419 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 54: -9223372036854775808 / -1 does not fit in 64 bits`, got `-2`
+  seed 430 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 421 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 421 gpu: exit Some(0) (expected Some(3)); output line 13: expected `Y: line 57: division by zero`, got `63`
+  seed 423 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 423 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 10: shift amount 65535 is outside 0 to 63`, got `0`
+  seed 432 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 434 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 427 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 436 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 425 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 425 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 30: division by zero`, got `1073741560`
+  seed 438 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 429 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 440 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 431 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 442 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 433 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 435 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 444 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 437 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 446 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 448 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 439 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 441 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 443 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 450 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 452 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 445 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 447 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 447 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 34: shift amount 581632 is outside 0 to 63`, got `0`
+  seed 454 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 456 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 449 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 449 gpu: exit Some(0) (expected Some(0)); output line 36: expected `-279139319799`, got `270616494089`
+  seed 451 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 458 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 453 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 460 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 455 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 457 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 462 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u16: Neg` is not satisfied
+  seed 459 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 459 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 37: shift amount 2147487808 is outside 0 to 31`, got `<end>`
+  seed 461 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 461 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 18: shift amount -3585 is outside 0 to 63`, got `0`
+  seed 466 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 464 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 468 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 465 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 465 gpu: exit Some(0) (expected Some(0)); output line 8: expected `-4294967295`, got `1`
+  seed 463 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 463 gpu: exit Some(0) (expected Some(3)); output line 15: expected `Y: line 115: shift amount -3 is outside 0 to 63`, got `0`
+  seed 470 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 467 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 467 gpu: exit Some(0) (expected Some(3)); output line 8: expected `Y: line 21: shift amount -9223372036854775793 is outside 0 to 63`, got `-2097152`
+  seed 472 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 469 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 469 gpu: exit Some(0) (expected Some(3)); output line 8: expected `Y: line 51: -9223372036854775808 % -1 does not fit in 64 bits`, got `-9223372036854775808`
+  seed 474 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 476 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 471 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 471 gpu: exit Some(0) (expected Some(0)); output line 2: expected `4294966016`, got `4294963456`
+  seed 473 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 473 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 9: shift amount -3 is outside 0 to 63`, got `0`
+  seed 478 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 475 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 480 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 482 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 484 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 479 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 477 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 477 gpu: exit Some(0) (expected Some(3)); output line 22: expected `Y: line 119: shift amount -14 is outside 0 to 63`, got `<end>`
+  seed 481 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 486 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 483 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 485 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 488 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 490 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 487 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 487 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 19: shift amount -9223372036854775808 is outside 0 to 63`, got `6`
+  seed 492 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 494 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 496 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 489 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 489 gpu: exit Some(0) (expected Some(3)); output line 20: expected `Y: line 49: -9223372036854775808 / -1 does not fit in 64 bits`, got `0`
+  seed 491 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 498 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 493 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 493 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 46: shift amount -16 is outside 0 to 31`, got `0`
+  seed 495 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 500 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 502 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 497 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 504 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 506 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 499 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 501 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 508 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 505 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 503 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 510 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 507 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 507 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 30: shift amount -1 is outside 0 to 31`, got `-1`
+  seed 512 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 509 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 514 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 511 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 516 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 513 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 513 gpu: exit Some(0) (expected Some(0)); output line 6: expected `15`, got `-240`
+  seed 518 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 515 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 515 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 21: shift amount -96 is outside 0 to 63`, got `<end>`
+  seed 520 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 517 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 522 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 524 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 521 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 521 gpu: exit Some(0) (expected Some(3)); output line 14: expected `Y: line 60: -9223372036854775808 / -1 does not fit in 64 bits`, got `<end>`
+  seed 519 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 519 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 65: shift amount 255 is outside 0 to 63`, got `0`
+  seed 526 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 523 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 523 gpu: exit Some(0) (expected Some(3)); output line 8: expected `Y: line 27: shift amount 65535 is outside 0 to 31`, got `0`
+  seed 528 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 525 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 530 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 527 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 532 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 534 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 531 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 536 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 533 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 533 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 19: shift amount 4294967295 is outside 0 to 31`, got `0`
+  seed 538 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 535 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 537 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 540 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 542 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 539 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 539 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 28: shift amount 64 is outside 0 to 63`, got `0`
+  seed 544 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 543 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 546 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 541 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 548 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 550 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 545 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 545 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 39: division by zero`, got `124`
+  seed 547 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 547 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 16: -9223372036854775808 % -1 does not fit in 64 bits`, got `0`
+  seed 552 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 549 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 554 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 556 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 558 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 551 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 551 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 15: shift amount -18 is outside 0 to 63`, got `-34359738368`
+  seed 553 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 553 gpu: exit Some(0) (expected Some(0)); output line 5: expected `19`, got `0`
+  seed 560 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 557 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 555 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 559 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 559 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 20: division by zero`, got `65550`
+  seed 562 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 564 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 561 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 566 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 568 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 565 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 563 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 563 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 25: division by zero`, got `4`
+  seed 570 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 567 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 567 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 24: division by zero`, got `4294967295`
+  seed 572 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 569 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 571 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 574 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 576 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 578 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 577 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 575 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 580 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 582 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 579 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 579 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 17: shift amount -1 is outside 0 to 63`, got `0`
+  seed 584 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 583 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 586 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u8: Neg` is not satisfied
+  seed 588 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 581 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 581 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 23: division by zero`, got `-1`
+  seed 590 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 587 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 592 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 594 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 589 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 591 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 591 gpu: exit Some(0) (expected Some(3)); output line 14: expected `Y: line 63: shift amount 56 is outside 0 to 31`, got `0`
+  seed 593 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 598 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 596 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 600 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 595 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 595 gpu: exit Some(0) (expected Some(3)); output line 16: expected `Y: line 50: division by zero`, got `4294934978`
+  seed 597 emit-cpu: exit Some(101) (expected Some(1)); output line 16: expected `Y: line 54: -2147483648 % -1 does not fit in 32 bits`, got `<end>`; stderr `note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace`
+  seed 597 gpu: exit Some(0) (expected Some(3)); output line 16: expected `Y: line 54: -2147483648 % -1 does not fit in 32 bits`, got `-2147483648`
+  seed 599 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 599 gpu: exit Some(0) (expected Some(3)); output line 21: expected `Y: line 79: shift amount -693 is outside 0 to 63`, got `0`
+  seed 602 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 604 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 601 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 606 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 603 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 603 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 27: shift amount 141 is outside 0 to 63`, got `0`
+  seed 610 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 608 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 605 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 605 gpu: exit Some(0) (expected Some(0)); output line 2: expected `-72`, got `12884901816`
+  seed 607 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 607 gpu: exit Some(0) (expected Some(0)); output line 3: expected `2147483535`, got `-2147483761`
+  seed 609 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 612 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 616 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 611 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 614 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 613 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 613 gpu: exit Some(0) (expected Some(0)); output line 9: expected `-1`, got `17179869183`
+  seed 618 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 615 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 620 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 622 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 617 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 617 gpu: exit Some(0) (expected Some(0)); output line 4: expected `458843`, got `-1`
+  seed 619 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 619 gpu: exit Some(0) (expected Some(3)); output line 26: expected `Y: line 70: shift amount 64 is outside 0 to 31`, got `4294967167`
+  seed 621 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 624 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 626 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 623 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 623 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 26: division by zero`, got `0`
+  seed 628 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 625 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 625 gpu: exit Some(0) (expected Some(0)); output line 1: expected `-4294967295`, got `1`
+  seed 630 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 629 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 627 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 627 gpu: exit Some(0) (expected Some(3)); output line 13: expected `Y: line 41: shift amount -10 is outside 0 to 63`, got `32764`
+  seed 634 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 632 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 631 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 636 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 633 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 638 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 640 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 635 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 642 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 637 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 639 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 639 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 26: division by zero`, got `0`
+  seed 644 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 641 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 646 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 643 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 645 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 645 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 45: shift amount -9 is outside 0 to 31`, got `0`
+  seed 650 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 648 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 652 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 649 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 649 gpu: exit Some(0) (expected Some(0)); output line 4: expected `0`, got `<end>`
+  seed 647 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 647 gpu: exit Some(0) (expected Some(0)); output line 12: expected `0`, got `<end>`
+  seed 656 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 654 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 651 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 651 gpu: exit Some(0) (expected Some(0)); output line 3: expected `-6442450936`, got `2147483656`
+  seed 655 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 655 gpu: exit Some(0) (expected Some(0)); output line 4: expected `-532575944580`, got `124`
+  seed 660 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 658 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 657 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 657 gpu: exit Some(0) (expected Some(3)); output line 9: expected `Y: line 39: division by zero`, got `2147483639`
+  seed 662 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 659 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 659 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 53: shift amount -1344 is outside 0 to 31`, got `294903`
+  seed 664 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 661 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 661 gpu: exit Some(0) (expected Some(0)); output line 3: expected `4294967298`, got `2`
+  seed 666 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 668 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 663 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 670 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 665 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 667 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 672 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 669 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 669 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 12: division by zero`, got `0`
+  seed 674 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u8: Neg` is not satisfied
+  seed 671 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 671 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 35: shift amount 4294967054 is outside 0 to 31`, got `<end>`
+  seed 676 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 678 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 673 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 673 gpu: exit Some(0) (expected Some(3)); output line 28: expected `Y: line 52: -9223372036854775808 / -1 does not fit in 64 bits`, got `-9223372036854775808`
+  seed 675 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 680 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 682 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 677 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 679 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 684 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 683 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 683 gpu: exit Some(0) (expected Some(0)); output line 1: expected `-4294967295`, got `1`
+  seed 688 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 686 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 681 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 681 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 43: division by zero`, got `0`
+  seed 690 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 687 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 687 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 36: shift amount -2147483648 is outside 0 to 31`, got `<end>`
+  seed 692 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 685 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 694 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 691 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 696 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 689 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 689 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 34: -2147483648 / -1 does not fit in 32 bits`, got `2147483648`
+  seed 693 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 693 gpu: exit Some(0) (expected Some(3)); output line 9: expected `-42395`, got `364178707511145`
+  seed 698 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 695 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 695 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 29: shift amount -1 is outside 0 to 63`, got `0`
+  seed 697 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 697 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 30: division by zero`, got `-13`
+  seed 700 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 699 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 699 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 19: division by zero`, got `-1`
+  seed 702 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 704 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 703 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 701 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 706 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 708 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 710 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 707 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 707 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 18: shift amount 135 is outside 0 to 63`, got `88`
+  seed 709 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 709 gpu: exit Some(0) (expected Some(0)); output line 6: expected `-2147483648`, got `2147483648`
+  seed 712 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 705 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 705 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 43: division by zero`, got `2147483647`
+  seed 714 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 713 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 718 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 716 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 711 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 711 gpu: exit Some(0) (expected Some(3)); output line 12: expected `Y: line 50: shift amount 4294967264 is outside 0 to 31`, got `7`
+  seed 720 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 715 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 715 gpu: exit Some(0) (expected Some(3)); output line 8: expected `Y: line 61: division by zero`, got `9`
+  seed 717 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 717 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 38: shift amount -16065 is outside 0 to 31`, got `-2`
+  seed 722 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 724 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 719 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 726 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 728 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 721 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 721 gpu: exit Some(0) (expected Some(0)); output line 9: expected `-68719476736`, got `68719476736`
+  seed 723 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 723 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 43: division by zero`, got `-2`
+  seed 730 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 725 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 732 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 734 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 729 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 729 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 23: shift amount 4294966280 is outside 0 to 31`, got `1`
+  seed 727 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 727 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 29: shift amount 4294967285 is outside 0 to 31`, got `0`
+  seed 736 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 731 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 731 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 29: shift amount -3 is outside 0 to 63`, got `0`
+  seed 738 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 733 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 733 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 8: shift amount 128 is outside 0 to 31`, got `179`
+  seed 740 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 735 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 735 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 27: shift amount -255 is outside 0 to 63`, got `67174400`
+  seed 742 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 737 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 744 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 739 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 739 gpu: exit Some(0) (expected Some(0)); output line 5: expected `17592186044429`, got `13`
+  seed 746 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 741 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 741 gpu: exit Some(0) (expected Some(3)); output line 13: expected `Y: line 43: -2147483648 / -1 does not fit in 32 bits`, got `0`
+  seed 748 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 743 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 745 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 745 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 11: shift amount 32767 is outside 0 to 31`, got `-21541945333`
+  seed 750 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 752 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 754 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 749 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 749 gpu: exit Some(0) (expected Some(3)); output line 3: expected `-4294967292`, got `4`
+  seed 756 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 751 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 751 gpu: exit Some(0) (expected Some(3)); output line 3: expected `4294934528`, got `4294967168`
+  seed 758 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 753 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 760 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u8: Neg` is not satisfied
+  seed 762 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 764 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 755 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 757 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 757 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 18: shift amount 255 is outside 0 to 63`, got `127`
+  seed 766 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 759 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 761 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 761 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 18: shift amount -2147483648 is outside 0 to 31`, got `91`
+  seed 768 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 763 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 770 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 765 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 765 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 28: shift amount 57 is outside 0 to 31`, got `0`
+  seed 772 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 767 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 767 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 39: shift amount 2147483895 is outside 0 to 63`, got `0`
+  seed 774 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 776 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 778 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 771 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 771 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 17: shift amount -1 is outside 0 to 63`, got `-188978560452`
+  seed 780 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 773 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 775 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 782 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 777 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 777 gpu: exit Some(0) (expected Some(3)); output line 8: expected `Y: line 33: shift amount 4294967281 is outside 0 to 63`, got `0`
+  seed 779 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 784 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 781 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 781 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 32: shift amount 32752 is outside 0 to 31`, got `4294934590`
+  seed 786 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u8: Neg` is not satisfied
+  seed 788 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 790 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 783 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 792 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 785 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 794 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 787 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 789 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 789 gpu: exit Some(0) (expected Some(3)); output line 21: expected `Y: line 47: shift amount -128 is outside 0 to 31`, got `-4294966949`
+  seed 796 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 791 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 793 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 800 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 795 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 795 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 53: shift amount 256 is outside 0 to 31`, got `-1`
+  seed 797 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 802 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 799 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 804 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 806 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u8: Neg` is not satisfied
+  seed 803 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 808 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 801 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 801 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 26: shift amount 260 is outside 0 to 63`, got `0`
+  seed 810 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 812 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 807 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 805 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 805 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 19: shift amount 56 is outside 0 to 31`, got `0`
+  seed 814 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 809 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 811 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 811 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 25: shift amount -4 is outside 0 to 31`, got `10`
+  seed 816 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 818 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 813 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 820 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 815 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 815 gpu: exit Some(0) (expected Some(3)); output line 9: expected `Y: line 44: division by zero`, got `<end>`
+  seed 824 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 822 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 819 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 819 gpu: exit Some(0) (expected Some(0)); output line 1: expected `369098495`, got `33554175`
+  seed 817 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 817 gpu: exit Some(0) (expected Some(3)); output line 14: expected `Y: line 26: shift amount 261993005056 is outside 0 to 63`, got `15`
+  seed 826 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 825 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 825 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 17: shift amount 4294967285 is outside 0 to 31`, got `<end>`
+  seed 823 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 828 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 830 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 827 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 827 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 18: shift amount 65533 is outside 0 to 31`, got `4294967295`
+  seed 832 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 834 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 829 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 829 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 42: shift amount 270 is outside 0 to 31`, got `-2147483634`
+  seed 836 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 838 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 835 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 833 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 833 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 23: shift amount 55 is outside 0 to 31`, got `0`
+  seed 840 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 842 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 839 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 839 gpu: exit Some(0) (expected Some(0)); output line 1: expected `-2147483660`, got `2147483636`
+  seed 844 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 837 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 841 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 846 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 843 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 843 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 18: shift amount -8388608 is outside 0 to 63`, got `28672`
+  seed 850 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 848 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 845 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 852 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 854 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 849 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 856 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 851 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 853 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 853 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 8: shift amount -16 is outside 0 to 31`, got `-10`
+  seed 855 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 858 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 860 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 862 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 857 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 857 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 8: shift amount -16 is outside 0 to 31`, got `2359289`
+  seed 864 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 866 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 861 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 861 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 15: shift amount 320 is outside 0 to 63`, got `0`
+  seed 863 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 859 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 868 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 865 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 870 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 867 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 872 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 874 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 869 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 871 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 876 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 873 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 878 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 875 emit-cpu: exit Some(0) (expected Some(1)); output line 2: expected `Y: line 21: shift amount 128 is outside 0 to 63`, got `4294967289`
+  seed 875 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 21: shift amount 128 is outside 0 to 63`, got `0`
+  seed 877 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 880 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 882 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 879 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 884 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 881 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 881 gpu: exit Some(0) (expected Some(3)); output line 4: expected `Y: line 16: shift amount 295047 is outside 0 to 63`, got `0`
+  seed 886 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 883 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 888 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 885 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 885 gpu: exit Some(0) (expected Some(3)); output line 11: expected `Y: line 63: shift amount -65505 is outside 0 to 63`, got `3`
+  seed 887 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 890 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 892 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 889 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 891 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 894 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 896 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 893 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 898 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 900 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 902 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u16: Neg` is not satisfied
+  seed 904 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 897 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 895 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 895 gpu: exit Some(0) (expected Some(3)); output line 19: expected `Y: line 49: shift amount -6 is outside 0 to 31`, got `0`
+  seed 899 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 899 gpu: exit Some(0) (expected Some(0)); output line 6: expected `-4294967295`, got `1`
+  seed 901 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 903 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 903 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 14: shift amount 2147483648 is outside 0 to 63`, got `-4194181`
+  seed 906 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 908 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 910 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 912 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 907 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 914 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 916 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 909 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 909 gpu: exit Some(0) (expected Some(3)); output line 6: expected `Y: line 35: shift amount 4294967280 is outside 0 to 63`, got `4294967285`
+  seed 918 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 911 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 913 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 920 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 915 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 922 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 924 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 926 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 919 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 928 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 930 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 921 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 921 gpu: exit Some(0) (expected Some(0)); output line 3: expected `1`, got `11`
+  seed 923 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 932 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 925 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 934 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u16: Neg` is not satisfied
+  seed 927 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 936 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 931 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 938 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 929 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 929 gpu: exit Some(0) (expected Some(0)); output line 16: expected `-2147483648`, got `-2147483392`
+  seed 940 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 933 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 942 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 944 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 935 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 935 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 12: shift amount 16320 is outside 0 to 31`, got `0`
+  seed 937 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 946 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 939 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 948 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 941 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 943 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 950 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 952 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 954 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 947 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 947 gpu: exit Some(0) (expected Some(3)); output line 13: expected `Y: line 49: shift amount -9223372036854775808 is outside 0 to 63`, got `18`
+  seed 956 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 949 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 949 gpu: exit Some(0) (expected Some(3)); output line 5: expected `Y: line 34: shift amount -12 is outside 0 to 63`, got `6`
+  seed 951 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 958 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 953 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 960 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 962 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 955 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 964 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 966 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 957 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+  seed 957 gpu: exit Some(0) (expected Some(3)); output line 4: expected `34359738360`, got `-1`
+  seed 959 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 959 gpu: exit Some(0) (expected Some(3)); output line 2: expected `Y: line 16: shift amount 4294967296 is outside 0 to 63`, got `0`
+  seed 968 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 961 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 970 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 963 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 972 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `u8`
+  seed 965 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 965 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 56: shift amount 1797259264 is outside 0 to 31`, got `0`
+  seed 967 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 967 gpu: exit Some(0) (expected Some(0)); output line 5: expected `4294967306`, got `10`
+  seed 974 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 976 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 978 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u8`
+  seed 969 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 969 gpu: exit Some(0) (expected Some(0)); output line 7: expected `-4294967359`, got `4294967233`
+  seed 980 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 973 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 973 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 21: shift amount -4294967123 is outside 0 to 63`, got `2147483654`
+  seed 982 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 984 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 977 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 975 emit-cpu: rustc refused the emitted Rust: error: this operation will panic at runtime
+  seed 975 gpu: exit Some(0) (expected Some(3)); output line 3: expected `Y: line 28: shift amount -9223372036854775808 is outside 0 to 63`, got `-5`
+  seed 979 emit-cpu: rustc refused the emitted Rust: error: literal out of range for `i32`
+  seed 986 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 988 emit-cpu: rustc refused the emitted Rust: error[E0308]: mismatched types
+  seed 981 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 983 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 983 gpu: exit Some(0) (expected Some(3)); output line 7: expected `Y: line 54: shift amount -13 is outside 0 to 63`, got `-9223372036854775804`
+  seed 990 emit-cpu: rustc refused the emitted Rust: error: this arithmetic operation will overflow
+  seed 992 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 985 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 985 gpu: exit Some(0) (expected Some(3)); output line 11: expected `Y: line 37: division by zero`, got `0`
+  seed 987 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u64`
+  seed 994 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 989 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 989 gpu: exit Some(0) (expected Some(3)); output line 1: expected `Y: line 12: shift amount 255 is outside 0 to 31`, got `0`
+  seed 996 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 991 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 998 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u16`
+  seed 1000 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u16: Neg` is not satisfied
+  seed 993 emit-cpu: rustc refused the emitted Rust: error[E0600]: cannot apply unary operator `-` to type `u32`
+  seed 995 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u32: Neg` is not satisfied
+  seed 999 emit-cpu: rustc refused the emitted Rust: error[E0277]: the trait bound `u64: Neg` is not satisfied
+
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 85.48s
+end 2026-12-15 23:05:47 sober: running, steam: none

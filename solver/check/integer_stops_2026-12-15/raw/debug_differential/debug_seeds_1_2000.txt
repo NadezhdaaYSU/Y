@@ -1,0 +1,19 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.09s
+     Running tests/proof_fuzz.rs (target/debug/deps/proof_fuzz-1da8990d90b9161b)
+running 1 test
+test every_backend_prints_and_stops_alike has been running for over 60 seconds
+programs 2000, run by every backend 1994 (996 on the GPU too), 749 of them stopped
+stops: {"MIN / -1": 30, "division by zero": 132, "shift amount": 587}
+refused 16 (seeds [599, 599, 599, 856, 856, 901, 901, 901, 1265, 1265, 1265, 1351, 1351, 1351, 1356, 1356]):
+      6  --emit-cpu: (no error line) note: run with `RUST_BACKTRACE=N` environment variable to display a backtrace | attempt to subtract with overflow | thread 'main' (N) panicked at src/type_checker.rs:N:N:
+      6  LLVM: (no error line) note: run with `RUST_BACKTRACE=N` environment variable to display a backtrace | attempt to subtract with overflow | thread 'main' (N) panicked at src/type_checker.rs:N:N:
+      4  PTX: (no error line) note: run with `RUST_BACKTRACE=N` environment variable to display a backtrace | attempt to subtract with overflow | thread 'main' (N) panicked at src/type_checker.rs:N:N:
+differences from the oracle 0 ({}):
+thread 'every_backend_prints_and_stops_alike' (306788) panicked at tests/proof_fuzz.rs:2522:5:
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_backend_prints_and_stops_alike ... FAILED
+failures:
+    every_backend_prints_and_stops_alike
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 138.56s
+error: test failed, to rerun pass `--test proof_fuzz`
+exit 101

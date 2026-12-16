@@ -1,0 +1,11 @@
+start 2026-12-15 22:47:02 sober: none, steam: none
+seeds 1 to 10000, compiler: this tree's
+programs 10000, run by every backend 10000 (5000 on the GPU too), 3711 of them stopped
+stops: {"MIN / -1": 178, "division by zero": 615, "shift amount": 2918}
+refused 0 (seeds []):
+differences from the oracle 0 ({}):
+
+test every_backend_prints_and_stops_alike ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 928.36s
+end 2026-12-15 23:02:32 sober: running, steam: none

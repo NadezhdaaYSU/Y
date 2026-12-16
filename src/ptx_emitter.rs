@@ -1577,6 +1577,12 @@ pub struct PtxEmitter {
     /// body - because register numbering is per-entry and the emitter's
     /// counters are reset for it (see `emit_attention_split_reduce_entry`).
     pending_module_items: Vec<String>,
+    /// The pieces of print and stop support the module already holds
+    /// (`runtime_piece`): each is written once, before the first kernel that
+    /// calls it.
+    runtime_helpers: Vec<String>,
+    /// Each text `println` prints, with the module-scope symbol holding it.
+    module_strings: Vec<(String, String)>,
     /// `.shared` arrays this kernel's body asked for, as (symbol, u32 count).
     ///
     /// Declared at MODULE scope, textually before the `.visible .entry` that
@@ -1906,6 +1912,8 @@ impl PtxEmitter {
             f16_block_inner: None,
             tile_gemm_ctas_per_sm: None,
             pending_module_items: Vec::new(),
+            runtime_helpers: Vec::new(),
+            module_strings: Vec::new(),
             shared_arrays: Vec::new(),
             shared_sym_count: 0,
         }
@@ -4378,6 +4386,423 @@ impl PtxEmitter {
         dst
     }
 
+    // ── Printing and the integer stops ──────────────────────────────────
+    //
+    // `print_int` and `println` print through CUDA's `vprintf`; the driver
+    // writes the text to the host's standard output when the host next waits
+    // for the GPU. A stop (manual 20.1, `crate::int_rules`) prints the same
+    // line the LLVM backend prints, then calls `__assertfail`, which ends the
+    // launch with CUDA_ERROR_ASSERT (710). That error poisons the CUDA
+    // context, so a host that wants to go on after a stop must launch the
+    // kernel in a process of its own.
+
+    /// A NUL-terminated byte string at module scope.
+    fn ptx_global_string(sym: &str, text: &str) -> String {
+        let mut bytes: Vec<String> = text.bytes().map(|b| b.to_string()).collect();
+        bytes.push("0".into());
+        format!(".global .align 1 .b8 {}[{}] = {{{}}};", sym, bytes.len(), bytes.join(", "))
+    }
+
+    /// One piece of the module's print and stop support: its text, and the
+    /// pieces it uses (written before it). `vprintf` and `__assertfail` are
+    /// the CUDA driver's; the `__y_*` functions are Y's.
+    fn runtime_piece(name: &str) -> (String, &'static [&'static str]) {
+        let string = |text: &str| (Self::ptx_global_string(name, text), &[][..]);
+        let vprintf = "\t{\n\t.param .b64 __y_v0;\n\tst.param.b64 [__y_v0], %rd1;\n\t.param .b64 __y_v1;\n\
+                       \tst.param.b64 [__y_v1], %rd2;\n\t.param .b32 __y_vr;\n\tcall (__y_vr), vprintf, (__y_v0, __y_v1);\n\t}\n";
+        // Each stop lays its arguments out as C's varargs would (an `int`
+        // at a multiple of 4, a `long long` at a multiple of 8) and hands
+        // them to `__y_stop`. Parameter 0 is always the line. The stops are
+        // `.noreturn`, which is true (`__assertfail` ends the kernel, and
+        // `trap` follows it) and lets ptxas drop some of the code around a
+        // check (exact_decode_attention: solver/check/integer_stops_2026-12-15).
+        let stop = |params: &[(&str, u32, u32)], size: u32, fmt: &str, msg: &str| -> String {
+            let mut f = String::new();
+            let decl: Vec<String> = params.iter().map(|(p, b, _)| format!(".param .b{} {}", b, p)).collect();
+            writeln!(&mut f, ".func {}({}) .noreturn\n{{", name, decl.join(", ")).unwrap();
+            writeln!(&mut f, "\t.reg .b32 %r<{}>;\n\t.reg .b64 %rd<{}>;", params.len() + 1, params.len() + 4).unwrap();
+            writeln!(&mut f, "\t.local .align 8 .b8 __y_va[{}];", size).unwrap();
+            for (i, (p, b, off)) in params.iter().enumerate() {
+                let reg = if *b == 64 { format!("%rd{}", i + 4) } else { format!("%r{}", i + 1) };
+                writeln!(&mut f, "\tld.param.b{} {}, [{}];", b, reg, p).unwrap();
+                writeln!(&mut f, "\tst.local.b{} [__y_va+{}], {};", b, off, reg).unwrap();
+            }
+            write!(
+                &mut f,
+                "\tmov.u64 %rd1, {fmt};\n\tcvta.global.u64 %rd1, %rd1;\n\tmov.u64 %rd2, __y_va;\n\tcvta.local.u64 %rd2, %rd2;\n\
+                 \tmov.u64 %rd3, {msg};\n\tcvta.global.u64 %rd3, %rd3;\n\t{{\n\
+                 \t.param .b64 __y_s0;\n\tst.param.b64 [__y_s0], %rd1;\n\t.param .b64 __y_s1;\n\tst.param.b64 [__y_s1], %rd2;\n\
+                 \t.param .b64 __y_s2;\n\tst.param.b64 [__y_s2], %rd3;\n\t.param .b32 __y_s3;\n\tst.param.b32 [__y_s3], %r1;\n\
+                 \tcall __y_stop, (__y_s0, __y_s1, __y_s2, __y_s3);\n\t}}\n\ttrap;\n}}"
+            )
+            .unwrap();
+            f
+        };
+        match name {
+            "vprintf" => (
+                ".extern .func (.param .b32 __y_vprintf_rv) vprintf (.param .b64 __y_vprintf_fmt, .param .b64 __y_vprintf_args);".into(),
+                &[],
+            ),
+            "__assertfail" => (
+                ".extern .func __assertfail (.param .b64 __y_af_msg, .param .b64 __y_af_file, \
+                 .param .b32 __y_af_line, .param .b64 __y_af_func, .param .b64 __y_af_size);"
+                    .into(),
+                &[],
+            ),
+            "__y_fmt_int" => string("%lld"),
+            "__y_fmt_div_zero" => string("Y: line %d: division by zero\n"),
+            "__y_fmt_div_overflow" => string("Y: line %d: %lld %c -1 does not fit in %d bits\n"),
+            "__y_fmt_shift" => string("Y: line %d: shift amount %lld is outside 0 to %d\n"),
+            "__y_msg_div_zero" => string("division by zero"),
+            "__y_msg_div_overflow" => string("a signed division that does not fit"),
+            "__y_msg_shift" => string("a shift amount outside the width"),
+            "__y_file" => string("Y program"),
+            "__y_func" => string("kernel"),
+            // print_int(v): vprintf("%lld", &v).
+            "__y_print_int" => (
+                format!(
+                    ".func __y_print_int(.param .b64 __y_value)\n{{\n\t.reg .b64 %rd<4>;\n\t.local .align 8 .b8 __y_va[8];\n\
+                     \tld.param.b64 %rd3, [__y_value];\n\tst.local.b64 [__y_va], %rd3;\n\
+                     \tmov.u64 %rd1, __y_fmt_int;\n\tcvta.global.u64 %rd1, %rd1;\n\tmov.u64 %rd2, __y_va;\n\tcvta.local.u64 %rd2, %rd2;\n\
+                     {vprintf}\tret;\n}}"
+                ),
+                &["vprintf", "__y_fmt_int"],
+            ),
+            // println(s): vprintf(s, 0), `s` a format holding the text and a
+            // newline, each `%` written `%%`.
+            "__y_print_str" => (
+                format!(
+                    ".func __y_print_str(.param .b64 __y_text)\n{{\n\t.reg .b64 %rd<3>;\n\
+                     \tld.param.b64 %rd1, [__y_text];\n\tmov.u64 %rd2, 0;\n{vprintf}\tret;\n}}"
+                ),
+                &["vprintf"],
+            ),
+            // __y_stop(fmt, args, msg, line): print, then __assertfail, which
+            // does not return; the trap is for a driver where it would.
+            "__y_stop" => (
+                format!(
+                    ".func __y_stop(.param .b64 __y_fmt, .param .b64 __y_args, .param .b64 __y_msg, .param .b32 __y_line) .noreturn\n{{\n\
+                     \t.reg .b32 %r<2>;\n\t.reg .b64 %rd<7>;\n\tld.param.b64 %rd1, [__y_fmt];\n\tld.param.b64 %rd2, [__y_args];\n\
+                     \tld.param.b64 %rd3, [__y_msg];\n\tld.param.b32 %r1, [__y_line];\n{vprintf}\
+                     \tmov.u64 %rd4, __y_file;\n\tcvta.global.u64 %rd4, %rd4;\n\tmov.u64 %rd5, __y_func;\n\
+                     \tcvta.global.u64 %rd5, %rd5;\n\tmov.u64 %rd6, 1;\n\t{{\n\
+                     \t.param .b64 __y_a0;\n\tst.param.b64 [__y_a0], %rd3;\n\t.param .b64 __y_a1;\n\tst.param.b64 [__y_a1], %rd4;\n\
+                     \t.param .b32 __y_a2;\n\tst.param.b32 [__y_a2], %r1;\n\t.param .b64 __y_a3;\n\tst.param.b64 [__y_a3], %rd5;\n\
+                     \t.param .b64 __y_a4;\n\tst.param.b64 [__y_a4], %rd6;\n\tcall __assertfail, (__y_a0, __y_a1, __y_a2, __y_a3, __y_a4);\n\t}}\n\
+                     \ttrap;\n}}"
+                ),
+                &["vprintf", "__assertfail", "__y_file", "__y_func"],
+            ),
+            "__y_stop_div_zero" => (
+                stop(&[("__y_l", 32, 0)], 8, "__y_fmt_div_zero", "__y_msg_div_zero"),
+                &["__y_stop", "__y_fmt_div_zero", "__y_msg_div_zero"],
+            ),
+            "__y_stop_div_overflow" => (
+                stop(
+                    &[("__y_l", 32, 0), ("__y_m", 64, 8), ("__y_o", 32, 16), ("__y_b", 32, 20)],
+                    24,
+                    "__y_fmt_div_overflow",
+                    "__y_msg_div_overflow",
+                ),
+                &["__y_stop", "__y_fmt_div_overflow", "__y_msg_div_overflow"],
+            ),
+            "__y_stop_shift" => (
+                stop(&[("__y_l", 32, 0), ("__y_a", 64, 8), ("__y_t", 32, 16)], 24, "__y_fmt_shift", "__y_msg_shift"),
+                &["__y_stop", "__y_fmt_shift", "__y_msg_shift"],
+            ),
+            other => unreachable!("no runtime piece `{other}`"),
+        }
+    }
+
+    /// Queues `name` and the pieces it uses before the kernel being emitted,
+    /// each once per module.
+    fn need_runtime_piece(&mut self, name: &str) {
+        if self.runtime_helpers.iter().any(|n| n == name) {
+            return;
+        }
+        let (text, uses) = Self::runtime_piece(name);
+        for u in uses {
+            self.need_runtime_piece(u);
+        }
+        self.runtime_helpers.push(name.to_string());
+        self.pending_module_items.push(text);
+    }
+
+    /// A call of one of the `__y_*` functions, each argument a register or
+    /// an immediate of the given width.
+    fn emit_runtime_call(&mut self, func: &str, args: &[(u32, String)]) {
+        self.need_runtime_piece(func);
+        let mut regs = Vec::new();
+        for (bits, a) in args {
+            if a.starts_with('%') {
+                regs.push((*bits, a.clone()));
+            } else {
+                let r = if *bits == 64 { self.alloc_ty(ScalarTy::I64) } else { self.alloc_ty(ScalarTy::I32) };
+                writeln!(&mut self.ptx_buffer, "    mov.b{} {}, {};", bits, r, a).unwrap();
+                regs.push((*bits, r));
+            }
+        }
+        writeln!(&mut self.ptx_buffer, "    {{").unwrap();
+        let mut names = Vec::new();
+        for (i, (bits, r)) in regs.iter().enumerate() {
+            let p = format!("__y_c{}", i);
+            writeln!(&mut self.ptx_buffer, "    .param .b{} {};", bits, p).unwrap();
+            writeln!(&mut self.ptx_buffer, "    st.param.b{} [{}], {};", bits, p, r).unwrap();
+            names.push(p);
+        }
+        writeln!(&mut self.ptx_buffer, "    call {}, ({});", func, names.join(", ")).unwrap();
+        writeln!(&mut self.ptx_buffer, "    }}").unwrap();
+    }
+
+    /// `print_int(e)` and `println("...")` in a kernel.
+    fn emit_print_call(
+        &mut self,
+        fname: &str,
+        args: &[Expr],
+        span: &Span,
+        cache_policy: Option<&CachePolicyAttr>,
+        hw_profile: &HardwareProfile,
+    ) -> String {
+        if fname == "println" {
+            let Some(Expr::StringLit(text, _)) = args.first() else {
+                self.unsupported_expr("`println` of anything but a string literal (the PTX backend prints a literal text)", span);
+                return "".into();
+            };
+            let fmt = format!("{}\n", text.replace('%', "%%"));
+            let sym = match self.module_strings.iter().find(|(t, _)| *t == fmt) {
+                Some((_, s)) => s.clone(),
+                None => {
+                    let s = format!("__y_str_{}", self.module_strings.len());
+                    self.pending_module_items.push(Self::ptx_global_string(&s, &fmt));
+                    self.module_strings.push((fmt, s.clone()));
+                    s
+                }
+            };
+            let a = self.alloc_ty(ScalarTy::U64);
+            writeln!(&mut self.ptx_buffer, "    mov.u64 {}, {};\n    cvta.global.u64 {}, {};", a, sym, a, a).unwrap();
+            self.emit_runtime_call("__y_print_str", &[(64, a)]);
+            return "".into();
+        }
+        let Some(arg) = args.first() else { return "".into() };
+        let v = self.emit_expr(arg, cache_policy, hw_profile);
+        if v.is_empty() {
+            return "".into();
+        }
+        let t = self.ty_of(&v);
+        if t.is_float() || v.starts_with("%f") || !v.starts_with('%') || v.starts_with(Self::V4_TAG) {
+            self.unsupported_expr(
+                "`print_int` of a float or a vector: the PTX backend prints integers only (the LLVM backend \
+                 drops a float's fraction; write `x as I64`)",
+                span,
+            );
+            return "".into();
+        }
+        // Extended to 64 bits by its own signedness, as the host's `i64`
+        // parameter receives it.
+        let w = self.emit_convert(&v, if t.is_signed() { ScalarTy::I64 } else { ScalarTy::U64 });
+        self.emit_runtime_call("__y_print_int", &[(64, w)]);
+        "".into()
+    }
+
+    /// Whether evaluating `e` can stop the kernel or read memory: an integer
+    /// `/` or `%` whose divisor is not a literal above 0, a shift whose
+    /// amount is not a literal from 0 to 31, an element read, a call, or
+    /// anything not listed as plain.
+    fn may_stop_or_read(e: &Expr) -> bool {
+        match e {
+            Expr::Ident(..) | Expr::IntLit(..) | Expr::BoolLit(..) | Expr::FloatLit(..) => false,
+            Expr::UnaryOp { op: UnaryOp::Neg | UnaryOp::Not, operand, .. } => Self::may_stop_or_read(operand),
+            Expr::Cast { expr, .. } => Self::may_stop_or_read(expr),
+            Expr::BinaryOp { op, left, right, .. } => {
+                let checked = match op {
+                    BinaryOp::Div | BinaryOp::Mod => !matches!(**right, Expr::IntLit(k, _) if k > 0),
+                    BinaryOp::Shl | BinaryOp::Shr => !matches!(**right, Expr::IntLit(k, _) if (0..32).contains(&k)),
+                    _ => false,
+                };
+                checked || Self::may_stop_or_read(left) || Self::may_stop_or_read(right)
+            }
+            _ => true,
+        }
+    }
+
+    /// `left && right` and `left || right` where evaluating `right` can stop
+    /// the kernel or read memory: `right` runs only when `left` does not
+    /// decide the result, as the LLVM backend and `--emit-cpu` (Rust's `&&`)
+    /// have it. Both sides used to run, so `d != 0 && n / d > 1` stopped on
+    /// the GPU with `d == 0`, once a division by 0 stops. A right side with
+    /// neither keeps the branch-free `and`/`or` of 0/1 values.
+    fn emit_short_circuit(
+        &mut self,
+        op: &BinaryOp,
+        left: &Expr,
+        right: &Expr,
+        cache_policy: Option<&CachePolicyAttr>,
+        hw_profile: &HardwareProfile,
+    ) -> String {
+        let l = self.emit_expr(left, cache_policy, hw_profile);
+        if l.is_empty() {
+            return "".into();
+        }
+        let dst = self.alloc_ty(ScalarTy::U32);
+        let decided = self.alloc_pred();
+        let done = self.alloc_label("Y_LOGIC_END");
+        // `&&` is decided by a false left side, `||` by a true one.
+        let cmp = if *op == BinaryOp::And { "eq" } else { "ne" };
+        writeln!(
+            &mut self.ptx_buffer,
+            "    mov.u32 {dst}, {l};\n    setp.{cmp}.u32 {decided}, {l}, 0;\n    @{decided} bra {done};"
+        )
+        .unwrap();
+        let r = self.emit_expr(right, cache_policy, hw_profile);
+        if r.is_empty() {
+            return "".into();
+        }
+        writeln!(&mut self.ptx_buffer, "    mov.u32 {dst}, {r};\n{done}:").unwrap();
+        dst
+    }
+
+    /// `expr`'s class under `crate::int_rules`, read from the register it
+    /// was emitted into: a literal written in the source, or a value of the
+    /// register's type. `None` for anything that is not an integer.
+    fn int_operand(&self, expr: &Expr, reg: &str) -> Option<crate::int_rules::Operand> {
+        use crate::int_rules::{IntTy, Operand};
+        if !reg.starts_with('%') || reg.starts_with("%f") || reg.starts_with(Self::V4_TAG) {
+            return None;
+        }
+        if let Expr::IntLit(v, _) = expr {
+            return Some(Operand::Literal(*v));
+        }
+        Some(Operand::Typed(match self.ty_of(reg) {
+            ScalarTy::I32 => IntTy::I32,
+            ScalarTy::U32 => IntTy::U32,
+            ScalarTy::I64 => IntTy::I64,
+            ScalarTy::U64 => IntTy::U64,
+            _ => return None,
+        }))
+    }
+
+    /// `left op right` for already-emitted operands: through the integer
+    /// rule when both are integers, else as before.
+    fn emit_binary_of(&mut self, op: &BinaryOp, left: &Expr, right: &Expr, l: &str, r: &str, span: &Span) -> String {
+        match self.emit_int_binary(op, left, right, l, r, span) {
+            Some(v) => v,
+            None => self.emit_binary(op.clone(), l, r, span),
+        }
+    }
+
+    /// An integer operation under the one rule every backend follows
+    /// (manual 20.1, `crate::int_rules`): both operands converted to the
+    /// operation's type, each by its own signedness, then the stops a
+    /// division and a shift need, then the instruction (`emit_binary`, which
+    /// finds both operands already in that type). `None` when an operand is
+    /// not an integer, or for `&&` and `||`.
+    fn emit_int_binary(&mut self, op: &BinaryOp, left: &Expr, right: &Expr, l: &str, r: &str, span: &Span) -> Option<String> {
+        use crate::int_rules::operation_type;
+        if matches!(op, BinaryOp::And | BinaryOp::Or) {
+            return None;
+        }
+        let lt = self.int_operand(left, l)?;
+        let rt = self.int_operand(right, r)?;
+        let is_shift = matches!(op, BinaryOp::Shl | BinaryOp::Shr);
+        let t = operation_type(is_shift, lt, rt);
+        let st = match (t.bits, t.signed) {
+            (32, true) => ScalarTy::I32,
+            (32, false) => ScalarTy::U32,
+            (64, true) => ScalarTy::I64,
+            (64, false) => ScalarTy::U64,
+            // Registers hold 32 or 64 bits, so an operation never computes
+            // narrower; refused rather than assumed.
+            _ => {
+                self.unsupported_expr(&format!("an integer operation in {}", t.name()), span);
+                return Some("".into());
+            }
+        };
+        let lc = self.emit_convert(l, st);
+        let line = span.line;
+        Some(match op {
+            BinaryOp::Shl | BinaryOp::Shr => {
+                if !matches!(right, Expr::IntLit(k, _) if *k >= 0 && *k < t.bits as i64) {
+                    self.emit_shift_stop(r, rt.ty().signed, st, line);
+                }
+                // The amount is below the width here; `emit_binary` takes it
+                // as a `u32`.
+                self.emit_binary(op.clone(), &lc, r, span)
+            }
+            BinaryOp::Div | BinaryOp::Mod => {
+                let rc = self.emit_convert(r, st);
+                if !matches!(right, Expr::IntLit(k, _) if *k > 0) {
+                    self.emit_div_stops(op, &lc, &rc, st, line);
+                }
+                self.emit_binary(op.clone(), &lc, &rc, span)
+            }
+            _ => {
+                let rc = self.emit_convert(r, st);
+                self.emit_binary(op.clone(), &lc, &rc, span)
+            }
+        })
+    }
+
+    /// The stops before `l / r` and `l % r` in `t`: a divisor of 0, and for
+    /// a signed type the least value divided by -1.
+    fn emit_div_stops(&mut self, op: &BinaryOp, l: &str, r: &str, t: ScalarTy, line: usize) {
+        let w = if t.is_64() { 64 } else { 32 };
+        let zero = self.alloc_pred();
+        let ok = self.alloc_label("Y_div_ok");
+        writeln!(&mut self.ptx_buffer, "    setp.eq.b{w} {zero}, {r}, 0;\n    @!{zero} bra {ok};").unwrap();
+        self.emit_runtime_call("__y_stop_div_zero", &[(32, line.to_string())]);
+        writeln!(&mut self.ptx_buffer, "{ok}:").unwrap();
+        if !t.is_signed() {
+            return;
+        }
+        let (all_ones, least) = if w == 64 {
+            ("0xFFFFFFFFFFFFFFFF", "0x8000000000000000")
+        } else {
+            ("0xFFFFFFFF", "0x80000000")
+        };
+        let (m1, lo, both) = (self.alloc_pred(), self.alloc_pred(), self.alloc_pred());
+        let ok = self.alloc_label("Y_div_fits");
+        writeln!(
+            &mut self.ptx_buffer,
+            "    setp.eq.b{w} {m1}, {r}, {all_ones};\n    setp.eq.b{w} {lo}, {l}, {least};\n    \
+             and.pred {both}, {m1}, {lo};\n    @!{both} bra {ok};"
+        )
+        .unwrap();
+        let min = -(1i128 << (w - 1));
+        let opc = if *op == BinaryOp::Div { '/' } else { '%' };
+        self.emit_runtime_call(
+            "__y_stop_div_overflow",
+            &[
+                (32, line.to_string()),
+                (64, format!("0x{:016X}", min as i64 as u64)),
+                (32, (opc as u32).to_string()),
+                (32, w.to_string()),
+            ],
+        );
+        writeln!(&mut self.ptx_buffer, "{ok}:").unwrap();
+    }
+
+    /// The stop before a shift in `t` by `r`: an amount outside 0 to the
+    /// width - 1, compared unsigned at the width after `r` is extended to it
+    /// by its own signedness. The message names the amount as written (a
+    /// negative I32 is -1, not 4294967295).
+    fn emit_shift_stop(&mut self, r: &str, r_signed: bool, t: ScalarTy, line: usize) {
+        let w: u32 = if t.is_64() { 64 } else { 32 };
+        let ra = if w == 64 && !self.ty_of(r).is_64() { self.emit_convert(r, t) } else { r.to_string() };
+        let wide = self.alloc_pred();
+        let ok = self.alloc_label("Y_shift_ok");
+        writeln!(&mut self.ptx_buffer, "    setp.ge.u{w} {wide}, {ra}, {w};\n    @!{wide} bra {ok};").unwrap();
+        let amount = if w == 64 {
+            ra
+        } else {
+            let d = self.alloc_ty(ScalarTy::I64);
+            let s = if r_signed { "s" } else { "u" };
+            writeln!(&mut self.ptx_buffer, "    cvt.{s}64.{s}32 {d}, {r};").unwrap();
+            d
+        };
+        self.emit_runtime_call("__y_stop_shift", &[(32, line.to_string()), (64, amount), (32, (w - 1).to_string())]);
+        writeln!(&mut self.ptx_buffer, "{ok}:").unwrap();
+    }
+
     /// The type an operation on `l` and `r` is carried out in.
     ///
     /// Float wins over integer, wider wins over narrower, and unsigned wins
@@ -4684,9 +5109,9 @@ impl PtxEmitter {
             {
                 // Emit the multiply where it would have been emitted, then
                 // finish through the ordinary path: byte-identical output.
-                let prod = self.emit_binary(BinaryOp::Mul, &ar, &br, &mspan);
+                let prod = self.emit_binary_of(&BinaryOp::Mul, a, b, &ar, &br, &mspan);
                 let cr = self.emit_expr(c, cache_policy, hw_profile);
-                return Some(self.emit_binary(fold, &prod, &cr, &mspan));
+                return Some(self.emit_binary_of(&fold, left, right, &prod, &cr, &mspan));
             }
             let cr = self.emit_expr(c, cache_policy, hw_profile);
             (ar, br, cr)
@@ -4767,11 +5192,11 @@ impl PtxEmitter {
         // Integer `a*b + c`, or a refusal. Finish through the ordinary path,
         // with the multiply carrying the multiply's own span exactly as the
         // recursive `emit_expr` would have.
-        let prod = self.emit_binary(BinaryOp::Mul, &ar, &br, &mspan);
+        let prod = self.emit_binary_of(&BinaryOp::Mul, a, b, &ar, &br, &mspan);
         Some(if mul_first {
-            self.emit_binary(fold, &prod, &cr, &mspan)
+            self.emit_binary_of(&fold, left, right, &prod, &cr, &mspan)
         } else {
-            self.emit_binary(fold, &cr, &prod, &mspan)
+            self.emit_binary_of(&fold, left, right, &cr, &prod, &mspan)
         })
     }
 
@@ -4966,6 +5391,18 @@ impl PtxEmitter {
         }
         if p == "String" || p == "char" {
             return Some(format!("`{}` has no representation in a GPU kernel.", p));
+        }
+        // A sub-word scalar was loaded into a 32-bit register and computed
+        // there with no wrap at its width, so `y + 1` with `y: U8 = 255` was
+        // 256 here and 0 on every other backend (manual 20.1). A sub-word
+        // type stays a buffer element type, which the load widens and the
+        // store narrows (manual 20.5).
+        if matches!(p, "U8" | "I8" | "U16" | "I16") {
+            return Some(format!(
+                "PTX has no sub-word register class, so `{}` would be a 32-bit value that does not \
+                 wrap at its width; pass an I32/U32 (or a `GlobalMemory<{}>`, which a load widens).",
+                p, p
+            ));
         }
         None
     }
@@ -5178,6 +5615,7 @@ impl PtxEmitter {
             | "f32_to_bits" | "f32_from_bits" => Arity::Exactly(1),
             "dp4a" | "dp2a_lo" | "dp2a_hi" => Arity::Exactly(3),
             "store" | "mul_wide_u32" | "mul_wide_s32" | "shared_load_v4" | "drift_close" => Arity::Exactly(2),
+            "print_int" | "println" => Arity::Exactly(1),
             "atomic_add" | "atomic_max" | "drift_add_to" | "drift_add_at" | "drift_finish" | "drift_convert"
             | "swiglu_v4" | "swiglu_fast" | "vec_add_unrolled4" => {
                 Arity::Exactly(3)
@@ -8267,6 +8705,9 @@ declare it as a Q format.\n{}",
             Expr::BinaryOp {
                 op, left, right, span,
             } => {
+                if matches!(op, BinaryOp::And | BinaryOp::Or) && Self::may_stop_or_read(right) {
+                    return self.emit_short_circuit(op, left, right, cache_policy, hw_profile);
+                }
                 // `a*b + c` over F32 becomes one `fma.rn.f32`, which is what
                 // `ptxas` produces from the two-instruction form anyway.
                 if let Some(r) = self.try_emit_fma(op, left, right, cache_policy, hw_profile) {
@@ -8274,7 +8715,7 @@ declare it as a Q format.\n{}",
                 }
                 let l_reg = self.emit_expr(left, cache_policy, hw_profile);
                 let r_reg = self.emit_expr(right, cache_policy, hw_profile);
-                self.emit_binary(op.clone(), &l_reg, &r_reg, span)
+                self.emit_binary_of(op, left, right, &l_reg, &r_reg, span)
             }
             // There was no `UnaryOp` arm at all, so `-5` fell through to the
             // catch-all and emitted NOTHING. `let best: I32 = -2147483647;`
@@ -8283,6 +8724,18 @@ declare it as a Q format.\n{}",
             // refusal added beside it, on the first kernel that needed a
             // negative sentinel.
             Expr::UnaryOp { op, operand, .. } => {
+                // `-v` for a literal above I32's range is an I64 (manual
+                // 20.1, rule 1), as the LLVM backend types it. Emitted
+                // through the literal's own register, a `v` up to U32's
+                // maximum is a U32 and `neg.s32` wrapped it at 32 bits:
+                // `-3000000000` was 1294967296.
+                if let (UnaryOp::Neg, Expr::IntLit(v, _)) = (op, &**operand) {
+                    if *v > i32::MAX as i64 {
+                        let reg = self.alloc_ty(ScalarTy::I64);
+                        writeln!(&mut self.ptx_buffer, "    mov.s64 {}, {};", reg, v.wrapping_neg()).unwrap();
+                        return reg;
+                    }
+                }
                 let v = self.emit_expr(operand, cache_policy, hw_profile);
                 if v.is_empty() {
                     return "".into();
@@ -8359,7 +8812,9 @@ declare it as a Q format.\n{}",
                         if self.reject_bad_arity(fname, Self::builtin_arity(fname), args.len()) {
                             return "".into();
                         }
-                        if fname == "cp_async" && args.len() >= 2 {
+                        if fname == "print_int" || fname == "println" {
+                            self.emit_print_call(fname, args, call_span, cache_policy, hw_profile)
+                        } else if fname == "cp_async" && args.len() >= 2 {
                             let src_reg = self.emit_addr(&args[0], cache_policy, hw_profile);
                             let dest_reg = self.emit_addr(&args[1], cache_policy, hw_profile);
                             // The byte count used to be hardcoded to 16 and the

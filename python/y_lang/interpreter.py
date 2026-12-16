@@ -11,6 +11,10 @@ the thread, the buffer and the PTX line when a kernel
 - makes a misaligned access;
 - reads or writes a shared variable past its end;
 - reaches `trap` (a failed `@bounds` check, an out-of-range temperature...);
+- reaches `__assertfail`: since 2026-12-15 Y's kernels stop where its integer
+  rule does (a divisor of 0, `MIN / -1`, a shift amount outside the width),
+  printing the stop message and calling `__assertfail`, and the error holds
+  the message the thread printed;
 - reaches `bar.sync` with part of its block elsewhere, or `shfl.sync` with
   part of the warp it names elsewhere;
 - writes two different values to one address in one instruction;
@@ -27,6 +31,16 @@ tables. They are not in tests/test_interpreter_ops.py. They were checked
 instead by running the sm_80 GEMM, whose bits are established on GPUs, and
 the m8n8k16 probe that passed on a Tesla T4
 (docs/benchmarks/int8_turing_2026-11-18/), on this interpreter.
+
+Calls may pass arguments and results through `.param` variables (scalars of
+at most 64 bits). Two external functions are modelled, for Y's prints and
+stops: `vprintf`, with the conversions `%d %i %u %c %s %%` and their `l` and
+`ll` forms (others are refused by name), reading its arguments as C lays
+them out (each at a multiple of its size) from the local buffer of the
+function that made the address with `cvta.local`; it returns the number of
+arguments it read, prints on stdout and keeps each text in `output`; and
+`__assertfail`. tests/test_interpreter.py compares what they print and
+return with the GPU's.
 
 Every instruction form it models gives the GPU's result bit for bit -
 compared on an RTX 4070 Ti SUPER over edge values and random bits by
@@ -185,6 +199,9 @@ class _Func:
         self.labels: Dict[str, int] = {}
         self.shared: List[_Var] = []
         self.local: List[_Var] = []
+        # `.param` variables declared in the body (a call's arguments and
+        # results): name -> type.
+        self.param_decls: Dict[str, str] = {}
         # `.maxntid`: the GPU refuses a launch of more threads than this (in
         # all: it bounds the product, not each dimension), and `_launch` too.
         self.maxntid: Optional[Tuple[int, ...]] = None
@@ -358,6 +375,13 @@ class _Module:
         elif head in (".shared", ".local"):
             v = _parse_var(stmt[len(head):], head[1:])
             (f.shared if head == ".shared" else f.local).append(v)
+        elif head == ".param":
+            # A scalar `.param` variable inside a body: the argument or
+            # result of a call (Y's prints and stops pass theirs this way).
+            m = re.fullmatch(r"\.param\s+(?:\.align\s+\d+\s+)?\.(\w+)\s+([\w$]+)", stmt)
+            if not m or _kind_width(m.group(1))[1] > 64:
+                raise CPUInterpreterError(f"directive `{stmt}` is not modelled by the CPU interpreter")
+            f.param_decls[m.group(2)] = m.group(1)
         elif head in (".loc", ".file", ".pragma", ".maxntid", ".reqntid", ".minnctapersm", ".maxnreg"):
             pass
         else:
@@ -369,6 +393,7 @@ class _Module:
 # ----------------------------------------------------------------------
 
 _ALLOC_STRIDE = 1 << 40   # far apart, so an out-of-bounds address lands in no buffer
+_LOCAL_TAG = 1 << 63      # a generic local address (`cvta.local`): this bit, a frame's tag, an offset
 
 
 class _Alloc:
@@ -551,7 +576,7 @@ _MODIFIERS = {
     "cvt": _ROUND | {"rni", "rzi", "rmi", "rpi", "ftz", "sat"},
     "ld": {"global", "shared", "const", "param", "local", "v2", "v4", "nc", "ca", "cg", "cs", "lu", "cv"} | _ORDER,
     "ldu": {"global", "v2", "v4"},
-    "st": {"global", "shared", "local", "v2", "v4", "wb", "cg", "cs", "wt"} | _ORDER,
+    "st": {"global", "shared", "local", "param", "v2", "v4", "wb", "cg", "cs", "wt"} | _ORDER,
     "atom": {"global", "shared", "noftz"} | _ATOM_OPS | _ORDER,
     "red": {"global", "shared", "noftz"} | _ATOM_OPS | _ORDER,
     "cp": {"async", "ca", "cg", "shared", "global", "commit_group", "wait_group", "wait_all"},
@@ -609,6 +634,13 @@ class _Frame:
         self.regs = {name: np.zeros(n, np.uint64) for name in func.regs}
         self.cc = np.zeros(n, np.uint64)        # the carry flag, CC.CF
         self.local = None
+        # The bits of each `.param` variable this function declares and, in
+        # a called function, of each `.param` parameter and result.
+        self.pvals = {name: np.zeros(n, np.uint64) for name in func.param_decls}
+        if func.kind == "func":
+            for space, _, pname in func.params + func.rets:
+                if space == "param":
+                    self.pvals[pname] = np.zeros(n, np.uint64)
 
 
 class CPUInterpreter:
@@ -684,6 +716,10 @@ class CPUInterpreter:
         import torch
 
         self.module = _Module(self.ptx)
+        self.output: List[str] = []         # what `vprintf` printed, in order
+        self._last_text: Dict[int, str] = {}
+        self._tags: Dict[int, Tuple[int, _Frame]] = {}
+        self._next_tag = 0
         entry = self.module.funcs.get(self.kernel_name)
         if entry is None or entry.kind != "entry":
             names = [f.name for f in self.module.funcs.values() if f.kind == "entry"]
@@ -965,15 +1001,122 @@ class CPUInterpreter:
         params = _split_top(args.pop(0)[1:-1]) if args and args[0].startswith("(") else []
         callee = self.module.funcs.get(fname)
         if callee is None:
+            if fname in ("vprintf", "__assertfail"):
+                return self._extern_call(frame, ins, lanes, fname, rets, params)
             self._fail(frame, int(lanes[0]), ins, f"`{fname}` is not defined in this module")
-        if any(s != "reg" for s, _, _ in callee.params + callee.rets):
-            self._fail(frame, int(lanes[0]), ins, f"`{fname}` passes arguments through .param space, which is not modelled")
+        if len(params) != len(callee.params) or len(rets) != len(callee.rets):
+            self._fail(frame, int(lanes[0]), ins, f"`{fname}` is called with a different number of arguments or results")
+        if any(s not in ("reg", "param") for s, _, _ in callee.params + callee.rets):
+            self._fail(frame, int(lanes[0]), ins, f"`{fname}` passes arguments through a space that is not modelled")
         sub = _Frame(callee, frame.lanes[lanes])
-        for (_, t, pname), a in zip(callee.params, params):
-            sub.regs[pname] = _to_bits(self._read(frame, a, t, lanes), t)
-        self._run_frame(sub, top=False)
-        for (_, t, rname), d in zip(callee.rets, rets):
-            self._write(frame, d, t, lanes, _from_bits(sub.regs[rname], t))
+        for (space, t, pname), a in zip(callee.params, params):
+            if space == "reg":
+                sub.regs[pname] = _to_bits(self._read(frame, a, t, lanes), t)
+            else:
+                sub.pvals[pname] = self._param_arg(frame, ins, lanes, fname, a).copy()
+        try:
+            self._run_frame(sub, top=False)
+        finally:
+            self._tags.pop(id(sub), None)
+        for (space, t, rname), d in zip(callee.rets, rets):
+            if space == "reg":
+                self._write(frame, d, t, lanes, _from_bits(sub.regs[rname], t))
+            else:
+                self._param_arg(frame, ins, lanes, fname, d)
+                frame.pvals[d][lanes] = sub.pvals[rname]
+
+    def _param_arg(self, frame, ins, lanes, fname, name):
+        if name not in frame.pvals or name not in frame.func.param_decls:
+            self._fail(frame, int(lanes[0]), ins, f"argument `{name}` of `{fname}` is not a .param variable declared here")
+        return frame.pvals[name][lanes]
+
+    # The CUDA driver's two functions Y's prints and stops call. ----------
+    def _extern_call(self, frame, ins, lanes, fname, rets, params):
+        vals = [self._param_arg(frame, ins, lanes, fname, a) for a in params]
+        if fname == "vprintf":
+            if len(params) != 2 or len(rets) > 1:
+                self._fail(frame, int(lanes[0]), ins, "`vprintf` takes a format and an argument buffer")
+            counts = np.zeros(lanes.size, np.uint64)
+            for j in range(lanes.size):
+                fmt = self._cstring(frame, ins, lanes[j:j + 1], int(vals[0][j]))
+                text, counts[j] = self._printf(frame, ins, lanes[j:j + 1], fmt, int(vals[1][j]))
+                self.output.append(text)
+                self._last_text[int(frame.lanes[lanes[j]])] = text
+                print(text, end="", flush=True)
+            if rets:
+                # vprintf returns the number of arguments it read.
+                self._param_arg(frame, ins, lanes, fname, rets[0])
+                frame.pvals[rets[0]][lanes] = counts
+            return None
+        # __assertfail(message, file, line, function, char size): the kernel
+        # ends, and the launch fails with CUDA_ERROR_ASSERT.
+        if len(params) != 5:
+            self._fail(frame, int(lanes[0]), ins, "`__assertfail` takes five arguments")
+        j = 0
+        said = self._last_text.get(int(frame.lanes[lanes[j]]), "").strip()
+        if not said:
+            msg = self._cstring(frame, ins, lanes[:1], int(vals[0][j]))
+            said = f"line {int(vals[2][j]) & 0xFFFFFFFF}: {msg}"
+        self._fail(frame, int(lanes[j]), ins,
+                   f"a check stopped the kernel: {said} (`__assertfail`, {lanes.size} thread(s) reached it; "
+                   "on the GPU the launch fails with CUDA_ERROR_ASSERT)")
+
+    def _cstring(self, frame, ins, lane, addr) -> str:
+        """The NUL-terminated string at a global address."""
+        a = np.array([addr], np.uint64)
+        safe, off = self._locate_global(frame, ins, lane, a, 1, False)
+        data = self.allocs[int(safe[0])].data[int(off[0]):]
+        end = np.flatnonzero(data == 0)
+        if end.size == 0:
+            self._fail(frame, int(lane[0]), ins, "a string with no terminating NUL in its buffer")
+        return bytes(data[:end[0]]).decode("latin-1")
+
+    def _local_at(self, frame, ins, lane, addr, width) -> bytes:
+        """`width` bytes at a generic local address (from `cvta.local`),
+        read from the frame that made it, for the same thread."""
+        if addr & _LOCAL_TAG != _LOCAL_TAG:
+            self._fail(frame, int(lane[0]), ins, f"`vprintf`'s argument buffer {addr:#x} is not a local address")
+        tag, off = (addr >> 32) & 0x7FFFFFFF, addr & 0xFFFFFFFF
+        owner = next((f for t, f in self._tags.values() if t == tag), None)
+        if owner is None:
+            self._fail(frame, int(lane[0]), ins, "`vprintf`'s argument buffer belongs to a function that has returned")
+        where = np.flatnonzero(owner.lanes == frame.lanes[lane[0]])
+        size = sum(v.size for v in owner.func.local)
+        if where.size != 1 or off + width > size:
+            self._fail(frame, int(lane[0]), ins, f"`vprintf` reads bytes {off}..{off + width - 1} of a {size}-byte local buffer")
+        return bytes(self._local(owner)[int(where[0]), off:off + width])
+
+    def _printf(self, frame, ins, lane, fmt, args):
+        """printf's text for `fmt` and the argument buffer at `args`, laid
+        out as C's varargs (each argument at a multiple of its size), and
+        how many arguments it read. Conversions other than these are
+        refused by name."""
+        out, pos, n = [], 0, 0
+        for m in re.finditer(r"%(%|d|i|u|c|s|lld|lli|llu|ld|li|lu)|%", fmt):
+            out.append(fmt[pos:m.start()])
+            pos = m.end()
+            conv = m.group(1)
+            if conv is None:
+                self._fail(frame, int(lane[0]), ins, f"the `vprintf` conversion at `{fmt[m.start():m.start() + 4]}` is not modelled")
+            if conv == "%":
+                out.append("%")
+                continue
+            width = 8 if conv[0] == "l" or conv == "s" else 4
+            if args == 0:
+                self._fail(frame, int(lane[0]), ins, "`vprintf` converts an argument and was given no argument buffer")
+            n = (n + width - 1) // width * width
+            raw = int.from_bytes(self._local_at(frame, ins, lane, args + n, width), "little")
+            n += width
+            if conv == "s":
+                out.append(self._cstring(frame, ins, lane, raw))
+            elif conv == "c":
+                out.append(chr(raw & 0xFF))
+            elif conv[-1] == "u":
+                out.append(str(raw))
+            else:
+                out.append(str(raw - (1 << (8 * width)) if raw >> (8 * width - 1) else raw))
+        out.append(fmt[pos:])
+        return "".join(out), len(re.findall(r"%(?!%)", fmt.replace("%%", "")))
 
     # Moves ------------------------------------------------------------
     def _op_mov(self, frame, ins, lanes, *_):
@@ -1003,7 +1146,21 @@ class CPUInterpreter:
         if "shared" in ins.parts and "to" not in ins.parts:
             self._fail(frame, int(lanes[0]), ins, "generic addresses of shared memory are not modelled")
         d, a = ins.args
-        self._write(frame, d, t, lanes, self._read(frame, a, t, lanes))
+        v = self._read(frame, a, t, lanes)
+        if "local" in ins.parts and "to" not in ins.parts:
+            # A generic local address names its frame: _LOCAL_TAG | tag << 32
+            # | offset. Only `vprintf` reads through one (`_local_at`); a
+            # load or store through it finds no buffer and is refused.
+            off = _to_bits(v, t).astype(np.uint64)
+            if (off >> np.uint64(32)).any():
+                self._fail(frame, int(lanes[0]), ins, "a local offset of 4 GiB or more")
+            key = id(frame)
+            if key not in self._tags:
+                self._next_tag += 1
+                self._tags[key] = (self._next_tag, frame)
+            tag = np.uint64(_LOCAL_TAG | (self._tags[key][0] << 32))
+            v = _from_bits(off | tag, t)
+        self._write(frame, d, t, lanes, v)
 
     def _op_createpolicy(self, frame, ins, lanes, *_):
         self._write(frame, ins.args[0], "b64", lanes, np.zeros(lanes.size, np.uint64))
@@ -1557,6 +1714,11 @@ class CPUInterpreter:
         the address must be a multiple of `align` (default `width`)."""
         if space == "param":
             m = re.fullmatch(r"\[\s*([\w$]+)\s*(?:\+\s*(\d+))?\s*\]", opnd)
+            if m and m.group(1) in frame.pvals:
+                if m.group(2) or width > 8:
+                    self._fail(frame, int(lanes[0]), ins, f"a {width}-byte access to `{opnd}` at an offset is not modelled")
+                bits = np.ascontiguousarray(frame.pvals[m.group(1)][lanes])
+                return bits.view(np.uint8).reshape(lanes.size, 8)[:, :width]
             if not m or m.group(1) not in self.params:
                 self._fail(frame, int(lanes[0]), ins, f"parameter `{opnd}` is not a kernel parameter")
                 return None
@@ -1578,6 +1740,16 @@ class CPUInterpreter:
 
     def _store_bytes(self, frame, ins, lanes, space, opnd, data):
         width = data.shape[1]
+        if space == "param":
+            m = re.fullmatch(r"\[\s*([\w$]+)\s*\]", opnd)
+            results = {n for s, _, n in frame.func.rets if s == "param"} if frame.func.kind == "func" else set()
+            if not m or (m.group(1) not in frame.func.param_decls and m.group(1) not in results) or width > 8:
+                self._fail(frame, int(lanes[0]), ins,
+                           f"a store to .param space other than a declared variable or a result: `{opnd}`")
+            b = np.zeros((lanes.size, 8), np.uint8)
+            b[:, :width] = data
+            frame.pvals[m.group(1)][lanes] = b.view(np.uint64).reshape(-1)
+            return
         _, addr = self._address(frame, opnd, lanes)
         if space == "shared":
             a = self._locate_shared(frame, ins, lanes, addr, width, True)

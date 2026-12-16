@@ -1,0 +1,5 @@
+ERROR: test_integer_arithmetic (test_interpreter.MatchesTheGpu.test_integer_arithmetic)
+    raise CPUInterpreterError(f"directive `{stmt}` is not modelled by the CPU interpreter")
+y_lang.interpreter.CPUInterpreterError: directive `.param .b64 __y_v0` is not modelled by the CPU interpreter
+Ran 199 tests in 50.248s
+FAILED (errors=1)

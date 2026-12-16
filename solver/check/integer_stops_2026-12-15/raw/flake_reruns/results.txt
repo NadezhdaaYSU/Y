@@ -1,0 +1,77 @@
+== exact_gemm_thread_sanitizer, --features zk, run 1
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+== exact_gemm_thread_sanitizer, --features zk, run 2
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+== exact_gemm_thread_sanitizer, --features zk, run 3
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+== exact_gemm_thread_sanitizer, --features zk, run 4
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+== exact_gemm_thread_sanitizer, --features zk, run 5
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+== exact_gemm_thread_sanitizer, --features zk, run 6
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+== exact_gemm_thread_sanitizer, --features zk, run 7
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+== exact_gemm_thread_sanitizer, --features zk, run 8
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+== exact_gemm_thread_sanitizer, --features zk, run 9
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+== exact_gemm_thread_sanitizer, --features zk, run 10
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+== zero_drift_scatter, run 1
+test hand_overs_in_loops_and_branches_compile ... ok
+test a_hand_over_checks_its_index_and_carries_into_the_high_word ... ok
+test what_would_make_a_total_wrong_or_launch_dependent_is_refused ... ok
+test every_launch_shape_gives_the_exact_totals ... ok
+test programs_stop_in_every_launch_shape_or_in_none ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.18s

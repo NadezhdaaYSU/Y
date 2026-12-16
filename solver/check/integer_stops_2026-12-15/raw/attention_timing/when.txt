@@ -1,0 +1,6 @@
+old_vs_new_without_noreturn.csv  2026-12-15 20:52:20 to 20:52:35 (two arms: HEAD's PTX, this change without .noreturn)
+old_new_noreturn.csv             2026-12-15 20:53:55 to 20:54:13 (three arms: HEAD's PTX, without .noreturn, this change)
+Sober (Roblox) and Steam: neither running (pgrep -x sober, pgrep -x steam, checked before the runs;
+the first program sweep recorded the same at 20:49:37 and 20:49:57).
+The PTX of the third arm is byte for byte what the final compiler emits for
+python/y_lang/exact/exact_decode_attention.ysu (checked 2026-12-15 22:46).

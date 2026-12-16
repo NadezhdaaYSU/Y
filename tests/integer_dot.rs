@@ -200,7 +200,7 @@ fn every_dot_product_through_emitted_rust_matches_the_model() {
     let (ok, log) = y(&dir, "dot.ysu", &["--emit-cpu", "-o", "dot_emitted.rs"]);
     assert!(ok, "--emit-cpu failed:\n{log}");
     let emitted = std::fs::read_to_string(dir.join("dot_emitted.rs")).unwrap();
-    let mut rs = emitted.replace("pub fn main() -> i32", "pub fn y_main() -> i32");
+    let mut rs = emitted.replace("fn main() {\n    std::process::exit((__y_main()) as i32);\n}", "").replace("pub fn __y_main() -> i32", "pub fn y_main() -> i32");
     rs.push_str("\nfn main() {\n    let _ = y_main();\n");
     for op in OPS {
         for (a, b, c) in triples() {

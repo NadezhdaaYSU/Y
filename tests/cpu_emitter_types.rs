@@ -76,7 +76,7 @@ fn emit_cpu_computes_what_the_llvm_backend_computes() {
             .by_ref()
             .take_while(|l| !(l.trim_start_matches('=').is_empty() && l.len() > 20 && !l.starts_with("//")))
             .collect();
-        let blob = blob.join("\n").replace("pub fn main() -> i32", "pub fn y_main() -> i32");
+        let blob = blob.join("\n").replace("fn main() {\n    std::process::exit((__y_main()) as i32);\n}", "").replace("pub fn __y_main() -> i32", "pub fn y_main() -> i32");
         let rs = dir.join("blob.rs");
         std::fs::write(&rs, format!("#![allow(unused, non_snake_case)]\n{blob}\nfn main() {{ std::process::exit(y_main()); }}\n"))
             .unwrap();

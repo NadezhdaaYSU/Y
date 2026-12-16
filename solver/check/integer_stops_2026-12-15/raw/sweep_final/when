@@ -1,0 +1,4 @@
+start 2026-12-16 19:10:57 sober: none, steam: none
+end 2026-12-16 19:11:17 sober: none, steam: none
+timing_masked.csv: start 2026-12-16 19:11:24, end 2026-12-16 19:11:32
+old: the compiler of raw/sweep/ (2026-12-15 22:44); new: the final compiler (with the type-checker fix of 2026-12-16)

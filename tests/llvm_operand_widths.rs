@@ -127,8 +127,8 @@ fn main() -> I32 {
 /// beside a `U32` variable was right already, an `I64` beside the same
 /// literal stays 64 bits, and a literal inside `I32` is unchanged. A signed
 /// `I32` beside a literal above its range is computed in the wider type, as
-/// z3 models two signed operands (`--emit-cpu`'s Rust refuses that sum and
-/// PTX makes it in 32 bits: see known_issues.md).
+/// z3 models two signed operands (so do `--emit-cpu` and PTX since
+/// 2026-12-15: manual 20.1, `tests/integer_stops_every_backend.rs`).
 const U32_EXPECTED: &str = "0\nwraps\n0\n2147483647\nunsigned\n11\n7\n0\n4294967296\n2147483648\n3000000005\n0\n";
 
 #[test]
@@ -214,7 +214,8 @@ fn a_narrow_index_is_widened_by_its_signedness() {
 /// them, the forms the rule leaves alone: a literal outside `U8`, a shift,
 /// a signed `I8`, which z3 combines with the literal in `I32` (`w - 128`
 /// is -1, where an 8-bit difference read unsigned would print 255;
-/// known_issues.md lists where `--emit-cpu` and PTX differ on these), and
+/// `--emit-cpu` computes these alike since 2026-12-15, and PTX refuses 8-
+/// and 16-bit kernel values: manual 20.1), and
 /// the one negative literal the parser makes, `-9223372036854775808`.
 const NARROW_LITERAL: &str = "\
 @unsafe

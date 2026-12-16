@@ -1,0 +1,6 @@
+before_noreturn.csv  2026-12-15, finished 20:41:54 (this change built without .noreturn on the stops)
+final.csv            2026-12-15 20:54:58 to 20:55:07 (this change)
+Sober (Roblox) and Steam: neither running (pgrep -x sober, pgrep -x steam, checked before the runs;
+the first program sweep recorded the same at 20:49:37 and 20:49:57).
+The "new" kernel of final.csv is byte for byte crates/y-gpu/ptx/bn254_ntt_stage.ptx
+as committed with this change (checked 2026-12-15 22:46).

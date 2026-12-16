@@ -845,6 +845,10 @@ fn main() -> I64 {
 * **`println(s: ptr)`**: Prints a string to stdout with a trailing newline.
 * **`print_int(val: i64)`**: Prints an integer.
 * `print`, `println` and `print_int` flush stdout after each call.
+* In a PTX kernel `print_int(x)` (an integer, printed as an `I64`) and
+  `println("text")` (a literal) print through the driver's `vprintf`, once
+  for each thread that runs them, since 2026-12-15; the text is printed as
+  written (a `%` in it is not a format). Other printing is refused there.
   `print("text")` and `println("text")` with a literal hand it to `printf`
   directly (since 2026-12-02). Until then each evaluation made a runtime
   string that is never freed and is registered in a table of 1,048,576
@@ -1273,8 +1277,8 @@ range stops the program: `Y: line N: <value> lies outside @bounds(min, max);
 stopping` and exit code 1 on the LLVM backend and the JIT, a `trap` on the GPU
 (the launch fails), a panic in `--emit-cpu`'s Rust. Unsigned values compare
 unsigned, a float compares unordered (a NaN is outside), and a fixed-point
-local compares at its scale. `--emit-native`, which emits no branches, refuses
-such a `let` by name. A matmul substituted by the exact GEMM never runs its
+local compares at its scale. `--emit-native`, which has no `if` (its only
+jumps go to its integer stops, 20.1), refuses such a `let` by name. A matmul substituted by the exact GEMM never runs its
 operand `let`s, so it scans both operands against their bounds first and stops
 before computing anything. Every proof that uses the range then holds for each
 execution that continues, so `ydb verify` reports the bound as `run-time` and
@@ -4500,33 +4504,72 @@ Y supports the following primitive numeric types. GPU types are only valid in ke
 | `U64` | 64 | No | 0 to 1.8×10¹⁹ | CPU + GPU |
 | `usize` | 32/64 | No | Target pointer width (0 to 2³²−1 / 0 to 2⁶⁴−1) | CPU + GPU |
 
-Arithmetic on the host (the LLVM backend and the JIT) is made in the
-operands' type and wraps at its width. An integer literal beside an
-unsigned operand is read in its type when it fits: `one + 4294967295` with
-`one: U32 = 1` is 0 and `y + 1` with `y: U8 = 255` is 0, as the type checker,
-z3 and `--emit-cpu` take them (a shift keeps 32 bits: `y << 1` is 510).
-Until 2026-12-11 the LLVM backend made such a sum in the literal's wider
-type and cut it only where it was stored, so printed, compared, cast or used
-as an index it was 4294967296 or 256, and `if one + 4294967295 == 0` took
-the else branch. An 8- or 16-bit value
-indexes an array at its own signedness: until 2026-12-11 `a[x]` with
-`x: U8 = 200` read element -56, in strict code, where the index is proved and
-has no check (`tests/llvm_operand_widths.rs`; both found by
-`tests/proof_fuzz.rs`). An integer `/` or `%` (and `/=`) by 0, the least
-value of a signed type divided by -1, and a `<<` or `>>` by an amount
-outside 0 to the width - 1 stop the program with the line, in strict and
-`@unsafe` code: `Y: line 7: division by zero`, `Y: line 7: -2147483648 / -1
-does not fit in 32 bits`, `Y: line 7: shift amount 33 is outside 0 to 31`.
-The width is the type the operator computes in: `y << s` with `y` and `s`
-both `U8` is an 8-bit shift, while `y << 8` (a literal amount) shifts in 32
-bits. A literal divisor other than 0 and a literal amount inside the width
-are not checked, and LLVM removes the other checks where it can show they
-never fail (`a >> (k & 31)`). Until 2026-12-12 each of these was undefined
-in LLVM and the program went on with any value (`7 / d` with `d = 0`
-printed 4194304) (`tests/llvm_arith_checks.rs`). Still computed differently
-by the backends: a signed operand beside a literal outside its type, 8- and
-16-bit arithmetic on PTX, and these same faults on PTX, `--emit-cpu` and
-`--emit-native`, which do not stop with a message (known_issues.md).
+Every backend computes integer arithmetic by one rule, the one the type
+checker and z3 use (`src/int_rules.rs`). For `a OP b`:
+
+1. A literal on its own is an `I32` if it fits, else an `I64`
+   (`3000000000` is an `I64`). `-` of a literal has the literal's type.
+2. Except in a shift, an unsigned operand of at most 32 bits beside a
+   literal (as written) from 0 to its maximum keeps its type:
+   `one + 4294967295` with `one: U32 = 1` is 0, and `y + 1` with
+   `y: U8 = 255` is 0.
+3. Otherwise the operation's width is the wider operand's. A shift takes the
+   left operand's signedness: `y << 1` with `y: U8` shifts a `U32` (510),
+   while `y << s` with `s: U8` too shifts at 8 bits. Any other operator is
+   unsigned when both operands are, or when the unsigned one is at least as
+   wide as the other: `I32` against `U32` compares unsigned (`-1 < 1` is
+   false), `I64` against `U32` signed (true), and `w + 1` with
+   `w: I8 = 127` is computed in `I32` (128).
+4. Each operand is extended by its own signedness to that type, and the
+   operation wraps at its width. A `let` or an assignment wraps the value to
+   its type (`let b: I8 = w + 1;` is -128), and `-x` wraps in `x`'s type.
+5. An integer `/` or `%` (and `/=`) by 0, the least value of a signed type
+   divided by -1, and a `<<` or `>>` by an amount outside 0 to the width - 1
+   stop the program with the line, in strict and `@unsafe` code:
+   `Y: line 7: division by zero`, `Y: line 7: -2147483648 / -1 does not fit
+   in 32 bits`, `Y: line 7: shift amount -1 is outside 0 to 31` (the amount
+   is the right operand's value). A literal divisor above 0 and a literal
+   amount inside the width are not checked.
+
+How each backend stops. The LLVM backend and the JIT print the line on
+standard output and exit with status 1 (since 2026-12-12; LLVM drops a check
+it can show never fails, such as the one in `a >> (k & 31)`). `--emit-cpu`
+writes the same checks into its Rust (`y_stop`, status 1) and does the
+arithmetic with `wrapping_*` in the rule's type; Y's `main` becomes
+`__y_main`, called by a Rust `fn main` that exits with its result.
+`--emit-native` (`I32` only) jumps to a stub that writes the line and exits
+with status 1. A PTX kernel prints the line with `vprintf`, then calls
+`__assertfail`, so the launch ends with CUDA_ERROR_ASSERT (710) and the
+driver also writes `Y program:LINE: kernel: block [...] Assertion ...
+failed.` on standard error; every later launch in that process fails too,
+so run a kernel that may stop in a process of its own. In a kernel `&&` and
+`||` skip their right side when the left side decides, as on the host, so
+`d != 0 && n / d > 1` does not stop. PTX has no 8- or 16-bit register, so an
+8- or 16-bit kernel value or parameter is refused by name (they stay buffer
+element types, 20.5).
+
+Before 2026-12-15 only the LLVM backend and the JIT followed this. On the
+GPU `7 / 0` gave -1, `MIN / -1` gave MIN and a shift by 32 gave 0, with no
+stop; `-3000000000` was 1294967296 and `I64` against `U32` compared
+unsigned; in `x + 3000000000 > 0` the addition and the comparison were
+32-bit (`add.u32`, `setp.gt.u32`, read from the PTX), and `y + y` with a
+`U8` parameter `y` was an `add.u32` with no wrap (255 + 255 is 510, where
+the rule gives 254; read from the PTX). `--emit-cpu`'s Rust did not build
+when `main` returned an integer (Rust's `main` cannot return `i32`); with
+that fixed, its arithmetic computed `w + 1` in `i8` (127 + 1 printed -128),
+and rustc refused it on unary minus of an unsigned value, a literal outside
+`i32`, and a division by 0, `MIN / -1` or shift it could see would panic or
+overflow (Rust's own operators, with no Y check).
+An `--emit-native` program died of SIGFPE (exit 136) on a divisor of 0 and
+masked shift amounts to 5 bits (`7 << 33` returned 14).
+`tests/integer_stops_every_backend.rs` checks each stop, next to a twin
+that does not stop, natively, under `--jit`, through `--emit-cpu` and on the
+GPU, and `tests/proof_fuzz.rs` compiles random programs through all four
+and requires the same output and the same stop line, bit for bit (record
+`solver/check/integer_stops_2026-12-15/`). On the GPU the checks cost
+nothing measurable in the shipped NTT stage and 0.6% to 5.3% in exact
+decode attention, where two shift amounts that are always in range cannot
+be shown to be (the record has the table).
 
 ### 20.2 Floating-Point Types
 
@@ -4819,7 +4862,9 @@ bytes into a two-byte slot and overwrote the element beside it. Both exited 0
 and `ptxas` accepted both. `tests/ptx_float_widths.rs` checks the bytes on the
 card.
 
-Refused by name in a PTX kernel: an `F16` or sub-word integer value, a Q format
+Refused by name in a PTX kernel: an `F16` or sub-word integer value or scalar
+parameter (an 8- or 16-bit parameter was accepted until 2026-12-15 and held a
+32-bit value that did not wrap at its width, 20.1), a Q format
 outside `@ZeroDrift`, `String`/`char`, and a buffer whose element is none of the
 types above (`GlobalMemory<Q16.16>`, `GlobalMemory<bool>`). The f32-only
 intrinsics (`block_tile_*`, `BlockTile::*`, the 3-D block pointers,
@@ -6724,7 +6769,11 @@ without a GPU and its memory errors are reported instead of corrupting memory.
   check, an out-of-range exact-attention temperature, an `rmsnorm_v4` launch of
   the wrong shape); `bar.sync` reached by part of a block; `shfl.sync` whose
   mask names lanes that are elsewhere; two different values stored to one
-  address by one instruction; an integer division by zero; and any instruction
+  address by one instruction; an integer division by zero; one of Y's integer
+  stops (§20.1: a divisor of 0, `MIN / -1`, a shift amount outside the
+  width), which the kernel prints with `vprintf` before `__assertfail`, so
+  the error holds the message the thread printed, as the GPU's launch fails
+  with CUDA_ERROR_ASSERT; and any instruction
   or modifier it does not model - the tensor-core instructions (`mma`,
   `ldmatrix`, `wmma`), the packed FP8/FP16 conversions, `.relu`, `bar.arrive`
   and `barrier.sync` without `.aligned` among them. Those are refused, not
@@ -6754,6 +6803,13 @@ without a GPU and its memory errors are reported instead of corrupting memory.
   the GPU's only within its documented error. Exact attention, BN254 field
   multiplication, and `cp.async` zero-fill by source size agree bit for bit
   as whole kernels (`python/y_lang/tests/test_interpreter.py`).
+* **Printing**: a kernel's `print_int` and `println` (and its stop messages)
+  call `vprintf` through `.param` arguments; the interpreter prints the same
+  text on stdout and keeps it in `CPUInterpreter.output`. It reads `%d %i %u
+  %c %s %%` and their `l` and `ll` forms and refuses other conversions by
+  name. A kernel on eight inputs (four stop), and a hand-written module with
+  two local buffers and a `.param` result, print the same bytes on the GPU
+  (`test_interpreter.py`, 2026-12-16).
 * **History**: until 2026-10-11 this section described a runtime that did not
   exist. The interpreter printed its arguments and returned `SUCCESS`; a
   debug-mode launch printed "Executed safely under software bounds validation"

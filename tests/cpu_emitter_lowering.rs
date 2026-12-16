@@ -147,7 +147,8 @@ fn control_flow_statements_are_not_dropped() {
          if i > 2 {\n            acc += i;\n        } else {\n            acc -= 1;\n        }\n    }\n    \
          return acc;\n}\n",
     );
-    for needed in ["if (i > 2)", "} else {", "acc = i32::wrapping_add(acc, i);", "acc = i32::wrapping_sub(acc, 1);"] {
+    // A literal is written in the type its operation computes in (manual 20.1).
+    for needed in ["if (i > 2i32)", "} else {", "acc = i32::wrapping_add(acc, i);", "acc = i32::wrapping_sub(acc, 1i32);"] {
         assert!(
             blob.contains(needed),
             "`{}` was dropped from the blob:\n{}",

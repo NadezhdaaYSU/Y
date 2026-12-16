@@ -1,0 +1,64 @@
+id,break,caught,tests_that_failed,int_rules_unit_test_failed,seconds
+IR1,rule 2 gone: an unsigned type beside a literal no longer keeps its type,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;the_shipped_gpu_kernels_match_their_sources,int_rules::tests::the_rule_on_the_cases_the_manual_names,63.2
+IR2,rule 2 also for a negative literal,True,every_backend_prints_and_stops_as_the_rule_says,,64.8
+IR3,rule 2 also for a literal one above the type's maximum,True,every_backend_prints_and_stops_alike,,64.2
+IR4,every literal is an I32,True,emit_cpu_computes_what_the_llvm_backend_computes;every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,int_rules::tests::the_rule_on_the_cases_the_manual_names,64.2
+IR5,"unsigned left, signed right of the same width: signed",True,emit_cpu_computes_what_the_llvm_backend_computes;every_backend_prints_and_stops_alike,int_rules::tests::the_rule_on_the_cases_the_manual_names,63.5
+IR6,"signed left, unsigned right of the same width: signed",True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;print_int_checks_the_type_the_rule_gives,,62.8
+IR7,a shift takes the amount's signedness,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;every_reinterpretation_on_the_gpu_matches_rust;every_reinterpretation_through_emitted_rust_matches_rust;print_int_checks_the_type_the_rule_gives,int_rules::tests::the_rule_on_the_cases_the_manual_names,62.7
+IR8,a shift computes in the left operand's width,True,every_backend_prints_and_stops_alike,int_rules::tests::the_rule_on_the_cases_the_manual_names,63.1
+IR9,MIN / -1 message names the maximum,True,emit_native_stops_like_the_llvm_backend;every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,64.5
+IR10,a signed type's least value doubled,True,emit_native_stops_like_the_llvm_backend;every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,66.1
+PX1,PTX: no stop on a divisor of 0,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;the_shipped_gpu_kernels_match_their_sources,,50.8
+PX2,PTX: no stop on MIN / -1,True,every_backend_prints_and_stops_as_the_rule_says;the_shipped_gpu_kernels_match_their_sources,,50.7
+PX3,PTX: MIN / 1 stops instead of MIN / -1,True,every_backend_prints_and_stops_as_the_rule_says;the_shipped_gpu_kernels_match_their_sources,,51.1
+PX4,PTX: I64's least value written as I32's,True,every_backend_prints_and_stops_as_the_rule_says,,50.6
+PX5,PTX: the MIN / -1 stop on unsigned types instead of signed,True,every_backend_prints_and_stops_as_the_rule_says;the_shipped_gpu_kernels_match_their_sources,,51.0
+PX6,PTX: shift amount compared signed (a negative amount passes),True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,50.5
+PX7,PTX: a shift by exactly the width passes,True,every_backend_prints_and_stops_as_the_rule_says,,50.8
+PX8,PTX: a negative 32-bit amount printed as unsigned,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,49.9
+PX9,PTX: no check for any literal amount,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,49.9
+PX10,PTX: no check for any literal divisor,True,every_backend_prints_and_stops_as_the_rule_says,,51.5
+PX11,PTX: && and || evaluate both sides,True,every_backend_prints_and_stops_as_the_rule_says,,50.9
+PX12,PTX: && and || skip the right side on the wrong left value,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,51.0
+PX13,PTX: a division not seen as able to stop (both sides run),True,every_backend_prints_and_stops_as_the_rule_says,,50.6
+PX14,PTX: a shift not seen as able to stop (both sides run),True,every_backend_prints_and_stops_as_the_rule_says,,51.4
+PX15,PTX: division-by-zero stop names the next line,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;the_shipped_gpu_kernels_match_their_sources,,51.3
+PX16,PTX: MIN / -1 message arguments in the wrong places,True,every_backend_prints_and_stops_as_the_rule_says;the_shipped_gpu_kernels_match_their_sources,,50.7
+PX17,PTX: a stop prints and traps without __assertfail,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;the_shipped_gpu_kernels_match_their_sources,,57.9
+PX18,PTX: __y_stop returns after __assertfail instead of trapping,True,the_shipped_gpu_kernels_match_their_sources,,54.1
+PX19,PTX: the shift stop's format not written into the module,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;every_integer_operator_matches_a_cpu_reference_on_the_gpu,,51.2
+PX20,PTX: a helper written once per use,True,a_kernel_prints_text_as_the_host_does;every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;every_integer_operator_matches_a_cpu_reference_on_the_gpu;the_shipped_gpu_kernels_match_their_sources,,58.5
+PX21,PTX: the stops not marked .noreturn,True,the_shipped_gpu_kernels_match_their_sources,,69.7
+PX22,PTX: println without its newline,True,a_kernel_prints_text_as_the_host_does;every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,70.2
+PX23,PTX: a % in println's text read as a format,True,a_kernel_prints_text_as_the_host_does,,75.4
+PX24,PTX: 8- and 16-bit kernel parameters accepted,True,ptx_refuses_a_narrow_kernel_parameter_by_name,,80.6
+PX25,PTX: -3000000000 negated in 32 bits,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,73.7
+PX26,PTX: + - * & | ^ and comparisons without the rule's conversions,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;the_shipped_gpu_kernels_match_their_sources,,71.5
+PX27,PTX: a 32-bit amount compared as a 64-bit one,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,72.2
+PX28,PTX: the shift amount printed as a 32-bit int,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,69.0
+PX29,PTX: print_int cuts a signed value to 32 bits,True,a_kernel_prints_text_as_the_host_does;every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,67.4
+CX1,--emit-cpu: no stop on a divisor of 0,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,65.2
+CX2,--emit-cpu: no stop on MIN / -1,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,64.3
+CX3,--emit-cpu: a shift by exactly the width passes,True,every_backend_prints_and_stops_as_the_rule_says,,64.2
+CX4,--emit-cpu: a negative amount printed as unsigned,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,68.1
+CX5,--emit-cpu: a stop exits with status 2,True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,65.3
+CX6,--emit-cpu: a stop does not flush standard output,False,,,65.4
+CX7,--emit-cpu: + does not wrap (Rust's +),True,arithmetic_is_not_replaced_by_zero;control_flow_statements_are_not_dropped;emit_cpu_computes_what_the_llvm_backend_computes;every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says;field_arithmetic_wraps_in_a_debug_build_as_the_llvm_backend_does,,63.9
+CX8,--emit-cpu: an operation with a literal operand not under the rule,True,control_flow_statements_are_not_dropped;every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,52.0
+CX9,--emit-cpu: -x is Rust's - (does not wrap),True,every_backend_prints_and_stops_alike;every_backend_prints_and_stops_as_the_rule_says,,53.6
+CX10,--emit-cpu: main's result is not the exit status,True,emit_cpu_computes_what_the_llvm_backend_computes;emit_cpu_panics_and_native_refuses;emit_cpu_reads_the_header_once_and_compares_in_32_bits;every_conversion_through_emitted_rust_matches_rust_as;every_dot_product_through_emitted_rust_matches_the_model;every_reinterpretation_through_emitted_rust_matches_rust,,51.7
+CX11,--emit-cpu: a literal stored into a narrower type is written as itself,True,every_backend_prints_and_stops_alike,,52.2
+NX1,--emit-native: no stop on a divisor of 0,True,emit_native_stops_like_the_llvm_backend,,52.6
+NX2,--emit-native: no stop on MIN / -1,True,emit_native_stops_like_the_llvm_backend,,51.6
+NX3,--emit-native: the MIN / -1 test jumps one byte short,True,emit_native_stops_like_the_llvm_backend;every_integer_binary_operator_computes_its_own_operation,,50.7
+NX4,"--emit-native: shift amount compared signed (jge, not jae)",True,emit_native_stops_like_the_llvm_backend,,51.0
+NX5,--emit-native: a shift by 32 passes,True,emit_native_stops_like_the_llvm_backend,,50.7
+NX6,--emit-native: a stop exits with status 0,True,emit_native_stops_like_the_llvm_backend,,51.0
+NX7,--emit-native: a negative amount's digits from its unsigned value,True,emit_native_stops_like_the_llvm_backend,,50.4
+NX8,--emit-native: each message one byte short,True,emit_native_stops_like_the_llvm_backend,,50.3
+NX9,--emit-native: no check for any literal amount,True,emit_native_stops_like_the_llvm_backend,,51.1
+NX10,--emit-native: no check for any literal divisor,True,emit_native_stops_like_the_llvm_backend,,50.6
+TX1,print_int checks the type from the context again,True,print_int_checks_the_type_the_rule_gives,,50.4
+TX2,the checker types a shift like + (the wider operand),True,every_backend_prints_and_stops_alike;print_int_checks_the_type_the_rule_gives,,50.0
+TX3,the checker gives -x no rule type,True,print_int_checks_the_type_the_rule_gives,,51.0

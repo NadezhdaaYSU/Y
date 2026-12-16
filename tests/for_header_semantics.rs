@@ -141,7 +141,7 @@ fn emit_cpu_reads_the_header_once_and_compares_in_32_bits() {
         .by_ref()
         .take_while(|l| !(l.trim_start_matches('=').is_empty() && l.len() > 20 && !l.starts_with("//")))
         .collect();
-    let blob = blob.join("\n").replace("pub fn main() -> i32", "pub fn y_main() -> i32");
+    let blob = blob.join("\n").replace("fn main() {\n    std::process::exit((__y_main()) as i32);\n}", "").replace("pub fn __y_main() -> i32", "pub fn y_main() -> i32");
     assert!(blob.contains("pub fn y_main() -> i32"), "no `main` to drive:\n{blob}");
     let dir = path.parent().unwrap();
     let rs = dir.join("blob.rs");

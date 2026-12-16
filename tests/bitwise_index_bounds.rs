@@ -102,3 +102,47 @@ fn what_is_not_proved_is_refused() {
     }
     let _ = fs::remove_dir_all(&dir);
 }
+
+/// `|` and `^` with an operand that can reach 2^62. The bound's mask of
+/// every bit up to the top one was computed as `(1i64 << 63) - 1`, which is
+/// i64::MIN - 1: a debug build of the compiler stopped ("attempt to subtract
+/// with overflow"), and a release build wrapped to i64::MAX, the right mask.
+/// Found on 2026-12-16 by running the differential of tests/proof_fuzz.rs as
+/// a debug build (6 of 2,000 programs). Each case here stopped the debug
+/// compiler; the twin one bit lower did not.
+#[test]
+fn operands_that_reach_the_top_bit_have_a_bound() {
+    let test = "operands_that_reach_the_top_bit_have_a_bound";
+    let dir = pinned::pinned_scratch("bitwise_index_top_bit", pinned::SM_PINNED);
+    let index = |mask: &str| {
+        format!(
+            "fn f(x: I64) -> I32 {{\n    let t: [I32; 8] = {{}};\n    return t[(x & {}) | 1];\n}}\n\nfn main() {{\n    print_int(f(5));\n}}\n",
+            mask
+        )
+    };
+    // Proved, and too large: the bound is the sum of the operands' bounds.
+    for (i, (mask, max)) in [("4611686018427387904", "4611686018427387905"), ("2305843009213693952", "2305843009213693953")]
+        .iter()
+        .enumerate()
+    {
+        let (ok, text) = compile(&dir, &format!("i{}", i), &index(mask), &["--emit-llvm", "-o", "i.ll"]);
+        assert!(!ok, "t[(x & {}) | 1] was accepted", mask);
+        let why = format!("inferred max: {} >= array size 8", max);
+        assert!(text.contains(&why), "t[(x & {}) | 1]: does not say `{}`:\n{}", mask, why, text);
+    }
+    // Not an index: compiles, and computes 2^62 ^ 3.
+    let src = "fn main() -> I32 {\n    let x: I64 = -1;\n    let v: I64 = (x & 4611686018427387904) ^ 3;\n    print_int(v);\n    return 0;\n}\n";
+    let (ok, text) = compile(&dir, "xor", src, &["--emit-llvm", "-o", "xor.ll"]);
+    assert!(ok, "{}", text);
+    if !have("clang") {
+        eprintln!("SKIP {} (the run): no clang, so the built program was not run", test);
+        return;
+    }
+    let bin = dir.join("xor");
+    let (ok, text) = compile(&dir, "xor", src, &["-o", bin.to_str().unwrap()]);
+    assert!(ok, "{}", text);
+    let run = Command::new(&bin).output().expect("run the program");
+    assert!(run.status.success(), "{:?}", run);
+    assert_eq!(String::from_utf8_lossy(&run.stdout), "4611686018427387907");
+    let _ = fs::remove_dir_all(&dir);
+}

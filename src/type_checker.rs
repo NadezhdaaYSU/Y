@@ -1628,7 +1628,11 @@ not know its length",
                     // neither exceeds the sum.
                     BinaryOp::BitOr | BinaryOp::BitXor if lhs.min >= 0 && rhs.min >= 0 => {
                         let top = lhs.max.max(rhs.max);
-                        let ceiling = if top == 0 { 0 } else { (1i64 << (64 - top.leading_zeros())) - 1 };
+                        // Every bit up to `top`'s highest, 2^(64 - lz) - 1,
+                        // at most i64::MAX (top >= 0, so lz >= 1). Not
+                        // `(1i64 << (64 - lz)) - 1`: for top >= 2^62 that is
+                        // i64::MIN - 1, which stops a debug build.
+                        let ceiling = if top == 0 { 0 } else { (u64::MAX >> top.leading_zeros()) as i64 };
                         let max = ceiling.min(lhs.max.checked_add(rhs.max)?);
                         let min = if *op == BinaryOp::BitOr { lhs.min.max(rhs.min) } else { 0 };
                         Some(Interval { min, max, trust: lhs.trust | rhs.trust })
@@ -3521,6 +3525,39 @@ so the stored value is tested and a value outside the range stops the program"
         }
     }
 
+    /// The integer type `e` computes in under the one rule every backend
+    /// follows (`crate::int_rules`, manual 20.1), when it is made of integer
+    /// names, literals, casts, negation and integer operators; `None`
+    /// otherwise.
+    fn rule_int_type(&self, e: &Expr) -> Option<crate::int_rules::IntTy> {
+        use crate::int_rules::{literal_type, operation_type, IntTy, Operand};
+        let operand = |x: &Expr| -> Option<Operand> {
+            match x {
+                Expr::IntLit(v, _) => Some(Operand::Literal(*v)),
+                _ => self.rule_int_type(x).map(Operand::Typed),
+            }
+        };
+        match e {
+            Expr::IntLit(v, _) => Some(literal_type(*v)),
+            Expr::Ident(n, _) => match self.lookup_var(n)? {
+                SemanticType::Primitive(p) => IntTy::named(p),
+                _ => None,
+            },
+            Expr::UnaryOp { op: UnaryOp::Neg, operand: x, .. } => self.rule_int_type(x),
+            Expr::Cast { ty: Type::Primitive(n, _) | Type::Ident(n, _), .. } => IntTy::named(n),
+            Expr::BinaryOp { op, left, right, .. }
+                if matches!(
+                    op,
+                    BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul | BinaryOp::Div | BinaryOp::Mod
+                        | BinaryOp::BitAnd | BinaryOp::BitOr | BinaryOp::BitXor | BinaryOp::Shl | BinaryOp::Shr
+                ) =>
+            {
+                Some(operation_type(matches!(op, BinaryOp::Shl | BinaryOp::Shr), operand(left)?, operand(right)?))
+            }
+            _ => None,
+        }
+    }
+
     fn binary_result_type(&mut self, op: &BinaryOp, lhs: &SemanticType, rhs: &SemanticType, span: &Span) -> SemanticType {
         if let Some(t) = self.interval_binary(op, lhs, rhs, span) {
             return t;
@@ -3654,6 +3691,15 @@ so the stored value is tested and a value outside the range stops the program"
             let actual = self.check_expr_with_expected(arg, expected.or(exact_params.get(i)));
             self.reject_transfer_escape(&actual, &arg.span(), "as a function argument");
             if let Some(takes) = print_takes {
+                // What a backend prints is the value of the type the rule
+                // gives (manual 20.1). The type found above follows the
+                // context instead: `5 * w` beside a `U64` read as a `U64`
+                // where it computes as an `I64` (`w: I64`), and `print_int`
+                // refused it.
+                let actual = match self.rule_int_type(arg) {
+                    Some(t) => SemanticType::Primitive(t.name().into()),
+                    None => actual.clone(),
+                };
                 if actual == SemanticType::Unknown && !Self::print_argument_ok(name, &actual) {
                     self.errors.push(format!("Line {}: `{}` takes {}, and this argument's type is not known here: \
                         give it one with a typed `let` first.", arg.span().line, name, takes));

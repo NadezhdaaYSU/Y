@@ -11,32 +11,38 @@ source; each entry there now carries its status. What is still open:
 
 ### Integer arithmetic
 
-- A divisor of 0, the least value of a signed type divided by -1 and a shift
-  amount outside 0 to the width - 1 stop the program on the LLVM backend
-  and the JIT since 2026-12-12 (Fixed, below), but not on the other
-  backends, which do what their target does: per the PTX ISA (not run) a divisor of 0 gives an unspecified value and a shift amount past
-  the width is clamped to it; the Rust `--emit-cpu` writes panics on a
-  divisor of 0 and on MIN / -1 and, in a release build, masks a shift
-  amount; a program built by `--emit-native` dies of SIGFPE (exit 136) on
-  both, and its `shl` masks the amount to 5 bits (`7 << 33` returned 14;
-  run 2026-12-12).
-- A signed operand beside an integer literal outside its type (`x + 3000000000`
-  with `x: I32`) is accepted. The LLVM backend computes it in the wider type
-  (5 + 3000000000 is 3000000005), as z3 models two signed operands; PTX
-  computes it in 32 bits (`add.u32`, compared unsigned), and `--emit-cpu`
-  writes `i32::wrapping_add(x, 3000000000)`, which rustc refuses. An
-  unsigned operand beside a literal that fits it is consistent on the host
-  since 2026-12-11 (Fixed, below).
-- 8- and 16-bit integers are computed differently by the backends. PTX
-  refuses a sub-word local but loads a sub-word kernel parameter into a
-  32-bit register and computes in 32 bits: in `kernel k(..., y: U8)`,
-  `y + y` and `y + 1` are `add.u32` with no wrap (read from the PTX,
-  2026-12-11, not run). `--emit-cpu` computes `w + 1` with `w: I8` as
-  `i8::wrapping_add` (127 + 1 is -128) where z3 and LLVM combine two signed
-  operands in `I32` (128), and `y << 1` as a `u8` (254) where LLVM shifts in
-  32 bits (510). Strict code proves no index from such arithmetic (each of
-  `a[y + 1]`, `a[y * 2]`, `a[y << 1]` with `y: U8` is refused), so this
-  gives wrong values, not unchecked reads.
+Every backend follows one rule for integer arithmetic and its stops since
+2026-12-15 (manual 20.1; Fixed, below). What is still open:
+
+- PTX refuses 8- and 16-bit kernel values and parameters by name instead of
+  computing them (a PTX register holds 32 or 64 bits). Buffers of those
+  types are loaded into 32 bits, as before. After refusing such a
+  parameter, the backend also reports each use of it as an undefined name.
+- `--emit-native` computes `I32` only and has no `print`, so the random
+  cross-backend differential does not run it; its stops are checked by 18
+  written cases (`tests/integer_stops_every_backend.rs`).
+- The checks cost 0.6% to 5.3% (median 2.3%) in exact decode attention,
+  where two shift amounts are always in range (1 to 61 and 2 to 62) but the
+  PTX backend has no range analysis that shows it; the shipped NTT stage
+  showed no cost (9.982 ms before, 9.954 ms after).
+- The random programs of the differential have integer locals of the eight
+  types, every integer operator, casts, comparisons, `&&`, `||`, `if`,
+  counted `while` loops, `break` (host programs only: the PTX backend
+  refuses `break` by name), `print_int` and `println`; no arrays,
+  functions, floats or structs, and one GPU thread.
+- The committed `tests/*.ptx` of five NTT kernels (`bn254_ntt_stage`,
+  `bn254_ntt4_stage`, `bn254_ntt4_fused_high2` to `4`) and of
+  `ptx_integer_ops` are an earlier compiler's output, without the checks
+  the compiler now emits for their divisions and shifts. They are the
+  translation validator's fixed subjects (`tools/ptxas_tval/build_corpus.sh`
+  copies them byte for byte), and nothing loads them to run; the shipped
+  `crates/y-gpu/ptx/bn254_ntt_stage.ptx` is rebuilt and must match its
+  source (`committed_ptx_artifacts`).
+- The type checker types an operation from its context (a literal takes
+  the type the context expects), not by the rule, except for `print_int`'s
+  argument. So it can refuse a valid program or accept one the rule types
+  differently; the backends compute values with the rule's types, not the
+  checker's.
 
 ### Interval arithmetic
 
@@ -852,6 +858,8 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| A debug build of the compiler stopped on `x | y` or `x ^ y` when an operand's proved bound reached 2^62 ("attempt to subtract with overflow" in `eval_interval`, since 2026-11-05); a release build wrapped to the right value, so no release answer was wrong. The CPU interpreter of PTX refused every kernel that can stop or print | The mask of every bit up to the operand's top bit is computed without overflow (`tests/bitwise_index_bounds.rs`, which a debug build failed; found by running the cross-backend differential as a debug build: 6 of 2,000 programs). The interpreter models `.param` calls, `vprintf` and `__assertfail`; `python/y_lang/tests/test_interpreter.py` compares what it prints and where it stops with the GPU (manual 34.4). Record `solver/check/integer_stops_2026-12-15/` |
+| Integer arithmetic and its stops differed between backends. PTX, `--emit-cpu` and `--emit-native` did not stop on a divisor of 0, `MIN / -1` or a shift amount outside the width: on the GPU `7 / 0` printed -1, `MIN / -1` MIN, `MIN % -1` 0 and `1 << 32` 0; `--emit-cpu`'s Rust panicked (exit 101) or masked the amount; `--emit-native` died of SIGFPE and masked shift amounts to 5 bits. PTX also converted mixed operands its own way (`U32 + I64` divided as unsigned, `I64 < U32` compared unsigned, `-3000000000` was 1294967296), ran both sides of `&&` and `||`, and computed 8- and 16-bit kernel parameters in 32 bits with no wrap. `--emit-cpu` computed `I8 + 1` in `i8` (127 + 1 printed -128); its Rust did not build when `main` returned an integer (995 of 1,000 random programs), and rustc refused it for unary minus of an unsigned value, a literal outside `i32` and overflow it could see. The type checker typed `print_int`'s argument from its context and refused 5 of 1,000 random programs that are valid under the rule | One rule, `src/int_rules.rs`, followed by every backend (manual 20.1). PTX converts both operands to the rule's type and tests each division and shift that can stop, branching to a `.noreturn` stop that prints the line with `vprintf` and calls `__assertfail` (CUDA_ERROR_ASSERT, 710); `&&` and `||` branch around a right side that can stop or read memory; 8- and 16-bit kernel parameters are refused by name; a kernel can `print_int` and `println`. `--emit-cpu` writes `wrapping_*` in the rule's type, typed literals and `y_stop` blocks, and a Rust `fn main` around `__y_main`. `--emit-native` jumps to stubs that write the line and exit 1. The checker types `print_int`'s argument by the rule. `tests/integer_stops_every_backend.rs`: 53 cases natively, under `--jit` and through `--emit-cpu`, 41 also on the GPU in a child process, each stop next to a twin that does not stop; 18 `--emit-native` cases; the refusal; `print_int`'s typing; kernel printing. HEAD's compiler fails all five tests. `tests/proof_fuzz.rs` (`every_backend_prints_and_stops_alike`): on 10,000 random programs every backend printed the same bytes and stopped at the same line, where on 1,000 HEAD's compiler differed on 995 (`--emit-cpu`) and a build with the new printing but the old arithmetic on 970 (`--emit-cpu`) and 239 of 498 (GPU). Of 63 deliberate breaks, 62 are caught; the one miss changes no output (explained in the record). Record `solver/check/integer_stops_2026-12-15/` |
 | An integer divisor of 0, the least value of a signed type divided by -1 (`/`, `%` and `/=`, at every width) and a shift by an amount outside 0 to the width - 1 were not checked on the LLVM backend or the JIT. Each is undefined in LLVM, and the program went on with whatever the optimizer left and exited 0, in strict code too: `7 / d` with `d = 0` printed 4194304 in one program, 3 in another, and under `--jit` a 14-digit number that changed from run to run; `7 << s` with `s = 33` printed 1105199008 in one run and other numbers in others. No proof used these cases: z3 requires a divisor other than 0 and not MIN / -1, and a shift amount that can reach the width gives no range | Each such operator stops the program with its line (`emit_int_op_guard`): `Y: line N: division by zero`, `Y: line N: -2147483648 / -1 does not fit in 32 bits`, `Y: line N: shift amount 33 is outside 0 to 31`. A literal divisor other than 0 and a literal amount inside the width are not checked; LLVM removes the other checks where it can show they never fail (`a / (k \| 1)` keeps only the MIN / -1 check, `a >> (k & 31)` none; the solver's `cdcl` builds to the same bytes as before). `tests/llvm_arith_checks.rs`: 13 cases in strict and `@unsafe` code, `I16` to `I64` and `U8` to `U32`, natively and under `--jit`, each next to the same operation on defined values; all four tests fail on the old compiler. `tests/proof_fuzz.rs` makes one divisor or shift amount in ten any value: on 2,000 programs the old compiler gave 97 differences between a program and its twin, the new one none, and none on 20,000 more (2,564 calls stopped at a division by 0 and 4,801 at a shift amount, P and its twin at the same line). Record `solver/check/arith_checks_2026-12-12/` |
 | An 8- or 16-bit array index went into `getelementptr` unwidened on the LLVM backend and the JIT, and LLVM reads an `i8` index as signed: `a[x]` with `x: U8 = 200` into 256 elements read element -56 in strict code, where the index is proved in bounds and has no check (it printed 4194304 for a 7); where the index was checked, the check compared an `i8` as an `i64` and clang refused the program | The index is widened to 64 bits by its own signedness before the check and the address. `tests/llvm_operand_widths.rs` (`a_narrow_index_is_widened_by_its_signedness`): `U8` 200 and 255 and `U16` 40000, proved, read their elements natively and under `--jit`; checked, they read them and an `I16` -3 stops at index -3. Found 2026-12-11 by `tests/proof_fuzz.rs` |
 | An unsigned operand beside an integer literal of a wider type was computed in the literal's type on the LLVM backend and the JIT, though the type checker, z3 (`smt_operand_types`) and `--emit-cpu` take the pair in the unsigned type: `one + 4294967295` with `one: U32 = 1` was 4294967296, and `y + 1` with `y: U8 = 255` was 256, wherever they were not stored straight into their type - printed, compared (`== 0` false), cast to `I64`, or used as an array or vector index (`v[(p ^ 0) * p]` with `p: U8 = 127` stopped at index 16129, not 1) | A literal that fits the unsigned type (`U8`, `U16`, `U32`) is that operand's: the operator computes in that type, unsigned, and wraps there (`unsigned_beside_literal`); PTX already did for `U32`. A shift keeps the wider type (`y << 8` would be poison in 8 bits), as does a literal outside the type. `tests/llvm_operand_widths.rs` (`a_u32_beside_a_wide_literal_wraps_at_32_bits`, `a_narrow_unsigned_beside_a_literal_wraps_in_its_type`), natively and under `--jit`, next to an `I64` and an `I8` beside a literal, a literal outside `U8` and a shift, unchanged. Found 2026-12-11 by `tests/proof_fuzz.rs` |

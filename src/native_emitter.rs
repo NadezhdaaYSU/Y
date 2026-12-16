@@ -72,7 +72,68 @@ pub struct NativeEmitter {
     /// a call can be checked against a definition that comes later in the
     /// file. A call is lowered only to one of these.
     defined: HashMap<String, Span>,
+    /// Each run-time stop the code jumps to (`emit_stops`): its symbol, the
+    /// message it writes (or, for a shift, the text before the amount),
+    /// and whether it prints the amount in `ecx` (a shift).
+    stops: Vec<(String, String, bool)>,
 }
+
+/// `rsi` = a message, `edx` = its length: write it to standard output and
+/// exit with status 1, as the LLVM backend's stops do (manual 20.1).
+/// Assembled from (Intel syntax):
+///
+/// ```text
+/// mov edi, 1 ; mov eax, 1 ; syscall      write(1, rsi, rdx)
+/// mov edi, 1 ; mov eax, 60 ; syscall     exit(1)
+/// ```
+const STOP_MSG: &[u8] = &[
+    0xBF, 0x01, 0x00, 0x00, 0x00, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x0F, 0x05, //
+    0xBF, 0x01, 0x00, 0x00, 0x00, 0xB8, 0x3C, 0x00, 0x00, 0x00, 0x0F, 0x05,
+];
+
+/// `rsi` = the text before the amount, `edx` = its length, `ecx` = the
+/// amount (an `I32`), `r8` = the text after it, `r9d` = its length: write
+/// the three, the amount in decimal with its sign, and exit with status 1.
+/// It never returns, so it keeps what it needs in r12-r15 (`syscall`
+/// clobbers rcx and r11). Assembled from:
+///
+/// ```text
+///     mov r12d, ecx ; mov r13, r8 ; mov r14, r9
+///     mov edi, 1 ; mov eax, 1 ; syscall          the text before
+///     movsxd rax, r12d ; mov r15, rax
+///     test rax, rax ; jns 1f ; neg rax
+/// 1:  sub rsp, 32 ; lea rsi, [rsp + 32] ; mov ecx, 10
+/// 2:  xor edx, edx ; div rcx ; add dl, 48        one digit, last first
+///     dec rsi ; mov byte ptr [rsi], dl
+///     test rax, rax ; jnz 2b
+///     test r15, r15 ; jns 3f
+///     dec rsi ; mov byte ptr [rsi], 45           '-'
+/// 3:  lea rdx, [rsp + 32] ; sub rdx, rsi
+///     mov edi, 1 ; mov eax, 1 ; syscall          the digits
+///     mov rsi, r13 ; mov rdx, r14
+///     mov edi, 1 ; mov eax, 1 ; syscall          the text after
+///     mov edi, 1 ; mov eax, 60 ; syscall         exit(1)
+/// ```
+const STOP_SHIFT: &[u8] = &[
+    0x41, 0x89, 0xCC, 0x4D, 0x89, 0xC5, 0x4D, 0x89, 0xCE, //
+    0xBF, 0x01, 0x00, 0x00, 0x00, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x0F, 0x05, //
+    0x49, 0x63, 0xC4, 0x49, 0x89, 0xC7, //
+    0x48, 0x85, 0xC0, 0x79, 0x03, 0x48, 0xF7, 0xD8, //
+    0x48, 0x83, 0xEC, 0x20, 0x48, 0x8D, 0x74, 0x24, 0x20, 0xB9, 0x0A, 0x00, 0x00, 0x00, //
+    0x31, 0xD2, 0x48, 0xF7, 0xF1, 0x80, 0xC2, 0x30, //
+    0x48, 0xFF, 0xCE, 0x88, 0x16, //
+    0x48, 0x85, 0xC0, 0x75, 0xEE, //
+    0x4D, 0x85, 0xFF, 0x79, 0x06, //
+    0x48, 0xFF, 0xCE, 0xC6, 0x06, 0x2D, //
+    0x48, 0x8D, 0x54, 0x24, 0x20, 0x48, 0x29, 0xF2, //
+    0xBF, 0x01, 0x00, 0x00, 0x00, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x0F, 0x05, //
+    0x4C, 0x89, 0xEE, 0x4C, 0x89, 0xF2, //
+    0xBF, 0x01, 0x00, 0x00, 0x00, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x0F, 0x05, //
+    0xBF, 0x01, 0x00, 0x00, 0x00, 0xB8, 0x3C, 0x00, 0x00, 0x00, 0x0F, 0x05,
+];
+
+/// What a shift's stop writes after the amount: the datapath is `I32`.
+const SHIFT_TAIL: &str = " is outside 0 to 31\n";
 
 /// The prologue reserves 64 bytes, and the `disp8` addressing this emitter uses
 /// only reaches -128.
@@ -89,6 +150,7 @@ impl NativeEmitter {
             locals: HashMap::new(),
             emit_errors: Vec::new(),
             defined: HashMap::new(),
+            stops: Vec::new(),
         }
     }
 
@@ -206,6 +268,7 @@ impl NativeEmitter {
         // No program could reach the stub any other way: the type checker
         // refuses a call to either name unless the program defines it. Deleted.
 
+        self.emit_stops();
         self.patch_relocs();
         self.code.bytes.clone()
     }
@@ -591,7 +654,7 @@ impl NativeEmitter {
                 self.code.emit8(0xB8);
                 self.code.emit32(*val as u32);
             }
-            Expr::BinaryOp { left, op, right, .. } => {
+            Expr::BinaryOp { left, op, right, span } => {
                 self.emit_expr(left);
                 // push rax
                 self.code.emit8(0x50);
@@ -614,16 +677,30 @@ impl NativeEmitter {
                     // imul eax, ecx
                     BinaryOp::Mul => self.emit_bytes(&[0x0F, 0xAF, 0xC1]),
                     // cdq ; idiv ecx   -> quotient in eax
-                    BinaryOp::Div => self.emit_bytes(&[0x99, 0xF7, 0xF9]),
+                    BinaryOp::Div => {
+                        self.emit_division_stops(op, right, span.line);
+                        self.emit_bytes(&[0x99, 0xF7, 0xF9])
+                    }
                     // cdq ; idiv ecx ; mov eax, edx  -> remainder
-                    BinaryOp::Mod => self.emit_bytes(&[0x99, 0xF7, 0xF9, 0x89, 0xD0]),
+                    BinaryOp::Mod => {
+                        self.emit_division_stops(op, right, span.line);
+                        self.emit_bytes(&[0x99, 0xF7, 0xF9, 0x89, 0xD0])
+                    }
                     // and/or/xor eax, ecx
                     BinaryOp::BitAnd => self.emit_bytes(&[0x21, 0xC8]),
                     BinaryOp::BitOr => self.emit_bytes(&[0x09, 0xC8]),
                     BinaryOp::BitXor => self.emit_bytes(&[0x31, 0xC8]),
-                    // shl/sar eax, cl - arithmetic shift right, to match I32
-                    BinaryOp::Shl => self.emit_bytes(&[0xD3, 0xE0]),
-                    BinaryOp::Shr => self.emit_bytes(&[0xD3, 0xF8]),
+                    // shl/sar eax, cl - arithmetic shift right, to match I32.
+                    // x86 takes the amount modulo 32, so one outside 0 to 31
+                    // stops the program first.
+                    BinaryOp::Shl => {
+                        self.emit_shift_stop(right, span.line);
+                        self.emit_bytes(&[0xD3, 0xE0])
+                    }
+                    BinaryOp::Shr => {
+                        self.emit_shift_stop(right, span.line);
+                        self.emit_bytes(&[0xD3, 0xF8])
+                    }
                     // cmp eax, ecx ; setcc al ; movzx eax, al
                     BinaryOp::Eq
                     | BinaryOp::NotEq
@@ -752,6 +829,91 @@ impl NativeEmitter {
                 self.unsupported(what, &span);
             }
         }
+    }
+
+    /// A conditional jump (`0F cc rel32`) to the stop `symbol`.
+    fn emit_jcc_stop(&mut self, cc: u8, symbol: &str) {
+        self.emit_bytes(&[0x0F, cc]);
+        self.relocs.push(Reloc { offset: self.code.len(), target_name: symbol.to_string() });
+        self.code.emit32(0);
+    }
+
+    /// Before `idiv`, with the dividend in `eax` and the divisor in `ecx`:
+    /// a divisor of 0, and `I32`'s least value divided by -1, stop the
+    /// program with the line, as on every other backend (manual 20.1).
+    /// Without them `idiv` raised SIGFPE and the program died of a signal.
+    /// A literal divisor above 0 needs neither, as the LLVM backend has it.
+    fn emit_division_stops(&mut self, op: &BinaryOp, right: &Expr, line: usize) {
+        if matches!(right, Expr::IntLit(k, _) if *k > 0) {
+            return;
+        }
+        let n = self.stops.len();
+        let zero = format!("$y_stop_{n}");
+        self.stops.push((zero.clone(), crate::int_rules::div_zero_message(line), false));
+        let fits = format!("$y_stop_{}", n + 1);
+        let sym = if *op == BinaryOp::Div { '/' } else { '%' };
+        self.stops.push((fits.clone(), crate::int_rules::div_overflow_message(line, crate::int_rules::IntTy::I32, sym), false));
+        // test ecx, ecx ; je zero
+        self.emit_bytes(&[0x85, 0xC9]);
+        self.emit_jcc_stop(0x84, &zero);
+        // cmp ecx, -1 ; jne +11 ; cmp eax, 0x80000000 ; je fits
+        self.emit_bytes(&[0x83, 0xF9, 0xFF, 0x75, 0x0B, 0x3D, 0x00, 0x00, 0x00, 0x80]);
+        self.emit_jcc_stop(0x84, &fits);
+    }
+
+    /// Before `shl`/`sar`, with the amount in `ecx`: an amount outside 0 to
+    /// 31 (compared unsigned) stops the program with the line and the
+    /// amount. A literal amount inside needs no check.
+    fn emit_shift_stop(&mut self, right: &Expr, line: usize) {
+        if matches!(right, Expr::IntLit(k, _) if (0..32).contains(k)) {
+            return;
+        }
+        let sym = format!("$y_stop_{}", self.stops.len());
+        self.stops.push((sym.clone(), format!("Y: line {line}: shift amount "), true));
+        // cmp ecx, 32 ; jae sym
+        self.emit_bytes(&[0x83, 0xF9, 0x20]);
+        self.emit_jcc_stop(0x83, &sym);
+    }
+
+    /// After every function: each stop's stub, the two routines they jump
+    /// to, and the texts they write (in the one loaded segment, which is
+    /// readable).
+    fn emit_stops(&mut self) {
+        if self.stops.is_empty() {
+            return;
+        }
+        let stops = std::mem::take(&mut self.stops);
+        let lea_rel = |me: &mut Self, prefix: &[u8], target: String| {
+            me.emit_bytes(prefix);
+            me.relocs.push(Reloc { offset: me.code.len(), target_name: target });
+            me.code.emit32(0);
+        };
+        for (i, (sym, text, shift)) in stops.iter().enumerate() {
+            self.symbols.insert(sym.clone(), self.code.len());
+            // lea rsi, [rip + text] ; mov edx, len
+            lea_rel(self, &[0x48, 0x8D, 0x35], format!("$y_text_{i}"));
+            self.code.emit8(0xBA);
+            self.code.emit32(text.len() as u32);
+            if *shift {
+                // lea r8, [rip + tail] ; mov r9d, len ; jmp the shift routine
+                lea_rel(self, &[0x4C, 0x8D, 0x05], "$y_shift_tail".into());
+                self.emit_bytes(&[0x41, 0xB9]);
+                self.code.emit32(SHIFT_TAIL.len() as u32);
+                lea_rel(self, &[0xE9], "$y_stop_shift".into());
+            } else {
+                lea_rel(self, &[0xE9], "$y_stop_msg".into());
+            }
+        }
+        self.symbols.insert("$y_stop_msg".into(), self.code.len());
+        self.emit_bytes(STOP_MSG);
+        self.symbols.insert("$y_stop_shift".into(), self.code.len());
+        self.emit_bytes(STOP_SHIFT);
+        for (i, (_, text, _)) in stops.iter().enumerate() {
+            self.symbols.insert(format!("$y_text_{i}"), self.code.len());
+            self.emit_bytes(text.as_bytes());
+        }
+        self.symbols.insert("$y_shift_tail".into(), self.code.len());
+        self.emit_bytes(SHIFT_TAIL.as_bytes());
     }
 
     fn emit_bytes(&mut self, bytes: &[u8]) {

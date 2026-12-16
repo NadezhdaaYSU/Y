@@ -40,6 +40,7 @@ pub mod guarantees;
 pub mod interval;
 pub mod prove;
 pub mod error_bound;
+pub mod int_rules;
 
 #[cfg(feature = "zk")]
 pub mod circom_lexer;

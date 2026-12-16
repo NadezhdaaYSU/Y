@@ -1,0 +1,554 @@
+     Running unittests src/lib.rs (target/debug/deps/y-7cdd9ac756901c73)
+test result: ok. 281 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+     Running unittests src/main.rs (target/debug/deps/Y-6f562ac4bfa53152)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/bin/autotune_verify.rs (target/debug/deps/autotune_verify-a641ad6d672e097c)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/ypm.rs (target/debug/deps/ypm-37dd7084ec9d8ff0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/ysu_gpu_probe.rs (target/debug/deps/ysu_gpu_probe-12091a399b755b7f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/adaptive_jit_ffi_gpu.rs (target/debug/deps/adaptive_jit_ffi_gpu-f31afd19ab46b0e1)
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/adaptive_jit_gpu.rs (target/debug/deps/adaptive_jit_gpu-03e458306c247c77)
+test result: ok. 0 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/adaptive_jit_screening_gpu.rs (target/debug/deps/adaptive_jit_screening_gpu-c872353fb6ec26da)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/args_and_files.rs (target/debug/deps/args_and_files-6295d4a690a528d4)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+     Running tests/attention_certificate.rs (target/debug/deps/attention_certificate-c5889e89f8de6b84)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 117.58s
+     Running tests/attention_kfix_is_checked_at_launch.rs (target/debug/deps/attention_kfix_is_checked_at_launch-fc29ce0d9dc28aac)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+     Running tests/attention_quantization_error.rs (target/debug/deps/attention_quantization_error-877310ebea57d210)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/avx512_probes_agree.rs (target/debug/deps/avx512_probes_agree-5e979a643dd0b24e)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/backend_differential.rs (target/debug/deps/backend_differential-dfaca5ec99928aff)
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.21s
+     Running tests/backend_function_state.rs (target/debug/deps/backend_function_state-fc579d93469ea574)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-b86f77d3f5237404)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+     Running tests/bit_reinterpretation.rs (target/debug/deps/bit_reinterpretation-34541f6c8d994d19)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/bitwise_index_bounds.rs (target/debug/deps/bitwise_index_bounds-16b1bd22353c38bc)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/bounds_control_flow.rs (target/debug/deps/bounds_control_flow-2be5e7a37bc79e70)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bounds_enforcement.rs (target/debug/deps/bounds_enforcement-7066f5189f72ddfd)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/bounds_runtime_check.rs (target/debug/deps/bounds_runtime_check-12f8575011e21304)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.62s
+     Running tests/build_is_warning_free.rs (target/debug/deps/build_is_warning_free-cec4629ea3f69428)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.43s
+     Running tests/bvblast.rs (target/debug/deps/bvblast-58e7bf28a06d614e)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.06s
+     Running tests/cdcl.rs (target/debug/deps/cdcl-2ec9dc1c0dfa5267)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.94s
+     Running tests/certificate_states_its_trust_boundary.rs (target/debug/deps/certificate_states_its_trust_boundary-58c0f16e268d5657)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/chisel_register_scope.rs (target/debug/deps/chisel_register_scope-c08876251206898b)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/circom_anonymous_components.rs (target/debug/deps/circom_anonymous_components-021a992e4c204768)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/circom_assert_is_witness_domain.rs (target/debug/deps/circom_assert_is_witness_domain-46eee093a0090562)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/circom_declaration_forms.rs (target/debug/deps/circom_declaration_forms-5155187d5a4d9440)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/circom_frontend.rs (target/debug/deps/circom_frontend-5d979c2ef31009de)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/circom_opaque_array_index.rs (target/debug/deps/circom_opaque_array_index-e353a7b9ed07247e)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/circom_opaque_index_value.rs (target/debug/deps/circom_opaque_index_value-6fd9ef503e5492f1)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/circom_quadratic_overflow.rs (target/debug/deps/circom_quadratic_overflow-39c204ed7d3c70f4)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/circom_signed_var_compare.rs (target/debug/deps/circom_signed_var_compare-a9f67b191b918231)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/circom_witness_domain.rs (target/debug/deps/circom_witness_domain-83600615d0ba24cf)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/circom_witness_inputs.rs (target/debug/deps/circom_witness_inputs-abe77dfa489b075a)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cli_prints_its_profile.rs (target/debug/deps/cli_prints_its_profile-7bda6d47226da956)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/committed_ptx_artifacts.rs (target/debug/deps/committed_ptx_artifacts-47ecbde141d0d1a9)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.92s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-f8ce647f2dd39e32)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/compound_assign_lowering.rs (target/debug/deps/compound_assign_lowering-39dddb41006e02c8)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/coprocessor_ptx_assembles.rs (target/debug/deps/coprocessor_ptx_assembles-5f9bc3371a6fbd37)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/cpu_emitter_lowering.rs (target/debug/deps/cpu_emitter_lowering-d7f89c133aa79c67)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-d02314907ccd2401)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.86s
+     Running tests/cpu_emitter_types.rs (target/debug/deps/cpu_emitter_types-035863aa1c8d5637)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.62s
+     Running tests/cpu_gemm_end_to_end.rs (target/debug/deps/cpu_gemm_end_to_end-17f4ed095bb11371)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/cpu_gemm_exact_accumulation.rs (target/debug/deps/cpu_gemm_exact_accumulation-d5782fea8a3f615c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/cpu_gemm_exact_threaded.rs (target/debug/deps/cpu_gemm_exact_threaded-0c83a5dfb23ffeed)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/cpu_gemm_leading_dimensions.rs (target/debug/deps/cpu_gemm_leading_dimensions-006b9c4567271bff)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+     Running tests/cpu_gemm_threaded.rs (target/debug/deps/cpu_gemm_threaded-b1a1978d22301d69)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.92s
+     Running tests/cpu_gemm_vnni_micro.rs (target/debug/deps/cpu_gemm_vnni_micro-c390c1da8a015c3f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/cpu_jit.rs (target/debug/deps/cpu_jit-b50ea54c80d79ecf)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/cpu_jit_adapter_optimization.rs (target/debug/deps/cpu_jit_adapter_optimization-cc2ec33af0e60b39)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/cpu_jit_calls.rs (target/debug/deps/cpu_jit_calls-ca7630d1edaba067)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-88b68c0aa9f68e96)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/cpu_jit_codegen.rs (target/debug/deps/cpu_jit_codegen-b5667553c208f2f3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/cpu_jit_differential.rs (target/debug/deps/cpu_jit_differential-9eac3022b6e3aeb8)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+     Running tests/cpu_jit_final_unroll.rs (target/debug/deps/cpu_jit_final_unroll-5207512eebb01511)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/cpu_jit_helper_effects.rs (target/debug/deps/cpu_jit_helper_effects-44d0f3206f7ce554)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+     Running tests/cpu_jit_loader.rs (target/debug/deps/cpu_jit_loader-d359ec0dc4bfdb92)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/cpu_jit_outer_unroll.rs (target/debug/deps/cpu_jit_outer_unroll-4bf72c0290f4a049)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s
+     Running tests/cpu_jit_profile.rs (target/debug/deps/cpu_jit_profile-1238b61441c62482)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/cpu_jit_profile_edges.rs (target/debug/deps/cpu_jit_profile_edges-2f8ec7b9b48425cb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+     Running tests/cpu_jit_runtime_optimizations.rs (target/debug/deps/cpu_jit_runtime_optimizations-91fff63961ed3f02)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.74s
+     Running tests/cpu_jit_timings.rs (target/debug/deps/cpu_jit_timings-e2a531897d18b7b6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/cpu_jit_training_tier.rs (target/debug/deps/cpu_jit_training_tier-a26b9ab89fc3361c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+     Running tests/cpu_jit_verification.rs (target/debug/deps/cpu_jit_verification-8db0f1eb101e1135)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/cuda_driver_abi_versions.rs (target/debug/deps/cuda_driver_abi_versions-fe10a4a07cc79d3a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/debug_info.rs (target/debug/deps/debug_info-451091fcd3f17b5a)
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.93s
+     Running tests/directives_are_consumed_or_refused.rs (target/debug/deps/directives_are_consumed_or_refused-ffb544ce087aadcd)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+     Running tests/divergence_annotation.rs (target/debug/deps/divergence_annotation-1bd1a2c48d681b14)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/duplicate_definitions.rs (target/debug/deps/duplicate_definitions-b2da5ad52d116520)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-474508e9d7256990)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s
+     Running tests/emitted_attribute_groups.rs (target/debug/deps/emitted_attribute_groups-dacbfea82a4dbf21)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests/empty_proofs.rs (target/debug/deps/empty_proofs-c363c71cf1796c60)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+     Running tests/error_bound.rs (target/debug/deps/error_bound-4b27f600df5852c2)
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 32.78s
+     Running tests/exact_attention_bounds.rs (target/debug/deps/exact_attention_bounds-75488acca79b706b)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/exact_attention_schedule.rs (target/debug/deps/exact_attention_schedule-1670c6f87eb61ea2)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/exact_gemm_allocation_failure.rs (target/debug/deps/exact_gemm_allocation_failure-27f7a000664f5f4c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/exact_gemm_certificate.rs (target/debug/deps/exact_gemm_certificate-27a1956b31ad55bf)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 131.89s
+     Running tests/exact_gemm_chain_model.rs (target/debug/deps/exact_gemm_chain_model-9599e0ab228ee9e4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/exact_gemm_ksplit_model.rs (target/debug/deps/exact_gemm_ksplit_model-50726ba2689a87a6)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/exact_gemm_licence_obligations.rs (target/debug/deps/exact_gemm_licence_obligations-e4220d5c47c0290b)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/exact_gemm_micro_model.rs (target/debug/deps/exact_gemm_micro_model-0f6e234d519cb20b)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/exact_gemm_msplit.rs (target/debug/deps/exact_gemm_msplit-bbf0b89f79065334)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running tests/exact_gemm_packing_model.rs (target/debug/deps/exact_gemm_packing_model-10bf7d57ab2493a9)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/exact_gemm_packing_schedule.rs (target/debug/deps/exact_gemm_packing_schedule-543366802e0e0c0a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/exact_gemm_panel_model.rs (target/debug/deps/exact_gemm_panel_model-bdb3b84793ff8897)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/exact_gemm_register_tile_model.rs (target/debug/deps/exact_gemm_register_tile_model-58a77da7349c5908)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/exact_gemm_requires_its_hardware.rs (target/debug/deps/exact_gemm_requires_its_hardware-7a5162fed6b38e70)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/exact_gemm_schedule_proof.rs (target/debug/deps/exact_gemm_schedule_proof-a09162c8f7b6e1db)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/exact_gemm_signed_dimensions.rs (target/debug/deps/exact_gemm_signed_dimensions-3a8cbc11fedd3a73)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/exact_gemm_spawn_failure.rs (target/debug/deps/exact_gemm_spawn_failure-8a9a185c1413fcdd)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running tests/exact_gemm_thread_invariance.rs (target/debug/deps/exact_gemm_thread_invariance-e92ea96711c98c19)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/exact_gemm_thread_sanitizer.rs (target/debug/deps/exact_gemm_thread_sanitizer-b3c9ff1d02e55329)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+     Running tests/exact_gemm_threading_layout.rs (target/debug/deps/exact_gemm_threading_layout-26bac65395561d66)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/exact_gemm_tile_enumeration.rs (target/debug/deps/exact_gemm_tile_enumeration-a5cd687ad717b931)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/exact_gemm_tiling_model.rs (target/debug/deps/exact_gemm_tiling_model-5f5199d09ef4f2b4)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/exact_pv_artifact_binding.rs (target/debug/deps/exact_pv_artifact_binding-d6ce1d272d709a59)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.44s
+     Running tests/exact_pv_launch_contract.rs (target/debug/deps/exact_pv_launch_contract-10f1a567a3ebfaa0)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/exact_pv_proof.rs (target/debug/deps/exact_pv_proof-33cfef65485ed3d2)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.51s
+     Running tests/f16_split_k_rule.rs (target/debug/deps/f16_split_k_rule-c97f2419c28c2cbd)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/f32_band_split_model.rs (target/debug/deps/f32_band_split_model-aa3ad6afbdf01365)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+     Running tests/f32_simt_gemm.rs (target/debug/deps/f32_simt_gemm-8e4d7b161e20162e)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 81.43s
+     Running tests/field_attributes_are_lowered_or_refused.rs (target/debug/deps/field_attributes_are_lowered_or_refused-04d514f4cbced6bb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fma_contraction.rs (target/debug/deps/fma_contraction-816648fd49efc02a)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.66s
+     Running tests/for_header_semantics.rs (target/debug/deps/for_header_semantics-9aab6236858508fd)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/for_loop_ranges.rs (target/debug/deps/for_loop_ranges-d39f7443240b6bc6)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s
+     Running tests/frontend_semantics.rs (target/debug/deps/frontend_semantics-1e0d7af1550e5696)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gemm_compute_schedule_gpu.rs (target/debug/deps/gemm_compute_schedule_gpu-301c54fde94df362)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gemm_substitution_differential.rs (target/debug/deps/gemm_substitution_differential-1854d94d03d0f9ef)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+     Running tests/gemm_tile_borrow.rs (target/debug/deps/gemm_tile_borrow-9986cd1541b68aa0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/gemm_tile_partition.rs (target/debug/deps/gemm_tile_partition-d450d289c77b4d17)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/generated_files_are_ignored.rs (target/debug/deps/generated_files_are_ignored-6d0719e029898ca4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/gpu_attention_cost.rs (target/debug/deps/gpu_attention_cost-99b98627d5b89f1a)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gpu_attention_invariance.rs (target/debug/deps/gpu_attention_invariance-a5a225f2f82b4dd1)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+     Running tests/gpu_batch_invariance.rs (target/debug/deps/gpu_batch_invariance-8f2086731397e27b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+     Running tests/gpu_less_target.rs (target/debug/deps/gpu_less_target-092af0e778654818)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.54s
+     Running tests/host_cache_directives.rs (target/debug/deps/host_cache_directives-c0902c5248ed9546)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests/host_main_contract.rs (target/debug/deps/host_main_contract-c72e4cce131a306b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+     Running tests/int8_gemm_exactness.rs (target/debug/deps/int8_gemm_exactness-73e6fc7e17ba3327)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+     Running tests/int8_gemm_launch_contract.rs (target/debug/deps/int8_gemm_launch_contract-7a0f4f3991262445)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.96s
+     Running tests/integer_dot.rs (target/debug/deps/integer_dot-5537d80bfb4f2620)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+     Running tests/integer_literal_diagnostics.rs (target/debug/deps/integer_literal_diagnostics-b0cd64ebb2cf20af)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integer_stops_every_backend.rs (target/debug/deps/integer_stops_every_backend-3cb5af75413d7445)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.20s
+     Running tests/interval.rs (target/debug/deps/interval-2a9a3ffcdf837c37)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+     Running tests/ir_grapher_dependency_coverage.rs (target/debug/deps/ir_grapher_dependency_coverage-059a2748aa9051e4)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-ec95e9df1234b9d3)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 247.69s
+     Running tests/let_binding_aliasing.rs (target/debug/deps/let_binding_aliasing-f6359062aa214e79)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+     Running tests/lexical_scope.rs (target/debug/deps/lexical_scope-a7a543495371f5ac)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+     Running tests/linear_tracker_enforcement.rs (target/debug/deps/linear_tracker_enforcement-1a1d54ba11f3ab9c)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/llvm_arith_checks.rs (target/debug/deps/llvm_arith_checks-1426f23620cdc1b7)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+     Running tests/llvm_control_flow.rs (target/debug/deps/llvm_control_flow-5b44e9e6924edf24)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/llvm_enum_payloads.rs (target/debug/deps/llvm_enum_payloads-765c60cb818f6eb9)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/llvm_fixed_point.rs (target/debug/deps/llvm_fixed_point-c8f2bd91340e7383)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+     Running tests/llvm_integer_widths.rs (target/debug/deps/llvm_integer_widths-08392363447483e5)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+     Running tests/llvm_local_arrays.rs (target/debug/deps/llvm_local_arrays-b5079fb4a1ceea12)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+     Running tests/llvm_operand_widths.rs (target/debug/deps/llvm_operand_widths-c5c2d8e050ce5f29)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+     Running tests/llvm_pointer_elements.rs (target/debug/deps/llvm_pointer_elements-450f8b00eb2fa87d)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.59s
+     Running tests/llvm_reference_deref_width.rs (target/debug/deps/llvm_reference_deref_width-5d18abf5d09d2f11)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/llvm_refuses_gpu_constructs.rs (target/debug/deps/llvm_refuses_gpu_constructs-5ea95d82128ce79c)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.78s
+     Running tests/llvm_rotates.rs (target/debug/deps/llvm_rotates-5e12eda5ca690bf9)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/llvm_short_circuit.rs (target/debug/deps/llvm_short_circuit-a4e125d722c3b4ef)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/llvm_unsigned_ops.rs (target/debug/deps/llvm_unsigned_ops-23d5ec7a346ac6ca)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/llvm_void_main_status.rs (target/debug/deps/llvm_void_main_status-5bb1c58b540892c6)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+     Running tests/llvm_zero_drift_integer.rs (target/debug/deps/llvm_zero_drift_integer-80d0c2c8b0be231e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/local_linkage.rs (target/debug/deps/local_linkage-540119da17846112)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+     Running tests/lrat_check.rs (target/debug/deps/lrat_check-52b40b709afa0c49)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+     Running tests/manual_examples.rs (target/debug/deps/manual_examples-451beea3ea236b08)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+     Running tests/msm_counting_sort_model.rs (target/debug/deps/msm_counting_sort_model-44a8b2fbe8adc720)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+     Running tests/native_emitter_codegen.rs (target/debug/deps/native_emitter_codegen-5d54506ac4986d16)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/nested_let_scopes.rs (target/debug/deps/nested_let_scopes-2073b01af44650f6)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/numeric_casts.rs (target/debug/deps/numeric_casts-86b84718ddbd1133)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+     Running tests/param_facts_every_backend.rs (target/debug/deps/param_facts_every_backend-ec960e769d8383ee)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+     Running tests/parser_block_header_ambiguity.rs (target/debug/deps/parser_block_header_ambiguity-5c9474778630b588)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/print_builtins.rs (target/debug/deps/print_builtins-c9c9e4b9153bdc90)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+     Running tests/printf_varargs.rs (target/debug/deps/printf_varargs-852d43940aa6f20d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/proof_fuzz.rs (target/debug/deps/proof_fuzz-1da8990d90b9161b)
+test result: ok. 5 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 27.88s
+     Running tests/proof_mutation_checks.rs (target/debug/deps/proof_mutation_checks-0d7d4ae7b9b5ec79)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+     Running tests/proofs_are_checked.rs (target/debug/deps/proofs_are_checked-878f1cbeb7ad9926)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 121.76s
+     Running tests/prove.rs (target/debug/deps/prove-113607a8933ebc04)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.24s
+     Running tests/ptx_bf16.rs (target/debug/deps/ptx_bf16-b70c95412643a894)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.65s
+     Running tests/ptx_builtin_arity.rs (target/debug/deps/ptx_builtin_arity-0fe7931e7eb92ed8)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/ptx_cache_policy.rs (target/debug/deps/ptx_cache_policy-83e9e4c626fc940a)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 57.10s
+     Running tests/ptx_carry_chain.rs (target/debug/deps/ptx_carry_chain-2424eabf4c1d5ddc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/ptx_constant_division.rs (target/debug/deps/ptx_constant_division-071e7903fefe67c4)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+     Running tests/ptx_control_flow.rs (target/debug/deps/ptx_control_flow-cca046f69205675e)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/ptx_debug_info.rs (target/debug/deps/ptx_debug_info-6101634d85525c7c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.01s
+     Running tests/ptx_divergent_collectives.rs (target/debug/deps/ptx_divergent_collectives-ff4cb1f2b8a187d6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+     Running tests/ptx_dynamic_loop_step.rs (target/debug/deps/ptx_dynamic_loop_step-e2f615579ab74af7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/ptx_e4m3.rs (target/debug/deps/ptx_e4m3-c77af759a0ed90e6)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+     Running tests/ptx_element_reads.rs (target/debug/deps/ptx_element_reads-5b2c11e9e4bcf732)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.41s
+     Running tests/ptx_exact_pv.rs (target/debug/deps/ptx_exact_pv-cbd76b0f23638521)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+     Running tests/ptx_expression_coverage.rs (target/debug/deps/ptx_expression_coverage-18c837034f2aa056)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/ptx_f16_accumulate.rs (target/debug/deps/ptx_f16_accumulate-fb906a9023c6dac8)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.49s
+     Running tests/ptx_f16_split_k.rs (target/debug/deps/ptx_f16_split_k-f584259439770f39)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.49s
+     Running tests/ptx_fixed_exp.rs (target/debug/deps/ptx_fixed_exp-b2b98d8f44e7745b)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+     Running tests/ptx_float_widths.rs (target/debug/deps/ptx_float_widths-f3d66dcb7c53d17b)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+     Running tests/ptx_int8_gemm_scaled.rs (target/debug/deps/ptx_int8_gemm_scaled-c444637ddd645ba5)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+     Running tests/ptx_int8_mma_layout.rs (target/debug/deps/ptx_int8_mma_layout-ae2769edbb60b2f8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/ptx_integer_datapath.rs (target/debug/deps/ptx_integer_datapath-8e50de5848c57030)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/ptx_intrinsics_assemble.rs (target/debug/deps/ptx_intrinsics_assemble-5dfd996a1e55a706)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/ptx_launch_bounds.rs (target/debug/deps/ptx_launch_bounds-7e0a9a49d28622d8)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-3cb78f4922ea1d34)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/ptx_line_info.rs (target/debug/deps/ptx_line_info-826fe443c1c8da44)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.78s
+     Running tests/ptx_portability.rs (target/debug/deps/ptx_portability-426384e85cfbbab1)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.34s
+     Running tests/ptx_rmsnorm_v4.rs (target/debug/deps/ptx_rmsnorm_v4-a9b491df61f4dcdc)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.86s
+     Running tests/ptx_shared_memory.rs (target/debug/deps/ptx_shared_memory-dfb475a0e75205b8)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/ptx_smem_swizzle.rs (target/debug/deps/ptx_smem_swizzle-9f188ac69da9a4ae)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-dfa4a3216583f04b)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/ptx_typed_collectives.rs (target/debug/deps/ptx_typed_collectives-bd2da937c879e54f)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/ptxas_verification.rs (target/debug/deps/ptxas_verification-3a95113718795da1)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 288.06s
+     Running tests/quantization_pass_refuses.rs (target/debug/deps/quantization_pass_refuses-ef0306960ef1ed09)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reference_array_bounds.rs (target/debug/deps/reference_array_bounds-61a6497c294f02e2)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+     Running tests/reference_types_are_checked.rs (target/debug/deps/reference_types_are_checked-aae5e0a0604df884)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
+     Running tests/reference_typing.rs (target/debug/deps/reference_typing-2c0de0dba7960c81)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/require_is_enforced.rs (target/debug/deps/require_is_enforced-a58654da5fe60d20)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.19s
+     Running tests/runtime_abi_agreement.rs (target/debug/deps/runtime_abi_agreement-b73c0a0d80e00487)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+     Running tests/safe_invariant_enforcement.rs (target/debug/deps/safe_invariant_enforcement-f812c6aaac6f14ec)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+     Running tests/self_hosted_parses.rs (target/debug/deps/self_hosted_parses-de85a7129ef27e5b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+     Running tests/shadowplay_builds.rs (target/debug/deps/shadowplay_builds-bd6bb4cbdc666f19)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/shadowplay_capture.rs (target/debug/deps/shadowplay_capture-0f6da0988c83e743)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.26s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-f323c370fa5a16e0)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/smt_machine_arithmetic.rs (target/debug/deps/smt_machine_arithmetic-076d41e7947c455f)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running tests/smt_reference_aliases.rs (target/debug/deps/smt_reference_aliases-9bb5c3deb7413943)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/smt_runtime_loop_bounds.rs (target/debug/deps/smt_runtime_loop_bounds-1f2ec0d4bb3ac8d8)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+     Running tests/smt_unsigned.rs (target/debug/deps/smt_unsigned-c638b539a342492d)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/softmax_error_bound.rs (target/debug/deps/softmax_error_bound-0aa229c1f7573ec5)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/source_surface.rs (target/debug/deps/source_surface-8c7b3434250d469a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+     Running tests/struct_field_array_bounds.rs (target/debug/deps/struct_field_array_bounds-430ff3755c2da138)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/struct_type_annotation.rs (target/debug/deps/struct_type_annotation-a2ea71e43dc23ae0)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/success_banner_means_success.rs (target/debug/deps/success_banner_means_success-c5322ce64bc3b5b5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/suite_is_machine_independent.rs (target/debug/deps/suite_is_machine_independent-cc6f7125e66da624)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running tests/test_cpu_specializer_performance.rs (target/debug/deps/test_cpu_specializer_performance-15ecbc2652d15a82)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/test_eof_in_string.rs (target/debug/deps/test_eof_in_string-6f3104cb3b81cd16)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/test_high_priority_features.rs (target/debug/deps/test_high_priority_features-9caf77858ecbf7e6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/test_lex.rs (target/debug/deps/test_lex-cf6aec8698c3f3a9)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/test_lex_str.rs (target/debug/deps/test_lex_str-fd7ae6de16259f71)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/test_lex_str_main.rs (target/debug/deps/test_lex_str_main-c5b3b4fb7af275db)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/test_rust_triton_parity.rs (target/debug/deps/test_rust_triton_parity-c284e28fe0f0107e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tile_shape_diagnostic.rs (target/debug/deps/tile_shape_diagnostic-3e34c36282a9836b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/translation_validator_soundness.rs (target/debug/deps/translation_validator_soundness-a9c91174267c672f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.08s
+     Running tests/type_checker_scalar_rules.rs (target/debug/deps/type_checker_scalar_rules-ffcf10d42dbde3d2)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/type_size_is_not_guessed.rs (target/debug/deps/type_size_is_not_guessed-d83eae0c7d11ca9e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.60s
+     Running tests/typed_vec.rs (target/debug/deps/typed_vec-e6a8c842445a5723)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-bac84d70f974bb1a)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+     Running tests/unknown_generic_type_is_refused.rs (target/debug/deps/unknown_generic_type_is_refused-938ec0a00a82dc83)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+     Running tests/v4_binding_refusals.rs (target/debug/deps/v4_binding_refusals-e6ba24f78ee680b9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vec_facts.rs (target/debug/deps/vec_facts-25a1468ca96ebdbe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+     Running tests/verification_command.rs (target/debug/deps/verification_command-702df9808d3994de)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+     Running tests/verification_strictness.rs (target/debug/deps/verification_strictness-212275d9d11b736d)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/verification_workflow_regressions.rs (target/debug/deps/verification_workflow_regressions-8a57006b0715a724)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/ydb.rs (target/debug/deps/ydb-4cc554478b0c34d5)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+     Running tests/ydb_check.rs (target/debug/deps/ydb_check-2e79cbfc76e1c1cc)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+     Running tests/ydb_verify.rs (target/debug/deps/ydb_verify-2d69702b50e64981)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/zero_drift_backend_agreement.rs (target/debug/deps/zero_drift_backend_agreement-bca33633b84e3611)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/zero_drift_end_to_end.rs (target/debug/deps/zero_drift_end_to_end-b3984dac583c28db)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+     Running tests/zero_drift_f32_conversion.rs (target/debug/deps/zero_drift_f32_conversion-42b2ee73788f92f0)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.70s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-5618e859f602c214)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.56s
+     Running tests/zero_drift_llvm_paths_agree.rs (target/debug/deps/zero_drift_llvm_paths_agree-8ad73460c21164b1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests/zero_drift_runtime_checks.rs (target/debug/deps/zero_drift_runtime_checks-911e976f5ff7d2bb)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+     Running tests/zero_drift_scatter.rs (target/debug/deps/zero_drift_scatter-d3699f57c3bf9be5)
+test every_launch_shape_gives_the_exact_totals ... FAILED
+failures:
+thread 'every_launch_shape_gives_the_exact_totals' (1014729) panicked at tests/zero_drift_scatter.rs:439:67:
+failures:
+    every_launch_shape_gives_the_exact_totals
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.46s
+     Running tests/zero_drift_stop_point.rs (target/debug/deps/zero_drift_stop_point-5ffb314b435b2298)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.16s
+     Running tests/zk_bounds_constraint.rs (target/debug/deps/zk_bounds_constraint-34b04e46bee374c4)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_constant_propagation.rs (target/debug/deps/zk_constant_propagation-7a12e9848bea128f)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_control_flow.rs (target/debug/deps/zk_control_flow-93a843fb810420fe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_cpu_msm_baseline.rs (target/debug/deps/zk_cpu_msm_baseline-a2c0d9793bf45fac)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_cse_cost.rs (target/debug/deps/zk_cse_cost-56c3b0635b24f382)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_cse_gadget_wires.rs (target/debug/deps/zk_cse_gadget_wires-76aea6c575d0be62)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_dead_branch_range.rs (target/debug/deps/zk_dead_branch_range-2d255117de090a44)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_field_context.rs (target/debug/deps/zk_field_context-78ab74385b50547a)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_field_microbench.rs (target/debug/deps/zk_field_microbench-267c9ab5c0098639)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_fuzz_differential.rs (target/debug/deps/zk_fuzz_differential-a118d6a0dbcd4962)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_gadget_range_and_parsing.rs (target/debug/deps/zk_gadget_range_and_parsing-e23414e190472a52)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_gadget_soundness.rs (target/debug/deps/zk_gadget_soundness-780713613fd3e52a)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_gpu_field.rs (target/debug/deps/zk_gpu_field-c65e359588267baa)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_gpu_groth16.rs (target/debug/deps/zk_gpu_groth16-1ecd5118e0e06940)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_gpu_msm.rs (target/debug/deps/zk_gpu_msm-883cb6964f28f2db)
+test result: ok. 10 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 1.87s
+     Running tests/zk_gpu_ntt.rs (target/debug/deps/zk_gpu_ntt-73fb8489e3953dc6)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_groth16_end_to_end.rs (target/debug/deps/zk_groth16_end_to_end-1e48f33370200dfa)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_groth16_scale.rs (target/debug/deps/zk_groth16_scale-7e3f78c3bd54b361)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_integer_ops.rs (target/debug/deps/zk_integer_ops-fae18d7d1ebe5d3d)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_lc_accumulator.rs (target/debug/deps/zk_lc_accumulator-d3d6384ea528eeda)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_linear_substitution.rs (target/debug/deps/zk_linear_substitution-6e4ade5d73359547)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_llvm_differential.rs (target/debug/deps/zk_llvm_differential-4f60afa3d6ab41e6)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_poseidon_constants.rs (target/debug/deps/zk_poseidon_constants-2847ab7abe55a903)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/zk_poseidon_interop.rs (target/debug/deps/zk_poseidon_interop-78ccc20d62aa1d21)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_ptx_witness_refuses.rs (target/debug/deps/zk_ptx_witness_refuses-4af84bbe6be3c0df)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_refuses_empty_circuit.rs (target/debug/deps/zk_refuses_empty_circuit-1affe7f782c9c769)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_snarkjs_interop.rs (target/debug/deps/zk_snarkjs_interop-34e4564c984ea090)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_solidity_verifier.rs (target/debug/deps/zk_solidity_verifier-23d22fa99daad73d)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_statement_coverage.rs (target/debug/deps/zk_statement_coverage-32ca2364d187708c)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_target_claims.rs (target/debug/deps/zk_target_claims-9121ad54f817f0c9)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_while_is_refused.rs (target/debug/deps/zk_while_is_refused-0d567c91918b85e0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/zk_wire_compaction.rs (target/debug/deps/zk_wire_compaction-9ab1fde0dd3eba05)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

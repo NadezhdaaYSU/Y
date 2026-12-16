@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+     Running tests/proof_fuzz.rs (target/debug/deps/proof_fuzz-1da8990d90b9161b)
+running 1 test
+test every_backend_prints_and_stops_alike has been running for over 60 seconds
+programs 4000, run by every backend 4000 (2000 on the GPU too), 1490 of them stopped
+stops: {"MIN / -1": 60, "division by zero": 256, "shift amount": 1174}
+refused 0 (seeds []):
+differences from the oracle 0 ({}):
+test every_backend_prints_and_stops_alike ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 277.47s
+exit 0

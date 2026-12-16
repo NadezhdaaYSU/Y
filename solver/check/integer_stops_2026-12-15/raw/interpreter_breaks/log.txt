@@ -1,0 +1,75 @@
+control: passes
+    Ran 6 tests in 8.642s
+    OK
+I1 signed printed unsigned: caught
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-7, b=2)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-2147483648, b=-1)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-2147483648, b=1)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=-3)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=-7, b=2)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=-2147483648, b=-1)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=-2147483648, b=1)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=-3)
+    Ran 6 tests in 8.588s
+    FAILED (failures=8)
+I2 __assertfail ignored: caught
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=0)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-2147483648, b=-1)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=32)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=-3)
+    Ran 6 tests in 8.778s
+    FAILED (failures=4)
+I3 varargs not aligned: caught
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-2147483648, b=-1)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=32)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=-3)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=-2147483648, b=-1)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=32)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=-3)
+    Ran 6 tests in 8.567s
+    FAILED (failures=6)
+I4 %% printed twice: caught
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=3)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-7, b=2)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-2147483648, b=1)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=31)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=3)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=-7, b=2)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=-2147483648, b=1)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=31)
+    FAIL: test_vprintf_reads_the_buffer_of_the_function_that_made_it (y_lang.tests.test_interpreter.MatchesTheGpu.test_vprintf_reads_the_buffer_of_the_function_that_made_it)
+    Ran 6 tests in 7.754s
+    FAILED (failures=9)
+I5 param args not copied: caught
+    ERROR: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=3)
+    ERROR: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-7, b=2)
+    ERROR: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-2147483648, b=1)
+    ERROR: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=31)
+    ERROR: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=3)
+    ERROR: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=-7, b=2)
+    ERROR: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=-2147483648, b=1)
+    ERROR: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=31)
+    ERROR: test_vprintf_reads_the_buffer_of_the_function_that_made_it (y_lang.tests.test_interpreter.MatchesTheGpu.test_vprintf_reads_the_buffer_of_the_function_that_made_it)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=0)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=-2147483648, b=-1)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=32)
+    FAIL: test_a_y_check_stops_with_its_message_and_line (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_a_y_check_stops_with_its_message_and_line) (a=100, b=-3)
+    FAIL: test_every_thread_that_reaches_a_stop_prints_it (y_lang.tests.test_interpreter.StopsAtWhatTheGpuGetsWrong.test_every_thread_that_reaches_a_stop_prints_it)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=0)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=-2147483648, b=-1)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=32)
+    FAIL: test_prints_and_stops_match_the_gpu (y_lang.tests.test_interpreter.MatchesTheGpu.test_prints_and_stops_match_the_gpu) (a=100, b=-3)
+    Ran 6 tests in 7.679s
+    FAILED (failures=9, errors=9)
+I6 tag lookup takes the newest frame: caught
+    FAIL: test_vprintf_reads_the_buffer_of_the_function_that_made_it (y_lang.tests.test_interpreter.MatchesTheGpu.test_vprintf_reads_the_buffer_of_the_function_that_made_it)
+    Ran 6 tests in 7.638s
+    FAILED (failures=1)
+I7 stores to undeclared param accepted: caught
+    ERROR: test_vprintf_reads_the_buffer_of_the_function_that_made_it (y_lang.tests.test_interpreter.MatchesTheGpu.test_vprintf_reads_the_buffer_of_the_function_that_made_it)
+    Ran 6 tests in 8.641s
+    FAILED (errors=1)
+I8 stores to a result refused: caught
+    ERROR: test_vprintf_reads_the_buffer_of_the_function_that_made_it (y_lang.tests.test_interpreter.MatchesTheGpu.test_vprintf_reads_the_buffer_of_the_function_that_made_it)
+    Ran 6 tests in 7.858s
+    FAILED (errors=1)

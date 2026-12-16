@@ -59,7 +59,23 @@ pub struct CpuEmitter {
     /// The struct each struct-typed parameter of the current function holds,
     /// by value or by reference.
     local_structs: std::collections::HashMap<String, String>,
+    /// An integer `/`, `%`, `<<` or `>>` was written with a stop in front of
+    /// it, so the blob ends with [`Y_STOP`].
+    needs_int_stops: bool,
 }
+
+/// How an integer `/`, `%`, `<<` or `>>` stops the program: the line the
+/// LLVM backend prints (`int_rules`), on standard output, then exit status 1.
+const Y_STOP: &str = "
+/// A division by 0, MIN / -1 or a shift amount outside the width: the
+/// program stops with its line, as the LLVM backend's does.
+#[cold]
+fn y_stop(m: &str) -> ! {
+    print!(\"{}\", m);
+    let _ = std::io::Write::flush(&mut std::io::stdout());
+    std::process::exit(1)
+}
+";
 
 /// What a `@bounds` checked when the program runs calls: the LLVM and PTX
 /// backends stop the program outside the range, and so does the blob - with
@@ -226,10 +242,21 @@ impl CpuEmitter {
         // `fn println` is a function, not a macro, so it does not collide with
         // `std::println!`; and `print_int` is generic so an `i32` argument
         // does not need a cast the source never asked for.
-        writeln!(&mut buffer, "fn println(s: &str) {{ std::println!(\"{{}}\", s); }}").unwrap();
+        //
+        // They print what the LLVM backend's runtime prints (`c_src/runtime.c`):
+        // `print_int` writes the value as an `I64` with no newline (each call
+        // converts its argument to `i64`, as the LLVM backend's `i64`
+        // parameter does), `println` its text and a newline, and each flushes,
+        // so a stop or an exit after it loses nothing. `print_int` used to
+        // add a newline and print a `U64` above `I64`'s range as unsigned.
         writeln!(
             &mut buffer,
-            "fn print_int<T: std::fmt::Display>(v: T) {{ std::println!(\"{{}}\", v); }}"
+            "fn println(s: &str) {{ std::println!(\"{{}}\", s); let _ = std::io::Write::flush(&mut std::io::stdout()); }}"
+        )
+        .unwrap();
+        writeln!(
+            &mut buffer,
+            "fn print_int(v: i64) {{ print!(\"{{}}\", v); let _ = std::io::Write::flush(&mut std::io::stdout()); }}"
         )
         .unwrap();
         writeln!(&mut buffer, "").unwrap();
@@ -243,6 +270,7 @@ impl CpuEmitter {
             fn_sigs: std::collections::HashMap::new(),
             struct_fields: std::collections::HashMap::new(),
             local_structs: std::collections::HashMap::new(),
+            needs_int_stops: false,
             host_buffer: buffer,
             indent_level: 0,
             emit_errors: Vec::new(),
@@ -315,6 +343,9 @@ impl CpuEmitter {
         }
         if self.needs_y_within {
             self.host_buffer.push_str(Y_WITHIN);
+        }
+        if self.needs_int_stops {
+            self.host_buffer.push_str(Y_STOP);
         }
         self.host_buffer.clone()
     }
@@ -499,7 +530,7 @@ impl CpuEmitter {
         self.ret_scalar = f.ret_ty.as_ref().and_then(scalar_of);
         self.indent();
         let safe_prefix = if f.is_safe { "" } else { "unsafe " };
-        write!(&mut self.host_buffer, "pub {}fn {}(", safe_prefix, f.name).unwrap();
+        write!(&mut self.host_buffer, "pub {}fn {}(", safe_prefix, Self::rust_fn_name(&f.name)).unwrap();
 
         let param_count = f.params.len();
         for (i, param) in f.params.iter().enumerate() {
@@ -523,6 +554,152 @@ impl CpuEmitter {
 
         self.indent();
         writeln!(&mut self.host_buffer, "}}\n").unwrap();
+
+        // Y's `main` is the program: its integer result is the exit status,
+        // as the LLVM backend's runtime returns it from C's `main`. Rust's
+        // `main` must be a safe `fn()`, so an `@unsafe` main or one with a
+        // result did not compile; it is written as `__y_main` and called.
+        if f.name == "main" && f.params.is_empty() {
+            let call = if f.is_safe { "__y_main()".to_string() } else { "unsafe { __y_main() }".to_string() };
+            let body = if self.ret_scalar.is_some() {
+                format!("std::process::exit(({call}) as i32)")
+            } else {
+                call
+            };
+            writeln!(&mut self.host_buffer, "fn main() {{\n    {body};\n}}\n").unwrap();
+        }
+    }
+
+    /// An integer operand as `int_rules` reads it: a literal written in the
+    /// source, or a value of a known integer type (a negated literal is a
+    /// value of the literal's type, as the LLVM backend types it).
+    fn int_operand(&self, e: &Expr) -> Option<crate::int_rules::Operand> {
+        use crate::int_rules::{literal_type, IntTy, Operand};
+        match e {
+            Expr::IntLit(v, _) => Some(Operand::Literal(*v)),
+            Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } if matches!(**operand, Expr::IntLit(..)) => {
+                let Expr::IntLit(v, _) = **operand else { unreachable!() };
+                Some(Operand::Typed(literal_type(v)))
+            }
+            _ => self.rust_type_of(e).and_then(IntTy::named).map(Operand::Typed),
+        }
+    }
+
+    /// `v` cut to `t`'s width and read in its signedness, as `as` does.
+    fn wrap_to(v: i128, t: crate::int_rules::IntTy) -> i128 {
+        let m = 1i128 << t.bits;
+        let x = v.rem_euclid(m);
+        if t.signed && x > t.max() { x - m } else { x }
+    }
+
+    /// A Rust literal of type `t` with the value `value` (inside `t`).
+    fn rust_int_literal(value: i128, t: crate::int_rules::IntTy) -> String {
+        if t.signed && value == t.min() {
+            format!("{}::MIN", t.rust())
+        } else if value < 0 {
+            format!("(-{}{})", -value, t.rust())
+        } else {
+            format!("{}{}", value, t.rust())
+        }
+    }
+
+    /// The text of operand `e` (rendered `text`) as a value of `t`.
+    fn int_in(&self, e: &Expr, text: &str, t: crate::int_rules::IntTy) -> String {
+        use crate::int_rules::literal_type;
+        match e {
+            Expr::IntLit(v, _) => Self::rust_int_literal(Self::wrap_to(*v as i128, t), t),
+            Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } if matches!(**operand, Expr::IntLit(..)) => {
+                let Expr::IntLit(v, _) = **operand else { unreachable!() };
+                let value = Self::wrap_to(-(v as i128), literal_type(v));
+                Self::rust_int_literal(Self::wrap_to(value, t), t)
+            }
+            _ if self.rust_type_of(e) == Some(t.rust()) => text.to_string(),
+            _ => format!("(({text}) as {})", t.rust()),
+        }
+    }
+
+    /// `left OP right` with two integer operands, by the one rule
+    /// (`int_rules`): both converted to the type OP computes in, OP wrapping
+    /// there, and a division by 0, MIN / -1 or a shift amount outside the
+    /// width stopping the program with `line`. The text, and the type of the
+    /// result (`None` for a comparison, a `bool`). `None` when an operand is
+    /// not an integer.
+    fn int_binary(
+        &mut self,
+        op: &BinaryOp,
+        left: &Expr,
+        right: &Expr,
+        l_text: &str,
+        r_text: &str,
+        line: usize,
+    ) -> Option<(String, Option<crate::int_rules::IntTy>)> {
+        use crate::int_rules::{div_overflow_message, div_zero_message, operation_type, IntTy, Operand};
+        if matches!(op, BinaryOp::And | BinaryOp::Or) {
+            return None;
+        }
+        let (lo, ro) = (self.int_operand(left)?, self.int_operand(right)?);
+        let shift = matches!(op, BinaryOp::Shl | BinaryOp::Shr);
+        let t = operation_type(shift, lo, ro);
+        let (l, r) = (self.int_in(left, l_text, t), self.int_in(right, r_text, t));
+        let tr = t.rust();
+        let text = match op {
+            BinaryOp::Add => format!("{tr}::wrapping_add({l}, {r})"),
+            BinaryOp::Sub => format!("{tr}::wrapping_sub({l}, {r})"),
+            BinaryOp::Mul => format!("{tr}::wrapping_mul({l}, {r})"),
+            BinaryOp::BitAnd | BinaryOp::BitOr | BinaryOp::BitXor => format!("({l} {} {r})", self.binop_to_rust(op)),
+            BinaryOp::Eq | BinaryOp::NotEq | BinaryOp::Lt | BinaryOp::Gt | BinaryOp::Le | BinaryOp::Ge => {
+                return Some((format!("({l} {} {r})", self.binop_to_rust(op)), None));
+            }
+            BinaryOp::Div | BinaryOp::Mod => {
+                let sym = if *op == BinaryOp::Div { '/' } else { '%' };
+                if matches!(right, Expr::IntLit(k, _) if *k > 0) {
+                    format!("({l} {sym} {r})")
+                } else {
+                    self.needs_int_stops = true;
+                    let mut b = format!(
+                        "{{ let (a, b): ({tr}, {tr}) = ({l}, {r}); if b == 0 {{ y_stop({:?}) }} ",
+                        div_zero_message(line)
+                    );
+                    if t.signed {
+                        write!(b, "if b == -1 && a == {tr}::MIN {{ y_stop({:?}) }} ", div_overflow_message(line, t, sym)).unwrap();
+                    }
+                    write!(b, "a {sym} b }}").unwrap();
+                    b
+                }
+            }
+            BinaryOp::Shl | BinaryOp::Shr => {
+                let method = if *op == BinaryOp::Shl { "wrapping_shl" } else { "wrapping_shr" };
+                match right {
+                    Expr::IntLit(k, _) if *k >= 0 && *k < t.bits as i64 => format!("{tr}::{method}({l}, {k})"),
+                    _ => {
+                        self.needs_int_stops = true;
+                        let u = IntTy { bits: t.bits, signed: false }.rust();
+                        let sg = IntTy { bits: t.bits, signed: true }.rust();
+                        // The amount as the LLVM backend names it: at 64 bits
+                        // as an `I64`; narrower, extended by its own signedness.
+                        let amount = if t.bits == 64 {
+                            "(b as i64)".to_string()
+                        } else if matches!(ro, Operand::Typed(x) if !x.signed) {
+                            format!("(b as {u} as i64)")
+                        } else {
+                            format!("(b as {sg} as i64)")
+                        };
+                        format!(
+                            "{{ let (a, b): ({tr}, {tr}) = ({l}, {r}); if (b as {u}) >= {bits} {{ y_stop(&format!(\"Y: line {line}: shift amount {{}} is outside 0 to {top}\\n\", {amount})) }} {tr}::{method}(a, b as u32) }}",
+                            bits = t.bits,
+                            top = t.bits - 1
+                        )
+                    }
+                }
+            }
+            BinaryOp::And | BinaryOp::Or => unreachable!(),
+        };
+        Some((text, Some(t)))
+    }
+
+    /// `main` is written as `__y_main` (see `emit_func`).
+    fn rust_fn_name(name: &str) -> &str {
+        if name == "main" { "__y_main" } else { name }
     }
 
     fn emit_kernel(&mut self, kernel: &KernelDecl) {
@@ -727,10 +904,23 @@ impl CpuEmitter {
                     writeln!(&mut self.host_buffer, "}}").unwrap();
                 }
                 Stmt::CompoundAssign {
-                    target, op, value, ..
+                    target, op, value, span,
                 } => {
                     let t = self.emit_expr(target);
                     let mut v = self.emit_expr(value);
+                    // `x op= e` is `x = x op e`, computed by the rule of `x op e`
+                    // (`int_rules`) and converted to `x`'s type, as the LLVM
+                    // backend computes it (`promote_binary_values`, then
+                    // `emit_coerce_from`). It was computed in `x`'s type, with
+                    // `e` cut to it first: `x /= 256` with `x: I8` divided by 0.
+                    if let (Some((text, Some(ty))), Some(to)) =
+                        (self.int_binary(op, target, value, &t, &v, span.line), self.rust_type_of(target))
+                    {
+                        let res = if ty.rust() == to { text } else { format!("(({text}) as {to})") };
+                        self.indent();
+                        writeln!(&mut self.host_buffer, "{t} = {res};").unwrap();
+                        continue;
+                    }
                     // The LLVM backend computes `x op= e` in `x`'s type; a
                     // shift's amount keeps its own.
                     if let (Some(to), false) = (self.rust_type_of(target), matches!(op, BinaryOp::Shl | BinaryOp::Shr)) {
@@ -901,6 +1091,17 @@ impl CpuEmitter {
         };
         let float_literal = matches!(expr, Expr::FloatLit(..))
             || matches!(expr, Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } if matches!(**operand, Expr::FloatLit(..)));
+        // An integer literal stored into an integer type: its value in that
+        // type, as the LLVM backend's `trunc`/`sext` of the literal gives it
+        // (a literal that does not fit was written as itself, which rustc
+        // refuses).
+        if let (Some(v), false, Some(t)) = (int_literal, float, crate::int_rules::IntTy::named(to)) {
+            let lit_ty = crate::int_rules::literal_type(v);
+            let value = Self::wrap_to(Self::wrap_to(v as i128, lit_ty), t);
+            if value != v as i128 {
+                return if to == "usize" { format!("({value}u64 as usize)") } else { Self::rust_int_literal(value, t) };
+            }
+        }
         match (int_literal, float_literal, float) {
             (Some(_), _, false) | (None, true, true) => rendered,
             (Some(v), _, true) => format!("({:?})", v as f64),
@@ -925,6 +1126,11 @@ impl CpuEmitter {
             Expr::BinaryOp { op, left, right, .. } => match op {
                 BinaryOp::Eq | BinaryOp::NotEq | BinaryOp::Lt | BinaryOp::Gt | BinaryOp::Le | BinaryOp::Ge
                 | BinaryOp::And | BinaryOp::Or => Some("bool"),
+                // Two integer operands compute in the type `int_rules` gives.
+                _ if self.int_operand(left).is_some() && self.int_operand(right).is_some() => {
+                    let (l, r) = (self.int_operand(left).unwrap(), self.int_operand(right).unwrap());
+                    Some(crate::int_rules::operation_type(matches!(op, BinaryOp::Shl | BinaryOp::Shr), l, r).rust())
+                }
                 BinaryOp::Shl | BinaryOp::Shr => self.rust_type_of(left),
                 _ => match (self.rust_type_of(left), self.rust_type_of(right)) {
                     (Some(a), Some(b)) if scalar_rank(a).is_some() && scalar_rank(b).is_some() => Some(common_scalar(a, b)),
@@ -971,7 +1177,13 @@ impl CpuEmitter {
 
     fn emit_call(&mut self, func: &Expr, args: &[Expr]) -> String {
         let fname = self.emit_expr(func);
-        let params = self.fn_sigs.get(&fname).map(|(p, _)| p.clone());
+        // `print_int` takes an `I64` (`c_src/runtime.c`), so each argument
+        // is converted to one, as the LLVM backend's call converts it.
+        let params = if fname == "print_int" && !self.fn_sigs.contains_key(&fname) {
+            Some(vec![Some("i64")])
+        } else {
+            self.fn_sigs.get(&fname).map(|(p, _)| p.clone())
+        };
         let mut arg_strs = Vec::new();
         for (i, a) in args.iter().enumerate() {
             let text = self.emit_expr(a);
@@ -1046,7 +1258,7 @@ impl CpuEmitter {
             ));
         }
 
-        let call = format!("{}({})", fname, arg_strs.join(", "));
+        let call = format!("{}({})", Self::rust_fn_name(&fname), arg_strs.join(", "));
         // Rust will not let a safe function call an `unsafe fn`. Y's own
         // safety analysis has already run by this point - `@safe` is what
         // decided the callee's prefix - so the block is a transcription of a
@@ -1069,10 +1281,13 @@ impl CpuEmitter {
             Expr::CharLit(val, _) => format!("{:?}", val),
             Expr::SelfLit(_) => "self".into(),
             Expr::BinaryOp {
-                op, left, right, ..
+                op, left, right, span,
             } => {
                 let mut l = self.emit_expr(left);
                 let mut r = self.emit_expr(right);
+                if let Some((text, _)) = self.int_binary(op, left, right, &l, &r, span.line) {
+                    return text;
+                }
                 // Rust has no mixed-type arithmetic or comparison, and the
                 // untyped `let`s used to hide that by making both sides one
                 // type. Y computes a mixed operation in the common type; a
@@ -1107,6 +1322,13 @@ impl CpuEmitter {
             Expr::UnaryOp { op, operand, .. } => {
                 let v = self.emit_expr(operand);
                 match op {
+                    // An integer's negation wraps in its type (the LLVM
+                    // backend's `sub 0, x`): Rust's `-` panics on the least
+                    // value in a debug build and is not defined on unsigned.
+                    UnaryOp::Neg if !is_literal(operand) && matches!(self.int_operand(operand), Some(crate::int_rules::Operand::Typed(_))) => {
+                        let t = self.int_operand(operand).unwrap().ty();
+                        format!("{}::wrapping_neg({})", t.rust(), v)
+                    }
                     UnaryOp::Neg => format!("(-{})", v),
                     UnaryOp::Not => format!("(!{})", v),
                     UnaryOp::Ref { mutable } => {
