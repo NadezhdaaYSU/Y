@@ -40,6 +40,8 @@ pub mod guarantees;
 pub mod interval;
 pub mod prove;
 pub mod error_bound;
+pub mod reproducible;
+pub mod run_record;
 pub mod int_rules;
 
 #[cfg(feature = "zk")]
@@ -58,7 +60,7 @@ pub mod zk_emitter;
 pub mod zk_witness;
 #[cfg(feature = "zk")]
 pub mod zk_poseidon_constants;
-#[cfg(feature = "zk")]
+// Read by the zk backend's verifying keys and by `--rerun`'s records.
 pub mod mini_json;
 #[cfg(feature = "zk")]
 pub mod zk_solidity;

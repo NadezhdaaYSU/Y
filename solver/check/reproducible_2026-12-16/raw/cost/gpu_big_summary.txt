@@ -1,0 +1,3 @@
+kinline vs kinline_plain (4000000 elements, grid 15625, block 256): @reproducible min 549.222 median 586.061 us; plain min 548.795 median 583.449 us; ratio of minimums 1.001; per-round ratios median 1.018, 0.884 to 1.097 (30 rounds)
+scale vs scale_plain (32000000 elements, grid 125000, block 256): @reproducible min 419.520 median 440.269 us; plain min 418.918 median 435.020 us; ratio of minimums 1.001; per-round ratios median 1.010, 0.886 to 1.139 (30 rounds)
+sum_big vs sum_plain (32000000 terms, grid 125000, block 256): @reproducible min 629.709 median 675.000 us; plain min 612.813 median 641.280 us; ratio of minimums 1.028; per-round ratios median 1.061, 0.930 to 1.131 (30 rounds)

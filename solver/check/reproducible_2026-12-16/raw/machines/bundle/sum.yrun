@@ -1,0 +1,60 @@
+{
+  "format": "yrun 1",
+  "recorded": "2026-12-19T17:47:21Z",
+  "sources": [
+    {
+      "path": "sum.ysu",
+      "sha256": "628d9ca9abf65f9a600c721a25b34e87861eb1c45de31f6d5073849da5c0706e"
+    }
+  ],
+  "lib_paths": [],
+  "run": {
+    "backend": "gpu",
+    "kernel": "total",
+    "grid": 3907,
+    "block": 256,
+    "args": [
+      {
+        "param": "X",
+        "file": "terms.bin",
+        "sha256": "368670d2abbc01ffd3372ce4d82e28130f39cb2ab367a28a9ec5474f79081c33",
+        "bytes": 4000000
+      },
+      {
+        "param": "ACC",
+        "zeros": 3
+      },
+      {
+        "param": "OUT",
+        "zeros": 1
+      },
+      {
+        "param": "n",
+        "value": "1000000"
+      }
+    ]
+  },
+  "compiler": {
+    "version": "1.0.0",
+    "commit": "unknown",
+    "sources_differ_from_commit": "unknown",
+    "binary_sha256": "09772a9c78c7c100d48c0a27426f54a099452c5460781c3bb6bcfc443a0823ba"
+  },
+  "machine": {
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "os": "Linux 7.3.6-2-cachyos",
+    "glibc": "2.44",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+    "compute_capability": "8.9",
+    "cuda_driver": "13.5",
+    "nvidia_driver": "620.73.04 (open kernel module)"
+  },
+  "artifact": {
+    "kind": "ptx",
+    "sha256": "8cee032b2113db8424abd62ac02ac427528c54887c7ee7db75a16769628e1e05"
+  },
+  "result": {
+    "stopped": "CUresult 710",
+    "first_message": "Y: line 10: a value added to a @ZeroDrift accumulator, or its total, is outside the accumulator's @bounds or is not a number"
+  }
+}

@@ -1,0 +1,24 @@
+start 2026-12-19 20:46:21 sober: none, steam: none
+output rp: 4204789521 -3361969707597255289 
+output plain: 2053908862 -3361969707597255289 
+round 0 rp 1.153057277
+round 0 plain .055735871
+round 1 plain .056086196
+round 1 rp 1.134503767
+round 2 rp 1.129949815
+round 2 plain .055229925
+round 3 plain .055231895
+round 3 rp 1.135131072
+round 4 rp 1.136136764
+round 4 plain .055656930
+round 5 plain .055655210
+round 5 rp 1.133975520
+round 6 rp 1.135308703
+round 6 plain .055710071
+round 7 plain .056001604
+round 7 rp 1.136819661
+round 8 rp 1.137570419
+round 8 plain .059072719
+round 9 plain .058310400
+round 9 rp 1.146302177
+end 2026-12-19 20:46:34 sober: none, steam: none

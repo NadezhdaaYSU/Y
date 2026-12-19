@@ -272,3 +272,97 @@ fn the_pascal_floor_is_shfl_sync() {
         assert!(assembles(&tool, sm, "5.0", shfl).is_err(), "sm_{sm}: shfl.sync assembles at 5.0");
     }
 }
+
+/// Compiles `source` (written to `name`) for `sm`; returns the output and the
+/// module's path.
+fn compile_source(sm: &str, name: &str, source: &str) -> (std::process::Output, PathBuf) {
+    let dir = pinned::pinned_scratch("target_features_src", sm);
+    let src = dir.join(name);
+    std::fs::write(&src, source).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_Y"))
+        .arg(&src)
+        .args(["--emit-ptx", "--no-autotune"])
+        .current_dir(&dir)
+        .output()
+        .expect("run Y");
+    (out, src.with_extension("ptx"))
+}
+
+fn assemble_module(tool: &Path, sm: u32, module: &str) -> Result<(), String> {
+    let p = std::env::temp_dir().join(format!(
+        "y_target_features_mod_{}_{}.ptx",
+        std::process::id(),
+        SALT.fetch_add(1, Ordering::SeqCst)
+    ));
+    std::fs::write(&p, module).unwrap();
+    let out = Command::new(tool).arg(format!("-arch=sm_{sm}")).arg(&p).args(["-o", "/dev/null"]).output();
+    let _ = std::fs::remove_file(&p);
+    match out {
+        Ok(o) if o.status.success() => Ok(()),
+        Ok(o) => Err(String::from_utf8_lossy(&o.stderr).into_owned()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+const STOPPING_REPRODUCIBLE: &str = "@reproducible
+kernel inc(@min_len(n) X: GlobalMemory<I32>, @min_len(n) Y: GlobalMemory<I32>, n: I32) {
+    let i = global_thread_id();
+    Y[i] = X[i] + 1;
+}
+
+fn main() {}
+";
+
+const NOT_STOPPING: &str = "kernel inc(X: GlobalMemory<I32>, Y: GlobalMemory<I32>, n: I32) {
+    let i = global_thread_id();
+    if i < n {
+        Y[i] = X[i] + 1;
+    }
+}
+
+fn main() {}
+";
+
+/// A kernel that can stop (an integer stop, manual 20.1, or a @reproducible
+/// kernel's checks, 20.12) calls `.noreturn` functions, which ptxas takes
+/// from PTX ISA 6.4 on. sm_70 and sm_75 declared 6.3 and sm_60 to sm_72
+/// less, so from f61383b no kernel that could stop assembled on a GTX 10xx,
+/// a V100 or an RTX 20xx (a T4): ptxas said "Feature '.noreturn' requires
+/// PTX ISA .version 6.4 or later". Such a module now declares 6.4 where the
+/// card's floor is lower; a kernel that cannot stop keeps the floor.
+#[test]
+fn a_kernel_that_can_stop_assembles_on_every_old_target() {
+    let tool = old_arch_ptxas();
+    let ops = std::fs::read_to_string(pinned::repo().join("tests/ptx_integer_ops.ysu")).unwrap();
+    let cases: [(&str, &str, bool); 3] = [
+        ("integer_ops.ysu", ops.as_str(), true),
+        ("stopping_reproducible.ysu", STOPPING_REPRODUCIBLE, true),
+        ("not_stopping.ysu", NOT_STOPPING, false),
+    ];
+    let targets: [(&str, &str); 10] = [
+        ("6.0", "6.0"), ("6.1", "6.0"), ("6.2", "6.0"), ("7.0", "6.3"), ("7.2", "6.2"),
+        ("7.5", "6.3"), ("8.0", "7.0"), ("8.6", "7.1"), ("8.9", "7.8"), ("9.0", "8.0"),
+    ];
+    for (sm, floor) in targets {
+        let arch: u32 = sm.replace('.', "").parse().unwrap();
+        for (name, source, stops) in cases {
+            let (out, ptx) = compile_source(sm, name, source);
+            assert!(out.status.success(), "sm {sm} {name}: {}", String::from_utf8_lossy(&out.stderr));
+            let module = std::fs::read_to_string(&ptx).expect("the module");
+            assert_eq!(module.contains(") .noreturn"), stops, "sm {sm} {name}: a stop is{} expected", if stops { "" } else { " not" });
+            let want = if stops && !ge(floor, "6.4") { "6.4" } else { floor };
+            let declared = module.lines().find_map(|l| l.strip_prefix(".version ")).unwrap_or("");
+            assert_eq!(declared, want, "sm {sm} {name}: declares .version {declared}, not {want}");
+            let Some(tool) = &tool else { continue };
+            if let Err(e) = assemble_module(tool, arch, &module) {
+                panic!("sm {sm} {name}: ptxas rejects it:\n{e}");
+            }
+            // The number is ptxas's: one below, the same module fails on `.noreturn`.
+            if stops && want == "6.4" {
+                let lower = module.replacen(".version 6.4", ".version 6.3", 1);
+                let e = assemble_module(tool, arch, &lower).expect_err("assembled at 6.3");
+                assert!(e.contains(".noreturn"), "sm {sm} {name}: at 6.3 ptxas failed for another reason:\n{e}");
+            }
+        }
+    }
+}

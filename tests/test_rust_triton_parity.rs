@@ -45,6 +45,7 @@ fn test_rust_ptx_block_cdiv_and_arange_emission() {
                 },
                 tile: None,
                 launch_bounds: None,
+                reproducible: None,
                 span: Span { line: 1, col: 1 },
             })
         ],

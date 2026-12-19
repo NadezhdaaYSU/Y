@@ -745,6 +745,28 @@ fn write_attention_certificate(head_dim: usize, seq_len: usize) {
 
 fn main() {
     let args: Vec<String> = env::args().collect();
+    // Run records (manual 20.12): the GPU launch child, then `--record` and
+    // `--rerun`, which run the program in child processes of this binary.
+    if args.get(1).map(String::as_str) == Some(y::run_record::LAUNCH_CHILD) {
+        let Some(spec) = args.get(2) else { exit(4) };
+        exit(y::run_record::launch_child_main(spec));
+    }
+    if args.iter().any(|a| a.starts_with("--record=") || a == "--rerun" || a.starts_with("--rerun=")) {
+        exit(y::run_record::main(&args));
+    }
+    // `--record`'s `--jit` child: the compiler prints nothing on standard
+    // output until the program runs, so that holds the program's output.
+    let mut record_child_quiet = if env::var(y::run_record::CHILD_ENV).as_deref() == Ok("jit") {
+        match y::run_record::QuietStdout::begin() {
+            Some(q) => Some(q),
+            None => {
+                eprintln!("Y: cannot hold back standard output for --record");
+                exit(1);
+            }
+        }
+    } else {
+        None
+    };
     let jit_mode = args.iter().any(|a| a == "--jit" || a == "--target=jit");
     if jit_mode {
         if let Some(flag) = args.iter().find(|a| {
@@ -1457,6 +1479,13 @@ fn main() {
             jit.compile_duration().as_secs_f64() * 1000.0
         );
         log_step!("4/4", "Running main...");
+        if let Some(q) = record_child_quiet.take() {
+            if !q.end() {
+                eprintln!("Y: cannot give standard output back for --record");
+                exit(1);
+            }
+            eprintln!("{}", y::run_record::CHILD_RUNNING);
+        }
         let status = match unsafe { jit.run_main() } {
             Ok(status) => status,
             Err(e) => {
@@ -1638,6 +1667,10 @@ fn main() {
             }
             if let Some(site) = y::error_bound::first_use(&ast) {
                 log_error!("{}", y::error_bound::backend_refusal(flag, &site));
+                exit(1);
+            }
+            if let Some(site) = y::reproducible::first_use(&ast) {
+                log_error!("{}", y::reproducible::backend_refusal(flag, &site));
                 exit(1);
             }
         }

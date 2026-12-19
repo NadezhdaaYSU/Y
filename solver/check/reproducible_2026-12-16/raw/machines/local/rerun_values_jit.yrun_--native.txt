@@ -1,0 +1,8 @@
+Y: rerun of values_jit.yrun
+   recorded 2026-12-19T17:47:20Z: `main` under the JIT at -O3 on AMD Ryzen 9 9950X 16-Core Processor
+   now: `main` natively at -O2 on AMD Ryzen 9 9950X 16-Core Processor
+   what differs in what ran it:
+     backend jit -> native
+     -O3 -> -O2
+     clang: (not recorded) -> clang version 23.1.5
+   result: the same bits (exit 0, 12633036 bytes of output, sha256 6b22f2077961323e)

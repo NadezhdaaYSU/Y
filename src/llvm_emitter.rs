@@ -354,6 +354,19 @@ pub struct LlvmEmitter {
     defined_functions: Vec<String>,
     /// Whether we are currently inside a @ptx_emit function
     in_ptx_emit: bool,
+    /// Inside a `@reproducible` function (`crate::reproducible`): a float
+    /// literal beside a float operand takes that operand's type, and a NaN
+    /// that leaves the function is the one quiet NaN.
+    in_reproducible: bool,
+    /// A `@reproducible` function using floats was emitted: its
+    /// floating-point environment check is needed.
+    needs_reproducible: bool,
+    /// The module's `@reproducible` functions (as emitted: `main` is
+    /// `ysu_main`), which `@reproducible` code may call.
+    reproducible_fns: std::collections::HashSet<String>,
+    /// The @reproducible functions emitted as a checking entry and an
+    /// unchecked body `NAME.rp` (`emit_function`), by symbol.
+    rp_split: std::collections::HashSet<String>,
     /// Stack of labels to jump to for break statements
     loop_exit_stack: Vec<String>,
     /// Set when a kernel was replaced by the packed AVX-512 GEMM, so the
@@ -842,6 +855,34 @@ entry:
 }
 ";
 
+/// The floating-point environment check of `@reproducible` functions that
+/// use floats (`__y_eb_check_fpenv`'s test, its own message).
+const RP_HELPERS: &str = "
+define internal void @__y_rp_check_fpenv(i32 %line) alwaysinline #0 {
+entry:
+  %m = alloca i32, align 4
+  call void @llvm.x86.sse.stmxcsr(ptr %m)
+  %v = load volatile i32, ptr %m, align 4
+  %b = and i32 %v, 57408
+  %bad = icmp ne i32 %b, 0
+  br i1 %bad, label %stop, label %ok
+stop:
+  call void @__y_rp_fpenv_stop(i32 %line, i32 %v)
+  unreachable
+ok:
+  ret void
+}
+
+define internal void @__y_rp_fpenv_stop(i32 %line, i32 %m) cold noreturn noinline {
+entry:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_rp_fpenv, i32 %line, i32 %m)
+  call void @exit(i32 1)
+  unreachable
+}
+";
+
+const RP_FPENV_MESSAGE: &str = "Y: line %d: the CPU's floating-point control register (MXCSR %#x) flushes subnormal numbers to zero or rounds other than to nearest, so a @reproducible result could differ from another machine's\n";
+
 const EB_FPENV_MESSAGE: &str = "Y: line %d: the CPU's floating-point control register (MXCSR %#x) flushes subnormal numbers to zero or rounds other than to nearest, so the proved @error_bound would not hold\n";
 
 const EB_BOUNDS_MESSAGE: &str = "Y: line %d: argument %d is outside its parameter's @bounds, or is NaN, where the @error_bound is not proved\n";
@@ -1075,6 +1116,10 @@ impl LlvmEmitter {
             called_functions: Vec::new(),
             defined_functions: Vec::new(),
             in_ptx_emit: false,
+            in_reproducible: false,
+            needs_reproducible: false,
+            reproducible_fns: std::collections::HashSet::new(),
+            rp_split: std::collections::HashSet::new(),
             loop_exit_stack: Vec::new(),
             needs_gemm_module: false,
             needs_exact_gemm_module: None,
@@ -1778,6 +1823,16 @@ impl LlvmEmitter {
         if let Some(ty) = self.unsigned_beside_literal(op, left, right, l_ty, r_ty) {
             return ty;
         }
+        // In a `@reproducible` function a float literal beside an F32
+        // operand is an F32 (its nearest value, by `fptrunc`), and the
+        // operation is an F32 one, as on the GPU; otherwise the literal is an
+        // F64 and the operation would run in F64 and round once at the end.
+        if self.in_reproducible {
+            let lit = |e: &Expr| crate::reproducible::is_float_literal(e);
+            if (lit(left) && r_ty == "float") || (lit(right) && l_ty == "float") {
+                return "float".into();
+            }
+        }
         Self::common_operand_type(l_ty, r_ty)
     }
 
@@ -2308,6 +2363,29 @@ impl LlvmEmitter {
         for site in crate::ast::cache_policy_sites(prog) {
             self.emit_errors
                 .push(crate::ast::cache_policy_refusal("LLVM backend", &site));
+        }
+        // `@reproducible`: what such code may contain (`crate::reproducible`);
+        // a kernel with it runs on the GPU only.
+        self.emit_errors.extend(crate::reproducible::check(prog));
+        for (name, f) in crate::reproducible::functions(prog) {
+            let symbol = if name == "main" { "ysu_main".to_string() } else { name };
+            // Under -g each function keeps one definition, so the debug
+            // information describes the function as written.
+            if crate::reproducible::uses_floats(&f) && self.debug.is_none() {
+                self.rp_split.insert(symbol.clone());
+            }
+            self.reproducible_fns.insert(symbol);
+        }
+        for item in &prog.items {
+            if let Item::Kernel(k) = item {
+                if k.reproducible.is_some() {
+                    self.emit_errors.push(format!(
+                        "Line {}: kernel `{}` is @reproducible; it runs on the GPU (--emit-ptx), and the LLVM \
+                         backend does not compile @reproducible kernels. Keep host code and kernels in separate files.",
+                        k.span.line, k.name
+                    ));
+                }
+            }
         }
 
         // Phase 0: Collect struct layouts and function signatures
@@ -2962,6 +3040,19 @@ impl LlvmEmitter {
                 self.output.push_str("declare void @llvm.x86.sse.stmxcsr(ptr)\n");
             }
             self.output.push_str(EB_HELPERS);
+        }
+        if self.needs_reproducible {
+            writeln!(
+                self.output,
+                "@.y_rp_fpenv = private unnamed_addr constant [{} x i8] c\"{}\\00\"",
+                RP_FPENV_MESSAGE.len() + 1,
+                crate::cpu_gemm::llvm_escape(RP_FPENV_MESSAGE)
+            )
+            .unwrap();
+            if !self.output.contains("declare void @llvm.x86.sse.stmxcsr(") {
+                self.output.push_str("declare void @llvm.x86.sse.stmxcsr(ptr)\n");
+            }
+            self.output.push_str(RP_HELPERS);
         }
         if self.needs_fflush && !self.output.contains("declare i32 @fflush(") {
             self.wln("declare i32 @fflush(ptr)");
@@ -4264,6 +4355,8 @@ impl LlvmEmitter {
         self.runtime_vector_sizes = self.prove_runtime_vector_sizes(f);
         let prev_ptx = self.in_ptx_emit;
         self.in_ptx_emit = f.is_ptx_emit;
+        let prev_reproducible = self.in_reproducible;
+        self.in_reproducible = source.reproducible.is_some() && self.current_impl_target.is_none();
 
         let ret_type = match &f.ret_ty {
             Some(ty) => self.emit_type(ty),
@@ -4360,10 +4453,40 @@ impl LlvmEmitter {
         let elems_param = f.params.iter().any(|p| p.vec_facts.as_ref().is_some_and(|v| v.elems.is_some()));
         let linkage = if (self.local_linkage || elems_param) && func_name != "ysu_main" { "internal " } else { "" };
         let fn_start = self.output.len();
+        // A @reproducible function that computes with floats checks MXCSR
+        // where it is entered from outside @reproducible code, and only
+        // there: `NAME` checks and calls the body, `NAME.rp`, which the
+        // @reproducible callers call directly. Nothing @reproducible code
+        // runs changes MXCSR, so a check inside it finds what its caller's
+        // did, and costs a `stmxcsr` per call (a loop of small @reproducible
+        // functions ran 20 times slower with one in each).
+        let split = self.in_reproducible
+            && crate::reproducible::uses_floats(source)
+            && self.rp_split.contains(&func_name);
+        let body_name = if split {
+            self.needs_reproducible = true;
+            let args = params.join(", ");
+            writeln!(&mut self.output, "define {}{} @{}({}) #0 {{", linkage, ret_type, func_name, params_str).unwrap();
+            self.wln("entry:");
+            writeln!(&mut self.output, "  call void @__y_rp_check_fpenv(i32 {})", f.span.line).unwrap();
+            if ret_type == "void" {
+                writeln!(&mut self.output, "  call void @{}.rp({})", func_name, args).unwrap();
+                self.wln("  ret void");
+            } else {
+                writeln!(&mut self.output, "  %r = call {} @{}.rp({})", ret_type, func_name, args).unwrap();
+                writeln!(&mut self.output, "  ret {} %r", ret_type).unwrap();
+            }
+            self.wln("}");
+            self.wln("");
+            format!("{func_name}.rp")
+        } else {
+            func_name.clone()
+        };
+        let body_linkage = if split { "internal " } else { linkage };
         writeln!(
             &mut self.output,
             "define {}{} @{}({}) #0 {{",
-            linkage, ret_type, func_name, params_str
+            body_linkage, ret_type, body_name, params_str
         )
         .unwrap();
         self.wln("entry:");
@@ -4385,6 +4508,12 @@ impl LlvmEmitter {
 
         self.emit_param_fact_checks(f, &func_name, !linkage.is_empty());
         self.emit_error_bound_entry(source);
+        if self.in_reproducible && crate::reproducible::uses_floats(source) && !split {
+            // The rounding the backends agree on is to nearest, with
+            // subnormal numbers kept: MXCSR is read on entry.
+            self.needs_reproducible = true;
+            writeln!(&mut self.output, "  call void @__y_rp_check_fpenv(i32 {})", f.span.line).unwrap();
+        }
 
         let iv_entry = self.output.len();
         self.emit_block_body(&f.body, &ret_type);
@@ -4413,6 +4542,9 @@ impl LlvmEmitter {
                 self.wln("  ret i64 0");
             } else if ret_type.starts_with('%') {
                 writeln!(&mut self.output, "  ret {} zeroinitializer", ret_type).unwrap();
+            } else if matches!(ret_type.as_str(), "float" | "double" | "half" | "bfloat") {
+                // `ret float 0` is not LLVM: a float constant has a point.
+                writeln!(&mut self.output, "  ret {} 0.0", ret_type).unwrap();
             } else {
                 writeln!(&mut self.output, "  ret {} 0", ret_type).unwrap();
             }
@@ -4423,6 +4555,13 @@ impl LlvmEmitter {
         self.wln("");
         self.iv_finish_function(iv_entry, f.span.line);
         self.in_ptx_emit = prev_ptx;
+        if self.in_reproducible {
+            let text = self.output[fn_start..].to_string();
+            if let Err(e) = crate::reproducible::check_llvm(&f.name, &text, &self.reproducible_fns) {
+                self.emit_errors.push(e);
+            }
+        }
+        self.in_reproducible = prev_reproducible;
         if source.error_bound.is_some() && self.current_impl_target.is_none() {
             let text = self.output[fn_start..].to_string();
             match crate::error_bound::check(source, crate::error_bound::Backend::Llvm, &text) {
@@ -6014,7 +6153,10 @@ representation, and whether that is lossless depends on the expression.",
                     let val = self.emit_expr(e, None, None);
                     let val_ty = self.infer_type(e);
                     let src_unsigned = self.expr_is_unsigned(e);
-                    let coerced = self.emit_coerce_from(&val, &val_ty, ret_type, src_unsigned);
+                    let mut coerced = self.emit_coerce_from(&val, &val_ty, ret_type, src_unsigned);
+                    if self.in_reproducible && (ret_type == "float" || ret_type == "double") {
+                        coerced = self.emit_canonical_nan(&coerced, ret_type);
+                    }
                     writeln!(&mut self.output, "  ret {} {}", ret_type, coerced).unwrap();
                 } else {
                     if ret_type == "void" {
@@ -6987,9 +7129,33 @@ representation, and whether that is lossless depends on the expression.",
             return if tk == 'f' { "0.0".into() } else { "0".into() };
         }
         let v = self.emit_expr(&args[0], None, Some(fty.to_string()));
+        let v = if self.in_reproducible && fk == 'f' { self.emit_canonical_nan(&v, fty) } else { v };
         let tmp = self.fresh_tmp();
         writeln!(&mut self.output, "  {} = bitcast {} {} to {}", tmp, fty, v, tty).unwrap();
         tmp
+    }
+
+    /// `v` (a `float` or `double`) with any NaN replaced by the one quiet
+    /// NaN every backend writes in `@reproducible` code. On the bits, so no
+    /// floating-point rule lets LLVM keep the old NaN: a NaN is an exponent
+    /// of all ones and a fraction that is not 0.
+    fn emit_canonical_nan(&mut self, v: &str, ty: &str) -> String {
+        let (ity, mag, inf, nan) = if ty == "float" {
+            ("i32", "2147483647", "2139095040", "2143289344")
+        } else {
+            ("i64", "9223372036854775807", "9218868437227405312", "9221120237041090560")
+        };
+        let bits = self.fresh_tmp();
+        writeln!(&mut self.output, "  {bits} = bitcast {ty} {v} to {ity}").unwrap();
+        let abs = self.fresh_tmp();
+        writeln!(&mut self.output, "  {abs} = and {ity} {bits}, {mag}").unwrap();
+        let is_nan = self.fresh_tmp();
+        writeln!(&mut self.output, "  {is_nan} = icmp ugt {ity} {abs}, {inf}").unwrap();
+        let sel = self.fresh_tmp();
+        writeln!(&mut self.output, "  {sel} = select i1 {is_nan}, {ity} {nan}, {ity} {bits}").unwrap();
+        let out = self.fresh_tmp();
+        writeln!(&mut self.output, "  {out} = bitcast {ity} {sel} to {ty}").unwrap();
+        out
     }
 
     /// `dp4a` / `dp2a_lo` / `dp2a_hi` (`intrinsics::integer_dot`): what PTX's
@@ -7746,13 +7912,19 @@ representation, and whether that is lossless depends on the expression.",
                     }
                 };
                 let tmp = self.fresh_tmp();
+                // @reproducible code calls a split function's body.
+                let callee = if self.in_reproducible && self.rp_split.contains(&func_name) {
+                    format!("{func_name}.rp")
+                } else {
+                    func_name.clone()
+                };
                 if ret_ty.starts_with('%') {
                     writeln!(
                         &mut self.output,
                         "  {} = call {} @{}({})",
                         tmp,
                         ret_ty,
-                        func_name,
+                        callee,
                         arg_strs.join(", ")
                     )
                     .unwrap();
@@ -7761,7 +7933,7 @@ representation, and whether that is lossless depends on the expression.",
                     writeln!(
                         &mut self.output,
                         "  call void @{}({})",
-                        func_name,
+                        callee,
                         arg_strs.join(", ")
                     )
                     .unwrap();
@@ -7772,7 +7944,7 @@ representation, and whether that is lossless depends on the expression.",
                         "  {} = call {} @{}({})",
                         tmp,
                         ret_ty,
-                        func_name,
+                        callee,
                         arg_strs.join(", ")
                     )
                     .unwrap();

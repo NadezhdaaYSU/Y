@@ -2837,6 +2837,44 @@ fn main() -> I32 {
 }
 ```
 
+### Example 25: A Run Anyone Can Check
+
+A thousand steps of a spring, with `@reproducible` (§20.12): each float
+operation rounds once to nearest in `F64`, so the final position is the
+same bits natively, under `--jit`, at every `-O`, and in a kernel that
+calls `advance`. The program prints those bits as an integer,
+-4617663839451610101 (the position -0.8363285461820181; Python's floats,
+which round the same way, give the same bits).
+
+```ysu
+@reproducible
+fn advance(x: F64, v: F64) -> F64 {
+    return x + 0.01 * v;
+}
+
+@reproducible
+fn main() -> I32 {
+    let mut x: F64 = 1.0;
+    let mut v: F64 = 0.0;
+    @invariant(k >= 0)
+    for k in 0..1000 {
+        v = v - 0.01 * x;
+        x = advance(x, v);
+    }
+    print_int(f64_to_bits(x) as I64);
+    println("");
+    return 0;
+}
+```
+
+```sh
+Y sim.ysu --record=sim.yrun          # runs it, writes the record
+Y --rerun sim.yrun --jit             # on any machine: exit 0, "the same bits"
+```
+
+The record holds the SHA-256 of `sim.ysu`, of the compiler and of the
+output; send it with the program, and anyone can rerun it.
+
 ---
 
 ## 11. Hardware-Sentient Dual-Accelerator Co-Processing Pipeline
@@ -5462,6 +5500,235 @@ product's error term includes 0); `ptxas` likewise.
   most 2.43x) and Y on 26, in a median 5.5 s. On 682,178 sampled points
   of the 34 binary64 benchmarks, evaluated exactly, no error was above
   Y's bound on either backend (at most 0.74 of it).
+
+### 20.12 The same bits everywhere: `@reproducible` and run records
+
+`@reproducible` on a function or a kernel says that its result is the same
+bits on every backend that compiles it, on every GPU, for every launch
+shape and in every run. The compiler accepts only what it can make so, and
+refuses anything else by name; what it cannot decide at compile time it
+checks when the program runs, and stops the program rather than give a
+result that could differ.
+
+```ysu
+@reproducible
+fn advance(x: F64, v: F64) -> F64 {
+    return x + 0.01 * v;
+}
+
+@reproducible
+kernel scale(@min_len(n) X: GlobalMemory<F32>, @min_len(n) Y: GlobalMemory<F32>, n: I32) {
+    let i = global_thread_id();
+    if i < n {
+        Y[i] = X[i] * 0.5 + 1.0;
+    }
+}
+```
+
+A run of a program whose `main` is `@reproducible`, or of one
+`@reproducible` kernel, can be recorded (`--record`) and run again on
+another machine (`--rerun`), which says whether the result is the same
+bits. Example 25 (chapter 10) is a complete program.
+
+**Backends.** The LLVM backend (native, `--emit-llvm`, `--jit`) and the PTX
+backend (`--emit-ptx`, and each `@reproducible` function a kernel calls,
+inlined) compile `@reproducible` code to the same bits. `--emit-cpu`,
+`--emit-native`, `--target=r1cs`, `--emit-zk-ptx`, `--emit-coprocessor` and
+the C API's `y_interpret_kernel` refuse it, naming the function or kernel.
+
+**What it may contain.** A short list; anything else is refused, naming it:
+
+- integers of the eight types, computed by the rule of §20.1 (every backend
+  follows it; a division by zero, a signed least value divided by -1 and an
+  out-of-range shift stop the program on each);
+- `F32` and `F64` with `+ - * /`, unary `-`, comparisons and `as`;
+- `Bool`, `&&`, `||`, `!`, `if`, `while`, `for` (counting in `I32` or `I64`,
+  with a literal step), `break`, `return`, `@safe` blocks, `let` and
+  assignment;
+- calls of other `@reproducible` functions (not of itself, directly or
+  through others), `print_int`, `println` of a string, and `f32_to_bits`,
+  `f64_to_bits`, `f32_from_bits`, `f64_from_bits`;
+- in a kernel: `global_thread_id()`, buffers (`GlobalMemory<T>` parameters,
+  each with `@min_len`), and one exact grid sum (`@ZeroDrift` and
+  `drift_add_to`, below).
+
+Refused, each with its reason: the math library (`sqrt`, `exp`, `sin`, ...:
+each backend computes it with its own library or an approximate
+instruction), `min`, `max` and `abs` (write them with `if`, so every backend
+compares alike), atomics and the other `drift_` calls (the threads' order
+changes from run to run), shuffles, barriers and shared memory (a result
+would depend on the launch shape), the block and grid built-ins
+(`thread_idx_x`, `block_idx_x`, `block_dim_x`, ...), printing in code a
+kernel runs (threads print in an order that changes), fixed-point and
+vector types, local arrays, strings other than `println`'s, `chisel`
+blocks, and recursion.
+
+**Floats.** Each operation rounds once, to nearest, in its operands' type.
+A float literal beside a float operand takes that operand's type: the
+literal is the `F64` nearest its decimal, as everywhere in Y, and beside an
+`F32` that `F64`'s nearest `F32`. For a literal of more than 17 digits just
+beside a point halfway between two `F32` values, this is not the `F32`
+nearest the decimal: `x * 1.00000005960464477539062500000000000001`
+multiplies by 1.0 (the decimal's `F64` is exactly 1 + 2^-24, and the tie
+goes to the even `F32`), not by 1 + 2^-23, on every backend. Inside a
+`@reproducible` function the backends emit exactly that:
+
+- LLVM: an `F32` operation beside a literal stays in `F32` (outside
+  `@reproducible` it runs in `F64`, §20.11). A function that computes with
+  floats checks, when it is entered from outside `@reproducible` code (from
+  C, from a function without `@reproducible`, or as `main`), that MXCSR
+  rounds to nearest and does not flush subnormals to zero, and otherwise
+  stops: `Y: line 2: the CPU's floating-point control register (MXCSR
+  0x9f80) flushes subnormal numbers to zero or rounds other than to
+  nearest, so a @reproducible result could differ from another machine's`.
+  A call from one `@reproducible` function to another does not check again
+  (nothing `@reproducible` code runs changes MXCSR): the function is
+  emitted as an entry, `f`, that checks and calls its body, `f.rp`, which
+  `@reproducible` callers call directly. Under `-g` each function is one
+  definition that checks on entry.
+- PTX: `add.rn`, `sub.rn`, `mul.rn` and `div.rn` (no `div.approx.f32`), and
+  `a * b + c` stays a multiply and an add (`.rn` operations are never fused
+  by `ptxas`).
+
+A NaN that leaves a `@reproducible` function (its return value, a store to
+a buffer, `f32_to_bits` or `f64_to_bits`) is the one quiet NaN `0x7FC00000`
+or `0x7FF8000000000000` on every backend; the program keeps running. (A CPU
+makes a NaN with the sign bit set, a GPU without, and payloads differ.) A
+float converted to an integer saturates on every backend: above the type's
+largest value it gives the largest, below the least the least, and NaN
+gives 0 (`3e9 as I32` is 2147483647, `-1.0 as U32` is 0).
+
+A float `!=` is true when either side is a NaN, in every kernel as on the
+CPU (PTX `setp.neu`; it was `setp.ne`, which made `x != x` false for a NaN).
+
+**Kernels.** A kernel's result is the elements it writes. Each thread knows
+its position only through `global_thread_id()`. A buffer the kernel writes
+is written and read only at `i`, a `let i = global_thread_id();` (an `I32`)
+that is never assigned; a buffer it only reads is read at any index. So no
+element depends on another thread or on how the launch was divided into
+blocks. Every buffer needs `@min_len(n)` (a literal or an integer
+parameter). When the kernel starts it checks, and stops the launch with a
+message if a check fails:
+
+- the launch is one-dimensional (`y` and `z` of the block and the grid are
+  1) with at most 2^31 threads: `Y: line 2: a @reproducible kernel takes a
+  one-dimensional launch (y and z of the block and the grid 1) of at most
+  2147483648 threads`;
+- each `@min_len` that is a parameter is 0 to 2^48;
+- no buffer the kernel writes shares memory with another buffer, over
+  their `@min_len` elements: ``Y: line 2: buffers `X` and `Y` share memory;
+  a @reproducible kernel takes buffers that do not``.
+
+These checks give the same answer in every thread, so the first thread of
+the first block prints the message and stops, and every other thread
+leaves before the body, writing nothing. Every index is then checked
+against its buffer's `@min_len` (``Y: line 4: index 100 of `Y` is outside 0
+to 99``). A kernel stop ends the launch with `CUDA_ERROR_ASSERT` (710).
+
+**Exact grid sums.** In a `@reproducible` kernel, `drift_add_to(ACC, OUT,
+acc)` (§9.6) adds every thread's partial of a `@ZeroDrift` accumulator into
+one exact total, so the total is the same bits for every launch shape. Here
+the accumulator's `@bounds` bound the total of the grid, and its
+representation is chosen by a fixed rule (the narrowest that holds the
+`@bounds`), not by this machine's measured costs, which another GPU could
+order differently. A total outside the `@bounds` stops the launch at the
+`drift_add_to` line, and a NaN term or a term the representation cannot
+hold (for `F32` terms, Q32.32: 2^31 or more) at the line that adds it
+(`Y: line 8: a value added to a @ZeroDrift accumulator, or its total, is
+outside the accumulator's @bounds or is not a number`). A term outside the
+`@bounds` is summed exactly when the total is inside them. An accumulator
+that was not zero stops it too (``Y: line 10: drift_add_to's accumulator
+was not zero when the kernel started``). In other kernels these stay a
+`trap`.
+
+**The emitted code is read back.** After it emits a `@reproducible`
+function or kernel, the compiler reads the LLVM function or the PTX back
+and refuses the program if it holds an instruction whose result could
+differ between machines: a fast-math flag, `fma`, `frem`, a call of
+anything but Y's own helpers, inline assembly, an atomic (LLVM); `.approx`,
+`.ftz`, `.sat`, `.full`, `fma`, float `mad`, `sqrt` and the other special
+functions, float atomics, shared or local memory, a `trap`, a call of
+anything but Y's stops, or a special register that changes from run to run
+(`%clock`, `%globaltimer`, `%smid`, `%laneid`, ...) (PTX). Such a refusal
+says it is a fault of the compiler, not of the program.
+
+**Run records.**
+
+```sh
+Y prog.ysu --record=run.yrun [--jit] [-O0|-O1|-O2|-O3] [-I DIR]
+Y prog.ysu --record=run.yrun --kernel=NAME --grid=G --block=B --arg=A ... [-I DIR]
+Y --rerun run.yrun [--jit|--native] [-O0|-O1|-O2|-O3] [--grid=G] [--block=B]
+```
+
+`--record` runs `main` (which must be `@reproducible`) natively or under
+`--jit`, or one `@reproducible` kernel on the GPU, with one `--arg` per
+parameter in order: a buffer is a file whose bytes are its elements, or
+`zeros:N`; a scalar is a number. `drift_add_to`'s accumulator is given as
+`zeros:3`. It then writes the record, a JSON file whose first field is
+`"format": "yrun 1"`: the SHA-256 of every source file (the program and
+each file it imports) and input file, the compiler's version, commit,
+whether its sources differed from that commit, and the SHA-256 of its
+binary; the backend and its options; the machine (CPU, OS, C library,
+clang or LLVM, GPU name, compute capability, driver); the SHA-256 of the
+compiled code; and the SHA-256 of what the run gave: the standard output,
+its length and the exit status, or each buffer the kernel writes, or the
+stop that ended it. Every path is relative to the record's folder; the
+record holds no host name, user name, absolute path or GPU serial number
+or UUID.
+
+```
+$ Y sim.ysu --record=sim.yrun
+Y: recorded `main` natively at -O2 on AMD Ryzen 9 9950X 16-Core Processor in sim.yrun
+   result: exit 0, 21 bytes of output, sha256 91317ada7266137e
+$ Y --rerun sim.yrun --jit
+Y: rerun of sim.yrun
+   recorded 2026-12-19T16:05:55Z: `main` natively at -O2 on AMD Ryzen 9 9950X 16-Core Processor
+   now: `main` under the JIT at -O3 on AMD Ryzen 9 9950X 16-Core Processor
+   what differs in what ran it:
+     backend native -> jit
+     -O2 -> -O3
+     llvm: (not recorded) -> 23.1.5
+     clang: clang version 23.1.5 -> (not recorded)
+   result: the same bits (exit 0, 21 bytes of output, sha256 91317ada7266137e)
+```
+
+"What differs" lists each fact about the compiler and the machine that
+changed, and one recorded then and not now (the JIT uses no clang; a
+sandboxed machine may hide its GPU driver) as `-> (not recorded)`.
+
+`--rerun` checks that every source and input file has the recorded
+SHA-256 (and refuses to run otherwise, naming the file), runs the program
+again, by default as recorded, and compares. It exits 0 when the result is
+the same bits, 2 when it differs (and says which part: the output, the
+exit status, which buffer, or a stop), and 1 when it could not run. A
+rerun may change the backend (`--jit`, `--native`), the optimization level
+and, for a kernel, the launch shape: every one of these must give the same
+bits. The program runs in a child process of the compiler, so a stop ends
+only the child, and the compiler's messages never mix with the program's
+output.
+
+**What is not covered.** A record names the compiler that made it; a rerun
+with another compiler build says so in "what differs" and still compares
+the bits, but the rules above are what one compiler guarantees, and a
+different build may emit different code. Only x86-64 CPUs and NVIDIA GPUs
+are backends. Input and output other than
+`print_int`, `println` and the exit status (files, the clock, the
+environment) are not part of `@reproducible` code.
+
+**Measured** (record `solver/check/reproducible_2026-12-16/`), on an AMD
+Ryzen 9 9950X and an RTX 4070 Ti SUPER: nine float functions over 2,000
+inputs that reach NaN, infinite and subnormal results give the bits of an
+independent Python oracle natively at `-O0` to `-O3`, under the JIT and on
+the GPU at three launch shapes; seven recorded programs rerun with the
+same bits on the other backend, at other optimization levels and at block
+sizes 1, 33, 128 and 1,024, here and on two other machines (a Tesla T4
+with an Intel Xeon, and an H100; other drivers, clang and glibc). The
+programs without `@reproducible` also gave the same bits on all three, so
+these machines do not show plain code changing. A loop of small `@reproducible` host functions
+takes 1.34 times as long as the same code without the attribute. On the
+GPU, with the data in the 48 MB L2 cache, kernels take 1.05 to 1.46 times
+as long (`div.rn` and an unfused multiply and add); with the data in
+memory, 1.00 to 1.03 times.
 
 ---
 

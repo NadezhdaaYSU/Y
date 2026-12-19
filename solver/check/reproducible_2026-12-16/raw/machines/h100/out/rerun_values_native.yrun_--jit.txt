@@ -1,0 +1,11 @@
+Y: rerun of values_native.yrun
+   recorded 2026-12-19T17:47:19Z: `main` natively at -O2 on AMD Ryzen 9 9950X 16-Core Processor
+   now: `main` under the JIT at -O3 on unknown
+   what differs in what ran it:
+     backend native -> jit
+     -O2 -> -O3
+     cpu: AMD Ryzen 9 9950X 16-Core Processor -> unknown
+     os: Linux 7.3.6-2-cachyos -> Linux 4.19.0-gvisor
+     glibc: 2.44 -> 2.41
+     llvm: (not recorded) -> 21.1.8
+   result: the same bits (exit 0, 12633036 bytes of output, sha256 6b22f2077961323e)

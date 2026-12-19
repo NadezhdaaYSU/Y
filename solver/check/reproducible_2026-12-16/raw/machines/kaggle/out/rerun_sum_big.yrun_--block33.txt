@@ -1,0 +1,13 @@
+Y: rerun of sum_big.yrun
+   recorded 2026-12-19T17:47:21Z: kernel `total` with grid 3907 and block 256 on NVIDIA GeForce RTX 4070 Ti SUPER (compute capability 8.9)
+   now: kernel `total` with grid 30309 and block 33 on Tesla T4 (compute capability 7.5)
+   what differs in what ran it:
+     grid 3907 block 256 -> grid 30309 block 33
+     cpu: AMD Ryzen 9 9950X 16-Core Processor -> Intel(R) Xeon(R) CPU @ 2.00GHz
+     os: Linux 7.3.6-2-cachyos -> Linux 6.18.55+
+     glibc: 2.44 -> 2.39
+     gpu: NVIDIA GeForce RTX 4070 Ti SUPER -> Tesla T4
+     compute_capability: 8.9 -> 7.5
+     cuda_driver: 13.5 -> 13.0
+     nvidia_driver: 620.73.04 (open kernel module) -> 580.178.04 (open kernel module)
+   result: the same bits (ACC 24 bytes sha256 9d908ecfb6b256de; OUT 4 bytes sha256 1978eabe395f40b5)

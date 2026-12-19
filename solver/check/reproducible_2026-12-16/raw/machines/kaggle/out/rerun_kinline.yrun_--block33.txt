@@ -1,0 +1,13 @@
+Y: rerun of kinline.yrun
+   recorded 2026-12-19T17:47:20Z: kernel `inline_values` with grid 782 and block 256 on NVIDIA GeForce RTX 4070 Ti SUPER (compute capability 8.9)
+   now: kernel `inline_values` with grid 6067 and block 33 on Tesla T4 (compute capability 7.5)
+   what differs in what ran it:
+     grid 782 block 256 -> grid 6067 block 33
+     cpu: AMD Ryzen 9 9950X 16-Core Processor -> Intel(R) Xeon(R) CPU @ 2.00GHz
+     os: Linux 7.3.6-2-cachyos -> Linux 6.18.55+
+     glibc: 2.44 -> 2.39
+     gpu: NVIDIA GeForce RTX 4070 Ti SUPER -> Tesla T4
+     compute_capability: 8.9 -> 7.5
+     cuda_driver: 13.5 -> 13.0
+     nvidia_driver: 620.73.04 (open kernel module) -> 580.178.04 (open kernel module)
+   result: the same bits (P32 800000 bytes sha256 705d9a2620f6da5b; Q32 800000 bytes sha256 0e430081a8aa9e1a; H32 800000 bytes sha256 c82c78c1a0daab66; C32 800000 bytes sha256 b1d04be730e7d108; M32 800000 bytes sha256 1bf624099a621745; P64 1600000 bytes sha256 a63f9a4fdebab94c; Q64 1600000 bytes sha256 ec19b4975e4c40ab; H64 1600000 bytes sha256 f0ac7f6f6e071731; C64 1600000 bytes sha256 b4e489a47d378bbc)

@@ -1,0 +1,1361 @@
+[
+ {
+  "id": "RP1",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: thread_idx_x is no longer named as launch-shape dependent (still refused as unknown)",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 45.8
+ },
+ {
+  "id": "RP2",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a buffer the kernel writes may be indexed by anything",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.9
+ },
+ {
+  "id": "RP3",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a thread index, loop variable or @min_len parameter may be assigned",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.8
+ },
+ {
+  "id": "RP4",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: recursion is not refused",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.6
+ },
+ {
+  "id": "RP5",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a drift_add_to buffer may also be stored to",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.2
+ },
+ {
+  "id": "RP6",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a buffer the kernel writes may be read at another thread's index",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.4
+ },
+ {
+  "id": "RP7",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a float literal on its own is taken as an F64",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.3
+ },
+ {
+  "id": "RP8",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a function a kernel calls may print",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.8
+ },
+ {
+  "id": "RP10",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: an F32 and an F64 in one operation are accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.5
+ },
+ {
+  "id": "RP11",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: an integer and a float in one operation are accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.3
+ },
+ {
+  "id": "RP12",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: @min_len up to 2^62 (a length times 8 overflows)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.0
+ },
+ {
+  "id": "RP13",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a thread index may be held in any integer type",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 46.5
+ },
+ {
+  "id": "RP14",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: @reproducible inside a module is not refused",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 49.1
+ },
+ {
+  "id": "RP15",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: any literal @min_len is accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.4
+ },
+ {
+  "id": "RP16",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a loop may count in any integer type",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 44.6
+ },
+ {
+  "id": "RL1",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "LLVM reader: fast, contract, reassoc and afn pass",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "the_llvm_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.1
+ },
+ {
+  "id": "RL2",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "LLVM reader: any callee passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "the_llvm_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.4
+ },
+ {
+  "id": "RL3",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "LLVM reader: frem and atomicrmw pass",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "the_llvm_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.5
+ },
+ {
+  "id": "RL4",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "LLVM reader: inline assembly passes",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 43.8
+ },
+ {
+  "id": "RQ1",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "PTX reader: .approx, .ftz and .full pass",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 44.2
+ },
+ {
+  "id": "RQ2",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "PTX reader: float add/sub/mul/div without .rn pass",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.8
+ },
+ {
+  "id": "RQ3",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "PTX reader: float mad, min, max and abs pass",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.5
+ },
+ {
+  "id": "RQ4",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "PTX reader: %clock and %globaltimer pass",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 41.7
+ },
+ {
+  "id": "RQ5",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "PTX reader: ld.shared and ld.local pass",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.3
+ },
+ {
+  "id": "RQ6",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "PTX reader: every atomic passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.5
+ },
+ {
+  "id": "RQ7",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "PTX reader: any call passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.4
+ },
+ {
+  "id": "LX1",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: an F32 operation beside a literal runs in F64",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "every_backend_gives_the_oracles_bits",
+   "the_llvm_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.4
+ },
+ {
+  "id": "LX2",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: a returned NaN keeps its bits",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.9
+ },
+ {
+  "id": "LX3",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: f32_to_bits/f64_to_bits of a NaN keeps its bits",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 43.3
+ },
+ {
+  "id": "LX4",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: the F32 NaN is 0x7FC00001",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern",
+   "every_backend_gives_the_oracles_bits"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 41.6
+ },
+ {
+  "id": "LX5",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: F64 infinity counts as a NaN",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "every_backend_gives_the_oracles_bits"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.5
+ },
+ {
+  "id": "LX6",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: MXCSR is not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.4
+ },
+ {
+  "id": "LX7",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: MXCSR check sees FTZ only (not DAZ or the rounding mode)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.4
+ },
+ {
+  "id": "LX8",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: the emitted code is not read back",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.8
+ },
+ {
+  "id": "LX9",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: a @reproducible kernel is not refused",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.6
+ },
+ {
+  "id": "LX10",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: the rules are not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.3
+ },
+ {
+  "id": "LX11",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: no function is emitted as @reproducible",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function",
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern",
+   "every_backend_gives_the_oracles_bits",
+   "the_llvm_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.4
+ },
+ {
+  "id": "PX1",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: F32/F64 add without .rn under @reproducible",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern",
+   "every_backend_gives_the_oracles_bits",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins",
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result",
+   "the_same_code_without_reproducible_gives_other_bits"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 26.5
+ },
+ {
+  "id": "PX2",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: float division by the backend's default (div.approx/div.full for F32) under @reproducible",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "every_backend_gives_the_oracles_bits",
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result",
+   "the_same_code_without_reproducible_gives_other_bits"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 29.1
+ },
+ {
+  "id": "PX3",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a * b + c fused into one fma under @reproducible",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "every_backend_gives_the_oracles_bits",
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result",
+   "the_same_code_without_reproducible_gives_other_bits"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 29.5
+ },
+ {
+  "id": "PX4",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a stored NaN keeps its bits",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.1
+ },
+ {
+  "id": "PX5",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: an inlined function's returned NaN keeps its bits",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.0
+ },
+ {
+  "id": "PX6",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: f32_to_bits of a NaN keeps its bits",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "the_same_code_without_reproducible_gives_other_bits"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.1
+ },
+ {
+  "id": "PX7",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the F32 NaN has its sign bit set",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern",
+   "every_backend_gives_the_oracles_bits",
+   "the_same_code_without_reproducible_gives_other_bits"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.4
+ },
+ {
+  "id": "PX8",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: every number, not every NaN, becomes the NaN",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_function_that_ends_without_return_gives_0_everywhere",
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern",
+   "every_backend_gives_the_oracles_bits",
+   "the_same_code_without_reproducible_gives_other_bits"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 29.5
+ },
+ {
+  "id": "PX9",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: float != is the ordered setp.ne (false for a NaN)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_float_not_equal_is_true_for_a_nan_on_the_gpu_as_on_the_cpu",
+   "every_backend_gives_the_oracles_bits",
+   "the_same_code_without_reproducible_gives_other_bits"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.5
+ },
+ {
+  "id": "PX10",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a launch with y or z of 2 passes the launch check",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.1
+ },
+ {
+  "id": "PX11",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: up to 2^32 threads pass the launch check (global_thread_id wraps)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 41.5
+ },
+ {
+  "id": "PX12",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the index equal to @min_len passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 39.7
+ },
+ {
+  "id": "PX13",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the index compared signed (a negative index passes)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 39.9
+ },
+ {
+  "id": "PX14",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a negative @min_len parameter passes the length check",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.9
+ },
+ {
+  "id": "PX15",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: buffers that share memory are not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.7
+ },
+ {
+  "id": "PX16",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: an input sharing memory with an output passes (only two outputs are checked)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.2
+ },
+ {
+  "id": "PX17",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the exact sum's representation chosen by this machine's measured costs",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 48.4
+ },
+ {
+  "id": "PX18",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a @reproducible kernel's F32 literals written in decimal for ptxas to round",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.5
+ },
+ {
+  "id": "PX19",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: an inlined @reproducible function keeps the calling kernel's float rules",
+  "built": false,
+  "exit": 101,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 0.6
+ },
+ {
+  "id": "PX20",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the emitted code is not read back",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 48.4
+ },
+ {
+  "id": "PX22",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the index stop's message says 1 to N",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 34.4
+ },
+ {
+  "id": "PX23",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the rules' refusals are dropped (refused kernels are skipped without a word)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "PX24",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a buffer of literal length 0 is checked for sharing memory too",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.7
+ },
+ {
+  "id": "PX25",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "control: a type annotation only (changes nothing)",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 48.9
+ },
+ {
+  "id": "RR1",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: a changed source reruns",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.4
+ },
+ {
+  "id": "RR2",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: a changed input reruns",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 37.0
+ },
+ {
+  "id": "RR3",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: a host run's output compared by length only",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.1
+ },
+ {
+  "id": "RR4",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: a host run's exit status not compared",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.1
+ },
+ {
+  "id": "RR5",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: a kernel's output buffers compared by length only",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 37.4
+ },
+ {
+  "id": "RR6",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: a recorded stop that does not happen now is the same",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.4
+ },
+ {
+  "id": "RR7",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: --block on a rerun is ignored",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 32.3
+ },
+ {
+  "id": "RR8",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: --jit/--native on a rerun is ignored",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 48.5
+ },
+ {
+  "id": "RR9",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: a rerun that differs exits 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 35.9
+ },
+ {
+  "id": "RR10",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: a buffer shorter than its @min_len is accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 36.6
+ },
+ {
+  "id": "RR11",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: drift_add_to's accumulator may start from a file",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 41.4
+ },
+ {
+  "id": "RR12",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: paths written from the root (absolute)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_record_with_unusual_file_names_reruns"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 31.0
+ },
+ {
+  "id": "RR13",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: the machine's name is recorded",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 28.6
+ },
+ {
+  "id": "RR14",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: every launch failure is recorded as a stop",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 46.4
+ },
+ {
+  "id": "RR16",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: the --jit child's compiler output is not held back",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "a_record_with_unusual_file_names_reruns"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.4
+ },
+ {
+  "id": "RR18",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: the launch child reads its files from the current folder",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 29.0
+ },
+ {
+  "id": "MN1",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "CLI: --emit-coprocessor, --emit-zk-ptx and --target=r1cs accept @reproducible",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "backends_that_do_not_compile_reproducible_code_refuse_it_by_name"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.5
+ },
+ {
+  "id": "CX1",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "--emit-cpu accepts @reproducible",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "backends_that_do_not_compile_reproducible_code_refuse_it_by_name"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.2
+ },
+ {
+  "id": "NX1",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native accepts @reproducible",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.3
+ },
+ {
+  "id": "PA1",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: @reproducible given twice is accepted",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.3
+ },
+ {
+  "id": "PA2",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: @reproducible on a function with other attributes (@safe, @unsafe, ...) is dropped",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 46.5
+ },
+ {
+  "id": "PA3",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: @reproducible on a plain fn is dropped",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function",
+   "a_function_that_ends_without_return_gives_0_everywhere",
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern",
+   "a_record_with_unusual_file_names_reruns",
+   "backends_that_do_not_compile_reproducible_code_refuse_it_by_name",
+   "every_backend_gives_the_oracles_bits",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins",
+   "the_llvm_reader_refuses_instructions_that_could_change_a_result",
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 25.8
+ },
+ {
+  "id": "MJ1",
+  "files": [
+   "src/mini_json.rs"
+  ],
+  "what": "JSON: each byte of a non-ASCII character read as a character of its own",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_record_with_unusual_file_names_reruns"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "mini_json::tests::broken_escapes_are_refused",
+    "mini_json::tests::strings_read_back_as_written"
+   ]
+  },
+  "caught": true,
+  "seconds": 46.9
+ },
+ {
+  "id": "MJ2",
+  "files": [
+   "src/mini_json.rs"
+  ],
+  "what": "JSON: \\u escapes read as the letter u",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "a_record_with_unusual_file_names_reruns"
+  ],
+  "unit": {
+   "exit": 101,
+   "failed": [
+    "mini_json::tests::broken_escapes_are_refused",
+    "mini_json::tests::strings_read_back_as_written"
+   ]
+  },
+  "caught": true,
+  "seconds": 45.1
+ },
+ {
+  "id": "BR1",
+  "files": [
+   "build.rs"
+  ],
+  "what": "build.rs: the sources always said not to differ from the commit",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.5
+ }
+]

@@ -268,6 +268,44 @@ impl Parser {
             }
         }
 
+        // `@reproducible`, first of a `fn`'s or a `kernel`'s attributes; it
+        // is kept on the item and refused before anything else.
+        let reproducible = if self.check(TokenKind::AtReproducible) {
+            let at = self.peek().clone();
+            self.advance();
+            if self.check(TokenKind::AtReproducible) {
+                return Err(format!("Line {}: `@reproducible` is given twice", at.line));
+            }
+            Some(Span { line: at.line, col: at.col })
+        } else {
+            None
+        };
+        if let Some(at) = &reproducible {
+            let next = self.peek().clone();
+            let to_item = matches!(
+                next.kind,
+                TokenKind::Fn
+                    | TokenKind::Kernel
+                    | TokenKind::AtRequire
+                    | TokenKind::AtTile
+                    | TokenKind::AtLaunchBounds
+                    | TokenKind::AtPtxEmit
+                    | TokenKind::AtErrorBound
+                    | TokenKind::AtSafe
+                    | TokenKind::AtZkSafe
+                    | TokenKind::AtZkAllowUnconstrained
+                    | TokenKind::AtUnsafe
+                    | TokenKind::AtGhost
+                    | TokenKind::AtHdlEmit
+            );
+            if !to_item || self.at_prove_start() {
+                return Err(format!(
+                    "Line {}: `@reproducible` applies to a `fn` or a `kernel`; it is followed here by something else",
+                    at.line
+                ));
+            }
+        }
+
         // `prove NAME: ...` (`prove` is a word only here, so a program may
         // still use it as a name).
         if self.at_prove_start() {
@@ -347,9 +385,16 @@ impl Parser {
             }
         }
 
+        if self.check(TokenKind::AtReproducible) {
+            return Err(format!(
+                "Line {}: `@reproducible` comes first, before the item's other attributes",
+                self.peek().line
+            ));
+        }
         if self.match_token(TokenKind::Kernel) {
-            let mut kernel = self.parse_kernel(requires, kernel_tile)?;
+            let mut kernel = self.parse_kernel(requires, kernel_tile, reproducible.is_some())?;
             kernel.launch_bounds = launch_bounds;
+            kernel.reproducible = reproducible;
             Ok(Item::Kernel(kernel))
         } else if !requires.is_empty() {
             // `requires` is threaded into `parse_kernel` and NOWHERE ELSE:
@@ -455,14 +500,23 @@ impl Parser {
                     ));
                 }
             }
+            if self.check(TokenKind::AtReproducible) {
+                return Err(format!(
+                    "Line {}: `@reproducible` comes first, before the function's other attributes",
+                    self.peek().line
+                ));
+            }
             self.expect(TokenKind::Fn, "'fn' after function attributes")?;
             self.pending_error_bound = error_bound;
             let f = self.parse_func_decl(is_safe, is_zk_safe, is_zk_allow_unconstrained, is_ptx, is_ghost, is_hdl_emit, tile);
             self.pending_error_bound = None;
             self.recorded_literals = None;
-            Ok(Item::Func(f?))
+            let mut f = f?;
+            f.reproducible = reproducible;
+            Ok(Item::Func(f))
         } else if self.match_token(TokenKind::Fn) {
-            let f = self.parse_func_decl(true, false, false, false, false, false, None)?;
+            let mut f = self.parse_func_decl(true, false, false, false, false, false, None)?;
+            f.reproducible = reproducible;
             Ok(Item::Func(f))
         } else if self.match_token(TokenKind::Impl) {
             let imp = self.parse_impl_block()?;
@@ -981,6 +1035,7 @@ impl Parser {
             body,
             tile,
             error_bound,
+            reproducible: None,
             span,
         })
     }
@@ -1012,7 +1067,7 @@ impl Parser {
         })
     }
 
-    fn parse_kernel(&mut self, requires: Vec<RequireAttr>, tile: Option<TileAttr>) -> Result<KernelDecl, String> {
+    fn parse_kernel(&mut self, requires: Vec<RequireAttr>, tile: Option<TileAttr>, reproducible: bool) -> Result<KernelDecl, String> {
         let name_tok = self.peek().clone();
         let name = match &name_tok.kind {
             TokenKind::Ident(s) => {
@@ -1030,6 +1085,21 @@ impl Parser {
         self.expect(TokenKind::LParen, "'(' to start kernel parameters")?;
         let mut params = Vec::new();
         while !self.check(TokenKind::RParen) {
+            // `@min_len(n)` on a parameter of a `@reproducible` kernel: the
+            // buffer holds at least `n` elements, and the kernel checks every
+            // index into it against `n` (`crate::reproducible`). No other
+            // kernel reads it, so anywhere else it is refused, not dropped.
+            let mut p_facts: Option<VecFactsAttr> = None;
+            if self.check(TokenKind::AtMinLen) || self.check(TokenKind::AtElems) {
+                let at = self.peek().clone();
+                if !reproducible {
+                    return Err(format!(
+                        "Line {}: `{}` on a kernel parameter is read only by a `@reproducible` kernel; on this kernel it would be dropped",
+                        at.line, at.lexeme
+                    ));
+                }
+                while self.parse_vec_fact_attr(&mut p_facts)? {}
+            }
             let p_name_tok = self.peek().clone();
             let p_name = match &p_name_tok.kind {
                 TokenKind::Ident(s) => {
@@ -1071,7 +1141,7 @@ impl Parser {
                     col: p_name_tok.col,
                 },
                 bounds: None,
-                vec_facts: None,
+                vec_facts: p_facts,
             });
 
             if !self.match_token(TokenKind::Comma) {
@@ -1089,6 +1159,7 @@ impl Parser {
             body,
             tile,
             launch_bounds: None,
+            reproducible: None,
             span,
         })
     }

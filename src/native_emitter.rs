@@ -169,6 +169,10 @@ impl NativeEmitter {
         if let Some(site) = crate::error_bound::first_use(prog) {
             self.emit_errors.push(crate::error_bound::backend_refusal("--emit-native", &site));
         }
+        // `@reproducible` code is compiled by the LLVM and PTX backends only.
+        if let Some(site) = crate::reproducible::first_use(prog) {
+            self.emit_errors.push(crate::reproducible::backend_refusal("--emit-native", &site));
+        }
         // A parameter's `@bounds` was dropped here too: `g(40)` into
         // `@bounds(0, 9) m` returned 40.
         for site in crate::ast::param_fact_sites(prog) {

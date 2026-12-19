@@ -1,0 +1,13 @@
+
+kernel total(X: GlobalMemory<F32>, ACC: GlobalMemory<I64>, OUT: GlobalMemory<F32>, n: I32) {
+    @ZeroDrift
+    @bounds(-1000000000.0, 1000000000.0)
+    let mut acc: F32 = 0.0;
+    let i = global_thread_id();
+    if i < n {
+        acc += X[i];
+    }
+    drift_add_to(ACC, OUT, acc);
+}
+
+fn main() {}

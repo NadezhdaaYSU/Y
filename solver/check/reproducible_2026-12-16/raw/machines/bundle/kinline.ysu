@@ -1,0 +1,49 @@
+@reproducible
+kernel inline_values(@min_len(n) X: GlobalMemory<F32>, @min_len(n) Yv: GlobalMemory<F32>, @min_len(n) KK: GlobalMemory<I32>, @min_len(n) XD: GlobalMemory<F64>, @min_len(n) YD: GlobalMemory<F64>, @min_len(n) P32: GlobalMemory<U32>, @min_len(n) Q32: GlobalMemory<U32>, @min_len(n) H32: GlobalMemory<U32>, @min_len(n) C32: GlobalMemory<U32>, @min_len(n) M32: GlobalMemory<I32>, @min_len(n) P64: GlobalMemory<U64>, @min_len(n) Q64: GlobalMemory<U64>, @min_len(n) H64: GlobalMemory<U64>, @min_len(n) C64: GlobalMemory<U64>, n: I32) {
+    let i = global_thread_id();
+    if i < n {
+        let x: F32 = X[i];
+        let y: F32 = Yv[i];
+        let k: I32 = KK[i];
+        let xd: F64 = XD[i];
+        let yd: F64 = YD[i];
+        let t: F32 = x * 0.1 + y;
+        P32[i] = f32_to_bits(t * t - 3.0 * x);
+        Q32[i] = f32_to_bits((x + 1.0) / y);
+        let mut acc: F32 = 0.5;
+        @invariant(j >= 0)
+        for j in 0..6 {
+            acc = acc * x + 0.25;
+        }
+        H32[i] = f32_to_bits(acc);
+        let kx: I32 = x as I32;
+        C32[i] = f32_to_bits((k as F32) * x - (kx as F32));
+        let mut r: I32 = 0;
+        if x < y {
+            r = r + 1;
+        }
+        if x != y {
+            r = r + 2;
+        }
+        if x == x {
+            r = r + 4;
+        }
+        if x >= y {
+            r = r + 8;
+        }
+        M32[i] = r;
+        let td: F64 = xd * 0.1 + yd;
+        P64[i] = f64_to_bits(td * td - 3.0 * xd);
+        Q64[i] = f64_to_bits((xd + 1.0) / yd);
+        let mut accd: F64 = 0.5;
+        @invariant(j >= 0)
+        for j in 0..6 {
+            accd = accd * xd + 0.25;
+        }
+        H64[i] = f64_to_bits(accd);
+        let kxd: I64 = xd as I64;
+        C64[i] = f64_to_bits((k as F64) * xd - (kxd as F64));
+    }
+}
+
+fn main() {}

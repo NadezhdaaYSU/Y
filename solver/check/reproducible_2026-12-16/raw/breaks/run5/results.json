@@ -1,0 +1,17 @@
+[
+ {
+  "id": "NR1",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "rerun: a fact recorded then and not now is left out of \"what differs\"",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_host_record_reruns_with_the_same_bits_on_every_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.6
+ }
+]

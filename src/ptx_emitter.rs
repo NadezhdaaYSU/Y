@@ -383,7 +383,11 @@ fn ptx_version_ge(a: &str, b: &str) -> bool {
 /// (12.4 against 11.8) for EVERY kernel, because FP8 `mma.sync` needs 8.4 on
 /// that arch. The FP8 path raises the floor itself now, through
 /// `require_ptx_version`, so a kernel that uses no FP8 does not pay for it.
-/// sm_86 was 7.5 against a real 7.1, and sm_75 6.5 against 6.3.
+/// sm_86 was 7.5 against a real 7.1, and sm_75 6.5 against 6.3. These are
+/// the floors of a kernel that cannot stop: a stop is a `.noreturn` function,
+/// which needs 6.4, so a module that can stop declares at least that
+/// (`need_runtime_piece`; it did not from f61383b, and no such kernel
+/// assembled below sm_80).
 ///
 /// sm_90 keeps 8.0 although `ptxas` 13.3 accepts 7.8: sm_90 arrived in CUDA
 /// 12.0, so 7.8 is below the documented floor and this assembler is merely
@@ -1430,6 +1434,27 @@ pub struct PtxEmitter {
     /// exact bits (`0f...`), since the PTX ISA does not say how `ptxas`
     /// rounds a decimal constant to F32.
     exact_float_lits: bool,
+    /// The program's `@reproducible` functions, by name: a call from a
+    /// kernel is inlined (`emit_reproducible_call`).
+    reproducible_fns: std::collections::HashMap<String, FuncDecl>,
+    /// While a `@reproducible` kernel or an inlined `@reproducible` function
+    /// is emitted: each float operation is one instruction rounding to
+    /// nearest (`.rn`, never fused), and a NaN that leaves as bits is the
+    /// one quiet NaN (`crate::reproducible`).
+    rp_float: bool,
+    /// While a `@reproducible` kernel is emitted (not an inlined function in
+    /// another kernel).
+    rp_kernel: bool,
+    /// While a `@reproducible` kernel is emitted: each buffer's `@min_len`,
+    /// an immediate or an I64 register, and its name's string symbol; every
+    /// index is checked against it.
+    rp_buffers: std::collections::HashMap<String, (String, String)>,
+    /// While an inlined function's body is emitted: the register its value
+    /// goes to (with its type) and the label after the body.
+    inline_ret: Option<(Option<(String, ScalarTy)>, String)>,
+    /// The line of the statement being emitted, for the messages of the
+    /// `@ZeroDrift` stops of a `@reproducible` kernel.
+    rp_line: usize,
     /// One line per proved error bound, for the compiler to print.
     pub error_bound_report: Vec<String>,
     /// Registers that hold an ELEMENT VALUE loaded by reading `A[i]` in a
@@ -1880,6 +1905,12 @@ impl PtxEmitter {
             float_lit: std::collections::HashMap::new(),
             error_bound_fns: std::collections::HashMap::new(),
             exact_float_lits: false,
+            reproducible_fns: std::collections::HashMap::new(),
+            rp_float: false,
+            rp_kernel: false,
+            rp_buffers: std::collections::HashMap::new(),
+            inline_ret: None,
+            rp_line: 0,
             error_bound_report: Vec::new(),
             element_value_regs: std::collections::HashSet::new(),
             type_aliases: std::collections::HashMap::new(),
@@ -2246,7 +2277,8 @@ impl PtxEmitter {
         let scaled = self.alloc_regf64();
         writeln!(
             &mut self.ptx_buffer,
-            "    mul.f64 {}, {}, {};",
+            "    mul{}.f64 {}, {}, {};",
+            if self.rp_float { ".rn" } else { "" },
             scaled,
             widened,
             Self::ptx_f64(repr.scale())
@@ -2272,7 +2304,7 @@ impl PtxEmitter {
         )
         .unwrap();
         let rounded = self.alloc_regf64();
-        writeln!(&mut self.ptx_buffer, "    add.f64 {}, {}, {};", rounded, scaled, bias).unwrap();
+        writeln!(&mut self.ptx_buffer, "    add{}.f64 {}, {}, {};", if self.rp_float { ".rn" } else { "" }, rounded, scaled, bias).unwrap();
         self.emit_drift_fits_s64(&rounded);
         writeln!(&mut self.ptx_buffer, "    cvt.rzi.s64.f64 {}, {};", out, rounded).unwrap();
         out
@@ -2475,10 +2507,27 @@ impl PtxEmitter {
     /// It traps at once, except inside a loop whose checks stop at its end
     /// (`drift_loop_defers`), where it only sets that loop's flag.
     fn emit_drift_stop(&mut self, pred: &str) {
-        match &self.drift_defer {
+        match self.drift_defer.clone() {
             Some(flag) => writeln!(&mut self.ptx_buffer, "    or.pred {flag}, {flag}, {pred};").unwrap(),
-            None => writeln!(&mut self.ptx_buffer, "    @{pred} trap;").unwrap(),
+            None => self.emit_drift_trap(pred, "__y_stop_drift"),
         }
+    }
+
+    /// `@pred trap;`, except in a `@reproducible` kernel: there a failed
+    /// check is a Y stop (`stop`, `__y_stop_drift` or `__y_stop_drift_acc`)
+    /// that prints the line and why and ends the launch with
+    /// CUDA_ERROR_ASSERT, as its other checks do. A bare `trap` ends it with
+    /// CUDA_ERROR_LAUNCH_FAILED and no word, which cannot be told from a
+    /// fault of the machine.
+    fn emit_drift_trap(&mut self, pred: &str, stop: &str) {
+        if !self.rp_kernel {
+            writeln!(&mut self.ptx_buffer, "    @{pred} trap;").unwrap();
+            return;
+        }
+        let ok = self.alloc_label("Y_rp_drift_ok");
+        writeln!(&mut self.ptx_buffer, "    @!{pred} bra {ok};").unwrap();
+        self.emit_runtime_call(stop, &[(32, self.rp_line.to_string())]);
+        writeln!(&mut self.ptx_buffer, "{ok}:").unwrap();
     }
 
     /// Whether the `@ZeroDrift` checks in this `for` stop at its end instead
@@ -2622,7 +2671,7 @@ impl PtxEmitter {
                 return as_f64;
             }
             let unscaled = self.alloc_ty(ScalarTy::F64);
-            writeln!(&mut self.ptx_buffer, "    mul.f64 {}, {}, {};", unscaled, as_f64, Self::ptx_f64(1.0 / repr.scale()))
+            writeln!(&mut self.ptx_buffer, "    mul{}.f64 {}, {}, {};", if self.rp_float { ".rn" } else { "" }, unscaled, as_f64, Self::ptx_f64(1.0 / repr.scale()))
                 .unwrap();
             return unscaled;
         }
@@ -2636,7 +2685,7 @@ impl PtxEmitter {
         // expanded to a Newton sequence of nine f64 instructions plus a slow
         // path where this is one `DMUL`.
         let unscaled = self.alloc_ty(ScalarTy::F64);
-        writeln!(&mut self.ptx_buffer, "    mul.f64 {}, {}, {};", unscaled, as_f64, Self::ptx_f64(1.0 / repr.scale()))
+        writeln!(&mut self.ptx_buffer, "    mul{}.f64 {}, {}, {};", if self.rp_float { ".rn" } else { "" }, unscaled, as_f64, Self::ptx_f64(1.0 / repr.scale()))
             .unwrap();
         writeln!(&mut self.ptx_buffer, "    cvt.rn.f32.f64 {}, {};", out, unscaled).unwrap();
         out
@@ -3233,7 +3282,7 @@ impl PtxEmitter {
         // A ticket past the last is an ACC that was not zero at the launch.
         let (stale, not_last) = (self.alloc_pred(), self.alloc_pred());
         b(self, format!("setp.ge.u64 {stale}, {ticket}, {blocks};"));
-        b(self, format!("@{stale} trap;"));
+        self.emit_drift_trap(&stale, "__y_stop_drift_acc");
         b(self, format!("sub.u64 {last}, {blocks}, 1;"));
         b(self, format!("setp.ne.u64 {not_last}, {ticket}, {last};"));
         b(self, format!("@{not_last} bra {end};"));
@@ -3290,10 +3339,10 @@ impl PtxEmitter {
             // extension of the low one.
             format!("shr.s64 {sign}, {sum_lo}, 63;"),
             format!("setp.ne.b64 {wide_total}, {sum_top}, {sign};"),
-            format!("@{wide_total} trap;"),
         ] {
             writeln!(&mut self.ptx_buffer, "    {line}").unwrap();
         }
+        self.emit_drift_trap(&wide_total, "__y_stop_drift");
         self.emit_drift_range_check(name, &sum_lo);
         self.emit_drift_from_fixed(&sum_lo, repr, integer_domain, value_ty)
     }
@@ -4456,6 +4505,22 @@ impl PtxEmitter {
             "__y_msg_div_zero" => string("division by zero"),
             "__y_msg_div_overflow" => string("a signed division that does not fit"),
             "__y_msg_shift" => string("a shift amount outside the width"),
+            "__y_fmt_index" => string("Y: line %d: index %lld of `%s` is outside 0 to %lld\n"),
+            "__y_fmt_launch" => string(
+                "Y: line %d: a @reproducible kernel takes a one-dimensional launch (y and z of the block and the grid 1) of at most 2147483648 threads\n",
+            ),
+            "__y_fmt_min_len" => string("Y: line %d: the @min_len of `%s` is %lld, outside 0 to 281474976710656\n"),
+            "__y_fmt_overlap" => string("Y: line %d: buffers `%s` and `%s` share memory; a @reproducible kernel takes buffers that do not\n"),
+            "__y_msg_index" => string("an index outside its buffer"),
+            "__y_msg_launch" => string("a launch a @reproducible kernel does not take"),
+            "__y_msg_min_len" => string("a @min_len outside 0 to 2^48"),
+            "__y_msg_overlap" => string("buffers that share memory"),
+            "__y_fmt_drift" => string(
+                "Y: line %d: a value added to a @ZeroDrift accumulator, or its total, is outside the accumulator's @bounds or is not a number\n",
+            ),
+            "__y_fmt_drift_acc" => string("Y: line %d: drift_add_to's accumulator was not zero when the kernel started\n"),
+            "__y_msg_drift" => string("a @ZeroDrift value outside its range"),
+            "__y_msg_drift_acc" => string("an accumulator that did not start at zero"),
             "__y_file" => string("Y program"),
             "__y_func" => string("kernel"),
             // print_int(v): vprintf("%lld", &v).
@@ -4510,6 +4575,38 @@ impl PtxEmitter {
                 stop(&[("__y_l", 32, 0), ("__y_a", 64, 8), ("__y_t", 32, 16)], 24, "__y_fmt_shift", "__y_msg_shift"),
                 &["__y_stop", "__y_fmt_shift", "__y_msg_shift"],
             ),
+            // `@reproducible` kernels: an index, the launch, a parameter
+            // length and two buffers sharing memory.
+            "__y_stop_index" => (
+                stop(
+                    &[("__y_l", 32, 0), ("__y_i", 64, 8), ("__y_n", 64, 16), ("__y_m", 64, 24)],
+                    32,
+                    "__y_fmt_index",
+                    "__y_msg_index",
+                ),
+                &["__y_stop", "__y_fmt_index", "__y_msg_index"],
+            ),
+            "__y_stop_launch" => (
+                stop(&[("__y_l", 32, 0)], 8, "__y_fmt_launch", "__y_msg_launch"),
+                &["__y_stop", "__y_fmt_launch", "__y_msg_launch"],
+            ),
+            "__y_stop_min_len" => (
+                stop(&[("__y_l", 32, 0), ("__y_n", 64, 8), ("__y_v", 64, 16)], 24, "__y_fmt_min_len", "__y_msg_min_len"),
+                &["__y_stop", "__y_fmt_min_len", "__y_msg_min_len"],
+            ),
+            "__y_stop_overlap" => (
+                stop(&[("__y_l", 32, 0), ("__y_a", 64, 8), ("__y_b", 64, 16)], 24, "__y_fmt_overlap", "__y_msg_overlap"),
+                &["__y_stop", "__y_fmt_overlap", "__y_msg_overlap"],
+            ),
+            // The `@ZeroDrift` checks of a `@reproducible` kernel.
+            "__y_stop_drift" => (
+                stop(&[("__y_l", 32, 0)], 8, "__y_fmt_drift", "__y_msg_drift"),
+                &["__y_stop", "__y_fmt_drift", "__y_msg_drift"],
+            ),
+            "__y_stop_drift_acc" => (
+                stop(&[("__y_l", 32, 0)], 8, "__y_fmt_drift_acc", "__y_msg_drift_acc"),
+                &["__y_stop", "__y_fmt_drift_acc", "__y_msg_drift_acc"],
+            ),
             other => unreachable!("no runtime piece `{other}`"),
         }
     }
@@ -4521,6 +4618,13 @@ impl PtxEmitter {
             return;
         }
         let (text, uses) = Self::runtime_piece(name);
+        // A stop is a `.noreturn` function, which ptxas accepts from PTX ISA
+        // 6.4 on ("Feature '.noreturn' requires PTX ISA .version 6.4 or
+        // later"); sm_70 and sm_75 declare 6.3, sm_60 to sm_72 less, so a
+        // module that can stop raises its version there and no other does.
+        if text.contains(") .noreturn") {
+            self.require_ptx_version("6.4");
+        }
         for u in uses {
             self.need_runtime_piece(u);
         }
@@ -4843,6 +4947,11 @@ impl PtxEmitter {
         // cond, 0`) and what `&&`/`||` below assume of their operands.
         let cmp = match op {
             BinaryOp::Eq => Some("eq"),
+            // On floats `!=` is true when either side is a NaN, as C, Rust
+            // and the LLVM backend (`fcmp une`) have it: `setp.neu`. The
+            // ordered `setp.ne` was false there, so `x != x` was false for a
+            // NaN on the GPU and true on the CPU.
+            BinaryOp::NotEq if ty.is_float() => Some("neu"),
             BinaryOp::NotEq => Some("ne"),
             BinaryOp::Lt => Some("lt"),
             BinaryOp::Le => Some("le"),
@@ -4897,6 +5006,11 @@ impl PtxEmitter {
         // anything else Y can produce as a boolean. They do NOT short-circuit;
         // on a SIMT machine both sides are evaluated anyway.
         let instr = match op {
+            // Under `@reproducible` every float operation names its rounding,
+            // which also keeps `ptxas` from fusing it with another.
+            BinaryOp::Add if self.rp_float && ty.is_float() => format!("add.rn.{}", ty.arith()),
+            BinaryOp::Sub if self.rp_float && ty.is_float() => format!("sub.rn.{}", ty.arith()),
+            BinaryOp::Div if self.rp_float && ty.is_float() => format!("div.rn.{}", ty.arith()),
             BinaryOp::Add => format!("add.{}", ty.arith()),
             BinaryOp::Sub => format!("sub.{}", ty.arith()),
             BinaryOp::Mul => {
@@ -5059,7 +5173,7 @@ impl PtxEmitter {
         cache_policy: Option<&CachePolicyAttr>,
         hw_profile: &HardwareProfile,
     ) -> Option<String> {
-        if !matches!(op, BinaryOp::Add | BinaryOp::Sub) {
+        if !matches!(op, BinaryOp::Add | BinaryOp::Sub) || self.rp_float {
             return None;
         }
         // `op` is carried through every fallback below rather than hardcoded:
@@ -6244,12 +6358,24 @@ or `shared_alloc_u32` for a shared-memory array.",
                 if f.error_bound.is_some() {
                     self.error_bound_fns.insert(f.name.clone(), f.clone());
                 }
+                if f.reproducible.is_some() {
+                    self.reproducible_fns.insert(f.name.clone(), f.clone());
+                }
             }
         }
+        // `@reproducible`'s rules, the same check the LLVM backend makes. A
+        // program that breaks one is refused, so its kernels are not emitted
+        // (the refusal says why; their lowering could only add noise).
+        let rp_errors = crate::reproducible::check(prog);
+        let rp_refused = !rp_errors.is_empty();
+        self.emit_errors.extend(rp_errors);
         for item in &prog.items {
             if let Item::Kernel(k) = item {
-                self.emit_kernel(k, hw_profile);
                 kernels += 1;
+                if rp_refused && (k.reproducible.is_some() || crate::reproducible::calls_any(k, &self.reproducible_fns)) {
+                    continue;
+                }
+                self.emit_kernel(k, hw_profile);
             }
         }
         // This loop matches `Item::Kernel` and NOTHING else, so a source with no
@@ -6286,7 +6412,398 @@ or `shared_alloc_u32` for a shared-memory array.",
         self.ptx_buffer = strength_reduce_constant_division(&self.ptx_buffer);
         self.finish_debug_info();
         self.check_error_bounds();
+        self.check_reproducible_code(prog);
         self.ptx_buffer.clone()
+    }
+
+    /// The symbol of a module-scope string holding `text` and a NUL, made
+    /// once per module.
+    fn module_string(&mut self, text: &str) -> String {
+        if let Some((_, s)) = self.module_strings.iter().find(|(t, _)| t == text) {
+            return s.clone();
+        }
+        let s = format!("__y_str_{}", self.module_strings.len());
+        self.pending_module_items.push(Self::ptx_global_string(&s, text));
+        self.module_strings.push((text.to_string(), s.clone()));
+        s
+    }
+
+    /// The generic address of a module string, in a register.
+    fn module_string_address(&mut self, sym: &str) -> String {
+        let a = self.alloc_ty(ScalarTy::U64);
+        writeln!(&mut self.ptx_buffer, "    mov.u64 {a}, {sym};\n    cvta.global.u64 {a}, {a};").unwrap();
+        a
+    }
+
+    /// The checks at the start of a `@reproducible` kernel, before its body:
+    ///
+    /// * the launch is one-dimensional (`y` and `z` of the block and the grid
+    ///   are 1) with at most 2^31 threads, so `global_thread_id()` gives each
+    ///   thread its own number, 0 to the thread count - 1, in an I32;
+    /// * each `@min_len` that is a parameter lies in 0 to 2^48;
+    /// * no buffer the kernel writes shares memory with another buffer, over
+    ///   the `@min_len` elements of each, so no thread reads what another
+    ///   writes.
+    ///
+    /// Each failure stops the program with a message and the line of the
+    /// kernel, printed by one thread (`emit_rp_others_leave`). Every buffer's
+    /// `@min_len` is recorded for the index checks.
+    fn emit_reproducible_entry(&mut self, kernel: &KernelDecl) {
+        let line = kernel.span.line;
+        let Some(facts) = crate::reproducible::kernel_facts(kernel) else { return };
+        let b = |this: &mut Self, t: String| writeln!(&mut this.ptx_buffer, "    {t}").unwrap();
+        b(self, format!("// [Y reproducible] kernel `{}`: the launch, the lengths and the buffers are checked", kernel.name));
+        let [ny, nz, gy, gz, sum, gx, nx] = [(); 7].map(|_| self.alloc_ty(ScalarTy::U32));
+        for (r, sreg) in [(&ny, "%ntid.y"), (&nz, "%ntid.z"), (&gy, "%nctaid.y"), (&gz, "%nctaid.z"), (&gx, "%nctaid.x"), (&nx, "%ntid.x")] {
+            b(self, format!("mov.u32 {r}, {sreg};"));
+        }
+        b(self, format!("add.u32 {sum}, {ny}, {nz};"));
+        b(self, format!("add.u32 {sum}, {sum}, {gy};"));
+        b(self, format!("add.u32 {sum}, {sum}, {gz};"));
+        let threads = self.alloc_ty(ScalarTy::U64);
+        b(self, format!("mul.wide.u32 {threads}, {gx}, {nx};"));
+        let (flat, many, bad) = (self.alloc_pred(), self.alloc_pred(), self.alloc_pred());
+        // Each of the four is at least 1, so their sum is 4 exactly when
+        // each is 1.
+        b(self, format!("setp.ne.u32 {flat}, {sum}, 4;"));
+        b(self, format!("setp.gt.u64 {many}, {threads}, 2147483648;"));
+        b(self, format!("or.pred {bad}, {flat}, {many};"));
+        let ok = self.alloc_label("Y_rp_launch_ok");
+        b(self, format!("@!{bad} bra {ok};"));
+        self.emit_rp_others_leave();
+        self.emit_runtime_call("__y_stop_launch", &[(32, line.to_string())]);
+        writeln!(&mut self.ptx_buffer, "{ok}:").unwrap();
+
+        let mut lens: Vec<(String, String, u64, u32)> = Vec::new();
+        for (name, elem, ml) in &facts.buffers {
+            let sym = self.module_string(name);
+            let size = match elem {
+                crate::reproducible::Ty::Int(t) => t.bits / 8,
+                crate::reproducible::Ty::Float(crate::reproducible::Fw::F32) => 4,
+                crate::reproducible::Ty::Float(crate::reproducible::Fw::F64) => 8,
+                crate::reproducible::Ty::Bool => 1,
+            };
+            let (value, lit) = match ml {
+                crate::reproducible::MinLen::Literal(v) => (v.to_string(), Some(*v)),
+                crate::reproducible::MinLen::Param(n) => {
+                    let Some(r) = self.variables.get(n).cloned() else {
+                        self.emit_errors.push(format!("[PTX] the @min_len `{n}` of `{name}` is not a parameter"));
+                        return;
+                    };
+                    let r64 = self.emit_convert(&r, ScalarTy::I64);
+                    let big = self.alloc_pred();
+                    let ok = self.alloc_label("Y_rp_len_ok");
+                    // Unsigned: a negative length is above 2^48 too.
+                    b(self, format!("setp.gt.u64 {big}, {r64}, 281474976710656;"));
+                    b(self, format!("@!{big} bra {ok};"));
+                    self.emit_rp_others_leave();
+                    let name_at = self.module_string_address(&sym);
+                    self.emit_runtime_call("__y_stop_min_len", &[(32, line.to_string()), (64, name_at), (64, r64.clone())]);
+                    writeln!(&mut self.ptx_buffer, "{ok}:").unwrap();
+                    (r64, None)
+                }
+            };
+            self.rp_buffers.insert(name.clone(), (value.clone(), sym.clone()));
+            lens.push((name.clone(), value, lit.unwrap_or(u64::MAX), size));
+            let _ = lit;
+        }
+        // Each buffer's first byte and the byte after its `@min_len`
+        // elements.
+        let mut ends: Vec<(String, String, String, bool)> = Vec::new();
+        for (name, value, lit, size) in &lens {
+            let Some(base) = self.variables.get(name).cloned() else { continue };
+            let bytes = self.alloc_ty(ScalarTy::U64);
+            let end = self.alloc_ty(ScalarTy::U64);
+            if *lit != u64::MAX {
+                b(self, format!("mov.u64 {bytes}, {};", lit * *size as u64));
+            } else {
+                b(self, format!("mul.lo.u64 {bytes}, {value}, {size};"));
+            }
+            b(self, format!("add.u64 {end}, {base}, {bytes};"));
+            // A literal length of 0 holds nothing to share.
+            if *lit == 0 {
+                continue;
+            }
+            ends.push((name.clone(), base, end, *lit == u64::MAX));
+            let _ = bytes;
+        }
+        let written: std::collections::HashSet<&String> = facts.written.iter().chain(facts.drift.iter()).collect();
+        for i in 0..ends.len() {
+            for j in i + 1..ends.len() {
+                let (a, b_) = (&ends[i], &ends[j]);
+                if !written.contains(&a.0) && !written.contains(&b_.0) {
+                    continue;
+                }
+                let (p1, p2, both) = (self.alloc_pred(), self.alloc_pred(), self.alloc_pred());
+                b(self, format!("setp.lt.u64 {p1}, {}, {};", a.1, b_.2));
+                b(self, format!("setp.lt.u64 {p2}, {}, {};", b_.1, a.2));
+                b(self, format!("and.pred {both}, {p1}, {p2};"));
+                // A length that is a parameter can be 0: then the buffer
+                // holds nothing to share.
+                for (base, end, var) in [(&a.1, &a.2, a.3), (&b_.1, &b_.2, b_.3)] {
+                    if var {
+                        let some = self.alloc_pred();
+                        b(self, format!("setp.ne.u64 {some}, {base}, {end};"));
+                        b(self, format!("and.pred {both}, {both}, {some};"));
+                    }
+                }
+                let ok = self.alloc_label("Y_rp_apart");
+                b(self, format!("@!{both} bra {ok};"));
+                self.emit_rp_others_leave();
+                let (sa, sb) = (self.rp_buffers[&a.0].1.clone(), self.rp_buffers[&b_.0].1.clone());
+                let (pa, pb) = (self.module_string_address(&sa), self.module_string_address(&sb));
+                self.emit_runtime_call("__y_stop_overlap", &[(32, line.to_string()), (64, pa), (64, pb)]);
+                writeln!(&mut self.ptx_buffer, "{ok}:").unwrap();
+            }
+        }
+    }
+
+    /// On the path of a failed check at the start of a `@reproducible`
+    /// kernel: every thread of the launch reads the same launch shape and
+    /// parameters, so every thread finds the same failure. The first thread
+    /// of the first block goes on to the stop, which prints the message and
+    /// ends the launch (CUDA_ERROR_ASSERT); every other thread leaves at once,
+    /// before the body, so nothing is written. When each of 2^31 + 1024
+    /// threads printed and stopped, the CUDA driver's event thread sometimes
+    /// crashed the process (SIGSEGV in libcuda, driver 620.73.04, an RTX 4070
+    /// Ti SUPER, while other processes used the GPU); one stop gives the same
+    /// result and the same message, once.
+    fn emit_rp_others_leave(&mut self) {
+        let ids = [(); 6].map(|_| self.alloc_ty(ScalarTy::U32));
+        for (r, sreg) in ids.iter().zip(["%tid.x", "%tid.y", "%tid.z", "%ctaid.x", "%ctaid.y", "%ctaid.z"]) {
+            writeln!(&mut self.ptx_buffer, "    mov.u32 {r}, {sreg};").unwrap();
+        }
+        for r in &ids[1..] {
+            writeln!(&mut self.ptx_buffer, "    or.b32 {0}, {0}, {r};", ids[0]).unwrap();
+        }
+        let other = self.alloc_pred();
+        writeln!(&mut self.ptx_buffer, "    setp.ne.u32 {other}, {}, 0;", ids[0]).unwrap();
+        writeln!(&mut self.ptx_buffer, "    @{other} exit;").unwrap();
+    }
+
+    /// The address of `base[index]` in a `@reproducible` kernel: the index,
+    /// extended to 64 bits by its own signedness, is checked to lie in 0 to
+    /// the buffer's `@min_len` - 1 (compared unsigned, so a negative index
+    /// fails too), or the program stops naming the line, the index and the
+    /// buffer.
+    fn emit_rp_index_address(&mut self, base: &Expr, index: &Expr, span: &Span, hw_profile: &HardwareProfile) -> String {
+        let Expr::Ident(name, _) = base else {
+            self.unsupported_expr("an element of something other than a buffer parameter, in a @reproducible kernel", span);
+            return "".into();
+        };
+        let Some((len, sym)) = self.rp_buffers.get(name).cloned() else {
+            self.unsupported_expr(&format!("an element of `{name}`, which has no @min_len"), span);
+            return "".into();
+        };
+        let Some(elem) = self.elem_ty_of(base) else {
+            self.unsupported_expr(&format!("an element of `{name}`"), span);
+            return "".into();
+        };
+        let base_reg = self.emit_expr(base, None, hw_profile);
+        let idx = self.emit_expr(index, None, hw_profile);
+        if base_reg.is_empty() || idx.is_empty() {
+            return "".into();
+        }
+        if self.ty_of(&idx).is_float() {
+            self.unsupported_expr("a float index", span);
+            return "".into();
+        }
+        let i64 = self.emit_convert(&idx, ScalarTy::I64);
+        let out = self.alloc_pred();
+        let ok = self.alloc_label("Y_rp_index_ok");
+        writeln!(&mut self.ptx_buffer, "    setp.ge.u64 {out}, {i64}, {len};\n    @!{out} bra {ok};").unwrap();
+        let last = if len.starts_with('%') {
+            let r = self.alloc_ty(ScalarTy::I64);
+            writeln!(&mut self.ptx_buffer, "    sub.s64 {r}, {len}, 1;").unwrap();
+            r
+        } else {
+            (len.parse::<i64>().unwrap_or(0) - 1).to_string()
+        };
+        let name_at = self.module_string_address(&sym);
+        self.emit_runtime_call("__y_stop_index", &[(32, span.line.to_string()), (64, i64.clone()), (64, name_at), (64, last)]);
+        writeln!(&mut self.ptx_buffer, "{ok}:").unwrap();
+        let offset = self.alloc_reg64();
+        writeln!(&mut self.ptx_buffer, "    shl.b64 {offset}, {i64}, {};", elem.log2_bytes()).unwrap();
+        let addr = self.alloc_reg64();
+        writeln!(&mut self.ptx_buffer, "    add.u64 {addr}, {base_reg}, {offset};").unwrap();
+        addr
+    }
+
+    /// `v`, or the one quiet NaN of its type if `v` is a NaN: 0x7FC00000
+    /// for F32, 0x7FF8000000000000 for F64, as the LLVM backend makes it.
+    fn emit_canonical_nan(&mut self, v: &str, t: ScalarTy) -> String {
+        let (sfx, nan) = match t {
+            ScalarTy::F32 => ("f32", "0f7FC00000"),
+            ScalarTy::F64 => ("f64", "0d7FF8000000000000"),
+            _ => return v.to_string(),
+        };
+        let p = self.alloc_pred();
+        let out = self.alloc_ty(t);
+        writeln!(&mut self.ptx_buffer, "    setp.nan.{sfx} {p}, {v}, {v};\n    selp.{sfx} {out}, {nan}, {v}, {p};").unwrap();
+        out
+    }
+
+    /// The register type a `@reproducible` parameter or result is held in.
+    fn rp_scalar(t: &Type) -> Option<ScalarTy> {
+        match crate::reproducible::Ty::of(t)? {
+            crate::reproducible::Ty::Bool => Some(ScalarTy::U32),
+            crate::reproducible::Ty::Float(crate::reproducible::Fw::F32) => Some(ScalarTy::F32),
+            crate::reproducible::Ty::Float(crate::reproducible::Fw::F64) => Some(ScalarTy::F64),
+            crate::reproducible::Ty::Int(i) => match (i.bits, i.signed) {
+                (32, true) => Some(ScalarTy::I32),
+                (32, false) => Some(ScalarTy::U32),
+                (64, true) => Some(ScalarTy::I64),
+                (64, false) => Some(ScalarTy::U64),
+                _ => None,
+            },
+        }
+    }
+
+    /// A call of a `@reproducible` function from a kernel, inlined: each
+    /// argument converted to its parameter's type in a register of its own,
+    /// the result register set to 0 (the value of a function that ends
+    /// without `return`, as the LLVM backend has it), then the body with the
+    /// function's names hiding the kernel's, each `return` a move to the
+    /// result (a NaN made the one quiet NaN) and a branch to the end. The
+    /// body is lowered under `@reproducible`'s float rules wherever it is
+    /// called from, between markers `check_reproducible_code` reads.
+    fn emit_reproducible_call(&mut self, f: &FuncDecl, args: &[Expr], span: &Span, hw_profile: &HardwareProfile) -> String {
+        use crate::reproducible::{PTX_FN_BEGIN, PTX_FN_END};
+        if args.len() != f.params.len() {
+            self.emit_errors.push(format!(
+                "Line {}: `{}` takes {} argument(s), and {} were given",
+                span.line,
+                f.name,
+                f.params.len(),
+                args.len()
+            ));
+            return "".into();
+        }
+        let mut regs = Vec::new();
+        for (a, p) in args.iter().zip(&f.params) {
+            let Some(t) = Self::rp_scalar(&p.ty) else {
+                self.unsupported_expr(&format!("parameter `{}` of `{}`, of a type a kernel does not hold", p.name, f.name), span);
+                return "".into();
+            };
+            let v = self.emit_expr(a, None, hw_profile);
+            if v.is_empty() {
+                return "".into();
+            }
+            let v = self.emit_convert(&v, t);
+            let r = self.alloc_ty(t);
+            writeln!(&mut self.ptx_buffer, "    mov.{} {}, {};", t.reg_mem(), r, v).unwrap();
+            regs.push(r);
+        }
+        let ret = match &f.ret_ty {
+            None => None,
+            Some(t) => match Self::rp_scalar(t) {
+                Some(st) => Some((self.alloc_ty(st), st)),
+                None => {
+                    self.unsupported_expr(&format!("the result of `{}`, of a type a kernel does not hold", f.name), span);
+                    return "".into();
+                }
+            },
+        };
+        let end = self.alloc_label("Y_rp_ret");
+        writeln!(&mut self.ptx_buffer, "    {} {}", PTX_FN_BEGIN, f.name).unwrap();
+        if let Some((r, t)) = &ret {
+            let zero = match t {
+                ScalarTy::F32 => "0f00000000",
+                ScalarTy::F64 => "0d0000000000000000",
+                _ => "0",
+            };
+            writeln!(&mut self.ptx_buffer, "    mov.{} {}, {};", t.reg_mem(), r, zero).unwrap();
+        }
+        // The body, its names made unique, and those names hidden from the
+        // kernel's while it is emitted.
+        let body = crate::lexical_scope::unique_bindings(&f.params, &f.body);
+        let mut names: Vec<String> = f.params.iter().map(|p| p.name.clone()).collect();
+        crate::ast::for_each_stmt_in(&body.stmts, &mut |s: &Stmt| match s {
+            Stmt::Let { name, .. } => names.push(name.clone()),
+            Stmt::For { loop_var, .. } => names.push(loop_var.clone()),
+            _ => {}
+        });
+        names.sort();
+        names.dedup();
+        let saved: Vec<_> = names
+            .iter()
+            .map(|n| (n.clone(), self.variables.remove(n), self.zero_drift.remove(n), self.vec_vars.remove(n)))
+            .collect();
+        for (p, r) in f.params.iter().zip(&regs) {
+            self.variables.insert(p.name.clone(), r.clone());
+        }
+        let prev_float = std::mem::replace(&mut self.rp_float, true);
+        let prev_lits = std::mem::replace(&mut self.exact_float_lits, true);
+        let prev_ret = self.inline_ret.replace((ret.clone(), end.clone()));
+        self.emit_block(&body, hw_profile);
+        self.inline_ret = prev_ret;
+        self.rp_float = prev_float;
+        self.exact_float_lits = prev_lits;
+        for n in &names {
+            self.variables.remove(n);
+        }
+        for (n, var, drift, vec) in saved {
+            if let Some(v) = var {
+                self.variables.insert(n.clone(), v);
+            }
+            if let Some(v) = drift {
+                self.zero_drift.insert(n.clone(), v);
+            }
+            if let Some(v) = vec {
+                self.vec_vars.insert(n, v);
+            }
+        }
+        writeln!(&mut self.ptx_buffer, "{end}:").unwrap();
+        writeln!(&mut self.ptx_buffer, "    {} {}", PTX_FN_END, f.name).unwrap();
+        match ret {
+            Some((r, _)) => r,
+            None => "".into(),
+        }
+    }
+
+    /// Reads back the finished module: each `@reproducible` kernel's body,
+    /// and each `@reproducible` function inlined into any kernel, holds only
+    /// instructions whose result every GPU computes alike
+    /// (`crate::reproducible::check_ptx`); anything else refuses the module.
+    fn check_reproducible_code(&mut self, prog: &Program) {
+        use crate::reproducible::{check_ptx, PTX_FN_BEGIN, PTX_FN_END};
+        let text = self.ptx_buffer.clone();
+        let mut errors = Vec::new();
+        for item in &prog.items {
+            let Item::Kernel(k) = item else { continue };
+            if k.reproducible.is_none() {
+                continue;
+            }
+            let head = format!(".visible .entry {}(", k.name);
+            let Some(at) = text.find(&head) else {
+                // Not emitted: refused, and the refusal is already reported.
+                continue;
+            };
+            let body = &text[at..];
+            let end = body.find("\n}\n").map_or(body.len(), |e| e + 3);
+            if let Err(e) = check_ptx(&format!("kernel `{}`", k.name), &body[..end]) {
+                errors.push(e);
+            }
+        }
+        // Each inlined body, from its begin marker to the end marker with
+        // the same name (a body inlined inside another is read twice: alone,
+        // and as part of the outer one; no function calls itself).
+        let mut from = 0;
+        while let Some(i) = text[from..].find(PTX_FN_BEGIN).map(|i| i + from) {
+            let region = &text[i..];
+            let name = region[PTX_FN_BEGIN.len()..].split_whitespace().next().unwrap_or("").to_string();
+            let close = format!("{PTX_FN_END} {name}\n");
+            match region.find(&close) {
+                Some(j) => {
+                    if let Err(e) = check_ptx(&format!("function `{name}`, inlined"), &region[..j]) {
+                        errors.push(e);
+                    }
+                }
+                None => errors.push(format!("[PTX] the inlined body of `{name}` has no end marker")),
+            }
+            from = i + PTX_FN_BEGIN.len();
+        }
+        self.emit_errors.extend(errors);
     }
 
     /// A call of a function with `@error_bound` from a kernel, inlined: each
@@ -6544,6 +7061,13 @@ or `shared_alloc_u32` for a shared-memory array.",
             ..kernel.clone()
         };
         let kernel = &renamed;
+        // A `@reproducible` kernel: every float operation rounds once to
+        // nearest, F32 literals are exact bits, and every index is checked.
+        self.rp_float = kernel.reproducible.is_some();
+        self.rp_kernel = kernel.reproducible.is_some();
+        self.exact_float_lits = kernel.reproducible.is_some();
+        self.rp_buffers.clear();
+        self.inline_ret = None;
         self.reject_unsupported_element_types(kernel);
         // Clear variables mapping for fresh compilation unit
         self.variables.clear();
@@ -6683,7 +7207,19 @@ or `shared_alloc_u32` for a shared-memory array.",
                 _ => {}
             }
         }
-        let tile_gemm_threads_per_cta = if let Some((m, n, k, a_ptr, b_ptr, c_ptr, bias_ptr, split)) = self.tile_gemm_operands(kernel) {
+        let tile_gemm_threads_per_cta = if kernel.reproducible.is_some() {
+            // Never one of the kernels below, which are chosen by the
+            // kernel's name and parameters: a `@reproducible` kernel is
+            // always its own body, lowered statement by statement.
+            self.uniformity = Some(crate::uniformity::Uniformity::of_body(&kernel.body));
+            self.divergent_regions.clear();
+            self.threads_left = None;
+            self.emit_reproducible_entry(kernel);
+            self.plan_drift_grid(kernel);
+            self.emit_block(&kernel.body, hw_profile);
+            self.uniformity = None;
+            None
+        } else if let Some((m, n, k, a_ptr, b_ptr, c_ptr, bias_ptr, split)) = self.tile_gemm_operands(kernel) {
             self.gemm_bf16 = Self::gemm_operand_elem(kernel) == "BF16";
             let threads = match split {
                 None => Some(self.emit_tensor_core_gemm_kernel(m, n, k, &a_ptr, &b_ptr, &c_ptr, bias_ptr.as_deref(), GemmSplit::Unsplit, hw_profile, &kernel.name)),
@@ -6948,6 +7484,10 @@ or `shared_alloc_u32` for a shared-memory array.",
         self.ptx_buffer.push_str(&body_code);
 
         writeln!(&mut self.ptx_buffer, "}}").unwrap();
+        self.rp_float = false;
+        self.rp_kernel = false;
+        self.exact_float_lits = false;
+        self.rp_buffers.clear();
     }
 
     /// Every identifier `e` reads, for the barrier-hoisting legality check.
@@ -7017,6 +7557,9 @@ or `shared_alloc_u32` for a shared-memory array.",
         cache_policy: Option<&CachePolicyAttr>,
         hw_profile: &HardwareProfile,
     ) -> String {
+        if self.rp_kernel {
+            return self.emit_rp_index_address(base, index, span, hw_profile);
+        }
         let base_reg = self.emit_expr(base, cache_policy, hw_profile);
         let idx_reg = self.emit_expr(index, cache_policy, hw_profile);
 
@@ -7644,7 +8187,9 @@ or `shared_alloc_u32` for a shared-memory array.",
         if loop_scope {
             self.dbg_enter_block();
         }
+        let prev_line = std::mem::replace(&mut self.rp_line, stmt.span().line);
         self.emit_stmt_inner(stmt, hw_profile);
+        self.rp_line = prev_line;
         if loop_scope {
             self.dbg_leave_block();
         }
@@ -7766,7 +8311,14 @@ or `shared_alloc_u32` for a shared-memory array.",
                     }
                 });
                 let req = crate::zero_drift::Requirement::for_type_with_bounds(&ty_name, range);
-                match crate::zero_drift::select_repr(&req, &self.drift_costs) {
+                // In a `@reproducible` kernel the representation is chosen by
+                // a fixed rule, the narrowest that fits, and not by this
+                // machine's measured costs: another GPU could measure another
+                // order, and a different representation rounds terms and
+                // stops on overflow differently.
+                let no_costs = crate::zero_drift::CostTable::new();
+                let costs = if self.rp_kernel { &no_costs } else { &self.drift_costs };
+                match crate::zero_drift::select_repr(&req, costs) {
                     Ok(decision) => {
                         let repr = decision.repr;
                         // The representation was chosen to hold this range,
@@ -8142,7 +8694,7 @@ declare it as a Q format.\n{}",
                 writeln!(&mut self.ptx_buffer, "    {}:", loop_end).unwrap();
                 if defer {
                     let flag = self.drift_defer.take().unwrap();
-                    writeln!(&mut self.ptx_buffer, "    @{flag} trap;").unwrap();
+                    self.emit_drift_trap(&flag, "__y_stop_drift");
                 }
             }
             // Accumulation into a `@ZeroDrift` binding. There is no general
@@ -8330,9 +8882,16 @@ declare it as a Q format.\n{}",
                     // the element type - so it is lowered as exactly that.
                     if !val_reg.is_empty() {
                         let addr = self.emit_addr(target, None, hw_profile);
-                        let v = self.emit_store_operand(&val_reg, elem);
-                        writeln!(&mut self.ptx_buffer, "    st.global.{} [{}], {};", elem.mem(), addr, v)
-                            .unwrap();
+                        let mut v = self.emit_store_operand(&val_reg, elem);
+                        // A `@reproducible` kernel stores a NaN as the one
+                        // quiet NaN.
+                        if self.rp_kernel && elem.is_float() && v.starts_with('%') {
+                            v = self.emit_canonical_nan(&v, elem);
+                        }
+                        if !addr.is_empty() {
+                            writeln!(&mut self.ptx_buffer, "    st.global.{} [{}], {};", elem.mem(), addr, v)
+                                .unwrap();
+                        }
                     }
                 } else {
                     // A field, a dereference, or an element of something that
@@ -8354,6 +8913,22 @@ declare it as a Q format.\n{}",
             // VALUE has nowhere to go. Both used to emit nothing, which is
             // right for neither: the first is an early exit that silently did
             // not happen.
+            // A `return` in an inlined function: its value to the result
+            // register (a NaN made the one quiet NaN), then to the end of the
+            // body.
+            Stmt::Return(value, _) if self.inline_ret.is_some() => {
+                let (ret, end) = self.inline_ret.clone().expect("checked by the guard");
+                if let (Some(e), Some((r, t))) = (value, ret) {
+                    let v = self.emit_expr(e, None, hw_profile);
+                    if v.is_empty() {
+                        return;
+                    }
+                    let v = self.emit_convert(&v, t);
+                    let v = if t.is_float() { self.emit_canonical_nan(&v, t) } else { v };
+                    writeln!(&mut self.ptx_buffer, "    mov.{} {}, {};", t.reg_mem(), r, v).unwrap();
+                }
+                writeln!(&mut self.ptx_buffer, "    bra {end};").unwrap();
+            }
             Stmt::Return(value, span) => {
                 if value.is_some() {
                     self.unsupported_stmt(
@@ -8801,6 +9376,10 @@ declare it as a Q format.\n{}",
             }
             Expr::Call { func, args, span: call_span } => {
                 match &**func {
+                    Expr::Ident(fname, _) if self.reproducible_fns.contains_key(fname.as_str()) => {
+                        let f = self.reproducible_fns[fname.as_str()].clone();
+                        self.emit_reproducible_call(&f, args, call_span, hw_profile)
+                    }
                     Expr::Ident(fname, _) if self.error_bound_fns.contains_key(fname.as_str()) => {
                         let f = self.error_bound_fns[fname.as_str()].clone();
                         self.emit_error_bound_call(&f, args, call_span, cache_policy, hw_profile)
@@ -9345,7 +9924,10 @@ declare it as a Q format.\n{}",
                             let tid = self.alloc_reg32();
                             let ntid = self.alloc_reg32();
                             let ctaid = self.alloc_reg32();
-                            let gidx = self.alloc_reg32();
+                            // An I32, as the language types it; recorded in a
+                            // `@reproducible` kernel, whose casts and bit
+                            // operations need a register's type.
+                            let gidx = if self.rp_kernel { self.alloc_ty(ScalarTy::I32) } else { self.alloc_reg32() };
                             writeln!(&mut self.ptx_buffer, "    mov.u32 {}, %tid.x;", tid).unwrap();
                             writeln!(&mut self.ptx_buffer, "    mov.u32 {}, %ntid.x;", ntid).unwrap();
                             writeln!(&mut self.ptx_buffer, "    mov.u32 {}, %ctaid.x;", ctaid).unwrap();
@@ -10601,6 +11183,8 @@ declare it as a Q format.\n{}",
                 have.map_or("an untyped value".to_string(), |h| format!("{:?}", h)), from), &span);
             return "".into();
         }
+        // Under `@reproducible` a NaN's bits are the one quiet NaN's.
+        let v = if self.rp_float && from_ty.is_float() { self.emit_canonical_nan(&v, from_ty) } else { v };
         let out = self.alloc_ty(to_ty);
         writeln!(&mut self.ptx_buffer, "    mov.b{} {}, {};", if to_ty.is_64() { 64 } else { 32 }, out, v).unwrap();
         out

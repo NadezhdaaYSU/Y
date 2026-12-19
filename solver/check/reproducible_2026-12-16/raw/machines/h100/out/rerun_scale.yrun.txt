@@ -1,0 +1,10 @@
+Y: rerun of scale.yrun
+   recorded 2026-12-19T17:47:21Z: kernel `scale` with grid 3907 and block 256 on NVIDIA GeForce RTX 4070 Ti SUPER (compute capability 8.9)
+   now: kernel `scale` with grid 3907 and block 256 on NVIDIA H100 80GB HBM3 (compute capability 9.0)
+   what differs in what ran it:
+     cpu: AMD Ryzen 9 9950X 16-Core Processor -> unknown
+     os: Linux 7.3.6-2-cachyos -> Linux 4.19.0-gvisor
+     glibc: 2.44 -> 2.41
+     gpu: NVIDIA GeForce RTX 4070 Ti SUPER -> NVIDIA H100 80GB HBM3
+     compute_capability: 8.9 -> 9.0
+   result: the same bits (Y 4000000 bytes sha256 56a5c0d5017bbf65)

@@ -1,0 +1,1 @@
+host: @reproducible min 1.1299 median 1.1357 s; plain min 0.0552 median 0.0557 s; ratio of minimums 20.459; per-round ratios median 20.377, 19.257 to 20.688 (10 rounds)

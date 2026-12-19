@@ -1,0 +1,71 @@
+{
+  "format": "yrun 1",
+  "recorded": "2026-12-19T17:47:21Z",
+  "sources": [
+    {
+      "path": "sum_big.ysu",
+      "sha256": "1b3d8ae1eb2ff0fcd28361f472c9c400661517f3b0068188d6e86098f1098915"
+    }
+  ],
+  "lib_paths": [],
+  "run": {
+    "backend": "gpu",
+    "kernel": "total",
+    "grid": 3907,
+    "block": 256,
+    "args": [
+      {
+        "param": "X",
+        "file": "terms.bin",
+        "sha256": "368670d2abbc01ffd3372ce4d82e28130f39cb2ab367a28a9ec5474f79081c33",
+        "bytes": 4000000
+      },
+      {
+        "param": "ACC",
+        "zeros": 3
+      },
+      {
+        "param": "OUT",
+        "zeros": 1
+      },
+      {
+        "param": "n",
+        "value": "1000000"
+      }
+    ]
+  },
+  "compiler": {
+    "version": "1.0.0",
+    "commit": "unknown",
+    "sources_differ_from_commit": "unknown",
+    "binary_sha256": "09772a9c78c7c100d48c0a27426f54a099452c5460781c3bb6bcfc443a0823ba"
+  },
+  "machine": {
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "os": "Linux 7.3.6-2-cachyos",
+    "glibc": "2.44",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+    "compute_capability": "8.9",
+    "cuda_driver": "13.5",
+    "nvidia_driver": "620.73.04 (open kernel module)"
+  },
+  "artifact": {
+    "kind": "ptx",
+    "sha256": "4149d16dd92916e81cb052a5f5a826db37f916403b7b5105a31e647b82965f8b"
+  },
+  "result": {
+    "stopped": "",
+    "outputs": [
+      {
+        "param": "ACC",
+        "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+        "bytes": 24
+      },
+      {
+        "param": "OUT",
+        "sha256": "1978eabe395f40b5fb61d1e32a2b5db4b347028e5b188e311098512e198a261a",
+        "bytes": 4
+      }
+    ]
+  }
+}

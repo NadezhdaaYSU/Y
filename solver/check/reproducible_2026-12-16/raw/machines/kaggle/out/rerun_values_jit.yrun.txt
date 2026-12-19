@@ -1,0 +1,9 @@
+Y: rerun of values_jit.yrun
+   recorded 2026-12-19T17:47:20Z: `main` under the JIT at -O3 on AMD Ryzen 9 9950X 16-Core Processor
+   now: `main` under the JIT at -O3 on Intel(R) Xeon(R) CPU @ 2.00GHz
+   what differs in what ran it:
+     cpu: AMD Ryzen 9 9950X 16-Core Processor -> Intel(R) Xeon(R) CPU @ 2.00GHz
+     os: Linux 7.3.6-2-cachyos -> Linux 6.18.55+
+     glibc: 2.44 -> 2.39
+     llvm: 23.1.5 -> 21.1.8
+   result: the same bits (exit 0, 12633036 bytes of output, sha256 6b22f2077961323e)

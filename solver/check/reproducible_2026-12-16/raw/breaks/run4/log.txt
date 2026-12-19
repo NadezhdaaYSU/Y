@@ -1,0 +1,126 @@
+
+=== SP1: LLVM: @reproducible callers call the checking entry (one check per call again)
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 45.1 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_cpu_mode_that_changes_float_results_stops_the_function ... FAILED
+thread 'a_cpu_mode_that_changes_float_results_stops_the_function' (1031767) panicked at tests/reproducible.rs:1294:5:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.92s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.84s
+error: 1 target failed:
+--> SP1: CAUGHT built=True ['a_cpu_mode_that_changes_float_results_stops_the_function'] unit=None
+
+=== SP2: LLVM: plain callers call the unchecked body too
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 45.5 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_cpu_mode_that_changes_float_results_stops_the_function ... FAILED
+thread 'a_cpu_mode_that_changes_float_results_stops_the_function' (1036734) panicked at tests/reproducible.rs:1295:5:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.40s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.89s
+error: 1 target failed:
+--> SP2: CAUGHT built=True ['a_cpu_mode_that_changes_float_results_stops_the_function'] unit=None
+
+=== SP3: LLVM: the entry does not check MXCSR
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 45.5 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_cpu_mode_that_changes_float_results_stops_the_function ... FAILED
+thread 'a_cpu_mode_that_changes_float_results_stops_the_function' (1041662) panicked at tests/reproducible.rs:1288:5:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.49s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.59s
+error: 1 target failed:
+--> SP3: CAUGHT built=True ['a_cpu_mode_that_changes_float_results_stops_the_function'] unit=None
+
+=== SP4: LLVM reader: a call of a body `NAME.rp` is refused
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 44.3 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_float_literal_is_its_f64_then_the_operands_type_on_every_backend ... FAILED
+test a_function_that_ends_without_return_gives_0_everywhere ... FAILED
+test a_nan_leaving_reproducible_code_has_one_bit_pattern ... FAILED
+test a_cpu_mode_that_changes_float_results_stops_the_function ... FAILED
+test the_llvm_reader_refuses_instructions_that_could_change_a_result ... FAILED
+test a_host_record_reruns_with_the_same_bits_on_every_backend ... FAILED
+test refusals_name_what_is_not_reproducible_next_to_accepted_twins ... FAILED
+test every_backend_gives_the_oracles_bits ... FAILED
+thread 'a_float_literal_is_its_f64_then_the_operands_type_on_every_backend' (1045607) panicked at tests/reproducible.rs:1238:5:
+thread 'a_function_that_ends_without_return_gives_0_everywhere' (1045609) panicked at tests/reproducible.rs:1199:5:
+thread 'a_nan_leaving_reproducible_code_has_one_bit_pattern' (1045614) panicked at tests/reproducible.rs:1133:5:
+thread 'a_cpu_mode_that_changes_float_results_stops_the_function' (1045606) panicked at tests/reproducible.rs:1278:5:
+thread 'the_llvm_reader_refuses_instructions_that_could_change_a_result' (1045625) panicked at tests/reproducible.rs:1909:5:
+thread 'a_host_record_reruns_with_the_same_bits_on_every_backend' (1045610) panicked at tests/reproducible.rs:1642:5:
+thread 'refusals_name_what_is_not_reproducible_next_to_accepted_twins' (1045619) panicked at tests/reproducible.rs:919:5:
+thread 'every_backend_gives_the_oracles_bits' (1045617) panicked at tests/reproducible.rs:1015:9:
+test result: FAILED. 10 passed; 8 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.11s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.80s
+error: 1 target failed:
+--> SP4: CAUGHT built=True ['a_cpu_mode_that_changes_float_results_stops_the_function', 'a_float_literal_is_its_f64_then_the_operands_type_on_every_backend', 'a_function_that_ends_without_return_gives_0_everywhere', 'a_host_record_reruns_with_the_same_bits_on_every_backend', 'a_nan_leaving_reproducible_code_has_one_bit_pattern', 'every_backend_gives_the_oracles_bits', 'refusals_name_what_is_not_reproducible_next_to_accepted_twins', 'the_llvm_reader_refuses_instructions_that_could_change_a_result'] unit=None
+
+=== SP5: LLVM reader: a call of any `NAME.rp` passes
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 45.8 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test the_llvm_reader_refuses_instructions_that_could_change_a_result ... FAILED
+thread 'the_llvm_reader_refuses_instructions_that_could_change_a_result' (1049417) panicked at tests/reproducible.rs:1962:5:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 28.10s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.56s
+error: 1 target failed:
+--> SP5: CAUGHT built=True ['the_llvm_reader_refuses_instructions_that_could_change_a_result'] unit=None
+
+=== SP6: LLVM: under -g the functions are split too
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 45.4 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_cpu_mode_that_changes_float_results_stops_the_function ... FAILED
+thread 'a_cpu_mode_that_changes_float_results_stops_the_function' (1054773) panicked at tests/reproducible.rs:1300:5:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.40s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.76s
+error: 1 target failed:
+--> SP6: CAUGHT built=True ['a_cpu_mode_that_changes_float_results_stops_the_function'] unit=None
+
+=== SP7: LLVM: the body `NAME.rp` is an external symbol
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 45.4 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_cpu_mode_that_changes_float_results_stops_the_function ... FAILED
+thread 'a_cpu_mode_that_changes_float_results_stops_the_function' (1058720) panicked at tests/reproducible.rs:1284:74:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.39s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.71s
+error: 1 target failed:
+--> SP7: CAUGHT built=True ['a_cpu_mode_that_changes_float_results_stops_the_function'] unit=None

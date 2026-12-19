@@ -1,0 +1,158 @@
+{
+  "format": "yrun 1",
+  "recorded": "2026-12-19T17:47:20Z",
+  "sources": [
+    {
+      "path": "kinline.ysu",
+      "sha256": "0eff47765e9a095f48a8e289d19d09d7e04a4fef1b0aefb234f9933e4526f674"
+    }
+  ],
+  "lib_paths": [],
+  "run": {
+    "backend": "gpu",
+    "kernel": "inline_values",
+    "grid": 782,
+    "block": 256,
+    "args": [
+      {
+        "param": "X",
+        "file": "x.bin",
+        "sha256": "d9e32749414cb34155de8923f45803f6a675bb4727b2f556221b1442d0be3abb",
+        "bytes": 800000
+      },
+      {
+        "param": "Yv",
+        "file": "y.bin",
+        "sha256": "b19010601d2e0bcb97bb7182815588caa8158668cefe76c22ebeef045bb34652",
+        "bytes": 800000
+      },
+      {
+        "param": "KK",
+        "file": "k.bin",
+        "sha256": "3bb3f8412c50f2a7b58bb73f08a4bd7ce05f667e61f6e611f479e1a33a7673fc",
+        "bytes": 800000
+      },
+      {
+        "param": "XD",
+        "file": "xd.bin",
+        "sha256": "91fc02b1636dc1f42cfbbd659a57fea7fefc4326fda4237e668d48a5762aec60",
+        "bytes": 1600000
+      },
+      {
+        "param": "YD",
+        "file": "yd.bin",
+        "sha256": "d76300c7b0c4af141faf8f4a11d2368ac4a31b7f54c863950bf584cf0d3e358c",
+        "bytes": 1600000
+      },
+      {
+        "param": "P32",
+        "zeros": 200000
+      },
+      {
+        "param": "Q32",
+        "zeros": 200000
+      },
+      {
+        "param": "H32",
+        "zeros": 200000
+      },
+      {
+        "param": "C32",
+        "zeros": 200000
+      },
+      {
+        "param": "M32",
+        "zeros": 200000
+      },
+      {
+        "param": "P64",
+        "zeros": 200000
+      },
+      {
+        "param": "Q64",
+        "zeros": 200000
+      },
+      {
+        "param": "H64",
+        "zeros": 200000
+      },
+      {
+        "param": "C64",
+        "zeros": 200000
+      },
+      {
+        "param": "n",
+        "value": "200000"
+      }
+    ]
+  },
+  "compiler": {
+    "version": "1.0.0",
+    "commit": "unknown",
+    "sources_differ_from_commit": "unknown",
+    "binary_sha256": "09772a9c78c7c100d48c0a27426f54a099452c5460781c3bb6bcfc443a0823ba"
+  },
+  "machine": {
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "os": "Linux 7.3.6-2-cachyos",
+    "glibc": "2.44",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+    "compute_capability": "8.9",
+    "cuda_driver": "13.5",
+    "nvidia_driver": "620.73.04 (open kernel module)"
+  },
+  "artifact": {
+    "kind": "ptx",
+    "sha256": "054c3e4495407cb6445370308af4bd3fbfa3bbec6628edff65c2aa16dea6dee9"
+  },
+  "result": {
+    "stopped": "",
+    "outputs": [
+      {
+        "param": "P32",
+        "sha256": "705d9a2620f6da5b1a158166b28668aef951be13abb7a7528b97ce4b3226a167",
+        "bytes": 800000
+      },
+      {
+        "param": "Q32",
+        "sha256": "0e430081a8aa9e1a56d5e819741d7cb582f6342fe638d2116426e77aaeeb100a",
+        "bytes": 800000
+      },
+      {
+        "param": "H32",
+        "sha256": "c82c78c1a0daab6684be16e84077c23169a214eaccbaf45a909805b8a03eec69",
+        "bytes": 800000
+      },
+      {
+        "param": "C32",
+        "sha256": "b1d04be730e7d108bf4b75b322222735b661865959c2f2ab69b1d89971ca907a",
+        "bytes": 800000
+      },
+      {
+        "param": "M32",
+        "sha256": "1bf624099a6217452979d7986b30a52997820ccf576f106da8f8acf12ee1a28e",
+        "bytes": 800000
+      },
+      {
+        "param": "P64",
+        "sha256": "a63f9a4fdebab94c4764d6c29d448f693d9c0b8f21744b644d92836918057c54",
+        "bytes": 1600000
+      },
+      {
+        "param": "Q64",
+        "sha256": "ec19b4975e4c40ab1d22ffc90beb8947ec9eeccdbed19d54c6bde9ff93fca50c",
+        "bytes": 1600000
+      },
+      {
+        "param": "H64",
+        "sha256": "f0ac7f6f6e071731f760f1fdb8e1c5da18e459b449cad3d8cf2a65ebf4d6c9db",
+        "bytes": 1600000
+      },
+      {
+        "param": "C64",
+        "sha256": "b4e489a47d378bbc35ae11cd7dff927d332a9c201c8ef65ac97520aab1237c61",
+        "bytes": 1600000
+      }
+    ]
+  }
+}

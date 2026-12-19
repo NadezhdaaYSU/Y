@@ -1,0 +1,16 @@
+
+=== NR1: rerun: a fact recorded then and not now is left out of "what differs"
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 45.6 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_host_record_reruns_with_the_same_bits_on_every_backend ... FAILED
+thread 'a_host_record_reruns_with_the_same_bits_on_every_backend' (1606451) panicked at tests/reproducible.rs:1671:13:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 23.40s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.31s
+error: 1 target failed:
+--> NR1: CAUGHT built=True ['a_host_record_reruns_with_the_same_bits_on_every_backend'] unit=None

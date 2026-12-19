@@ -1,0 +1,13 @@
+Y: rerun of kvalues.yrun
+   recorded 2026-12-19T17:47:20Z: kernel `values` with grid 3907 and block 256 on NVIDIA GeForce RTX 4070 Ti SUPER (compute capability 8.9)
+   now: kernel `values` with grid 30309 and block 33 on Tesla T4 (compute capability 7.5)
+   what differs in what ran it:
+     grid 3907 block 256 -> grid 30309 block 33
+     cpu: AMD Ryzen 9 9950X 16-Core Processor -> Intel(R) Xeon(R) CPU @ 2.00GHz
+     os: Linux 7.3.6-2-cachyos -> Linux 6.18.55+
+     glibc: 2.44 -> 2.39
+     gpu: NVIDIA GeForce RTX 4070 Ti SUPER -> Tesla T4
+     compute_capability: 8.9 -> 7.5
+     cuda_driver: 13.5 -> 13.0
+     nvidia_driver: 620.73.04 (open kernel module) -> 580.178.04 (open kernel module)
+   result: the same bits (P32 4000000 bytes sha256 ce2f915de892157b; Q32 4000000 bytes sha256 405ed6d3c01e6ac3; H32 4000000 bytes sha256 a55e47d5de92c0a7; C32 4000000 bytes sha256 ec9ae6d20df5a38c; M32 4000000 bytes sha256 9e3b5aa2b733d26c; P64 8000000 bytes sha256 75e6bef89dc9ffaa; Q64 8000000 bytes sha256 b8565b334e41c9dd; H64 8000000 bytes sha256 659bdc7951058882; C64 8000000 bytes sha256 29a711293b62397b)

@@ -296,6 +296,10 @@ impl CpuEmitter {
         if let Some(site) = crate::error_bound::first_use(prog) {
             self.emit_errors.push(crate::error_bound::backend_refusal("--emit-cpu", &site));
         }
+        // `@reproducible` code is compiled by the LLVM and PTX backends only.
+        if let Some(site) = crate::reproducible::first_use(prog) {
+            self.emit_errors.push(crate::reproducible::backend_refusal("--emit-cpu", &site));
+        }
         // A parameter's `@bounds`, `@min_len` or `@elems` has no check in the
         // Rust this backend prints, and it used to be dropped without a word.
         for site in crate::ast::param_fact_sites(prog) {

@@ -1,0 +1,36 @@
+{
+  "format": "yrun 1",
+  "recorded": "2026-12-19T17:47:19Z",
+  "sources": [
+    {
+      "path": "values.ysu",
+      "sha256": "1e29080f5aeeb9b497eb134ab2caec6ca5e27b0c74d72516d07bb9350ce692e4"
+    }
+  ],
+  "lib_paths": [],
+  "run": {
+    "backend": "native",
+    "opt": "-O2"
+  },
+  "compiler": {
+    "version": "1.0.0",
+    "commit": "unknown",
+    "sources_differ_from_commit": "unknown",
+    "binary_sha256": "09772a9c78c7c100d48c0a27426f54a099452c5460781c3bb6bcfc443a0823ba"
+  },
+  "machine": {
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "os": "Linux 7.3.6-2-cachyos",
+    "glibc": "2.44",
+    "clang": "clang version 23.1.5"
+  },
+  "artifact": {
+    "kind": "native binary",
+    "sha256": "7cba9d644636eb8a177e4db700f0c5007bc7a4ececb0cf4cb04526680e8de190"
+  },
+  "result": {
+    "stdout_sha256": "6b22f2077961323e3c8f5ac4f3f7728b514fa5eeb394b85a918daca7c37aefe2",
+    "stdout_bytes": 12633036,
+    "exit": "0"
+  }
+}

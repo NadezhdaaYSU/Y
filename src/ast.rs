@@ -61,6 +61,10 @@ pub struct FuncDecl {
     /// `@error_bound(abs = E, rel = R)`: a bound on the rounding error,
     /// proved for each backend's code (`crate::error_bound`).
     pub error_bound: Option<ErrorBoundAttr>,
+    /// `@reproducible`: the function's result is the same bits on every
+    /// backend, GPU and run, or the program is refused
+    /// (`crate::reproducible`). The attribute's position.
+    pub reproducible: Option<Span>,
     pub span: Span,
 }
 
@@ -228,6 +232,10 @@ pub struct KernelDecl {
     /// `ptxas` sizes the kernel's registers to, in place of the backend's own
     /// `.maxnreg`. See `ptx_emitter::launch_limits_for_sm`.
     pub launch_bounds: Option<LaunchBoundsAttr>,
+    /// `@reproducible`: each element the kernel writes is the same bits on
+    /// every GPU, launch shape and run, or the program is refused
+    /// (`crate::reproducible`). The attribute's position.
+    pub reproducible: Option<Span>,
     pub span: Span,
 }
 

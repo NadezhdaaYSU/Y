@@ -1,0 +1,138 @@
+fn mix(i: U64) -> U64 {
+    let mut z: U64 = i * 6364136223846793005 + 1442695040888963407;
+    z = z ^ (z >> 33);
+    z = z * 3935559000370003845;
+    z = z ^ (z >> 29);
+    return z;
+}
+
+fn f32_of(z: U64) -> F32 {
+    let sel: U64 = z & 15;
+    let r: U32 = (z >> 32) as U32;
+    if sel == 0 {
+        let k: U64 = (z >> 4) & 7;
+        let mut b: U32 = 0;
+        if k == 1 { b = 2147483648; }
+        if k == 2 { b = 2139095040; }
+        if k == 3 { b = 4286578688; }
+        if k == 4 { b = 2143289635; }
+        if k == 5 { b = 1; }
+        if k == 6 { b = 2155872255; }
+        if k == 7 { b = 2139095039; }
+        return f32_from_bits(b);
+    }
+    if sel < 8 {
+        let e: U32 = ((r >> 23) & 15) + 120;
+        return f32_from_bits((r & 2155872255) | (e << 23));
+    }
+    return f32_from_bits(r);
+}
+
+fn f64_of(z: U64) -> F64 {
+    let sel: U64 = z & 15;
+    let one: U64 = 1;
+    let sign: U64 = one << 63;
+    if sel == 0 {
+        let k: U64 = (z >> 4) & 7;
+        let mut b: U64 = 0;
+        if k == 1 { b = sign; }
+        if k == 2 { b = 9218868437227405312; }
+        if k == 3 { b = sign | 9218868437227405312; }
+        if k == 4 { b = 9221120237041090851; }
+        if k == 5 { b = 1; }
+        if k == 6 { b = sign | 4503599627370495; }
+        if k == 7 { b = 9218868437227405311; }
+        return f64_from_bits(b);
+    }
+    if sel < 8 {
+        let e: U64 = ((z >> 52) & 31) + 1008;
+        return f64_from_bits((z & (sign | 4503599627370495)) | (e << 52));
+    }
+    return f64_from_bits(z);
+}
+
+fn poly32(x: F32, y: F32) -> F32 {
+    let t: F32 = x * 0.1 + y;
+    return t * t - 3.0 * x;
+}
+
+fn quot32(x: F32, y: F32) -> F32 {
+    return (x + 1.0) / y;
+}
+
+fn horner32(x: F32) -> F32 {
+    let mut acc: F32 = 0.5;
+    @invariant(j >= 0)
+    for j in 0..6 {
+        acc = acc * x + 0.25;
+    }
+    return acc;
+}
+
+fn conv32(x: F32, n: I32) -> F32 {
+    let k: I32 = x as I32;
+    return (n as F32) * x - (k as F32);
+}
+
+fn cmp32(x: F32, y: F32) -> I32 {
+    let mut r: I32 = 0;
+    if x < y { r = r + 1; }
+    if x != y { r = r + 2; }
+    if x == x { r = r + 4; }
+    if x >= y { r = r + 8; }
+    return r;
+}
+
+fn poly64(x: F64, y: F64) -> F64 {
+    let t: F64 = x * 0.1 + y;
+    return t * t - 3.0 * x;
+}
+
+fn quot64(x: F64, y: F64) -> F64 {
+    return (x + 1.0) / y;
+}
+
+fn horner64(x: F64) -> F64 {
+    let mut acc: F64 = 0.5;
+    @invariant(j >= 0)
+    for j in 0..6 {
+        acc = acc * x + 0.25;
+    }
+    return acc;
+}
+
+fn conv64(x: F64, n: I32) -> F64 {
+    let k: I64 = x as I64;
+    return (n as F64) * x - (k as F64);
+}
+
+fn main() -> I32 {
+    @invariant(i >= 0)
+    for i in 0..100000 {
+        let b: U64 = (i as U64) * 5;
+        let x: F32 = f32_of(mix(b));
+        let y: F32 = f32_of(mix(b + 1));
+        let k: I32 = ((mix(b + 2) & 255) as I32) - 128;
+        let xd: F64 = f64_of(mix(b + 3));
+        let yd: F64 = f64_of(mix(b + 4));
+        print_int(f32_to_bits(poly32(x, y)) as I64);
+        println("");
+        print_int(f32_to_bits(quot32(x, y)) as I64);
+        println("");
+        print_int(f32_to_bits(horner32(x)) as I64);
+        println("");
+        print_int(f32_to_bits(conv32(x, k)) as I64);
+        println("");
+        print_int(cmp32(x, y) as I64);
+        println("");
+        print_int(f64_to_bits(poly64(xd, yd)) as I64);
+        println("");
+        print_int(f64_to_bits(quot64(xd, yd)) as I64);
+        println("");
+        print_int(f64_to_bits(horner64(xd)) as I64);
+        println("");
+        print_int(f64_to_bits(conv64(xd, k)) as I64);
+        println("");
+    }
+    return 0;
+}

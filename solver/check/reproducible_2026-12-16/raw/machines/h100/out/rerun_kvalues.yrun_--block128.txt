@@ -1,0 +1,11 @@
+Y: rerun of kvalues.yrun
+   recorded 2026-12-19T17:47:20Z: kernel `values` with grid 3907 and block 256 on NVIDIA GeForce RTX 4070 Ti SUPER (compute capability 8.9)
+   now: kernel `values` with grid 7814 and block 128 on NVIDIA H100 80GB HBM3 (compute capability 9.0)
+   what differs in what ran it:
+     grid 3907 block 256 -> grid 7814 block 128
+     cpu: AMD Ryzen 9 9950X 16-Core Processor -> unknown
+     os: Linux 7.3.6-2-cachyos -> Linux 4.19.0-gvisor
+     glibc: 2.44 -> 2.41
+     gpu: NVIDIA GeForce RTX 4070 Ti SUPER -> NVIDIA H100 80GB HBM3
+     compute_capability: 8.9 -> 9.0
+   result: the same bits (P32 4000000 bytes sha256 ce2f915de892157b; Q32 4000000 bytes sha256 405ed6d3c01e6ac3; H32 4000000 bytes sha256 a55e47d5de92c0a7; C32 4000000 bytes sha256 ec9ae6d20df5a38c; M32 4000000 bytes sha256 9e3b5aa2b733d26c; P64 8000000 bytes sha256 75e6bef89dc9ffaa; Q64 8000000 bytes sha256 b8565b334e41c9dd; H64 8000000 bytes sha256 659bdc7951058882; C64 8000000 bytes sha256 29a711293b62397b)

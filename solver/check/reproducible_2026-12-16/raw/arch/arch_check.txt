@@ -1,0 +1,34 @@
+start 2026-12-19 20:53:22
+== before the fix (compiler sha256 7ec01a9a426e30d7)
+sm_60: kinline_plain=6.0/ok kinline=6.0+stop/FAIL kvalues=6.0+stop/FAIL ptx_integer_ops=6.0+stop/FAIL scale=6.0+stop/FAIL sum_big=6.0+stop/FAIL
+sm_61: kinline_plain=6.0/ok kinline=6.0+stop/FAIL kvalues=6.0+stop/FAIL ptx_integer_ops=6.0+stop/FAIL scale=6.0+stop/FAIL sum_big=6.0+stop/FAIL
+sm_62: kinline_plain=6.0/ok kinline=6.0+stop/FAIL kvalues=6.0+stop/FAIL ptx_integer_ops=6.0+stop/FAIL scale=6.0+stop/FAIL sum_big=6.0+stop/FAIL
+sm_70: kinline_plain=6.3/ok kinline=6.3+stop/FAIL kvalues=6.3+stop/FAIL ptx_integer_ops=6.3+stop/FAIL scale=6.3+stop/FAIL sum_big=6.3+stop/FAIL
+sm_72: kinline_plain=6.2/ok kinline=6.2+stop/FAIL kvalues=6.2+stop/FAIL ptx_integer_ops=6.2+stop/FAIL scale=6.2+stop/FAIL sum_big=6.2+stop/FAIL
+sm_75: kinline_plain=6.3/ok kinline=6.3+stop/FAIL kvalues=6.3+stop/FAIL ptx_integer_ops=6.3+stop/FAIL scale=6.3+stop/FAIL sum_big=6.3+stop/FAIL
+sm_80: kinline_plain=7.0/ok kinline=7.0+stop/ok kvalues=7.0+stop/ok ptx_integer_ops=7.0+stop/ok scale=7.0+stop/ok sum_big=7.0+stop/ok
+sm_86: kinline_plain=7.1/ok kinline=7.1+stop/ok kvalues=7.1+stop/ok ptx_integer_ops=7.1+stop/ok scale=7.1+stop/ok sum_big=7.1+stop/ok
+sm_87: kinline_plain=7.5/ok kinline=7.5+stop/ok kvalues=7.5+stop/ok ptx_integer_ops=7.5+stop/ok scale=7.5+stop/ok sum_big=7.5+stop/ok
+sm_89: kinline_plain=7.8/ok kinline=7.8+stop/ok kvalues=7.8+stop/ok ptx_integer_ops=7.8+stop/ok scale=7.8+stop/ok sum_big=7.8+stop/ok
+sm_90: kinline_plain=8.0/ok kinline=8.0+stop/ok kvalues=8.0+stop/ok ptx_integer_ops=8.0+stop/ok scale=8.0+stop/ok sum_big=8.0+stop/ok
+sm_100: kinline_plain=8.7/ok kinline=8.7+stop/ok kvalues=8.7+stop/ok ptx_integer_ops=8.7+stop/ok scale=8.7+stop/ok sum_big=8.7+stop/ok
+sm_120: kinline_plain=8.7/ok kinline=8.7+stop/ok kvalues=8.7+stop/ok ptx_integer_ops=8.7+stop/ok scale=8.7+stop/ok sum_big=8.7+stop/ok
+failures: 30
+== after the fix (compiler sha256 d501569086c2ab43)
+sm_60: kinline_plain=6.0/ok kinline=6.4+stop/ok kvalues=6.4+stop/ok ptx_integer_ops=6.4+stop/ok scale=6.4+stop/ok sum_big=6.4+stop/ok
+sm_61: kinline_plain=6.0/ok kinline=6.4+stop/ok kvalues=6.4+stop/ok ptx_integer_ops=6.4+stop/ok scale=6.4+stop/ok sum_big=6.4+stop/ok
+sm_62: kinline_plain=6.0/ok kinline=6.4+stop/ok kvalues=6.4+stop/ok ptx_integer_ops=6.4+stop/ok scale=6.4+stop/ok sum_big=6.4+stop/ok
+sm_70: kinline_plain=6.3/ok kinline=6.4+stop/ok kvalues=6.4+stop/ok ptx_integer_ops=6.4+stop/ok scale=6.4+stop/ok sum_big=6.4+stop/ok
+sm_72: kinline_plain=6.2/ok kinline=6.4+stop/ok kvalues=6.4+stop/ok ptx_integer_ops=6.4+stop/ok scale=6.4+stop/ok sum_big=6.4+stop/ok
+sm_75: kinline_plain=6.3/ok kinline=6.4+stop/ok kvalues=6.4+stop/ok ptx_integer_ops=6.4+stop/ok scale=6.4+stop/ok sum_big=6.4+stop/ok
+sm_80: kinline_plain=7.0/ok kinline=7.0+stop/ok kvalues=7.0+stop/ok ptx_integer_ops=7.0+stop/ok scale=7.0+stop/ok sum_big=7.0+stop/ok
+sm_86: kinline_plain=7.1/ok kinline=7.1+stop/ok kvalues=7.1+stop/ok ptx_integer_ops=7.1+stop/ok scale=7.1+stop/ok sum_big=7.1+stop/ok
+sm_87: kinline_plain=7.5/ok kinline=7.5+stop/ok kvalues=7.5+stop/ok ptx_integer_ops=7.5+stop/ok scale=7.5+stop/ok sum_big=7.5+stop/ok
+sm_89: kinline_plain=7.8/ok kinline=7.8+stop/ok kvalues=7.8+stop/ok ptx_integer_ops=7.8+stop/ok scale=7.8+stop/ok sum_big=7.8+stop/ok
+sm_90: kinline_plain=8.0/ok kinline=8.0+stop/ok kvalues=8.0+stop/ok ptx_integer_ops=8.0+stop/ok scale=8.0+stop/ok sum_big=8.0+stop/ok
+sm_100: kinline_plain=8.7/ok kinline=8.7+stop/ok kvalues=8.7+stop/ok ptx_integer_ops=8.7+stop/ok scale=8.7+stop/ok sum_big=8.7+stop/ok
+sm_120: kinline_plain=8.7/ok kinline=8.7+stop/ok kvalues=8.7+stop/ok ptx_integer_ops=8.7+stop/ok scale=8.7+stop/ok sum_big=8.7+stop/ok
+failures: 0
+end 2026-12-19 20:53:30
+Build cuda_13.5.r13.5/compiler.39125733_0
+Build cuda_12.8.r12.8/compiler.35583870_0

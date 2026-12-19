@@ -1,0 +1,114 @@
+[
+ {
+  "id": "SP1",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: @reproducible callers call the checking entry (one check per call again)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.1
+ },
+ {
+  "id": "SP2",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: plain callers call the unchecked body too",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.5
+ },
+ {
+  "id": "SP3",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: the entry does not check MXCSR",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.5
+ },
+ {
+  "id": "SP4",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "LLVM reader: a call of a body `NAME.rp` is refused",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function",
+   "a_float_literal_is_its_f64_then_the_operands_type_on_every_backend",
+   "a_function_that_ends_without_return_gives_0_everywhere",
+   "a_host_record_reruns_with_the_same_bits_on_every_backend",
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern",
+   "every_backend_gives_the_oracles_bits",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins",
+   "the_llvm_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.3
+ },
+ {
+  "id": "SP5",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "LLVM reader: a call of any `NAME.rp` passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_llvm_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.8
+ },
+ {
+  "id": "SP6",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: under -g the functions are split too",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.4
+ },
+ {
+  "id": "SP7",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: the body `NAME.rp` is an external symbol",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_cpu_mode_that_changes_float_results_stops_the_function"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.4
+ }
+]

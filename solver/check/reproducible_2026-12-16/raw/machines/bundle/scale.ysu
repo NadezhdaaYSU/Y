@@ -1,0 +1,15 @@
+@reproducible
+fn g(x: F32, y: F32) -> F32 {
+    let a: F32 = x * 0.1 + y;
+    return a / y;
+}
+
+@reproducible
+kernel scale(@min_len(n) X: GlobalMemory<F32>, @min_len(n) Y: GlobalMemory<F32>, n: I32) {
+    let i = global_thread_id();
+    if i < n {
+        Y[i] = g(X[i], 2.5);
+    }
+}
+
+fn main() {}

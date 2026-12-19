@@ -1,0 +1,108 @@
+[
+ {
+  "id": "RP5",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a drift_add_to buffer may also be stored to",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.1
+ },
+ {
+  "id": "PX24",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a buffer of literal length 0 is checked for sharing memory too",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 41.2
+ },
+ {
+  "id": "NX1",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native accepts @reproducible",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "backends_that_do_not_compile_reproducible_code_refuse_it_by_name"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 47.7
+ },
+ {
+  "id": "VR1",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a module that can stop keeps its card's floor (6.3 on sm_75: ptxas refuses `.noreturn`)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_that_can_stop_assembles_on_every_old_target"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.6
+ },
+ {
+  "id": "VR2",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a module that can stop declares 6.3 at least",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_that_can_stop_assembles_on_every_old_target"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.8
+ },
+ {
+  "id": "VR3",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: every sm_75 module declares 6.4, one that cannot stop too",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_that_can_stop_assembles_on_every_old_target",
+   "old_targets_refuse_tensor_core_gemms_and_keep_what_they_can_run"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.7
+ },
+ {
+  "id": "LT1",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a @reproducible kernel's literal halfway between two F32s rounds up, not to the even one",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_float_literal_is_its_f64_then_the_operands_type_on_every_backend"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.0
+ }
+]

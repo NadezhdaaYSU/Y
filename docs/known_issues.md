@@ -172,6 +172,50 @@ What they do not do yet:
   the record (for example `F64`'s subnormal term halved, which is below the
   least `F64` the prover can tell apart).
 
+### Reproducible results
+
+`@reproducible` and run records arrived on 2026-12-19 (manual 20.12, record
+`solver/check/reproducible_2026-12-16/`). What they do not do yet:
+
+- **Scalar code only.** No local arrays, fixed-point (`Q`) or vector types,
+  no math library (`sqrt`, `exp`, ...), and no `min`, `max` or `abs` (write
+  them with `if`). A kernel writes each buffer only at its own
+  `global_thread_id()` and may add one exact grid sum; shared memory,
+  shuffles, barriers and atomics are refused.
+- **Two kinds of machine.** x86-64 CPUs (the LLVM backend reads MXCSR) and
+  NVIDIA GPUs. Records were made on an AMD Ryzen 9 9950X with an RTX 4070
+  Ti SUPER and rerun there, on a Tesla T4 with an Intel Xeon (Kaggle) and
+  on an H100 (Modal), all with the same bits. The plain twins also gave
+  the same bits on all three, so these machines do not show plain code
+  changing; no GPU older than sm_75 and no operating system but Linux has
+  been tried.
+- **A record is per compiler.** A rerun with another build of Y compares
+  the bits and lists the difference under "what differs", but the rules
+  are what one compiler guarantees. `sources_differ_from_commit` looks
+  only at `src`, `crates`, `c_src`, `Cargo.toml`, `Cargo.lock` and
+  `build.rs`.
+- **One program or one kernel per record.** `--record` runs `main` on the
+  host, or one kernel with its arguments; a host program that launches
+  kernels is not recorded as one run.
+- **The checks cost time.** A loop of small `@reproducible` host functions
+  takes 1.34 times as long as its plain twin (one rounding in `F32` instead
+  of a widening to `F64`, and the NaN check on every float leaving a
+  function). On the GPU, with the data in L2, 1.05 to 1.46 times (`div.rn`
+  instead of `div.approx`, no `fma`); with the data in memory, 1.00 to 1.03
+  times. MXCSR is read where `@reproducible` code is entered, not in each
+  call inside it (in every call the host loop took 20 times as long).
+- **A driver crash, worked around.** When each of 2^31 + 1024 threads
+  printed and stopped, the CUDA driver's event thread sometimes crashed
+  the process (SIGSEGV in libcuda, driver 620.73.04, while other processes
+  used the GPU). The launch-wide checks now print from one thread. A
+  kernel whose every thread fails an index check could still meet it; the
+  launch then ends with a signal, not with wrong bits.
+- **What the tests cannot see.** Switching off the read-back of the
+  emitted code (the LLVM or PTX reader) changes nothing that a test of a
+  correct program can see: the readers refuse nothing while the emitters
+  are right, and their own tests give them broken code. Of 108 deliberate
+  breaks, 102 were caught; the record explains the other six.
+
 ### Checked by name only
 
 - The self-hosted type checker (`self_hosted/type_checker.ysu`) still checks
@@ -858,6 +902,8 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| From f61383b (2026-12-16), no kernel that can stop assembled for a card older than sm_80: the stops are `.noreturn` functions, which ptxas takes from PTX ISA 6.4 on, and sm_70 and sm_75 declared 6.3, sm_60 to sm_72 less ("Feature '.noreturn' requires PTX ISA .version 6.4 or later"). Of the 532 tracked programs, 8 kernels failed at sm_75 (a T4 or an RTX 20xx) and at sm_61 (a GTX 10xx): exact decode attention (`tests/` and the copy in `python/y_lang/exact/`), five NTT kernels and `tests/ptx_integer_ops.ysu` | A module that can stop declares at least 6.4; one that cannot keeps its card's floor (`tests/ptx_target_features.rs`, `a_kernel_that_can_stop_assembles_on_every_old_target`, which also checks that the same module fails at 6.3 on `.noreturn`). With the fix the 8 assemble at both, and the other 65 kernels at sm_75 and 63 at sm_61 keep their version (record `solver/check/reproducible_2026-12-16/`, `raw/arch/`) |
+| A float `!=` in a PTX kernel was `setp.ne`, which is false when either side is a NaN, so `x != x` was false for a NaN on the GPU and true on the CPU. A float function that ended without `return` gave clang `ret float 0`, which clang refused ("integer/byte constant must have integer/byte type") | `!=` on floats is `setp.neu` in every kernel (`tests/reproducible.rs`, `a_float_not_equal_is_true_for_a_nan_on_the_gpu_as_on_the_cpu`); the missing return is `ret float 0.0` (`a_function_that_ends_without_return_gives_0_everywhere`). No tracked program used either (the 532-program sweep of record `solver/check/reproducible_2026-12-16/` found no change) |
 | A debug build of the compiler stopped on `x | y` or `x ^ y` when an operand's proved bound reached 2^62 ("attempt to subtract with overflow" in `eval_interval`, since 2026-11-05); a release build wrapped to the right value, so no release answer was wrong. The CPU interpreter of PTX refused every kernel that can stop or print | The mask of every bit up to the operand's top bit is computed without overflow (`tests/bitwise_index_bounds.rs`, which a debug build failed; found by running the cross-backend differential as a debug build: 6 of 2,000 programs). The interpreter models `.param` calls, `vprintf` and `__assertfail`; `python/y_lang/tests/test_interpreter.py` compares what it prints and where it stops with the GPU (manual 34.4). Record `solver/check/integer_stops_2026-12-15/` |
 | Integer arithmetic and its stops differed between backends. PTX, `--emit-cpu` and `--emit-native` did not stop on a divisor of 0, `MIN / -1` or a shift amount outside the width: on the GPU `7 / 0` printed -1, `MIN / -1` MIN, `MIN % -1` 0 and `1 << 32` 0; `--emit-cpu`'s Rust panicked (exit 101) or masked the amount; `--emit-native` died of SIGFPE and masked shift amounts to 5 bits. PTX also converted mixed operands its own way (`U32 + I64` divided as unsigned, `I64 < U32` compared unsigned, `-3000000000` was 1294967296), ran both sides of `&&` and `||`, and computed 8- and 16-bit kernel parameters in 32 bits with no wrap. `--emit-cpu` computed `I8 + 1` in `i8` (127 + 1 printed -128); its Rust did not build when `main` returned an integer (995 of 1,000 random programs), and rustc refused it for unary minus of an unsigned value, a literal outside `i32` and overflow it could see. The type checker typed `print_int`'s argument from its context and refused 5 of 1,000 random programs that are valid under the rule | One rule, `src/int_rules.rs`, followed by every backend (manual 20.1). PTX converts both operands to the rule's type and tests each division and shift that can stop, branching to a `.noreturn` stop that prints the line with `vprintf` and calls `__assertfail` (CUDA_ERROR_ASSERT, 710); `&&` and `||` branch around a right side that can stop or read memory; 8- and 16-bit kernel parameters are refused by name; a kernel can `print_int` and `println`. `--emit-cpu` writes `wrapping_*` in the rule's type, typed literals and `y_stop` blocks, and a Rust `fn main` around `__y_main`. `--emit-native` jumps to stubs that write the line and exit 1. The checker types `print_int`'s argument by the rule. `tests/integer_stops_every_backend.rs`: 53 cases natively, under `--jit` and through `--emit-cpu`, 41 also on the GPU in a child process, each stop next to a twin that does not stop; 18 `--emit-native` cases; the refusal; `print_int`'s typing; kernel printing. HEAD's compiler fails all five tests. `tests/proof_fuzz.rs` (`every_backend_prints_and_stops_alike`): on 10,000 random programs every backend printed the same bytes and stopped at the same line, where on 1,000 HEAD's compiler differed on 995 (`--emit-cpu`) and a build with the new printing but the old arithmetic on 970 (`--emit-cpu`) and 239 of 498 (GPU). Of 63 deliberate breaks, 62 are caught; the one miss changes no output (explained in the record). Record `solver/check/integer_stops_2026-12-15/` |
 | An integer divisor of 0, the least value of a signed type divided by -1 (`/`, `%` and `/=`, at every width) and a shift by an amount outside 0 to the width - 1 were not checked on the LLVM backend or the JIT. Each is undefined in LLVM, and the program went on with whatever the optimizer left and exited 0, in strict code too: `7 / d` with `d = 0` printed 4194304 in one program, 3 in another, and under `--jit` a 14-digit number that changed from run to run; `7 << s` with `s = 33` printed 1105199008 in one run and other numbers in others. No proof used these cases: z3 requires a divisor other than 0 and not MIN / -1, and a shift amount that can reach the width gives no range | Each such operator stops the program with its line (`emit_int_op_guard`): `Y: line N: division by zero`, `Y: line N: -2147483648 / -1 does not fit in 32 bits`, `Y: line N: shift amount 33 is outside 0 to 31`. A literal divisor other than 0 and a literal amount inside the width are not checked; LLVM removes the other checks where it can show they never fail (`a / (k \| 1)` keeps only the MIN / -1 check, `a >> (k & 31)` none; the solver's `cdcl` builds to the same bytes as before). `tests/llvm_arith_checks.rs`: 13 cases in strict and `@unsafe` code, `I16` to `I64` and `U8` to `U32`, natively and under `--jit`, each next to the same operation on defined values; all four tests fail on the old compiler. `tests/proof_fuzz.rs` makes one divisor or shift amount in ten any value: on 2,000 programs the old compiler gave 97 differences between a program and its twin, the new one none, and none on 20,000 more (2,564 calls stopped at a division by 0 and 4,801 at a shift amount, P and its twin at the same line). Record `solver/check/arith_checks_2026-12-12/` |

@@ -1,0 +1,114 @@
+
+=== RP5: rules: a drift_add_to buffer may also be stored to
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 43.1 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test refusals_name_what_is_not_reproducible_next_to_accepted_twins ... FAILED
+thread 'refusals_name_what_is_not_reproducible_next_to_accepted_twins' (917015) panicked at tests/reproducible.rs:919:5:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.37s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.49s
+error: 1 target failed:
+--> RP5: CAUGHT built=True ['refusals_name_what_is_not_reproducible_next_to_accepted_twins'] unit=None
+
+=== PX24: PTX: a buffer of literal length 0 is checked for sharing memory too
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 41.2 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (921176) panicked at tests/reproducible.rs:1516:5:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 24.16s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.94s
+error: 1 target failed:
+--> PX24: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== NX1: --emit-native accepts @reproducible
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 47.7 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test backends_that_do_not_compile_reproducible_code_refuse_it_by_name ... FAILED
+thread 'backends_that_do_not_compile_reproducible_code_refuse_it_by_name' (924829) panicked at tests/reproducible.rs:977:5:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.08s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.47s
+error: 1 target failed:
+--> NX1: CAUGHT built=True ['backends_that_do_not_compile_reproducible_code_refuse_it_by_name'] unit=None
+
+=== VR1: PTX: a module that can stop keeps its card's floor (6.3 on sm_75: ptxas refuses `.noreturn`)
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 42.6 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test a_kernel_that_can_stop_assembles_on_every_old_target ... FAILED
+thread 'a_kernel_that_can_stop_assembles_on_every_old_target' (987083) panicked at tests/ptx_target_features.rs:355:13:
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+error: test failed, to rerun pass `--test ptx_target_features`
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.57s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.29s
+error: 1 target failed:
+--> VR1: CAUGHT built=True ['a_kernel_that_can_stop_assembles_on_every_old_target'] unit=None
+
+=== VR2: PTX: a module that can stop declares 6.3 at least
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 44.8 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test a_kernel_that_can_stop_assembles_on_every_old_target ... FAILED
+thread 'a_kernel_that_can_stop_assembles_on_every_old_target' (990670) panicked at tests/ptx_target_features.rs:355:13:
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+error: test failed, to rerun pass `--test ptx_target_features`
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.58s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.63s
+error: 1 target failed:
+--> VR2: CAUGHT built=True ['a_kernel_that_can_stop_assembles_on_every_old_target'] unit=None
+
+=== VR3: PTX: every sm_75 module declares 6.4, one that cannot stop too
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 42.7 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test old_targets_refuse_tensor_core_gemms_and_keep_what_they_can_run ... FAILED
+test a_kernel_that_can_stop_assembles_on_every_old_target ... FAILED
+thread 'old_targets_refuse_tensor_core_gemms_and_keep_what_they_can_run' (994290) panicked at tests/ptx_target_features.rs:253:9:
+thread 'a_kernel_that_can_stop_assembles_on_every_old_target' (994286) panicked at tests/ptx_target_features.rs:355:13:
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+error: test failed, to rerun pass `--test ptx_target_features`
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.77s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.29s
+error: 1 target failed:
+--> VR3: CAUGHT built=True ['a_kernel_that_can_stop_assembles_on_every_old_target', 'old_targets_refuse_tensor_core_gemms_and_keep_what_they_can_run'] unit=None
+
+=== LT1: PTX: a @reproducible kernel's literal halfway between two F32s rounds up, not to the even one
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding --test ptx_target_features  [101, 45.0 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_float_literal_is_its_f64_then_the_operands_type_on_every_backend ... FAILED
+thread 'a_float_literal_is_its_f64_then_the_operands_type_on_every_backend' (998151) panicked at tests/reproducible.rs:1253:9:
+test result: FAILED. 17 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.93s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.97s
+error: 1 target failed:
+--> LT1: CAUGHT built=True ['a_float_literal_is_its_f64_then_the_operands_type_on_every_backend'] unit=None

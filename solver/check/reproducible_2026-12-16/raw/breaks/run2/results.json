@@ -1,0 +1,462 @@
+[
+ {
+  "id": "RP1",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: thread_idx_x is no longer named as launch-shape dependent (still refused as unknown)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.3
+ },
+ {
+  "id": "RP5",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a drift_add_to buffer may also be stored to",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 42.7
+ },
+ {
+  "id": "RP16",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "rules: a loop may count in any integer type",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.8
+ },
+ {
+  "id": "RL4",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "LLVM reader: inline assembly passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_llvm_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 41.3
+ },
+ {
+  "id": "RQ1",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "PTX reader: .approx, .ftz and .full pass",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 41.4
+ },
+ {
+  "id": "LX3",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: f32_to_bits/f64_to_bits of a NaN keeps its bits",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.3
+ },
+ {
+  "id": "LX8",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "LLVM: the emitted code is not read back",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 43.0
+ },
+ {
+  "id": "PX10",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a launch with y or z of 2 passes the launch check",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 39.9
+ },
+ {
+  "id": "PX11",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: up to 2^32 threads pass the launch check (global_thread_id wraps)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 41.2
+ },
+ {
+  "id": "PX12",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the index equal to @min_len passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "only_a_y_stop_is_taken_as_the_runs_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 39.7
+ },
+ {
+  "id": "PX13",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the index compared signed (a negative index passes)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 39.9
+ },
+ {
+  "id": "PX14",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a negative @min_len parameter passes the length check",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 42.6
+ },
+ {
+  "id": "PX15",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: buffers that share memory are not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 43.1
+ },
+ {
+  "id": "PX16",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: an input sharing memory with an output passes (only two outputs are checked)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 40.4
+ },
+ {
+  "id": "PX17",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the exact sum's representation chosen by this machine's measured costs",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_exact_sums_representation_does_not_follow_measured_costs"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.7
+ },
+ {
+  "id": "PX18",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a @reproducible kernel's F32 literals written in decimal for ptxas to round",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 44.5
+ },
+ {
+  "id": "PX20",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the emitted code is not read back",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 46.7
+ },
+ {
+  "id": "PX24",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a buffer of literal length 0 is checked for sharing memory too",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 45.7
+ },
+ {
+  "id": "RR14",
+  "files": [
+   "src/run_record.rs"
+  ],
+  "what": "record: every launch failure is recorded as a stop",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "only_a_y_stop_is_taken_as_the_runs_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.5
+ },
+ {
+  "id": "NX1",
+  "files": [
+   "src/native_emitter.rs"
+  ],
+  "what": "--emit-native accepts @reproducible",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "unit": null,
+  "caught": false,
+  "seconds": 45.4
+ },
+ {
+  "id": "PX19b",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: an inlined @reproducible function keeps the calling kernel's float rules",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_nan_leaving_reproducible_code_has_one_bit_pattern"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.7
+ },
+ {
+  "id": "FT1",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: every thread prints and stops on a launch-wide failure",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 40.3
+ },
+ {
+  "id": "FT2",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the first thread leaves and every other thread reports",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 40.4
+ },
+ {
+  "id": "FT3",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: only %tid.x picks the reporting thread (several report in a 2-D launch)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 41.0
+ },
+ {
+  "id": "FT4",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: every thread reports a launch that is not one-dimensional",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 40.9
+ },
+ {
+  "id": "DS1",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: the @ZeroDrift checks of a @reproducible kernel are a bare trap again",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes",
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "refusals_name_what_is_not_reproducible_next_to_accepted_twins",
+   "the_exact_grid_sum_is_the_same_for_every_launch_shape",
+   "the_exact_sums_representation_does_not_follow_measured_costs"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 38.6
+ },
+ {
+  "id": "DS2",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a @ZeroDrift stop names line 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.4
+ },
+ {
+  "id": "DS3",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: an accumulator that was not zero gives the out-of-range message",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.2
+ },
+ {
+  "id": "DS4",
+  "files": [
+   "src/ptx_emitter.rs"
+  ],
+  "what": "PTX: a total wider than 64 bits is not checked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "programs_stop_in_every_launch_shape_or_in_none"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.7
+ },
+ {
+  "id": "RQ8",
+  "files": [
+   "src/reproducible.rs"
+  ],
+  "what": "PTX reader: trap passes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 45.5
+ },
+ {
+  "id": "DS1T",
+  "files": [
+   "src/ptx_emitter.rs",
+   "src/reproducible.rs"
+  ],
+  "what": "PTX: the @ZeroDrift checks are a bare trap and the reader lets trap pass (DS1 and RQ8 together)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_kernel_stops_on_what_would_make_its_result_differ",
+   "the_ptx_reader_refuses_instructions_that_could_change_a_result"
+  ],
+  "unit": null,
+  "caught": true,
+  "seconds": 44.2
+ }
+]

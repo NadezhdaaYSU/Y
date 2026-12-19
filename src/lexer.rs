@@ -144,6 +144,7 @@ pub enum TokenKind {
     AtZkTarget,
     AtZkSafe,
     AtErrorBound,      // @error_bound(abs = E, rel = R) on a float function
+    AtReproducible,    // @reproducible on a fn or a kernel
     AtZkAllowUnconstrained,
     AtMaxIterations,   // @max_iterations(N) attribute
     AtLaunchBounds,    // @launch_bounds(N[, M]) on a kernel
@@ -573,6 +574,7 @@ impl Lexer {
             "@zk_target" => TokenKind::AtZkTarget,
             "@zk_safe" => TokenKind::AtZkSafe,
             "@error_bound" => TokenKind::AtErrorBound,
+            "@reproducible" => TokenKind::AtReproducible,
             "@zk_allow_unconstrained" => TokenKind::AtZkAllowUnconstrained,
             "@max_iterations" => TokenKind::AtMaxIterations,
             "@launch_bounds" => TokenKind::AtLaunchBounds,

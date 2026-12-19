@@ -1,0 +1,15 @@
+{
+  "id": "umutkorkmazysu/y-repro-rerun",
+  "title": "y-repro-rerun",
+  "code_file": "y-repro-rerun.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "umutkorkmazysu/y-repro-bundle"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

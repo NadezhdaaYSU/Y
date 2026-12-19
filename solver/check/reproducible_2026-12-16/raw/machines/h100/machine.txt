@@ -1,0 +1,11 @@
+index, name, compute_cap, driver_version
+0, NVIDIA H100 80GB HBM3, 9.0, 620.70.10
+CPU(s):              20
+Model name:          unknown
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+ldd (Debian GLIBC 2.41-12+deb13u6) 2.41
+Debian clang version 21.1.8 (++20251221033036+2078da43e25a-1~exp1~20251221153213.50)
+09772a9c78c7c100d48c0a27426f54a099452c5460781c3bb6bcfc443a0823ba  /root/b/Y
+libLLVM ['/usr/lib/llvm-21/lib/libLLVM-21.so']
+z3 ['/usr/local/bin/z3'] Z3 version 5.5.0 - 64 bit

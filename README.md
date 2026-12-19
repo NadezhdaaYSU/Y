@@ -24,6 +24,7 @@ conditions. What does not work is listed as carefully as what does.
 | **Statements proved over a box.** `prove p: forall x in [a, b], ... { lhs > rhs }` is proved at compile time by splitting the box until interval evaluation decides each piece, with a certificate that a separate exact-rational checker reads. | Since 2026-12-13, on CPU threads and the GPU. Polynomial problems from the literature (Flyspeck 4717061266, heart, caprasse, magnetism, six-hump camel) proved in 0.046 to 0.084 s each with the faster split rule (prover time); 88 of 88 FPBench-derived bounds proved; a false statement is reported false, never proved. Plain interval evaluation only: a statement that touches its bound is not proved. | [below](#proving-statements-over-a-box), [manual 20.9](docs/y_language_documentation.md#209-proving-a-statement-over-a-box-prove-blocks) |
 | **Proofs Lean checks.** A proved `prove` block becomes a Lean 4 theorem over the reals, and an UNSAT answer of Y's SAT solver the theorem that its CNF has no satisfying assignment, each checked by Lean's kernel with a checker proved correct once in Lean. | Since 2026-12-13. No `native_decide`; a gate builds each file next to its own statement and allows only the three standard axioms. Checked with a 12 GB cap: Flyspeck 4717061266 (26,590 leaves) in 269 s; up to 172,374 leaves and 3.4 MB LRAT proofs; bigger ones were killed at the cap. An UNSAT theorem is about the CNF, not yet about the QF_BV problem. | [below](#proofs-lean-checks), [manual 20.10](docs/y_language_documentation.md#2010-proofs-that-lean-checks) |
 | **Proved rounding-error bounds.** `@error_bound(abs = E)` or `(rel = R)` on an `F32`/`F64` function with `@bounds` inputs is proved for the instructions each backend emits (LLVM: round to nearest; PTX: `fma.rn` and `div.approx.f32` with the PTX ISA's 2 ulp), or the build is refused for that backend. | Since 2026-12-14. Measured errors on about 2,000 inputs per function, natively, under the JIT and on the GPU, never above the proved bound, and a bound set just below a measured error is refused. `--emit-gappa` writes a script Gappa can check (it confirmed 59 of Y's 76 FPBench bounds). FPBench: a bound proved for all 38 benchmarks that fit; FPTaylor's is tighter on 29 of the 34 binary64 ones (by at most 1.99x), Y's on 5 (up to 14,300x, where FPTaylor's optimizer stopped early). | [below](#proved-error-bounds), [manual 20.11](docs/y_language_documentation.md#2011-proved-rounding-error-bounds-error_bound) |
+| **The same bits everywhere.** `@reproducible` on a function or a kernel: the same result bits natively, under the JIT, on NVIDIA GPUs at any launch shape, or the program is refused by name or stops. `--record` writes what ran and what it gave; `--rerun` runs it again anywhere and compares the bits. | Since 2026-12-19. Scalar code only; x86-64 and NVIDIA. Costs 1.34x on the CPU, 1.00-1.46x on the GPU. | [below](#reproducible-results), [manual 20.12](docs/y_language_documentation.md#2012-the-same-bits-everywhere-reproducible-and-run-records) |
 | **Zero-knowledge circuits.** R1CS and Groth16, interoperating with circom and snarkjs, plus a circom 2.x front end. | Compiles circomlib 31/31 and circom-ecdsa 17/17. Needs `--features zk`. | [ZK backend](NOTEBOOK.md#zero-knowledge-backend-r1cs--groth16), [circom front end](docs/circom_frontend.md) |
 | **A CPU JIT** for ordinary Y host functions, embeddable from Rust, C and Python. | Real on Linux x86-64, through LLVM ORC. | [CPU JIT](docs/cpu_jit.md) |
 | **Source-level debugging** of host programs in gdb and of GPU kernels in cuda-gdb, with a `verify` command that says what is proved on each line. | Real. | [below](#debugging), [debugging](NOTEBOOK.md#debugging-y-programs) |
@@ -344,6 +345,53 @@ fn doppler(@bounds(-100, 100) u: F64, @bounds(20, 20000) v: F64, @bounds(-30, 50
 Details: [the manual, 20.11](docs/y_language_documentation.md#2011-proved-rounding-error-bounds-error_bound),
 [known issues](docs/known_issues.md#error-bounds),
 [the record](solver/check/error_bound_2026-12-14/README.md).
+
+## Reproducible results
+
+`@reproducible` asks for the same result bits on every backend, GPU,
+launch shape and run:
+
+```ysu
+@reproducible
+kernel scale(@min_len(n) X: GlobalMemory<F32>, @min_len(n) Y: GlobalMemory<F32>, n: I32) {
+    let i = global_thread_id();
+    if i < n {
+        Y[i] = X[i] * 0.5 + 1.0;
+    }
+}
+```
+
+```sh
+Y prog.ysu --record=run.yrun --kernel=scale --grid=3907 --block=256 --arg=x.bin --arg=zeros:1000000 --arg=1000000
+Y --rerun run.yrun --block=128          # here or on another machine: "the same bits"
+```
+
+- Every float operation rounds once to nearest in its own type: the LLVM
+  backend does not widen an `F32` operation to `F64`, the PTX backend does
+  not fuse a multiply and an add or use `div.approx`, and the CPU's MXCSR
+  is checked. A NaN leaving the function is one fixed NaN.
+- A kernel thread knows its position only through `global_thread_id()`
+  and writes only its own element; launch shape, lengths, overlapping
+  buffers and indices are checked when it runs, and a failure stops it
+  with a message. One exact grid sum per kernel (`@ZeroDrift` with
+  `drift_add_to`) is allowed.
+- Anything else (the math library, atomics, shared memory, block
+  positions, ...) is refused by name, and the compiler reads back the code
+  it emitted and refuses any instruction whose result could differ.
+- A record holds the SHA-256 of each source and input, the compiler, the
+  machine (no host name or GPU serial) and the result; `--rerun` checks
+  the files, runs again (also on another backend, `-O` or launch shape)
+  and compares: exit 0 the same bits, 2 different, 1 could not run.
+- Measured on an AMD Ryzen 9 9950X and an RTX 4070 Ti SUPER: the bits of
+  an independent oracle on every backend, and records that rerun with the
+  same bits on the other backend, at other `-O` levels and block sizes,
+  on a Tesla T4 with an Intel Xeon, and on an H100. A loop of small host
+  functions costs 1.34x; GPU kernels 1.05x to 1.46x with the data in
+  cache, 1.00x to 1.03x from memory.
+
+Details: [the manual, 20.12](docs/y_language_documentation.md#2012-the-same-bits-everywhere-reproducible-and-run-records),
+[known issues](docs/known_issues.md#reproducible-results),
+[the record](solver/check/reproducible_2026-12-16/README.md).
 
 ## Backends
 

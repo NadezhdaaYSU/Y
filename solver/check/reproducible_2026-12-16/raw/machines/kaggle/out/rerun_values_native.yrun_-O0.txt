@@ -1,0 +1,10 @@
+Y: rerun of values_native.yrun
+   recorded 2026-12-19T17:47:19Z: `main` natively at -O2 on AMD Ryzen 9 9950X 16-Core Processor
+   now: `main` natively at -O0 on Intel(R) Xeon(R) CPU @ 2.00GHz
+   what differs in what ran it:
+     -O2 -> -O0
+     cpu: AMD Ryzen 9 9950X 16-Core Processor -> Intel(R) Xeon(R) CPU @ 2.00GHz
+     os: Linux 7.3.6-2-cachyos -> Linux 6.18.55+
+     glibc: 2.44 -> 2.39
+     clang: clang version 23.1.5 -> Ubuntu clang version 21.1.8 (++20251221032922+2078da43e25a-1~exp1~20251221153059.70)
+   result: the same bits (exit 0, 12633036 bytes of output, sha256 6b22f2077961323e)

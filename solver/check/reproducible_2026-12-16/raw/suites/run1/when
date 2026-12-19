@@ -1,0 +1,7 @@
+start Cts 19 Ara 2026 23:45:02 +03 sober: none, steam: running
+release build exit 0 Cts 19 Ara 2026 23:45:17 +03 sober: none, steam: running
+root exit 101 Paz 20 Ara 2026 00:13:05 +03 sober: none, steam: running
+y-gpu exit 0 Paz 20 Ara 2026 00:13:15 +03 sober: none, steam: running
+python/tests exit 0 Paz 20 Ara 2026 00:25:07 +03 sober: none, steam: running
+python/y_lang/tests exit 0 Paz 20 Ara 2026 00:26:18 +03 sober: none, steam: running
+end Paz 20 Ara 2026 00:26:18 +03 sober: none, steam: running

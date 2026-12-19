@@ -469,6 +469,7 @@ fn malformed_override_arguments_and_emitted_name_collisions_cannot_gain_runtime_
         },
         tile: None,
         launch_bounds: None,
+        reproducible: None,
         span,
     }));
     assert!(!emit(&kernel_collision).contains("runtime.read"));

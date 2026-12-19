@@ -1,0 +1,6 @@
+kinline: PTX lines differ 20, SASS lines differ 0, SASS lines 4709
+kvalues: PTX lines differ 0, SASS lines differ 0, SASS lines 3317
+scale: PTX lines differ 2, SASS lines differ 0, SASS lines 661
+sum_big: PTX lines differ 0, SASS lines differ 0, SASS lines 1125
+k2: PTX lines differ 4, SASS lines differ 0, SASS lines 405
+Build cuda_13.5.r13.5/compiler.39125733_0

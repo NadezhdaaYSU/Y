@@ -1,0 +1,106 @@
+start 2026-12-19 20:31:18 sober: none, steam: none
+NVIDIA GeForce RTX 4070 Ti SUPER, 620.73.04, 2640 MHz, 10501 MHz, 58.45, 5 %
+== kinline vs kinline_plain (200000 elements, grid 782, block 256)
+round 0 37.929 25.906
+round 1 38.236 25.921
+round 2 38.100 26.010
+round 3 37.908 25.966
+round 4 37.893 26.010
+round 5 37.929 25.948
+round 6 38.298 25.921
+round 7 37.908 25.948
+round 8 37.929 25.928
+round 9 37.888 26.071
+round 10 37.949 26.460
+round 11 37.987 25.969
+round 12 37.929 25.937
+round 13 37.905 25.903
+round 14 37.929 25.997
+round 15 37.908 26.481
+round 16 37.888 25.928
+round 17 37.888 25.928
+round 18 37.929 25.969
+round 19 37.908 25.928
+round 20 38.400 25.928
+round 21 37.969 25.928
+round 22 37.894 25.969
+round 23 37.892 25.969
+round 24 37.929 25.912
+round 25 38.380 25.906
+round 26 37.908 25.928
+round 27 37.929 25.892
+round 28 37.901 25.907
+round 29 37.913 25.907
+bytes a 7284096717448105988
+bytes b 14490451336953199218
+exit 0
+== scale vs scale_plain (1000000 elements, grid 3907, block 256)
+round 0 5.981 4.246
+round 1 6.042 4.268
+round 2 5.919 4.239
+round 3 5.886 4.260
+round 4 5.898 4.246
+round 5 5.891 4.257
+round 6 5.898 4.253
+round 7 5.893 4.260
+round 8 5.898 4.256
+round 9 5.878 4.316
+round 10 5.898 4.251
+round 11 5.898 5.079
+round 12 5.956 4.250
+round 13 5.939 4.260
+round 14 5.910 4.259
+round 15 5.898 4.258
+round 16 5.900 4.244
+round 17 5.898 4.248
+round 18 5.916 4.260
+round 19 5.898 4.342
+round 20 5.898 4.241
+round 21 5.898 4.260
+round 22 5.892 4.262
+round 23 5.898 4.263
+round 24 5.919 4.245
+round 25 5.919 4.280
+round 26 5.919 4.260
+round 27 6.042 4.280
+round 28 5.919 4.280
+round 29 5.889 4.260
+bytes a 15593630045297875790
+bytes b 7861273191963919012
+exit 0
+== sum_big vs sum_plain (1000000 terms, grid 3907, block 256)
+round 0 21.606 20.623
+round 1 21.627 20.603
+round 2 21.565 20.623
+round 3 21.586 20.603
+round 4 21.586 20.692
+round 5 21.524 20.637
+round 6 21.921 20.685
+round 7 21.668 20.642
+round 8 21.688 20.623
+round 9 21.581 20.685
+round 10 21.606 20.620
+round 11 21.606 20.623
+round 12 21.670 20.644
+round 13 21.591 20.948
+round 14 21.582 20.602
+round 15 21.603 20.603
+round 16 21.606 20.685
+round 17 21.586 20.618
+round 18 21.578 20.644
+round 19 21.565 20.705
+round 20 21.565 20.623
+round 21 21.992 20.620
+round 22 21.586 20.623
+round 23 21.586 20.644
+round 24 21.586 20.623
+round 25 21.622 20.582
+round 26 21.565 20.644
+round 27 21.647 20.657
+round 28 21.627 21.066
+round 29 21.611 20.623
+bytes a 15546163313431637895
+bytes b 15546163313431637895
+exit 0
+end 2026-12-19 20:31:19 sober: none, steam: none
+NVIDIA GeForce RTX 4070 Ti SUPER, 620.73.04, 2760 MHz, 10501 MHz, 60.99, 72 %

@@ -1,0 +1,277 @@
+[
+ {
+  "record": "values_native.yrun",
+  "flags": [],
+  "exit": 0,
+  "seconds": 0.6,
+  "same_bits": true
+ },
+ {
+  "record": "values_native.yrun",
+  "flags": [
+   "--jit"
+  ],
+  "exit": 0,
+  "seconds": 0.5,
+  "same_bits": true
+ },
+ {
+  "record": "values_native.yrun",
+  "flags": [
+   "-O0"
+  ],
+  "exit": 0,
+  "seconds": 0.4,
+  "same_bits": true
+ },
+ {
+  "record": "values_native.yrun",
+  "flags": [
+   "-O3"
+  ],
+  "exit": 0,
+  "seconds": 0.6,
+  "same_bits": true
+ },
+ {
+  "record": "values_native.yrun",
+  "flags": [
+   "--jit",
+   "-O0"
+  ],
+  "exit": 0,
+  "seconds": 0.5,
+  "same_bits": true
+ },
+ {
+  "record": "values_jit.yrun",
+  "flags": [],
+  "exit": 0,
+  "seconds": 0.6,
+  "same_bits": true
+ },
+ {
+  "record": "values_jit.yrun",
+  "flags": [
+   "--native"
+  ],
+  "exit": 0,
+  "seconds": 0.6,
+  "same_bits": true
+ },
+ {
+  "record": "kvalues.yrun",
+  "flags": [],
+  "exit": 0,
+  "seconds": 0.5,
+  "same_bits": true
+ },
+ {
+  "record": "kvalues.yrun",
+  "flags": [
+   "--block=128"
+  ],
+  "exit": 0,
+  "seconds": 0.4,
+  "same_bits": true
+ },
+ {
+  "record": "kvalues.yrun",
+  "flags": [
+   "--block=1024"
+  ],
+  "exit": 0,
+  "seconds": 0.3,
+  "same_bits": true
+ },
+ {
+  "record": "kvalues.yrun",
+  "flags": [
+   "--block=33"
+  ],
+  "exit": 0,
+  "seconds": 0.3,
+  "same_bits": true
+ },
+ {
+  "record": "kvalues.yrun",
+  "flags": [
+   "--block=1"
+  ],
+  "exit": 0,
+  "seconds": 0.3,
+  "same_bits": true
+ },
+ {
+  "record": "kinline.yrun",
+  "flags": [],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "kinline.yrun",
+  "flags": [
+   "--block=128"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "kinline.yrun",
+  "flags": [
+   "--block=1024"
+  ],
+  "exit": 0,
+  "seconds": 0.3,
+  "same_bits": true
+ },
+ {
+  "record": "kinline.yrun",
+  "flags": [
+   "--block=33"
+  ],
+  "exit": 0,
+  "seconds": 0.3,
+  "same_bits": true
+ },
+ {
+  "record": "kinline.yrun",
+  "flags": [
+   "--block=1"
+  ],
+  "exit": 0,
+  "seconds": 0.3,
+  "same_bits": true
+ },
+ {
+  "record": "scale.yrun",
+  "flags": [],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "scale.yrun",
+  "flags": [
+   "--block=128"
+  ],
+  "exit": 0,
+  "seconds": 0.3,
+  "same_bits": true
+ },
+ {
+  "record": "scale.yrun",
+  "flags": [
+   "--block=1024"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "scale.yrun",
+  "flags": [
+   "--block=33"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "scale.yrun",
+  "flags": [
+   "--block=1"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum.yrun",
+  "flags": [],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum.yrun",
+  "flags": [
+   "--block=128"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum.yrun",
+  "flags": [
+   "--block=1024"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum.yrun",
+  "flags": [
+   "--block=33"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum.yrun",
+  "flags": [
+   "--block=1"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum_big.yrun",
+  "flags": [],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum_big.yrun",
+  "flags": [
+   "--block=128"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum_big.yrun",
+  "flags": [
+   "--block=1024"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum_big.yrun",
+  "flags": [
+   "--block=33"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ },
+ {
+  "record": "sum_big.yrun",
+  "flags": [
+   "--block=1"
+  ],
+  "exit": 0,
+  "seconds": 0.2,
+  "same_bits": true
+ }
+]

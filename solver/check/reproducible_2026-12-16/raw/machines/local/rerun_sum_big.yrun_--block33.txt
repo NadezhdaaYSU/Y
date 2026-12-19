@@ -1,0 +1,6 @@
+Y: rerun of sum_big.yrun
+   recorded 2026-12-19T17:47:21Z: kernel `total` with grid 3907 and block 256 on NVIDIA GeForce RTX 4070 Ti SUPER (compute capability 8.9)
+   now: kernel `total` with grid 30309 and block 33 on NVIDIA GeForce RTX 4070 Ti SUPER (compute capability 8.9)
+   what differs in what ran it:
+     grid 3907 block 256 -> grid 30309 block 33
+   result: the same bits (ACC 24 bytes sha256 9d908ecfb6b256de; OUT 4 bytes sha256 1978eabe395f40b5)

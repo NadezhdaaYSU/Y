@@ -1,0 +1,9 @@
+kernel scale(X: GlobalMemory<F32>, Y: GlobalMemory<F32>, n: I32) {
+    let i = global_thread_id();
+    if i < n {
+        let a: F32 = X[i] * 0.1 + 2.5;
+        Y[i] = a / 2.5;
+    }
+}
+
+fn main() {}

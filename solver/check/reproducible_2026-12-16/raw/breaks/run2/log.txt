@@ -1,0 +1,422 @@
+
+=== RP1: rules: thread_idx_x is no longer named as launch-shape dependent (still refused as unknown)
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 43.3 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test refusals_name_what_is_not_reproducible_next_to_accepted_twins ... FAILED
+thread 'refusals_name_what_is_not_reproducible_next_to_accepted_twins' (538300) panicked at tests/reproducible.rs:908:5:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.12s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.40s
+error: 1 target failed:
+--> RP1: CAUGHT built=True ['refusals_name_what_is_not_reproducible_next_to_accepted_twins'] unit=None
+
+=== RP5: rules: a drift_add_to buffer may also be stored to
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [0, 42.7 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.03s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.93s
+--> RP5: MISSED built=True [] unit=None
+
+=== RP16: rules: a loop may count in any integer type
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 42.8 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test refusals_name_what_is_not_reproducible_next_to_accepted_twins ... FAILED
+thread 'refusals_name_what_is_not_reproducible_next_to_accepted_twins' (792520) panicked at tests/reproducible.rs:908:5:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.43s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.64s
+error: 1 target failed:
+--> RP16: CAUGHT built=True ['refusals_name_what_is_not_reproducible_next_to_accepted_twins'] unit=None
+
+=== RL4: LLVM reader: inline assembly passes
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 41.3 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test the_llvm_reader_refuses_instructions_that_could_change_a_result ... FAILED
+thread 'the_llvm_reader_refuses_instructions_that_could_change_a_result' (796226) panicked at tests/reproducible.rs:1855:5:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 25.98s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.71s
+error: 1 target failed:
+--> RL4: CAUGHT built=True ['the_llvm_reader_refuses_instructions_that_could_change_a_result'] unit=None
+
+=== RQ1: PTX reader: .approx, .ftz and .full pass
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 41.4 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test the_ptx_reader_refuses_instructions_that_could_change_a_result ... FAILED
+thread 'the_ptx_reader_refuses_instructions_that_could_change_a_result' (799916) panicked at tests/reproducible.rs:1801:5:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.08s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.65s
+error: 1 target failed:
+--> RQ1: CAUGHT built=True ['the_ptx_reader_refuses_instructions_that_could_change_a_result'] unit=None
+
+=== LX3: LLVM: f32_to_bits/f64_to_bits of a NaN keeps its bits
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 44.3 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_nan_leaving_reproducible_code_has_one_bit_pattern ... FAILED
+thread 'a_nan_leaving_reproducible_code_has_one_bit_pattern' (803627) panicked at tests/reproducible.rs:1119:5:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.95s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.59s
+error: 1 target failed:
+--> LX3: CAUGHT built=True ['a_nan_leaving_reproducible_code_has_one_bit_pattern'] unit=None
+
+=== LX8: LLVM: the emitted code is not read back
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [0, 43.0 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.09s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.87s
+--> LX8: MISSED built=True [] unit=None
+
+=== PX10: PTX: a launch with y or z of 2 passes the launch check
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 39.9 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (812336) panicked at tests/reproducible.rs:1382:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 21.93s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.44s
+error: 1 target failed:
+--> PX10: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== PX11: PTX: up to 2^32 threads pass the launch check (global_thread_id wraps)
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 41.2 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (815830) panicked at tests/reproducible.rs:1383:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 23.56s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.23s
+error: 1 target failed:
+--> PX11: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== PX12: PTX: the index equal to @min_len passes
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 39.7 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test only_a_y_stop_is_taken_as_the_runs_result ... FAILED
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'only_a_y_stop_is_taken_as_the_runs_result' (819112) panicked at tests/reproducible.rs:1929:5:
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (819105) panicked at tests/reproducible.rs:1382:9:
+test result: FAILED. 15 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 21.79s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.55s
+error: 1 target failed:
+--> PX12: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ', 'only_a_y_stop_is_taken_as_the_runs_result'] unit=None
+
+=== PX13: PTX: the index compared signed (a negative index passes)
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 39.9 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (823374) panicked at tests/reproducible.rs:1382:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 21.62s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.90s
+error: 1 target failed:
+--> PX13: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== PX14: PTX: a negative @min_len parameter passes the length check
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 42.6 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (827380) panicked at tests/reproducible.rs:1382:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 25.03s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.15s
+error: 1 target failed:
+--> PX14: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== PX15: PTX: buffers that share memory are not checked
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 43.1 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (830968) panicked at tests/reproducible.rs:1382:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 24.73s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.63s
+error: 1 target failed:
+--> PX15: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== PX16: PTX: an input sharing memory with an output passes (only two outputs are checked)
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 40.4 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (834914) panicked at tests/reproducible.rs:1382:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 23.58s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.21s
+error: 1 target failed:
+--> PX16: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== PX17: PTX: the exact sum's representation chosen by this machine's measured costs
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 44.7 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test the_exact_sums_representation_does_not_follow_measured_costs ... FAILED
+thread 'the_exact_sums_representation_does_not_follow_measured_costs' (839168) panicked at tests/reproducible.rs:1273:5:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.04s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.19s
+error: 1 target failed:
+--> PX17: CAUGHT built=True ['the_exact_sums_representation_does_not_follow_measured_costs'] unit=None
+
+=== PX18: PTX: a @reproducible kernel's F32 literals written in decimal for ptxas to round
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [0, 44.5 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.86s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.15s
+--> PX18: MISSED built=True [] unit=None
+
+=== PX20: PTX: the emitted code is not read back
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [0, 46.7 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 28.41s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.37s
+--> PX20: MISSED built=True [] unit=None
+
+=== PX24: PTX: a buffer of literal length 0 is checked for sharing memory too
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [0, 45.7 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.63s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.58s
+--> PX24: MISSED built=True [] unit=None
+
+=== RR14: record: every launch failure is recorded as a stop
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 45.5 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test only_a_y_stop_is_taken_as_the_runs_result ... FAILED
+thread 'only_a_y_stop_is_taken_as_the_runs_result' (860024) panicked at tests/reproducible.rs:1917:5:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.14s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.54s
+error: 1 target failed:
+--> RR14: CAUGHT built=True ['only_a_y_stop_is_taken_as_the_runs_result'] unit=None
+
+=== NX1: --emit-native accepts @reproducible
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [0, 45.4 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 28.09s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.52s
+--> NX1: MISSED built=True [] unit=None
+
+=== PX19b: PTX: an inlined @reproducible function keeps the calling kernel's float rules
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 44.7 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_nan_leaving_reproducible_code_has_one_bit_pattern ... FAILED
+thread 'a_nan_leaving_reproducible_code_has_one_bit_pattern' (869023) panicked at tests/reproducible.rs:237:5:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.42s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.73s
+error: 1 target failed:
+--> PX19b: CAUGHT built=True ['a_nan_leaving_reproducible_code_has_one_bit_pattern'] unit=None
+
+=== FT1: PTX: every thread prints and stops on a launch-wide failure
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 40.3 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (872560) panicked at tests/reproducible.rs:1389:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 22.82s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.68s
+error: 1 target failed:
+--> FT1: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== FT2: PTX: the first thread leaves and every other thread reports
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 40.4 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (876413) panicked at tests/reproducible.rs:1389:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 22.25s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.72s
+error: 1 target failed:
+--> FT2: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== FT3: PTX: only %tid.x picks the reporting thread (several report in a 2-D launch)
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 41.0 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (880216) panicked at tests/reproducible.rs:1389:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 22.57s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.79s
+error: 1 target failed:
+--> FT3: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== FT4: PTX: every thread reports a launch that is not one-dimensional
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 40.8 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (884544) panicked at tests/reproducible.rs:1389:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 22.36s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.48s
+error: 1 target failed:
+--> FT4: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== DS1: PTX: the @ZeroDrift checks of a @reproducible kernel are a bare trap again
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 38.6 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test the_exact_sums_representation_does_not_follow_measured_costs ... FAILED
+test refusals_name_what_is_not_reproducible_next_to_accepted_twins ... FAILED
+test the_exact_grid_sum_is_the_same_for_every_launch_shape ... FAILED
+test a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes ... FAILED
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'the_exact_sums_representation_does_not_follow_measured_costs' (888293) panicked at tests/reproducible.rs:237:5:
+thread 'refusals_name_what_is_not_reproducible_next_to_accepted_twins' (888290) panicked at tests/reproducible.rs:908:5:
+thread 'the_exact_grid_sum_is_the_same_for_every_launch_shape' (888291) panicked at tests/reproducible.rs:237:5:
+thread 'a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes' (888282) panicked at tests/reproducible.rs:1717:5:
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (888283) panicked at tests/reproducible.rs:237:5:
+test result: FAILED. 12 passed; 5 failed; 1 ignored; 0 measured; 0 filtered out; finished in 19.55s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.99s
+error: 1 target failed:
+--> DS1: CAUGHT built=True ['a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes', 'a_kernel_stops_on_what_would_make_its_result_differ', 'refusals_name_what_is_not_reproducible_next_to_accepted_twins', 'the_exact_grid_sum_is_the_same_for_every_launch_shape', 'the_exact_sums_representation_does_not_follow_measured_costs'] unit=None
+
+=== DS2: PTX: a @ZeroDrift stop names line 0
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 44.3 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (891757) panicked at tests/reproducible.rs:1383:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 25.95s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.85s
+error: 1 target failed:
+--> DS2: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== DS3: PTX: an accumulator that was not zero gives the out-of-range message
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 45.2 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (895421) panicked at tests/reproducible.rs:1383:9:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 26.69s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.03s
+error: 1 target failed:
+--> DS3: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ'] unit=None
+
+=== DS4: PTX: a total wider than 64 bits is not checked
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 44.7 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test result: ok. 17 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.04s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test programs_stop_in_every_launch_shape_or_in_none ... FAILED
+thread 'programs_stop_in_every_launch_shape_or_in_none' (901107) panicked at tests/zero_drift_grid_sum.rs:349:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.17s
+error: test failed, to rerun pass `--test zero_drift_grid_sum`
+error: 1 target failed:
+--> DS4: CAUGHT built=True ['programs_stop_in_every_launch_shape_or_in_none'] unit=None
+
+=== RQ8: PTX reader: trap passes
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 45.5 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test the_ptx_reader_refuses_instructions_that_could_change_a_result ... FAILED
+thread 'the_ptx_reader_refuses_instructions_that_could_change_a_result' (903329) panicked at tests/reproducible.rs:1801:5:
+test result: FAILED. 16 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.24s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.79s
+error: 1 target failed:
+--> RQ8: CAUGHT built=True ['the_ptx_reader_refuses_instructions_that_could_change_a_result'] unit=None
+
+=== DS1T: PTX: the @ZeroDrift checks are a bare trap and the reader lets trap pass (DS1 and RQ8 together)
+$ cargo test --no-fail-fast --test reproducible --test zero_drift_grid_sum --test ptx_let_bound_rounding  [101, 44.2 s]
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+test the_ptx_reader_refuses_instructions_that_could_change_a_result ... FAILED
+test a_kernel_stops_on_what_would_make_its_result_differ ... FAILED
+thread 'the_ptx_reader_refuses_instructions_that_could_change_a_result' (906812) panicked at tests/reproducible.rs:1801:5:
+thread 'a_kernel_stops_on_what_would_make_its_result_differ' (906798) panicked at tests/reproducible.rs:1482:5:
+test result: FAILED. 15 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 25.98s
+error: test failed, to rerun pass `--test reproducible`
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.75s
+error: 1 target failed:
+--> DS1T: CAUGHT built=True ['a_kernel_stops_on_what_would_make_its_result_differ', 'the_ptx_reader_refuses_instructions_that_could_change_a_result'] unit=None

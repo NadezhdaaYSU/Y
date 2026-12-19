@@ -1,0 +1,5 @@
+Y: rerun of values_jit.yrun
+   recorded 2026-12-19T17:47:20Z: `main` under the JIT at -O3 on AMD Ryzen 9 9950X 16-Core Processor
+   now: `main` under the JIT at -O3 on AMD Ryzen 9 9950X 16-Core Processor
+   nothing differs in what ran it
+   result: the same bits (exit 0, 12633036 bytes of output, sha256 6b22f2077961323e)
