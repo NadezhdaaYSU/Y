@@ -157,6 +157,12 @@ fn the_tile_parameter_is_refused_by_name() {
 fn the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake() {
     // `--emit-cpu` prints Rust for a human to paste, so a substitution that
     // computes something else reaches their source with no compiler in between.
+    //
+    // A program with a `kernel` is now refused whole, before any body is read
+    // (tests/cpu_emitter_kernel_refusal.rs), so inside a kernel the refusal
+    // names the kernel, not the call. The front end accepts these calls in a
+    // host `fn` too, and there they still reach the backend's own per-call
+    // refusal, so that is where the call must be named.
     for (i, (call, needle)) in [
         ("let pipe = Pipeline::init(); let tok = cp_async(a, b, 4); pipe.wait(tok);", "cp_async"),
         ("let x = ldmatrix(a);", "ldmatrix"),
@@ -165,30 +171,50 @@ fn the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake() {
     .iter()
     .enumerate()
     {
-        let src = format!(
+        let in_kernel = format!(
             "kernel k(A: GlobalMemory<F32>, B: GlobalMemory<F32>) {{\n    \
              let a = A;\n    let b = B;\n    {call}\n}}\n\nfn main() {{}}\n"
         );
-        let (ok, text, _d) = compile(&format!("host{i}"), &src, "--emit-cpu");
-        assert!(!ok, "--emit-cpu accepted `{needle}`:\n{text}");
+        let (ok, text, _d) = compile(&format!("kernel{i}"), &in_kernel, "--emit-cpu");
+        assert!(!ok, "--emit-cpu accepted a kernel calling `{needle}`:\n{text}");
         assert!(
-            text.contains(needle),
-            "the refusal must name `{needle}`.\n{text}"
+            text.contains("GPU kernel `k` cannot be emitted by `--emit-cpu`"),
+            "the refusal must name the kernel.\n{text}"
         );
 
-        // The frontend can independently reject bad fragment operands. Keep
-        // the backend's own refusal covered even when that earlier check fires.
-        let program = y::parser::Parser::new(y::lexer::Lexer::new(&src).tokenize())
+        let in_fn = format!("fn f(a: I32, b: I32) {{\n    {call}\n}}\n\nfn main() {{}}\n");
+        let (ok, text, _d) = compile(&format!("host{i}"), &in_fn, "--emit-cpu");
+        assert!(!ok, "--emit-cpu accepted `{needle}` in a host function:\n{text}");
+        assert!(
+            text.contains(&format!("`{needle}`")) && text.contains("GPU intrinsic"),
+            "the refusal must name `{needle}` as a GPU intrinsic.\n{text}"
+        );
+
+        // The backend's own refusal, without the front end in front of it.
+        let program = y::parser::Parser::new(y::lexer::Lexer::new(&in_fn).tokenize())
             .parse_program()
             .expect("parse backend refusal fixture");
         let mut backend = y::cpu_emitter::CpuEmitter::new();
         backend.emit_program(&program);
         assert!(
-            backend.emit_errors.iter().any(|error| error.contains(needle)),
+            backend.emit_errors.iter().any(|error| error.contains(&format!("`{needle}`"))),
             "CPU emitter accepted `{needle}` or failed to name it: {:?}",
             backend.emit_errors
         );
     }
+
+    // The twin: the same host function without the call is emitted, so
+    // "refuse every host function" does not pass the assertions above.
+    let (ok, text, _d) = compile(
+        "host_twin",
+        "fn f(a: I32, b: I32) {\n    let c = a + b;\n}\n\nfn main() {}\n",
+        "--emit-cpu",
+    );
+    assert!(ok, "--emit-cpu refused a host function with no GPU intrinsic:\n{text}");
+    assert!(
+        text.contains("fn f("),
+        "the twin's Rust does not hold `f`:\n{text}"
+    );
 }
 
 /// The control. Without it, "refuse everything named shared" passes every
@@ -218,5 +244,10 @@ fn main() {
     assert!(
         d.join("probe.ptx").exists(),
         "the backend reported success and wrote no module.\n{text}"
+    );
+    assert!(
+        !text.contains("Redundant barrier synchronization"),
+        "the shared_store_v4 before barrier_sync must be visible to coherence analysis;\
+         it was incorrectly called redundant.\n{text}"
     );
 }

@@ -1,0 +1,28 @@
+---- every_generated_path_is_ignored stdout ----
+thread 'every_generated_path_is_ignored' (472517) panicked at tests/generated_files_are_ignored.rs:90:22:
+git check-ignore failed on proofs/lean/.lake/packages/mathlib/Mathlib.lean (Some(128)): fatal: pathspec 'proofs/lean/.lake/packages/mathlib/Mathlib.lean' is beyond a symbolic link
+
+---- backends_without_the_conversion_refuse_it stdout ----
+thread 'backends_without_the_conversion_refuse_it' (515288) panicked at tests/ptx_bf16.rs:72:5:
+cpu was refused, but not saying ``GlobalMemory<BF16>` cannot be lowered`:
+
+---- the_host_backend_refuses_store_instead_of_crashing stdout ----
+thread 'the_host_backend_refuses_store_instead_of_crashing' (515359) panicked at tests/ptx_builtin_arity.rs:352:9:
+`store(Out[1], 7);` must be refused by name:
+
+---- backends_without_the_conversion_refuse_it stdout ----
+thread 'backends_without_the_conversion_refuse_it' (517537) panicked at tests/ptx_e4m3.rs:69:5:
+cpu was refused, but not saying ``GlobalMemory<E4M3>` cannot be lowered`:
+
+---- test_cpu_interpreter_mode stdout ----
+thread 'test_cpu_interpreter_mode' (528043) panicked at tests/test_high_priority_features.rs:44:5:
+assertion failed: code.contains("pub unsafe fn vector_add")
+
+---- what_would_make_the_total_depend_on_the_launch_is_refused stdout ----
+thread 'what_would_make_the_total_depend_on_the_launch_is_refused' (531757) panicked at tests/zero_drift_grid_sum.rs:418:5:
+1 of 21 forms were not refused as they should be:
+
+---- what_would_make_a_total_wrong_or_launch_dependent_is_refused stdout ----
+thread 'what_would_make_a_total_wrong_or_launch_dependent_is_refused' (532578) panicked at tests/zero_drift_scatter.rs:681:5:
+2 of 44 forms were not refused as they should be:
+

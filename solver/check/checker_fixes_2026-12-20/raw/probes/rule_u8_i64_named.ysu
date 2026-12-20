@@ -1,0 +1,6 @@
+fn main() -> I32 {
+    let a: U8 = 200;
+    let b: I64 = 3000000000;
+    let c: F64 = f64_from_bits(a + b);
+    return 0;
+}

@@ -313,8 +313,9 @@ fn no_emitted_coprocessor_kernel_is_a_bare_ret() {
 /// series, which matched `Item::Kernel` and dropped everything else. The two
 /// backends were each keeping only the half they understood.
 ///
-/// `--emit-cpu` already refused this program (it walks the kernel body and
-/// rejects `thread_idx_x` by name), so the host backends now agree.
+/// `--emit-cpu` refuses every `Item::Kernel` before emission, whether or not
+/// its body happens to contain a currently refused GPU intrinsic; see
+/// `tests/cpu_emitter_kernel_refusal.rs`.
 mod native_refuses_a_kernel {
     use std::path::PathBuf;
     use std::process::Command;

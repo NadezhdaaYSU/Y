@@ -1,0 +1,7 @@
+fn main() -> I32 {
+    let a: U8 = 250;
+    let c: U8 = a + 10;
+    let d: I32 = a + 1000;
+    print_int(c); println(""); print_int(d); println("");
+    return 0;
+}

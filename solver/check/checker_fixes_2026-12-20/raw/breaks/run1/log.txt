@@ -1,0 +1,827 @@
+
+=== C1: cpu: a kernel is not refused (the old path emits it)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.5 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.95s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test gpu_kernel_is_refused_without_writing_a_host_blob ... FAILED
+thread 'gpu_kernel_is_refused_without_writing_a_host_blob' (2640994) panicked at tests/cpu_emitter_kernel_refusal.rs:38:5:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: test failed, to rerun pass `--test cpu_emitter_kernel_refusal`
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test no_emitted_blob_is_invalid_rust ... FAILED
+thread 'no_emitted_blob_is_invalid_rust' (2641018) panicked at tests/cpu_emitter_output_compiles.rs:191:13:
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+error: test failed, to rerun pass `--test cpu_emitter_output_compiles`
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake ... FAILED
+thread 'the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake' (2641656) panicked at tests/shared_memory_surface.rs:180:9:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test shared_memory_surface`
+error: 3 targets failed:
+--> C1: CAUGHT built=True ['gpu_kernel_is_refused_without_writing_a_host_blob', 'no_emitted_blob_is_invalid_rust', 'the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake']
+
+=== C2: cpu: the refusal is recorded but the program is still emitted
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [0, 10.8 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+--> C2: MISSED built=True []
+
+=== R1: rule: a call operand has no rule type
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.4 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test a_shuffle_has_its_sources_type_in_an_operation ... FAILED
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... FAILED
+test an_operation_on_calls_elements_and_fields_has_the_rules_type ... FAILED
+thread 'a_shuffle_has_its_sources_type_in_an_operation' (2646520) panicked at tests/checker_types_operations_by_the_rule.rs:136:5:
+thread 'a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker' (2646519) panicked at tests/checker_types_operations_by_the_rule.rs:99:9:
+thread 'an_operation_on_calls_elements_and_fields_has_the_rules_type' (2646521) panicked at tests/checker_types_operations_by_the_rule.rs:87:26:
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.99s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R1: CAUGHT built=True ['a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker', 'a_shuffle_has_its_sources_type_in_an_operation', 'an_operation_on_calls_elements_and_fields_has_the_rules_type']
+
+=== R2: rule: an element operand has no rule type
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.5 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.91s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... FAILED
+test an_operation_on_calls_elements_and_fields_has_the_rules_type ... FAILED
+thread 'a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker' (2649413) panicked at tests/checker_types_operations_by_the_rule.rs:99:9:
+thread 'an_operation_on_calls_elements_and_fields_has_the_rules_type' (2649415) panicked at tests/checker_types_operations_by_the_rule.rs:87:26:
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R2: CAUGHT built=True ['a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker', 'an_operation_on_calls_elements_and_fields_has_the_rules_type']
+
+=== R3: rule: a field operand has no rule type
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.91s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... FAILED
+test an_operation_on_calls_elements_and_fields_has_the_rules_type ... FAILED
+thread 'a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker' (2653316) panicked at tests/checker_types_operations_by_the_rule.rs:99:9:
+thread 'an_operation_on_calls_elements_and_fields_has_the_rules_type' (2653318) panicked at tests/checker_types_operations_by_the_rule.rs:87:26:
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R3: CAUGHT built=True ['a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker', 'an_operation_on_calls_elements_and_fields_has_the_rules_type']
+
+=== R4: known type: an array element has none
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... FAILED
+test an_operation_on_calls_elements_and_fields_has_the_rules_type ... FAILED
+thread 'a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker' (2656188) panicked at tests/checker_types_operations_by_the_rule.rs:99:9:
+thread 'an_operation_on_calls_elements_and_fields_has_the_rules_type' (2656190) panicked at tests/checker_types_operations_by_the_rule.rs:87:26:
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> R4: CAUGHT built=True ['a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker', 'an_operation_on_calls_elements_and_fields_has_the_rules_type']
+
+=== R5: known type: a struct field has none
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.7 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.91s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... FAILED
+test an_operation_on_calls_elements_and_fields_has_the_rules_type ... FAILED
+thread 'a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker' (2659062) panicked at tests/checker_types_operations_by_the_rule.rs:99:9:
+thread 'an_operation_on_calls_elements_and_fields_has_the_rules_type' (2659064) panicked at tests/checker_types_operations_by_the_rule.rs:87:26:
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R5: CAUGHT built=True ['a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker', 'an_operation_on_calls_elements_and_fields_has_the_rules_type']
+
+=== R6: known type: shfl_sync_idx has none
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.86s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test a_shuffle_has_its_sources_type_in_an_operation ... FAILED
+thread 'a_shuffle_has_its_sources_type_in_an_operation' (2661955) panicked at tests/checker_types_operations_by_the_rule.rs:136:5:
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R6: CAUGHT built=True ['a_shuffle_has_its_sources_type_in_an_operation']
+
+=== R7: rule: an operation's result is its left operand's type again
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.4 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.96s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test a_shuffle_has_its_sources_type_in_an_operation ... FAILED
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... FAILED
+test an_operation_on_calls_elements_and_fields_has_the_rules_type ... FAILED
+thread 'a_shuffle_has_its_sources_type_in_an_operation' (2664880) panicked at tests/checker_types_operations_by_the_rule.rs:136:5:
+thread 'a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker' (2664879) panicked at tests/checker_types_operations_by_the_rule.rs:99:9:
+thread 'an_operation_on_calls_elements_and_fields_has_the_rules_type' (2664881) panicked at tests/checker_types_operations_by_the_rule.rs:87:26:
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R7: CAUGHT built=True ['a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker', 'a_shuffle_has_its_sources_type_in_an_operation', 'an_operation_on_calls_elements_and_fields_has_the_rules_type']
+
+=== R8: rule: a literal operand is typed on its own (rule 2 lost)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.8 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... FAILED
+thread 'a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker' (2667747) panicked at tests/checker_types_operations_by_the_rule.rs:118:5:
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.96s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> R8: CAUGHT built=True ['a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker']
+
+=== R9: rule: integer operands are matched by the old helper again
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [0, 10.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+--> R9: MISSED built=True []
+
+=== R10: known type: an enum's tag has none
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [0, 10.8 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+--> R10: MISSED built=True []
+
+=== R11: known type: a struct literal has none
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [0, 10.8 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+--> R11: MISSED built=True []
+
+=== R12: known type: self has none
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [0, 10.7 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+--> R12: MISSED built=True []
+
+=== H1: barrier: shared_store_v4 is not a write
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.0 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.92s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.96s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test an_in_place_update_is_warned_not_refused ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test aliases_keep_the_shared_allocation_identity ... FAILED
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... FAILED
+test the_fused_ntt_kernels_compile_with_a_warning ... FAILED
+thread 'an_in_place_update_is_warned_not_refused' (2683076) panicked at tests/shared_memory_coherence.rs:187:5:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' (2683078) panicked at tests/shared_memory_coherence.rs:144:5:
+thread 'an_offset_from_a_handle_is_the_same_allocation' (2683077) panicked at tests/shared_memory_coherence.rs:107:5:
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (2683072) panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'aliases_keep_the_shared_allocation_identity' (2683075) panicked at tests/shared_memory_coherence.rs:90:5:
+thread 'raw_shared_handle_race_is_a_warning_naming_both_lines' (2683079) panicked at tests/shared_memory_coherence.rs:53:5:
+thread 'the_fused_ntt_kernels_compile_with_a_warning' (2683081) panicked at tests/shared_memory_coherence.rs:252:9:
+test result: FAILED. 4 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test the_working_shared_memory_surface_still_compiles ... FAILED
+thread 'the_working_shared_memory_surface_still_compiles' (2683087) panicked at tests/shared_memory_surface.rs:248:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test shared_memory_surface`
+error: 2 targets failed:
+--> H1: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'aliases_keep_the_shared_allocation_identity', 'an_in_place_update_is_warned_not_refused', 'an_offset_from_a_handle_is_the_same_allocation', 'branch_dependent_aliases_are_treated_as_may_alias', 'raw_shared_handle_race_is_a_warning_naming_both_lines', 'the_fused_ntt_kernels_compile_with_a_warning', 'the_working_shared_memory_surface_still_compiles']
+
+=== H2: barrier: shared_load_v4 is not a read
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 9.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.35s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... FAILED
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+test aliases_keep_the_shared_allocation_identity ... FAILED
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test an_in_place_update_is_warned_not_refused ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+test the_fused_ntt_kernels_compile_with_a_warning ... FAILED
+thread 'raw_shared_handle_race_is_a_warning_naming_both_lines' (2685956) panicked at tests/shared_memory_coherence.rs:53:5:
+thread 'an_offset_from_a_handle_is_the_same_allocation' (2685954) panicked at tests/shared_memory_coherence.rs:107:5:
+thread 'aliases_keep_the_shared_allocation_identity' (2685952) panicked at tests/shared_memory_coherence.rs:90:5:
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (2685949) panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'an_in_place_update_is_warned_not_refused' (2685953) panicked at tests/shared_memory_coherence.rs:187:5:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' (2685955) panicked at tests/shared_memory_coherence.rs:144:5:
+thread 'the_fused_ntt_kernels_compile_with_a_warning' (2685958) panicked at tests/shared_memory_coherence.rs:252:9:
+test result: FAILED. 4 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> H2: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'aliases_keep_the_shared_allocation_identity', 'an_in_place_update_is_warned_not_refused', 'an_offset_from_a_handle_is_the_same_allocation', 'branch_dependent_aliases_are_treated_as_may_alias', 'raw_shared_handle_race_is_a_warning_naming_both_lines', 'the_fused_ntt_kernels_compile_with_a_warning']
+
+=== H3: barrier: a let does not bind a handle
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.9 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... FAILED
+test separate_shared_allocations_do_not_create_a_false_hazard ... FAILED
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+test aliases_keep_the_shared_allocation_identity ... FAILED
+thread 'raw_shared_handle_race_is_a_warning_naming_both_lines' (2688844) panicked at tests/shared_memory_coherence.rs:53:5:
+thread 'separate_shared_allocations_do_not_create_a_false_hazard' (2688845) panicked at tests/shared_memory_coherence.rs:124:5:
+thread 'an_offset_from_a_handle_is_the_same_allocation' (2688842) panicked at tests/shared_memory_coherence.rs:107:5:
+thread 'aliases_keep_the_shared_allocation_identity' (2688840) panicked at tests/shared_memory_coherence.rs:90:5:
+test result: FAILED. 7 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> H3: CAUGHT built=True ['aliases_keep_the_shared_allocation_identity', 'an_offset_from_a_handle_is_the_same_allocation', 'raw_shared_handle_race_is_a_warning_naming_both_lines', 'separate_shared_allocations_do_not_create_a_false_hazard']
+
+=== H4: barrier: a name is never a known handle
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test aliases_keep_the_shared_allocation_identity ... FAILED
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... FAILED
+test separate_shared_allocations_do_not_create_a_false_hazard ... FAILED
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+thread 'aliases_keep_the_shared_allocation_identity' (2691732) panicked at tests/shared_memory_coherence.rs:90:5:
+thread 'raw_shared_handle_race_is_a_warning_naming_both_lines' (2691736) panicked at tests/shared_memory_coherence.rs:53:5:
+thread 'separate_shared_allocations_do_not_create_a_false_hazard' (2691737) panicked at tests/shared_memory_coherence.rs:124:5:
+thread 'an_offset_from_a_handle_is_the_same_allocation' (2691734) panicked at tests/shared_memory_coherence.rs:107:5:
+test result: FAILED. 7 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> H4: CAUGHT built=True ['aliases_keep_the_shared_allocation_identity', 'an_offset_from_a_handle_is_the_same_allocation', 'raw_shared_handle_race_is_a_warning_naming_both_lines', 'separate_shared_allocations_do_not_create_a_false_hazard']
+
+=== H5: barrier: a handle plus an offset is untracked
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+thread 'an_offset_from_a_handle_is_the_same_allocation' (2694620) panicked at tests/shared_memory_coherence.rs:107:5:
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> H5: CAUGHT built=True ['an_offset_from_a_handle_is_the_same_allocation']
+
+=== H6: barrier: every allocation is one buffer
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.7 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test separate_shared_allocations_do_not_create_a_false_hazard ... FAILED
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+test aliases_keep_the_shared_allocation_identity ... FAILED
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... FAILED
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+thread 'separate_shared_allocations_do_not_create_a_false_hazard' (2697520) panicked at tests/shared_memory_coherence.rs:124:5:
+thread 'an_offset_from_a_handle_is_the_same_allocation' (2697517) panicked at tests/shared_memory_coherence.rs:107:5:
+thread 'aliases_keep_the_shared_allocation_identity' (2697515) panicked at tests/shared_memory_coherence.rs:90:5:
+thread 'raw_shared_handle_race_is_a_warning_naming_both_lines' (2697519) panicked at tests/shared_memory_coherence.rs:53:5:
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (2697512) panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' (2697518) panicked at tests/shared_memory_coherence.rs:144:5:
+test result: FAILED. 5 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> H6: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'aliases_keep_the_shared_allocation_identity', 'an_offset_from_a_handle_is_the_same_allocation', 'branch_dependent_aliases_are_treated_as_may_alias', 'raw_shared_handle_race_is_a_warning_naming_both_lines', 'separate_shared_allocations_do_not_create_a_false_hazard']
+
+=== H7: barrier: an if keeps the else side's handles
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.7 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.43s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+thread 'branch_dependent_aliases_are_treated_as_may_alias' (2700406) panicked at tests/shared_memory_coherence.rs:144:5:
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> H7: CAUGHT built=True ['branch_dependent_aliases_are_treated_as_may_alias']
+
+=== H8: barrier: a for loop keeps its body's handles
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.92s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.99s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (2703314) panicked at tests/shared_memory_coherence.rs:166:9:
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> H8: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias']
+
+=== H9: barrier: a while loop keeps its body's handles
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.5 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.87s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (2706199) panicked at tests/shared_memory_coherence.rs:166:9:
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> H9: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias']
+
+=== H10: barrier: a disagreeing join keeps one side
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.7 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (2709101) panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' (2709107) panicked at tests/shared_memory_coherence.rs:144:5:
+test result: FAILED. 9 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> H10: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'branch_dependent_aliases_are_treated_as_may_alias']
+
+=== H11: barrier: a raw-buffer hazard is refused (the first version)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 8.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.26s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... FAILED
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test aliases_keep_the_shared_allocation_identity ... FAILED
+test an_in_place_update_is_warned_not_refused ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+test the_fused_ntt_kernels_compile_with_a_warning ... FAILED
+thread 'raw_shared_handle_race_is_a_warning_naming_both_lines' (2711995) panicked at tests/shared_memory_coherence.rs:51:5:
+thread 'an_offset_from_a_handle_is_the_same_allocation' (2711993) panicked at tests/shared_memory_coherence.rs:107:5:
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (2711988) panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'aliases_keep_the_shared_allocation_identity' (2711991) panicked at tests/shared_memory_coherence.rs:90:5:
+thread 'an_in_place_update_is_warned_not_refused' (2711992) panicked at tests/shared_memory_coherence.rs:186:5:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' (2711994) panicked at tests/shared_memory_coherence.rs:144:5:
+thread 'the_fused_ntt_kernels_compile_with_a_warning' (2711997) panicked at tests/shared_memory_coherence.rs:251:9:
+test result: FAILED. 4 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> H11: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'aliases_keep_the_shared_allocation_identity', 'an_in_place_update_is_warned_not_refused', 'an_offset_from_a_handle_is_the_same_allocation', 'branch_dependent_aliases_are_treated_as_may_alias', 'raw_shared_handle_race_is_a_warning_naming_both_lines', 'the_fused_ntt_kernels_compile_with_a_warning']
+
+=== H12: barrier: a raw-buffer hazard is dropped
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 9.8 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.92s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test aliases_keep_the_shared_allocation_identity ... FAILED
+test an_in_place_update_is_warned_not_refused ... FAILED
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... FAILED
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+test the_fused_ntt_kernels_compile_with_a_warning ... FAILED
+thread 'aliases_keep_the_shared_allocation_identity' (2714853) panicked at tests/shared_memory_coherence.rs:90:5:
+thread 'an_in_place_update_is_warned_not_refused' (2714854) panicked at tests/shared_memory_coherence.rs:187:5:
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (2714850) panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' (2714856) panicked at tests/shared_memory_coherence.rs:144:5:
+thread 'raw_shared_handle_race_is_a_warning_naming_both_lines' (2714857) panicked at tests/shared_memory_coherence.rs:53:5:
+thread 'an_offset_from_a_handle_is_the_same_allocation' (2714855) panicked at tests/shared_memory_coherence.rs:107:5:
+thread 'the_fused_ntt_kernels_compile_with_a_warning' (2714859) panicked at tests/shared_memory_coherence.rs:252:9:
+test result: FAILED. 4 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> H12: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'aliases_keep_the_shared_allocation_identity', 'an_in_place_update_is_warned_not_refused', 'an_offset_from_a_handle_is_the_same_allocation', 'branch_dependent_aliases_are_treated_as_may_alias', 'raw_shared_handle_race_is_a_warning_naming_both_lines', 'the_fused_ntt_kernels_compile_with_a_warning']
+
+=== H13: barrier: a raw-buffer hazard is printed but not listed
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... FAILED
+test aliases_keep_the_shared_allocation_identity ... FAILED
+test an_in_place_update_is_warned_not_refused ... FAILED
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+thread 'an_offset_from_a_handle_is_the_same_allocation' (2717733) panicked at tests/shared_memory_coherence.rs:107:5:
+thread 'raw_shared_handle_race_is_a_warning_naming_both_lines' (2717735) panicked at tests/shared_memory_coherence.rs:53:5:
+thread 'aliases_keep_the_shared_allocation_identity' (2717731) panicked at tests/shared_memory_coherence.rs:90:5:
+thread 'an_in_place_update_is_warned_not_refused' (2717732) panicked at tests/shared_memory_coherence.rs:187:5:
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (2717728) panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' (2717734) panicked at tests/shared_memory_coherence.rs:144:5:
+test result: FAILED. 5 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> H13: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'aliases_keep_the_shared_allocation_identity', 'an_in_place_update_is_warned_not_refused', 'an_offset_from_a_handle_is_the_same_allocation', 'branch_dependent_aliases_are_treated_as_may_alias', 'raw_shared_handle_race_is_a_warning_naming_both_lines']
+
+=== H14: barrier: the same buffer's write is not preferred
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 11.1 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test a_typed_hazard_beside_an_untracked_write_stays_an_error ... FAILED
+thread 'a_typed_hazard_beside_an_untracked_write_stays_an_error' (2720633) panicked at tests/shared_memory_coherence.rs:216:5:
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> H14: CAUGHT built=True ['a_typed_hazard_beside_an_untracked_write_stays_an_error']
+
+=== H15: barrier: an untracked handle meets nothing
+
+=== H15: barrier: an untracked handle meets nothing
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [101, 10.8 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.85s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.30s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' (12793) panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' (12799) panicked at tests/shared_memory_coherence.rs:144:5:
+test result: FAILED. 9 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> H15: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'branch_dependent_aliases_are_treated_as_may_alias']
+
+=== H16: barrier: a write on the read's own line can be chosen (and then hides the hazard)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [0, 10.5 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.32s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.93s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+--> H16: MISSED built=True []
+
+=== H17: barrier: a block's lets leak out of it
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test shared_memory_coherence --test checker_types_operations_by_the_rule --test cpu_emitter_kernel_refusal --test shared_memory_surface --test cpu_emitter_output_compiles --test emit_cpu_claims_no_simd --test backends_refuse_empty_artifacts --test compile_time_assertions  [0, 10.6 s]
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.88s
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+--> H17: MISSED built=True []

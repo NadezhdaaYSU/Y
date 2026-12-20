@@ -1,0 +1,57 @@
+start Paz 20 Ara 2026 14:38:52 +03 sober: none, steam: none
+exit 0 Paz 20 Ara 2026 14:39:51 +03 sober: none, steam: none
+     Running tests/ptx_bf16.rs (target/debug/deps/ptx_bf16-dffa0594796340b6)
+test the_v4_forms_are_refused ... ok
+test a_bf16_value_is_refused ... ok
+test the_type_checker_accepts_the_bf16_shapes_and_refuses_a_mixed_one ... ok
+test the_conversion_needs_sm_80 ... ok
+test backends_without_the_conversion_refuse_it ... ok
+test the_gemm_is_the_f16_gemm_with_bf16_mmas ... ok
+test a_load_widens_every_pattern_exactly ... ok
+test a_predicated_load_past_the_edge_reads_zero ... ok
+test an_f64_and_an_integer_round_once ... ok
+test a_store_rounds_an_f32_to_nearest_even ... ok
+test the_bias_and_split_k_forms_are_exact ... ok
+test the_gemm_is_exact_on_small_integers ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+     Running tests/ptx_builtin_arity.rs (target/debug/deps/ptx_builtin_arity-4819381d23684415)
+test vec_add_unrolls_by_name_only ... ok
+test paths_and_methods_refuse_too_many_arguments ... ok
+test the_rows_that_accepted_a_wrong_count_now_refuse_it ... ok
+test the_counts_each_built_in_takes_still_compile ... ok
+test the_three_argument_store_fails_the_build ... ok
+test every_built_in_refuses_too_many_arguments ... ok
+test the_host_backend_refuses_store_instead_of_crashing ... ok
+test the_accepted_spellings_write_what_they_name ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/ptx_e4m3.rs (target/debug/deps/ptx_e4m3-224b975a9a7a2fdf)
+test an_e4m3_value_is_refused ... ok
+test the_gemm_states_its_launch_and_needs_sm_89 ... ok
+test the_cli_reports_an_autotuned_tile_for_f16_only ... ok
+test backends_without_the_conversion_refuse_it ... ok
+test the_conversions_need_sm_89_and_ptx_8_1 ... ok
+test the_gemm_refuses_what_it_cannot_compute ... ok
+test a_predicated_load_past_the_edge_reads_zero ... ok
+test a_store_rounds_to_nearest_even_and_saturates ... ok
+test a_load_widens_every_byte_exactly ... ok
+test an_f64_and_a_literal_round_once ... ok
+test the_v4_forms_move_four_bytes ... ok
+test the_gemm_is_exact_on_a_ragged_shape ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+     Running tests/test_high_priority_features.rs (target/debug/deps/test_high_priority_features-9ce2d57c97f0e5f0)
+test test_nd_broadcasting_emission ... ok
+test test_cpu_interpreter_mode_refuses_a_kernel ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+test a_partial_is_added_in_128_bits_with_only_the_term_test ... ok
+test what_would_make_the_total_depend_on_the_launch_is_refused ... ok
+test every_launch_shape_gives_the_exact_total ... ok
+test programs_stop_in_every_launch_shape_or_in_none ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.85s
+     Running tests/zero_drift_scatter.rs (target/debug/deps/zero_drift_scatter-133391ca6ee6f196)
+test hand_overs_in_loops_and_branches_compile ... ok
+test a_hand_over_checks_its_index_and_carries_into_the_high_word ... ok
+test what_would_make_a_total_wrong_or_launch_dependent_is_refused ... ok
+test every_launch_shape_gives_the_exact_totals ... ok
+test programs_stop_in_every_launch_shape_or_in_none ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 41.70s

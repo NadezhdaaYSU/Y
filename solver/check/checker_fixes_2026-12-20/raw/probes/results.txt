@@ -1,0 +1,32 @@
+backend_enum_tag old: compile exit=1 | prog.tmp.ll:60:28: error: base element of getelementptr must be sized|
+backend_enum_tag new: compile exit=1 | prog.tmp.ll:60:28: error: base element of getelementptr must be sized|
+backend_struct_literal_field old: compile exit=1 | prog.tmp.ll:62:33: error: '%_t3' defined with type '%P = type { i32, i64 }' but expected 'ptr'|
+backend_struct_literal_field new: compile exit=1 | prog.tmp.ll:62:33: error: '%_t3' defined with type '%P = type { i32, i64 }' but expected 'ptr'|
+rule_field_f64 old: compile exit=1 | [Error] Line 4: `f64_from_bits` takes a U64, got U32.|
+rule_field_f64 new: compile exit=0 run: [] exit=7 | 
+rule_mixed_let old: compile exit=0 run: [3000000200] exit=0 | 
+rule_mixed_let new: compile exit=0 run: [3000000200] exit=0 | 
+rule_names_f32 old: compile exit=1 | [!] [LLVM host backend] the operand of `f32_from_bits` lowers to `i64`, not `i32` (U32); bind it to a typed `let` first|
+rule_names_f32 new: compile exit=1 | [Error] Line 4: `f32_from_bits` takes a U32, got U64.|
+rule_names_f64 old: compile exit=1 | [Error] Line 4: `f64_from_bits` takes a U64, got U32.|
+rule_names_f64 new: compile exit=0 run: [1] exit=0 | 
+rule_u8_i64_named old: compile exit=1 | [Error] Line 4: `f64_from_bits` takes a U64, got U8.|
+rule_u8_i64_named new: compile exit=1 | [Error] Line 4: `f64_from_bits` takes a U64, got I64.|
+rule_u8_literals old: compile exit=0 run: [4 1250 ] exit=0 | 
+rule_u8_literals new: compile exit=0 run: [4 1250 ] exit=0 | 
+rule_usize old: compile exit=0 run: [] exit=0 | 
+rule_usize new: compile exit=0 run: [] exit=0 | 
+store_value_race old: compile exit=0 | 
+store_value_race new: compile exit=1 | [Error] Line 4: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `X`. Accesses at line 4 and line 3 are not separated by a `barrier::sync()`.|
+typed_array_race old: compile exit=1 | [Error] Line 4: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `A`. Accesses at line 3 and line 4 are not separated by a `barrier::sync()`.|
+typed_array_race new: compile exit=1 | [Error] Line 4: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `A`. Accesses at line 3 and line 4 are not separated by a `barrier::sync()`.|
+typed_ptr_race old: compile exit=1 | [Error] Line 4: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `X`. Accesses at line 3 and line 4 are not separated by a `barrier::sync()`.|
+typed_ptr_race new: compile exit=1 | [Error] Line 4: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `X`. Accesses at line 3 and line 4 are not separated by a `barrier::sync()`.|
+typed_smemlayout_race old: compile exit=1 | [Error] Line 4: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `S`. Accesses at line 3 and line 4 are not separated by a `barrier::sync()`.|
+typed_smemlayout_race new: compile exit=1 | [Error] Line 4: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `S`. Accesses at line 3 and line 4 are not separated by a `barrier::sync()`.|
+unseen_globalmemory_race old: compile exit=0 | 
+unseen_globalmemory_race new: compile exit=0 | 
+unseen_loop_wrap_race old: compile exit=0 | [Warning] Line 7: [Barrier Optimization] Redundant barrier synchronization. No shared memory writes occurred since the last barrier.|
+unseen_loop_wrap_race new: compile exit=0 | [Warning] Line 7: [Barrier Optimization] Redundant barrier synchronization. No shared memory writes occurred since the last barrier.|
+unseen_sharedmemory_alloc_race old: compile exit=0 | 
+unseen_sharedmemory_alloc_race new: compile exit=0 | 

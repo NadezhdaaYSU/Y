@@ -93,8 +93,10 @@ fn blob_of(text: &str) -> Option<String> {
 
 /// No emitted blob contains SIMD of any kind.
 ///
-/// The floor counts blobs EMITTED AND SCANNED, not `.ysu` files found: a sweep
-/// that compiled nothing would report "no SIMD" perfectly.
+/// The floor counts host-only blobs EMITTED AND SCANNED, not `.ysu` files
+/// found. GPU kernels are refused by `--emit-cpu`, so they no longer inflate
+/// this count with artifacts that were valid Rust but did not implement the
+/// kernel.
 #[test]
 fn no_emitted_blob_contains_simd() {
     let mut sources: Vec<PathBuf> = std::fs::read_dir(repo().join("tests"))
@@ -136,9 +138,9 @@ fn no_emitted_blob_contains_simd() {
     }
 
     assert!(
-        scanned >= 40,
-        "only {scanned} blobs were emitted and scanned; a sweep that compiles \
-         nothing reports no SIMD perfectly"
+        scanned >= 8,
+        "only {scanned} host-only blobs were emitted and scanned; a sweep that \
+         compiles nothing reports no SIMD perfectly"
     );
     assert!(
         offenders.is_empty(),

@@ -1,0 +1,6 @@
+kernel k(S: SmemLayout<rows=8, cols=8>) {
+    let t: I32 = thread_idx_x() & 63;
+    let v: F16 = S[t];
+    S[63 - t] = v;
+}
+fn main() {}

@@ -1,0 +1,5 @@
+struct P { lo: U32, hi: U64 }
+fn main() -> I32 {
+    let x: U32 = P { lo: 9, hi: 2 }.lo;
+    return x;
+}

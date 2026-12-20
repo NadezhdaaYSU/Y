@@ -66,11 +66,18 @@ Every backend follows one rule for integer arithmetic and its stops since
   copies them byte for byte), and nothing loads them to run; the shipped
   `crates/y-gpu/ptx/bn254_ntt_stage.ptx` is rebuilt and must match its
   source (`committed_ptx_artifacts`).
-- The type checker types an operation from its context (a literal takes
-  the type the context expects), not by the rule, except for `print_int`'s
-  argument. So it can refuse a valid program or accept one the rule types
-  differently; the backends compute values with the rule's types, not the
-  checker's.
+- The type checker types an integer operation by the rule when each
+  operand is a name, a literal, a cast, a negation, a call with a declared
+  or built-in integer result, a shuffle, an element of a fixed-size array,
+  a `Vec<T>` or a `BlockTile`, a struct field, or such an operation (since
+  2026-12-20; before, `a + b` had `a`'s type, so with `a: U32` and
+  `b: U64` the valid `f64_from_bits(a + b)` was refused:
+  `tests/checker_types_operations_by_the_rule.rs`). Any other operand
+  still takes the type its context expects, an element of a
+  `GlobalMemory<T>` among them (the checker gives that type `Unknown`). So
+  the checker can still refuse a valid program or accept one the rule
+  types differently; the backends compute values with the rule's types,
+  not the checker's.
 
 ### Interval arithmetic
 
@@ -246,16 +253,26 @@ What they do not do yet:
 
 ### Checked by name only
 
+- The type checker's barrier check (`verify_kernel_coherence`) looks for a
+  read and a write of one buffer between two barriers, per buffer, not per
+  address. It follows variables it types as a `ptr`, a `[T; N]` or a
+  `SmemLayout` tile, and refuses such a pair, also when each thread reads
+  and rewrites only its own element. Since 2026-12-20 it also follows the
+  `U64` handles of `shared_alloc_u32` through copies, branches and loops (a
+  handle that differs between paths may be any buffer), but a pair on one
+  of those is only a warning naming both lines: the fused NTT kernels
+  (`tests/bn254_ntt4_fused*.ysu`) read and rewrite their own words in
+  place and print one. A `GlobalMemory<T>` or `SharedMemory<T>` value, or
+  the result of `SharedMemory::alloc`, is typed `Unknown` by the checker
+  and not followed at all, so a race on one is not reported
+  (`tests/shared_memory_coherence.rs`). Two older limits: in a loop with a
+  barrier, the accesses after the barrier are not compared with the next
+  pass's accesses before it, so that race is not reported; and a barrier
+  with no write since the previous one is called "redundant", although it
+  also orders those reads before the writes after it.
 - The self-hosted type checker (`self_hosted/type_checker.ysu`) still checks
   `@divergence(uniform)` by looking for an identifier named `threadIdx` or
   `laneId`. The Rust compiler's check was replaced on 2026-11-05 (below).
-- The type checker's shared-memory coherence check (`verify_kernel_coherence`)
-  follows variables of a `SharedMemory<T>` type only. A buffer from
-  `shared_alloc_u32` is a `U64` address, so its `shared_store_v4` and
-  `shared_load_v4` accesses are invisible to it: a race on one is not
-  reported, and a barrier after its stores is called "redundant" (both of
-  `tests/exact_decode_attention.ysu`'s, which are needed; a warning only,
-  printed since before 2026-11-11).
 
 ### Benchmarks
 
@@ -757,13 +774,16 @@ The wheel builds and installs outside the repository since e94e29a
   `@align` is refused (§9.4).
 - `--emit-cpu` refuses struct literals, zero-initialised arrays and the string
   built-ins; `--emit-native` is a straight-line `I32`/`bool` subset.
-- `--emit-cpu` does not lower kernels (found 2026-10-18): every
-  `GlobalMemory<T>` parameter is written `*mut f32` whatever `T` is, an element
-  read is the element's ADDRESS cast to the value's type (`let v: I32 = X[1]`
-  became `((X.add(1)) as i32)`, which rustc accepts), and an element store is
-  `Out.add(0) = v`, which rustc rejects. A kernel therefore does not compile
-  as Rust, since it does nothing without a store. `GlobalMemory<E4M3>` is
-  refused by name.
+- On the LLVM backend an enum's `tag` (`let x: I32 = e.tag;`) and a field of
+  a struct literal (`let x: U32 = P { lo: 9, hi: 2 }.lo;`) give LLVM that
+  clang refuses ("base element of getelementptr must be sized"; "'%_t3'
+  defined with type '%P = type { i32, i64 }' but expected 'ptr'"), so such a
+  program does not build. Found 2026-12-20; 7b96d76's compiler fails the same
+  way (record `solver/check/checker_fixes_2026-12-20/`, `raw/probes/`).
+- `--emit-cpu` does not lower GPU kernels; it now refuses every `kernel` item
+  by name before writing a blob. The prior path wrapped the body in an unsafe
+  Rust function, mapped each `GlobalMemory<T>` to `*mut f32`, and emitted
+  pointer arithmetic where reads and stores were required. See Fixed below.
 
 ### Documentation not yet audited
 
@@ -930,6 +950,8 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| `--emit-cpu` emitted a plausible Rust function for a GPU kernel while dropping the grid and mislowering `GlobalMemory<T>` reads and stores | It refuses any `kernel` item by name before printing or writing output, and so does the C API's `y_interpret_kernel`, which runs the same emitter; host `fn` items still emit Rust. `tests/cpu_emitter_kernel_refusal.rs` checks the refusal, missing artifact, and a compiling host-only control; `tests/cpu_emitter_output_compiles.rs` and `tests/emit_cpu_claims_no_simd.rs` now count host-only blobs rather than empty kernel shells. Six tests that sent a kernel to `--emit-cpu` (`tests/ptx_bf16.rs`, `tests/ptx_e4m3.rs`, `tests/ptx_builtin_arity.rs`, `tests/zero_drift_grid_sum.rs`, `tests/zero_drift_scatter.rs`, `tests/test_high_priority_features.rs`) expect this refusal, and the first five also send the same form in a host `fn`, which keeps its own refusal (BF16 and E4M3 buffers, `store`, the `drift_` calls). Record `solver/check/checker_fixes_2026-12-20/`. |
+| The kernel barrier check could not see `shared_store_v4` / `shared_load_v4` accesses through the `U64` returned by `shared_alloc_u32`: it reported no race on such a buffer and called a needed barrier after its stores "redundant" (both of `tests/exact_decode_attention.ysu`'s, a warning printed since before 2026-11-11) | It follows each allocation through copies, branches and loops (a handle that differs between paths may be any buffer) and warns of a read and a write of one such buffer between two barriers, naming both lines; it does not refuse, because it checks per buffer and the fused NTT kernels rewrite their own words in place (a first version refused them). It chooses the write to report in a fixed order, the same buffer first, where it took whichever the map gave first. It also reads the value of a three-argument `store(p, i, v)`, which it skipped for every buffer: `store(Y, t, load(X, 63 - t))` after a store to `X` was not reported, while the same race written with a `let` was refused. `tests/shared_memory_coherence.rs` (a race, a barrier, a copy, an offset, two buffers, an `if`, a `for` and a `while`, the in-place update, one line, a shadowing `let`, a read inside a stored value, two typed races still refused, the four NTT kernels compiled to PTX); `tests/shared_memory_surface.rs` checks that the false "redundant" warning is gone. The four lost "redundant" warnings and the NTT warnings are the only changes in the 545 tracked programs' outputs (record `solver/check/checker_fixes_2026-12-20/`) |
 | From f61383b (2026-12-16), no kernel that can stop assembled for a card older than sm_80: the stops are `.noreturn` functions, which ptxas takes from PTX ISA 6.4 on, and sm_70 and sm_75 declared 6.3, sm_60 to sm_72 less ("Feature '.noreturn' requires PTX ISA .version 6.4 or later"). Of the 532 tracked programs, 8 kernels failed at sm_75 (a T4 or an RTX 20xx) and at sm_61 (a GTX 10xx): exact decode attention (`tests/` and the copy in `python/y_lang/exact/`), five NTT kernels and `tests/ptx_integer_ops.ysu` | A module that can stop declares at least 6.4; one that cannot keeps its card's floor (`tests/ptx_target_features.rs`, `a_kernel_that_can_stop_assembles_on_every_old_target`, which also checks that the same module fails at 6.3 on `.noreturn`). With the fix the 8 assemble at both, and the other 65 kernels at sm_75 and 63 at sm_61 keep their version (record `solver/check/reproducible_2026-12-16/`, `raw/arch/`) |
 | A float `!=` in a PTX kernel was `setp.ne`, which is false when either side is a NaN, so `x != x` was false for a NaN on the GPU and true on the CPU. A float function that ended without `return` gave clang `ret float 0`, which clang refused ("integer/byte constant must have integer/byte type") | `!=` on floats is `setp.neu` in every kernel (`tests/reproducible.rs`, `a_float_not_equal_is_true_for_a_nan_on_the_gpu_as_on_the_cpu`); the missing return is `ret float 0.0` (`a_function_that_ends_without_return_gives_0_everywhere`). No tracked program used either (the 532-program sweep of record `solver/check/reproducible_2026-12-16/` found no change) |
 | A debug build of the compiler stopped on `x | y` or `x ^ y` when an operand's proved bound reached 2^62 ("attempt to subtract with overflow" in `eval_interval`, since 2026-11-05); a release build wrapped to the right value, so no release answer was wrong. The CPU interpreter of PTX refused every kernel that can stop or print | The mask of every bit up to the operand's top bit is computed without overflow (`tests/bitwise_index_bounds.rs`, which a debug build failed; found by running the cross-backend differential as a debug build: 6 of 2,000 programs). The interpreter models `.param` calls, `vprintf` and `__assertfail`; `python/y_lang/tests/test_interpreter.py` compares what it prints and where it stops with the GPU (manual 34.4). Record `solver/check/integer_stops_2026-12-15/` |

@@ -94,6 +94,19 @@ fn emit_cpu(src_path: &Path) -> Emit {
     Emit { ok: out.status.success(), text, blob }
 }
 
+fn declares_kernel(src_path: &Path) -> bool {
+    let Ok(source) = std::fs::read_to_string(src_path) else {
+        return false;
+    };
+    let Ok(program) = y::parser::Parser::new(y::lexer::Lexer::new(&source).tokenize()).parse_program() else {
+        return false;
+    };
+    program
+        .items
+        .iter()
+        .any(|item| matches!(item, y::ast::Item::Kernel(_)))
+}
+
 /// `rustc` accepts the blob, or the reason it does not.
 fn rustc_check(blob: &str) -> Result<(), String> {
     let n = SALT.fetch_add(1, Ordering::SeqCst);
@@ -174,6 +187,16 @@ fn no_emitted_blob_is_invalid_rust() {
 
     for src in &sources {
         let e = emit_cpu(src);
+        if declares_kernel(src) {
+            assert!(
+                !e.ok && e.blob.is_none(),
+                "`--emit-cpu` must refuse GPU kernels instead of emitting a host stub: {}\n{}",
+                src.display(),
+                e.text
+            );
+            refused += 1;
+            continue;
+        }
         let Some(blob) = e.blob else {
             refused += 1;
             continue;
@@ -193,10 +216,12 @@ fn no_emitted_blob_is_invalid_rust() {
     }
 
     assert!(
-        emitted >= 40,
-        "only {} of {} programs emitted a blob - the backend is refusing \
-         almost everything, so this test proves nothing",
+        emitted >= 8,
+        "only {} host-only programs emitted a blob ({} refused of {} total); \
+         this floor keeps the compiler-output check meaningful after GPU kernels \
+         are correctly refused",
         emitted,
+        refused,
         sources.len()
     );
     // The list is EMPTY, and that is the resolution of what used to sit here.
@@ -355,10 +380,9 @@ fn no_emitted_blob_imports_a_path_only_the_compiler_can_resolve() {
     }
 
     assert!(
-        scanned >= 40,
-        "only {scanned} blobs were emitted and scanned; this sweep is supposed \
-         to cover the whole corpus, and a sweep that compiles nothing reports \
-         no offenders perfectly"
+        scanned >= 8,
+        "only {scanned} host-only blobs were emitted and scanned; a sweep that \
+         compiles nothing reports no crate-private imports perfectly"
     );
     assert!(
         offenders.is_empty(),
@@ -381,7 +405,7 @@ fn no_emitted_blob_imports_a_path_only_the_compiler_can_resolve() {
 fn a_matrix_fragment_has_no_host_equivalent() {
     let (ok, text) = refusal_of(
         "frag",
-        "kernel k(A: GlobalMemory<F32>) {\n    let acc = Fragment::zero();\n    return;\n}\nfn main() { return; }\n",
+        "fn make_fragment() {\n    let acc = Fragment::zero();\n}\nfn main() { return; }\n",
     );
     assert!(!ok, "exited 0 on Fragment::zero:\n{text}");
     assert!(

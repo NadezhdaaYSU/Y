@@ -265,7 +265,7 @@ over a native ELF. Unrecognised options are a hard error now.
 | `--lineinfo` | With `--emit-ptx`: a PTX line table (`.file` / `.loc`) mapping each instruction to its Y line, which `ptxas -lineinfo` carries into the SASS. See §38.7. Refused by every other backend |
 | `--emit-guarantees` | What the front end proved, checked or took on trust about each line, as JSON (`<stem>.guarantees.json`, or `-o`): the table `ydb`'s `verify` reads (§38.9). Compiles nothing, and refuses any backend or debug flag beside it |
 | `--explain-proofs` | After type checking, prints every loop invariant z3 proved with the facts each of its two proofs used, by line, and marks an empty proof (§9.11). Allowed beside `--emit-guarantees`; refused with `--jit` |
-| `--emit-cpu` / `--target=cpu` | **Scalar** host Rust source, **printed for you to paste** — Y never compiles it. It emits no SIMD; see 9.7 |
+| `--emit-cpu` / `--target=cpu` | **Scalar** host Rust source for `fn` items, **printed for you to paste** — Y never compiles it. GPU `kernel` items are refused. It emits no SIMD; see 9.7 |
 | `--emit-native` / `--target=native` | Direct x86-64 ELF. A straight-line subset over `I32` and `bool` that calls only the program's own functions (no built-ins or intrinsics); anything outside it is refused with a line number |
 | `--emit-coprocessor` / `--target=coprocessor` | Fused RT Core + Tensor Core co-processor PTX |
 | `--emit-attention-ptx` | Paged decode attention PTX |
@@ -1235,9 +1235,9 @@ ordinary program (measured byte-identical), which is recorded rather than
 fixed.
 
 **There is no "CPU AVX" backend for anything to lower to.** `--emit-cpu` emits
-scalar Rust and contains no vector intrinsic at all. Select a backend with the
-CLI flag (`--emit-ptx`, `--emit-llvm`, `--emit-cpu`) rather than with an
-annotation.
+scalar Rust for host `fn` items and refuses GPU `kernel` items; it contains no
+vector intrinsic at all. Select a backend with the CLI flag (`--emit-ptx`,
+`--emit-llvm`, `--emit-cpu`) rather than with an annotation.
 
 ### 9.8 `@inline` and `@noinline`
 * **Syntax**: `@inline`, `@noinline`
@@ -4550,8 +4550,9 @@ Y supports the following primitive numeric types. GPU types are only valid in ke
 | `U64` | 64 | No | 0 to 1.8×10¹⁹ | CPU + GPU |
 | `usize` | 32/64 | No | Target pointer width (0 to 2³²−1 / 0 to 2⁶⁴−1) | CPU + GPU |
 
-Every backend computes integer arithmetic by one rule, the one the type
-checker and z3 use (`src/int_rules.rs`). For `a OP b`:
+Every backend computes integer arithmetic by one rule, the one z3 uses and
+the type checker uses where it can type each operand (`src/int_rules.rs`;
+`docs/known_issues.md` lists the operands it cannot). For `a OP b`:
 
 1. A literal on its own is an `I32` if it fits, else an `I64`
    (`3000000000` is an `I64`). `-` of a literal has the literal's type.

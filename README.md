@@ -42,7 +42,7 @@ with an `@invariant` (the compiler refuses one it cannot check). `coqc`,
 ```bash
 cargo build --release
 ./target/release/Y tests/hello.ysu                   # native binary, through LLVM
-./target/release/Y tests/hello.ysu --emit-cpu        # prints scalar Rust; compiles nothing
+./target/release/Y tests/hello.ysu --emit-cpu        # prints host Rust; compiles nothing; refuses GPU kernels
 ./target/release/Y tests/paged_decode_attention_128_32_8_16.ysu --emit-ptx
 ```
 
@@ -403,7 +403,7 @@ Details: [the manual, 20.12](docs/y_language_documentation.md#2012-the-same-bits
 | `--jit` | runs host functions in the in-process CPU JIT | real; Linux x86-64 |
 | `--target=r1cs` | R1CS; `--witness` and `--emit-verifier` add a witness and a Groth16 Solidity verifier | real; build with `--features zk` |
 | `--emit-native` | standalone x86-64 ELF | a straight-line subset over `I32` and `bool`; refuses the rest by name |
-| `--emit-cpu` | scalar host Rust source, printed for you to compile | not a build step; it emits no SIMD |
+| `--emit-cpu` | scalar host Rust for `fn` items, printed for you to compile | not a build step; emits no SIMD and refuses GPU `kernel` items |
 
 Every flag, with its limits:
 [the whole command-line surface](NOTEBOOK.md#the-whole-command-line-surface).

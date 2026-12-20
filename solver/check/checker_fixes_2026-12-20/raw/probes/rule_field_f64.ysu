@@ -1,0 +1,8 @@
+struct P { lo: U32, hi: U64 }
+fn main() -> I32 {
+    let p = P { lo: 1, hi: 4607182418800017408 };
+    let f: F64 = f64_from_bits(p.lo + p.hi);
+    let b: U64 = f64_to_bits(f);
+    if b == 4607182418800017409 { return 7; }
+    return 1;
+}

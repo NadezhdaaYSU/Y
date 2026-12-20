@@ -1,0 +1,9 @@
+kernel k(C: GlobalMemory<F16>) {
+    type ATile = SmemLayout<F16, rows=16, cols=64, swizzle=0>;
+    let s = SharedMemory::alloc<ATile>();
+    let i: I32 = thread_idx_x() & 63;
+    let v: F16 = s[i];
+    s[63 - i] = v;
+    store(C[0], v);
+}
+fn main() {}

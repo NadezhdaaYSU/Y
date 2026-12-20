@@ -1,0 +1,475 @@
+[
+ {
+  "id": "C1",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "cpu: a kernel is not refused (the old path emits it)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "gpu_kernel_is_refused_without_writing_a_host_blob",
+   "no_emitted_blob_is_invalid_rust",
+   "the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake"
+  ],
+  "caught": true,
+  "seconds": 10.5
+ },
+ {
+  "id": "C2",
+  "files": [
+   "src/cpu_emitter.rs"
+  ],
+  "what": "cpu: the refusal is recorded but the program is still emitted",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 10.8
+ },
+ {
+  "id": "R1",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "rule: a call operand has no rule type",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker",
+   "a_shuffle_has_its_sources_type_in_an_operation",
+   "an_operation_on_calls_elements_and_fields_has_the_rules_type"
+  ],
+  "caught": true,
+  "seconds": 10.4
+ },
+ {
+  "id": "R2",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "rule: an element operand has no rule type",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker",
+   "an_operation_on_calls_elements_and_fields_has_the_rules_type"
+  ],
+  "caught": true,
+  "seconds": 10.5
+ },
+ {
+  "id": "R3",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "rule: a field operand has no rule type",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker",
+   "an_operation_on_calls_elements_and_fields_has_the_rules_type"
+  ],
+  "caught": true,
+  "seconds": 10.6
+ },
+ {
+  "id": "R4",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "known type: an array element has none",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker",
+   "an_operation_on_calls_elements_and_fields_has_the_rules_type"
+  ],
+  "caught": true,
+  "seconds": 10.6
+ },
+ {
+  "id": "R5",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "known type: a struct field has none",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker",
+   "an_operation_on_calls_elements_and_fields_has_the_rules_type"
+  ],
+  "caught": true,
+  "seconds": 10.7
+ },
+ {
+  "id": "R6",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "known type: shfl_sync_idx has none",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_shuffle_has_its_sources_type_in_an_operation"
+  ],
+  "caught": true,
+  "seconds": 10.6
+ },
+ {
+  "id": "R7",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "rule: an operation's result is its left operand's type again",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker",
+   "a_shuffle_has_its_sources_type_in_an_operation",
+   "an_operation_on_calls_elements_and_fields_has_the_rules_type"
+  ],
+  "caught": true,
+  "seconds": 10.4
+ },
+ {
+  "id": "R8",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "rule: a literal operand is typed on its own (rule 2 lost)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker"
+  ],
+  "caught": true,
+  "seconds": 10.8
+ },
+ {
+  "id": "R9",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "rule: integer operands are matched by the old helper again",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 10.6
+ },
+ {
+  "id": "R10",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "known type: an enum's tag has none",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 10.8
+ },
+ {
+  "id": "R11",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "known type: a struct literal has none",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 10.8
+ },
+ {
+  "id": "R12",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "known type: self has none",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 10.7
+ },
+ {
+  "id": "H1",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: shared_store_v4 is not a write",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "aliases_keep_the_shared_allocation_identity",
+   "an_in_place_update_is_warned_not_refused",
+   "an_offset_from_a_handle_is_the_same_allocation",
+   "branch_dependent_aliases_are_treated_as_may_alias",
+   "raw_shared_handle_race_is_a_warning_naming_both_lines",
+   "the_fused_ntt_kernels_compile_with_a_warning",
+   "the_working_shared_memory_surface_still_compiles"
+  ],
+  "caught": true,
+  "seconds": 10.0
+ },
+ {
+  "id": "H2",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: shared_load_v4 is not a read",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "aliases_keep_the_shared_allocation_identity",
+   "an_in_place_update_is_warned_not_refused",
+   "an_offset_from_a_handle_is_the_same_allocation",
+   "branch_dependent_aliases_are_treated_as_may_alias",
+   "raw_shared_handle_race_is_a_warning_naming_both_lines",
+   "the_fused_ntt_kernels_compile_with_a_warning"
+  ],
+  "caught": true,
+  "seconds": 9.6
+ },
+ {
+  "id": "H3",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a let does not bind a handle",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "aliases_keep_the_shared_allocation_identity",
+   "an_offset_from_a_handle_is_the_same_allocation",
+   "raw_shared_handle_race_is_a_warning_naming_both_lines",
+   "separate_shared_allocations_do_not_create_a_false_hazard"
+  ],
+  "caught": true,
+  "seconds": 10.9
+ },
+ {
+  "id": "H4",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a name is never a known handle",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "aliases_keep_the_shared_allocation_identity",
+   "an_offset_from_a_handle_is_the_same_allocation",
+   "raw_shared_handle_race_is_a_warning_naming_both_lines",
+   "separate_shared_allocations_do_not_create_a_false_hazard"
+  ],
+  "caught": true,
+  "seconds": 10.6
+ },
+ {
+  "id": "H5",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a handle plus an offset is untracked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_offset_from_a_handle_is_the_same_allocation"
+  ],
+  "caught": true,
+  "seconds": 10.6
+ },
+ {
+  "id": "H6",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: every allocation is one buffer",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "aliases_keep_the_shared_allocation_identity",
+   "an_offset_from_a_handle_is_the_same_allocation",
+   "branch_dependent_aliases_are_treated_as_may_alias",
+   "raw_shared_handle_race_is_a_warning_naming_both_lines",
+   "separate_shared_allocations_do_not_create_a_false_hazard"
+  ],
+  "caught": true,
+  "seconds": 10.7
+ },
+ {
+  "id": "H7",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: an if keeps the else side's handles",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "branch_dependent_aliases_are_treated_as_may_alias"
+  ],
+  "caught": true,
+  "seconds": 10.7
+ },
+ {
+  "id": "H8",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a for loop keeps its body's handles",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias"
+  ],
+  "caught": true,
+  "seconds": 10.6
+ },
+ {
+  "id": "H9",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a while loop keeps its body's handles",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias"
+  ],
+  "caught": true,
+  "seconds": 10.5
+ },
+ {
+  "id": "H10",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a disagreeing join keeps one side",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "branch_dependent_aliases_are_treated_as_may_alias"
+  ],
+  "caught": true,
+  "seconds": 10.7
+ },
+ {
+  "id": "H11",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a raw-buffer hazard is refused (the first version)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "aliases_keep_the_shared_allocation_identity",
+   "an_in_place_update_is_warned_not_refused",
+   "an_offset_from_a_handle_is_the_same_allocation",
+   "branch_dependent_aliases_are_treated_as_may_alias",
+   "raw_shared_handle_race_is_a_warning_naming_both_lines",
+   "the_fused_ntt_kernels_compile_with_a_warning"
+  ],
+  "caught": true,
+  "seconds": 8.6
+ },
+ {
+  "id": "H12",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a raw-buffer hazard is dropped",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "aliases_keep_the_shared_allocation_identity",
+   "an_in_place_update_is_warned_not_refused",
+   "an_offset_from_a_handle_is_the_same_allocation",
+   "branch_dependent_aliases_are_treated_as_may_alias",
+   "raw_shared_handle_race_is_a_warning_naming_both_lines",
+   "the_fused_ntt_kernels_compile_with_a_warning"
+  ],
+  "caught": true,
+  "seconds": 9.8
+ },
+ {
+  "id": "H13",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a raw-buffer hazard is printed but not listed",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "aliases_keep_the_shared_allocation_identity",
+   "an_in_place_update_is_warned_not_refused",
+   "an_offset_from_a_handle_is_the_same_allocation",
+   "branch_dependent_aliases_are_treated_as_may_alias",
+   "raw_shared_handle_race_is_a_warning_naming_both_lines"
+  ],
+  "caught": true,
+  "seconds": 10.6
+ },
+ {
+  "id": "H14",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: the same buffer's write is not preferred",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_typed_hazard_beside_an_untracked_write_stays_an_error"
+  ],
+  "caught": true,
+  "seconds": 11.1
+ },
+ {
+  "id": "H15",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: an untracked handle meets nothing",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "branch_dependent_aliases_are_treated_as_may_alias"
+  ],
+  "caught": true,
+  "seconds": 10.8
+ },
+ {
+  "id": "H16",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a write on the read's own line can be chosen (and then hides the hazard)",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 10.5
+ },
+ {
+  "id": "H17",
+  "files": [
+   "src/type_checker.rs"
+  ],
+  "what": "barrier: a block's lets leak out of it",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 10.6
+ }
+]

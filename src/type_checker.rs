@@ -300,6 +300,9 @@ pub struct TypeChecker {
     scopes: Vec<ScopeFrame>,
     pub linear_tracker: LinearTracker,
     pub errors: Vec<String>,
+    /// Warnings that are also printed as they are found: for now only a
+    /// possible hazard on a `shared_alloc_u32` buffer (`verify_kernel_coherence`).
+    pub warnings: Vec<String>,
     pub in_unsafe: bool,
     /// The kernel being checked: how far each of its values is the same
     /// across threads (`crate::uniformity`). `None` outside a kernel, where
@@ -393,6 +396,7 @@ impl TypeChecker {
             scopes: vec![ScopeFrame::new()],
             linear_tracker: LinearTracker::new(),
             errors: Vec::new(),
+            warnings: Vec::new(),
             in_unsafe: false,
             kernel_uniformity: None,
             allow_transfer_use: 0,
@@ -3424,7 +3428,7 @@ so the stored value is tested and a value outside the range stops the program"
                 let rhs = self.check_expr_with_expected(value, Some(&lhs));
                 self.reject_transfer_escape(&lhs, &target.span(), "in compound assignment");
                 self.reject_transfer_escape(&rhs, &value.span(), "in compound assignment");
-                self.binary_result_type(op, &lhs, &rhs, span);
+                self.binary_result_type(op, &lhs, &rhs, target, value, span);
                 if let Expr::Ident(name, _) = target {
                     let result = Expr::BinaryOp {
                         left: Box::new(target.clone()), op: op.clone(),
@@ -3507,11 +3511,49 @@ so the stored value is tested and a value outside the range stops the program"
     fn known_expr_type(&self, expr: &Expr) -> Option<SemanticType> {
         match expr {
             Expr::Ident(name, _) => self.lookup_var(name).cloned(),
+            Expr::StructLit { name, .. } => Some(SemanticType::Primitive(name.clone())),
             Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } => self.known_expr_type(operand),
             Expr::Cast { ty: Type::Primitive(n, _) | Type::Ident(n, _), .. } => {
                 Some(SemanticType::Primitive(n.clone()))
             }
-            Expr::Call { func, .. } => {
+            Expr::Index { base, .. } => {
+                let base_ty = self.known_expr_type(base)?;
+                let base_ty = match &base_ty {
+                    SemanticType::Reference { inner, .. } => &**inner,
+                    other => other,
+                };
+                // No `GlobalMemory<T>` arm: `resolve_type` gives that type
+                // `Unknown`, so an element of one has no known type here.
+                match base_ty {
+                    SemanticType::Array { element, .. }
+                    | SemanticType::BlockTile { element, .. }
+                    | SemanticType::Vector(element, _) => Some((**element).clone()),
+                    SemanticType::SharedMemoryTile { .. } => {
+                        Some(SemanticType::Primitive("F16".into()))
+                    }
+                    _ => None,
+                }
+            }
+            Expr::MemberAccess { base, member, .. } => {
+                let base_ty = self.known_expr_type(base)?;
+                let owner = match &base_ty {
+                    SemanticType::Reference { inner, .. } => &**inner,
+                    other => other,
+                };
+                match owner {
+                    SemanticType::Primitive(name) => self
+                        .structs
+                        .get(name)
+                        .and_then(|fields| fields.get(member))
+                        .cloned()
+                        .or_else(|| {
+                            (self.enums.contains_key(name) && member == "tag")
+                                .then(|| SemanticType::Primitive("I32".into()))
+                        }),
+                    _ => None,
+                }
+            }
+            Expr::Call { func, args, .. } => {
                 let name = match &**func {
                     Expr::Ident(name, _) => name.clone(),
                     Expr::Path { namespace, member, .. } => format!("{}_{}", namespace, member),
@@ -3520,6 +3562,18 @@ so the stored value is tested and a value outside the range stops the program"
                 self.functions.get(&name).map(|s| s.result.clone())
                     .or_else(|| self.interval_call_type(&name))
                     .or_else(|| crate::intrinsics::scalar_return_type(&name).map(|t| SemanticType::Primitive(t.into())))
+                    .or_else(|| {
+                        let first = args.first().and_then(|arg| self.known_expr_type(arg))?;
+                        // A shuffle returns its source's type
+                        // (`intrinsics::scalar_return_type` leaves it out).
+                        match (name.as_str(), first) {
+                            (
+                                "shfl_sync_bfly" | "shfl_sync_bfly_b32" | "shfl_sync_idx",
+                                ty @ SemanticType::Primitive(_),
+                            ) => Some(ty),
+                            _ => None,
+                        }
+                    })
             }
             _ => None,
         }
@@ -3527,16 +3581,10 @@ so the stored value is tested and a value outside the range stops the program"
 
     /// The integer type `e` computes in under the one rule every backend
     /// follows (`crate::int_rules`, manual 20.1), when it is made of integer
-    /// names, literals, casts, negation and integer operators; `None`
-    /// otherwise.
+    /// names, literals, casts, negation, known integer-returning calls,
+    /// typed indexing/member access and integer operators; `None` otherwise.
     fn rule_int_type(&self, e: &Expr) -> Option<crate::int_rules::IntTy> {
-        use crate::int_rules::{literal_type, operation_type, IntTy, Operand};
-        let operand = |x: &Expr| -> Option<Operand> {
-            match x {
-                Expr::IntLit(v, _) => Some(Operand::Literal(*v)),
-                _ => self.rule_int_type(x).map(Operand::Typed),
-            }
-        };
+        use crate::int_rules::{literal_type, operation_type, IntTy};
         match e {
             Expr::IntLit(v, _) => Some(literal_type(*v)),
             Expr::Ident(n, _) => match self.lookup_var(n)? {
@@ -3545,6 +3593,18 @@ so the stored value is tested and a value outside the range stops the program"
             },
             Expr::UnaryOp { op: UnaryOp::Neg, operand: x, .. } => self.rule_int_type(x),
             Expr::Cast { ty: Type::Primitive(n, _) | Type::Ident(n, _), .. } => IntTy::named(n),
+            // A declared integer return type is already an explicit operand
+            // type. Keeping calls in this rule prevents `f() + 1` from
+            // falling back to whichever type the surrounding context gave
+            // the literal.
+            Expr::Call { .. } => match self.known_expr_type(e)? {
+                SemanticType::Primitive(p) => IntTy::named(&p),
+                _ => None,
+            },
+            Expr::Index { .. } | Expr::MemberAccess { .. } => match self.known_expr_type(e)? {
+                SemanticType::Primitive(p) => IntTy::named(&p),
+                _ => None,
+            },
             Expr::BinaryOp { op, left, right, .. }
                 if matches!(
                     op,
@@ -3552,13 +3612,36 @@ so the stored value is tested and a value outside the range stops the program"
                         | BinaryOp::BitAnd | BinaryOp::BitOr | BinaryOp::BitXor | BinaryOp::Shl | BinaryOp::Shr
                 ) =>
             {
-                Some(operation_type(matches!(op, BinaryOp::Shl | BinaryOp::Shr), operand(left)?, operand(right)?))
+                Some(operation_type(
+                    matches!(op, BinaryOp::Shl | BinaryOp::Shr),
+                    self.rule_int_operand(left)?,
+                    self.rule_int_operand(right)?,
+                ))
             }
             _ => None,
         }
     }
 
-    fn binary_result_type(&mut self, op: &BinaryOp, lhs: &SemanticType, rhs: &SemanticType, span: &Span) -> SemanticType {
+    /// An operator operand under the shared integer rule. A literal keeps its
+    /// source value here: the expected type of its surrounding expression
+    /// must not silently change the operation's width or signedness.
+    fn rule_int_operand(&self, e: &Expr) -> Option<crate::int_rules::Operand> {
+        use crate::int_rules::Operand;
+        match e {
+            Expr::IntLit(v, _) => Some(Operand::Literal(*v)),
+            _ => self.rule_int_type(e).map(Operand::Typed),
+        }
+    }
+
+    fn binary_result_type(
+        &mut self,
+        op: &BinaryOp,
+        lhs: &SemanticType,
+        rhs: &SemanticType,
+        left_expr: &Expr,
+        right_expr: &Expr,
+        span: &Span,
+    ) -> SemanticType {
         if let Some(t) = self.interval_binary(op, lhs, rhs, span) {
             return t;
         }
@@ -3567,7 +3650,19 @@ so the stored value is tested and a value outside the range stops the program"
             self.require_bool_condition(rhs, "boolean operator", span.clone());
             return SemanticType::Primitive("bool".into());
         }
-        self.check_type_match(lhs, rhs, span, "binary operands");
+        // Integer operands may have different widths or signedness: the
+        // operation's type is selected by `int_rules` below. Use that rule's
+        // supported type names for compatibility as well; this includes
+        // `usize` (U64), which the older compatibility helper omitted.
+        let both_integer = matches!(
+            (lhs, rhs),
+            (SemanticType::Primitive(a), SemanticType::Primitive(b))
+                if crate::int_rules::IntTy::named(a).is_some()
+                    && crate::int_rules::IntTy::named(b).is_some()
+        );
+        if !both_integer {
+            self.check_type_match(lhs, rhs, span, "binary operands");
+        }
         if !matches!(op, BinaryOp::Eq | BinaryOp::NotEq) {
             for ty in [lhs, rhs] {
                 if *ty != SemanticType::Unknown && !matches!(ty, SemanticType::Primitive(p) if Self::is_numeric_primitive(p)) {
@@ -3582,6 +3677,21 @@ so the stored value is tested and a value outside the range stops the program"
         }
         if matches!(op, BinaryOp::Eq | BinaryOp::NotEq | BinaryOp::Lt | BinaryOp::Le | BinaryOp::Gt | BinaryOp::Ge) {
             SemanticType::Primitive("bool".into())
+        } else if matches!(
+            op,
+            BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul | BinaryOp::Div | BinaryOp::Mod
+                | BinaryOp::BitAnd | BinaryOp::BitOr | BinaryOp::BitXor | BinaryOp::Shl | BinaryOp::Shr
+        ) {
+            use crate::int_rules::operation_type;
+            match (self.rule_int_operand(left_expr), self.rule_int_operand(right_expr)) {
+                (Some(left), Some(right)) => SemanticType::Primitive(
+                    operation_type(matches!(op, BinaryOp::Shl | BinaryOp::Shr), left, right)
+                        .name()
+                        .into(),
+                ),
+                _ if *lhs == SemanticType::Unknown => rhs.clone(),
+                _ => lhs.clone(),
+            }
         } else if *lhs == SemanticType::Unknown { rhs.clone() } else { lhs.clone() }
     }
 
@@ -4252,7 +4362,7 @@ so the stored value is tested and a value outside the range stops the program"
                     self.check_verification_transition(left, right, span);
                 }
 
-                let result = self.binary_result_type(op, &lhs, &rhs, span);
+                let result = self.binary_result_type(op, &lhs, &rhs, left, right, span);
                 if is_tribool(&result) || is_interval(&result) {
                     return result;
                 }
@@ -6927,6 +7037,8 @@ struct CoherenceAnalyzer<'a> {
     type_checker: &'a TypeChecker,
     segments: Vec<BarrierSegment>,
     current_segment: BarrierSegment,
+    shared_handles: HashMap<String, String>,
+    handle_scopes: Vec<HashMap<String, Option<String>>>,
 }
 
 #[derive(Clone, Default)]
@@ -6938,9 +7050,59 @@ struct BarrierSegment {
 
 impl<'a> CoherenceAnalyzer<'a> {
     fn analyze_block(&mut self, block: &Block) {
+        self.handle_scopes.push(HashMap::new());
         for stmt in &block.stmts {
             self.analyze_stmt(stmt);
         }
+        if let Some(shadowed) = self.handle_scopes.pop() {
+            for (name, previous) in shadowed {
+                if let Some(handle) = previous {
+                    self.shared_handles.insert(name, handle);
+                } else {
+                    self.shared_handles.remove(&name);
+                }
+            }
+        }
+    }
+
+    fn bind_handle(&mut self, name: &str, handle: Option<String>, declaration: bool) {
+        if declaration {
+            let previous = self.shared_handles.get(name).cloned();
+            if let Some(scope) = self.handle_scopes.last_mut() {
+                scope
+                    .entry(name.to_string())
+                    .or_insert(previous);
+            }
+        }
+        if let Some(handle) = handle {
+            self.shared_handles.insert(name.to_string(), handle);
+        } else {
+            self.shared_handles.remove(name);
+        }
+    }
+
+    /// Resolve a handle to the allocation it aliases. Unsupported expressions
+    /// return `None`; accesses through those handles are conservatively treated
+    /// as possibly aliasing any shared allocation.
+    fn shared_handle(&self, expr: &Expr) -> Option<String> {
+        match expr {
+            Expr::Ident(name, _) => self.shared_handles.get(name).cloned(),
+            Expr::Cast { expr, .. } => self.shared_handle(expr),
+            Expr::BinaryOp { left, right, .. } => {
+                self.shared_handle(left).or_else(|| self.shared_handle(right))
+            }
+            Expr::Call { func, span, .. }
+                if matches!(&**func, Expr::Ident(name, _) if name == "shared_alloc_u32") =>
+            {
+                Some(format!("shared_alloc_u32@{}:{}", span.line, span.col))
+            }
+            _ => None,
+        }
+    }
+
+    fn shared_access_key(&self, expr: &Expr) -> String {
+        self.shared_handle(expr)
+            .unwrap_or_else(|| "*shared-memory-may-alias*".into())
     }
 
     fn collect_reads_writes(&mut self, expr: &Expr, is_write: bool) {
@@ -6977,14 +7139,32 @@ impl<'a> CoherenceAnalyzer<'a> {
             // A conversion reads its operand (the catch-all below would drop
             // the read, and with it any race on it).
             Expr::Cast { expr: operand, .. } => self.collect_expr_accesses(operand, false),
-            Expr::Call { func, args, .. } => {
+            Expr::Call { func, args, span } => {
                 if let Expr::Ident(fname, _) = &**func {
                     if fname == "cp_async" && args.len() >= 2 {
                         self.collect_expr_accesses(&args[0], false);
                         self.collect_expr_accesses(&args[1], true);
+                    } else if fname == "shared_store_v4" && args.len() >= 2 {
+                        let key = self.shared_access_key(&args[0]);
+                        self.current_segment.writes.insert(key, span.clone());
+                        for arg in args.iter().skip(1) {
+                            self.collect_expr_accesses(arg, false);
+                        }
+                    } else if fname == "shared_load_v4" && !args.is_empty() {
+                        let key = self.shared_access_key(&args[0]);
+                        self.current_segment.reads.insert(key, span.clone());
+                        for arg in args.iter().skip(1) {
+                            self.collect_expr_accesses(arg, false);
+                        }
                     } else if fname == "store" && args.len() >= 2 {
+                        // `store(p, v)` or `store(p, i, v)`: every argument
+                        // after the target is read (the value of the
+                        // three-argument form was skipped, and a race through
+                        // it with it).
                         self.collect_expr_accesses(&args[0], true);
-                        self.collect_expr_accesses(&args[1], false);
+                        for arg in args.iter().skip(1) {
+                            self.collect_expr_accesses(arg, false);
+                        }
                     } else if (fname == "load" || fname == "ldmatrix") && !args.is_empty() {
                         self.collect_expr_accesses(&args[0], false);
                     } else if fname == "mma_sync" {
@@ -7014,20 +7194,31 @@ impl<'a> CoherenceAnalyzer<'a> {
                     self.collect_expr_accesses(f_expr, false);
                 }
             }
+            Expr::BlockExpr(block, _) => self.analyze_block(block),
             _ => {}
         }
     }
 
     fn analyze_stmt(&mut self, stmt: &Stmt) {
         match stmt {
-            Stmt::Let { init, .. } => {
+            Stmt::Let { name, init, .. } => {
                 if let Some(init_expr) = init {
                     self.collect_reads_writes(init_expr, false);
                 }
+                let handle = init.as_ref().and_then(|expr| self.shared_handle(expr));
+                self.bind_handle(name, handle, true);
             }
             Stmt::Assign { target, value, .. } => {
                 self.collect_reads_writes(value, false);
                 self.collect_reads_writes(target, true);
+                if let Expr::Ident(name, _) = target {
+                    let handle = self.shared_handle(value);
+                    self.bind_handle(name, handle, false);
+                }
+            }
+            Stmt::CompoundAssign { target, value, .. } => {
+                self.collect_reads_writes(target, false);
+                self.collect_reads_writes(value, false);
             }
             Stmt::Expr(expr) => {
                 let is_barrier = match expr {
@@ -7052,24 +7243,76 @@ impl<'a> CoherenceAnalyzer<'a> {
                     self.collect_reads_writes(expr, false);
                 }
             }
-            Stmt::For { body, start, end, .. } => {
+            Stmt::For { body, start, end, step, .. } => {
                 self.collect_reads_writes(start, false);
                 self.collect_reads_writes(end, false);
+                if let Some(step) = step {
+                    self.collect_reads_writes(step, false);
+                }
+                let before = self.shared_handles.clone();
                 self.analyze_block(body);
+                self.shared_handles = Self::join_shared_handles(&before, &self.shared_handles);
             }
             Stmt::While { body, condition, .. } => {
                 self.collect_reads_writes(condition, false);
+                let before = self.shared_handles.clone();
                 self.analyze_block(body);
+                self.shared_handles = Self::join_shared_handles(&before, &self.shared_handles);
             }
             Stmt::If { condition, then_block, else_block, .. } => {
                 self.collect_reads_writes(condition, false);
+                let before = self.shared_handles.clone();
                 self.analyze_block(then_block);
+                let then_handles = self.shared_handles.clone();
+                self.shared_handles = before.clone();
                 if let Some(el) = else_block {
                     self.analyze_block(el);
                 }
+                self.shared_handles = Self::join_shared_handles(&then_handles, &self.shared_handles);
             }
+            Stmt::Match { scrutinee, arms, .. } => {
+                self.collect_reads_writes(scrutinee, false);
+                for arm in arms {
+                    self.collect_expr_accesses(&arm.body, false);
+                }
+            }
+            Stmt::Return(Some(expr), _) => self.collect_reads_writes(expr, false),
+            Stmt::SafeBlock(block, _)
+            | Stmt::Chisel(block, _)
+            | Stmt::GhostBlock(block, _)
+            | Stmt::HintBlock { body: block, .. } => self.analyze_block(block),
+            Stmt::ClockDomainBlock { clock, body, .. } => {
+                self.collect_reads_writes(clock, false);
+                self.analyze_block(body);
+            }
+            Stmt::CompileTimeAssert { condition, .. } => self.collect_reads_writes(condition, false),
             _ => {}
         }
+    }
+
+    fn join_shared_handles(
+        left: &HashMap<String, String>,
+        right: &HashMap<String, String>,
+    ) -> HashMap<String, String> {
+        let mut joined = HashMap::new();
+        for name in left.keys().chain(right.keys()) {
+            if joined.contains_key(name) {
+                continue;
+            }
+            match (left.get(name), right.get(name)) {
+                (Some(a), Some(b)) if a == b => {
+                    joined.insert(name.clone(), a.clone());
+                }
+                (None, None) => {}
+                _ => {
+                    // The name may point to either allocation after a branch
+                    // or loop. Keep it as an alias to the conservative
+                    // may-alias key instead of silently dropping the access.
+                    joined.insert(name.clone(), "*shared-memory-may-alias*".into());
+                }
+            }
+        }
+        joined
     }
 }
 
@@ -7080,6 +7323,8 @@ impl TypeChecker {
                 type_checker: self,
                 segments: Vec::new(),
                 current_segment: BarrierSegment::default(),
+                shared_handles: HashMap::new(),
+                handle_scopes: Vec::new(),
             };
 
             analyzer.analyze_block(&kernel.body);
@@ -7089,13 +7334,58 @@ impl TypeChecker {
 
         for (idx, segment) in segments.iter().enumerate() {
             // 1. Check RAW / WAR hazards (read and write to same variable on different lines)
-            for (var_name, read_span) in &segment.reads {
-                if let Some(write_span) = segment.writes.get(var_name) {
-                    if read_span.line != write_span.line {
-                        let second_line = std::cmp::max(read_span.line, write_span.line);
+            // In a fixed order (the maps' own order changes from run to run).
+            let mut reads: Vec<(&String, &Span)> = segment.reads.iter().collect();
+            reads.sort_by_key(|(resource, span)| (span.line, span.col, resource.to_string()));
+            for (resource, read_span) in reads {
+                // Of the writes this read can meet on another line: the write
+                // to this very resource first, so that a hazard on a typed
+                // buffer is not reported as the weaker raw-handle one; then
+                // the earliest.
+                let may_alias = |key: &str| key == "*shared-memory-may-alias*";
+                let write = segment
+                    .writes
+                    .iter()
+                    .filter(|(written, span)| {
+                        span.line != read_span.line
+                            && (*written == resource || may_alias(written) || may_alias(resource))
+                    })
+                    .min_by_key(|(written, span)| (*written != resource, span.line, span.col, written.to_string()));
+                if let Some((written, write_span)) = write {
+                    let second_line = std::cmp::max(read_span.line, write_span.line);
+                    let label = if resource == "*shared-memory-may-alias*"
+                        || written == "*shared-memory-may-alias*"
+                    {
+                        "an untracked shared-memory handle"
+                    } else {
+                        resource
+                    };
+                    // A `shared_alloc_u32` buffer is checked per buffer,
+                    // not per address: this pass cannot tell a race from
+                    // threads that each read and then rewrite only their
+                    // own elements between two barriers (the in-place
+                    // butterflies of the fused NTT kernels, which are
+                    // checked against a DFT on the GPU). So a hazard on
+                    // one is a warning, naming both lines. A hazard on a
+                    // variable this checker types as a `ptr`, a `[T; N]`
+                    // or a `SmemLayout` tile is refused as before; a
+                    // `GlobalMemory<T>` or `SharedMemory<T>` value is
+                    // typed `Unknown` here and is not followed at all
+                    // (docs/known_issues.md).
+                    let raw = |key: &str| {
+                        key == "*shared-memory-may-alias*" || key.starts_with("shared_alloc_u32@")
+                    };
+                    if raw(resource) || raw(written) {
+                        let warning = format!(
+                            "Line {}: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on shared memory `{}`: accesses at line {} and line {} are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements.",
+                            second_line, label, read_span.line, write_span.line
+                        );
+                        println!("    [Warning] {}", warning);
+                        self.warnings.push(warning);
+                    } else {
                         self.errors.push(format!(
                             "Line {}: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `{}`. Accesses at line {} and line {} are not separated by a `barrier::sync()`.",
-                            second_line, var_name, read_span.line, write_span.line
+                            second_line, label, read_span.line, write_span.line
                         ));
                     }
                 }

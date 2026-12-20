@@ -396,12 +396,22 @@ fn main() {{}}
         }
     }
     // The host backends have no grid: refused by name, never compiled.
+    // `--emit-cpu` refuses any kernel before it reads one; a host `fn` making
+    // the same call reaches the call's own refusal.
     let ok = sum_kernel("F32", NARROW);
-    for (tag, args, want) in [("llvm", &[][..], "has no host lowering"), ("cpu", &["--emit-cpu"][..], "has no CPU lowering")] {
-        match try_compile(&format!("host_{tag}"), &ok, args) {
+    let host_fn = format!(
+        "fn f(X: GlobalMemory<F32>, ACC: GlobalMemory<I64>, OUT: GlobalMemory<F32>) {{\n    @ZeroDrift\n    {NARROW}\n    let mut acc: F32 = 0.0;\n    acc += X[0];\n    drift_add_to(ACC, OUT, acc);\n}}\n\nfn main() {{}}\n"
+    );
+    let host_cases: [(&str, &[&str], &String, &[&str]); 3] = [
+        ("llvm", &[], &ok, &["has no host lowering", "drift_add_to"]),
+        ("cpu", &["--emit-cpu"], &ok, &["GPU kernel `k` cannot be emitted by `--emit-cpu`"]),
+        ("cpu_fn", &["--emit-cpu"], &host_fn, &["`drift_add_to(...)` has no CPU lowering"]),
+    ];
+    for (tag, args, src, wants) in host_cases {
+        match try_compile(&format!("host_{tag}"), src, args) {
             Ok(_) => bad.push(format!("  {tag}: compiled")),
-            Err(text) if !text.contains(want) || !text.contains("drift_add_to") => {
-                bad.push(format!("  {tag}: refused without `{want}`:\n{text}"))
+            Err(text) if !wants.iter().all(|want| text.contains(want)) => {
+                bad.push(format!("  {tag}: refused without {wants:?}:\n{text}"))
             }
             Err(_) => {}
         }
@@ -415,7 +425,7 @@ fn main() {{}}
     if out.status.success() || !text.contains("`drift_add_to(...)` has no host lowering") {
         bad.push(format!("  jit: not refused by name:\n{text}"));
     }
-    assert!(bad.is_empty(), "{} of {} forms were not refused as they should be:\n{}", bad.len(), cases.len() + 3, bad.join("\n"));
+    assert!(bad.is_empty(), "{} of {} forms were not refused as they should be:\n{}", bad.len(), cases.len() + host_cases.len() + 1, bad.join("\n"));
 }
 
 /// The emitted shape, hermetic.

@@ -1,0 +1,4 @@
+guarantees:      65 DIFFERENT     379 same     101 same_refusal 
+llvm:      68 DIFFERENT     309 same     168 same_refusal 
+llvm_g:      69 DIFFERENT     308 same     168 same_refusal 
+ptx:      67 DIFFERENT     215 same     263 same_refusal 

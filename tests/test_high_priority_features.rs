@@ -19,8 +19,11 @@ fn test_nd_broadcasting_emission() {
     assert!(!dst.is_empty());
 }
 
+/// The CPU emitter (also what the C API's `y_interpret_kernel` runs) used to
+/// print `pub unsafe fn vector_add` for this kernel, with no grid and every
+/// buffer a `*mut f32`. It refuses the kernel by name now and returns nothing.
 #[test]
-fn test_cpu_interpreter_mode() {
+fn test_cpu_interpreter_mode_refuses_a_kernel() {
     let src = r#"
         kernel vector_add(A: GlobalMemory<F32>, B: GlobalMemory<F32>, C: GlobalMemory<F32>) {
             @invariant(i >= 0)
@@ -41,5 +44,13 @@ fn test_cpu_interpreter_mode() {
 
     let mut cpu_emitter = CpuEmitter::new();
     let code = cpu_emitter.emit_program(&ast);
-    assert!(code.contains("pub unsafe fn vector_add"));
+    assert!(code.is_empty(), "the kernel was emitted:\n{code}");
+    assert!(
+        cpu_emitter
+            .emit_errors
+            .iter()
+            .any(|e| e.contains("GPU kernel `vector_add` cannot be emitted by `--emit-cpu`")),
+        "not refused by name: {:?}",
+        cpu_emitter.emit_errors
+    );
 }

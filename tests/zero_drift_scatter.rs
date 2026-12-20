@@ -657,16 +657,28 @@ fn main() {{}}
         }
     }
     // The host backends have no grid: refused by name, never compiled.
+    // `--emit-cpu` refuses any kernel before it reads one; a host `fn` making
+    // the same call reaches the call's own refusal.
     let ok = scatter("F32", NARROW);
-    for (tag, args, want) in [("llvm", &[][..], "has no host lowering"), ("cpu", &["--emit-cpu"][..], "has no CPU lowering")] {
-        for (form, src) in [("finish", ok.clone()), ("close", scatter_closed("F32", NARROW))] {
-            match try_compile(&format!("host_{tag}_{form}"), &src, args) {
-                Ok(_) => bad.push(format!("  {tag} ({form}): compiled")),
-                Err(text) if !text.contains(want) || !text.contains("drift_") => {
-                    bad.push(format!("  {tag} ({form}): refused without `{want}`:\n{text}"))
-                }
-                Err(_) => {}
+    let closed = scatter_closed("F32", NARROW);
+    let finish_fn = "fn f(ACC: GlobalMemory<I64>, OUT: GlobalMemory<F32>, NT: I32) {\n    drift_finish(ACC, OUT, NT);\n}\n\nfn main() {}\n".to_string();
+    let close_fn = "fn f(ACC: GlobalMemory<I64>, NT: I32) {\n    drift_close(ACC, NT);\n}\n\nfn main() {}\n".to_string();
+    let kernel_refused: &[&str] = &["GPU kernel `k` cannot be emitted by `--emit-cpu`"];
+    let host_cases: [(&str, &str, &[&str], &String, &[&str]); 6] = [
+        ("llvm", "finish", &[], &ok, &["has no host lowering", "drift_"]),
+        ("llvm", "close", &[], &closed, &["has no host lowering", "drift_"]),
+        ("cpu", "finish", &["--emit-cpu"], &ok, kernel_refused),
+        ("cpu", "close", &["--emit-cpu"], &closed, kernel_refused),
+        ("cpu_fn", "finish", &["--emit-cpu"], &finish_fn, &["`drift_finish(...)` has no CPU lowering"]),
+        ("cpu_fn", "close", &["--emit-cpu"], &close_fn, &["`drift_close(...)` has no CPU lowering"]),
+    ];
+    for (tag, form, args, src, wants) in host_cases {
+        match try_compile(&format!("host_{tag}_{form}"), src, args) {
+            Ok(_) => bad.push(format!("  {tag} ({form}): compiled")),
+            Err(text) if !wants.iter().all(|want| text.contains(want)) => {
+                bad.push(format!("  {tag} ({form}): refused without {wants:?}:\n{text}"))
             }
+            Err(_) => {}
         }
     }
     // The JIT runs `main` on the CPU, and takes no `-o`.
@@ -678,7 +690,7 @@ fn main() {{}}
     if out.status.success() || !text.contains("has no host lowering") || !text.contains("drift_") {
         bad.push(format!("  jit: not refused by name:\n{text}"));
     }
-    assert!(bad.is_empty(), "{} of {} forms were not refused as they should be:\n{}", bad.len(), cases.len() + 5, bad.join("\n"));
+    assert!(bad.is_empty(), "{} of {} forms were not refused as they should be:\n{}", bad.len(), cases.len() + host_cases.len() + 1, bad.join("\n"));
 }
 
 /// Hand-overs in loops and branches, declared in the block that hands them

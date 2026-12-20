@@ -1,0 +1,109 @@
+   Compiling Y-compiler v1.0.0 (TREE)
+warning: value assigned to `inside` is never read
+  --> tests/cpu_emitter_output_compiles.rs:78:13
+   |
+78 |             inside = false;
+   |             ^^^^^^^^^^^^^^
+   |
+   = help: maybe it is overwritten before being read?
+   = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `Y-compiler` (test "cpu_emitter_output_compiles") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+
+running 11 tests
+test c_api_reports_refusals::a_source_with_no_kernel_is_an_error_not_a_ptx_string ... ok
+test c_api_reports_refusals::a_real_kernel_still_comes_back_as_ptx ... ok
+test native_refuses_a_kernel::a_kernel_is_refused_by_name_not_dropped ... ok
+test the_coprocessor_backend_refuses_a_source_with_nothing_to_fuse ... ok
+test the_ptx_backend_refuses_a_source_with_no_kernel ... ok
+test the_ptx_backend_still_emits_a_real_kernel ... ok
+test native_refuses_a_kernel::a_type_declaration_beside_main_is_still_fine ... ok
+test the_coprocessor_backend_still_emits_a_real_fused_kernel ... ok
+test native_refuses_a_kernel::an_ordinary_program_still_builds_and_runs ... ok
+test no_emitted_coprocessor_kernel_is_a_bare_ret ... ok
+test no_emitted_ptx_module_is_empty ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.97s
+
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+
+running 4 tests
+test a_shuffle_has_its_sources_type_in_an_operation ... ok
+test an_enum_tag_and_a_literal_field_have_their_types_in_an_operation ... ok
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... ok
+test an_operation_on_calls_elements_and_fields_has_the_rules_type ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+
+running 4 tests
+test embedded_cpu_entrypoint_propagates_frontend_assertion_errors ... ok
+test true_assertions_are_evaluated_and_erased ... ok
+test false_assertions_fail_before_emission_at_both_syntax_sites ... ok
+test unsupported_nonboolean_and_invalid_arithmetic_are_not_verified ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+
+running 2 tests
+test gpu_kernel_is_refused_without_writing_a_host_blob ... ok
+test host_functions_still_emit_compilable_rust ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+
+running 6 tests
+test a_gpu_intrinsic_is_refused_rather_than_transcribed ... ok
+test a_matrix_fragment_has_no_host_equivalent ... ok
+test an_ordinary_host_program_still_emits_a_blob_that_compiles_verbatim ... ok
+test the_documented_example_emits_valid_rust ... ok
+test no_emitted_blob_imports_a_path_only_the_compiler_can_resolve ... ok
+test no_emitted_blob_is_invalid_rust ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+
+running 4 tests
+test the_documentation_does_not_advertise_simd_it_cannot_emit ... ok
+test the_backend_does_not_advertise_simd_it_cannot_emit ... ok
+test an_ordinary_program_still_emits_a_blob_containing_its_code ... ok
+test no_emitted_blob_contains_simd ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+
+running 14 tests
+test a_read_and_write_on_one_line_are_not_a_hazard ... ok
+test a_read_inside_a_stored_value_is_seen ... ok
+test a_hazard_on_a_typed_buffer_is_still_refused ... ok
+test a_typed_hazard_beside_an_untracked_write_stays_an_error ... ok
+test aliases_keep_the_shared_allocation_identity ... ok
+test separate_shared_allocations_do_not_create_a_false_hazard ... ok
+test an_offset_from_a_handle_is_the_same_allocation ... ok
+test an_in_place_update_is_warned_not_refused ... ok
+test branch_dependent_aliases_are_treated_as_may_alias ... ok
+test a_shadowing_let_ends_with_its_block ... ok
+test a_barrier_separates_raw_shared_handle_accesses ... ok
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... ok
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... ok
+test the_fused_ntt_kernels_compile_with_a_warning ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+
+running 4 tests
+test the_working_shared_memory_surface_still_compiles ... ok
+test the_tile_parameter_is_refused_by_name ... ok
+test the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake ... ok
+test no_backend_accepts_a_shared_memory_tile ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

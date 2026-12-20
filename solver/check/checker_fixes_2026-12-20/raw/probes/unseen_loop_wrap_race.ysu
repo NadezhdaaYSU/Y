@@ -1,0 +1,11 @@
+kernel k() {
+    let smem: U64 = shared_alloc_u32(256);
+    let t: I32 = thread_idx_x() & 15;
+    @invariant(i >= 0)
+    for i in 0..4 {
+        let v: U32x4 = shared_load_v4(smem, t * 4);
+        barrier_sync();
+        shared_store_v4(smem, 60 - t * 4, v.x, v.y, v.z, v.w);
+    }
+}
+fn main() {}

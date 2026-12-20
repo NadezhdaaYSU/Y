@@ -333,7 +333,11 @@ fn a_bf16_value_is_refused() {
 #[test]
 fn backends_without_the_conversion_refuse_it() {
     let src = "kernel k(X: GlobalMemory<F32>, Q: GlobalMemory<BF16>) {\n    Q[0] = X[0];\n}";
-    refused("cpu", src, pinned::SM_PINNED, &["--emit-cpu"], "`GlobalMemory<BF16>` cannot be lowered");
+    // `--emit-cpu` refuses every kernel first; a host `fn` with the same
+    // buffer still reaches the element-type refusal.
+    refused("cpu", src, pinned::SM_PINNED, &["--emit-cpu"], "GPU kernel `k` cannot be emitted by `--emit-cpu`");
+    let host = "fn f(Q: GlobalMemory<BF16>) -> I32 {\n    return 0;\n}";
+    refused("cpu_fn", host, pinned::SM_PINNED, &["--emit-cpu"], "`GlobalMemory<BF16>` cannot be lowered");
     refused("llvm", src, pinned::SM_PINNED, &["--emit-llvm"], "element type this backend does not know");
 }
 

@@ -1,0 +1,6 @@
+kernel k(A: [U32; 64]) {
+    let t: I32 = thread_idx_x() & 63;
+    let v: U32 = A[t];
+    A[63 - t] = v;
+}
+fn main() {}

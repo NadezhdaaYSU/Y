@@ -316,9 +316,18 @@ fn the_accepted_spellings_write_what_they_name() {
 /// second argument unconditionally, so `store(Out)` PANICKED the compiler
 /// (exit 101) and `store(Out, 0, 7)` dropped the 7. It is refused by name now,
 /// like the other GPU intrinsics that backend has no host equivalent for.
+/// `--emit-cpu` refuses a whole kernel before it reads the body, so each call
+/// is tried in a kernel (that refusal) and in a host `fn` (`store` by name).
 #[test]
 fn the_host_backend_refuses_store_instead_of_crashing() {
-    for body in ["store(Out[1], 7);", "store(Out, 0, 7);", "store(Out);"] {
+    let shapes = [
+        ("kernel k(Out: GlobalMemory<I32>)", "GPU kernel `k` cannot be emitted by `--emit-cpu`"),
+        ("fn f(Out: GlobalMemory<I32>)", "`store` (line 2"),
+    ];
+    for ((head, why), body) in shapes
+        .iter()
+        .flat_map(|shape| ["store(Out[1], 7);", "store(Out, 0, 7);", "store(Out);"].map(|body| (shape, body)))
+    {
         static SEQ: AtomicUsize = AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
             "y_builtin_arity_cpu_{}_{}",
@@ -330,7 +339,7 @@ fn the_host_backend_refuses_store_instead_of_crashing() {
         let file = dir.join("k.ysu");
         std::fs::write(
             &file,
-            format!("kernel k(Out: GlobalMemory<I32>) {{\n    {}\n}}\nfn main() {{}}\n", body),
+            format!("{} {{\n    {}\n}}\nfn main() {{}}\n", head, body),
         )
         .unwrap();
         // A PINNED profile in the scratch directory, which is the working
@@ -350,9 +359,11 @@ fn the_host_backend_refuses_store_instead_of_crashing() {
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(out.status.code(), Some(1), "`{}` must be refused, not crash:\n{}", body, log);
         assert!(
-            log.contains("`store`") && log.contains("GPU intrinsic"),
-            "`{}` must be refused by name:\n{}",
+            log.contains(why) && (head.starts_with("kernel") || log.contains("GPU intrinsic")),
+            "`{}` in `{}` must be refused by name (`{}`):\n{}",
             body,
+            head,
+            why,
             log
         );
         assert!(!log.contains("store_aligned_ptr"), "the dead lowering is still emitted:\n{}", log);

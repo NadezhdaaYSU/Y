@@ -1,0 +1,7 @@
+fn main() -> I32 {
+    let x: U32 = 1;
+    let y: U64 = 4607182418800017408;
+    let f: F64 = f64_from_bits(x + y);
+    print_int(f);
+    return 0;
+}

@@ -319,7 +319,11 @@ fn an_e4m3_value_is_refused() {
 #[test]
 fn backends_without_the_conversion_refuse_it() {
     let src = "kernel k(X: GlobalMemory<F32>, Q: GlobalMemory<E4M3>) {\n    Q[0] = X[0];\n}";
-    refused("cpu", src, pinned::SM_FP8, &["--emit-cpu"], &[], "`GlobalMemory<E4M3>` cannot be lowered");
+    // `--emit-cpu` refuses every kernel first; a host `fn` with the same
+    // buffer still reaches the element-type refusal.
+    refused("cpu", src, pinned::SM_FP8, &["--emit-cpu"], &[], "GPU kernel `k` cannot be emitted by `--emit-cpu`");
+    let host = "fn f(Q: GlobalMemory<E4M3>) -> I32 {\n    return 0;\n}";
+    refused("cpu_fn", host, pinned::SM_FP8, &["--emit-cpu"], &[], "`GlobalMemory<E4M3>` cannot be lowered");
     refused("llvm", src, pinned::SM_FP8, &["--emit-llvm"], &[], "element type this backend does not know");
 }
 

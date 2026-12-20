@@ -283,6 +283,24 @@ impl CpuEmitter {
     }
 
     pub fn emit_program(&mut self, prog: &Program) -> String {
+        // This backend emits scalar host `fn`s. A Y `kernel` runs across a
+        // GPU work grid, and `emit_kernel` only wrapped its body in an unsafe
+        // Rust function; it did not model the grid, `GlobalMemory<T>` loads,
+        // or stores. The resulting code could look valid while doing nothing
+        // or using the wrong pointer type, so refuse the whole program before
+        // producing a partial host artifact.
+        if let Some(kernel) = prog.items.iter().find_map(|item| match item {
+            Item::Kernel(kernel) => Some(kernel),
+            _ => None,
+        }) {
+            self.emit_errors.push(format!(
+                "Line {}: [CPU host backend] GPU kernel `{}` cannot be emitted by `--emit-cpu`: \
+                 this backend lowers host `fn` items, not GPU work grids. Use `--emit-ptx` for kernels.",
+                kernel.span.line, kernel.name
+            ));
+            return String::new();
+        }
+
         // `@cache_policy` names an NVIDIA L2 eviction priority, and the Rust
         // this backend prints has nothing that sets one. It used to be dropped
         // without a word; this is also the path `c_api::y_interpret_kernel`

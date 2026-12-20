@@ -1,0 +1,6 @@
+kernel k(X: ptr) {
+    let t: I32 = thread_idx_x();
+    let v: U32 = load(X, t);
+    store(X, 63 - t, v);
+}
+fn main() {}

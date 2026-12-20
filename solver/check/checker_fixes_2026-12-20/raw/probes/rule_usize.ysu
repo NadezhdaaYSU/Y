@@ -1,0 +1,5 @@
+fn f(a: usize, b: U32) -> I32 {
+    let c: U64 = a + b;
+    return 0;
+}
+fn main() -> I32 { return 0; }
