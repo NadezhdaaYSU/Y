@@ -1,0 +1,26 @@
+backend_enum_tag old: compile exit=1 | prog.tmp.ll:60:28: error: base element of getelementptr must be sized|
+backend_enum_tag new: compile exit=0 run: [] exit=1 | 
+backend_struct_literal_field old: compile exit=1 | prog.tmp.ll:62:33: error: '%_t3' defined with type '%P = type { i32, i64 }' but expected 'ptr'|
+backend_struct_literal_field new: compile exit=0 run: [] exit=9 | 
+compound_assign_race old: compile exit=0 | 
+compound_assign_race new: compile exit=1 | [Error] Line 4: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `A`. Accesses at line 3 and line 4 are not separated by a `barrier::sync()`.|
+one_sided_barrier old: compile exit=0 | 
+one_sided_barrier new: compile exit=0 | [Warning] Line 6: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on shared memory `shared_alloc_u32@2:21`: accesses at line 6 and line 4 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements.|
+payload_from_value old: compile exit=1 | prog.tmp.ll:84:32: error: '%_t8' defined with type '%F = type { i32, [8 x i64] }' but expected 'ptr'|
+payload_from_value new: compile exit=1 | [!] [LLVM host backend] `._0` of a value that is not in a variable cannot be read; bind the value to a `let` first|
+reads_then_barrier_then_write old: compile exit=0 | [Warning] Line 5: [Barrier Optimization] Redundant barrier synchronization. No shared memory writes occurred since the last barrier.|
+reads_then_barrier_then_write new: compile exit=0 | 
+reference_call_fields old: compile exit=1 | prog.tmp.ll:119:30: error: invalid getelementptr indices|
+reference_call_fields new: compile exit=0 run: [97203] exit=0 | 
+store_v4_race old: compile exit=0 | 
+store_v4_race new: compile exit=0 | [Warning] Line 4: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on global memory `X`: accesses at line 3 and line 4 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements, and a barrier orders only the threads of one block.|
+typed_loop_wrap_race old: compile exit=0 | [Warning] Line 7: [Barrier Optimization] Redundant barrier synchronization. No shared memory writes occurred since the last barrier.|
+typed_loop_wrap_race new: compile exit=1 | [Error] Line 8: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `X`. Accesses at line 6 and line 8 are not separated by a `barrier::sync()`.|
+unseen_globalmemory_race old: compile exit=0 | 
+unseen_globalmemory_race new: compile exit=0 | [Warning] Line 4: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on global memory `X`: accesses at line 3 and line 4 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements, and a barrier orders only the threads of one block.|
+unseen_loop_wrap_race old: compile exit=0 | [Warning] Line 7: [Barrier Optimization] Redundant barrier synchronization. No shared memory writes occurred since the last barrier.|
+unseen_loop_wrap_race new: compile exit=0 | [Warning] Line 8: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on shared memory `shared_alloc_u32@2:21`: accesses at line 6 and line 8 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements.|
+unseen_sharedmemory_alloc_race old: compile exit=0 | 
+unseen_sharedmemory_alloc_race new: compile exit=0 | [Warning] Line 6: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on shared memory `SharedMemory::alloc@3:13`: accesses at line 5 and line 6 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements.|
+value_fields old: compile exit=1 | prog.tmp.ll:90:28: error: base element of getelementptr must be sized|
+value_fields new: compile exit=0 run: [2027512] exit=0 | 

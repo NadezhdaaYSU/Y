@@ -1,0 +1,6 @@
+enum E { A, B }
+fn main() -> I32 {
+    let e = E::B;
+    let x: I32 = e.tag;
+    return x;
+}

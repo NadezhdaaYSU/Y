@@ -1,0 +1,8 @@
+enum F { X(I32), Y }
+fn mkf() -> F { return F::X(3); }
+fn main() -> I32 {
+    let f = mkf();
+    let a: I64 = f.data.X._0;
+    let b: I64 = mkf().data.X._0;
+    return 0;
+}

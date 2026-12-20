@@ -253,23 +253,33 @@ What they do not do yet:
 
 ### Checked by name only
 
-- The type checker's barrier check (`verify_kernel_coherence`) looks for a
-  read and a write of one buffer between two barriers, per buffer, not per
-  address. It follows variables it types as a `ptr`, a `[T; N]` or a
-  `SmemLayout` tile, and refuses such a pair, also when each thread reads
-  and rewrites only its own element. Since 2026-12-20 it also follows the
-  `U64` handles of `shared_alloc_u32` through copies, branches and loops (a
-  handle that differs between paths may be any buffer), but a pair on one
-  of those is only a warning naming both lines: the fused NTT kernels
-  (`tests/bn254_ntt4_fused*.ysu`) read and rewrite their own words in
-  place and print one. A `GlobalMemory<T>` or `SharedMemory<T>` value, or
-  the result of `SharedMemory::alloc`, is typed `Unknown` by the checker
-  and not followed at all, so a race on one is not reported
-  (`tests/shared_memory_coherence.rs`). Two older limits: in a loop with a
-  barrier, the accesses after the barrier are not compared with the next
-  pass's accesses before it, so that race is not reported; and a barrier
-  with no write since the previous one is called "redundant", although it
-  also orders those reads before the writes after it.
+- The type checker's barrier check (`verify_kernel_coherence`,
+  `src/type_checker/coherence.rs`) looks for a read and a write of one
+  buffer that no barrier orders, per buffer, not per address. Since
+  2026-12-20 it follows control flow: the two sides of a branch are joined,
+  a loop is run until nothing changes (so the accesses after a loop's
+  barrier meet the next pass's accesses before it), and `break` and
+  `return` are followed. It refuses a race on a kernel parameter typed
+  `ptr`, `[T; N]` or `SmemLayout`, also when each thread reads and rewrites
+  only its own element. It also follows `shared_alloc_u32` handles,
+  `GlobalMemory<T>` and `SharedMemory<T>` values and `SharedMemory::alloc`
+  results through copies, offsets, branches and loops, but a race on one of
+  those is only a warning naming both lines, because it cannot see that each
+  thread touches its own elements: the fused NTT kernels, `bn254_fr_mul`
+  and the NTT stages update their words in place and print one. What it
+  does not see: two writes of one buffer are never paired; a read and a
+  write on one line are not paired; for global memory a barrier orders only
+  one block's threads and other blocks are not modelled; a call it does not
+  know (a Y function, `vec_add_v4`, `rmsnorm_*`, `drift_*`) reads its
+  arguments and writes none, while the stores, `cp_async`'s destination,
+  `atomic_add` and `atomic_max` write their first argument; a buffer
+  reached any other way than by name, copy or offset (a struct field, an
+  address built from an integer) is not followed; a barrier inside an
+  expression (a `match` arm) is not taken as one, nor is `pipe.wait`; and
+  every loop is taken to run any number of times, so a loop that runs once
+  can be warned about. A barrier is called redundant only when no write
+  comes before it since the previous barrier and, without it, no access
+  before it would meet one after it.
 - The self-hosted type checker (`self_hosted/type_checker.ysu`) still checks
   `@divergence(uniform)` by looking for an identifier named `threadIdx` or
   `laneId`. The Rust compiler's check was replaced on 2026-11-05 (below).
@@ -774,12 +784,10 @@ The wheel builds and installs outside the repository since e94e29a
   `@align` is refused (§9.4).
 - `--emit-cpu` refuses struct literals, zero-initialised arrays and the string
   built-ins; `--emit-native` is a straight-line `I32`/`bool` subset.
-- On the LLVM backend an enum's `tag` (`let x: I32 = e.tag;`) and a field of
-  a struct literal (`let x: U32 = P { lo: 9, hi: 2 }.lo;`) give LLVM that
-  clang refuses ("base element of getelementptr must be sized"; "'%_t3'
-  defined with type '%P = type { i32, i64 }' but expected 'ptr'"), so such a
-  program does not build. Found 2026-12-20; 7b96d76's compiler fails the same
-  way (record `solver/check/checker_fixes_2026-12-20/`, `raw/probes/`).
+- On the LLVM backend and the JIT, an enum payload read from a value that
+  is in no variable (`mkf().data.X._0`) is refused by name: bind the value
+  to a `let` first. An enum's `tag` and a field of a struct literal or of a
+  call's result are read since 2026-12-20 (see Fixed).
 - `--emit-cpu` does not lower GPU kernels; it now refuses every `kernel` item
   by name before writing a blob. The prior path wrapped the body in an unsafe
   Rust function, mapped each `GlobalMemory<T>` to `*mut f32`, and emitted
@@ -950,6 +958,8 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| The kernel barrier check did not follow a `GlobalMemory<T>` or `SharedMemory<T>` value or a `SharedMemory::alloc` result, so no race on one was reported; it walked a kernel once from top to bottom, so in a loop the accesses after its barrier were not compared with the next pass's before it, and a barrier on one side of an `if` ordered both sides; it took only `store` and `shared_store_v4` as writes (`store_v4`, `GlobalMemory::store_v4`, the block-pointer stores, `cp_async`'s destination, atomics and `x[i] += v` were reads or nothing); and it called a barrier after reads "redundant" although it orders them before the writes after it. Found 2026-12-20; 7b96d76's compiler does the same | `src/type_checker/coherence.rs` replaces the walk: the open accesses since the last barrier on some path reach each point, branches are joined, loops run to a fixed point (a kernel whose loops do not settle in 64 passes is refused), `break` and `return` are followed, the new buffers are followed by name, copy and offset (one chosen by a branch is either), and the pairs of one region (every read and write of an in-place update) give one message naming one pair and how many more. A race on a newly followed buffer is a warning; on a typed parameter it is refused as before. A barrier is called redundant only when no write is open at it and, without it, nothing before it meets anything after it. `tests/barrier_check_follows_buffers.rs` (17, each beside a twin the check stays quiet on), all failing with 0486ebb's code; of the 561 tracked programs 14 changed and no exit code did: warnings in 12 (three of them probes of these bugs) and the LLVM output of the two backend probes below (record `solver/check/barrier_check_2026-12-20/`) |
+| The LLVM backend wrote IR clang refused for an enum's `tag` (`e.tag` of an enum with no payload, a `getelementptr` into `%E`, a type never defined), a field of a struct literal or of a call's result (`P { lo: 9, hi: 2 }.lo`, `mk().lo`, taking the address of a value that has none) and a field of a call returning a reference (`mkr(&p).lo`, loaded once more); the type checker accepted them. Found 2026-12-20; 7b96d76's compiler does the same | An enum with no payload is its `i32` tag; a field of a value in no variable is read with `extractvalue`; a call returning a reference is the address; an enum payload read from a value is refused by name (bind it to a `let`). `tests/llvm_fields_of_values.rs` (15 forms natively at -O0 and -O2 and under `--jit`, against values worked out by hand; the refusal and its `let` twin), and `tests/checker_types_operations_by_the_rule.rs` now runs `f64_from_bits(e.tag + w)` and a literal's field |
 | `--emit-cpu` emitted a plausible Rust function for a GPU kernel while dropping the grid and mislowering `GlobalMemory<T>` reads and stores | It refuses any `kernel` item by name before printing or writing output, and so does the C API's `y_interpret_kernel`, which runs the same emitter; host `fn` items still emit Rust. `tests/cpu_emitter_kernel_refusal.rs` checks the refusal, missing artifact, and a compiling host-only control; `tests/cpu_emitter_output_compiles.rs` and `tests/emit_cpu_claims_no_simd.rs` now count host-only blobs rather than empty kernel shells. Six tests that sent a kernel to `--emit-cpu` (`tests/ptx_bf16.rs`, `tests/ptx_e4m3.rs`, `tests/ptx_builtin_arity.rs`, `tests/zero_drift_grid_sum.rs`, `tests/zero_drift_scatter.rs`, `tests/test_high_priority_features.rs`) expect this refusal, and the first five also send the same form in a host `fn`, which keeps its own refusal (BF16 and E4M3 buffers, `store`, the `drift_` calls). Record `solver/check/checker_fixes_2026-12-20/`. |
 | The kernel barrier check could not see `shared_store_v4` / `shared_load_v4` accesses through the `U64` returned by `shared_alloc_u32`: it reported no race on such a buffer and called a needed barrier after its stores "redundant" (both of `tests/exact_decode_attention.ysu`'s, a warning printed since before 2026-11-11) | It follows each allocation through copies, branches and loops (a handle that differs between paths may be any buffer) and warns of a read and a write of one such buffer between two barriers, naming both lines; it does not refuse, because it checks per buffer and the fused NTT kernels rewrite their own words in place (a first version refused them). It chooses the write to report in a fixed order, the same buffer first, where it took whichever the map gave first. It also reads the value of a three-argument `store(p, i, v)`, which it skipped for every buffer: `store(Y, t, load(X, 63 - t))` after a store to `X` was not reported, while the same race written with a `let` was refused. `tests/shared_memory_coherence.rs` (a race, a barrier, a copy, an offset, two buffers, an `if`, a `for` and a `while`, the in-place update, one line, a shadowing `let`, a read inside a stored value, two typed races still refused, the four NTT kernels compiled to PTX); `tests/shared_memory_surface.rs` checks that the false "redundant" warning is gone. The four lost "redundant" warnings and the NTT warnings are the only changes in the 545 tracked programs' outputs (record `solver/check/checker_fixes_2026-12-20/`) |
 | From f61383b (2026-12-16), no kernel that can stop assembled for a card older than sm_80: the stops are `.noreturn` functions, which ptxas takes from PTX ISA 6.4 on, and sm_70 and sm_75 declared 6.3, sm_60 to sm_72 less ("Feature '.noreturn' requires PTX ISA .version 6.4 or later"). Of the 532 tracked programs, 8 kernels failed at sm_75 (a T4 or an RTX 20xx) and at sm_61 (a GTX 10xx): exact decode attention (`tests/` and the copy in `python/y_lang/exact/`), five NTT kernels and `tests/ptx_integer_ops.ysu` | A module that can stop declares at least 6.4; one that cannot keeps its card's floor (`tests/ptx_target_features.rs`, `a_kernel_that_can_stop_assembles_on_every_old_target`, which also checks that the same module fails at 6.3 on `.noreturn`). With the fix the 8 assemble at both, and the other 65 kernels at sm_75 and 63 at sm_61 keep their version (record `solver/check/reproducible_2026-12-16/`, `raw/arch/`) |

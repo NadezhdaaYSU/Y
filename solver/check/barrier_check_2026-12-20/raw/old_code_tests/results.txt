@@ -1,0 +1,93 @@
+     Running tests/barrier_check_follows_buffers.rs
+test a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own ... FAILED
+test cp_async_writes_its_destination ... FAILED
+test shared_memory_parameters_and_allocations_are_followed ... FAILED
+test a_write_in_a_match_arm_is_seen ... FAILED
+test each_storing_built_in_writes_its_first_argument ... FAILED
+test a_barrier_on_one_side_of_a_branch_orders_only_that_side ... FAILED
+test a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not ... FAILED
+test a_copy_of_a_typed_parameter_is_the_parameter ... FAILED
+test a_global_memory_parameter_is_followed ... FAILED
+test a_compound_assignment_is_a_write ... FAILED
+test unreachable_statements_and_loop_variables_are_not_buffers ... FAILED
+test one_message_for_each_group_of_accesses_that_meet ... FAILED
+test a_barrier_after_reads_is_redundant_only_when_no_write_follows ... FAILED
+test a_typed_race_around_a_loop_is_refused ... FAILED
+test break_and_return_paths_are_followed ... FAILED
+test a_loop_s_last_accesses_meet_the_next_pass ... FAILED
+test the_compiler_prints_the_warning_and_builds ... FAILED
+thread 'a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+a read of X or Y, a write of Y: expected one hazard warning with ["`Y`", "line 5 and line 6"], got: []
+thread 'cp_async_writes_its_destination' panicked at tests/barrier_check_follows_buffers.rs:197:5:
+thread 'shared_memory_parameters_and_allocations_are_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+a SharedMemory parameter: expected one hazard warning with ["shared memory `S`", "line 3 and line 4"], got: []
+thread 'a_write_in_a_match_arm_is_seen' panicked at tests/barrier_check_follows_buffers.rs:227:5:
+thread 'each_storing_built_in_writes_its_first_argument' panicked at tests/barrier_check_follows_buffers.rs:515:9:
+`store_v4(X[t], v, v, v, v);` after a read of X: expected one warning on X, got: [] []
+thread 'a_barrier_on_one_side_of_a_branch_orders_only_that_side' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+a barrier in the `then` side only: expected one hazard warning with ["line 6 and line 4"], got: []
+thread 'a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+a read through a copy of X: expected one hazard warning with ["`X`", "line 4 and line 5"], got: []
+thread 'a_copy_of_a_typed_parameter_is_the_parameter' panicked at tests/barrier_check_follows_buffers.rs:386:5:
+a race through a copy of X was not refused: ["Line 5: [Coherence Hazard] Read-After-Write (or Write-After-Read) hazard detected on shared/global memory `X`. Accesses at line 3 and line 5 are not separated by a `barrier::sync()`."] []
+thread 'a_global_memory_parameter_is_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+a read and a write of X: expected one hazard warning with ["global memory `X`", "line 3 and line 4", "a barrier orders only the threads of one block"], got: []
+thread 'a_compound_assignment_is_a_write' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+a read, then `X[t] += v`: expected one hazard warning with ["`X`", "line 3 and line 4"], got: []
+thread 'unreachable_statements_and_loop_variables_are_not_buffers' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+the same accesses before the return: expected one hazard warning with ["`X`", "line 3 and line 4"], got: []
+    [Warning] Line 8: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on shared memory `shared_alloc_u32@2:21`: accesses at line 6 and line 8 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements.
+    [Warning] Line 10: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on shared memory `shared_alloc_u32@3:22`: accesses at line 10 and line 9 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements.
+thread 'one_message_for_each_group_of_accesses_that_meet' panicked at tests/barrier_check_follows_buffers.rs:584:5:
+the in-place region: Line 8: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on shared memory `shared_alloc_u32@2:21`: accesses at line 6 and line 8 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements.
+    [Warning] Line 5: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on shared memory `shared_alloc_u32@2:21`: accesses at line 4 and line 5 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements.
+thread 'a_barrier_after_reads_is_redundant_only_when_no_write_follows' panicked at tests/barrier_check_follows_buffers.rs:473:9:
+a last barrier after reads: expected the barrier of line 5 to be redundant, got: []
+thread 'a_typed_race_around_a_loop_is_refused' panicked at tests/barrier_check_follows_buffers.rs:642:5:
+the wrap-around race on a ptr was not refused: [] []
+thread 'break_and_return_paths_are_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+a break before the barrier: expected one hazard warning with ["line 12 and line 7"], got: []
+thread 'a_loop_s_last_accesses_meet_the_next_pass' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+for: expected one hazard warning with ["shared_alloc_u32@2:", "line 7 and line 9"], got: []
+thread 'the_compiler_prints_the_warning_and_builds' panicked at tests/barrier_check_follows_buffers.rs:686:9:
+test result: FAILED. 0 passed; 17 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/checker_types_operations_by_the_rule.rs
+test a_shuffle_has_its_sources_type_in_an_operation ... ok
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... ok
+test an_enum_tag_and_a_literal_field_have_their_types_in_an_operation ... FAILED
+test an_operation_on_calls_elements_and_fields_has_the_rules_type ... ok
+thread 'an_enum_tag_and_a_literal_field_have_their_types_in_an_operation' panicked at tests/checker_types_operations_by_the_rule.rs:148:26:
+tag: `f64_from_bits(e.tag + w)` was refused:
+PINNED/tag.tmp.ll:63:28: error: base element of getelementptr must be sized
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+test a_payload_read_from_a_value_is_refused_by_name_and_its_let_twin_runs ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+-O0: not built:
+thread 'a_payload_read_from_a_value_is_refused_by_name_and_its_let_twin_runs' panicked at tests/llvm_fields_of_values.rs:124:9:
+["refused.ysu", "-o", "refused"]: not refused by name:
+refused.tmp.ll:72:32: error: '%_t1' defined with type '%F = type { i32, [8 x i64] }' but expected 'ptr'
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/shared_memory_coherence.rs
+test an_in_place_update_is_warned_not_refused ... ok
+test a_hazard_on_a_typed_buffer_is_still_refused ... ok
+test a_typed_hazard_beside_an_untracked_write_stays_an_error ... ok
+test a_barrier_separates_raw_shared_handle_accesses ... ok
+test a_read_inside_a_stored_value_is_seen ... ok
+test aliases_keep_the_shared_allocation_identity ... ok
+test a_read_and_write_on_one_line_are_not_a_hazard ... ok
+test a_shadowing_let_ends_with_its_block ... ok
+test an_offset_from_a_handle_is_the_same_allocation ... ok
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... ok
+test branch_dependent_aliases_are_treated_as_may_alias ... ok
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... ok
+test separate_shared_allocations_do_not_create_a_false_hazard ... ok
+test the_fused_ntt_kernels_compile_with_a_warning ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+     Running tests/shared_memory_surface.rs
+test the_working_shared_memory_surface_still_compiles ... ok
+test the_tile_parameter_is_refused_by_name ... ok
+test the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake ... ok
+test no_backend_accepts_a_shared_memory_tile ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

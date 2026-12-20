@@ -1,0 +1,56 @@
+python/examples/kernels/flash_attention.ysu g exit 1/1 no_output | 1 >     [Warning] Line 40: [Coherence Hazard];1 >     [Warning] Line 41: [Coherence Hazard];1 >     [Warning] Line 42: [Coherence Hazard];
+python/examples/kernels/flash_attention.ysu m exit 1/1 no_output | 1 >     [Warning] Line 40: [Coherence Hazard];1 >     [Warning] Line 41: [Coherence Hazard];1 >     [Warning] Line 42: [Coherence Hazard];
+python/examples/kernels/flash_attention.ysu d exit 1/1 no_output | 1 >     [Warning] Line 40: [Coherence Hazard];1 >     [Warning] Line 41: [Coherence Hazard];1 >     [Warning] Line 42: [Coherence Hazard];
+python/examples/kernels/flash_attention.ysu p exit 1/1 no_output | 1 >     [Warning] Line 40: [Coherence Hazard];1 >     [Warning] Line 41: [Coherence Hazard];1 >     [Warning] Line 42: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/backend_enum_tag.ysu g exit 0/0 outputs_same | 
+solver/check/checker_fixes_2026-12-20/raw/probes/backend_enum_tag.ysu m exit 0/0 OUTPUTS_DIFFER | 
+solver/check/checker_fixes_2026-12-20/raw/probes/backend_enum_tag.ysu d exit 0/0 OUTPUTS_DIFFER | 
+solver/check/checker_fixes_2026-12-20/raw/probes/backend_enum_tag.ysu p exit 1/1 no_output | 
+solver/check/checker_fixes_2026-12-20/raw/probes/backend_struct_literal_field.ysu g exit 0/0 outputs_same | 
+solver/check/checker_fixes_2026-12-20/raw/probes/backend_struct_literal_field.ysu m exit 0/0 OUTPUTS_DIFFER | 
+solver/check/checker_fixes_2026-12-20/raw/probes/backend_struct_literal_field.ysu d exit 0/0 OUTPUTS_DIFFER | 
+solver/check/checker_fixes_2026-12-20/raw/probes/backend_struct_literal_field.ysu p exit 1/1 no_output | 
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_globalmemory_race.ysu g exit 0/0 outputs_same | 1 >     [Warning] Line 4: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_globalmemory_race.ysu m exit 1/1 no_output | 1 >     [Warning] Line 4: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_globalmemory_race.ysu d exit 1/1 no_output | 1 >     [Warning] Line 4: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_globalmemory_race.ysu p exit 0/0 outputs_same | 1 >     [Warning] Line 4: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_loop_wrap_race.ysu g exit 0/0 outputs_same | 1 <     [Warning] Line 7: [Barrier Optimization];1 >     [Warning] Line 8: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_loop_wrap_race.ysu m exit 1/1 no_output | 1 <     [Warning] Line 7: [Barrier Optimization];1 >     [Warning] Line 8: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_loop_wrap_race.ysu d exit 1/1 no_output | 1 <     [Warning] Line 7: [Barrier Optimization];1 >     [Warning] Line 8: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_loop_wrap_race.ysu p exit 0/0 outputs_same | 1 <     [Warning] Line 7: [Barrier Optimization];1 >     [Warning] Line 8: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_sharedmemory_alloc_race.ysu g exit 0/0 outputs_same | 1 >     [Warning] Line 6: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_sharedmemory_alloc_race.ysu m exit 1/1 no_output | 1 >     [Warning] Line 6: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_sharedmemory_alloc_race.ysu d exit 1/1 no_output | 1 >     [Warning] Line 6: [Coherence Hazard];
+solver/check/checker_fixes_2026-12-20/raw/probes/unseen_sharedmemory_alloc_race.ysu p exit 1/1 no_output | 1 >     [Warning] Line 6: [Coherence Hazard];
+tests/bn254_fr_mul.ysu g exit 0/0 outputs_same | 1 >     [Warning] Line 50: [Coherence Hazard];
+tests/bn254_fr_mul.ysu m exit 1/1 no_output | 1 >     [Warning] Line 50: [Coherence Hazard];
+tests/bn254_fr_mul.ysu d exit 1/1 no_output | 1 >     [Warning] Line 50: [Coherence Hazard];
+tests/bn254_fr_mul.ysu p exit 0/0 outputs_same | 1 >     [Warning] Line 50: [Coherence Hazard];
+tests/bn254_ntt4_fused_high2.ysu g exit 0/0 outputs_same | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];
+tests/bn254_ntt4_fused_high2.ysu m exit 1/1 no_output | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];
+tests/bn254_ntt4_fused_high2.ysu d exit 1/1 no_output | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];
+tests/bn254_ntt4_fused_high2.ysu p exit 0/0 outputs_same | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];
+tests/bn254_ntt4_fused_high3.ysu g exit 0/0 outputs_same | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];1 >     [Warning] Line 3815: [Coherence Hazard];1 <     [Warning] Line 3822: [Coherence Hazard];
+tests/bn254_ntt4_fused_high3.ysu m exit 1/1 no_output | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];1 >     [Warning] Line 3815: [Coherence Hazard];1 <     [Warning] Line 3822: [Coherence Hazard];
+tests/bn254_ntt4_fused_high3.ysu d exit 1/1 no_output | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];1 >     [Warning] Line 3815: [Coherence Hazard];1 <     [Warning] Line 3822: [Coherence Hazard];
+tests/bn254_ntt4_fused_high3.ysu p exit 0/0 outputs_same | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];1 >     [Warning] Line 3815: [Coherence Hazard];1 <     [Warning] Line 3822: [Coherence Hazard];
+tests/bn254_ntt4_fused_high4.ysu g exit 0/0 outputs_same | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];1 >     [Warning] Line 3815: [Coherence Hazard];1 <     [Warning] Line 3822: [Coherence Hazard];1 >     [Warning] Line 5631: [Coherence Hazard];1 <     [Warning] Line 5638: [Coherence Hazard];
+tests/bn254_ntt4_fused_high4.ysu m exit 1/1 no_output | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];1 >     [Warning] Line 3815: [Coherence Hazard];1 <     [Warning] Line 3822: [Coherence Hazard];1 >     [Warning] Line 5631: [Coherence Hazard];1 <     [Warning] Line 5638: [Coherence Hazard];
+tests/bn254_ntt4_fused_high4.ysu d exit 1/1 no_output | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];1 >     [Warning] Line 3815: [Coherence Hazard];1 <     [Warning] Line 3822: [Coherence Hazard];1 >     [Warning] Line 5631: [Coherence Hazard];1 <     [Warning] Line 5638: [Coherence Hazard];
+tests/bn254_ntt4_fused_high4.ysu p exit 0/0 outputs_same | 1 >     [Warning] Line 1999: [Coherence Hazard];1 <     [Warning] Line 2006: [Coherence Hazard];1 >     [Warning] Line 3815: [Coherence Hazard];1 <     [Warning] Line 3822: [Coherence Hazard];1 >     [Warning] Line 5631: [Coherence Hazard];1 <     [Warning] Line 5638: [Coherence Hazard];
+tests/bn254_ntt4_fused.ysu g exit 0/0 outputs_same | 1 >     [Warning] Line 2670: [Coherence Hazard];1 <     [Warning] Line 2677: [Coherence Hazard];1 >     [Warning] Line 4484: [Coherence Hazard];1 <     [Warning] Line 4491: [Coherence Hazard];1 >     [Warning] Line 6298: [Coherence Hazard];1 <     [Warning] Line 6305: [Coherence Hazard];1 >     [Warning] Line 856: [Coherence Hazard];1 <     [Warning] Line 863: [Coherence Hazard];
+tests/bn254_ntt4_fused.ysu m exit 1/1 no_output | 1 >     [Warning] Line 2670: [Coherence Hazard];1 <     [Warning] Line 2677: [Coherence Hazard];1 >     [Warning] Line 4484: [Coherence Hazard];1 <     [Warning] Line 4491: [Coherence Hazard];1 >     [Warning] Line 6298: [Coherence Hazard];1 <     [Warning] Line 6305: [Coherence Hazard];1 >     [Warning] Line 856: [Coherence Hazard];1 <     [Warning] Line 863: [Coherence Hazard];
+tests/bn254_ntt4_fused.ysu d exit 1/1 no_output | 1 >     [Warning] Line 2670: [Coherence Hazard];1 <     [Warning] Line 2677: [Coherence Hazard];1 >     [Warning] Line 4484: [Coherence Hazard];1 <     [Warning] Line 4491: [Coherence Hazard];1 >     [Warning] Line 6298: [Coherence Hazard];1 <     [Warning] Line 6305: [Coherence Hazard];1 >     [Warning] Line 856: [Coherence Hazard];1 <     [Warning] Line 863: [Coherence Hazard];
+tests/bn254_ntt4_fused.ysu p exit 0/0 outputs_same | 1 >     [Warning] Line 2670: [Coherence Hazard];1 <     [Warning] Line 2677: [Coherence Hazard];1 >     [Warning] Line 4484: [Coherence Hazard];1 <     [Warning] Line 4491: [Coherence Hazard];1 >     [Warning] Line 6298: [Coherence Hazard];1 <     [Warning] Line 6305: [Coherence Hazard];1 >     [Warning] Line 856: [Coherence Hazard];1 <     [Warning] Line 863: [Coherence Hazard];
+tests/bn254_ntt4_stage.ysu g exit 0/0 outputs_same | 1 >     [Warning] Line 1910: [Coherence Hazard];
+tests/bn254_ntt4_stage.ysu m exit 1/1 no_output | 1 >     [Warning] Line 1910: [Coherence Hazard];
+tests/bn254_ntt4_stage.ysu d exit 1/1 no_output | 1 >     [Warning] Line 1910: [Coherence Hazard];
+tests/bn254_ntt4_stage.ysu p exit 0/0 outputs_same | 1 >     [Warning] Line 1910: [Coherence Hazard];
+tests/bn254_ntt_stage.ysu g exit 0/0 outputs_same | 1 >     [Warning] Line 536: [Coherence Hazard];
+tests/bn254_ntt_stage.ysu m exit 1/1 no_output | 1 >     [Warning] Line 536: [Coherence Hazard];
+tests/bn254_ntt_stage.ysu d exit 1/1 no_output | 1 >     [Warning] Line 536: [Coherence Hazard];
+tests/bn254_ntt_stage.ysu p exit 0/0 outputs_same | 1 >     [Warning] Line 536: [Coherence Hazard];
+tests/test_drift.ysu g exit 1/1 no_output | 1 <     [Warning] Line 23: [Barrier Optimization];1 >     [Warning] Line 23: [Barrier Optimization];
+tests/test_drift.ysu m exit 1/1 no_output | 1 <     [Warning] Line 23: [Barrier Optimization];1 >     [Warning] Line 23: [Barrier Optimization];
+tests/test_drift.ysu d exit 1/1 no_output | 1 <     [Warning] Line 23: [Barrier Optimization];1 >     [Warning] Line 23: [Barrier Optimization];
+tests/test_drift.ysu p exit 1/1 no_output | 1 <     [Warning] Line 23: [Barrier Optimization];1 >     [Warning] Line 23: [Barrier Optimization];

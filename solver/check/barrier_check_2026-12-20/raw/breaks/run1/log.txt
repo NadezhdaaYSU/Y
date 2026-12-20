@@ -1,0 +1,888 @@
+
+=== F1: follow: a GlobalMemory parameter is not followed
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own ... FAILED
+test a_write_in_a_match_arm_is_seen ... FAILED
+test a_global_memory_parameter_is_followed ... FAILED
+test a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not ... FAILED
+test a_compound_assignment_is_a_write ... FAILED
+test each_storing_built_in_writes_its_first_argument ... FAILED
+test unreachable_statements_and_loop_variables_are_not_buffers ... FAILED
+thread 'a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'a_write_in_a_match_arm_is_seen' panicked at tests/barrier_check_follows_buffers.rs:227:5:
+thread 'a_global_memory_parameter_is_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'a_compound_assignment_is_a_write' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'each_storing_built_in_writes_its_first_argument' panicked at tests/barrier_check_follows_buffers.rs:480:9:
+thread 'unreachable_statements_and_loop_variables_are_not_buffers' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 9 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> F1: CAUGHT built=True ['a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own', 'a_compound_assignment_is_a_write', 'a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not', 'a_global_memory_parameter_is_followed', 'a_write_in_a_match_arm_is_seen', 'each_storing_built_in_writes_its_first_argument', 'unreachable_statements_and_loop_variables_are_not_buffers']
+
+=== F2: follow: a SharedMemory parameter is not followed
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test shared_memory_parameters_and_allocations_are_followed ... FAILED
+thread 'shared_memory_parameters_and_allocations_are_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> F2: CAUGHT built=True ['shared_memory_parameters_and_allocations_are_followed']
+
+=== F3: follow: a SharedMemory::alloc result is not followed
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test cp_async_writes_its_destination ... FAILED
+test shared_memory_parameters_and_allocations_are_followed ... FAILED
+thread 'cp_async_writes_its_destination' panicked at tests/barrier_check_follows_buffers.rs:197:5:
+thread 'shared_memory_parameters_and_allocations_are_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> F3: CAUGHT built=True ['cp_async_writes_its_destination', 'shared_memory_parameters_and_allocations_are_followed']
+
+=== F4: follow: a buffer declared with no value is not followed
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own ... FAILED
+thread 'a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own' panicked at tests/barrier_check_follows_buffers.rs:165:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> F4: CAUGHT built=True ['a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own']
+
+=== F5: follow: an offset from a buffer is not the buffer
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+thread 'an_offset_from_a_handle_is_the_same_allocation' panicked at tests/shared_memory_coherence.rs:107:5:
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> F5: CAUGHT built=True ['an_offset_from_a_handle_is_the_same_allocation']
+
+=== F6: follow: a buffer chosen by a branch is only the first path's
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 4.9 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own ... FAILED
+thread 'a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> F6: CAUGHT built=True ['a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own']
+
+=== F8: follow: an address the check cannot name meets no buffer
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 4.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' panicked at tests/shared_memory_coherence.rs:144:5:
+test result: FAILED. 12 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> F8: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'branch_dependent_aliases_are_treated_as_may_alias']
+
+=== F9: follow: a typed parameter is not a buffer (its races are not refused)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [0, 3.8 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+--> F9: MISSED built=True []
+
+=== A1: access: a read and a write on one line are a pair
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_compound_assignment_is_a_write ... FAILED
+thread 'a_compound_assignment_is_a_write' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/shared_memory_coherence.rs
+test a_read_and_write_on_one_line_are_not_a_hazard ... FAILED
+thread 'a_read_and_write_on_one_line_are_not_a_hazard' panicked at tests/shared_memory_coherence.rs:214:5:
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> A1: CAUGHT built=True ['a_compound_assignment_is_a_write', 'a_read_and_write_on_one_line_are_not_a_hazard']
+
+=== A2: access: two writes are a pair
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test one_message_for_each_group_of_accesses_that_meet ... FAILED
+thread 'one_message_for_each_group_of_accesses_that_meet' panicked at tests/barrier_check_follows_buffers.rs:549:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> A2: CAUGHT built=True ['one_message_for_each_group_of_accesses_that_meet']
+
+=== A3: access: atomic_add is not a write
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test each_storing_built_in_writes_its_first_argument ... FAILED
+thread 'each_storing_built_in_writes_its_first_argument' panicked at tests/barrier_check_follows_buffers.rs:480:9:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> A3: CAUGHT built=True ['each_storing_built_in_writes_its_first_argument']
+
+=== A4: access: GlobalMemory::store_v4 and BlockTile::store are not writes
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test each_storing_built_in_writes_its_first_argument ... FAILED
+thread 'each_storing_built_in_writes_its_first_argument' panicked at tests/barrier_check_follows_buffers.rs:480:9:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> A4: CAUGHT built=True ['each_storing_built_in_writes_its_first_argument']
+
+=== A5: access: cp_async's destination is not a write
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test cp_async_writes_its_destination ... FAILED
+thread 'cp_async_writes_its_destination' panicked at tests/barrier_check_follows_buffers.rs:197:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> A5: CAUGHT built=True ['cp_async_writes_its_destination']
+
+=== A6: access: a compound assignment is a read only
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_compound_assignment_is_a_write ... FAILED
+thread 'a_compound_assignment_is_a_write' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> A6: CAUGHT built=True ['a_compound_assignment_is_a_write']
+
+=== A7: access: a stored value is not read
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test each_storing_built_in_writes_its_first_argument ... FAILED
+thread 'each_storing_built_in_writes_its_first_argument' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test a_read_inside_a_stored_value_is_seen ... FAILED
+thread 'a_read_inside_a_stored_value_is_seen' panicked at tests/shared_memory_coherence.rs:255:5:
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> A7: CAUGHT built=True ['a_read_inside_a_stored_value_is_seen', 'each_storing_built_in_writes_its_first_argument']
+
+=== A8: access: a match arm is not walked
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_write_in_a_match_arm_is_seen ... FAILED
+thread 'a_write_in_a_match_arm_is_seen' panicked at tests/barrier_check_follows_buffers.rs:227:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> A8: CAUGHT built=True ['a_write_in_a_match_arm_is_seen']
+
+=== C1: flow: a barrier orders nothing
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_barrier_after_reads_is_redundant_only_when_no_write_follows ... FAILED
+test a_write_in_a_match_arm_is_seen ... FAILED
+test a_barrier_on_one_side_of_a_branch_orders_only_that_side ... FAILED
+test cp_async_writes_its_destination ... FAILED
+test a_global_memory_parameter_is_followed ... FAILED
+test shared_memory_parameters_and_allocations_are_followed ... FAILED
+test break_and_return_paths_are_followed ... FAILED
+test a_loop_s_last_accesses_meet_the_next_pass ... FAILED
+test the_compiler_prints_the_warning_and_builds ... FAILED
+thread 'a_barrier_after_reads_is_redundant_only_when_no_write_follows' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'a_write_in_a_match_arm_is_seen' panicked at tests/barrier_check_follows_buffers.rs:234:5:
+thread 'a_barrier_on_one_side_of_a_branch_orders_only_that_side' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'cp_async_writes_its_destination' panicked at tests/barrier_check_follows_buffers.rs:204:9:
+thread 'a_global_memory_parameter_is_followed' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'shared_memory_parameters_and_allocations_are_followed' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'break_and_return_paths_are_followed' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'a_loop_s_last_accesses_meet_the_next_pass' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'the_compiler_prints_the_warning_and_builds' panicked at tests/barrier_check_follows_buffers.rs:625:9:
+test result: FAILED. 7 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test a_barrier_separates_raw_shared_handle_accesses ... FAILED
+thread 'a_barrier_separates_raw_shared_handle_accesses' panicked at tests/shared_memory_coherence.rs:72:5:
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> C1: CAUGHT built=True ['a_barrier_after_reads_is_redundant_only_when_no_write_follows', 'a_barrier_on_one_side_of_a_branch_orders_only_that_side', 'a_barrier_separates_raw_shared_handle_accesses', 'a_global_memory_parameter_is_followed', 'a_loop_s_last_accesses_meet_the_next_pass', 'a_write_in_a_match_arm_is_seen', 'break_and_return_paths_are_followed', 'cp_async_writes_its_destination', 'shared_memory_parameters_and_allocations_are_followed', 'the_compiler_prints_the_warning_and_builds']
+
+=== C2: flow: a loop body is walked once (the old walk)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_typed_race_around_a_loop_is_refused ... FAILED
+test a_loop_s_last_accesses_meet_the_next_pass ... FAILED
+test the_compiler_prints_the_warning_and_builds ... FAILED
+thread 'a_typed_race_around_a_loop_is_refused' panicked at tests/barrier_check_follows_buffers.rs:581:5:
+thread 'a_loop_s_last_accesses_meet_the_next_pass' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'the_compiler_prints_the_warning_and_builds' panicked at tests/barrier_check_follows_buffers.rs:625:9:
+test result: FAILED. 13 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' panicked at tests/shared_memory_coherence.rs:166:9:
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> C2: CAUGHT built=True ['a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'a_loop_s_last_accesses_meet_the_next_pass', 'a_typed_race_around_a_loop_is_refused', 'the_compiler_prints_the_warning_and_builds']
+
+=== C3: flow: a break's state does not reach the loop's end
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test break_and_return_paths_are_followed ... FAILED
+thread 'break_and_return_paths_are_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> C3: CAUGHT built=True ['break_and_return_paths_are_followed']
+
+=== C4: flow: a return does not end its path
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test unreachable_statements_and_loop_variables_are_not_buffers ... FAILED
+test break_and_return_paths_are_followed ... FAILED
+thread 'unreachable_statements_and_loop_variables_are_not_buffers' panicked at tests/barrier_check_follows_buffers.rs:376:5:
+thread 'break_and_return_paths_are_followed' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> C4: CAUGHT built=True ['break_and_return_paths_are_followed', 'unreachable_statements_and_loop_variables_are_not_buffers']
+
+=== C5: flow: an if's `then` side is dropped at the join
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own ... FAILED
+test break_and_return_paths_are_followed ... FAILED
+thread 'a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'break_and_return_paths_are_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+thread 'branch_dependent_aliases_are_treated_as_may_alias' panicked at tests/shared_memory_coherence.rs:144:5:
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> C5: CAUGHT built=True ['a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own', 'branch_dependent_aliases_are_treated_as_may_alias', 'break_and_return_paths_are_followed']
+
+=== C6: flow: an if's `else` side (or the path with no else) is dropped at the join
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_barrier_on_one_side_of_a_branch_orders_only_that_side ... FAILED
+test a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own ... FAILED
+thread 'a_barrier_on_one_side_of_a_branch_orders_only_that_side' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+thread 'branch_dependent_aliases_are_treated_as_may_alias' panicked at tests/shared_memory_coherence.rs:144:5:
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> C6: CAUGHT built=True ['a_barrier_on_one_side_of_a_branch_orders_only_that_side', 'a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own', 'branch_dependent_aliases_are_treated_as_may_alias']
+
+=== C7: flow: a statement no path reaches is walked from an empty state
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test unreachable_statements_and_loop_variables_are_not_buffers ... FAILED
+thread 'unreachable_statements_and_loop_variables_are_not_buffers' panicked at tests/barrier_check_follows_buffers.rs:376:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> C7: CAUGHT built=True ['unreachable_statements_and_loop_variables_are_not_buffers']
+
+=== C8: flow: a for loop's variable does not hide a buffer of its name
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test unreachable_statements_and_loop_variables_are_not_buffers ... FAILED
+thread 'unreachable_statements_and_loop_variables_are_not_buffers' panicked at tests/barrier_check_follows_buffers.rs:395:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: 1 target failed:
+--> C8: CAUGHT built=True ['unreachable_statements_and_loop_variables_are_not_buffers']
+
+=== R1: redundant: a barrier after reads is redundant even when a write follows (the old rule)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_barrier_after_reads_is_redundant_only_when_no_write_follows ... FAILED
+test a_global_memory_parameter_is_followed ... FAILED
+test shared_memory_parameters_and_allocations_are_followed ... FAILED
+test a_loop_s_last_accesses_meet_the_next_pass ... FAILED
+test the_compiler_prints_the_warning_and_builds ... FAILED
+thread 'a_barrier_after_reads_is_redundant_only_when_no_write_follows' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'a_global_memory_parameter_is_followed' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'shared_memory_parameters_and_allocations_are_followed' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'a_loop_s_last_accesses_meet_the_next_pass' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'the_compiler_prints_the_warning_and_builds' panicked at tests/barrier_check_follows_buffers.rs:626:9:
+test result: FAILED. 11 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R1: CAUGHT built=True ['a_barrier_after_reads_is_redundant_only_when_no_write_follows', 'a_global_memory_parameter_is_followed', 'a_loop_s_last_accesses_meet_the_next_pass', 'shared_memory_parameters_and_allocations_are_followed', 'the_compiler_prints_the_warning_and_builds']
+
+=== R2: redundant: a barrier after a write can be redundant
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.8 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_barrier_after_reads_is_redundant_only_when_no_write_follows ... FAILED
+thread 'a_barrier_after_reads_is_redundant_only_when_no_write_follows' panicked at tests/barrier_check_follows_buffers.rs:447:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R2: CAUGHT built=True ['a_barrier_after_reads_is_redundant_only_when_no_write_follows']
+
+=== R3: redundant: nothing ever crosses the ignored barrier
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 4.0 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_barrier_after_reads_is_redundant_only_when_no_write_follows ... FAILED
+test a_global_memory_parameter_is_followed ... FAILED
+test shared_memory_parameters_and_allocations_are_followed ... FAILED
+test a_loop_s_last_accesses_meet_the_next_pass ... FAILED
+test the_compiler_prints_the_warning_and_builds ... FAILED
+thread 'a_barrier_after_reads_is_redundant_only_when_no_write_follows' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'a_global_memory_parameter_is_followed' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'shared_memory_parameters_and_allocations_are_followed' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'a_loop_s_last_accesses_meet_the_next_pass' panicked at tests/barrier_check_follows_buffers.rs:59:5:
+thread 'the_compiler_prints_the_warning_and_builds' panicked at tests/barrier_check_follows_buffers.rs:626:9:
+test result: FAILED. 11 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R3: CAUGHT built=True ['a_barrier_after_reads_is_redundant_only_when_no_write_follows', 'a_global_memory_parameter_is_followed', 'a_loop_s_last_accesses_meet_the_next_pass', 'shared_memory_parameters_and_allocations_are_followed', 'the_compiler_prints_the_warning_and_builds']
+
+=== R4: redundant: no barrier has a write open at it
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 4.1 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_barrier_after_reads_is_redundant_only_when_no_write_follows ... FAILED
+thread 'a_barrier_after_reads_is_redundant_only_when_no_write_follows' panicked at tests/barrier_check_follows_buffers.rs:447:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> R4: CAUGHT built=True ['a_barrier_after_reads_is_redundant_only_when_no_write_follows']
+
+=== M1: message: one message per pair, not per group
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test one_message_for_each_group_of_accesses_that_meet ... FAILED
+thread 'one_message_for_each_group_of_accesses_that_meet' panicked at tests/barrier_check_follows_buffers.rs:548:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> M1: CAUGHT built=True ['one_message_for_each_group_of_accesses_that_meet']
+
+=== M2: message: the representative pair is the earliest write's
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [0, 4.3 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+--> M2: MISSED built=True []
+
+=== M3: message: a global buffer's warning says shared memory
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 4.2 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_global_memory_parameter_is_followed ... FAILED
+thread 'a_global_memory_parameter_is_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> M3: CAUGHT built=True ['a_global_memory_parameter_is_followed']
+
+=== M4: message: a hazard warning is printed but not kept in the checker's warnings
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test cp_async_writes_its_destination ... FAILED
+test a_barrier_on_one_side_of_a_branch_orders_only_that_side ... FAILED
+test each_storing_built_in_writes_its_first_argument ... FAILED
+test a_compound_assignment_is_a_write ... FAILED
+test one_message_for_each_group_of_accesses_that_meet ... FAILED
+test a_barrier_after_reads_is_redundant_only_when_no_write_follows ... FAILED
+test a_global_memory_parameter_is_followed ... FAILED
+test a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not ... FAILED
+test a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own ... FAILED
+test a_write_in_a_match_arm_is_seen ... FAILED
+test shared_memory_parameters_and_allocations_are_followed ... FAILED
+test unreachable_statements_and_loop_variables_are_not_buffers ... FAILED
+test break_and_return_paths_are_followed ... FAILED
+test a_loop_s_last_accesses_meet_the_next_pass ... FAILED
+thread 'cp_async_writes_its_destination' panicked at tests/barrier_check_follows_buffers.rs:197:5:
+thread 'a_barrier_on_one_side_of_a_branch_orders_only_that_side' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'each_storing_built_in_writes_its_first_argument' panicked at tests/barrier_check_follows_buffers.rs:480:9:
+thread 'a_compound_assignment_is_a_write' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'one_message_for_each_group_of_accesses_that_meet' panicked at tests/barrier_check_follows_buffers.rs:548:5:
+thread 'a_barrier_after_reads_is_redundant_only_when_no_write_follows' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'a_global_memory_parameter_is_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'a_write_in_a_match_arm_is_seen' panicked at tests/barrier_check_follows_buffers.rs:227:5:
+thread 'shared_memory_parameters_and_allocations_are_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'unreachable_statements_and_loop_variables_are_not_buffers' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'break_and_return_paths_are_followed' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+thread 'a_loop_s_last_accesses_meet_the_next_pass' panicked at tests/barrier_check_follows_buffers.rs:70:5:
+test result: FAILED. 2 passed; 14 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test an_in_place_update_is_warned_not_refused ... FAILED
+test an_offset_from_a_handle_is_the_same_allocation ... FAILED
+test a_shadowing_let_ends_with_its_block ... FAILED
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... FAILED
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... FAILED
+test branch_dependent_aliases_are_treated_as_may_alias ... FAILED
+test aliases_keep_the_shared_allocation_identity ... FAILED
+thread 'an_in_place_update_is_warned_not_refused' panicked at tests/shared_memory_coherence.rs:187:5:
+thread 'an_offset_from_a_handle_is_the_same_allocation' panicked at tests/shared_memory_coherence.rs:107:5:
+thread 'a_shadowing_let_ends_with_its_block' panicked at tests/shared_memory_coherence.rs:237:5:
+thread 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias' panicked at tests/shared_memory_coherence.rs:166:9:
+thread 'raw_shared_handle_race_is_a_warning_naming_both_lines' panicked at tests/shared_memory_coherence.rs:53:5:
+thread 'branch_dependent_aliases_are_treated_as_may_alias' panicked at tests/shared_memory_coherence.rs:144:5:
+thread 'aliases_keep_the_shared_allocation_identity' panicked at tests/shared_memory_coherence.rs:90:5:
+test result: FAILED. 7 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+error: test failed, to rerun pass `--test shared_memory_coherence`
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> M4: CAUGHT built=True ['a_barrier_after_reads_is_redundant_only_when_no_write_follows', 'a_barrier_on_one_side_of_a_branch_orders_only_that_side', 'a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own', 'a_compound_assignment_is_a_write', 'a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not', 'a_global_memory_parameter_is_followed', 'a_handle_reassigned_in_a_loop_is_treated_as_may_alias', 'a_loop_s_last_accesses_meet_the_next_pass', 'a_shadowing_let_ends_with_its_block', 'a_write_in_a_match_arm_is_seen', 'aliases_keep_the_shared_allocation_identity', 'an_in_place_update_is_warned_not_refused', 'an_offset_from_a_handle_is_the_same_allocation', 'branch_dependent_aliases_are_treated_as_may_alias', 'break_and_return_paths_are_followed', 'cp_async_writes_its_destination', 'each_storing_built_in_writes_its_first_argument', 'one_message_for_each_group_of_accesses_that_meet', 'raw_shared_handle_race_is_a_warning_naming_both_lines', 'shared_memory_parameters_and_allocations_are_followed', 'unreachable_statements_and_loop_variables_are_not_buffers']
+
+=== L1: llvm: e.tag of a payload-less enum variable is a getelementptr into %E again
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test an_enum_tag_and_a_literal_field_have_their_types_in_an_operation ... FAILED
+thread 'an_enum_tag_and_a_literal_field_have_their_types_in_an_operation' panicked at tests/checker_types_operations_by_the_rule.rs:148:26:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> L1: CAUGHT built=True ['an_enum_tag_and_a_literal_field_have_their_types_in_an_operation', 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit']
+
+=== L2: llvm: the tag of a payload-less enum value is an extractvalue of an i32
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> L2: CAUGHT built=True ['fields_of_values_and_enum_tags_run_natively_and_under_the_jit']
+
+=== L3: llvm: a call returning a payload-less enum is not a value with a tag
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> L3: CAUGHT built=True ['fields_of_values_and_enum_tags_run_natively_and_under_the_jit']
+
+=== L4: llvm: a field of a value is addressed again
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.8 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test an_enum_tag_and_a_literal_field_have_their_types_in_an_operation ... FAILED
+thread 'an_enum_tag_and_a_literal_field_have_their_types_in_an_operation' panicked at tests/checker_types_operations_by_the_rule.rs:148:26:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> L4: CAUGHT built=True ['an_enum_tag_and_a_literal_field_have_their_types_in_an_operation', 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit']
+
+=== L5: llvm: a struct value's field is read at the index before
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.8 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> L5: CAUGHT built=True ['fields_of_values_and_enum_tags_run_natively_and_under_the_jit']
+
+=== L6: llvm: a payload enum value's tag is read from its payload
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.8 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> L6: CAUGHT built=True ['fields_of_values_and_enum_tags_run_natively_and_under_the_jit']
+
+=== L7: llvm: a call returning a reference is loaded once more again
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.8 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> L7: CAUGHT built=True ['fields_of_values_and_enum_tags_run_natively_and_under_the_jit']
+
+=== L8: llvm: a call returning a reference is read with extractvalue
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [0, 3.9 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+--> L8: MISSED built=True []
+
+=== L9: llvm: a payload read from a value is not refused (clang refuses its IR)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.9 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test a_payload_read_from_a_value_is_refused_by_name_and_its_let_twin_runs ... FAILED
+thread 'a_payload_read_from_a_value_is_refused_by_name_and_its_let_twin_runs' panicked at tests/llvm_fields_of_values.rs:124:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> L9: CAUGHT built=True ['a_payload_read_from_a_value_is_refused_by_name_and_its_let_twin_runs']
+
+=== L10: llvm: a struct literal has no struct type
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.7 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checker_types_operations_by_the_rule.rs
+test an_enum_tag_and_a_literal_field_have_their_types_in_an_operation ... FAILED
+thread 'an_enum_tag_and_a_literal_field_have_their_types_in_an_operation' panicked at tests/checker_types_operations_by_the_rule.rs:148:26:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+error: test failed, to rerun pass `--test checker_types_operations_by_the_rule`
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 2 targets failed:
+--> L10: CAUGHT built=True ['an_enum_tag_and_a_literal_field_have_their_types_in_an_operation', 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit']
+
+=== L11: llvm: a payload read through a call returning a reference is not seen as one
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.8 s]
+     Running tests/barrier_check_follows_buffers.rs
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/llvm_fields_of_values.rs
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... FAILED
+thread 'fields_of_values_and_enum_tags_run_natively_and_under_the_jit' panicked at tests/llvm_fields_of_values.rs:88:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+error: test failed, to rerun pass `--test llvm_fields_of_values`
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> L11: CAUGHT built=True ['fields_of_values_and_enum_tags_run_natively_and_under_the_jit']

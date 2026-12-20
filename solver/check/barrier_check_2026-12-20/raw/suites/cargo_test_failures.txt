@@ -1,0 +1,26 @@
+     Running tests/error_bound.rs (target/debug/deps/error_bound-38e3cf36a3017786)
+failures:
+---- the_gappa_script_carries_a_literals_rounding stdout ----
+thread 'the_gappa_script_carries_a_literals_rounding' panicked at tests/error_bound.rs:1115:5:
+Y_REQUIRE_GAPPA=1, and Gappa was not found (set Y_GAPPA or put gappa on the PATH)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+---- the_least_bound_y_proves_is_one_gappa_proves stdout ----
+thread 'the_least_bound_y_proves_is_one_gappa_proves' panicked at tests/error_bound.rs:1115:5:
+Y_REQUIRE_GAPPA=1, and Gappa was not found (set Y_GAPPA or put gappa on the PATH)
+---- gappa_checks_every_proved_bound_and_rejects_broken_twins stdout ----
+thread 'gappa_checks_every_proved_bound_and_rejects_broken_twins' panicked at tests/error_bound.rs:1115:5:
+Y_REQUIRE_GAPPA=1, and Gappa was not found (set Y_GAPPA or put gappa on the PATH)
+failures:
+    gappa_checks_every_proved_bound_and_rejects_broken_twins
+    the_gappa_script_carries_a_literals_rounding
+    the_least_bound_y_proves_is_one_gappa_proves
+test result: FAILED. 11 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.92s
+     Running tests/generated_files_are_ignored.rs (target/debug/deps/generated_files_are_ignored-42df755eef5374e1)
+failures:
+---- every_generated_path_is_ignored stdout ----
+thread 'every_generated_path_is_ignored' panicked at tests/generated_files_are_ignored.rs:90:22:
+git check-ignore failed on proofs/lean/.lake/packages/mathlib/Mathlib.lean (Some(128)): fatal: pathspec 'proofs/lean/.lake/packages/mathlib/Mathlib.lean' is beyond a symbolic link
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+failures:
+    every_generated_path_is_ignored
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

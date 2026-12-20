@@ -122,8 +122,8 @@ fn a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker() {
 }
 
 /// An enum's `tag` is an `I32` and a field of a struct literal has its
-/// declared type. Checked at the checker only: the LLVM backend cannot build
-/// either form yet (docs/known_issues.md, "Refused loudly").
+/// declared type. The LLVM backend built neither form before 2026-12-20
+/// (tests/llvm_fields_of_values.rs); both now run with the rule's bits.
 #[test]
 fn an_enum_tag_and_a_literal_field_have_their_types_in_an_operation() {
     let program = |conversion: &str| {
@@ -133,9 +133,20 @@ fn an_enum_tag_and_a_literal_field_have_their_types_in_an_operation() {
              {conversion}\n    return 0;\n}}\n"
         )
     };
-    for operand in ["e.tag", "P { lo: 1, hi: 2 }.lo"] {
-        let ok = checker_errors(&program(&format!("let f: F64 = f64_from_bits({operand} + w);")));
-        assert!(ok.is_empty(), "`{operand} + w` was not typed U64: {ok:?}");
+    let dir = pinned::pinned_scratch("checker_rule_types_tag_field", pinned::SM_PINNED);
+    for (name, operand) in [("tag", "e.tag"), ("literal_field", "P { lo: 1, hi: 2 }.lo")] {
+        // `e.tag` is 1 (E::B) and the field is 1: the sum is the F64 just
+        // above 1.0, as in RUN_F64.
+        let run = program(&format!(
+            "let f: F64 = f64_from_bits({operand} + w);\n    \
+             if f64_to_bits(f) == 4607182418800017409 {{ return 7; }}"
+        ));
+        assert!(checker_errors(&run).is_empty(), "`{operand} + w` was not typed U64: {:?}", checker_errors(&run));
+        match build_and_run(&dir, name, &run) {
+            Ok(7) => {}
+            Ok(code) => panic!("{name}: `f64_from_bits({operand} + w)` ran but exited {code}, not 7"),
+            Err(text) => panic!("{name}: `f64_from_bits({operand} + w)` was refused:\n{text}"),
+        }
         let narrow = checker_errors(&program(&format!("let g: F32 = f32_from_bits({operand} + w);")));
         assert!(
             narrow.iter().any(|e| e.contains("`f32_from_bits` takes a U32, got U64")),

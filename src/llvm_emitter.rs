@@ -2180,7 +2180,7 @@ impl LlvmEmitter {
         let Expr::MemberAccess { base: data, member: variant, .. } = &**base else { return Ok(None) };
         let Expr::MemberAccess { base: owner, member: data_name, .. } = &**data else { return Ok(None) };
         if data_name != "data" { return Ok(None); }
-        let owner_ty = self.infer_struct_type(owner);
+        let owner_ty = self.reference_call_type(owner).unwrap_or_else(|| self.infer_struct_type(owner));
         let enum_name = owner_ty.trim_start_matches('%');
         if !self.enums.contains_key(enum_name) { return Ok(None); }
         let key = format!("{}_{}", enum_name, variant);
@@ -6737,6 +6737,22 @@ representation, and whether that is lossless depends on the expression.",
 
     /// Emit an lvalue (address) for assignment targets — returns ptr
     fn emit_lvalue(&mut self, expr: &Expr) -> String {
+        // A field of a value that is in no variable (a struct literal, or a
+        // call returning a struct or an enum by value) has no address. The
+        // forms `aggregate_value_type` covers are read with `extractvalue`
+        // before this point; any other (an enum payload, `.data.V._N`) is
+        // refused here, where it used to become IR clang refused.
+        if let Expr::MemberAccess { member, .. } = expr {
+            if let Some(root) = Self::value_root(expr) {
+                if !self.infer_ast_type(root).starts_with('&') {
+                    self.emit_errors.push(format!(
+                        "[LLVM host backend] `.{}` of a value that is not in a variable cannot be read; bind the value to a `let` first",
+                        member
+                    ));
+                    return "null".into();
+                }
+            }
+        }
         match self.enum_payload_field(expr) {
             Ok(Some((owner, layout, index))) => {
                 let owner_ast = self.infer_ast_type(&owner);
@@ -6770,13 +6786,20 @@ representation, and whether that is lossless depends on the expression.",
                         self.infer_struct_type(inner),
                     )
                 } else {
-                    let raw_base_val = self.emit_lvalue(base);
                     let base_ast_ty = self.infer_ast_type(base);
-                    if base_ast_ty.starts_with('&') {
-                        let loaded = self.emit_load(&raw_base_val, "ptr");
-                        (loaded, self.infer_struct_type(base))
+                    if let Some(ty) = self.reference_call_type(base) {
+                        // A call returning a reference: its value is the
+                        // address (it was loaded once more, as if it were a
+                        // variable holding the reference).
+                        (self.emit_expr(base, None, None), ty)
                     } else {
-                        (raw_base_val, self.infer_struct_type(base))
+                        let raw_base_val = self.emit_lvalue(base);
+                        if base_ast_ty.starts_with('&') {
+                            let loaded = self.emit_load(&raw_base_val, "ptr");
+                            (loaded, self.infer_struct_type(base))
+                        } else {
+                            (raw_base_val, self.infer_struct_type(base))
+                        }
                     }
                 };
                 let tmp = self.fresh_tmp();
@@ -6805,6 +6828,12 @@ representation, and whether that is lossless depends on the expression.",
                             .unwrap();
                             return tmp;
                         }
+                    } else if member == "tag" {
+                        // An enum with no payload is stored as its tag, an
+                        // `i32`, so the slot is the tag. (A `getelementptr`
+                        // into `%E`, a type never defined, was refused by
+                        // clang.)
+                        return base_val;
                     }
                 }
 
@@ -8026,6 +8055,14 @@ representation, and whether that is lossless depends on the expression.",
             } => {
                 let full_name = format!("{}_{}", namespace, member);
                 self.emit_enum_constructor(&full_name, &[]).unwrap_or(full_name)
+            }
+            // A field of a value that is not in memory (a struct literal, a
+            // call's result): `emit_lvalue` below addressed the value as a
+            // pointer, and clang refused the module.
+            Expr::MemberAccess { base, member, .. } if self.aggregate_value_type(base).is_some() => {
+                let agg_ty = self.aggregate_value_type(base).unwrap_or_default();
+                let value = self.emit_expr(base, None, None);
+                self.emit_field_of_value(&value, &agg_ty, member)
             }
             Expr::MemberAccess { .. } => {
                 let lval = self.emit_lvalue(expr);
@@ -9834,7 +9871,9 @@ representation, and whether that is lossless depends on the expression.",
                 })
             }
             Expr::MemberAccess { base, member, .. } => {
-                let base_ty = if let Expr::UnaryOp {
+                let base_ty = if let Some(ty) = self.reference_call_type(base) {
+                    ty
+                } else if let Expr::UnaryOp {
                     op: UnaryOp::Deref,
                     operand,
                     ..
@@ -9899,7 +9938,91 @@ representation, and whether that is lossless depends on the expression.",
                 operand,
                 ..
             } => self.infer_struct_type(operand),
+            Expr::StructLit { name, .. } if self.structs.contains_key(name) => format!("%{}", name),
             _ => "i32".into(),
         }
+    }
+
+    /// The struct or enum type of a value that is not in memory: a struct
+    /// literal, a call's result, or a field of one. `None` for anything else
+    /// (a variable, an element, a dereference), which `emit_lvalue` addresses.
+    fn aggregate_value_type(&self, expr: &Expr) -> Option<String> {
+        // A call returning a reference is not one: `infer_struct_type` gives
+        // it `ptr`, and `emit_lvalue` reads it as the address it is.
+        match expr {
+            Expr::StructLit { .. } | Expr::Call { .. } => {}
+            Expr::MemberAccess { base, .. } => {
+                self.aggregate_value_type(base)?;
+            }
+            _ => return None,
+        }
+        let ty = self.infer_struct_type(expr);
+        if let Some(name) = ty.strip_prefix('%') {
+            if self.structs.contains_key(name) || self.enums.contains_key(name) {
+                return Some(ty);
+            }
+        }
+        // A call returning an enum with no payload returns its `i32` tag;
+        // the enum is named only by the call's Y type.
+        if let Expr::Call { .. } = expr {
+            let ast = self.infer_ast_type(expr);
+            if self.enums.get(ast.as_str()) == Some(&false) {
+                return Some(format!("%{}", ast));
+            }
+        }
+        None
+    }
+
+    /// `%S` for a call returning `&S` or `&mut S` of a struct or an enum `S`
+    /// (the call's LLVM value is then the address of an `S`).
+    fn reference_call_type(&self, expr: &Expr) -> Option<String> {
+        if !matches!(expr, Expr::Call { .. }) {
+            return None;
+        }
+        let ast = self.infer_ast_type(expr);
+        let named = ast.strip_prefix('&')?.trim_start_matches("mut ").trim();
+        (self.structs.contains_key(named) || self.enums.contains_key(named)).then(|| format!("%{}", named))
+    }
+
+    /// The struct literal or call at the root of a chain of field reads
+    /// (`P { .. }.q.b`, `mk().lo`), if there is one.
+    fn value_root(expr: &Expr) -> Option<&Expr> {
+        match expr {
+            Expr::MemberAccess { base, .. } => Self::value_root(base),
+            Expr::StructLit { .. } | Expr::Call { .. } => Some(expr),
+            _ => None,
+        }
+    }
+
+    /// Field `member` of the value `value` of type `agg_ty` (a struct or an
+    /// enum, see `aggregate_value_type`), by `extractvalue`.
+    fn emit_field_of_value(&mut self, value: &str, agg_ty: &str, member: &str) -> String {
+        let name = agg_ty.trim_start_matches('%');
+        if let Some(&has_data) = self.enums.get(name) {
+            if member == "tag" && !has_data {
+                return value.to_string(); // an enum with no payload is its tag
+            }
+            if member == "tag" {
+                let tmp = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = extractvalue {} {}, 0", tmp, agg_ty, value).unwrap();
+                return tmp;
+            }
+            self.emit_errors.push(format!(
+                "[LLVM host backend] `.{}` of an enum value that is not in a variable cannot be read; bind the value to a `let` first",
+                member
+            ));
+            return "null".into();
+        }
+        let index = self
+            .structs
+            .get(name)
+            .and_then(|fields| fields.iter().position(|(field, _)| field == member));
+        let Some(index) = index else {
+            self.emit_errors.push(format!("[LLVM host backend] struct `{}` has no field `{}`", name, member));
+            return "null".into();
+        };
+        let tmp = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = extractvalue {} {}, {}", tmp, agg_ty, value, index).unwrap();
+        tmp
     }
 }

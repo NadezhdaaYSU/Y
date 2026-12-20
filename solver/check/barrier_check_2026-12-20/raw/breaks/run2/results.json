@@ -1,0 +1,30 @@
+[
+ {
+  "id": "F9",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "follow: a typed parameter is not a buffer (its races are not refused)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_copy_of_a_typed_parameter_is_the_parameter"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "M2",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "message: the representative pair is the earliest write's",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "one_message_for_each_group_of_accesses_that_meet"
+  ],
+  "caught": true,
+  "seconds": 4.1
+ }
+]

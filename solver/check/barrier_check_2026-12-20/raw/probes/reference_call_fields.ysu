@@ -1,0 +1,19 @@
+struct Q { a: U32, b: U32 }
+struct P { lo: U32, q: Q }
+enum E { A, B, C }
+enum F { X(I32), Y }
+fn mkr(p: &P) -> &P { return p; }
+fn er(e: &E) -> &E { return e; }
+fn fr(f: &F) -> &F { return f; }
+fn main() -> I32 {
+    let p = P { lo: 9, q: Q { a: 5, b: 7 } };
+    let e = E::C;
+    let f = F::X(3);
+    let a: U32 = mkr(&p).lo;
+    let b: U32 = mkr(&p).q.b;
+    let c: I32 = er(&e).tag;
+    let d: I32 = fr(&f).tag;
+    let g: I64 = fr(&f).data.X._0;
+    print_int(a as I32); print_int(b as I32); print_int(c); print_int(d); print_int(g);
+    return 0;
+}

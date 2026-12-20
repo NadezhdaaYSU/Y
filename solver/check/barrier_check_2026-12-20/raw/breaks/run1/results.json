@@ -1,0 +1,656 @@
+[
+ {
+  "id": "F1",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "follow: a GlobalMemory parameter is not followed",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own",
+   "a_compound_assignment_is_a_write",
+   "a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not",
+   "a_global_memory_parameter_is_followed",
+   "a_write_in_a_match_arm_is_seen",
+   "each_storing_built_in_writes_its_first_argument",
+   "unreachable_statements_and_loop_variables_are_not_buffers"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "F2",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "follow: a SharedMemory parameter is not followed",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "shared_memory_parameters_and_allocations_are_followed"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "F3",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "follow: a SharedMemory::alloc result is not followed",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "cp_async_writes_its_destination",
+   "shared_memory_parameters_and_allocations_are_followed"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "F4",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "follow: a buffer declared with no value is not followed",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "F5",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "follow: an offset from a buffer is not the buffer",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_offset_from_a_handle_is_the_same_allocation"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "F6",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "follow: a buffer chosen by a branch is only the first path's",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own"
+  ],
+  "caught": true,
+  "seconds": 4.9
+ },
+ {
+  "id": "F8",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "follow: an address the check cannot name meets no buffer",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "branch_dependent_aliases_are_treated_as_may_alias"
+  ],
+  "caught": true,
+  "seconds": 4.7
+ },
+ {
+  "id": "F9",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "follow: a typed parameter is not a buffer (its races are not refused)",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 3.8
+ },
+ {
+  "id": "A1",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "access: a read and a write on one line are a pair",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_compound_assignment_is_a_write",
+   "a_read_and_write_on_one_line_are_not_a_hazard"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "A2",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "access: two writes are a pair",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "one_message_for_each_group_of_accesses_that_meet"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "A3",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "access: atomic_add is not a write",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "each_storing_built_in_writes_its_first_argument"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "A4",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "access: GlobalMemory::store_v4 and BlockTile::store are not writes",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "each_storing_built_in_writes_its_first_argument"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "A5",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "access: cp_async's destination is not a write",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "cp_async_writes_its_destination"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "A6",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "access: a compound assignment is a read only",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_compound_assignment_is_a_write"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "A7",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "access: a stored value is not read",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_read_inside_a_stored_value_is_seen",
+   "each_storing_built_in_writes_its_first_argument"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "A8",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "access: a match arm is not walked",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_write_in_a_match_arm_is_seen"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "C1",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "flow: a barrier orders nothing",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_barrier_after_reads_is_redundant_only_when_no_write_follows",
+   "a_barrier_on_one_side_of_a_branch_orders_only_that_side",
+   "a_barrier_separates_raw_shared_handle_accesses",
+   "a_global_memory_parameter_is_followed",
+   "a_loop_s_last_accesses_meet_the_next_pass",
+   "a_write_in_a_match_arm_is_seen",
+   "break_and_return_paths_are_followed",
+   "cp_async_writes_its_destination",
+   "shared_memory_parameters_and_allocations_are_followed",
+   "the_compiler_prints_the_warning_and_builds"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "C2",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "flow: a loop body is walked once (the old walk)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "a_loop_s_last_accesses_meet_the_next_pass",
+   "a_typed_race_around_a_loop_is_refused",
+   "the_compiler_prints_the_warning_and_builds"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "C3",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "flow: a break's state does not reach the loop's end",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "break_and_return_paths_are_followed"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "C4",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "flow: a return does not end its path",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "break_and_return_paths_are_followed",
+   "unreachable_statements_and_loop_variables_are_not_buffers"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "C5",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "flow: an if's `then` side is dropped at the join",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own",
+   "branch_dependent_aliases_are_treated_as_may_alias",
+   "break_and_return_paths_are_followed"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "C6",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "flow: an if's `else` side (or the path with no else) is dropped at the join",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_barrier_on_one_side_of_a_branch_orders_only_that_side",
+   "a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own",
+   "branch_dependent_aliases_are_treated_as_may_alias"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "C7",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "flow: a statement no path reaches is walked from an empty state",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "unreachable_statements_and_loop_variables_are_not_buffers"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "C8",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "flow: a for loop's variable does not hide a buffer of its name",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "unreachable_statements_and_loop_variables_are_not_buffers"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "R1",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "redundant: a barrier after reads is redundant even when a write follows (the old rule)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_barrier_after_reads_is_redundant_only_when_no_write_follows",
+   "a_global_memory_parameter_is_followed",
+   "a_loop_s_last_accesses_meet_the_next_pass",
+   "shared_memory_parameters_and_allocations_are_followed",
+   "the_compiler_prints_the_warning_and_builds"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "R2",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "redundant: a barrier after a write can be redundant",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_barrier_after_reads_is_redundant_only_when_no_write_follows"
+  ],
+  "caught": true,
+  "seconds": 3.8
+ },
+ {
+  "id": "R3",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "redundant: nothing ever crosses the ignored barrier",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_barrier_after_reads_is_redundant_only_when_no_write_follows",
+   "a_global_memory_parameter_is_followed",
+   "a_loop_s_last_accesses_meet_the_next_pass",
+   "shared_memory_parameters_and_allocations_are_followed",
+   "the_compiler_prints_the_warning_and_builds"
+  ],
+  "caught": true,
+  "seconds": 4.0
+ },
+ {
+  "id": "R4",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "redundant: no barrier has a write open at it",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_barrier_after_reads_is_redundant_only_when_no_write_follows"
+  ],
+  "caught": true,
+  "seconds": 4.1
+ },
+ {
+  "id": "M1",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "message: one message per pair, not per group",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "one_message_for_each_group_of_accesses_that_meet"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "M2",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "message: the representative pair is the earliest write's",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 4.3
+ },
+ {
+  "id": "M3",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "message: a global buffer's warning says shared memory",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_global_memory_parameter_is_followed"
+  ],
+  "caught": true,
+  "seconds": 4.2
+ },
+ {
+  "id": "M4",
+  "files": [
+   "src/type_checker/coherence.rs"
+  ],
+  "what": "message: a hazard warning is printed but not kept in the checker's warnings",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_barrier_after_reads_is_redundant_only_when_no_write_follows",
+   "a_barrier_on_one_side_of_a_branch_orders_only_that_side",
+   "a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own",
+   "a_compound_assignment_is_a_write",
+   "a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not",
+   "a_global_memory_parameter_is_followed",
+   "a_handle_reassigned_in_a_loop_is_treated_as_may_alias",
+   "a_loop_s_last_accesses_meet_the_next_pass",
+   "a_shadowing_let_ends_with_its_block",
+   "a_write_in_a_match_arm_is_seen",
+   "aliases_keep_the_shared_allocation_identity",
+   "an_in_place_update_is_warned_not_refused",
+   "an_offset_from_a_handle_is_the_same_allocation",
+   "branch_dependent_aliases_are_treated_as_may_alias",
+   "break_and_return_paths_are_followed",
+   "cp_async_writes_its_destination",
+   "each_storing_built_in_writes_its_first_argument",
+   "one_message_for_each_group_of_accesses_that_meet",
+   "raw_shared_handle_race_is_a_warning_naming_both_lines",
+   "shared_memory_parameters_and_allocations_are_followed",
+   "unreachable_statements_and_loop_variables_are_not_buffers"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "L1",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: e.tag of a payload-less enum variable is a getelementptr into %E again",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_enum_tag_and_a_literal_field_have_their_types_in_an_operation",
+   "fields_of_values_and_enum_tags_run_natively_and_under_the_jit"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "L2",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: the tag of a payload-less enum value is an extractvalue of an i32",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "fields_of_values_and_enum_tags_run_natively_and_under_the_jit"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "L3",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a call returning a payload-less enum is not a value with a tag",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "fields_of_values_and_enum_tags_run_natively_and_under_the_jit"
+  ],
+  "caught": true,
+  "seconds": 3.6
+ },
+ {
+  "id": "L4",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a field of a value is addressed again",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_enum_tag_and_a_literal_field_have_their_types_in_an_operation",
+   "fields_of_values_and_enum_tags_run_natively_and_under_the_jit"
+  ],
+  "caught": true,
+  "seconds": 3.8
+ },
+ {
+  "id": "L5",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a struct value's field is read at the index before",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "fields_of_values_and_enum_tags_run_natively_and_under_the_jit"
+  ],
+  "caught": true,
+  "seconds": 3.8
+ },
+ {
+  "id": "L6",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a payload enum value's tag is read from its payload",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "fields_of_values_and_enum_tags_run_natively_and_under_the_jit"
+  ],
+  "caught": true,
+  "seconds": 3.8
+ },
+ {
+  "id": "L7",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a call returning a reference is loaded once more again",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "fields_of_values_and_enum_tags_run_natively_and_under_the_jit"
+  ],
+  "caught": true,
+  "seconds": 3.8
+ },
+ {
+  "id": "L8",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a call returning a reference is read with extractvalue",
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 3.9
+ },
+ {
+  "id": "L9",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a payload read from a value is not refused (clang refuses its IR)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "a_payload_read_from_a_value_is_refused_by_name_and_its_let_twin_runs"
+  ],
+  "caught": true,
+  "seconds": 3.9
+ },
+ {
+  "id": "L10",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a struct literal has no struct type",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_enum_tag_and_a_literal_field_have_their_types_in_an_operation",
+   "fields_of_values_and_enum_tags_run_natively_and_under_the_jit"
+  ],
+  "caught": true,
+  "seconds": 3.7
+ },
+ {
+  "id": "L11",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a payload read through a call returning a reference is not seen as one",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "fields_of_values_and_enum_tags_run_natively_and_under_the_jit"
+  ],
+  "caught": true,
+  "seconds": 3.8
+ }
+]

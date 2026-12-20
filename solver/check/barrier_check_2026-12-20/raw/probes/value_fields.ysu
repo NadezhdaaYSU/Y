@@ -1,0 +1,21 @@
+enum E { A, B, C }
+enum F { X(I32), Y }
+struct Q { a: U32, b: U32 }
+struct P { lo: U32, q: Q }
+fn mkq() -> P { return P { lo: 1, q: Q { a: 5, b: 7 } }; }
+fn mkf() -> F { return F::Y; }
+fn mke() -> E { return E::C; }
+fn tag_of(e: &E) -> I32 { return e.tag; }
+fn main() -> I32 {
+    let e = E::C;
+    let f = F::X(3);
+    let a: I32 = e.tag;
+    let b: I32 = f.tag;
+    let c: I32 = tag_of(&e);
+    let d: U32 = P { lo: 1, q: Q { a: 5, b: 7 } }.q.b;
+    let g: U32 = mkq().q.a;
+    let h: I32 = mkf().tag;
+    let i: I32 = mke().tag;
+    print_int(a); print_int(b); print_int(c); print_int(d as I32); print_int(g as I32); print_int(h); print_int(i);
+    return 0;
+}

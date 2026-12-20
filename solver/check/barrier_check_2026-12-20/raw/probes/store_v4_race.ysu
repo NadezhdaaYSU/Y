@@ -1,0 +1,6 @@
+kernel k(X: GlobalMemory<F32>) {
+    let t: I32 = thread_idx_x();
+    let v: F32 = X[63 - t];
+    store_v4(X[t], v, v, v, v);
+}
+fn main() {}

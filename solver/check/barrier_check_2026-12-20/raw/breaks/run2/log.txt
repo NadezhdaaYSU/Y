@@ -1,0 +1,36 @@
+
+=== F9: follow: a typed parameter is not a buffer (its races are not refused)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 3.6 s]
+     Running tests/barrier_check_follows_buffers.rs
+test a_copy_of_a_typed_parameter_is_the_parameter ... FAILED
+thread 'a_copy_of_a_typed_parameter_is_the_parameter' panicked at tests/barrier_check_follows_buffers.rs:386:5:
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> F9: CAUGHT built=True ['a_copy_of_a_typed_parameter_is_the_parameter']
+
+=== M2: message: the representative pair is the earliest write's
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test barrier_check_follows_buffers --test shared_memory_coherence --test shared_memory_surface --test llvm_fields_of_values --test checker_types_operations_by_the_rule  [101, 4.1 s]
+     Running tests/barrier_check_follows_buffers.rs
+test one_message_for_each_group_of_accesses_that_meet ... FAILED
+thread 'one_message_for_each_group_of_accesses_that_meet' panicked at tests/barrier_check_follows_buffers.rs:617:5:
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+error: test failed, to rerun pass `--test barrier_check_follows_buffers`
+     Running tests/checker_types_operations_by_the_rule.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+     Running tests/llvm_fields_of_values.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/shared_memory_coherence.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/shared_memory_surface.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: 1 target failed:
+--> M2: CAUGHT built=True ['one_message_for_each_group_of_accesses_that_meet']

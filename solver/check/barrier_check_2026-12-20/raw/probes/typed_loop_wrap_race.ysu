@@ -1,0 +1,12 @@
+kernel k(X: ptr) {
+    let t: I32 = thread_idx_x();
+    let mut i: I32 = 0;
+    @invariant(i >= 0)
+    while i < 4 {
+        let v: U32 = load(X, t);
+        barrier_sync();
+        store(X, 63 - t, v);
+        i = i + 1;
+    }
+}
+fn main() {}
