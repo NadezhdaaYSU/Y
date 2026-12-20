@@ -1,0 +1,13 @@
+file,group,expected,answer,exit,wall_s,verdict,stderr
+non-incremental/QF_BV/2018-Goel-hwbench/QF_BV_needham.4.prop3_cc_ref_max.smt2,other,unsat,,2,0.34,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/2018-Mann/fifo_data_integrity_w8d8b10.smt2,other,unsat,,2,0.32,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/2019-Wolf-fmbench/2018E/picorv32-check-unrolled-nomem.smt2,other,unsat,,2,0.33,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1238.smt2,other,unsat,,2,0.33,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/20190429-UltimateAutomizerSvcomp2019/byte_add_1_true-unreach-call_true-no-overflow_true-termination.i_7.smt2,other,unsat,,2,0.28,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_2175.smt2,other,unsat,,2,0.27,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g55.smt2,other,sat,,2,0.47,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i21.9d4f4797.smt2,other,sat,,2,0.47,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/Composition/simple_bit8_na1_nr1_twocond.smt2,other,sat,,2,0.28,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/RWS/Example_9.txt.smt2,other,sat,,2,0.28,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/Sage2/bench_5889.smt2,other,unsat,,2,0.29,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release
+non-incremental/QF_BV/asp/GraphColouring/graph-colouring-nodes=125-density=0.1-instance=9.smt2,other,sat,,2,0.30,ERROR,NamingFeltTooHard needs bash 5.1 or newer; this is bash 4.4.20(1)-release

@@ -1,0 +1,9 @@
+NamingFeltTooHard, built by solver/package.sh
+sources: commit 4dbf7d422449, tracked sources 79d232473e42ca3c
+image: Ubuntu 26.04.1 LTS, built from the digest in solver/package/Dockerfile
+glibc: ldd (Ubuntu GLIBC 2.43-2ubuntu2.7) 2.43
+clang: Ubuntu clang version 21.1.8 (6ubuntu1)
+rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
+Y compiler SHA-256: 1a42c2fda015d360f5d1bb5ad0d8d2cf3f924ed5e1730dfae52d9975b869898a
+flags: --static --portable -O2
+command: bin/NamingFeltTooHard BENCHMARK.smt2

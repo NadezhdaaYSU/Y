@@ -1,0 +1,7 @@
+test every_generated_path_is_ignored ... ok
+test no_tracked_file_is_ignored ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test every_generated_path_is_ignored ... ok
+test no_tracked_file_is_ignored ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2026-12-20 03:27:21

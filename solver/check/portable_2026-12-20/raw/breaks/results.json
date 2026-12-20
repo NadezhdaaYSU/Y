@@ -1,0 +1,394 @@
+[
+ {
+  "id": "X1",
+  "kind": "cargo",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "x11: no program counts as calling the GUI surface",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "only_a_program_that_draws_links_libx11",
+   "static_refuses_what_it_cannot_link"
+  ],
+  "caught": true,
+  "seconds": 6.6
+ },
+ {
+  "id": "X2",
+  "kind": "cargo",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "x11: a program that draws nothing is linked -lX11 (as before)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "only_a_program_that_draws_links_libx11",
+   "static_executables_need_no_shared_library"
+  ],
+  "caught": true,
+  "seconds": 4.4
+ },
+ {
+  "id": "X3",
+  "kind": "cargo",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "x11: a program that draws nothing gets the real GUI surface without libX11",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "only_a_program_that_draws_links_libx11",
+   "static_executables_need_no_shared_library",
+   "the_bare_invocation_still_works"
+  ],
+  "caught": true,
+  "seconds": 4.3
+ },
+ {
+  "id": "X4",
+  "kind": "cargo",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "x11: get_recording_state is left off the GUI list",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "only_a_program_that_draws_links_libx11",
+   "static_refuses_what_it_cannot_link",
+   "the_gui_list_is_the_headers_gui_surface"
+  ],
+  "caught": true,
+  "seconds": 7.0
+ },
+ {
+  "id": "S1",
+  "kind": "cargo",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "static: -static is not passed to clang",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "static_executables_need_no_shared_library"
+  ],
+  "caught": true,
+  "seconds": 4.1
+ },
+ {
+  "id": "S2",
+  "kind": "cargo",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "static: a program calling the GUI surface is not refused (it falls back to the stubs)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "static_refuses_what_it_cannot_link"
+  ],
+  "caught": true,
+  "seconds": 6.2
+ },
+ {
+  "id": "S3",
+  "kind": "cargo",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "static: accepted beside backends that write no executable",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "static_refuses_what_it_cannot_link"
+  ],
+  "caught": true,
+  "seconds": 6.2
+ },
+ {
+  "id": "S4",
+  "kind": "cargo",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "static: --jit does not refuse it",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "cli_refuses_wrong_entry_abi_and_conflicting_flags",
+   "static_refuses_what_it_cannot_link"
+  ],
+  "caught": true,
+  "seconds": 6.3
+ },
+ {
+  "id": "S5",
+  "kind": "cargo",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "static: not a known option",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "every_real_flag_still_compiles",
+   "static_executables_need_no_shared_library",
+   "static_refuses_what_it_cannot_link"
+  ],
+  "caught": true,
+  "seconds": 3.5
+ },
+ {
+  "id": "P1",
+  "kind": "cargo",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "portable: the exact GEMM asks this machine for VNNI again",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "portable_modules_ask_for_no_cpu_feature"
+  ],
+  "caught": true,
+  "seconds": 6.7
+ },
+ {
+  "id": "P2",
+  "kind": "cargo",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "portable: the target's AVX-512 is set after the bodies (the fast path is lost everywhere)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "portable_modules_ask_for_no_cpu_feature"
+  ],
+  "caught": true,
+  "seconds": 6.9
+ },
+ {
+  "id": "P3",
+  "kind": "cargo",
+  "files": [
+   "src/main.rs"
+  ],
+  "what": "portable: --portable leaves AVX-512 on",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "portable_modules_ask_for_no_cpu_feature"
+  ],
+  "caught": true,
+  "seconds": 6.7
+ },
+ {
+  "id": "K1",
+  "kind": "package",
+  "files": [
+   "solver/package/build.sh"
+  ],
+  "what": "package: the solver is built for this machine's CPU",
+  "built": true,
+  "exit": 1,
+  "failed": [
+   "CHECK FAILED: AVX outside glibc's CPU-dispatched functions"
+  ],
+  "caught": true,
+  "seconds": 24.6
+ },
+ {
+  "id": "K2",
+  "kind": "package",
+  "files": [
+   "solver/package/build.sh"
+  ],
+  "what": "package: the solver is linked dynamically",
+  "built": true,
+  "exit": 1,
+  "failed": [
+   "CHECK FAILED: bvblast has a dynamic section",
+   "CHECK FAILED: bvblast has a program interpreter",
+   "CHECK FAILED: cdcl has a dynamic section",
+   "CHECK FAILED: cdcl has a program interpreter",
+   "CHECK FAILED: lrat_check has a dynamic section",
+   "CHECK FAILED: lrat_check has a program interpreter"
+  ],
+  "caught": true,
+  "seconds": 6.8
+ },
+ {
+  "id": "K3",
+  "kind": "scan",
+  "files": [
+   "solver/package/avx_scan.py"
+  ],
+  "what": "scan: AVX outside glibc's dispatched copies is listed but not failed",
+  "built": true,
+  "exit": 0,
+  "failed": [
+   "scan exit 0"
+  ],
+  "caught": true,
+  "seconds": 0.0
+ },
+ {
+  "id": "K4",
+  "kind": "scan",
+  "files": [
+   "solver/package/avx_scan.py"
+  ],
+  "what": "scan: every function counts as one of glibc's dispatched copies",
+  "built": true,
+  "exit": 0,
+  "failed": [
+   "scan exit 0"
+  ],
+  "caught": true,
+  "seconds": 0.0
+ },
+ {
+  "id": "F1",
+  "kind": "portfolio",
+  "files": [
+   "solver/portfolio.sh"
+  ],
+  "what": "proofs: off is ignored, every copy writes its proof",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_portfolio_answers_with_the_winners_own_files",
+   "the_portfolio_takes_the_first_answer_and_stops_the_rest"
+  ],
+  "caught": true,
+  "seconds": 13.0
+ },
+ {
+  "id": "F2",
+  "kind": "portfolio",
+  "files": [
+   "solver/portfolio.sh"
+  ],
+  "what": "proofs: the raw copy keeps its proof when proofs are off",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_portfolio_takes_the_first_answer_and_stops_the_rest"
+  ],
+  "caught": true,
+  "seconds": 13.0
+ },
+ {
+  "id": "F3",
+  "kind": "portfolio",
+  "files": [
+   "solver/portfolio.sh"
+  ],
+  "what": "proofs: winner.txt names a proof file that was never written",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_portfolio_answers_with_the_winners_own_files",
+   "the_portfolio_takes_the_first_answer_and_stops_the_rest"
+  ],
+  "caught": true,
+  "seconds": 13.0
+ },
+ {
+  "id": "F4",
+  "kind": "portfolio",
+  "files": [
+   "solver/portfolio.sh"
+  ],
+  "what": "proofs: an unknown value counts as on",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_portfolio_takes_the_first_answer_and_stops_the_rest"
+  ],
+  "caught": true,
+  "seconds": 12.9
+ },
+ {
+  "id": "F5",
+  "kind": "portfolio",
+  "files": [
+   "solver/portfolio.sh"
+  ],
+  "what": "proofs: off by default",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_portfolio_answers_with_the_winners_own_files",
+   "the_portfolio_takes_the_first_answer_and_stops_the_rest"
+  ],
+  "caught": true,
+  "seconds": 5.4
+ },
+ {
+  "id": "F6",
+  "kind": "portfolio",
+  "files": [
+   "solver/package/NamingFeltTooHard"
+  ],
+  "what": "command: proofs left on",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_portfolio_takes_the_first_answer_and_stops_the_rest"
+  ],
+  "caught": true,
+  "seconds": 13.0
+ },
+ {
+  "id": "F7",
+  "kind": "portfolio",
+  "files": [
+   "solver/package/NamingFeltTooHard"
+  ],
+  "what": "command: the temporary folder is left behind",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_portfolio_takes_the_first_answer_and_stops_the_rest"
+  ],
+  "caught": true,
+  "seconds": 13.0
+ },
+ {
+  "id": "F8",
+  "kind": "portfolio",
+  "files": [
+   "solver/package/NamingFeltTooHard"
+  ],
+  "what": "command: exits with the portfolio's code instead of 0",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_portfolio_takes_the_first_answer_and_stops_the_rest"
+  ],
+  "caught": true,
+  "seconds": 13.0
+ },
+ {
+  "id": "F9",
+  "kind": "portfolio",
+  "files": [
+   "solver/package/NamingFeltTooHard"
+  ],
+  "what": "command: a missing cdcl is not noticed (the answer is unknown, not an error)",
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_portfolio_takes_the_first_answer_and_stops_the_rest"
+  ],
+  "caught": true,
+  "seconds": 13.4
+ }
+]

@@ -1,0 +1,310 @@
+
+=== X1: x11: no program counts as calling the GUI surface
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 6.6 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test static_refuses_what_it_cannot_link ... FAILED
+test only_a_program_that_draws_links_libx11 ... FAILED
+thread 'static_refuses_what_it_cannot_link' (1863217) panicked at tests/portable_binaries.rs:227:5:
+thread 'only_a_program_that_draws_links_libx11' (1863214) panicked at tests/portable_binaries.rs:174:9:
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.24s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+error: 1 target failed:
+--> X1: CAUGHT built=True ['only_a_program_that_draws_links_libx11', 'static_refuses_what_it_cannot_link']
+
+=== X2: x11: a program that draws nothing is linked -lX11 (as before)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 4.3 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test static_executables_need_no_shared_library ... FAILED
+test only_a_program_that_draws_links_libx11 ... FAILED
+thread 'static_executables_need_no_shared_library' (1866290) panicked at tests/portable_binaries.rs:191:5:
+thread 'only_a_program_that_draws_links_libx11' (1866288) panicked at tests/portable_binaries.rs:161:5:
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+error: 1 target failed:
+--> X2: CAUGHT built=True ['only_a_program_that_draws_links_libx11', 'static_executables_need_no_shared_library']
+
+=== X3: x11: a program that draws nothing gets the real GUI surface without libX11
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 4.3 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test only_a_program_that_draws_links_libx11 ... FAILED
+test static_executables_need_no_shared_library ... FAILED
+thread 'only_a_program_that_draws_links_libx11' (1868882) panicked at tests/portable_binaries.rs:158:5:
+thread 'static_executables_need_no_shared_library' (1868884) panicked at tests/portable_binaries.rs:191:5:
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test the_bare_invocation_still_works ... FAILED
+thread 'the_bare_invocation_still_works' (1869283) panicked at tests/unknown_flags_are_rejected.rs:114:5:
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+error: test failed, to rerun pass `--test unknown_flags_are_rejected`
+error: 2 targets failed:
+--> X3: CAUGHT built=True ['only_a_program_that_draws_links_libx11', 'static_executables_need_no_shared_library', 'the_bare_invocation_still_works']
+
+=== X4: x11: get_recording_state is left off the GUI list
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 7.0 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test the_gui_list_is_the_headers_gui_surface ... FAILED
+test static_refuses_what_it_cannot_link ... FAILED
+test only_a_program_that_draws_links_libx11 ... FAILED
+thread 'the_gui_list_is_the_headers_gui_surface' (1870654) panicked at tests/portable_binaries.rs:146:5:
+thread 'static_refuses_what_it_cannot_link' (1870653) panicked at tests/portable_binaries.rs:227:5:
+thread 'only_a_program_that_draws_links_libx11' (1870650) panicked at tests/portable_binaries.rs:174:9:
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.36s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+error: 1 target failed:
+--> X4: CAUGHT built=True ['only_a_program_that_draws_links_libx11', 'static_refuses_what_it_cannot_link', 'the_gui_list_is_the_headers_gui_surface']
+
+=== S1: static: -static is not passed to clang
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 4.1 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test static_executables_need_no_shared_library ... FAILED
+thread 'static_executables_need_no_shared_library' (1873006) panicked at tests/portable_binaries.rs:193:5:
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+error: 1 target failed:
+--> S1: CAUGHT built=True ['static_executables_need_no_shared_library']
+
+=== S2: static: a program calling the GUI surface is not refused (it falls back to the stubs)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 6.2 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test static_refuses_what_it_cannot_link ... FAILED
+thread 'static_refuses_what_it_cannot_link' (1875607) panicked at tests/portable_binaries.rs:227:5:
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.23s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+error: 1 target failed:
+--> S2: CAUGHT built=True ['static_refuses_what_it_cannot_link']
+
+=== S3: static: accepted beside backends that write no executable
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 6.2 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test static_refuses_what_it_cannot_link ... FAILED
+thread 'static_refuses_what_it_cannot_link' (1879450) panicked at tests/portable_binaries.rs:235:9:
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.22s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+error: 1 target failed:
+--> S3: CAUGHT built=True ['static_refuses_what_it_cannot_link']
+
+=== S4: static: --jit does not refuse it
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 6.3 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test cli_refuses_wrong_entry_abi_and_conflicting_flags ... FAILED
+thread 'cli_refuses_wrong_entry_abi_and_conflicting_flags' (1881734) panicked at tests/cpu_jit_cli.rs:81:9:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+error: test failed, to rerun pass `--test cpu_jit_cli`
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test static_refuses_what_it_cannot_link ... FAILED
+thread 'static_refuses_what_it_cannot_link' (1881752) panicked at tests/portable_binaries.rs:239:5:
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.31s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+error: 2 targets failed:
+--> S4: CAUGHT built=True ['cli_refuses_wrong_entry_abi_and_conflicting_flags', 'static_refuses_what_it_cannot_link']
+
+=== S5: static: not a known option
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 3.5 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test static_refuses_what_it_cannot_link ... FAILED
+test static_executables_need_no_shared_library ... FAILED
+thread 'static_refuses_what_it_cannot_link' (1884990) panicked at tests/portable_binaries.rs:228:5:
+thread 'static_executables_need_no_shared_library' (1884989) panicked at tests/portable_binaries.rs:191:5:
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.60s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test every_real_flag_still_compiles ... FAILED
+thread 'every_real_flag_still_compiles' (1885770) panicked at tests/unknown_flags_are_rejected.rs:101:9:
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+error: test failed, to rerun pass `--test unknown_flags_are_rejected`
+error: 2 targets failed:
+--> S5: CAUGHT built=True ['every_real_flag_still_compiles', 'static_executables_need_no_shared_library', 'static_refuses_what_it_cannot_link']
+
+=== P1: portable: the exact GEMM asks this machine for VNNI again
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 6.7 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test portable_modules_ask_for_no_cpu_feature ... FAILED
+thread 'portable_modules_ask_for_no_cpu_feature' (1887238) panicked at tests/portable_binaries.rs:294:5:
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.25s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+error: 1 target failed:
+--> P1: CAUGHT built=True ['portable_modules_ask_for_no_cpu_feature']
+
+=== P2: portable: the target's AVX-512 is set after the bodies (the fast path is lost everywhere)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 6.9 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test portable_modules_ask_for_no_cpu_feature ... FAILED
+thread 'portable_modules_ask_for_no_cpu_feature' (1889938) panicked at tests/portable_binaries.rs:315:9:
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.48s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+error: 1 target failed:
+--> P2: CAUGHT built=True ['portable_modules_ask_for_no_cpu_feature']
+
+=== P3: portable: --portable leaves AVX-512 on
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --no-fail-fast --test portable_binaries --test unknown_flags_are_rejected --test cpu_jit_cli  [101, 6.7 s]
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+test portable_modules_ask_for_no_cpu_feature ... FAILED
+thread 'portable_modules_ask_for_no_cpu_feature' (1892256) panicked at tests/portable_binaries.rs:293:5:
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.18s
+error: test failed, to rerun pass `--test portable_binaries`
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+error: 1 target failed:
+--> P3: CAUGHT built=True ['portable_modules_ask_for_no_cpu_feature']
+
+=== K1: package: the solver is built for this machine's CPU
+$ bash solver/package.sh OUT_DIR/brk_pkg_672d1v5x  [1, 24.6 s]
+bvblast: 168280 instructions; AVX in 69 glibc CPU-dispatched functions (4635 instructions), in 2 other functions
+  OTHER set_form: 41
+  OTHER ysu_main: 187
+cdcl: 148775 instructions; AVX in 69 glibc CPU-dispatched functions (4635 instructions), in 3 other functions
+  OTHER heap_down: 6
+  OTHER heap_up: 2
+  OTHER ysu_main: 451
+lrat_check: 140313 instructions; AVX in 69 glibc CPU-dispatched functions (4635 instructions), in 2 other functions
+  OTHER check: 48
+  OTHER ysu_main: 7
+CHECK FAILED: AVX outside glibc's CPU-dispatched functions
+--> K1: CAUGHT built=True ["CHECK FAILED: AVX outside glibc's CPU-dispatched functions"]
+
+=== K2: package: the solver is linked dynamically
+$ bash solver/package.sh OUT_DIR/brk_pkg_reihpquj  [1, 6.8 s]
+CHECK FAILED: bvblast has a program interpreter
+CHECK FAILED: bvblast has a dynamic section
+CHECK FAILED: cdcl has a program interpreter
+CHECK FAILED: cdcl has a dynamic section
+CHECK FAILED: lrat_check has a program interpreter
+CHECK FAILED: lrat_check has a dynamic section
+bvblast: 31164 instructions; AVX in 0 glibc CPU-dispatched functions (0 instructions), in 0 other functions
+cdcl: 11673 instructions; AVX in 0 glibc CPU-dispatched functions (0 instructions), in 0 other functions
+lrat_check: 3576 instructions; AVX in 0 glibc CPU-dispatched functions (0 instructions), in 0 other functions
+--> K2: CAUGHT built=True ['CHECK FAILED: bvblast has a dynamic section', 'CHECK FAILED: bvblast has a program interpreter', 'CHECK FAILED: cdcl has a dynamic section', 'CHECK FAILED: cdcl has a program interpreter', 'CHECK FAILED: lrat_check has a dynamic section', 'CHECK FAILED: lrat_check has a program interpreter']
+
+=== K3: scan: AVX outside glibc's dispatched copies is listed but not failed
+$ python3 -I solver/package/avx_scan.py KNOWN_AVX_BINARY  [0, 0.0 s]
+KNOWN_AVX_BINARY: 12727 instructions; AVX in 0 glibc CPU-dispatched functions (0 instructions), in 3 other functions
+  OTHER heap_down: 6
+  OTHER heap_up: 2
+  OTHER ysu_main: 577
+
+--> K3: CAUGHT built=True ['scan exit 0']
+
+=== K4: scan: every function counts as one of glibc's dispatched copies
+$ python3 -I solver/package/avx_scan.py KNOWN_AVX_BINARY  [0, 0.0 s]
+KNOWN_AVX_BINARY: 12727 instructions; AVX in 3 glibc CPU-dispatched functions (585 instructions), in 0 other functions
+
+--> K4: CAUGHT built=True ['scan exit 0']
+
+=== F1: proofs: off is ignored, every copy writes its proof
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --test cdcl portfolio  [101, 13.0 s]
+test the_portfolio_answers_with_the_winners_own_files ... FAILED
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+thread 'the_portfolio_answers_with_the_winners_own_files' (1926352) panicked at tests/cdcl.rs:1090:13:
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (1926353) panicked at tests/cdcl.rs:1251:9:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 14 filtered out; finished in 12.85s
+error: test failed, to rerun pass `--test cdcl`
+--> F1: CAUGHT built=True ['the_portfolio_answers_with_the_winners_own_files', 'the_portfolio_takes_the_first_answer_and_stops_the_rest']
+
+=== F2: proofs: the raw copy keeps its proof when proofs are off
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --test cdcl portfolio  [101, 13.0 s]
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (1927815) panicked at tests/cdcl.rs:1251:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 12.86s
+error: test failed, to rerun pass `--test cdcl`
+--> F2: CAUGHT built=True ['the_portfolio_takes_the_first_answer_and_stops_the_rest']
+
+=== F3: proofs: winner.txt names a proof file that was never written
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --test cdcl portfolio  [101, 13.0 s]
+test the_portfolio_answers_with_the_winners_own_files ... FAILED
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+thread 'the_portfolio_answers_with_the_winners_own_files' (1929507) panicked at tests/cdcl.rs:1077:9:
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (1929508) panicked at tests/cdcl.rs:1245:5:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 14 filtered out; finished in 12.89s
+error: test failed, to rerun pass `--test cdcl`
+--> F3: CAUGHT built=True ['the_portfolio_answers_with_the_winners_own_files', 'the_portfolio_takes_the_first_answer_and_stops_the_rest']
+
+=== F4: proofs: an unknown value counts as on
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --test cdcl portfolio  [101, 12.9 s]
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (1930976) panicked at tests/cdcl.rs:1260:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 12.84s
+error: test failed, to rerun pass `--test cdcl`
+--> F4: CAUGHT built=True ['the_portfolio_takes_the_first_answer_and_stops_the_rest']
+
+=== F5: proofs: off by default
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --test cdcl portfolio  [101, 5.4 s]
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+test the_portfolio_answers_with_the_winners_own_files ... FAILED
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (1932481) panicked at tests/cdcl.rs:1172:5:
+thread 'the_portfolio_answers_with_the_winners_own_files' (1932480) panicked at tests/cdcl.rs:879:13:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 14 filtered out; finished in 5.24s
+error: test failed, to rerun pass `--test cdcl`
+--> F5: CAUGHT built=True ['the_portfolio_answers_with_the_winners_own_files', 'the_portfolio_takes_the_first_answer_and_stops_the_rest']
+
+=== F6: command: proofs left on
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --test cdcl portfolio  [101, 13.0 s]
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (1933672) panicked at tests/cdcl.rs:1289:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 12.89s
+error: test failed, to rerun pass `--test cdcl`
+--> F6: CAUGHT built=True ['the_portfolio_takes_the_first_answer_and_stops_the_rest']
+
+=== F7: command: the temporary folder is left behind
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --test cdcl portfolio  [101, 13.0 s]
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (1935156) panicked at tests/cdcl.rs:1291:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 12.85s
+error: test failed, to rerun pass `--test cdcl`
+--> F7: CAUGHT built=True ['the_portfolio_takes_the_first_answer_and_stops_the_rest']
+
+=== F8: command: exits with the portfolio's code instead of 0
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --test cdcl portfolio  [101, 13.0 s]
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (1936658) panicked at tests/cdcl.rs:1287:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 12.89s
+error: test failed, to rerun pass `--test cdcl`
+--> F8: CAUGHT built=True ['the_portfolio_takes_the_first_answer_and_stops_the_rest']
+
+=== F9: command: a missing cdcl is not noticed (the answer is unknown, not an error)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --test cdcl portfolio  [101, 13.4 s]
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (1938150) panicked at tests/cdcl.rs:1297:5:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 13.24s
+error: test failed, to rerun pass `--test cdcl`
+--> F9: CAUGHT built=True ['the_portfolio_takes_the_first_answer_and_stops_the_rest']

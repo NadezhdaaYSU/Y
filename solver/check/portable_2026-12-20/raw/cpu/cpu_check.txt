@@ -1,0 +1,65 @@
+native old unsat bvblast 0 
+native old unsat cdcl 20 s UNSATISFIABLE
+native old unsat lrat_check 0 s VERIFIED
+native old sat bvblast 0 
+native old sat cdcl 10 s SATISFIABLE
+native static_here unsat bvblast 0 
+native static_here unsat cdcl 20 s UNSATISFIABLE
+native static_here unsat lrat_check 0 s VERIFIED
+native static_here sat bvblast 0 
+native static_here sat cdcl 10 s SATISFIABLE
+native upload unsat bvblast 0 
+native upload unsat cdcl 20 s UNSATISFIABLE
+native upload unsat lrat_check 0 s VERIFIED
+native upload sat bvblast 0 
+native upload sat cdcl 10 s SATISFIABLE
+qemu64 old unsat bvblast 127 CPU ISA level is lower than required
+qemu64 old unsat cdcl 127 CPU ISA level is lower than required (cnf from upload)
+qemu64 old unsat lrat_check 127 CPU ISA level is lower than required (proof from upload)
+qemu64 old sat bvblast 127 CPU ISA level is lower than required
+qemu64 old sat cdcl 127 CPU ISA level is lower than required (cnf from upload)
+qemu64 old sat lrat_check 127 CPU ISA level is lower than required (proof from upload)
+qemu64 static_here unsat bvblast 132 killed by signal 4
+qemu64 static_here unsat cdcl 132 killed by signal 4 (cnf from upload)
+qemu64 static_here unsat lrat_check 132 killed by signal 4 (proof from upload)
+qemu64 static_here sat bvblast 132 killed by signal 4
+qemu64 static_here sat cdcl 132 killed by signal 4 (cnf from upload)
+qemu64 static_here sat lrat_check 132 killed by signal 4 (proof from upload)
+qemu64 upload unsat bvblast 0 
+qemu64 upload unsat cdcl 20 s UNSATISFIABLE
+qemu64 upload unsat lrat_check 0 s VERIFIED
+qemu64 upload sat bvblast 0 
+qemu64 upload sat cdcl 10 s SATISFIABLE
+Nehalem old unsat bvblast 127 CPU ISA level is lower than required
+Nehalem old unsat cdcl 127 CPU ISA level is lower than required (cnf from upload)
+Nehalem old unsat lrat_check 127 CPU ISA level is lower than required (proof from upload)
+Nehalem old sat bvblast 127 CPU ISA level is lower than required
+Nehalem old sat cdcl 127 CPU ISA level is lower than required (cnf from upload)
+Nehalem old sat lrat_check 127 CPU ISA level is lower than required (proof from upload)
+Nehalem static_here unsat bvblast 132 killed by signal 4
+Nehalem static_here unsat cdcl 132 killed by signal 4 (cnf from upload)
+Nehalem static_here unsat lrat_check 132 killed by signal 4 (proof from upload)
+Nehalem static_here sat bvblast 132 killed by signal 4
+Nehalem static_here sat cdcl 132 killed by signal 4 (cnf from upload)
+Nehalem static_here sat lrat_check 132 killed by signal 4 (proof from upload)
+Nehalem upload unsat bvblast 0 
+Nehalem upload unsat cdcl 20 s UNSATISFIABLE
+Nehalem upload unsat lrat_check 0 s VERIFIED
+Nehalem upload sat bvblast 0 
+Nehalem upload sat cdcl 10 s SATISFIABLE
+Skylake-Client old unsat bvblast 127 CPU ISA level is lower than required
+Skylake-Client old unsat cdcl 127 CPU ISA level is lower than required (cnf from upload)
+Skylake-Client old unsat lrat_check 127 CPU ISA level is lower than required (proof from upload)
+Skylake-Client old sat bvblast 127 CPU ISA level is lower than required
+Skylake-Client old sat cdcl 127 CPU ISA level is lower than required (cnf from upload)
+Skylake-Client old sat lrat_check 127 CPU ISA level is lower than required (proof from upload)
+Skylake-Client static_here unsat bvblast 132 killed by signal 4
+Skylake-Client static_here unsat cdcl 132 killed by signal 4 (cnf from upload)
+Skylake-Client static_here unsat lrat_check 132 killed by signal 4 (proof from upload)
+Skylake-Client static_here sat bvblast 132 killed by signal 4
+Skylake-Client static_here sat cdcl 10 s SATISFIABLE (cnf from upload)
+Skylake-Client upload unsat bvblast 0 
+Skylake-Client upload unsat cdcl 20 s UNSATISFIABLE
+Skylake-Client upload unsat lrat_check 0 s VERIFIED
+Skylake-Client upload sat bvblast 0 
+Skylake-Client upload sat cdcl 10 s SATISFIABLE

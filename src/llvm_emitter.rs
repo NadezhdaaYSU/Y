@@ -207,6 +207,37 @@ pub const RUNTIME_SYMBOLS: &[&str] = &[
     "yvec_push",
 ];
 
+/// The runtime symbols that come from the ShadowPlay GUI surface
+/// (`c_src/shadowplay_gui.h`), the only part of the runtime that needs libX11.
+///
+/// An executable links `-lX11` only when its module calls one of these
+/// (`LlvmEmitter::gui_calls`); every other program is linked with the runtime
+/// built `-DY_NO_X11`. Linking libX11 into every program made a Y binary fail
+/// to start on a machine without it ("libX11.so.6: cannot open shared object
+/// file"), the SMT-COMP solver among them, though nothing in it draws.
+/// `tests/portable_binaries.rs` checks this list against the header's stub
+/// branch, so a GUI function added there and not here fails a test.
+pub const GUI_SYMBOLS: &[&str] = &[
+    "cleanup_shadowplay_gui",
+    "get_broadcast_state",
+    "get_capture_failure_count",
+    "get_codec_state",
+    "get_file_format_state",
+    "get_indicator_state",
+    "get_instant_replay_state",
+    "get_microphone_index",
+    "get_microphone_name",
+    "get_quality_state",
+    "get_recording_state",
+    "get_replay_duration",
+    "get_replay_duration_idx",
+    "get_voice_recording_state",
+    "init_shadowplay_gui",
+    "is_overlay_visible",
+    "print_microphone_label",
+    "update_shadowplay_gui",
+];
+
 pub struct LlvmEmitter {
     pub output: String,
     /// String constants collected during emission, emitted at module scope
@@ -2345,6 +2376,40 @@ impl LlvmEmitter {
         None
     }
 
+    /// The GUI functions (`GUI_SYMBOLS`) the emitted module calls from the
+    /// runtime, sorted. Empty means the executable needs no libX11. Read after
+    /// `emit_program`.
+    pub fn gui_calls(&self) -> Vec<String> {
+        let mut calls: Vec<String> = self
+            .called_functions
+            .iter()
+            .filter(|f| GUI_SYMBOLS.contains(&f.as_str()) && !self.defined_functions.contains(f))
+            .cloned()
+            .collect();
+        calls.sort();
+        calls.dedup();
+        calls
+    }
+
+    /// `plan_exact_gemm` for the CPU the program will run on. `vpdpwssd` is an
+    /// AVX-512 VNNI instruction, and `plan_exact_gemm` asks this machine; under
+    /// `--portable` the program runs on another, so a target without AVX-512
+    /// (`host_avx512`, which `--portable` lowers) takes the scalar lowering,
+    /// which gives the same exact result. Before this, a `--portable` build on
+    /// a machine with VNNI still emitted 26 `vpdpwssd` for one GEMM and would
+    /// have faulted on any CPU without them.
+    fn exact_gemm_plan(&self, drift: &crate::cpu_gemm::DriftAccumulator) -> crate::cpu_gemm::ExactGemmPlan {
+        if !self.host_avx512 {
+            return crate::cpu_gemm::ExactGemmPlan::Unavailable(
+                "the target CPU has no AVX-512 (this machine lacks it, or --portable was given), \
+                 so `vpdpwssd` could fault where the program runs. The scalar lowering below is \
+                 still exact."
+                    .to_string(),
+            );
+        }
+        crate::cpu_gemm::plan_exact_gemm(drift)
+    }
+
     // ── Entry Point ─────────────────────────────────────────
 
     pub fn emit_program(
@@ -2720,6 +2785,11 @@ impl LlvmEmitter {
         if let Some(d) = &mut self.debug {
             d.register_types(prog, &self.structs);
         }
+
+        // The target's AVX-512, before the bodies: `exact_gemm_plan` reads it
+        // while they are emitted, and `emit_prelude`, which also sets it, runs
+        // after them.
+        self.host_avx512 = profile.has_avx512;
 
         // Phase 1: emit all function bodies into a temporary buffer,
         // collecting string constants along the way
@@ -5477,7 +5547,7 @@ nest as written"
                 return None;
             }
             if let Some(drift) = &shape.drift {
-                match crate::cpu_gemm::plan_exact_gemm(drift) {
+                match self.exact_gemm_plan(drift) {
                     crate::cpu_gemm::ExactGemmPlan::Vnni {
                         scheme,
                         operand_magnitude,
@@ -5555,7 +5625,7 @@ nest as written"
         // distinction between "cannot be exact" and "cannot be exact AND fast"
         // is written down.
         if let Some(drift) = &shape.drift {
-            match crate::cpu_gemm::plan_exact_gemm(drift) {
+            match self.exact_gemm_plan(drift) {
                 crate::cpu_gemm::ExactGemmPlan::Vnni {
                     scheme,
                     operand_magnitude,

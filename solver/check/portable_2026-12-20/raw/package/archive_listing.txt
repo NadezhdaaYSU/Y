@@ -1,0 +1,9 @@
+drwxr-xr-x 0/0               0 2026-01-01 03:00 NamingFeltTooHard/
+-rw-r--r-- 0/0             485 2026-01-01 03:00 NamingFeltTooHard/BUILD.txt
+-rw-r--r-- 0/0             481 2026-01-01 03:00 NamingFeltTooHard/SHA256
+drwxr-xr-x 0/0               0 2026-01-01 03:00 NamingFeltTooHard/bin/
+-rwxr-xr-x 0/0            1779 2026-01-01 03:00 NamingFeltTooHard/bin/NamingFeltTooHard
+-rwxr-xr-x 0/0         1028016 2026-01-01 03:00 NamingFeltTooHard/bin/bvblast
+-rwxr-xr-x 0/0          935584 2026-01-01 03:00 NamingFeltTooHard/bin/cdcl
+-rwxr-xr-x 0/0          894304 2026-01-01 03:00 NamingFeltTooHard/bin/lrat_check
+-rwxr-xr-x 0/0            4078 2026-01-01 03:00 NamingFeltTooHard/bin/portfolio.sh

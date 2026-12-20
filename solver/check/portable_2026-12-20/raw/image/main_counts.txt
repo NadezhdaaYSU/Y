@@ -1,0 +1,4 @@
+     big     ok 8
+noanswer   none 18
+noanswer     ok 2
+  sample     ok 292

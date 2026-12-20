@@ -1,0 +1,6 @@
+bench/unsat.smt2 = non-incremental/QF_BV/2018-Goel-hwbench/QF_BV_needham.4.prop3_cc_ref_max.smt2
+bench/sat.smt2 = non-incremental/QF_BV/float/newton.8.2.i.smt2
+builds/old = solver programs built on this machine by the compiler of 4dbf7d4, default flags (dynamic, target-cpu znver5)
+builds/static_here = built in the competition image by this change's compiler with --static -O2, without --portable
+upload = bin/ of the upload, NamingFeltTooHard.tar.gz 04861b14...
+qemu-x86_64 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20) on Ubuntu 24.04.5, glibc 2.39

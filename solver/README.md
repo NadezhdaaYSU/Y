@@ -311,7 +311,11 @@ the model read back through the winner's own map. Each copy but the first
 is held to 1,400,000 KB of address space, and a CNF over 100 MB gets the
 first copy alone. With no answer it exits with the first copy's exit code
 (137 when it was killed, as by running out of memory). NTFH_SETTINGS,
-NTFH_HELPER_KB and NTFH_SOLO_BYTES change these.
+NTFH_HELPER_KB and NTFH_SOLO_BYTES change these. NTFH_PROOFS=off sends
+each copy's proof to `/dev/null` (`winner.txt` then names `-` as the
+proof): the search is the same, but a long run no longer fills WORKDIR,
+where a proof can grow by gigabytes a minute. Proofs are on unless it
+says otherwise, and any value but `on`, `off` or nothing is refused.
 
 Measured on 513 problems (the 499 of the ties record and the 147 the full
 run missed) under the race's limits, 4 jobs at once, 4 cores each: one
@@ -329,6 +333,63 @@ that the losers (a raw copy's `bvblast -raw` too) are stopped, that only
 the first copy is unlimited, that failing copies do not end the race, the
 exit codes with no answer, the CNF size above which one copy runs alone,
 and the defaults. Record, breaks and scripts: `check/qf_bv_portfolio_2026-12-09/`.
+NTFH_PROOFS and the competition's command were added later and are tested
+in the same two tests (`check/portable_2026-12-20/`).
+
+## The SMT-COMP upload: `package.sh`
+
+```sh
+solver/package.sh OUT_DIR    # needs docker; writes OUT_DIR/NamingFeltTooHard.tar.gz
+```
+
+SMT-COMP runs each solver in its own image (Ubuntu 26.04, glibc 2.43), on
+machines whose CPUs may lack this machine's features (in 2026 a Xeon
+E3-1230 v5, which has no AVX-512), with no GPU and no display. The solver
+built here did not fit: all three programs needed libX11 and glibc 2.34,
+and used AVX-512 registers (`zmm`) in their own code. `package.sh` builds
+the Y compiler, then `bvblast`, `cdcl` and `lrat_check` with
+`--static --portable -O2`, inside that image (pinned by its digest in
+`package/Dockerfile`), and checks them before packing: no program
+interpreter and no shared library (readelf), no name of a GPU or X11
+library, and AVX only in glibc's CPU-dispatched copies of its string
+functions, which glibc picks only on a CPU that has it
+(`package/avx_scan.py`). It builds in that image because a static program
+carries the C library it was linked with, and this machine's (CachyOS,
+built for x86_64_v4) uses AVX-512 when the program starts. The archive
+holds `bin/` (the three programs, `portfolio.sh`, and `NamingFeltTooHard`,
+the command SMT-COMP runs), BUILD.txt (the sources' commit and hash, the
+image, glibc, clang, rustc and the Y compiler's SHA-256) and SHA256. Two
+builds gave the same bytes.
+
+`bin/NamingFeltTooHard BENCHMARK.smt2` prints `sat`, `unsat` or `unknown`
+and exits 0. It runs the portfolio in a new folder under `$TMPDIR` (or
+`/tmp`), removed at the end, with proofs off. In the competition that
+folder is in RAM and counts against the memory limit. On 13 problems that
+took 7 to 62 s, with proofs on it reached 0.4 to 5.2 GB on 11 of them (up
+to 84 MB a second, so a 20-minute run could fill the whole limit); with
+proofs off it held at most 74 MB (the CNFs and the copies' outputs), and
+every answer was the same. A bash older than 5.1 (the portfolio needs
+`wait -n -p`) or a missing program prints the reason on standard error,
+nothing on standard output, and exits 2.
+
+The archive was run as the competition runs it: in that image, with no
+network, a read-only file system and a 6 GB RAM disk at `/tmp`, 6 GB of
+memory and no swap, 4 cores, as user nobody. On 320 problems it gave 302
+right answers and no wrong answer or error; the other 18 got no answer in
+time (17 reached the limit; on 1, `bvblast` ran out of memory and the
+command printed `unknown`). On Ubuntu 24.04 the command answered 12 of 12.
+On AlmaLinux 8 (glibc 2.28, bash 4.4) the command refuses by name, and
+the programs called directly answered 12 of 12, as they did in busybox,
+which has no C library at all. Under QEMU, on emulated CPUs without
+AVX-512 (Skylake-Client, the competition's kind), without AVX (Nehalem)
+and with nothing past the first x86-64 (qemu64), the three programs gave
+the right answers and a proof that checked. On the same CPUs the old
+build was refused by the system loader ("CPU ISA level is lower than
+required"), and a static build without `--portable` stopped on an
+illegal instruction. Against this machine's own build (AVX-512,
+dynamically linked) on 12 problems, best of 3 rounds: the same conflict
+counts, `cdcl` 0.95 to 1.08 times the time (median 1.00), `bvblast` 1.00
+times in total. Record: `check/portable_2026-12-20/`.
 
 ## Speed against CaDiCaL
 

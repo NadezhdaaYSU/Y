@@ -9,6 +9,34 @@ Reviewed 2026-10-11 against every report in the archived backlog (kept locally, 
 most reproduced against the compiler built from the tree rather than read from
 source; each entry there now carries its status. What is still open:
 
+### Executables for other machines
+
+`--static`, `--portable` that covers every path, and libX11 only for a
+program that draws arrived on 2026-12-20 (manual, options table; record
+`solver/check/portable_2026-12-20/`). What is still open:
+
+- `--static` links the C library of the machine that links, so the program
+  runs only on CPUs that library was built for. CachyOS's glibc is built
+  for x86_64_v4 and writes AVX-512 registers in `_IO_init`; a static program
+  linked there faults at start-up on a CPU without AVX-512, `--portable` or
+  not. The compiler cannot see this; `solver/package.sh` builds the SMT-COMP
+  upload in the competition's own image and scans its instructions.
+- `@require` on a CPU feature asks this machine even under `--portable`
+  (`require.rs` reads the live CPU on purpose, and
+  `tests/require_is_enforced.rs` pins that), so `@require(avx512 >= 1)`
+  passes a `--portable` build on a machine with AVX-512. The build itself
+  emits no AVX-512.
+- The solver's `portfolio.sh` waits with `wait -n -p`, which needs bash 5.1;
+  `bin/NamingFeltTooHard` refuses an older bash by name (AlmaLinux 8 has
+  4.4). The SMT-COMP image has 5.3.
+- The SMT-COMP command runs the portfolio with proofs off
+  (`NTFH_PROOFS=off`), because a proof can grow by 84 MB a second in a
+  folder that counts against the memory limit. Its unsat answers there come
+  with no proof, so nothing checks them; a run with proofs on (the default
+  of `portfolio.sh`) still writes one for `lrat_check`.
+- `bvblast` has no memory bound of its own: on `brummayerbiere4/unconstrained09`
+  it used up 6 GB in under 5 s, and the command printed `unknown`.
+
 ### Integer arithmetic
 
 Every backend follows one rule for integer arithmetic and its stops since

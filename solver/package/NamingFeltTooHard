@@ -1,0 +1,40 @@
+#!/bin/bash
+# NamingFeltTooHard, the command SMT-COMP runs (single query track):
+#
+#     NamingFeltTooHard BENCHMARK.smt2
+#
+# Prints sat, unsat or unknown on standard output and exits 0. It works in a new temporary folder
+# (under $TMPDIR or /tmp), removed at the end; written files count against the memory limit there,
+# since the competition gives each run a writable layer in RAM. So proofs are off (NTFH_PROOFS=off):
+# the search is the same, but nothing is kept beyond the CNFs and the copies' outputs, where an
+# LRAT proof can grow by gigabytes a minute. The portfolio's exit code goes to
+# standard error. A problem with this installation (a bash older than 5.1, a missing program)
+# prints the reason on standard error, nothing on standard output, and exits 2: an error, not an
+# answer.
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+if [ $# -ne 1 ]; then
+    echo "usage: $0 BENCHMARK.smt2" >&2
+    exit 2
+fi
+# portfolio.sh waits with `wait -n -p`, which bash has from 5.1.
+if [ "${BASH_VERSINFO[0]}" -lt 5 ] || { [ "${BASH_VERSINFO[0]}" -eq 5 ] && [ "${BASH_VERSINFO[1]}" -lt 1 ]; }; then
+    echo "NamingFeltTooHard needs bash 5.1 or newer; this is bash $BASH_VERSION" >&2
+    exit 2
+fi
+for p in bvblast cdcl portfolio.sh; do
+    if [ ! -x "$here/$p" ]; then
+        echo "NamingFeltTooHard: $here/$p is missing or not executable" >&2
+        exit 2
+    fi
+done
+w=$(mktemp -d "${TMPDIR:-/tmp}/ntfh.XXXXXX") || { echo "NamingFeltTooHard: cannot make a temporary folder" >&2; exit 2; }
+trap 'rm -rf "$w"' EXIT
+answer=$(NTFH_BIN="$here" NTFH_PROOFS=off "$here/portfolio.sh" "$1" "$w")
+rc=$?
+echo "portfolio exit $rc" >&2
+case "$answer" in
+    sat|unsat|unknown) echo "$answer" ;;
+    *) echo "NamingFeltTooHard: the portfolio printed '$answer'" >&2; exit 2 ;;
+esac
+exit 0

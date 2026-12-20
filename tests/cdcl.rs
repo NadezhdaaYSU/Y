@@ -1014,7 +1014,9 @@ fn values_through_map(out: &str, map: &Path, nv: usize) -> std::collections::Has
 /// copy has a CNF and a map of its own (bvblast -raw), so a proof or a model
 /// paired with the other copies' files would fail here. Helpers limited to
 /// 1,000 KB of address space cannot run at all, and the main copy, never
-/// limited, must still answer.
+/// limited, must still answer. With NTFH_PROOFS=off (the competition's
+/// command) the answers must be the same, the model still read back through
+/// the winner's map, and no proof written anywhere.
 #[test]
 fn the_portfolio_answers_with_the_winners_own_files() {
     let bin = portfolio_bin();
@@ -1068,6 +1070,26 @@ fn the_portfolio_answers_with_the_winners_own_files() {
             }
         }
     }
+    for (k, problem) in [&sat, &unsat].into_iter().enumerate() {
+        let work = dir.join(format!("off_{k}"));
+        let (code, out, _) = run_portfolio(bin, problem, &work, &[("NTFH_PROOFS", "off")]);
+        let w = winner(&work);
+        assert_eq!(w[3], "-", "proofs off: {w:?}");
+        let o = std::fs::read_to_string(&w[4]).unwrap();
+        if k == 0 {
+            assert_eq!((code, out.trim()), (Some(10), "sat"));
+            let (nv, _) = read_cnf(Path::new(&w[1]));
+            let v = values_through_map(&o, Path::new(&w[2]), nv);
+            assert_eq!((v["x"], v["y"]), (27, 229), "proofs off: {v:?}");
+        } else {
+            assert_eq!((code, out.trim()), (Some(20), "unsat"));
+            assert!(o.contains("s UNSATISFIABLE"), "{o}");
+        }
+        for e in std::fs::read_dir(&work).unwrap() {
+            let name = e.unwrap().file_name().to_string_lossy().to_string();
+            assert!(!name.ends_with(".lrat"), "proofs off: {name} written");
+        }
+    }
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1086,7 +1108,12 @@ fn the_portfolio_answers_with_the_winners_own_files() {
 /// - a CNF over NTFH_SOLO_BYTES gets the main copy alone;
 /// - unless told otherwise, the copies are "0 raw 1" and each helper may
 ///   use 1,400,000 KB, what solver/check/qf_bv_portfolio_2026-12-09/
-///   measured.
+///   measured, and proofs are kept;
+/// - NTFH_PROOFS=off sends every copy's proof to /dev/null, and any value
+///   but on, off or nothing is refused before anything runs;
+/// - the competition's command, `solver/package/NamingFeltTooHard`, prints
+///   the answer, exits 0, turns proofs off and leaves nothing in TMPDIR; a
+///   missing program is an error (exit 2) with nothing on standard output.
 #[test]
 fn the_portfolio_takes_the_first_answer_and_stops_the_rest() {
     let bin = pinned::scratch("portfolio_fake_bin");
@@ -1107,6 +1134,7 @@ exit "${FAKE_BLAST_EXIT:-0}"
         r#"#!/bin/bash
 k=$3; case "$(basename "$1")" in r*) k=raw;; esac
 echo "cdcl $k $(ulimit -v)" >> "$FAKE_DIR/log"
+echo "proof-arg $k $2" >> "$FAKE_DIR/log"
 spec=FAKE_$k; read -r delay code <<< "${!spec:-0 1}"
 sleep "$delay"
 echo "proof $k" > "$2"
@@ -1187,12 +1215,16 @@ exit "$code"
     assert!(!log(&dir).contains("cdcl"), "a copy started after bvblast failed:\n{}", log(&dir));
 
     // the defaults (an empty value counts as unset): copies "0 raw 1", helpers held to 1,400,000 KB
-    let (code, _, _, dir, _) = race(&[("NTFH_SETTINGS", ""), ("NTFH_HELPER_KB", ""), ("FAKE_0", "0.3 10")]);
+    let (code, _, _, dir, work) =
+        race(&[("NTFH_SETTINGS", ""), ("NTFH_HELPER_KB", ""), ("NTFH_PROOFS", ""), ("FAKE_0", "0.3 10")]);
     assert_eq!(code, Some(10));
     let l = log(&dir);
     for line in ["cdcl 0 unlimited", "blast 1 1400000", "cdcl raw 1400000", "cdcl 1 1400000"] {
         assert!(l.lines().any(|x| x == line), "no `{line}` in the log:\n{l}");
     }
+    let p0 = format!("proof-arg 0 {}", work.join("p0.lrat").display());
+    assert!(l.lines().any(|x| x == p0), "proofs are not on by default:\n{l}");
+    assert_eq!(winner(&work)[3], work.join("p0.lrat").to_string_lossy());
     assert_eq!(l.lines().filter(|x| x.starts_with("cdcl ") && !x.ends_with("ended")).count(), 3, "{l}");
 
     // a CNF over NTFH_SOLO_BYTES (the stand-in's is 14 bytes) gets the main copy alone
@@ -1204,4 +1236,68 @@ exit "$code"
     assert_eq!(code, Some(20));
     let l = log(&dir);
     assert!(l.contains("cdcl 0") && l.contains("cdcl 1") && l.contains("blast 1"), "{l}");
+
+    // proofs off: every copy, the raw one too, writes its proof to /dev/null, and winner.txt says "-"
+    let (code, out, _, dir, work) =
+        race(&[("NTFH_PROOFS", "off"), ("FAKE_0", "3 20"), ("FAKE_raw", "3 20"), ("FAKE_1", "0.8 10")]);
+    assert_eq!((code, out.as_str()), (Some(10), "sat"));
+    let f = |s: &str| work.join(s).to_string_lossy().to_string();
+    assert_eq!(winner(&work), [String::from("1"), f("f.cnf"), f("f.map"), String::from("-"), f("o2.txt")]);
+    let l = log(&dir);
+    let args: Vec<&str> = l.lines().filter(|x| x.starts_with("proof-arg ")).collect();
+    assert_eq!(args.len(), 3, "{l}");
+    for k in ["0", "raw", "1"] {
+        let want = format!("proof-arg {k} /dev/null");
+        assert!(args.contains(&want.as_str()), "no `{want}` in the log:\n{l}");
+    }
+    for e in std::fs::read_dir(&work).unwrap() {
+        let name = e.unwrap().file_name().to_string_lossy().to_string();
+        assert!(!name.ends_with(".lrat"), "{name} written with proofs off");
+    }
+    // anything but on, off or nothing is refused before bvblast runs
+    for bad in ["yes", "OFF", "0", " off"] {
+        let (code, out, _, dir, work) = race(&[("NTFH_PROOFS", bad), ("FAKE_0", "0 10")]);
+        assert_eq!((code, out.as_str()), (Some(2), "unknown"), "NTFH_PROOFS={bad:?}");
+        assert!(log(&dir).is_empty() && !work.exists(), "NTFH_PROOFS={bad:?} ran:\n{}", log(&dir));
+    }
+
+    // the competition's command (solver/package/NamingFeltTooHard) beside the same stand-ins
+    for f in ["portfolio.sh", "package/NamingFeltTooHard"] {
+        let to = bin.join(Path::new(f).file_name().unwrap());
+        std::fs::copy(pinned::repo().join("solver").join(f), &to).unwrap();
+    }
+    let command = |env: &[(&str, &str)]| {
+        let dir = pinned::scratch("portfolio_command");
+        let tmp = dir.join("tmp");
+        std::fs::create_dir(&tmp).unwrap();
+        let mut cmd = Command::new(bin.join("NamingFeltTooHard"));
+        cmd.arg(&smt).env("TMPDIR", &tmp).env("FAKE_DIR", &dir).env("NTFH_SETTINGS", "0 raw 1");
+        cmd.env_remove("NTFH_PROOFS").env_remove("NTFH_BIN");
+        for (k, v) in env {
+            cmd.env(k, v);
+        }
+        let r = cmd.output().unwrap();
+        let left: Vec<_> = std::fs::read_dir(&tmp).unwrap().map(|e| e.unwrap().file_name()).collect();
+        let err = String::from_utf8_lossy(&r.stderr).to_string();
+        (r.status.code(), String::from_utf8_lossy(&r.stdout).to_string(), err, log(&dir), left)
+    };
+    // it answers on standard output, exits 0, runs every copy with proofs off and leaves nothing
+    for (fake, rc, answer) in [("0 10", 10, "sat\n"), ("0 20", 20, "unsat\n"), ("0 1", 1, "unknown\n")] {
+        let (code, out, err, l, left) = command(&[("FAKE_0", fake), ("FAKE_raw", "0.3 1"), ("FAKE_1", "0.3 1")]);
+        assert_eq!((code, out.as_str()), (Some(0), answer), "{err}");
+        assert!(err.contains(&format!("portfolio exit {rc}")), "{err}");
+        assert!(l.contains("proof-arg 0 /dev/null"), "the command left proofs on:\n{l}");
+        assert!(!l.lines().any(|x| x.starts_with("proof-arg ") && !x.ends_with(" /dev/null")), "{l}");
+        assert!(left.is_empty(), "left behind in TMPDIR: {left:?}");
+    }
+    // a problem with the installation: a reason on standard error, nothing on standard output, exit 2
+    std::fs::rename(bin.join("cdcl"), bin.join("cdcl.away")).unwrap();
+    let (code, out, err, l, left) = command(&[]);
+    std::fs::rename(bin.join("cdcl.away"), bin.join("cdcl")).unwrap();
+    assert_eq!((code, out.as_str()), (Some(2), ""), "{err}");
+    assert!(err.contains("cdcl is missing"), "{err}");
+    assert!(l.is_empty() && left.is_empty(), "{l} {left:?}");
+    let r = Command::new(bin.join("NamingFeltTooHard")).output().unwrap();
+    assert_eq!((r.status.code(), r.stdout.len()), (Some(2), 0));
+    assert!(String::from_utf8_lossy(&r.stderr).contains("usage"));
 }

@@ -74,6 +74,7 @@ fn cli_refuses_wrong_entry_abi_and_conflicting_flags() {
         "--target=native",
         "-g",
         "--portable",
+        "--static",
         "--output=bad",
     ] {
         let out = run("fn main() {}", &["--jit", flag]);

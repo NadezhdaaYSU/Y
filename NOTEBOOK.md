@@ -3690,7 +3690,8 @@ throughout.
 | `-l`, `--link <dir>` | circom include path | real |
 | `-o`, `--output <path>` | output path | real for every backend that writes a file; `--emit-cpu -o` writes the Rust source there instead of printing it. `--emit-ptx`, `--emit-coprocessor`, `--emit-zk-ptx` and `--emit-cpu` used to ignore it. `--emit-attention-ptx` writes to standard output and refuses it |
 | `--autotune` / `--autotune-force` / `--no-autotune` | GEMM tile selection: measure / re-measure / analytic model only | real |
-| `--portable` | clears the probed AVX / AVX-512 feature bits | real |
+| `--portable` | builds for any x86-64 CPU: `target-cpu="x86-64"` with no CPU feature, `Interval` on the CPU refused by name, the exact `@ZeroDrift` GEMM without `vpdpwssd`; `@require` still asks this machine (manual, options table) | real; refused with `--jit` |
+| `--static` | links the executable with `clang -static` (no program interpreter, no shared library); the program carries this machine's C library, so for any machine link where that library is built for any x86-64 CPU, as `solver/package.sh` does | real; refused for a program that calls the ShadowPlay GUI surface, with `--jit` and beside every `--emit-*` |
 
 Y integer literals currently use the signed 64-bit range, including
 `-9223372036854775808`. Positive literals above `9223372036854775807` are

@@ -1,0 +1,321 @@
+file,group,expected,answer,exit,wall_s,verdict,stderr
+non-incremental/QF_BV/2018-Goel-hwbench/QF_BV_needham.4.prop3_cc_ref_max.smt2,sample,unsat,unsat,0,0.54,ok,portfolio exit 20
+non-incremental/QF_BV/2018-Mann/fifo_data_integrity_w8d8b10.smt2,sample,unsat,unsat,0,0.52,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/2019-Wolf-fmbench/2018E/picorv32-check-unrolled-nomem.smt2,sample,unsat,unsat,0,1.07,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1238.smt2,sample,unsat,unsat,0,0.28,ok,portfolio exit 20
+non-incremental/QF_BV/20190429-UltimateAutomizerSvcomp2019/byte_add_1_true-unreach-call_true-no-overflow_true-termination.i_7.smt2,sample,unsat,unsat,0,0.36,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_2175.smt2,sample,unsat,unsat,0,0.46,ok,portfolio exit 20
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g55.smt2,sample,sat,sat,0,0.66,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i21.9d4f4797.smt2,sample,sat,sat,0,0.23,ok,portfolio exit 10
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/Composition/simple_bit8_na1_nr1_twocond.smt2,sample,sat,sat,0,0.38,ok,portfolio exit 10
+non-incremental/QF_BV/20230221-oisc-gurtner/SRAI-SAFE-20-20.smt2,sample,unsat,unsat,0,3.63,ok,portfolio exit 20
+non-incremental/QF_BV/RWS/Example_9.txt.smt2,sample,sat,sat,0,0.90,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_5889.smt2,sample,unsat,unsat,0,1.31,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/GraphColouring/graph-colouring-nodes=125-density=0.1-instance=9.smt2,sample,sat,sat,0,0.46,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bmc-bv/ex49.smt2,sample,unsat,unsat,0,0.44,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/bmc-bv-svcomp14/s3_clnt_1_true.BV.c.cil.c.17.smt2,sample,unsat,unsat,0,0.94,ok,portfolio exit 20
+non-incremental/QF_BV/brummayerbiere/nlzbsdown064.smt2,sample,unsat,unsat,0,0.30,ok,portfolio exit 20
+non-incremental/QF_BV/brummayerbiere3/isqrtinvalidvc.smt2,sample,sat,sat,0,0.33,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bruttomesso/core/ext_con_032_002_1024.smt2,sample,unsat,unsat,0,1.26,ok,portfolio exit 20
+non-incremental/QF_BV/ecc/com.galois.ecc.P384ECC64.ec_twin_mul_aux23.short.smt2,sample,unsat,unsat,0,0.36,ok,portfolio exit 20
+non-incremental/QF_BV/float/test_v3_r3_vr10_c1_s24300.smt2,sample,sat,sat,0,0.71,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/mcm/85.smt2,sample,sat,sat,0,11.34,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/pspace/shift1add.23958.smt2,sample,unsat,unsat,0,8.80,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app7/bench_1456.smt2,sample,unsat,unsat,0,0.46,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc5207.smt2,sample,sat,sat,0,0.46,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1640.smt2,sample,unsat,unsat,0,0.70,ok,portfolio exit 20
+non-incremental/QF_BV/wienand-cav2008/Commute/commute08.sf.smt2,sample,unsat,unsat,0,0.33,ok,portfolio exit 20
+non-incremental/QF_BV/2018-Goel-hwbench/QF_BV_needham.3.prop2_cc_ref_max.smt2,sample,unsat,unsat,0,0.34,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1299.smt2,sample,sat,sat,0,0.33,ok,portfolio exit 10
+non-incremental/QF_BV/20190429-UltimateAutomizerSvcomp2019/byte_add_1_true-unreach-call_true-no-overflow_true-termination.i_9.smt2,sample,unsat,unsat,0,0.31,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/linear/faad/predicate_1215.smt2,sample,unsat,unsat,0,0.47,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t4.i14.81590b5f.smt2,sample,sat,sat,0,0.39,ok,portfolio exit 10
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string1x8.6._bit8_na6_nr3_paired.smt2,sample,sat,sat,0,12.92,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-12-12.smt2,sample,unsat,unsat,0,1.11,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/RWS/Example_3.txt.smt2,sample,sat,sat,0,0.23,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_17046.smt2,sample,unsat,unsat,0,0.26,ok,portfolio exit 20
+non-incremental/QF_BV/asp/HamiltonianPath/gryzzles.30.lp.smt2,sample,sat,sat,0,0.92,ok,portfolio exit 10
+non-incremental/QF_BV/bmc-bv-svcomp14/s3_clnt_3_false.BV.c.cil.c.17.smt2,sample,sat,sat,0,0.76,ok,portfolio exit 10
+non-incremental/QF_BV/brummayerbiere2/smulov4bw0896.smt2,sample,sat,sat,0,2.16,ok,portfolio exit 10
+non-incremental/QF_BV/brummayerbiere3/isqrtnoifinvalidvc.smt2,sample,sat,sat,0,0.26,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/core/ext_con_012_001_0512.smt2,sample,unsat,unsat,0,0.32,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/mcm/111.smt2,sample,sat,sat,0,3.80,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/pspace/shift1add.19970.smt2,sample,unsat,unsat,0,5.70,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app1/bench_870.smt2,sample,unsat,unsat,0,0.24,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc331115.smt2,sample,sat,sat,0,0.35,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1549.smt2,sample,sat,sat,0,0.68,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1358.smt2,sample,unsat,unsat,0,0.22,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20190429-UltimateAutomizerSvcomp2019/byte_add_1_true-unreach-call_true-no-overflow_true-termination.i_5.smt2,sample,unsat,unsat,0,0.24,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/bst/cjpeg/predicate_107.smt2,sample,unsat,unsat,0,0.38,ok,portfolio exit 20
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g10.smt2,sample,sat,sat,0,1.93,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/dualexecution/dualexecution.t1.i15.4b6032db.smt2,sample,sat,sat,0,0.79,ok,portfolio exit 10
+non-incremental/QF_BV/RWS/Example_13.txt.smt2,sample,sat,sat,0,0.34,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/Sage2/bench_15164.smt2,sample,unsat,unsat,0,0.27,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/Fastfood/a7.3.5.tweaked.5.asp.smt2,sample,sat,sat,0,7.24,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bmc-bv-svcomp14/byte_add_1_true.c.17.smt2,sample,unsat,unsat,0,0.25,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/brummayerbiere2/smulov1bw08.smt2,sample,unsat,unsat,0,0.32,ok,portfolio exit 20
+non-incremental/QF_BV/brummayerbiere3/minxor016.smt2,sample,unsat,unsat,0,0.49,ok,portfolio exit 20
+non-incremental/QF_BV/bruttomesso/core/ext_con_028_064_0256.smt2,sample,unsat,unsat,0,0.37,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/float/mult1.c.20.smt2,sample,sat,sat,0,0.45,ok,portfolio exit 10
+non-incremental/QF_BV/mcm/38.smt2,sample,unsat,unsat,0,7.64,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/pspace/ndist.b.29481.smt2,sample,sat,sat,0,0.44,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/sage/app7/bench_285.smt2,sample,unsat,unsat,0,0.33,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc7072.smt2,sample,sat,sat,0,0.33,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1511.smt2,sample,unsat,unsat,0,0.49,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_299.smt2,sample,sat,sat,0,0.23,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/20210219-Sydr/master/yices/predicate_1361.smt2,sample,sat,sat,0,0.27,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i48.e951050f.smt2,sample,sat,sat,0,0.26,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_11799.smt2,sample,unsat,unsat,0,0.26,ok,portfolio exit 20
+non-incremental/QF_BV/asp/TravellingSalesperson/dom_rand_70_300_1155482584_3.lp.smt2,sample,sat,sat,0,25.22,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bmc-bv-svcomp14/modulus_true.c.17.smt2,sample,unsat,unsat,0,3.95,ok,portfolio exit 20
+non-incremental/QF_BV/brummayerbiere2/umulov2bw0128.smt2,sample,unsat,unsat,0,0.28,ok,portfolio exit 20
+non-incremental/QF_BV/bruttomesso/core/ext_con_048_008_0128.smt2,sample,unsat,unsat,0,0.30,ok,portfolio exit 20
+non-incremental/QF_BV/float/sine.6.0.i.smt2,sample,unsat,unsat,0,0.91,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/mcm/152.smt2,sample,sat,sat,0,1.22,ok,portfolio exit 10
+non-incremental/QF_BV/sage/app11/bench_359.smt2,sample,unsat,unsat,0,0.33,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc5763.smt2,sample,sat,sat,0,0.34,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1200.smt2,sample,sat,sat,0,0.49,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_551.smt2,sample,unsat,unsat,0,0.24,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/nested/cjpeg/predicate_122.smt2,sample,unsat,unsat,0,0.28,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i16.999c4b68.smt2,sample,sat,sat,0,0.26,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/Sage2/bench_13708.smt2,sample,unsat,unsat,0,0.54,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/Sokoban/duthen-990602.37.steps.10.asp.smt2,sample,unsat,unsat,0,7.10,ok,portfolio exit 20
+non-incremental/QF_BV/bruttomesso/core/ext_con_040_016_0512.smt2,sample,unsat,unsat,0,0.77,ok,portfolio exit 20
+non-incremental/QF_BV/float/sine.4.0.i.smt2,sample,unsat,unsat,0,1.05,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/mcm/03.smt2,sample,sat,sat,0,2.40,ok,portfolio exit 10
+non-incremental/QF_BV/sage/app7/bench_3847.smt2,sample,unsat,unsat,0,0.25,ok,portfolio exit 20
+non-incremental/QF_BV/spear/inn_v2.4.3/innd_innd_vc33342.smt2,sample,sat,sat,0,0.25,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1283.smt2,sample,unsat,unsat,0,0.31,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_661.smt2,sample,unsat,unsat,0,0.18,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/nested/libxml/predicate_14352.smt2,sample,unsat,unsat,0,0.31,ok,portfolio exit 20
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g19.smt2,sample,sat,sat,0,7.36,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i8.8ed2b40f.smt2,sample,sat,sat,0,0.51,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_6212.smt2,sample,unsat,unsat,0,0.22,ok,portfolio exit 20
+non-incremental/QF_BV/asp/Fastfood/a7.3.5.tweaked.4.asp.smt2,sample,sat,sat,0,4.63,ok,portfolio exit 10
+non-incremental/QF_BV/brummayerbiere2/smulov4bw0256.smt2,sample,sat,sat,0,0.38,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bruttomesso/core/ext_con_048_016_0512.smt2,sample,unsat,unsat,0,1.39,ok,portfolio exit 20
+non-incremental/QF_BV/float/newton.4.1.i.smt2,sample,sat,sat,0,3.08,ok,portfolio exit 10
+non-incremental/QF_BV/mcm/11.smt2,sample,unsat,unsat,0,12.25,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/sage/app1/bench_2274.smt2,sample,unsat,unsat,0,0.29,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbclient_vc1225069.smt2,sample,sat,sat,0,0.47,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1216.smt2,sample,unsat,unsat,0,0.48,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_842.smt2,sample,unsat,unsat,0,0.24,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/linear/pk2bm/predicate_397.smt2,sample,unsat,unsat,0,0.25,ok,portfolio exit 20
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g77.smt2,sample,sat,sat,0,1.96,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i2.3f5671f1.smt2,sample,sat,sat,0,0.25,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_8973.smt2,sample,unsat,unsat,0,0.42,ok,"/solver/bin/portfolio.sh: line 99:    18 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/GeneralizedSlitherlink/trisquares.49.asp.smt2,sample,sat,sat,0,2.98,ok,portfolio exit 10
+non-incremental/QF_BV/brummayerbiere2/umulov2bw0512.smt2,sample,unsat,unsat,0,0.72,ok,portfolio exit 20
+non-incremental/QF_BV/bruttomesso/core/ext_con_032_016_0128.smt2,sample,unsat,unsat,0,0.46,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/float/newton.8.2.i.smt2,sample,sat,sat,0,0.44,ok,portfolio exit 10
+non-incremental/QF_BV/sage/app7/bench_949.smt2,sample,unsat,unsat,0,0.38,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libmsrpc_vc1228567.smt2,sample,sat,sat,0,0.50,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1557.smt2,sample,sat,sat,0,0.84,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1266.smt2,sample,unsat,unsat,0,0.37,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/bst/readelf/predicate_1636.smt2,sample,unsat,unsat,0,1.29,ok,portfolio exit 20
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g51.smt2,sample,sat,sat,0,2.63,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/sugarbeets/sugarbeets.t1.i26.5e59acee.smt2,sample,sat,sat,0,0.44,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/Sage2/bench_3312.smt2,sample,unsat,unsat,0,0.36,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/15Puzzle/15-puzzle.init7.smt2,sample,sat,sat,0,15.27,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/brummayerbiere2/smulov4bw0640.smt2,sample,sat,sat,0,1.48,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_002_0032.smt2,sample,unsat,unsat,0,10.01,ok,portfolio exit 20
+non-incremental/QF_BV/float/add_01_10_2.smt2,sample,unsat,unsat,0,2.68,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/sage/app11/bench_542.smt2,sample,unsat,unsat,0,0.46,ok,portfolio exit 20
+non-incremental/QF_BV/spear/inn_v2.4.3/innd_innd_vc33533.smt2,sample,sat,sat,0,0.36,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1433.smt2,sample,sat,sat,0,0.60,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_242.smt2,sample,sat,sat,0,0.26,ok,portfolio exit 10
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/bst/cjpeg/predicate_254.smt2,sample,unsat,unsat,0,0.39,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/mean_buckets/mean_buckets.t1.i2.b8fd6311.smt2,sample,sat,sat,0,0.31,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_16300.smt2,sample,sat,sat,0,1.16,ok,portfolio exit 10
+non-incremental/QF_BV/asp/ChannelRouting/channelRoute.in4.smt2,sample,unsat,unsat,0,1.28,ok,portfolio exit 20
+non-incremental/QF_BV/brummayerbiere2/smulov4bw0512.smt2,sample,sat,sat,0,1.05,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/core/ext_con_064_001_1024.smt2,sample,unsat,unsat,0,3.00,ok,portfolio exit 20
+non-incremental/QF_BV/float/square.5.0.i.smt2,sample,unsat,unsat,0,0.86,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app7/bench_312.smt2,sample,unsat,unsat,0,0.40,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbclient_vc1225739.smt2,sample,sat,sat,0,0.41,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1525.smt2,sample,sat,sat,0,0.74,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1187.smt2,sample,unsat,unsat,0,0.33,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_438.smt2,sample,unsat,unsat,0,0.34,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution.t1.i15.d25b2588.smt2,sample,sat,sat,0,1.93,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_9527.smt2,sample,sat,sat,0,0.54,ok,portfolio exit 10
+non-incremental/QF_BV/asp/HamiltonianPath/gryzzles.21.lp.smt2,sample,sat,sat,0,0.84,ok,portfolio exit 10
+non-incremental/QF_BV/brummayerbiere2/smulov2bw128.smt2,sample,unsat,unsat,0,11.82,ok,portfolio exit 20
+non-incremental/QF_BV/bruttomesso/core/ext_con_012_004_0128.smt2,sample,unsat,unsat,0,0.31,ok,portfolio exit 20
+non-incremental/QF_BV/float/square.6.0.i.smt2,sample,unsat,unsat,0,1.15,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app12/bench_5718.smt2,sample,sat,sat,0,0.36,ok,portfolio exit 10
+non-incremental/QF_BV/spear/wget_v1.10.2/src_wget_vc18506.smt2,sample,sat,sat,0,0.54,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1370.smt2,sample,sat,sat,0,0.55,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_460.smt2,sample,sat,sat,0,0.26,ok,portfolio exit 10
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_148.smt2,sample,unsat,unsat,0,0.40,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/dualexecution/dualexecution.t1.i14.9fe6d38d.smt2,sample,sat,sat,0,3.49,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_16275.smt2,sample,unsat,unsat,0,0.24,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/MazeGeneration/maze-generation-width=15-height=15-density=0.01-run=3.smt2,sample,unsat,unsat,0,0.79,ok,portfolio exit 20
+non-incremental/QF_BV/bruttomesso/core/ext_con_016_032_0512.smt2,sample,unsat,unsat,0,0.49,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/float/mult2.c.3.smt2,sample,sat,sat,0,0.59,ok,portfolio exit 10
+non-incremental/QF_BV/sage/app1/bench_2157.smt2,sample,unsat,unsat,0,0.59,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc6137.smt2,sample,sat,sat,0,0.45,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1464.smt2,sample,sat,sat,0,0.77,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1560.smt2,sample,unsat,unsat,0,0.41,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_389.smt2,sample,unsat,unsat,0,0.43,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i22.8ffb5df5.smt2,sample,sat,sat,0,0.39,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_14033.smt2,sample,unsat,unsat,0,0.45,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/Solitaire/solitaire-edge-time=25.smt2,sample,sat,sat,0,0.51,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/core/ext_con_016_004_0256.smt2,sample,unsat,unsat,0,0.32,ok,portfolio exit 20
+non-incremental/QF_BV/float/div.c.50.smt2,sample,sat,sat,0,6.26,ok,portfolio exit 10
+non-incremental/QF_BV/sage/app7/bench_1630.smt2,sample,unsat,unsat,0,0.24,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc331106.smt2,sample,sat,sat,0,0.41,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1417.smt2,sample,sat,sat,0,0.52,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_355.smt2,sample,unsat,unsat,0,0.23,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_1774.smt2,sample,unsat,unsat,0,0.41,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/mean_buckets/mean_buckets.t1.i18.47c03978.smt2,sample,sat,sat,0,0.29,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_11714.smt2,sample,sat,sat,0,0.29,ok,portfolio exit 10
+non-incremental/QF_BV/asp/HamiltonianPath/gryzzles.31.lp.smt2,sample,sat,sat,0,0.78,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_003_0004.smt2,sample,unsat,unsat,0,2.22,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app7/bench_1853.smt2,sample,unsat,unsat,0,0.25,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbclient_vc1225774.smt2,sample,sat,sat,0,0.37,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1231.smt2,sample,unsat,unsat,0,0.36,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_852.smt2,sample,unsat,unsat,0,0.22,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20210219-Sydr/master/pk2bm/predicate_223.smt2,sample,unsat,unsat,0,0.30,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i30.9b7f830f.smt2,sample,sat,sat,0,0.30,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_7269.smt2,sample,unsat,unsat,0,0.24,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/ChannelRouting/channelRoute.in5.smt2,sample,sat,sat,0,0.89,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_002_047_112.smt2,sample,unsat,unsat,0,1.54,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/sage/app7/bench_1663.smt2,sample,unsat,unsat,0,0.26,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc331097.smt2,sample,sat,sat,0,0.37,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1407.smt2,sample,sat,sat,0,0.56,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1448.smt2,sample,unsat,unsat,0,0.23,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_378.smt2,sample,unsat,unsat,0,0.28,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i9.aa532c37.smt2,sample,sat,sat,0,0.46,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_11697.smt2,sample,unsat,unsat,0,0.91,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/GeneralizedSlitherlink/altair1.20.asp.smt2,sample,sat,sat,0,2.53,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/core/ext_con_012_001_1024.smt2,sample,unsat,unsat,0,0.61,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app1/bench_2155.smt2,sample,unsat,unsat,0,0.24,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc5784.smt2,sample,sat,sat,0,0.30,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-2126.smt2,sample,unsat,unsat,0,0.27,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1406.smt2,sample,sat,sat,0,0.27,ok,portfolio exit 10
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_237.smt2,sample,unsat,unsat,0,0.30,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i25.70d11f2d.smt2,sample,sat,sat,0,0.28,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_2115.smt2,sample,sat,sat,0,1.49,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/asp/HamiltonianPath/gryzzles.19.lp.smt2,sample,sat,sat,0,0.88,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bruttomesso/core/ext_con_044_004_0256.smt2,sample,unsat,unsat,0,0.50,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app1/bench_2113.smt2,sample,unsat,unsat,0,0.25,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc331257.smt2,sample,sat,sat,0,0.49,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1541.smt2,sample,sat,sat,0,0.70,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_530.smt2,sample,unsat,unsat,0,0.22,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/master/readelf/predicate_529.smt2,sample,unsat,unsat,0,0.26,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/dualexecution/dualexecution.t1.i15.09d49320.smt2,sample,sat,sat,0,2.36,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_8845.smt2,sample,unsat,unsat,0,0.21,ok,portfolio exit 20
+non-incremental/QF_BV/asp/HamiltonianPath/gryzzles.22.lp.smt2,sample,sat,sat,0,0.85,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_002_111_032.smt2,sample,unsat,unsat,0,0.46,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app1/bench_1167.smt2,sample,sat,sat,0,0.26,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc6209.smt2,sample,sat,sat,0,0.45,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1577.smt2,sample,unsat,unsat,0,0.50,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_608.smt2,sample,unsat,unsat,0,0.24,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_2734.smt2,sample,unsat,unsat,0,0.31,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/dualexecution/dualexecution.t1.i15.0695c39b.smt2,sample,sat,sat,0,2.55,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_14965.smt2,sample,sat,sat,0,0.49,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/asp/GeneralizedSlitherlink/penrose.44.asp.smt2,sample,sat,sat,0,1.27,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/core/ext_con_048_032_0512.smt2,sample,unsat,unsat,0,0.90,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app7/bench_2714.smt2,sample,unsat,unsat,0,0.33,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libmsrpc_vc1225391.smt2,sample,sat,sat,0,0.38,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1467.smt2,sample,sat,sat,0,0.67,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_240.smt2,sample,unsat,unsat,0,0.23,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/master/readelf/predicate_526.smt2,sample,unsat,unsat,0,0.26,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t2.i19.6fe6df28.smt2,sample,sat,sat,0,0.26,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_5912.smt2,sample,sat,sat,0,0.59,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/asp/WeightBoundedDominatingSet/rand_150_600_1159731678_14.lp.smt2,sample,sat,sat,0,6.46,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bruttomesso/core/ext_con_064_016_0128.smt2,sample,unsat,unsat,0,0.47,ok,"/solver/bin/portfolio.sh: line 99:    18 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/sage/app9/bench_1361.smt2,sample,unsat,unsat,0,0.23,ok,portfolio exit 20
+non-incremental/QF_BV/spear/inn_v2.4.3/innd_innd_vc32662.smt2,sample,sat,sat,0,0.46,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1140.smt2,sample,sat,sat,0,0.34,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1536.smt2,sample,unsat,unsat,0,0.24,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_505.smt2,sample,sat,sat,0,0.38,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/wage/wage.t1.i34.de99a523.smt2,sample,sat,sat,0,0.26,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/Sage2/bench_12260.smt2,sample,unsat,unsat,0,0.23,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/WeightBoundedDominatingSet/rand_100_400_1159666138_1.lp.smt2,sample,sat,sat,0,3.40,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bruttomesso/core/ext_con_040_008_0064.smt2,sample,unsat,unsat,0,0.26,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/sage/app7/bench_6958.smt2,sample,unsat,unsat,0,0.30,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc331060.smt2,sample,sat,sat,0,0.30,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1574.smt2,sample,sat,sat,0,0.76,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_82.smt2,sample,unsat,unsat,0,0.26,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/master/yices/predicate_8503.smt2,sample,sat,sat,0,0.37,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/mean_buckets/mean_buckets.t1.i7.d7d55a38.smt2,sample,sat,sat,0,0.28,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_12763.smt2,sample,unsat,unsat,0,0.25,ok,portfolio exit 20
+non-incremental/QF_BV/asp/MazeGeneration/maze-generation-width=19-height=19-density=0.01-run=4.smt2,sample,sat,sat,0,4.14,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bruttomesso/core/ext_con_052_256_1024.smt2,sample,unsat,unsat,0,11.45,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/sage/app8/bench_223.smt2,sample,sat,sat,0,0.31,ok,portfolio exit 10
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc7640.smt2,sample,sat,sat,0,0.35,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1435.smt2,sample,sat,sat,0,0.54,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_401.smt2,sample,unsat,unsat,0,0.22,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/bst/muraster/predicate_3562_0.smt2,sample,unsat,unsat,0,0.26,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i24.2a09a78b.smt2,sample,sat,sat,0,0.25,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_6736.smt2,sample,unsat,unsat,0,0.25,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/ConnectedDominatingSet/rand_60_400_1235843083_0_k=5_unsat.gph.smt2,sample,unsat,unsat,0,0.95,ok,portfolio exit 20
+non-incremental/QF_BV/bruttomesso/core/ext_con_032_032_0512.smt2,sample,unsat,unsat,0,1.18,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app7/bench_1.smt2,sample,unsat,unsat,0,0.32,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc6193.smt2,sample,sat,sat,0,0.57,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1337.smt2,sample,sat,sat,0,0.56,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1412.smt2,sample,unsat,unsat,0,0.25,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20210219-Sydr/master/readelf/predicate_484.smt2,sample,sat,sat,0,0.30,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/mean_buckets/mean_buckets.t1.i14.3dbaa946.smt2,sample,sat,sat,0,0.32,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_14991.smt2,sample,unsat,unsat,0,0.31,ok,portfolio exit 20
+non-incremental/QF_BV/asp/ConnectedDominatingSet/rand_50_250_1235345753_0_k=6_unsat.gph.smt2,sample,unsat,unsat,0,0.67,ok,portfolio exit 20
+non-incremental/QF_BV/bruttomesso/core/ext_con_060_004_0128.smt2,sample,unsat,unsat,0,1.24,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app1/bench_550.smt2,sample,unsat,unsat,0,0.28,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc5795.smt2,sample,sat,sat,0,0.30,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1366.smt2,sample,unsat,unsat,0,0.40,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1478.smt2,sample,unsat,unsat,0,0.26,ok,portfolio exit 20
+non-incremental/QF_BV/20210219-Sydr/master/yices/predicate_9161.smt2,sample,sat,sat,0,0.36,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution_affine.t1.i2.b87204b4.smt2,sample,sat,sat,0,0.46,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_10857.smt2,sample,unsat,unsat,0,0.23,ok,portfolio exit 20
+non-incremental/QF_BV/asp/WeightBoundedDominatingSet/rand_200_800_1159728969_14.lp.smt2,sample,sat,sat,0,8.03,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/core/ext_con_012_001_0128.smt2,sample,unsat,unsat,0,0.25,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app1/bench_1951.smt2,sample,unsat,unsat,0,0.26,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_eventlogadm_vc330950.smt2,sample,sat,sat,0,0.24,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1162.smt2,sample,sat,sat,0,0.36,ok,portfolio exit 10
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_424.smt2,sample,sat,sat,0,0.22,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/linear/hdp/predicate_3210.smt2,sample,unsat,unsat,0,1.80,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i23.b093bfdb.smt2,sample,sat,sat,0,0.23,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_10067.smt2,sample,unsat,unsat,0,0.45,ok,portfolio exit 20
+non-incremental/QF_BV/asp/WeightBoundedDominatingSet/rand_100_400_1159666138_9.lp.smt2,sample,sat,sat,0,3.84,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_004_127_048.smt2,sample,unsat,unsat,0,3.23,ok,"/solver/bin/portfolio.sh: line 99:    18 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/sage/app1/bench_1890.smt2,sample,unsat,unsat,0,0.24,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc7647.smt2,sample,sat,sat,0,0.37,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1246.smt2,sample,unsat,unsat,0,0.45,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_472.smt2,sample,sat,sat,0,0.23,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/20210219-Sydr/symbolic_memory/linear/readelf/predicate_2473.smt2,sample,unsat,unsat,0,1.80,ok,portfolio exit 20
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i34.af0dd74f.smt2,sample,sat,sat,0,0.23,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_10717.smt2,sample,sat,sat,0,3.37,ok,portfolio exit 10
+non-incremental/QF_BV/asp/GeneralizedSlitherlink/altair1.54.asp.smt2,sample,sat,sat,0,3.06,ok,portfolio exit 10
+non-incremental/QF_BV/bruttomesso/core/ext_con_040_256_1024.smt2,sample,unsat,unsat,0,1.73,ok,portfolio exit 20
+non-incremental/QF_BV/sage/app11/bench_271.smt2,sample,unsat,unsat,0,0.31,ok,portfolio exit 20
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc6331.smt2,sample,sat,sat,0,0.35,ok,portfolio exit 10
+non-incremental/QF_BV/uclid/catchconv/convert-jpg2gif-query-1239.smt2,sample,unsat,unsat,0,0.40,ok,portfolio exit 20
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g92.smt2,big,sat,sat,0,11.98,ok,portfolio exit 10
+non-incremental/QF_BV/float/sin2.c.125.smt2,big,sat,sat,0,7.67,ok,portfolio exit 10
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g44.smt2,big,sat,sat,0,7.89,ok,portfolio exit 10
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g45.smt2,big,sat,sat,0,10.13,ok,portfolio exit 10
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g83.smt2,big,sat,sat,0,4.76,ok,portfolio exit 10
+non-incremental/QF_BV/brummayerbiere2/smulov4bw1024.smt2,big,sat,sat,0,2.83,ok,portfolio exit 10
+non-incremental/QF_BV/brummayerbiere2/umulov2bw1024.smt2,big,unsat,unsat,0,1.64,ok,portfolio exit 20
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g16.smt2,big,sat,sat,0,3.20,ok,portfolio exit 10
+non-incremental/QF_BV/mcm/183.smt2,noanswer,-,,124,15.69,none,
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_008_143_080.smt2,noanswer,unsat,,124,15.69,none,
+non-incremental/QF_BV/log-slicing/bvashr_0457.smt2,noanswer,unsat,,124,15.46,none,
+non-incremental/QF_BV/mcm/89.smt2,noanswer,unsat,,124,15.46,none,
+non-incremental/QF_BV/brummayerbiere4/unconstrained09.smt2,noanswer,sat,unknown,0,4.59,none,"/solver/bin/portfolio.sh: line 40:    13 Killed                     ""$B/bvblast"" ""$P"" ""$W/f.cnf"" ""$W/f.map"" > /dev/null | portfolio exit 137"
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_a81.smt2,noanswer,unsat,,124,15.45,none,
+non-incremental/QF_BV/Sage2/bench_5462.smt2,noanswer,unsat,unsat,0,8.77,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string4x8.3._bit16_na6_nr4_paired.smt2,noanswer,-,,124,15.46,none,
+non-incremental/QF_BV/float/test_v7_r17_vr10_c1_s3680.smt2,noanswer,unsat,,124,15.80,none,
+non-incremental/QF_BV/mcm/91.smt2,noanswer,-,,124,15.81,none,
+non-incremental/QF_BV/Sage2/bench_6512.smt2,noanswer,unsat,unsat,0,5.17,ok,"/solver/bin/portfolio.sh: line 99:    17 Killed                     ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/asp/Sokoban/duthen-990602.37.steps.14.asp.smt2,noanswer,sat,,124,15.50,none,
+non-incremental/QF_BV/log-slicing/bvsub_19952.smt2,noanswer,unsat,,124,15.59,none,
+non-incremental/QF_BV/asp/WireRouting/wire.17.x.17.b.10.a.25_unsat.data.smt2,noanswer,unsat,,124,15.59,none,
+non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-64-64.smt2,noanswer,unsat,,124,15.82,none,
+non-incremental/QF_BV/float/newton.6.3.i.smt2,noanswer,sat,,124,15.82,none,
+non-incremental/QF_BV/fft/Sz512_15127_0.smt2,noanswer,-,,124,15.45,none,
+non-incremental/QF_BV/20230221-oisc-gurtner/SRLI-SAFE-96-96.smt2,noanswer,unsat,,124,15.46,none,
+non-incremental/QF_BV/float/gaussian.c.175.smt2,noanswer,sat,,124,15.59,none,
+non-incremental/QF_BV/float/test_v7_r17_vr5_c1_s25451.smt2,noanswer,unsat,,124,15.59,none,

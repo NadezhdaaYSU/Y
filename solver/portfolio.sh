@@ -8,7 +8,7 @@
 # it failed, else the main copy's (137 if it was killed, as by running out of memory). Leaves in
 # WORKDIR the winner's CNF, map, proof and output, named in WORKDIR/winner.txt as
 # "SETTING CNF MAP PROOF OUTPUT", so that the answer can be checked afterwards: an unsat proof by
-# lrat_check on that CNF, a model read back through that map.
+# lrat_check on that CNF, a model read back through that map. With NTFH_PROOFS=off, PROOF is "-".
 #
 # Environment (the defaults are what solver/check/qf_bv_portfolio_2026-12-09/ measured):
 #   NTFH_BIN          folder holding bvblast and cdcl (default: this script's folder)
@@ -17,7 +17,18 @@
 #   NTFH_HELPER_KB    address space each copy but the main one may use (ulimit -v, KB); a helper
 #                     that runs out stops alone and the others go on (default 1400000)
 #   NTFH_SOLO_BYTES   a CNF larger than this gets the main copy only (default 100000000)
+#   NTFH_PROOFS       on (the default): each copy writes its LRAT proof to WORKDIR; off: to
+#                     /dev/null, so that a long run does not fill WORKDIR (a proof can grow by
+#                     gigabytes a minute). The search is the same either way; an unsat answer then
+#                     comes with no proof to check. Anything else is refused (exit 2).
 set -u
+case "${NTFH_PROOFS:-on}" in
+    on) PROOFS=on ;;
+    off) PROOFS=off ;;
+    *) echo "portfolio.sh: NTFH_PROOFS is on or off, not '$NTFH_PROOFS'" >&2
+       echo unknown
+       exit 2 ;;
+esac
 P=$1
 W=$2
 B=${NTFH_BIN:-$(cd "$(dirname "$0")" && pwd)}
@@ -44,13 +55,15 @@ for i in "${!copies[@]}"; do
     s=${copies[$i]}
     lim=unlimited
     if [ "$i" -gt 0 ]; then lim=$HELPER_KB; fi
+    pf=$W/p$i.lrat
+    if [ $PROOFS = off ]; then pf=/dev/null; fi
     if [ "$s" = raw ]; then
         ( ulimit -v "$lim"
           "$B/bvblast" -raw "$P" "$W/r$i.cnf" "$W/r$i.map" > /dev/null || exit 3
-          exec "$B/cdcl" "$W/r$i.cnf" "$W/p$i.lrat" 0 > "$W/o$i.txt" ) &
+          exec "$B/cdcl" "$W/r$i.cnf" "$pf" 0 > "$W/o$i.txt" ) &
     else
         ( ulimit -v "$lim"
-          exec "$B/cdcl" "$W/f.cnf" "$W/p$i.lrat" "$s" > "$W/o$i.txt" ) &
+          exec "$B/cdcl" "$W/f.cnf" "$pf" "$s" > "$W/o$i.txt" ) &
     fi
     who[$!]=$i
 done
@@ -72,7 +85,9 @@ while [ "$left" -gt 0 ]; do
         wait 2> /dev/null
         s=${copies[$i]}
         if [ "$s" = raw ]; then cnf=$W/r$i.cnf; map=$W/r$i.map; else cnf=$W/f.cnf; map=$W/f.map; fi
-        echo "$s $cnf $map $W/p$i.lrat $W/o$i.txt" > "$W/winner.txt"
+        pf=$W/p$i.lrat
+        if [ $PROOFS = off ]; then pf=-; fi
+        echo "$s $cnf $map $pf $W/o$i.txt" > "$W/winner.txt"
         if [ $rc -eq 10 ]; then answer=sat; else answer=unsat; fi
         code=$rc
         for j in "${!copies[@]}"; do      # the losers' files can be large

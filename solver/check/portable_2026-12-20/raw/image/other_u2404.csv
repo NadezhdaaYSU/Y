@@ -1,0 +1,13 @@
+file,group,expected,answer,exit,wall_s,verdict,stderr
+non-incremental/QF_BV/2018-Goel-hwbench/QF_BV_needham.4.prop3_cc_ref_max.smt2,other,unsat,unsat,0,0.39,ok,portfolio exit 20
+non-incremental/QF_BV/2018-Mann/fifo_data_integrity_w8d8b10.smt2,other,unsat,unsat,0,0.37,ok,portfolio exit 20
+non-incremental/QF_BV/2019-Wolf-fmbench/2018E/picorv32-check-unrolled-nomem.smt2,other,unsat,unsat,0,1.04,ok,portfolio exit 20
+non-incremental/QF_BV/20190311-bv-term-small-rw-Noetzli/bv-term-small-rw_1238.smt2,other,unsat,unsat,0,0.30,ok,"/solver/bin/portfolio.sh: line 93:    18 Killed                  ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20190429-UltimateAutomizerSvcomp2019/byte_add_1_true-unreach-call_true-no-overflow_true-termination.i_7.smt2,other,unsat,unsat,0,0.39,ok,"/solver/bin/portfolio.sh: line 93:    17 Killed                  ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 20"
+non-incremental/QF_BV/20210219-Sydr/master/cjpeg/predicate_2175.smt2,other,unsat,unsat,0,0.54,ok,portfolio exit 20
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g55.smt2,other,sat,sat,0,0.70,ok,portfolio exit 10
+non-incremental/QF_BV/20221012-MCMPC/millionaires/millionaires.t1.i21.9d4f4797.smt2,other,sat,sat,0,0.37,ok,portfolio exit 10
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/Composition/simple_bit8_na1_nr1_twocond.smt2,other,sat,sat,0,0.29,ok,"/solver/bin/portfolio.sh: line 93:    17 Killed                  ( ulimit -v ""$lim""; exec ""$B/cdcl"" ""$W/f.cnf"" ""$pf"" ""$s"" > ""$W/o$i.txt"" ) | portfolio exit 10"
+non-incremental/QF_BV/RWS/Example_9.txt.smt2,other,sat,sat,0,0.59,ok,portfolio exit 10
+non-incremental/QF_BV/Sage2/bench_5889.smt2,other,unsat,unsat,0,1.25,ok,portfolio exit 20
+non-incremental/QF_BV/asp/GraphColouring/graph-colouring-nodes=125-density=0.1-instance=9.smt2,other,sat,sat,0,0.39,ok,portfolio exit 10

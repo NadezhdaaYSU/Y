@@ -1,0 +1,7 @@
+start 2026-12-20 02:43:31
+bvblast: 167836 instructions; AVX in 69 glibc CPU-dispatched functions (4635 instructions), in 0 other functions
+cdcl: 148347 instructions; AVX in 69 glibc CPU-dispatched functions (4635 instructions), in 0 other functions
+lrat_check: 140248 instructions; AVX in 69 glibc CPU-dispatched functions (4635 instructions), in 0 other functions
+Y compiler SHA-256: 1a42c2fda015d360f5d1bb5ad0d8d2cf3f924ed5e1730dfae52d9975b869898a
+exit 0
+end 2026-12-20 02:43:38

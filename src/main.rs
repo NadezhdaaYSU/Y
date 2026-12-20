@@ -775,6 +775,7 @@ fn main() {
                     a.as_str(),
                     "-g" | "--debug"
                         | "--portable"
+                        | "--static"
                         | "--autotune"
                         | "--autotune-force"
                         | "--no-autotune"
@@ -892,6 +893,31 @@ fn main() {
                 "{} applies to Y source compiled by the LLVM backend; circom input produces R1CS.",
                 o
             );
+            exit(1);
+        }
+    }
+    // `--static`: the executable is linked with `clang -static`, so it needs no
+    // shared library at all - not glibc's, not libX11 - and starts on any Linux
+    // of the same architecture whatever its glibc. A program linked against
+    // this machine's glibc 2.42 asked for GLIBC_2.34 and failed to start in a
+    // clean AlmaLinux 8 container; SMT-COMP runs a "precompiled executable
+    // (statically linked is preferable)". Only the LLVM backend's executable
+    // has a link step; everything else refuses the flag rather than ignore it.
+    let static_link = args.iter().any(|a| a == "--static");
+    if static_link {
+        if let Some(other) = args.iter().find(|a| {
+            NOT_LLVM.contains(&a.as_str()) || matches!(a.as_str(), "--emit-llvm" | "--target=llvm")
+        }) {
+            log_error!(
+                "--static cannot be combined with {}: it links the executable the LLVM backend \
+                 builds, and {} writes no executable.",
+                other,
+                other
+            );
+            exit(1);
+        }
+        if args.iter().any(|a| a.ends_with(".circom")) {
+            log_error!("--static links a Y program; circom input produces R1CS.");
             exit(1);
         }
     }
@@ -1094,6 +1120,7 @@ fn main() {
         "--emit-gappa",
         "--explain-proofs",
         "--portable",
+        "--static",
         "--autotune",
         "--autotune-force",
         "--no-autotune",
@@ -2521,28 +2548,41 @@ fn main() {
             }
         };
 
-        // `-lX11` is needed ONLY by the optional GUI surface, and linking it
-        // unconditionally made every headless machine - CI, containers, a
-        // server without libX11 - unable to compile any Y program at all.
-        // Try with it, and if X11 is what is missing, retry.
+        // `-lX11` is needed ONLY by the ShadowPlay GUI surface, so it is linked
+        // only into a program that calls it (`LlvmEmitter::gui_calls`); every
+        // other program gets the runtime built with `-DY_NO_X11`, which
+        // compiles that surface as refusing stubs and references no X11
+        // symbol. Linking it into every program made each Y binary need
+        // libX11.so.6 to START: the SMT-COMP solver, which draws nothing,
+        // failed in a clean container with "libX11.so.6: cannot open shared
+        // object file".
         //
-        // The retry must also pass `-DY_NO_X11`, which compiles the ShadowPlay
-        // surface as refusing stubs. Dropping `-lX11` alone is not enough: the
-        // GUI entry points are exported symbols now (they have to be, or the
-        // program that calls them cannot link), so their bodies are emitted
-        // and reference XOpenDisplay whether or not anything calls them.
-        // Without the macro, un-static-ing them would have made libX11 a hard
-        // requirement for compiling ANY Y program - reinstating exactly the
-        // regression this fallback exists to prevent.
+        // A program that does call it still tries `-lX11` first and, if X11
+        // is what is missing on this machine, is linked with the stubs, as
+        // before: unlinking libX11 alone is not enough, because the GUI entry
+        // points are exported symbols and their bodies reference XOpenDisplay
+        // whether or not anything calls them. Both spellings of "X11 is
+        // missing" are matched: `cannot find -lX11` when only the library is
+        // absent, and `X11/Xlib.h` when the development headers are too.
         //
-        // Both spellings of "X11 is missing" are matched: `cannot find -lX11`
-        // when only the library is absent, and `X11/Xlib.h` when the
-        // development headers are too.
+        // Under `--static` no shared library may be linked, and libX11 is
+        // one, so a program that calls the GUI surface is refused by name
+        // rather than given the stubs it did not ask for.
         // `-O0` under `-g`, for the reason given at `--emit-llvm`'s hint. The
         // runtime is compiled WITHOUT debug information, so `step` stays in Y
         // code instead of descending into the allocator behind `print_int`.
+        let gui_calls = emitter.gui_calls();
+        if static_link && !gui_calls.is_empty() {
+            let _ = fs::remove_file(&ll_path);
+            log_error!(
+                "--static cannot link the ShadowPlay GUI surface ({}): it needs libX11, which is \
+                 a shared library. Build this program without --static.",
+                gui_calls.join(", ")
+            );
+            exit(1);
+        }
         let opt = format!("-O{}", opt_level);
-        let base = [
+        let mut base = vec![
             opt.as_str(),
             "-o",
             output_path.as_str(),
@@ -2550,24 +2590,34 @@ fn main() {
             runtime_path.as_str(),
             "-lm",
         ];
-        let with_x11 = std::process::Command::new("clang")
-            .args(base)
-            .arg("-lX11")
-            .output();
-        let clang_result = match with_x11 {
-            Ok(o)
-                if !o.status.success() && {
-                    let e = String::from_utf8_lossy(&o.stderr);
-                    e.contains("-lX11") || e.contains("X11/Xlib.h")
-                } =>
+        if static_link {
+            base.push("-static");
+        }
+        let clang_result = if gui_calls.is_empty() {
+            std::process::Command::new("clang")
+                .args(&base)
+                .arg("-DY_NO_X11")
+                .output()
+        } else {
+            match std::process::Command::new("clang")
+                .args(&base)
+                .arg("-lX11")
+                .output()
             {
-                println!("      -> libX11 not present; linking without it (GUI calls will refuse at runtime).");
-                std::process::Command::new("clang")
-                    .args(base)
-                    .arg("-DY_NO_X11")
-                    .output()
+                Ok(o)
+                    if !o.status.success() && {
+                        let e = String::from_utf8_lossy(&o.stderr);
+                        e.contains("-lX11") || e.contains("X11/Xlib.h")
+                    } =>
+                {
+                    println!("      -> libX11 not present; linking without it (GUI calls will refuse at runtime).");
+                    std::process::Command::new("clang")
+                        .args(&base)
+                        .arg("-DY_NO_X11")
+                        .output()
+                }
+                other => other,
             }
-            other => other,
         };
 
         match clang_result {

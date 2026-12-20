@@ -94,6 +94,7 @@ fn every_real_flag_still_compiles() {
         "--target=cpu",
         "--target=llvm",
         "--portable",
+        "--static",
         "--no-autotune",
     ] {
         let (_, text) = run(&[flag]);

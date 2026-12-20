@@ -1,0 +1,14 @@
+file,expected,answer,exit,seconds,peak_bytes,end_bytes,proofs
+non-incremental/QF_BV/brummayerbiere3/isqrtadd.smt2,unsat,unsat,20,60.4,498790,247870,off
+non-incremental/QF_BV/brummayerbiere2/smulov2bw192.smt2,unsat,unsat,20,62.0,29223852,29221512,off
+non-incremental/QF_BV/log-slicing/bvashr_0319.smt2,unsat,unsat,20,49.0,11843872,4052409,off
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_005_0008.smt2,unsat,unsat,20,28.6,533755,262711,off
+non-incremental/QF_BV/log-slicing/bvslt_5000.smt2,unsat,unsat,20,46.6,23424893,7038759,off
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_006_0008.smt2,unsat,unsat,20,46.6,649358,319503,off
+non-incremental/QF_BV/bruttomesso/simple_processor/simple_processors_008_004_0008.smt2,unsat,unsat,20,30.4,422483,207458,off
+non-incremental/QF_BV/log-slicing/bvurem_13.smt2,unsat,unsat,20,44.4,3949238,1438737,off
+non-incremental/QF_BV/Sage2/bench_6621.smt2,unsat,unsat,20,7.4,4423821,4419685,off
+non-incremental/QF_BV/Sage2/bench_5698.smt2,unsat,unsat,20,33.8,12314775,1743591,off
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution.t1.i28.62d1ce89.smt2,sat,sat,10,55.4,974914,974914,off
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution.t1.i28.e7c7849e.smt2,sat,sat,10,52.0,954539,954539,off
+non-incremental/QF_BV/asp/EdgeMatching/edge-matching-width=7-height=7-colours=15.smt2,sat,sat,10,49.0,73470207,73470207,off

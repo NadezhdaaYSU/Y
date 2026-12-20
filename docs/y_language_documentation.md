@@ -276,11 +276,19 @@ over a native ELF. Unrecognised options are a hard error now.
 | `--autotune` / `--autotune-force` / `--no-autotune` | Empirical GEMM tile selection; see the autotuner notes |
 | `-o <path>` / `--output <path>` / `--output=<path>` | Output path, for every backend that writes a file (`--emit-cpu -o` writes the Rust source there instead of printing it). `--emit-attention-ptx` writes to standard output and refuses it |
 | `-I <dir>` / `--lib-path=<dir>` | Include path |
-| `--link`, `--portable` | Linking options |
+| `--link` | Linking options |
+| `--portable` | Builds for any x86-64 CPU instead of this one: every function is `target-cpu="x86-64"` with no CPU feature, `Interval` arithmetic on the CPU (which needs AVX-512) is refused by name, and the exact `@ZeroDrift` GEMM takes its exact scalar lowering instead of `vpdpwssd`. `@require` on a CPU feature still asks this machine. Refused with `--jit` |
+| `--static` | Links the executable with `clang -static`: no program interpreter and no shared library, so it starts on any Linux of the same architecture whatever its glibc. Needs a static C library (`libc.a`). Refused for a program that calls the ShadowPlay GUI surface (libX11 is a shared library) and beside any backend that writes no executable (`--emit-*`, `--jit`). The program carries the C library it was linked with: one built for newer CPUs (CachyOS's x86_64_v4 glibc writes AVX-512 registers in `_IO_init`) puts their instructions in, so for any machine use `--static --portable` where the C library is built for any x86-64 CPU, as `solver/package.sh` does in the SMT-COMP image |
 | `--c` / `--emit-c` / `--target=c` | **Removed.** Reports that the C backend is gone and exits 1 |
 
 There is no `--probe`: the Hardware Sentinel runs automatically on the first
 compile and caches to `.ysu_hw_profile`. Delete that file to force a re-probe.
+
+An executable links libX11 only when it calls the ShadowPlay GUI surface
+(`init_shadowplay_gui` and the other functions of `c_src/shadowplay_gui.h`);
+any other program needs only the C library and libm. Until 2026-12-20 every
+program on a machine with libX11 was linked against it and did not start
+where it was missing.
 
 ### Where to Go Next
 

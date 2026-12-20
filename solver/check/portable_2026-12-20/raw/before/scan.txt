@@ -1,0 +1,10 @@
+bvblast: 39800 instructions; AVX in 0 glibc CPU-dispatched functions (0 instructions), in 2 other functions
+  OTHER set_form: 41
+  OTHER ysu_main: 187
+cdcl: 20415 instructions; AVX in 0 glibc CPU-dispatched functions (0 instructions), in 3 other functions
+  OTHER heap_down: 6
+  OTHER heap_up: 2
+  OTHER ysu_main: 577
+lrat_check: 11340 instructions; AVX in 0 glibc CPU-dispatched functions (0 instructions), in 2 other functions
+  OTHER check: 48
+  OTHER ysu_main: 7

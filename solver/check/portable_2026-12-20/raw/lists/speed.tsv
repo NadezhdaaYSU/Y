@@ -1,0 +1,12 @@
+non-incremental/QF_BV/float/div.c.50.smt2	sat	10.204
+non-incremental/QF_BV/brummayerbiere2/smulov2bw128.smt2	unsat	9.435
+non-incremental/QF_BV/Sage2/bench_9614.smt2	sat	3.881
+non-incremental/QF_BV/asp/Fastfood/a7.3.5.tweaked.5.asp.smt2	sat	12.286
+non-incremental/QF_BV/20221012-MCMPC/dualexecution_affine/dualexecution.t1.i32.5dc0062f.smt2	sat	11.105
+non-incremental/QF_BV/bruttomesso/lfsr/lfsr_004_047_064.smt2	unsat	6.133
+non-incremental/QF_BV/mcm/85.smt2	sat	10.404
+non-incremental/QF_BV/pspace/shift1add.19970.smt2	unsat	6.033
+non-incremental/QF_BV/20230221-oisc-gurtner/SRAI-SAFE-20-20.smt2	unsat	3.732
+non-incremental/QF_BV/20210312-Bouvier/vlsat3_g44.smt2	sat	7.384
+non-incremental/QF_BV/20221214-p4dfa-XiaoqiChen/StringMatching/string1x8.6._bit8_na6_nr3_paired.smt2	sat	12.487
+non-incremental/QF_BV/spear/samba_v3.0.24/bin_libsmbsharemodes_vc4310.smt2	sat	3.58
