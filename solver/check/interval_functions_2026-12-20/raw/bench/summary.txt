@@ -1,0 +1,12 @@
+CPU, ns per element: least (median) over the rounds
+  sin: Y interval 132.99 (133.21), libm double 5.99 (6.06), MPFI 1741.9 (1779.4); Y / libm 22.2x, MPFI / Y 13.1x
+  cos: Y interval 132.46 (132.80), libm double 6.00 (6.05), MPFI 1184.4 (1193.5); Y / libm 22.1x, MPFI / Y 8.9x
+  tan: Y interval 136.76 (137.02), libm double 6.30 (6.34), MPFI 1963.0 (1990.3); Y / libm 21.7x, MPFI / Y 14.4x
+  log: Y interval 202.51 (202.86), libm double 1.98 (1.99), MPFI 1291.8 (1297.2); Y / libm 102.1x, MPFI / Y 6.4x
+  exp: Y interval 178.11 (178.36), libm double 2.23 (2.26), MPFI 1014.0 (1025.9); Y / libm 79.8x, MPFI / Y 5.7x
+GPU, ns per element: least (median) over the rounds
+  sin: Y interval 1.8893 (1.9098), CUDA double 0.0575 (0.0718); Y / CUDA 32.8x
+  cos: Y interval 1.8796 (1.9253), CUDA double 0.0575 (0.0637); Y / CUDA 32.7x
+  tan: Y interval 2.1134 (2.1752), CUDA double 0.0910 (0.0998); Y / CUDA 23.2x
+  log: Y interval 2.6838 (2.6995), CUDA double 0.0959 (0.1066); Y / CUDA 28.0x
+  exp: Y interval 1.5755 (1.6323), CUDA double 0.0493 (0.0493); Y / CUDA 32.0x

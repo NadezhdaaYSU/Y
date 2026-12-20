@@ -1,0 +1,66 @@
+   Compiling Y-compiler v1.0.0 (R)
+   Compiling y-gpu v0.1.0 (R/crates/y-gpu)
+    Finished `release` profile [optimized] target(s) in 15.71s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+
+running 4 tests
+test a_programs_own_sin_and_series_are_its_own ... ok
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... ran: native -O0 and -O2, JIT, GPU
+gpu sin: 3700 results, 5 NaI, largest excess 9 F64s
+gpu cos: 3700 results, 5 NaI, largest excess 9 F64s
+gpu tan: 3700 results, 1164 NaI, largest excess 14 F64s
+gpu log: 3700 results, 1816 NaI, largest excess 5 F64s
+gpu exp: 3700 results, 5 NaI, largest excess 2 F64s
+gpu pi: 3700 results, 0 NaI, largest excess 0 F64s
+jit sin: 3700 results, 5 NaI, largest excess 9 F64s
+jit cos: 3700 results, 5 NaI, largest excess 9 F64s
+jit tan: 3700 results, 1164 NaI, largest excess 14 F64s
+jit log: 3700 results, 1816 NaI, largest excess 5 F64s
+jit exp: 3700 results, 5 NaI, largest excess 2 F64s
+jit pi: 3700 results, 0 NaI, largest excess 0 F64s
+native-O0 sin: 3700 results, 5 NaI, largest excess 9 F64s
+native-O0 cos: 3700 results, 5 NaI, largest excess 9 F64s
+native-O0 tan: 3700 results, 1164 NaI, largest excess 14 F64s
+native-O0 log: 3700 results, 1816 NaI, largest excess 5 F64s
+native-O0 exp: 3700 results, 5 NaI, largest excess 2 F64s
+native-O0 pi: 3700 results, 0 NaI, largest excess 0 F64s
+native-O2 sin: 3700 results, 5 NaI, largest excess 9 F64s
+native-O2 cos: 3700 results, 5 NaI, largest excess 9 F64s
+native-O2 tan: 3700 results, 1164 NaI, largest excess 14 F64s
+native-O2 log: 3700 results, 1816 NaI, largest excess 5 F64s
+native-O2 exp: 3700 results, 5 NaI, largest excess 2 F64s
+native-O2 pi: 3700 results, 0 NaI, largest excess 0 F64s
+4 backends, 0 results where they differ
+
+ok
+test every_misuse_is_refused_by_name_next_to_an_accepted_twin ... ok
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... gpu exp: 163 values, 41 NaI
+gpu geom: 120 values, 84 NaI
+gpu ln2: 187 values, 17 NaI
+gpu sin: 170 values, 34 NaI
+gpu zeta2: 0 values, 204 NaI
+gpu leibniz: 0 values, 204 NaI
+jit exp: 163 values, 41 NaI
+jit geom: 120 values, 84 NaI
+jit ln2: 187 values, 17 NaI
+jit sin: 170 values, 34 NaI
+jit zeta2: 0 values, 204 NaI
+jit leibniz: 0 values, 204 NaI
+native-O0 exp: 163 values, 41 NaI
+native-O0 geom: 120 values, 84 NaI
+native-O0 ln2: 187 values, 17 NaI
+native-O0 sin: 170 values, 34 NaI
+native-O0 zeta2: 0 values, 204 NaI
+native-O0 leibniz: 0 values, 204 NaI
+native-O2 exp: 163 values, 41 NaI
+native-O2 geom: 120 values, 84 NaI
+native-O2 ln2: 187 values, 17 NaI
+native-O2 sin: 170 values, 34 NaI
+native-O2 zeta2: 0 values, 204 NaI
+native-O2 leibniz: 0 values, 204 NaI
+4 backends, 0 results where they differ
+
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.73s
+

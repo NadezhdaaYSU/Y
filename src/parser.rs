@@ -244,7 +244,15 @@ impl Parser {
             items.push(self.parse_item()?);
         }
 
-        Ok(Program { items })
+        let mut program = Program { items };
+        // `series(...)` on intervals becomes ordinary Y here, for every
+        // consumer of the parse (`interval::series`). Every call of it
+        // starts with the name `series`, so a program without that token
+        // has nothing to rewrite (and its parse is not walked again).
+        if self.tokens.iter().any(|t| matches!(&t.kind, TokenKind::Ident(n) if n == "series")) {
+            crate::interval::series::desugar(&mut program)?;
+        }
+        Ok(program)
     }
 
     fn is_signed_min_magnitude(token: &Token) -> bool {
@@ -2757,6 +2765,11 @@ impl Parser {
                 self.advance();
                 if !self.match_token(TokenKind::LParen) {
                     return Ok(ProveExpr::Name(n.clone(), span));
+                }
+                // `f()` parses (`pi()`), so that the lowering names what it
+                // refuses (`prove::lower`).
+                if self.match_token(TokenKind::RParen) {
+                    return Ok(ProveExpr::Call(n.clone(), Vec::new(), span));
                 }
                 let mut args = vec![self.parse_prove_expr(at)?];
                 while self.match_token(TokenKind::Comma) {

@@ -50,6 +50,9 @@ pub trait Builder {
     fn add_rn(&mut self, a: &str, b: &str) -> String;
     /// `a / 2` rounded to nearest (for `mid` only).
     fn half_rn(&mut self, a: &str) -> String;
+    /// The integer nearest `a`, ties to even: exact, no rounding mode
+    /// involved (`interval::elementary` reduces arguments with it).
+    fn rint(&mut self, a: &str) -> String;
     /// An F64 constant as an operand.
     fn f64c(&self, v: f64) -> String;
     /// A Tribool constant as an operand.
@@ -156,6 +159,11 @@ fn finish<B: Builder>(b: &mut B, los: &[&str], l: &str, h: &str, bad: Option<&st
         h = b.sel(&n, &nanv, &h);
     }
     (l, h)
+}
+
+/// [`finish`] for `interval::elementary`.
+pub fn finish_pub<B: Builder>(b: &mut B, los: &[&str], l: &str, h: &str, bad: Option<&str>) -> Iv {
+    finish(b, los, l, h, bad)
 }
 
 /// `interval(a, b)`: NaI unless `a <= b`, `a < +inf` and `b > -inf`.

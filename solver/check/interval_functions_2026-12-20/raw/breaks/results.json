@@ -1,0 +1,914 @@
+[
+ {
+  "id": "K1",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "const: pi's high end is the F64 below pi",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.4
+ },
+ {
+  "id": "K2",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "const: the second part of pi/2 is off by 2^-54 of itself",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "K3",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "const: the rest of pi/2 loses its low end (an error of 2^-167 per unit of k)",
+  "built": true,
+  "exit": [
+   0,
+   0
+  ],
+  "failed": [],
+  "caught": false,
+  "seconds": 50.2
+ },
+ {
+  "id": "K4",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "const: ln 2's high part is off by 2^-33",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 50.2
+ },
+ {
+  "id": "K5",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "const: a series coefficient's high end is rounded down",
+  "built": true,
+  "exit": [
+   101,
+   0
+  ],
+  "failed": [
+   "interval::elementary::tests::every_series_constant_brackets_its_rational"
+  ],
+  "caught": true,
+  "seconds": 49.5
+ },
+ {
+  "id": "T1",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: sin's series has 6 terms (still sound, wide)",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.5
+ },
+ {
+  "id": "T2",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: sin's left-out part is not added (below 2^-60 of the result)",
+  "built": true,
+  "exit": [
+   0,
+   0
+  ],
+  "failed": [],
+  "caught": false,
+  "seconds": 48.7
+ },
+ {
+  "id": "T3",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: sin's series has cos's coefficients",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 47.8
+ },
+ {
+  "id": "T4",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: Horner's rule takes the coefficients in the wrong order",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "T5",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: k's split loses its high part's scale (kh + kl is not k)",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.5
+ },
+ {
+  "id": "T6",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: sin in quadrant 3 has the wrong sign",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.3
+ },
+ {
+  "id": "T7",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: cos in quadrant 3 has the wrong sign",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.5
+ },
+ {
+  "id": "T8",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: the least integer reached is chosen on the wrong side",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.6
+ },
+ {
+  "id": "T9",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: a peak at the last integer reached is not seen",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.5
+ },
+ {
+  "id": "T10",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: floor is the nearest integer, or one below it, the wrong way round",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 47.8
+ },
+ {
+  "id": "T11",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: a peak inside the operand does not raise the high end to 1",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.5
+ },
+ {
+  "id": "T12",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: an operand beyond 2^50 or infinite does not give [-1, 1] (low end)",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.5
+ },
+ {
+  "id": "T13",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: the reduced argument's range is not checked (no input reaches the check)",
+  "built": true,
+  "exit": [
+   0,
+   0
+  ],
+  "failed": [],
+  "caught": false,
+  "seconds": 49.7
+ },
+ {
+  "id": "T14",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: tan is NaI only over two poles",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 49.7
+ },
+ {
+  "id": "T15",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "trig: tan's low end is cos/sin",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.5
+ },
+ {
+  "id": "L1",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "log: 6 terms (still sound, wide)",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.0
+ },
+ {
+  "id": "L2",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "log: a subnormal's scaling by 2^54 is not counted",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 49.1
+ },
+ {
+  "id": "L3",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "log: m is reduced to [1, 1.9) (z beyond its bound: NaI)",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.2
+ },
+ {
+  "id": "L4",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "log: an operand reaching 0 is not NaI",
+  "built": true,
+  "exit": [
+   0,
+   0
+  ],
+  "failed": [],
+  "caught": false,
+  "seconds": 48.3
+ },
+ {
+  "id": "L5",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "log: an infinite high end gives log 1",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 47.4
+ },
+ {
+  "id": "X1",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "exp: 10 terms (still sound, wide)",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 49.6
+ },
+ {
+  "id": "X2",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "exp: scaling stops at 2^1023 (and 2^-1023)",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.3
+ },
+ {
+  "id": "X3",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "exp: a power of two equal to what is left of k is not applied",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "X4",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "exp: underflow gives [0, 0]",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "X5",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "exp: overflow gives [+inf, +inf]",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.0
+ },
+ {
+  "id": "B1",
+  "files": [
+   "src/llvm_emitter/interval.rs"
+  ],
+  "what": "llvm: rint rounds toward zero",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.0
+ },
+ {
+  "id": "B2",
+  "files": [
+   "src/ptx_emitter/interval.rs"
+  ],
+  "what": "ptx: rint rounds toward zero",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.3
+ },
+ {
+  "id": "B3",
+  "files": [
+   "src/llvm_emitter/interval.rs"
+  ],
+  "what": "llvm: cos is sin",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 47.7
+ },
+ {
+  "id": "B4",
+  "files": [
+   "src/ptx_emitter/interval.rs"
+  ],
+  "what": "ptx: tan is sin",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 47.9
+ },
+ {
+  "id": "B5",
+  "files": [
+   "src/llvm_emitter/interval.rs"
+  ],
+  "what": "llvm: pi() is one F64 below pi",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "B7",
+  "files": [
+   "src/llvm_emitter/interval.rs"
+  ],
+  "what": "llvm: a function's helper is not emitted",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 45.9
+ },
+ {
+  "id": "S2",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: the ratio is checked at k = n only, not on [n, +inf]",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 47.9
+ },
+ {
+  "id": "S3",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: each term's ratio is the next one's",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "S4",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: the sum adds a_1 .. a_n, not a_0 .. a_n-1",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.0
+ },
+ {
+  "id": "S5",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: the rest is bounded by its first term only",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "S6",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: a program's own series function is rewritten",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "a_programs_own_sin_and_series_are_its_own"
+  ],
+  "caught": true,
+  "seconds": 49.1
+ },
+ {
+  "id": "S7",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: the index inside a call's arguments is not renamed",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "S8",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: a series inside a loop is not rewritten",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.8
+ },
+ {
+  "id": "S9",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: a series inside a kernel is not rewritten",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 49.2
+ },
+ {
+  "id": "S10",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: series inside series is not named",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_misuse_is_refused_by_name_next_to_an_accepted_twin"
+  ],
+  "caught": true,
+  "seconds": 47.6
+ },
+ {
+  "id": "S11",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: an assignment is not a place for series",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 47.7
+ },
+ {
+  "id": "F1",
+  "files": [
+   "src/prove.rs"
+  ],
+  "what": "prove: the new functions get the general refusal",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_misuse_is_refused_by_name_next_to_an_accepted_twin",
+   "misuses_are_refused_by_name"
+  ],
+  "caught": true,
+  "seconds": 48.4
+ },
+ {
+  "id": "F2",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "parser: f() does not parse in a prove block",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_misuse_is_refused_by_name_next_to_an_accepted_twin"
+  ],
+  "caught": true,
+  "seconds": 47.7
+ },
+ {
+  "id": "F3",
+  "files": [
+   "src/type_checker/intervals.rs"
+  ],
+  "what": "checker: sin of an F64 gets no hint",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_misuse_is_refused_by_name_next_to_an_accepted_twin"
+  ],
+  "caught": true,
+  "seconds": 48.4
+ },
+ {
+  "id": "F4",
+  "files": [
+   "src/interval.rs"
+  ],
+  "what": "checker: pi() has no signature",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 46.1
+ },
+ {
+  "id": "L4b",
+  "files": [
+   "src/interval/elementary.rs"
+  ],
+  "what": "log: L4, and the reduced argument's range check off as well",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_function_holds_the_true_range_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.4
+ },
+ {
+  "id": "B6",
+  "files": [
+   "src/llvm_emitter.rs"
+  ],
+  "what": "llvm: a program's own sin is the C library's again (the old bug)",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "a_programs_own_sin_and_series_are_its_own"
+  ],
+  "caught": true,
+  "seconds": 47.5
+ },
+ {
+  "id": "S1",
+  "files": [
+   "src/interval/series.rs"
+  ],
+  "what": "series: a ratio up to 2 is bounded",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ },
+ {
+  "id": "S12",
+  "files": [
+   "src/parser.rs"
+  ],
+  "what": "series: the token check is the wrong way round",
+  "built": true,
+  "exit": [
+   0,
+   101
+  ],
+  "failed": [
+   "every_misuse_is_refused_by_name_next_to_an_accepted_twin",
+   "series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits"
+  ],
+  "caught": true,
+  "seconds": 48.1
+ }
+]

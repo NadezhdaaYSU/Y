@@ -1,0 +1,30 @@
+old own_sin -O0 compile exit 0 run exit 8 output: 
+old own_sin -O1 compile exit 0 run exit 6 output: 
+old own_sin -O2 compile exit 0 run exit 6 output: 
+old own_sin -O3 compile exit 0 run exit 6 output: 
+old own_sin --jit compile+run exit 6 output: 
+old own_sin_old_form -O0 compile exit 0 run exit 3 output: 
+old own_sin_old_form -O1 compile exit 0 run exit 0 output: 
+old own_sin_old_form -O2 compile exit 0 run exit 0 output: 
+old own_sin_old_form -O3 compile exit 0 run exit 0 output: 
+old own_sin_old_form --jit compile+run exit 0 output: 
+old functions -O0 compile exit 1 run exit - output: 
+old functions -O1 compile exit 1 run exit - output: 
+old functions -O2 compile exit 1 run exit - output: 
+old functions -O3 compile exit 1 run exit - output: 
+old functions --jit compile+run exit 1 output: Line 11: `exp` is not defined on an Interval. The C library's `exp` is not correctly rounded, so neither end of its result could be rounded outward exactly. On intervals Y has `+ - * /`, unary `-`, sqrt, abs, square, pow(x, n), min, max, hull, intersect.|Line 12: Unknown function `pi`.|Line 13: Unknown function `series`.|Line 13: Undefined variable `k`.|Line 13: Undefined variable `k`.|Line 13: `series` does not take an `Interval`. Pass its ends, lo(x) and hi(x), or a test such as certainly(c).|
+new own_sin -O0 compile exit 0 run exit 8 output: 
+new own_sin -O1 compile exit 0 run exit 8 output: 
+new own_sin -O2 compile exit 0 run exit 8 output: 
+new own_sin -O3 compile exit 0 run exit 8 output: 
+new own_sin --jit compile+run exit 8 output: 
+new own_sin_old_form -O0 compile exit 0 run exit 3 output: 
+new own_sin_old_form -O1 compile exit 0 run exit 3 output: 
+new own_sin_old_form -O2 compile exit 0 run exit 3 output: 
+new own_sin_old_form -O3 compile exit 0 run exit 3 output: 
+new own_sin_old_form --jit compile+run exit 3 output: 
+new functions -O0 compile exit 0 run exit 0 output: 4605754516372524266 |4605754516372524272|4604418534313441775 |4604418534313441776|4613303445314885479 |4613303445314885483|4614256656552045848 |4614256656552045849|4613303445314885471 |4613303445314885490|
+new functions -O1 compile exit 0 run exit 0 output: 4605754516372524266 |4605754516372524272|4604418534313441775 |4604418534313441776|4613303445314885479 |4613303445314885483|4614256656552045848 |4614256656552045849|4613303445314885471 |4613303445314885490|
+new functions -O2 compile exit 0 run exit 0 output: 4605754516372524266 |4605754516372524272|4604418534313441775 |4604418534313441776|4613303445314885479 |4613303445314885483|4614256656552045848 |4614256656552045849|4613303445314885471 |4613303445314885490|
+new functions -O3 compile exit 0 run exit 0 output: 4605754516372524266 |4605754516372524272|4604418534313441775 |4604418534313441776|4613303445314885479 |4613303445314885483|4614256656552045848 |4614256656552045849|4613303445314885471 |4613303445314885490|
+new functions --jit compile+run exit 0 output: 4613303445314885479 |4613303445314885483|4614256656552045848 |4614256656552045849|4613303445314885471 |4613303445314885490|

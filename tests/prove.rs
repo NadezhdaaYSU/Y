@@ -331,9 +331,10 @@ fn the_split_rule_changes_the_pieces_not_the_answer() {
 fn misuses_are_refused_by_name() {
     let dir = scratch("refuse");
     let ok_form = "forall x in [1, 2] { x * x > 0 }";
-    let cases: [(&str, &str); 14] = [
+    let cases: [(&str, &str); 15] = [
         ("forall x in [1, 2] { x * x == 1 }", "`==` and `!=` cannot be proved"),
-        ("forall x in [1, 2] { exp(x) > 0 }", "exp is refused on an interval"),
+        ("forall x in [1, 2] { exp2(x) > 0 }", "exp2 is refused on an interval"),
+        ("forall x in [1, 2] { exp(x) > 0 }", "exp is not yet accepted in a prove block"),
         ("forall x in [1, 2] { lo(x) > 0 }", "lo gives an F64"),
         ("forall x in [1, 2] { foo(x) > 0 }", "foo(...) cannot be used here"),
         ("forall x in [1, 2] { y > 0 }", "`y` is neither a variable"),

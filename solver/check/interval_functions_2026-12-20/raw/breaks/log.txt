@@ -1,0 +1,976 @@
+
+=== K1: const: pi's high end is the F64 below pi
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.0 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.4 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (1791639) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.83s
+error: 1 target failed:
+--> K1: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== K2: const: the second part of pi/2 is off by 2^-54 of itself
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.8 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (1795014) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.72s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.68s
+error: 1 target failed:
+--> K2: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== K3: const: the rest of pi/2 loses its low end (an error of 2^-167 per unit of k)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.9 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [0, 21.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.00s
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.31s
+--> K3: MISSED built=True []
+
+=== K4: const: ln 2's high part is off by 2^-33
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 30.2 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 20.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (1994743) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.74s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.19s
+error: 1 target failed:
+--> K4: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== K5: const: a series coefficient's high end is rounded down
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [101, 30.2 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [0, 19.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test interval::elementary::tests::every_series_constant_brackets_its_rational ... FAILED
+thread 'interval::elementary::tests::every_series_constant_brackets_its_rational' (2027319) panicked at src/interval/elementary.rs:634:9:
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--lib`
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.73s
+--> K5: CAUGHT built=True ['interval::elementary::tests::every_series_constant_brackets_its_rational']
+
+=== T1: trig: sin's series has 6 terms (still sound, wide)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.3 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2031286) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.80s
+error: 1 target failed:
+--> T1: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T2: trig: sin's left-out part is not added (below 2^-60 of the result)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.5 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [0, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.68s
+--> T2: MISSED built=True []
+
+=== T3: trig: sin's series has cos's coefficients
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.8 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2042334) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.56s
+error: 1 target failed:
+--> T3: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T4: trig: Horner's rule takes the coefficients in the wrong order
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.8 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2045696) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.72s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.74s
+error: 1 target failed:
+--> T4: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T5: trig: k's split loses its high part's scale (kh + kl is not k)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.3 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2050236) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.63s
+error: 1 target failed:
+--> T5: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T6: trig: sin in quadrant 3 has the wrong sign
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.9 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.4 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2053578) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.67s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.78s
+error: 1 target failed:
+--> T6: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T7: trig: cos in quadrant 3 has the wrong sign
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.0 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.5 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2056959) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.67s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.91s
+error: 1 target failed:
+--> T7: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T8: trig: the least integer reached is chosen on the wrong side
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.3 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2060370) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.67s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.73s
+error: 1 target failed:
+--> T8: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T9: trig: a peak at the last integer reached is not seen
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.1 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.4 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2063718) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.84s
+error: 1 target failed:
+--> T9: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T10: trig: floor is the nearest integer, or one below it, the wrong way round
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.6 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2067046) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.68s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.68s
+error: 1 target failed:
+--> T10: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T11: trig: a peak inside the operand does not raise the high end to 1
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.2 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2070620) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.67s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.93s
+error: 1 target failed:
+--> T11: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T12: trig: an operand beyond 2^50 or infinite does not give [-1, 1] (low end)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.3 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2074581) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.76s
+error: 1 target failed:
+--> T12: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T13: trig: the reduced argument's range is not checked (no input reaches the check)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 30.4 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [0, 19.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.67s
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.79s
+--> T13: MISSED built=True []
+
+=== T14: trig: tan is NaI only over two poles
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 30.4 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2081627) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.86s
+error: 1 target failed:
+--> T14: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== T15: trig: tan's low end is cos/sin
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.2 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2085684) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.82s
+error: 1 target failed:
+--> T15: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== L1: log: 6 terms (still sound, wide)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.1 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2089712) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.57s
+error: 1 target failed:
+--> L1: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== L2: log: a subnormal's scaling by 2^54 is not counted
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.7 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.4 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2093013) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.88s
+error: 1 target failed:
+--> L2: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== L3: log: m is reduced to [1, 1.9) (z beyond its bound: NaI)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.1 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.1 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2096662) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.56s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.80s
+error: 1 target failed:
+--> L3: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== L4: log: an operand reaching 0 is not NaI
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.1 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [0, 19.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.89s
+--> L4: MISSED built=True []
+
+=== L5: log: an infinite high end gives log 1
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.3 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.1 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2103991) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.77s
+error: 1 target failed:
+--> L5: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== X1: exp: 10 terms (still sound, wide)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 30.2 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.4 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2107421) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.87s
+error: 1 target failed:
+--> X1: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== X2: exp: scaling stops at 2^1023 (and 2^-1023)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.1 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2110763) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.66s
+error: 1 target failed:
+--> X2: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== X3: exp: a power of two equal to what is left of k is not applied
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.9 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2114397) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.66s
+error: 1 target failed:
+--> X3: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== X4: exp: underflow gives [0, 0]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.9 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2117684) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.68s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.64s
+error: 1 target failed:
+--> X4: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== X5: exp: overflow gives [+inf, +inf]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.9 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.1 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2120971) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.62s
+error: 1 target failed:
+--> X5: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== B1: llvm: rint rounds toward zero
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.9 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.1 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2124314) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.56s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.78s
+error: 1 target failed:
+--> B1: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== B2: ptx: rint rounds toward zero
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.0 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.3 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2127632) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.77s
+error: 1 target failed:
+--> B2: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== B3: llvm: cos is sin
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.7 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2130907) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.51s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.69s
+error: 1 target failed:
+--> B3: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== B4: ptx: tan is sin
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.9 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2134192) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.68s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.62s
+error: 1 target failed:
+--> B4: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== B5: llvm: pi() is one F64 below pi
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.8 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2137460) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.92s
+error: 1 target failed:
+--> B5: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== B6: llvm: a program's own sin is the C library's again (the old bug)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.7 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test a_programs_own_sin_and_series_are_its_own ... FAILED
+thread 'a_programs_own_sin_and_series_are_its_own' (2140745) panicked at tests/interval_functions.rs:918:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.49s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.70s
+error: 1 target failed:
+--> B6: CAUGHT built=True ['a_programs_own_sin_and_series_are_its_own']
+
+=== B7: llvm: a function's helper is not emitted
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.7 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 17.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2144016) panicked at tests/interval_functions.rs:447:9:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.63s
+error: 1 target failed:
+--> B7: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== S1: series: a ratio up to 2 is bounded
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.0 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [0, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.48s
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.71s
+--> S1: MISSED built=True []
+
+=== S2: series: the ratio is checked at k = n only, not on [n, +inf]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.7 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2150601) panicked at tests/interval_functions.rs:665:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.54s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.78s
+error: 1 target failed:
+--> S2: CAUGHT built=True ['series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']
+
+=== S3: series: each term's ratio is the next one's
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.1 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2153961) panicked at tests/interval_functions.rs:665:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.49s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.67s
+error: 1 target failed:
+--> S3: CAUGHT built=True ['series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']
+
+=== S4: series: the sum adds a_1 .. a_n, not a_0 .. a_n-1
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.8 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2157240) panicked at tests/interval_functions.rs:665:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.51s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.89s
+error: 1 target failed:
+--> S4: CAUGHT built=True ['series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']
+
+=== S5: series: the rest is bounded by its first term only
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.0 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.1 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2160531) panicked at tests/interval_functions.rs:665:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.77s
+error: 1 target failed:
+--> S5: CAUGHT built=True ['series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']
+
+=== S6: series: a program's own series function is rewritten
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.8 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test a_programs_own_sin_and_series_are_its_own ... FAILED
+thread 'a_programs_own_sin_and_series_are_its_own' (2164217) panicked at tests/interval_functions.rs:918:5:
+[1;32m[1/4][0m Running Lexer...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.51s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.86s
+error: 1 target failed:
+--> S6: CAUGHT built=True ['a_programs_own_sin_and_series_are_its_own']
+
+=== S7: series: the index inside a call's arguments is not renamed
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.0 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.1 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2167728) panicked at tests/interval_functions.rs:682:9:
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.57s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.69s
+error: 1 target failed:
+--> S7: CAUGHT built=True ['series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']
+
+=== S8: series: a series inside a loop is not rewritten
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.4 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.4 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2171527) panicked at tests/interval_functions.rs:682:9:
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.56s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.97s
+error: 1 target failed:
+--> S8: CAUGHT built=True ['series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']
+
+=== S9: series: a series inside a kernel is not rewritten
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 30.0 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2174854) panicked at tests/interval_functions.rs:747:9:
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.61s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.77s
+error: 1 target failed:
+--> S9: CAUGHT built=True ['series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']
+
+=== S10: series: series inside series is not named
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.6 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 18.9 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_misuse_is_refused_by_name_next_to_an_accepted_twin ... FAILED
+thread 'every_misuse_is_refused_by_name_next_to_an_accepted_twin' (2178145) panicked at tests/interval_functions.rs:871:5:
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.49s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.68s
+error: 1 target failed:
+--> S10: CAUGHT built=True ['every_misuse_is_refused_by_name_next_to_an_accepted_twin']
+
+=== S11: series: an assignment is not a place for series
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.7 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2181436) panicked at tests/interval_functions.rs:682:9:
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.58s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.61s
+error: 1 target failed:
+--> S11: CAUGHT built=True ['series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']
+
+=== F1: prove: the new functions get the general refusal
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.4 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_misuse_is_refused_by_name_next_to_an_accepted_twin ... FAILED
+thread 'every_misuse_is_refused_by_name_next_to_an_accepted_twin' (2184657) panicked at tests/interval_functions.rs:871:5:
+[1;32m[1/4][0m Running Lexer...
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test misuses_are_refused_by_name ... FAILED
+thread 'misuses_are_refused_by_name' (2184893) panicked at tests/prove.rs:359:9:
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.68s
+error: test failed, to rerun pass `--test prove`
+error: 2 targets failed:
+--> F1: CAUGHT built=True ['every_misuse_is_refused_by_name_next_to_an_accepted_twin', 'misuses_are_refused_by_name']
+
+=== F2: parser: f() does not parse in a prove block
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.5 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.2 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_misuse_is_refused_by_name_next_to_an_accepted_twin ... FAILED
+thread 'every_misuse_is_refused_by_name_next_to_an_accepted_twin' (2188000) panicked at tests/interval_functions.rs:871:5:
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.92s
+error: 1 target failed:
+--> F2: CAUGHT built=True ['every_misuse_is_refused_by_name_next_to_an_accepted_twin']
+
+=== F3: checker: sin of an F64 gets no hint
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.7 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 18.8 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_misuse_is_refused_by_name_next_to_an_accepted_twin ... FAILED
+thread 'every_misuse_is_refused_by_name_next_to_an_accepted_twin' (2191504) panicked at tests/interval_functions.rs:871:5:
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.47s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.62s
+error: 1 target failed:
+--> F3: CAUGHT built=True ['every_misuse_is_refused_by_name_next_to_an_accepted_twin']
+
+=== F4: checker: pi() has no signature
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.1 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 17.1 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2194774) panicked at tests/interval_functions.rs:415:5:
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.60s
+error: 1 target failed:
+--> F4: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== L4b: log: L4, and the reduced argument's range check off as well
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.3 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.1 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... FAILED
+thread 'every_function_holds_the_true_range_on_every_backend_with_the_same_bits' (2202897) panicked at tests/interval_functions.rs:403:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.75s
+error: 1 target failed:
+--> L4b: CAUGHT built=True ['every_function_holds_the_true_range_on_every_backend_with_the_same_bits']
+
+=== B6: llvm: a program's own sin is the C library's again (the old bug)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 28.4 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.1 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test a_programs_own_sin_and_series_are_its_own ... FAILED
+thread 'a_programs_own_sin_and_series_are_its_own' (2207217) panicked at tests/interval_functions.rs:923:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.55s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.64s
+error: 1 target failed:
+--> B6: CAUGHT built=True ['a_programs_own_sin_and_series_are_its_own']
+
+=== S1: series: a ratio up to 2 is bounded
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.1 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 18.9 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2210859) panicked at tests/interval_functions.rs:670:5:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.71s
+error: 1 target failed:
+--> S1: CAUGHT built=True ['series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']
+
+=== S12: series: the token check is the wrong way round
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --lib interval::  [0, 29.0 s]
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test interval_functions --test interval --test prove  [101, 19.0 s]
+     Running unittests src/lib.rs (target/release/deps/y-a2d8ff57db20203c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+     Running tests/interval.rs (target/release/deps/interval-d5c768fff7e2b6a2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/interval_functions.rs (target/release/deps/interval_functions-218f319398f67b69)
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... FAILED
+test every_misuse_is_refused_by_name_next_to_an_accepted_twin ... FAILED
+thread 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits' (2214127) panicked at tests/interval_functions.rs:687:9:
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+thread 'every_misuse_is_refused_by_name_next_to_an_accepted_twin' (2214126) panicked at tests/interval_functions.rs:876:5:
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.54s
+error: test failed, to rerun pass `--test interval_functions`
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.75s
+error: 1 target failed:
+--> S12: CAUGHT built=True ['every_misuse_is_refused_by_name_next_to_an_accepted_twin', 'series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits']

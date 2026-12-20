@@ -5057,7 +5057,8 @@ let w: F64 = width(y);                // hi - lo, rounded up
 - NaI ("not an interval"), both ends NaN. It is the result when no interval
   is the answer: `interval(a, b)` with `a > b`, a NaN end, `a = +inf` or
   `b = -inf`; a divisor that holds 0; `sqrt` of an interval that reaches
-  below 0; `pow(x, n)` with `n < 0`.
+  below 0; `pow(x, n)` with `n < 0`; and the cases of the functions and of
+  `series` below.
 
 An operation with a NaI operand gives NaI. Otherwise an operation with an empty
 operand gives the empty set (`hull` excepted: the empty set is its identity).
@@ -5096,10 +5097,94 @@ only into a variable of the same type: to keep an interval in memory, store its
 ends with `lo(x)` and `hi(x)`. These are refused by name: a struct field, an
 array element, a kernel parameter, a `GlobalMemory<Interval>`, an alias
 (`type B = Interval`), `match` on an interval, and passing one to a built-in that does
-not take it (`print_int(x)`, `f64_to_bits(x)`). `exp`, `log`, `sin`, `cos`, `tan`
-and the other C library functions are refused on an interval: the C library
+not take it (`print_int(x)`, `f64_to_bits(x)`). `sin`, `cos`, `tan`, `log`
+and `exp` are Y's own (below). The other C library functions (`atan`, `exp2`,
+`log10`, `sinh`, `erf`, ...) are refused on an interval by name: the C library
 does not round them correctly, so no end of their result could be rounded
-outward exactly.
+outward exactly. `sin(v)` of an `F64` is refused with a hint to write
+`sin(interval(v, v))`.
+
+**Functions: `sin`, `cos`, `tan`, `log`, `exp` and `pi()`.** Each takes an
+`Interval` and gives an `Interval` that holds the function's value at every
+real in the operand; `pi()` is `[the F64 below pi, the F64 above pi]`. `log`
+is the natural logarithm. The result is not the tightest interval (that would
+need correctly rounded functions), but close to it: the most any result was
+wider than the tightest, on one side, is in "How it is checked" below.
+
+| Function | Operand | Result |
+|---|---|---|
+| `sin(x)`, `cos(x)` | ends finite, `\|x\| <= 2^50` | the range over `x`, with 1 or -1 where `x` may hold a peak or a dip |
+| | an infinite end, or an end beyond `2^50` | `[-1, 1]` |
+| `tan(x)` | no pole (odd multiple of pi/2) in `x` | `[tan(lo), tan(hi)]`, rounded outward |
+| | `x` may hold a pole, an infinite end, or an end beyond `2^50` | NaI |
+| `log(x)` | `lo > 0` | `[log(lo), log(hi)]`; `+inf` for an infinite high end |
+| | `lo <= 0` (also an interval that only touches 0) | NaI |
+| `exp(x)` | any | `[exp(lo), exp(hi)]`. An end above about 709.78 (where `exp` passes `MAX`) gives `+inf` as a high end and `MAX` as a low end; an end below about -745.13 gives 0 as a low end and `2^-1074` as a high end; `exp(-inf)` is 0 |
+
+NaI gives NaI and the empty set gives the empty set. "May hold" errs only
+toward holding: a peak, dip or pole is decided from integers worked out
+exactly, and can be claimed only when the operand comes within about `2^-100`
+of one; no `F64` up to `2^50` comes that close to a multiple of pi/2, so for
+an operand of single points none is claimed falsely. `log` of an interval
+reaching 0 is NaI and not `[-inf, ...]`: as with `sqrt`, no part of the
+operand is dropped.
+
+How each is computed (`src/interval/elementary.rs`, one source for both
+backends): `x` is reduced to `r = x - k pi/2` (sin, cos, tan), `r = x - k ln 2`
+(exp) or `m = x / 2^e` with `m` in `[1/sqrt 2, sqrt 2]` (log), in interval
+arithmetic, with pi/2 held as four parts of at most 27 significant bits and an
+interval for the rest (so `k` times each part is exact) and ln 2 as one part
+of 32 bits and an interval. Then a fixed number of terms of a series (sin and
+cos 11 terms each, log 12 of `2 atanh z`, exp 17), plus a bound on all the
+terms left out, worked out from the actual `|r|` and rounded up; then the
+result is scaled back (exp by `2^k` in steps, each end rounded its own way,
+so an overflow or a subnormal result is still held). If a reduced argument
+ever fell outside the range its bound was worked out for, the result would be
+`[-1, 1]` (sin, cos) or NaI (tan, log, exp); the reductions keep it inside.
+The code has no branches: both ends are always worked out, and selects choose.
+
+**Infinite sums: `series`.**
+
+```ysu
+let e1: Interval = series(k, 25, interval(1.0, 1.0), x / (k + 1));   // e^x
+```
+
+`series(k, n, first, ratio)` is `a_0 + a_1 + a_2 + ...` with `a_0 = first`
+and `a_{j+1} = a_j * ratio`, where `ratio` is an `Interval` expression in `k`.
+`k` names the index, and is bound only inside `ratio`: there it is the
+interval `[j, j]` for the term `a_j` it multiplies. `n` is an `I32`: the
+number of terms added one by one (an `n` of 0 or less adds none). The rest of
+the sum is then bounded by the ratio test, checked rather than assumed: `ratio`
+is evaluated once more with `k = [n, +inf]`, and `q`, the high end of its
+absolute value, bounds `|a_{j+1} / a_j|` for every `j >= n`. So the rest is at
+most `B = |a_n| / (1 - q)`, rounded up, and the result is the sum of the first
+`n` terms plus `[-B, B]`. If `q` is 1 or more, or NaN, nothing bounds the
+rest and the result is NaI.
+
+Two things decide whether a sum gets a useful answer:
+
+- **Write `k` once in `ratio` if you can.** Interval arithmetic treats each
+  use of a variable as a separate value, so with `k = [n, +inf]` the ratio
+  `0.5 * (k + 1) / (k + 2)` is `[0, +inf]` and the sum is NaI, while the same
+  ratio written `0.5 - 0.5 / (k + 2)` is below 0.5 and the sum is bounded
+  (it is `log 2` with `first` = 0.5).
+- **A ratio that tends to 1 is never bounded.** `sum 1/(j+1)^2` (ratio
+  `square(k + 1) / square(k + 2)`) and the alternating `sum (-1)^j / (2j+1)`
+  are NaI for every `n`: the ratio test cannot bound them. And a sum whose
+  terms grow large before they shrink loses digits to cancellation: `e^-30`
+  by its series with 120 terms is `[-0.035, 0.035]`, sound and useless; use
+  `exp(x)`, or sum `e^30` and divide 1 by it.
+
+`series(...)` must be the whole value of a `let` (of type `Interval`, or with
+no type), of an assignment to a variable, or of a `return`; anywhere else
+(inside a larger expression, or inside another `series`) it is refused by
+name, as are the wrong number of arguments and an index that is not a name.
+A program that defines its own function named `series` keeps it: nothing is
+rewritten. `series` is rewritten into ordinary Y right after parsing (a loop
+with its own `@invariant`, an `if`, and names no program can write), so it
+works in host functions and kernels, on every backend that takes intervals,
+and every check that reads the program sees the loop. `ratio` is evaluated
+`n + 1` times. `src/interval/series.rs` shows the code it becomes.
 
 **Backends.**
 
@@ -5125,6 +5210,12 @@ outward exactly.
   `--emit-coprocessor`* refuse a program that uses `Interval` or `Tribool`,
   naming the first function that does.
 
+`sin`, `cos`, `tan`, `log` and `exp` are written once
+(`src/interval/elementary.rs`) for both backends: on LLVM each is one helper
+function (`__y_iv_sin`, ...) that the program calls, on PTX the code is
+written into the kernel at each call. Both give the same bits for every
+operand (tested).
+
 The debugger (`-g`) shows an interval as `{lo = 1, hi = 2}` and a `Tribool`
 as `true`, `false` or `unknown`.
 
@@ -5138,6 +5229,25 @@ GPU: 121,914 results each. An exact oracle written separately in Python
 all four runs agree with it bit for bit, 0 differences; `pow` is also
 checked to hold the exact power. Literals are checked the same way. The record
 is in `solver/check/interval_2026-12-12/`.
+
+`tests/interval_functions.rs` checks `sin`, `cos`, `tan`, `log`, `exp` and
+`pi()` on 3,700 operands (by default; any number with `IVF_N`): hand-picked
+points (zeros, subnormals, multiples of pi/2 and the `F64`s nearest to them
+up to `k = 300,000`, the edges of `exp`'s overflow and underflow, `2^50` and
+its neighbours, infinities, NaI, the empty set) and random intervals, natively
+at `-O0` and `-O2`, under `--jit` and on the GPU. An oracle written
+separately (`tests/interval_functions_oracle.py`, mpmath at 600 bits, 1,200
+for `|x|` above `2^30`) checks that each result holds the true range and
+follows the rules above, and counts how many `F64`s each end is beyond the
+tightest; all four runs must give the same bits. A run of 100,623 operands
+gave 0 failures and 0 differences between the backends; the most any end was
+beyond the tightest: sin 11, cos 14, tan 22, log 5, exp 2 `F64`s (pi 0). Two
+more checks, written separately again, agree: Arb (python-flint) on those
+2.4 million results, with the same largest excesses, and MPFI, whose
+tightest interval every Y result holds (65,536 points per function). The
+same test file checks `series` (six sums, 204 cases each, on all four
+backends) and every refusal next to a form that is accepted. The record is
+in `solver/check/interval_functions_2026-12-20/`.
 
 **Speed** (measured 2026-12-13, nanoseconds per element, the least of 21
 interleaved rounds; Steam was running). `+`, `-`, `*`, `/`, unary `-`,
@@ -5153,6 +5263,17 @@ in CUDA C computing all eight end products and checking nothing, 0.189 ns in
 CUDA C choosing two products by the signs of the ends, and 0.039 ns as plain
 `F64`. The records (`solver/check/interval_2026-12-12/`,
 `solver/check/interval_speed_2026-12-13/`) have every number.
+
+The functions (measured 2026-12-20, the least of 15 or 21 interleaved rounds,
+with Sober (Roblox) running): on one core of the Ryzen 9 9950X, one call on a
+point interval took 133 ns (`sin`, `cos`), 137 ns (`tan`), 203 ns (`log`) and
+178 ns (`exp`); MPFI 1.5.4 at 53 bits took 5.7 to 14.4 times as long
+(1,014 to 1,963 ns), and glibc's plain `double` functions, which hold
+nothing, 2 to 6 ns. On the RTX 4070 Ti SUPER, 4,194,304 point intervals took
+1.89 ns (`sin`, `cos`), 2.11 ns (`tan`), 2.68 ns (`log`) and 1.58 ns (`exp`)
+per element, 23 to 33 times CUDA's plain `double` functions (this GPU runs
+`F64` at 1/64 of its `F32` rate). Record
+`solver/check/interval_functions_2026-12-20/`.
 
 ### 20.9 Proving a statement over a box: `prove` blocks
 

@@ -224,8 +224,13 @@ impl TypeChecker {
                     let hint = match want {
                         "F64" => " (convert with `as F64`)",
                         "I32" => " (convert with `as I32`)",
+                        _ if matches!(name, "sin" | "cos" | "tan" | "log" | "exp") => {
+                            " (Y has these functions only on intervals, which hold the true value: \
+                             write `NAME(interval(v, v))` and read `lo`/`hi`)"
+                        }
                         _ => "",
                     };
+                    let hint = hint.replace("NAME", name);
                     self.errors.push(format!(
                         "Line {}: argument {} of `{}` must be a {}, got `{}`{}.",
                         arg.span().line,

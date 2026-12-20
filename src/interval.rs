@@ -6,7 +6,9 @@
 //! inside its operands lies inside the result. Each end is the exact result
 //! rounded once (the tightest such interval) for `+ - * /`, `sqrt`, `square`,
 //! `abs`, `min`, `max`, `hull`, `intersect`; `pow` rounds once per product of
-//! a fixed order and is not tightest in general (`pow` below).
+//! a fixed order and is not tightest in general (`pow` below); `pi()`,
+//! `sin`, `cos`, `tan`, `log` and `exp` hold the true values and are a few
+//! units in the last place wide for one point (`elementary`).
 //!
 //! The values of the type, held in the two F64s:
 //!
@@ -53,6 +55,8 @@
 //! A literal is rounded outward from the decimal as written, not from the F64
 //! nearest it: `interval(0.1, 0.1)` and `x + 0.1` hold the real 0.1
 //! ([`literal_bounds`]).
+pub mod elementary;
+pub mod series;
 pub mod ops;
 
 use crate::ast::{Expr, UnaryOp};
@@ -80,6 +84,8 @@ pub fn builtin_signature(name: &str) -> Option<(&'static [&'static str], &'stati
         "lo" | "hi" | "width" | "mid" => (&[INTERVAL], "F64"),
         "sqrt" | "abs" | "square" => (&[INTERVAL], INTERVAL),
         "pow" => (&[INTERVAL, "I32"], INTERVAL),
+        "sin" | "cos" | "tan" | "log" | "exp" => (&[INTERVAL], INTERVAL),
+        "pi" => (&[], INTERVAL),
         "min" | "max" | "hull" | "intersect" => (&[INTERVAL, INTERVAL], INTERVAL),
         "contains" => (&[INTERVAL, "F64"], TRIBOOL),
         "subset" => (&[INTERVAL, INTERVAL], TRIBOOL),
@@ -90,15 +96,15 @@ pub fn builtin_signature(name: &str) -> Option<(&'static [&'static str], &'stati
 }
 
 /// Whether the `Debug` text of a piece of a program can hold an interval:
-/// it names the type `Interval` or `Tribool`, or calls `interval`, `entire`
-/// or `empty` (a program's own function of that name excepted). Every
+/// it names the type `Interval` or `Tribool`, or calls `interval`, `entire`,
+/// `empty` or `pi` (a program's own function of that name excepted). Every
 /// interval value starts at one of these; every Tribool at an interval or
 /// the type's name.
 pub fn debug_text_uses_intervals(text: &str, user_fns: &std::collections::HashSet<String>) -> bool {
     [INTERVAL, TRIBOOL]
         .iter()
         .any(|t| text.contains(&format!("Primitive({t:?}, ")) || text.contains(&format!("Ident({t:?}, ")))
-        || ["interval", "entire", "empty"]
+        || ["interval", "entire", "empty", "pi"]
             .iter()
             .any(|n| !user_fns.contains(*n) && text.contains(&format!("func: Ident({n:?}, ")))
 }
@@ -149,19 +155,21 @@ pub fn backend_refusal(flag: &str, site: &str) -> String {
     )
 }
 
-/// Functions refused on an interval by name: the C library does not round
-/// them correctly, so no end of their result can be rounded outward exactly.
+/// Functions refused on an interval by name: Y has no enclosure of them
+/// (the C library's are not correctly rounded, so no end of their result
+/// could be rounded outward exactly).
 pub const REFUSED_FUNCTIONS: &[&str] = &[
-    "exp", "exp2", "expm1", "log", "log2", "log10", "log1p", "sin", "cos", "tan", "asin", "acos",
-    "atan", "atan2", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "cbrt", "hypot", "erf",
-    "erfc", "tgamma", "lgamma", "fmod", "floor", "ceil", "round", "trunc",
+    "exp2", "expm1", "log2", "log10", "log1p", "asin", "acos", "atan", "atan2", "sinh", "cosh",
+    "tanh", "asinh", "acosh", "atanh", "cbrt", "hypot", "erf", "erfc", "tgamma", "lgamma", "fmod",
+    "floor", "ceil", "round", "trunc",
 ];
 
 pub fn refused_function_message(name: &str) -> String {
     format!(
-        "`{name}` is not defined on an Interval. The C library's `{name}` is not correctly \
-         rounded, so neither end of its result could be rounded outward exactly. On intervals \
-         Y has `+ - * /`, unary `-`, sqrt, abs, square, pow(x, n), min, max, hull, intersect."
+        "`{name}` is not defined on an Interval: Y has no enclosure of it, and the C library's \
+         `{name}` is not correctly rounded, so neither end of its result could be rounded outward \
+         exactly. On intervals Y has `+ - * /`, unary `-`, sqrt, abs, square, pow(x, n), min, max, \
+         hull, intersect, sin, cos, tan, log, exp and pi()."
     )
 }
 

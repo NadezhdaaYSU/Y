@@ -1,0 +1,25 @@
+gpu cos: 3700 results, 5 NaI, largest excess 9 F64s
+gpu exp: 3700 results, 5 NaI, largest excess 2 F64s
+gpu log: 3700 results, 1816 NaI, largest excess 5 F64s
+gpu pi: 3700 results, 0 NaI, largest excess 0 F64s
+gpu sin: 3700 results, 5 NaI, largest excess 9 F64s
+gpu tan: 3700 results, 1164 NaI, largest excess 14 F64s
+jit cos: 3700 results, 5 NaI, largest excess 9 F64s
+jit exp: 3700 results, 5 NaI, largest excess 2 F64s
+jit log: 3700 results, 1816 NaI, largest excess 5 F64s
+jit pi: 3700 results, 0 NaI, largest excess 0 F64s
+jit sin: 3700 results, 5 NaI, largest excess 9 F64s
+jit tan: 3700 results, 1164 NaI, largest excess 14 F64s
+native-O0 cos: 3700 results, 5 NaI, largest excess 9 F64s
+native-O0 exp: 3700 results, 5 NaI, largest excess 2 F64s
+native-O0 log: 3700 results, 1816 NaI, largest excess 5 F64s
+native-O0 pi: 3700 results, 0 NaI, largest excess 0 F64s
+native-O0 sin: 3700 results, 5 NaI, largest excess 9 F64s
+native-O0 tan: 3700 results, 1164 NaI, largest excess 14 F64s
+native-O2 cos: 3700 results, 5 NaI, largest excess 9 F64s
+native-O2 exp: 3700 results, 5 NaI, largest excess 2 F64s
+native-O2 log: 3700 results, 1816 NaI, largest excess 5 F64s
+native-O2 pi: 3700 results, 0 NaI, largest excess 0 F64s
+native-O2 sin: 3700 results, 5 NaI, largest excess 9 F64s
+native-O2 tan: 3700 results, 1164 NaI, largest excess 14 F64s
+0 failures

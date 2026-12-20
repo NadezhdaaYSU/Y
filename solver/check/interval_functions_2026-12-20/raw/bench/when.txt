@@ -1,0 +1,7 @@
+start 2026-12-20 20:14:15 sober: running, steam: none
+cpu end 2026-12-20 20:14:36 sober: running, steam: none
+2148, /usr/bin/kwin_wayland
+2217191, /proc/self/exe
+NVIDIA GeForce RTX 4070 Ti SUPER, 38 %, 945 MHz, 39.12 W
+gpu start 2026-12-20 20:14:54 sober: running, steam: none
+gpu end 2026-12-20 20:15:11 sober: running, steam: none

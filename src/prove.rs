@@ -310,7 +310,14 @@ fn lower(
                      interval ({ALLOWED})"
                 ))
             }
-            ("exp" | "log" | "sin" | "cos" | "tan" | "atan" | "asin" | "acos" | "sinh" | "cosh"
+            ("exp" | "log" | "sin" | "cos" | "tan" | "pi", _) => {
+                return Err(format!(
+                    "{f} is not yet accepted in a prove block: a program can compute it on \
+                     intervals, but the certificate checker (tools/ycert_check.py) cannot check \
+                     its steps yet ({ALLOWED})"
+                ))
+            }
+            ("atan" | "asin" | "acos" | "sinh" | "cosh"
             | "tanh" | "log2" | "log10" | "exp2" | "cbrt" | "erf" | "atan2" | "hypot", _) => {
                 return Err(format!(
                     "{f} is refused on an interval: the C library does not round it correctly, \

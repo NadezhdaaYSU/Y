@@ -101,9 +101,37 @@ Every backend follows one rule for integer arithmetic and its stops since
   that sends ordinary operands to the full operation passes every test (one
   of the deliberate breaks did).
 - Only `+ - * /`, unary `-`, `sqrt`, `abs`, `square`, `pow`, `min`, `max`,
-  `hull` and `intersect`. `exp`, `log`, `sin` and the other C library functions
-  are refused on an interval by name. `pow` holds the true power but is not
-  always the tightest interval.
+  `hull`, `intersect`, and since 2026-12-20 `sin`, `cos`, `tan`, `log`, `exp`
+  and `pi()` (record `solver/check/interval_functions_2026-12-20/`). `atan`,
+  `exp2`, `log10`, `sinh`, `erf` and the other C library functions are refused
+  on an interval by name. `pow` holds the true power but is not always the
+  tightest interval, and neither do the five functions: a result can be a few
+  `F64`s wider than the tightest on a side (the most measured: sin 11, cos 14,
+  tan 22, log 5, exp 2).
+- Speed of the functions (2026-12-20): 133 to 203 ns a call on a CPU core
+  and 1.6 to 2.7 ns per element on an RTX 4070 Ti SUPER, 22 to 102 times
+  (CPU) and 23 to 33 times (GPU) a plain `double` call. `log` is the slowest:
+  it takes the power of two out by 20 compare-and-scale steps, since the
+  shared code has no access to an `F64`'s exponent bits.
+- `sin`, `cos` of an operand with an end beyond `2^50` are `[-1, 1]` and `tan`
+  NaI, even for a single point, where the true value has a narrower range.
+- `log` of an interval that only touches 0 (`[0, 1]`) is NaI, not
+  `[-inf, 0]`.
+- `sin`, `cos`, `tan`, `log`, `exp` and `pi()` are refused in `prove` blocks
+  by name: `tools/ycert_check.py` cannot check their steps yet, and the Lean
+  bridge has no model of them.
+- `series(k, n, first, ratio)` bounds the rest only by the ratio test, with
+  the ratio evaluated as an interval over `k = [n, +inf]`: a sum whose ratio
+  tends to 1 is NaI for every `n`, a ratio that names `k` more than once may
+  be NaI where the true ratio is small (the dependency problem; manual 20.8),
+  and a sum whose terms grow large before they shrink loses its digits to
+  cancellation. `series` must be the whole value of a `let`, an assignment or
+  a `return`.
+- Some guards in the functions cannot be reached by any input (a reduced
+  argument outside its series' range); and the bound on the terms each series
+  leaves out is below `2^-60` of the result, so leaving it out would change no
+  result any test can see. Both are argued in `src/interval/elementary.rs`
+  and checked by deliberate breaks that no test catches (record).
 - An interval lives only in a local, a parameter or a result. A struct field,
   an array element, a `GlobalMemory<Interval>` and a kernel parameter are
   refused by name; a kernel builds its intervals from `F64` values and stores
@@ -958,6 +986,7 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| The LLVM backend let a program's own function named like a C library function (`sin`, `exp`, `pow`, ...) be taken for the library's: from `-O1` LLVM folded a call with a constant argument to the library's value, so `fn sin(x: F64) -> F64 { return x + 1.0; }` gave `sin(2.0)` = 0.909 and the program exited 0 instead of 3. Found 2026-12-20 while adding interval functions, reproduced with 0530a4a's compiler, older than that | Every call of a function the program defines is written `nobuiltin` (`OWN_CALL` and `own_call` in `src/llvm_emitter.rs`). On the call, not the definition: `nobuiltin` on a definition also stops LLVM from inferring its attributes, which changed the `-O2` object code of 348 of 366 tracked programs; on the calls the objects of all 366 are the same at `-O0` and `-O2`. `tests/interval_functions.rs` `a_programs_own_sin_and_series_are_its_own` builds a program with its own `sin`, `exp` and `series` at `-O0` to `-O3` and under `--jit` and expects its own answers (it fails without `nobuiltin`). Record `solver/check/interval_functions_2026-12-20/` |
 | The kernel barrier check did not follow a `GlobalMemory<T>` or `SharedMemory<T>` value or a `SharedMemory::alloc` result, so no race on one was reported; it walked a kernel once from top to bottom, so in a loop the accesses after its barrier were not compared with the next pass's before it, and a barrier on one side of an `if` ordered both sides; it took only `store` and `shared_store_v4` as writes (`store_v4`, `GlobalMemory::store_v4`, the block-pointer stores, `cp_async`'s destination, atomics and `x[i] += v` were reads or nothing); and it called a barrier after reads "redundant" although it orders them before the writes after it. Found 2026-12-20; 7b96d76's compiler does the same | `src/type_checker/coherence.rs` replaces the walk: the open accesses since the last barrier on some path reach each point, branches are joined, loops run to a fixed point (a kernel whose loops do not settle in 64 passes is refused), `break` and `return` are followed, the new buffers are followed by name, copy and offset (one chosen by a branch is either), and the pairs of one region (every read and write of an in-place update) give one message naming one pair and how many more. A race on a newly followed buffer is a warning; on a typed parameter it is refused as before. A barrier is called redundant only when no write is open at it and, without it, nothing before it meets anything after it. `tests/barrier_check_follows_buffers.rs` (17, each beside a twin the check stays quiet on), all failing with 0486ebb's code; of the 561 tracked programs 14 changed and no exit code did: warnings in 12 (three of them probes of these bugs) and the LLVM output of the two backend probes below (record `solver/check/barrier_check_2026-12-20/`) |
 | The LLVM backend wrote IR clang refused for an enum's `tag` (`e.tag` of an enum with no payload, a `getelementptr` into `%E`, a type never defined), a field of a struct literal or of a call's result (`P { lo: 9, hi: 2 }.lo`, `mk().lo`, taking the address of a value that has none) and a field of a call returning a reference (`mkr(&p).lo`, loaded once more); the type checker accepted them. Found 2026-12-20; 7b96d76's compiler does the same | An enum with no payload is its `i32` tag; a field of a value in no variable is read with `extractvalue`; a call returning a reference is the address; an enum payload read from a value is refused by name (bind it to a `let`). `tests/llvm_fields_of_values.rs` (15 forms natively at -O0 and -O2 and under `--jit`, against values worked out by hand; the refusal and its `let` twin), and `tests/checker_types_operations_by_the_rule.rs` now runs `f64_from_bits(e.tag + w)` and a literal's field |
 | `--emit-cpu` emitted a plausible Rust function for a GPU kernel while dropping the grid and mislowering `GlobalMemory<T>` reads and stores | It refuses any `kernel` item by name before printing or writing output, and so does the C API's `y_interpret_kernel`, which runs the same emitter; host `fn` items still emit Rust. `tests/cpu_emitter_kernel_refusal.rs` checks the refusal, missing artifact, and a compiling host-only control; `tests/cpu_emitter_output_compiles.rs` and `tests/emit_cpu_claims_no_simd.rs` now count host-only blobs rather than empty kernel shells. Six tests that sent a kernel to `--emit-cpu` (`tests/ptx_bf16.rs`, `tests/ptx_e4m3.rs`, `tests/ptx_builtin_arity.rs`, `tests/zero_drift_grid_sum.rs`, `tests/zero_drift_scatter.rs`, `tests/test_high_priority_features.rs`) expect this refusal, and the first five also send the same form in a host `fn`, which keeps its own refusal (BF16 and E4M3 buffers, `store`, the `drift_` calls). Record `solver/check/checker_fixes_2026-12-20/`. |

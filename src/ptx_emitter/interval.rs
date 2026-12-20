@@ -17,11 +17,14 @@
 //! the same reason. Kernels cannot take or store intervals (the type checker
 //! refuses them as parameters and as buffer elements): they enter as
 //! `interval(lo, hi)` of F64 values and leave as `lo(x)`, `hi(x)`, `width`,
-//! `mid` or a test.
+//! `mid` or a test. `sin`, `cos`, `tan`, `log` and `exp`
+//! (`crate::interval::elementary`) are written into the kernel at each call,
+//! about 1,200 to 1,700 instructions with no branches; they also use
+//! `cvt.rni.f64.f64`, the nearest integer, which is exact.
 use super::{PtxEmitter, ScalarTy};
 use crate::ast::{BinaryOp, Expr, Item, KernelDecl, Program, Stmt, Type, UnaryOp};
 use crate::interval::ops::{self, Builder, Cmp, Iv, Op, Rel};
-use crate::interval::{builtin_signature, literal_bounds, INTERVAL, NAI_BITS, TRIBOOL};
+use crate::interval::{builtin_signature, elementary, literal_bounds, INTERVAL, NAI_BITS, TRIBOOL};
 use crate::sentinel::HardwareProfile;
 use std::fmt::Write;
 
@@ -125,6 +128,10 @@ impl Builder for P<'_> {
     /// `a * 0.5` is `a / 2` exactly, so both round to the same F64.
     fn half_rn(&mut self, a: &str) -> String {
         self.f64(|d| format!("mul.rn.f64 {d}, {a}, 0d3FE0000000000000"))
+    }
+    /// `cvt.rni`: the nearest integer, ties to even, exactly.
+    fn rint(&mut self, a: &str) -> String {
+        self.f64(|d| format!("cvt.rni.f64.f64 {d}, {a}"))
     }
     fn f64c(&self, v: f64) -> String {
         PtxEmitter::ptx_f64(v)
@@ -325,6 +332,22 @@ impl PtxEmitter {
                                 |p| ops::abs_or_square(p, &x, true),
                             ),
                         }
+                    }
+                    "sin" | "cos" | "tan" | "log" | "exp" => {
+                        let x = self.iv_value(&args[0], hw);
+                        writeln!(self.ptx_buffer, "    // {name}(x) on an interval (src/interval/elementary.rs)").unwrap();
+                        let mut p = self.iv_ops();
+                        match name.as_str() {
+                            "sin" => elementary::sin(&mut p, &x),
+                            "cos" => elementary::cos(&mut p, &x),
+                            "tan" => elementary::tan(&mut p, &x),
+                            "log" => elementary::log(&mut p, &x),
+                            _ => elementary::exp(&mut p, &x),
+                        }
+                    }
+                    "pi" => {
+                        let (l, h) = elementary::PI;
+                        (self.iv_const(f64::from_bits(l)), self.iv_const(f64::from_bits(h)))
                     }
                     "pow" => {
                         let x = self.iv_value(&args[0], hw);

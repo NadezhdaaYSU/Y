@@ -1,0 +1,7 @@
+fn sin(x: F64) -> F64 {
+    return x + 1.0;
+}
+fn main() -> I32 {
+    let s: F64 = sin(2.0);
+    return s as I32;
+}

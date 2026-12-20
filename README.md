@@ -20,7 +20,7 @@ conditions. What does not work is listed as carefully as what does.
 | **GPU kernels at vendor-library speed.** Tensor-core GEMMs written in Y. | Measured on one RTX 4070 Ti SUPER: FP32 0.96–1.20x cuBLAS, bit-identical to an in-order `fmaf` reference (on a Tesla T4 0.96–1.20x where its tiles fill the SMs, 0.23–2.6x where they do not); FP16 0.99–1.50x; BF16 0.93–1.51x; int8 1.03x cuBLASLt at 4096³. Where Y loses is measured too. | [GPU backend](NOTEBOOK.md#gpu-nvidia-ptx-backend), [where it loses](NOTEBOOK.md#where-the-gpu-backend-loses) |
 | **Kernels with proofs.** Coq proofs of what a kernel's schedule and value are, tied to the emitted code; a PTX-to-SASS translation validator. | 30 proof files, none admitted, checked in the test suite. Each proof says what it does not cover. | [proof inventory](docs/exact_decode_proof_inventory.md), [proof-carrying kernels](docs/proof_carrying_kernels.md), [translation validation](docs/ptxas_translation_validation.md) |
 | **Safety checks at compile time.** `@safe` blocks, `@invariant`s discharged by Z3, interval arithmetic, exactly-once async tokens, `@ZeroDrift` exact accumulation. | Real; a check that cannot be discharged is an error, and a proof that would pass whatever it said is reported, with the lines to blame ([below](#proofs-that-check-nothing)). | [safety and verification](NOTEBOOK.md#safety-and-verification) |
-| **Interval arithmetic.** Floating-point results that are guaranteed bounds: an `Interval` holds the true real result of every operation. | Since 2026-12-12, on the CPU (LLVM, JIT; needs AVX-512) and in GPU kernels. 121,914 results per run, natively, under the JIT and on the GPU, match an exact-rational oracle bit for bit. On a degree-8 polynomial, 1.8x faster than Boost.Interval at its fastest setting (CPU); on the GPU 1.9x faster than CUDA C computing all eight products, 1.08x slower than CUDA C that picks two by sign and checks nothing. | [below](#interval-arithmetic), [manual 20.8](docs/y_language_documentation.md#208-interval-arithmetic-interval-and-tribool) |
+| **Interval arithmetic.** Floating-point results that are guaranteed bounds: an `Interval` holds the true real result of every operation. | Since 2026-12-12, on the CPU (LLVM, JIT; needs AVX-512) and in GPU kernels. 121,914 results per run, natively, under the JIT and on the GPU, match an exact-rational oracle bit for bit. On a degree-8 polynomial, 1.8x faster than Boost.Interval at its fastest setting (CPU); on the GPU 1.9x faster than CUDA C computing all eight products, 1.08x slower than CUDA C that picks two by sign and checks nothing. `sin`, `cos`, `tan`, `log`, `exp`, `pi()` and infinite sums with a checked bound since 2026-12-20. | [below](#interval-arithmetic), [manual 20.8](docs/y_language_documentation.md#208-interval-arithmetic-interval-and-tribool) |
 | **Statements proved over a box.** `prove p: forall x in [a, b], ... { lhs > rhs }` is proved at compile time by splitting the box until interval evaluation decides each piece, with a certificate that a separate exact-rational checker reads. | Since 2026-12-13, on CPU threads and the GPU. Polynomial problems from the literature (Flyspeck 4717061266, heart, caprasse, magnetism, six-hump camel) proved in 0.046 to 0.084 s each with the faster split rule (prover time); 88 of 88 FPBench-derived bounds proved; a false statement is reported false, never proved. Plain interval evaluation only: a statement that touches its bound is not proved. | [below](#proving-statements-over-a-box), [manual 20.9](docs/y_language_documentation.md#209-proving-a-statement-over-a-box-prove-blocks) |
 | **Proofs Lean checks.** A proved `prove` block becomes a Lean 4 theorem over the reals, and an UNSAT answer of Y's SAT solver the theorem that its CNF has no satisfying assignment, each checked by Lean's kernel with a checker proved correct once in Lean. | Since 2026-12-13. No `native_decide`; a gate builds each file next to its own statement and allows only the three standard axioms. Checked with a 12 GB cap: Flyspeck 4717061266 (26,590 leaves) in 269 s; up to 172,374 leaves and 3.4 MB LRAT proofs; bigger ones were killed at the cap. An UNSAT theorem is about the CNF, not yet about the QF_BV problem. | [below](#proofs-lean-checks), [manual 20.10](docs/y_language_documentation.md#2010-proofs-that-lean-checks) |
 | **Proved rounding-error bounds.** `@error_bound(abs = E)` or `(rel = R)` on an `F32`/`F64` function with `@bounds` inputs is proved for the instructions each backend emits (LLVM: round to nearest; PTX: `fma.rn` and `div.approx.f32` with the PTX ISA's 2 ulp), or the build is refused for that backend. | Since 2026-12-14. Measured errors on about 2,000 inputs per function, natively, under the JIT and on the GPU, never above the proved bound, and a bound set just below a measured error is refused. `--emit-gappa` writes a script Gappa can check (it confirmed 59 of Y's 76 FPBench bounds). FPBench: a bound proved for all 38 benchmarks that fit; FPTaylor's is tighter on 29 of the 34 binary64 ones (by at most 1.99x), Y's on 5 (up to 14,300x, where FPTaylor's optimizer stopped early). | [below](#proved-error-bounds), [manual 20.11](docs/y_language_documentation.md#2011-proved-rounding-error-bounds-error_bound) |
@@ -202,8 +202,15 @@ if possibly(contains(f, 0.0)) {
   ±0, infinities, NaNs, near overflow, random) natively, under `--jit` and on
   the GPU against an exact-rational oracle written separately: every end is
   the tightest `F64`, 0 differences in 121,914 results per run.
-- `exp`, `log`, `sin` and the like are refused on an interval, and the other
-  backends (`--emit-cpu`, `--emit-native`, ...) refuse intervals, by name.
+- `sin`, `cos`, `tan`, `log`, `exp` and `pi()` on intervals (2026-12-20):
+  each result holds the true range, at most 11 (sin), 14 (cos), 22 (tan),
+  5 (log) and 2 (exp) `F64`s wider than the tightest in 100,623 random cases,
+  checked by three separate oracles (mpmath, Arb, MPFI) with the same bits on
+  all four backends; about 133 to 203 ns a call on one CPU core, 6 to 14 times
+  faster than MPFI. `series(k, n, first, ratio)` sums an infinite series with
+  a checked bound on the rest (NaI when the ratio test fails). Other C library
+  functions are refused on an interval, and the other backends
+  (`--emit-cpu`, `--emit-native`, ...) refuse intervals, by name.
 - Speed, least of 21 rounds (2026-12-13): a degree-8 polynomial took 23.4 ns
   per element on one Ryzen 9 9950X core (Boost.Interval's fastest setting
   42.7 ns, MPFI 540 ns) and 0.204 ns on an RTX 4070 Ti SUPER (CUDA C with all
@@ -214,7 +221,8 @@ if possibly(contains(f, 0.0)) {
 Details: [the manual, 20.8](docs/y_language_documentation.md#208-interval-arithmetic-interval-and-tribool),
 [known issues](docs/known_issues.md#interval-arithmetic),
 [the record](solver/check/interval_2026-12-12/README.md),
-[the speed record](solver/check/interval_speed_2026-12-13/README.md).
+[the speed record](solver/check/interval_speed_2026-12-13/README.md),
+[the functions record](solver/check/interval_functions_2026-12-20/README.md).
 
 ## Proving statements over a box
 

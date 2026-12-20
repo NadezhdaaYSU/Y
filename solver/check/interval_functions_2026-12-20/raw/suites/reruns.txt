@@ -1,0 +1,21 @@
+zero_drift_scatter alone in the worktree, no source changed, after the suites:
+start 2026-12-20 21:02:12 sober: running, steam: none
+test hand_overs_in_loops_and_branches_compile ... ok
+test a_hand_over_checks_its_index_and_carries_into_the_high_word ... ok
+test what_would_make_a_total_wrong_or_launch_dependent_is_refused ... ok
+test every_launch_shape_gives_the_exact_totals ... ok
+test programs_stop_in_every_launch_shape_or_in_none ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.31s
+exit 0 end 2026-12-20 21:03:12
+
+kernel log at the failure (journalctl -k, 2026-12-20 20:19 to 21:02, Xid lines other than 43; the Xid 43 lines are the tests that trap on purpose):
+NVRM: Xid (PCI:0000:01:00): 109, pid=2644665, name=every_launch_sh, channel 0x00000007, errorString CTX SWITCH TIMEOUT, Info 0xac00e
+
+tests/interval_functions.rs alone in the worktree after one of its comments was corrected (no code changed), Y_REQUIRE_LEAN=1 Y_REQUIRE_GAPPA=1:
+start 2026-12-20 21:06:53 sober: running, steam: none
+test every_misuse_is_refused_by_name_next_to_an_accepted_twin ... ok
+test a_programs_own_sin_and_series_are_its_own ... ok
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... ok
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.73s
+exit 0 end 2026-12-20 21:06:57

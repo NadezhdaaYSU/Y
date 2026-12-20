@@ -277,6 +277,9 @@ pub struct LlvmEmitter {
     current_ret_iv: Option<IvKind>,
     /// An interval helper was called: the helpers are defined at the end.
     needs_interval: bool,
+    /// The interval functions (`sin`, `log`, ...) called: each is one
+    /// out-of-line helper, defined at the end only if called.
+    iv_functions: std::collections::BTreeSet<&'static str>,
     /// The current function computed on intervals: it checks MXCSR first.
     iv_used_in_fn: bool,
     /// The next `emit_expr` lowers a call as a call (`iv_user_call`).
@@ -437,6 +440,17 @@ pub struct LlvmEmitter {
 /// into. Declared in every kernel and function; it is a dead alloca whose
 /// address never escapes, so it costs nothing when unused.
 const Y_OOB_SINK: &str = "%.y_oob_sink";
+
+/// Written on every call of a function the program defines. LLVM treats a
+/// function named like a C library function (`sin`, `exp`, `pow`, ...) as
+/// that function and, from -O1, folds a call of it with a constant argument
+/// to the library's value: a program's own
+/// `fn sin(x: F64) -> F64 { return x + 1.0; }` called on 2.0 gave 0.909...
+/// `nobuiltin` on the call stops that. On the definition it would too, but
+/// there it also stops LLVM from working out the function's own attributes
+/// (`nounwind`, `memory(none)`, ...), which changed the -O2 object code of
+/// 348 of the 366 tracked programs it was tried on; on the calls none.
+const OWN_CALL: &str = " nobuiltin";
 
 /// LLVM element type behind a `GlobalMemory<T>` / `SharedMemory<T>` parameter.
 /// Returns `None` for anything else, so callers can refuse rather than guess.
@@ -1107,6 +1121,7 @@ impl LlvmEmitter {
             current_ret_q: None,
             current_ret_iv: None,
             needs_interval: false,
+            iv_functions: std::collections::BTreeSet::new(),
             iv_used_in_fn: false,
             iv_raw_call: false,
             host_avx512: false,
@@ -1349,6 +1364,16 @@ impl LlvmEmitter {
         let ty = d.slot_type(declared, inferred.as_deref(), storage);
         if let Some(i) = d.declare(name, span.line, span.col, is_param, ty) {
             writeln!(&mut self.output, "{}{}", crate::debug_info::VAR_MARKER, i).unwrap();
+        }
+    }
+
+    /// `OWN_CALL` for a call of a function the program defines (every one is
+    /// in `fn_llvm_params`), nothing for a built-in or the runtime.
+    fn own_call(&self, name: &str) -> &'static str {
+        if self.fn_llvm_params.contains_key(name) {
+            OWN_CALL
+        } else {
+            ""
         }
     }
 
@@ -8017,10 +8042,11 @@ representation, and whether that is lossless depends on the expression.",
                 } else {
                     func_name.clone()
                 };
+                let own = self.own_call(&func_name);
                 if ret_ty.starts_with('%') {
                     writeln!(
                         &mut self.output,
-                        "  {} = call {} @{}({})",
+                        "  {} = call {} @{}({}){own}",
                         tmp,
                         ret_ty,
                         callee,
@@ -8031,7 +8057,7 @@ representation, and whether that is lossless depends on the expression.",
                 } else if ret_ty == "void" {
                     writeln!(
                         &mut self.output,
-                        "  call void @{}({})",
+                        "  call void @{}({}){own}",
                         callee,
                         arg_strs.join(", ")
                     )
@@ -8040,7 +8066,7 @@ representation, and whether that is lossless depends on the expression.",
                 } else {
                     writeln!(
                         &mut self.output,
-                        "  {} = call {} @{}({})",
+                        "  {} = call {} @{}({}){own}",
                         tmp,
                         ret_ty,
                         callee,
@@ -8202,6 +8228,7 @@ representation, and whether that is lossless depends on the expression.",
                     .map(|(_, r)| r.clone())
                     .unwrap_or_else(|| "i32".into());
                 let tmp = self.fresh_tmp();
+                let own = self.own_call(&func_name);
                 if ret_ty.starts_with('%') {
                     let sret_alloc = self.fresh_tmp();
                     writeln!(&mut self.output, "  {} = alloca {}", sret_alloc, ret_ty).unwrap();
@@ -8209,7 +8236,7 @@ representation, and whether that is lossless depends on the expression.",
                     sret_arg_strs.extend(arg_strs);
                     writeln!(
                         &mut self.output,
-                        "  call void @{}({})",
+                        "  call void @{}({}){own}",
                         func_name,
                         sret_arg_strs.join(", ")
                     )
@@ -8225,7 +8252,7 @@ representation, and whether that is lossless depends on the expression.",
                 } else if ret_ty == "void" {
                     writeln!(
                         &mut self.output,
-                        "  call void @{}({})",
+                        "  call void @{}({}){own}",
                         func_name,
                         arg_strs.join(", ")
                     )
@@ -8234,7 +8261,7 @@ representation, and whether that is lossless depends on the expression.",
                 } else {
                     writeln!(
                         &mut self.output,
-                        "  {} = call {} @{}({})",
+                        "  {} = call {} @{}({}){own}",
                         tmp,
                         ret_ty,
                         func_name,

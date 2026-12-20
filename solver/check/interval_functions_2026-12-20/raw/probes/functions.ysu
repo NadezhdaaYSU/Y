@@ -1,0 +1,16 @@
+fn show(x: Interval) {
+    print_int(f64_to_bits(lo(x)) as I64);
+    println(" ");
+    print_int(f64_to_bits(hi(x)) as I64);
+    println("");
+}
+fn main() -> I32 {
+    let one: Interval = interval(1.0, 1.0);
+    show(sin(one));
+    show(log(interval(2.0, 2.0)));
+    show(exp(one));
+    show(pi());
+    let e: Interval = series(k, 20, interval(1.0, 1.0), one / (k + 1));
+    show(e);
+    return 0;
+}

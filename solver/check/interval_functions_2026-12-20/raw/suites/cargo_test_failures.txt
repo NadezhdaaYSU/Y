@@ -1,0 +1,18 @@
+     Running tests/zero_drift_scatter.rs (target/debug/deps/zero_drift_scatter-133391ca6ee6f196)
+
+running 5 tests
+test every_launch_shape_gives_the_exact_totals ... FAILED
+
+failures:
+
+---- every_launch_shape_gives_the_exact_totals stdout ----
+
+thread 'every_launch_shape_gives_the_exact_totals' (2644405) panicked at tests/zero_drift_scatter.rs:439:67:
+no trap: "TRAPPED at shape 4 [1, 1, 1, 128, 1, 1], step k: cuCtxSynchronize failed (CUresult 719)"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    every_launch_shape_gives_the_exact_totals
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.17s

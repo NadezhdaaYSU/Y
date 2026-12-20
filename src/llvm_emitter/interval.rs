@@ -7,7 +7,11 @@
 //! the module (`alwaysinline`, so it is inlined at every level, -O0 included).
 //! `+`, `-`, `*`, `/`, `-x`, `sqrt` and `square` have a fast path for
 //! ordinary operands and call the full operation, kept out of line, for the
-//! others (`ops`, "the fast paths").
+//! others (`ops`, "the fast paths"). `sin`, `cos`, `tan`, `log` and `exp`
+//! are one helper each (`__y_iv_sin`, ...), kept out of line and emitted only
+//! when called (`crate::interval::elementary`); they also round to the
+//! nearest integer, with `llvm.roundeven.f64`, which no rounding mode
+//! changes.
 //!
 //! **Rounding.** Each end is computed by one AVX-512 instruction that carries
 //! its own rounding: `vaddsd {rd-sae}` for a low end, `{ru-sae}` for a high
@@ -41,6 +45,7 @@ use super::LlvmEmitter;
 use crate::ast::{BinaryOp, Expr, UnaryOp};
 use crate::interval::ops::{self, Builder, Cmp, Iv, Op, Rel};
 use crate::interval::{builtin_signature, literal_bounds, INTERVAL, TRIBOOL};
+use crate::interval::elementary;
 use std::fmt::Write;
 
 pub(super) const IV: &str = "{ double, double }";
@@ -164,6 +169,10 @@ impl Builder for F {
     fn half_rn(&mut self, a: &str) -> String {
         self.v(format!("fdiv double {a}, 2.0"))
     }
+    /// `roundeven` is exact: the optimizer may fold it, never change it.
+    fn rint(&mut self, a: &str) -> String {
+        self.v(format!("call double @llvm.roundeven.f64(double {a})"))
+    }
     fn f64c(&self, v: f64) -> String {
         hex(v)
     }
@@ -250,6 +259,27 @@ fn unary_fast(out: &mut String, name: &str, full: fn(&mut F, &Iv) -> Iv, fast: f
 fn no_nan(f: &mut F, r: Iv) -> (Iv, String) {
     let p = f.ordered(&r.0, &r.1);
     (r, p)
+}
+
+/// The interval functions: `sin`, `cos`, `tan`, `log` and `exp`.
+pub(super) const FUNCTIONS: [&str; 5] = ["sin", "cos", "tan", "log", "exp"];
+
+/// One interval function's helper, kept out of line (`noinline`): each is
+/// about 1,000 to 1,400 instructions (`crate::interval::elementary`),
+/// which inlining at every call would repeat.
+fn function_helper(name: &str) -> String {
+    let mut f = F::new();
+    let x = f.ends("%x");
+    let r = match name {
+        "sin" => elementary::sin(&mut f, &x),
+        "cos" => elementary::cos(&mut f, &x),
+        "tan" => elementary::tan(&mut f, &x),
+        "log" => elementary::log(&mut f, &x),
+        "exp" => elementary::exp(&mut f, &x),
+        other => unreachable!("not an interval function: {other}"),
+    };
+    let r = f.pair(&r);
+    format!("define internal {IV} @__y_iv_{name}({IV} %x) noinline #0 {{\nentry:\n{}  ret {IV} {r}\n}}\n\n", f.body)
 }
 
 /// Every helper, the intrinsics they call, and the stop message.
@@ -633,6 +663,17 @@ impl LlvmEmitter {
                         let x = self.iv_value(&args[0]);
                         self.iv_call(&target, IV, &[format!("{IV} {x}")], line)
                     }
+                    name if FUNCTIONS.contains(&name) => {
+                        let name = FUNCTIONS.iter().copied().find(|f| *f == name).unwrap();
+                        let x = self.iv_value(&args[0]);
+                        self.iv_functions.insert(name);
+                        self.iv_call(name, IV, &[format!("{IV} {x}")], line)
+                    }
+                    "pi" => {
+                        self.needs_interval = true;
+                        let (l, h) = elementary::PI;
+                        format!("{{ double 0x{l:016X}, double 0x{h:016X} }}")
+                    }
                     "pow" => {
                         let x = self.iv_value(&args[0]);
                         let n = self.emit_expr(&args[1], None, Some("i32".into()));
@@ -791,5 +832,13 @@ impl LlvmEmitter {
             self.output.push_str("declare double @llvm.fabs.f64(double)\n");
         }
         self.output.push_str(&helpers());
+        if !self.iv_functions.is_empty() {
+            if !self.output.contains("declare double @llvm.roundeven.f64(") {
+                self.output.push_str("declare double @llvm.roundeven.f64(double)\n\n");
+            }
+            for name in std::mem::take(&mut self.iv_functions) {
+                self.output.push_str(&function_helper(name));
+            }
+        }
     }
 }

@@ -1,0 +1,102 @@
+// The CPU side of the interval-function benchmark (record
+// solver/check/interval_functions_2026-12-20/). For each function f:
+// y_f(n, which) evaluates f on the n point intervals [a, a],
+// a = base + k * (width / n), and returns a rotate-xor checksum of the
+// low (which = 0) or high ends; y_f_end(a, which) is one end of f([a, a]).
+// n is a power of two and the widths are too, so every a is exact.
+@unsafe
+fn y_sin(n: I32, which: I32) -> F64 {
+    let h: F64 = 8.0 / (n as F64);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h + -4.0;
+        let r: Interval = sin(interval(a, a));
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(r));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(r));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+fn y_sin_end(a: F64, which: I32) -> F64 {
+    let r: Interval = sin(interval(a, a));
+    if which == 0 { return lo(r); }
+    return hi(r);
+}
+@unsafe
+fn y_cos(n: I32, which: I32) -> F64 {
+    let h: F64 = 8.0 / (n as F64);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h + -4.0;
+        let r: Interval = cos(interval(a, a));
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(r));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(r));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+fn y_cos_end(a: F64, which: I32) -> F64 {
+    let r: Interval = cos(interval(a, a));
+    if which == 0 { return lo(r); }
+    return hi(r);
+}
+@unsafe
+fn y_tan(n: I32, which: I32) -> F64 {
+    let h: F64 = 8.0 / (n as F64);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h + -4.0;
+        let r: Interval = tan(interval(a, a));
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(r));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(r));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+fn y_tan_end(a: F64, which: I32) -> F64 {
+    let r: Interval = tan(interval(a, a));
+    if which == 0 { return lo(r); }
+    return hi(r);
+}
+@unsafe
+fn y_log(n: I32, which: I32) -> F64 {
+    let h: F64 = 8.0 / (n as F64);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h + 0.0625;
+        let r: Interval = log(interval(a, a));
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(r));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(r));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+fn y_log_end(a: F64, which: I32) -> F64 {
+    let r: Interval = log(interval(a, a));
+    if which == 0 { return lo(r); }
+    return hi(r);
+}
+@unsafe
+fn y_exp(n: I32, which: I32) -> F64 {
+    let h: F64 = 32.0 / (n as F64);
+    let acc_lo: U64 = 0;
+    let acc_hi: U64 = 0;
+    for k in 0..n {
+        let a: F64 = (k as F64) * h + -16.0;
+        let r: Interval = exp(interval(a, a));
+        acc_lo = ((acc_lo << 1) | (acc_lo >> 63)) ^ f64_to_bits(lo(r));
+        acc_hi = ((acc_hi << 1) | (acc_hi >> 63)) ^ f64_to_bits(hi(r));
+    }
+    if which == 0 { return f64_from_bits(acc_lo); }
+    return f64_from_bits(acc_hi);
+}
+fn y_exp_end(a: F64, which: I32) -> F64 {
+    let r: Interval = exp(interval(a, a));
+    if which == 0 { return lo(r); }
+    return hi(r);
+}
+fn main() {}
