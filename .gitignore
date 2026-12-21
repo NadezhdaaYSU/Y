@@ -89,6 +89,9 @@ tools/ptxas_tval/**/*.cubin
 # certificates above: tools/ycert_check.py checks one against the program it
 # came from, and a committed copy would outlive the program it certifies.
 *.ycert
+# Except the frozen inputs of one record: certificates the checker was run on
+# (one with a 16,000-bit argument), named in the record's README and SHA256.
+!solver/check/interval_prove_2026-12-20/raw/long_numbers/*.ycert
 
 # The same statement as a Lean theorem (--prove-lean), written beside the
 # program as <program>.<name>.lean, through a partial file renamed when
