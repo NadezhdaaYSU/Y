@@ -1,0 +1,483 @@
+...............................WARNING:2026-12-21 23:43:48 902632:902632 init.cpp:115] function cbapi.getCuptiStatus() failed with error CUPTI_ERROR_UNKNOWN (999)
+WARNING:2026-12-21 23:43:48 902632:902632 init.cpp:116] CUPTI initialization failed - CUDA profiler activities will be missing
+INFO:2026-12-21 23:43:48 902632:902632 init.cpp:118] If you see CUPTI_ERROR_INSUFFICIENT_PRIVILEGES, refer to https://developer.nvidia.com/nvidia-development-tools-solutions-err-nvgpuctrperm-cupti
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:48 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-21 23:43:49 902632:902632 SyncActivityProfilerHandler.cpp:59] profiler_stop
+.....~/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/torch/jit/_script.py:359: DeprecationWarning: `torch.jit.script_method` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+~/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py:321: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+W1221 23:43:52.483000 902632 torch/_inductor/utils.py:1953] [0/0] Not enough SMs to use max_autotune_gemm mode
+.....~/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/triton/compiler/code_generator.py:629: DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.
+  init_node = ast.AnnAssign(target=st_target, value=default_value, annotation=annotation)
+............~/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/triton/compiler/code_generator.py:629: DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.
+  init_node = ast.AnnAssign(target=st_target, value=default_value, annotation=annotation)
+~/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/triton/compiler/code_generator.py:629: DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.
+  init_node = ast.AnnAssign(target=st_target, value=default_value, annotation=annotation)
+.~/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/triton/compiler/code_generator.py:629: DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.
+  init_node = ast.AnnAssign(target=st_target, value=default_value, annotation=annotation)
+.~/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/triton/compiler/code_generator.py:629: DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.
+  init_node = ast.AnnAssign(target=st_target, value=default_value, annotation=annotation)
+..~/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/triton/compiler/code_generator.py:629: DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.
+  init_node = ast.AnnAssign(target=st_target, value=default_value, annotation=annotation)
+............    [Warning] Line 8: [Coherence Hazard] possible Read-After-Write (or Write-After-Read) hazard on global memory `Q`: accesses at line 8 and line 7 are not separated by a `barrier::sync()`. Not refused: this check is per buffer and cannot see whether each thread touches only its own elements, and a barrier orders only the threads of one block.
+......................................................833100% done
+-31100% done
+Y: line 6: division by zero
+Y: line 6: -2147483648 / -1 does not fit in 32 bits
+-2147483648100% done
+Y: line 7: shift amount 32 is outside 0 to 31
+Y: line 7: shift amount -3 is outside 0 to 31
+3100% done
+.7
+9
+50% x
+7
+9
+.............833100% done
+-31100% done
+Y: line 6: division by zero
+Y: line 6: -2147483648 / -1 does not fit in 32 bits
+-2147483648100% done
+Y: line 7: shift amount 32 is outside 0 to 31
+Y: line 7: shift amount -3 is outside 0 to 31
+3100% done
+..Y: line 6: division by zero
+Y: line 6: division by zero
+......<worktree>/python/y_lang/tests/test_interpreter_ops.py:106: RuntimeWarning: overflow encountered in cast
+  normal = (rng.standard_normal(n) * np.exp2(rng.integers(-30, 30, size=n))).astype(NP[t])
+...........................................................
+----------------------------------------------------------------------
+Ran 204 tests in 79.281s
+
+OK

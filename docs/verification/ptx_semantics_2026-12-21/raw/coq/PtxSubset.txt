@@ -1,0 +1,7 @@
+coqc -Q . "" PtxSubset.v  (Rocq 9.1.1; exit 0; .556124501 s wall, including systemd-run)
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context

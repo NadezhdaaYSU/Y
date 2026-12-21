@@ -1,0 +1,42 @@
+== shard 1
+S1 CAUGHT mode jit: 379 cases, 195 agree, 183 differ, 1 refused, 0 missing; 539353 threads run by both
+S2 CAUGHT mode jit: 379 cases, 135 agree, 244 differ, 0 refused, 0 missing; 543449 threads run by both
+S3 CAUGHT mode jit: 379 cases, 196 agree, 183 differ, 0 refused, 0 missing; 543449 threads run by both
+S4 CAUGHT mode jit: 379 cases, 311 agree, 68 differ, 0 refused, 0 missing; 543449 threads run by both
+S5 CAUGHT mode jit: 379 cases, 352 agree, 19 differ, 8 refused, 0 missing; 543421 threads run by both
+S6 CAUGHT mode jit: 379 cases, 331 agree, 18 differ, 30 refused, 0 missing; 541013 threads run by both
+S7 CAUGHT mode jit: 379 cases, 360 agree, 19 differ, 0 refused, 0 missing; 543449 threads run by both
+C1 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 227, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C2 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 227, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C3 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 227, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+== shard 2
+S8 CAUGHT mode jit: 379 cases, 377 agree, 2 differ, 0 refused, 0 missing; 543449 threads run by both
+S9 CAUGHT mode jit: 379 cases, 377 agree, 2 differ, 0 refused, 0 missing; 543449 threads run by both
+S10 CAUGHT mode jit: 379 cases, 345 agree, 34 differ, 0 refused, 0 missing; 543449 threads run by both
+S11 CAUGHT mode jit: 379 cases, 365 agree, 14 differ, 0 refused, 0 missing; 543449 threads run by both
+S12 CAUGHT mode jit: 379 cases, 378 agree, 0 differ, 1 refused, 0 missing; 539353 threads run by both
+S13 CAUGHT mode jit: 379 cases, 202 agree, 176 differ, 1 refused, 0 missing; 539353 threads run by both
+S14 CAUGHT mode jit: 379 cases, 372 agree, 7 differ, 0 refused, 0 missing; 543449 threads run by both
+C4 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 226, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C5 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 227, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C6 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 227, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+== shard 3
+S15 CAUGHT mode jit: 379 cases, 372 agree, 7 differ, 0 refused, 0 missing; 543449 threads run by both
+S16 CAUGHT mode jit: 379 cases, 363 agree, 16 differ, 0 refused, 0 missing; 543449 threads run by both
+S17 CAUGHT mode jit: 379 cases, 322 agree, 56 differ, 1 refused, 0 missing; 543443 threads run by both
+S18 CAUGHT mode jit: 379 cases, 148 agree, 141 differ, 90 refused, 0 missing; 375595 threads run by both
+S19 CAUGHT mode jit: 379 cases, 133 agree, 178 differ, 68 refused, 0 missing; 537981 threads run by both
+S20 CAUGHT mode jit: 379 cases, 296 agree, 1 differ, 82 refused, 0 missing; 537474 threads run by both
+S21 CAUGHT mode jit: 379 cases, 109 agree, 269 differ, 1 refused, 0 missing; 539353 threads run by both
+C7 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 227, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C8 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 224, characters 19-30: Error: Unable to unify "true" with "false".
+C9 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 226, characters 19-30: Error: Unable to unify "true" with "false".
+== shard 4
+S22 CAUGHT mode jit: 379 cases, 378 agree, 1 differ, 0 refused, 0 missing; 543449 threads run by both
+S23 CAUGHT mode jit: 379 cases, 175 agree, 46 differ, 158 refused, 0 missing; 527290 threads run by both
+S24 CAUGHT mode jit: 379 cases, 28 agree, 0 differ, 351 refused, 0 missing; 104 threads run by both
+S25 CAUGHT mode jit: 379 cases, 0 agree, 0 differ, 379 refused, 0 missing; 0 threads run by both
+S26 CAUGHT mode jit: 379 cases, 0 agree, 0 differ, 379 refused, 0 missing; 0 threads run by both
+S27 missed mode jit: 379 cases, 379 agree, 0 differ, 0 refused, 0 missing; 543449 threads run by both
+C10 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 224, characters 19-30: Error: Unable to unify "true" with "false".
+C11 CAUGHT ExactPvPtx.v: File "./ExactPvPtx.v", line 224, characters 19-30: Error: Unable to unify "true" with "false".

@@ -1,0 +1,84 @@
+MISMATCH and_pred: 1527 bytes differ; first Out[0] Coq 01 GPU 00, Out[8] Coq 01 GPU 00, Out[16] Coq 01 GPU 00, Out[24] Coq 01 GPU 00
+REFUSED pv_wrap_T3: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_wrap_T4: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_wrap_T5: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_wrap_T6: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_000: thread (1,1,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_003: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_006: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_012: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_015: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_018: thread (0,0,11) failed: load from memory that is absent
+REFUSED pv_random_021: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_027: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_030: thread (0,0,6) failed: store to memory that is absent or misaligned
+REFUSED pv_random_033: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_036: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_039: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_042: thread (0,0,4) failed: store to memory that is absent or misaligned
+REFUSED pv_random_045: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_048: thread (1,0,46) failed: store to memory that is absent or misaligned
+REFUSED pv_random_051: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_054: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_057: thread (0,1,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_060: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_063: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_066: thread (0,1,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_069: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_072: thread (0,0,4) failed: store to memory that is absent or misaligned
+REFUSED pv_random_075: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_078: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_081: thread (0,2,5) failed: store to memory that is absent or misaligned
+REFUSED pv_random_084: thread (0,1,0) failed: load from memory that is absent
+REFUSED pv_random_087: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_090: thread (0,0,2) failed: load from memory that is absent
+REFUSED pv_random_093: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_096: thread (1,1,2) failed: store to memory that is absent or misaligned
+REFUSED pv_random_099: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_102: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_105: thread (2,0,4) failed: store to memory that is absent or misaligned
+REFUSED pv_random_108: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_111: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_114: thread (0,0,3) failed: load from memory that is absent
+REFUSED pv_random_117: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_123: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_126: thread (2,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_129: thread (0,0,29) failed: store to memory that is absent or misaligned
+REFUSED pv_random_132: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_135: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_138: thread (1,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_141: thread (0,1,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_144: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_147: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_150: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_156: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_159: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_162: thread (0,1,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_165: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_168: thread (0,0,10) failed: store to memory that is absent or misaligned
+REFUSED pv_random_171: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_174: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_177: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_180: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_183: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_186: thread (1,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_189: thread (0,0,33) failed: load from memory that is absent
+REFUSED pv_random_192: thread (1,2,21) failed: store to memory that is absent or misaligned
+REFUSED pv_random_195: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_198: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_201: thread (0,0,4) failed: store to memory that is absent or misaligned
+REFUSED pv_random_207: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_210: thread (0,0,21) failed: store to memory that is absent or misaligned
+REFUSED pv_random_213: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_216: thread (1,2,4) failed: store to memory that is absent or misaligned
+REFUSED pv_random_219: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_222: thread (1,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_random_228: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_231: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_random_234: thread (0,0,24) failed: store to memory that is absent or misaligned
+REFUSED pv_random_237: thread (0,0,0) failed: load from memory that is absent or misaligned
+REFUSED pv_bigD_0: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_bigD_1: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_bigD_2: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_bigD_3: thread (0,0,0) failed: load from memory that is absent
+mode jit: 379 cases, 296 agree, 1 differ, 82 refused, 0 missing; 537474 threads run by both

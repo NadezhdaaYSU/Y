@@ -1,0 +1,49 @@
+MISMATCH setp_lt_s32: 1034 bytes differ; first Out[152] Coq 01 GPU 00, Out[160] Coq 01 GPU 00, Out[168] Coq 01 GPU 00, Out[176] Coq 01 GPU 00
+MISMATCH setp_le_s32: 1043 bytes differ; first Out[152] Coq 01 GPU 00, Out[160] Coq 01 GPU 00, Out[168] Coq 01 GPU 00, Out[176] Coq 01 GPU 00
+MISMATCH setp_gt_s32: 1065 bytes differ; first Out[152] Coq 00 GPU 01, Out[160] Coq 00 GPU 01, Out[168] Coq 00 GPU 01, Out[176] Coq 00 GPU 01
+MISMATCH setp_ge_s32: 1067 bytes differ; first Out[152] Coq 00 GPU 01, Out[160] Coq 00 GPU 01, Out[168] Coq 00 GPU 01, Out[176] Coq 00 GPU 01
+MISMATCH and_pred: 1812 bytes differ; first Out[344] Coq 00 GPU 01, Out[352] Coq 00 GPU 01, Out[360] Coq 00 GPU 01, Out[368] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_0: 1863 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_1: 1907 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_2: 1860 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_7: 1889 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_31: 1921 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_32: 1807 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_63: 1869 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_64: 1856 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_65: 1870 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_255: 1876 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_256: 1841 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_65535: 1911 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_2147483647: 1931 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+REFUSED pv_random_000: thread (0,0,0) ran out of fuel
+REFUSED pv_random_008: thread (0,0,0) ran out of fuel
+REFUSED pv_random_016: thread (0,0,0) ran out of fuel
+REFUSED pv_random_024: thread (0,0,0) ran out of fuel
+REFUSED pv_random_032: thread (0,0,0) ran out of fuel
+REFUSED pv_random_040: thread (0,0,0) ran out of fuel
+REFUSED pv_random_048: thread (0,0,0) ran out of fuel
+REFUSED pv_random_056: thread (0,0,0) ran out of fuel
+REFUSED pv_random_064: thread (0,0,0) ran out of fuel
+REFUSED pv_random_072: thread (0,0,0) ran out of fuel
+REFUSED pv_random_080: thread (0,0,0) ran out of fuel
+REFUSED pv_random_088: thread (0,0,0) ran out of fuel
+REFUSED pv_random_096: thread (0,0,0) ran out of fuel
+REFUSED pv_random_104: thread (0,0,0) ran out of fuel
+REFUSED pv_random_112: thread (0,0,0) ran out of fuel
+REFUSED pv_random_120: thread (0,0,0) ran out of fuel
+REFUSED pv_random_128: thread (0,0,0) ran out of fuel
+REFUSED pv_random_136: thread (0,0,0) ran out of fuel
+REFUSED pv_random_144: thread (0,0,0) ran out of fuel
+REFUSED pv_random_152: thread (0,0,0) ran out of fuel
+REFUSED pv_random_160: thread (0,0,0) ran out of fuel
+REFUSED pv_random_168: thread (0,0,0) ran out of fuel
+REFUSED pv_random_176: thread (0,0,0) ran out of fuel
+REFUSED pv_random_184: thread (0,0,0) ran out of fuel
+REFUSED pv_random_192: thread (0,0,0) ran out of fuel
+REFUSED pv_random_200: thread (0,0,0) ran out of fuel
+REFUSED pv_random_208: thread (0,0,0) ran out of fuel
+REFUSED pv_random_216: thread (0,0,0) ran out of fuel
+REFUSED pv_random_224: thread (0,0,0) ran out of fuel
+REFUSED pv_random_232: thread (0,0,0) ran out of fuel
+mode jit: 379 cases, 331 agree, 18 differ, 30 refused, 0 missing; 541013 threads run by both

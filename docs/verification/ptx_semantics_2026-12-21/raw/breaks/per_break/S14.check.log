@@ -1,0 +1,8 @@
+MISMATCH shl_b64_reg: 17137 bytes differ; first Out[1144] Coq 01 GPU 00, Out[1152] Coq 01 GPU 00, Out[1160] Coq 01 GPU 00, Out[1168] Coq 01 GPU 00
+MISMATCH shl_b64_imm_64: 28649 bytes differ; first Out[120] Coq 01 GPU 00, Out[128] Coq 01 GPU 00, Out[136] Coq 01 GPU 00, Out[144] Coq 01 GPU 00
+MISMATCH shl_b64_imm_65: 28553 bytes differ; first Out[120] Coq 01 GPU 00, Out[128] Coq 01 GPU 00, Out[136] Coq 01 GPU 00, Out[144] Coq 01 GPU 00
+MISMATCH shl_b64_imm_255: 28648 bytes differ; first Out[120] Coq 01 GPU 00, Out[128] Coq 01 GPU 00, Out[136] Coq 01 GPU 00, Out[144] Coq 01 GPU 00
+MISMATCH shl_b64_imm_256: 28617 bytes differ; first Out[120] Coq 01 GPU 00, Out[128] Coq 01 GPU 00, Out[136] Coq 01 GPU 00, Out[144] Coq 01 GPU 00
+MISMATCH shl_b64_imm_65535: 28670 bytes differ; first Out[120] Coq 01 GPU 00, Out[128] Coq 01 GPU 00, Out[136] Coq 01 GPU 00, Out[144] Coq 01 GPU 00
+MISMATCH shl_b64_imm_2147483647: 28623 bytes differ; first Out[120] Coq 01 GPU 00, Out[128] Coq 01 GPU 00, Out[136] Coq 01 GPU 00, Out[144] Coq 01 GPU 00
+mode jit: 379 cases, 372 agree, 7 differ, 0 refused, 0 missing; 543449 threads run by both

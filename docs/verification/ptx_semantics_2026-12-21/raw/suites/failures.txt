@@ -1,0 +1,32 @@
+1392-failures:
+1393-
+1394:---- the_sanitizer_reports_a_race_when_there_is_one stdout ----
+1395-
+1396-thread 'the_sanitizer_reports_a_race_when_there_is_one' (494290) panicked at tests/exact_gemm_thread_sanitizer.rs:423:5:
+1397-ThreadSanitizer did not report a deliberate unsynchronised global write, so its silence everywhere else means nothing:
+1398-checksum -415683214 same 1
+1399-
+1400-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+1401-
+1402-
+1403-failures:
+1404-    the_sanitizer_reports_a_race_when_there_is_one
+1405-
+1406-test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+1407-
+
+58:FAIL: test_every_proof_file_is_listed (test_proof_inventory.ProofInventory.test_every_proof_file_is_listed)
+59-----------------------------------------------------------------------
+60-Traceback (most recent call last):
+61-  File "<worktree>/python/tests/test_proof_inventory.py", line 54, in test_every_proof_file_is_listed
+62-    self.assertEqual(on_disk, set(self.sections))
+63-    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+64-AssertionError: Items in the first set but not the second:
+65-'ExactPvPtx.v'
+66-'PtxSubset.v'
+67-'ExactPvPtxRuns.v'
+68-
+69-----------------------------------------------------------------------
+70-Ran 268 tests in 1474.140s
+71-
+72-FAILED (failures=1)

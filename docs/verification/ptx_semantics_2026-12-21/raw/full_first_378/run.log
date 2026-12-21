@@ -1,0 +1,9 @@
+ocamlfind: [WARNING] Cannot read directory ../stublibs which is mentioned in ld.conf
+ocamlfind: [WARNING] Cannot read directory ./stublibs which is mentioned in ld.conf
+wrote 378 cases
+jit: 378 of 378 cases ran
+O3: 378 of 378 cases ran
+O0: 378 of 378 cases ran
+mode jit: 378 cases, 378 agree, 0 differ, 0 refused, 0 missing; 539353 threads run by both
+mode O3: 378 cases, 378 agree, 0 differ, 0 refused, 0 missing; 539353 threads run by both
+mode O0: 378 cases, 378 agree, 0 differ, 0 refused, 0 missing; 539353 threads run by both

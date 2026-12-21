@@ -8,8 +8,9 @@ failed to find a counterexample.**
 |---|---|
 | Horizon | 4–6 years |
 | First publishable result | ~6 months |
-| Status | pre-Phase 0 |
+| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: `exact_pv`'s PTX read into Coq and its semantics checked on the GPU (2026-12-21, under Phase 3) |
 | Drafted | 2026-08-12 |
+| Status line updated | 2026-12-21 (it said "pre-Phase 0" until then, which had been stale since 2026-08-25) |
 
 > Every claim about this repository below was verified against the source
 > while drafting, not recalled.
@@ -3267,6 +3268,33 @@ semantics and the per-lane fragment layout stay definitions in the trusted base,
 pinned by `tests/ptx_int8_mma_layout.rs` running the instruction. The tie is
 transcription-plus-gate; routing `ptx_emitter` through `Ix` is still the upgrade
 to byte-identity. And the 23 f16 GEMMs still cannot carry the argument at all.
+
+#### Phase 3 progress, 2026-12-21 — `exact_pv`'s PTX is a Coq term now, and the semantics that runs it was checked on the GPU
+
+The first seam this roadmap names — the hand model of the PTX against the
+PTX — was closed by a review pinned by a hash. This increment starts to
+replace the review with a machine check. Record:
+[ptx_semantics_2026-12-21](verification/ptx_semantics_2026-12-21/README.md).
+
+- `proofs/PtxSubset.v`: the 17 PTX instruction forms `exact_pv` uses, a
+  printer, a well-formedness check, and what one thread does (fail closed on
+  unset registers, missing or misaligned memory, a bad parameter or label).
+- `proofs/ExactPvPtx.v`, written by `src/ptx_coq.rs` from the PTX the
+  compiler emits today: the kernel as a term, and a theorem that Coq's
+  printer gives the emitted file **byte for byte**. So the reader is not
+  trusted; `tests/ptx_coq_exact_pv.rs` checks the `.v` is current.
+- `proofs/ExactPvPtxRuns.v`: the term, run by the semantics, gives the
+  device's answers on the index-wrap case (1, 1, 6, 6 at T = 3..6) and the
+  source dot product on a small launch.
+- The semantics was extracted to OCaml and compared with the GPU on 379 cases
+  (543,449 threads in all), compiled three ways: every output byte agreed.
+  Of 38 deliberate breaks (27 to the semantics, 11 to the tie between term
+  and text), 37 are caught; the one missed was written to change no answer.
+  A first run missed a 64-bit add that does not wrap: no case used a wrapped
+  sum as an address, so one was added.
+
+Not done: the theorem that the PTX meets the capstone for **every** input.
+That is the next increment; the hash pin stays the tie until then.
 
 ### Phase 4 — Bounded error where exactness is impossible · 3–4 years
 

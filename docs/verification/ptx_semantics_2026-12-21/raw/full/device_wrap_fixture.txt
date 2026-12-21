@@ -1,0 +1,5 @@
+exact_pv, D = 2^30, NV = 1, P[t] = t + 1, V = [1], one thread: Out[0] as int64
+T = 3: jit 1, O3 1, O0 1
+T = 4: jit 1, O3 1, O0 1
+T = 5: jit 6, O3 6, O0 6
+T = 6: jit 6, O3 6, O0 6

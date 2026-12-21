@@ -1,0 +1,17 @@
+MISMATCH add_s64: 15739 bytes differ; first Out[60] Coq 00 GPU 01, Out[68] Coq 00 GPU 01, Out[76] Coq 00 GPU ff, Out[77] Coq 00 GPU ff
+MISMATCH mul_lo_s64: 15643 bytes differ; first Out[180] Coq 00 GPU 01, Out[188] Coq 00 GPU 01, Out[196] Coq 00 GPU ff, Out[197] Coq 00 GPU ff
+MISMATCH add_u64: 15748 bytes differ; first Out[60] Coq 00 GPU 01, Out[68] Coq 00 GPU 01, Out[76] Coq 00 GPU ff, Out[77] Coq 00 GPU ff
+MISMATCH mul_lo_u64: 15639 bytes differ; first Out[180] Coq 00 GPU 01, Out[188] Coq 00 GPU 01, Out[196] Coq 00 GPU ff, Out[197] Coq 00 GPU ff
+MISMATCH shl_b64_reg: 2618 bytes differ; first Out[892] Coq 00 GPU 01, Out[900] Coq 00 GPU 02, Out[908] Coq 00 GPU 04, Out[916] Coq 00 GPU 08
+MISMATCH mov_u64: 14279 bytes differ; first Out[844] Coq 00 GPU 01, Out[852] Coq 00 GPU 01, Out[860] Coq 00 GPU 01, Out[868] Coq 00 GPU 01
+MISMATCH shl_b64_imm_0: 14278 bytes differ; first Out[844] Coq 00 GPU 01, Out[852] Coq 00 GPU 01, Out[860] Coq 00 GPU 01, Out[868] Coq 00 GPU 01
+MISMATCH shl_b64_imm_1: 14202 bytes differ; first Out[844] Coq 00 GPU 02, Out[852] Coq 00 GPU 02, Out[860] Coq 00 GPU 02, Out[868] Coq 00 GPU 02
+MISMATCH shl_b64_imm_2: 14361 bytes differ; first Out[844] Coq 00 GPU 04, Out[852] Coq 00 GPU 04, Out[860] Coq 00 GPU 04, Out[868] Coq 00 GPU 04
+MISMATCH shl_b64_imm_7: 12760 bytes differ; first Out[844] Coq 00 GPU 80, Out[852] Coq 00 GPU 80, Out[860] Coq 00 GPU 80, Out[868] Coq 00 GPU 80
+MISMATCH shl_b64_imm_31: 2062 bytes differ; first Out[847] Coq 00 GPU 80, Out[855] Coq 00 GPU 80, Out[863] Coq 00 GPU 80, Out[871] Coq 00 GPU 80
+MISMATCH shl_b64_imm_32: 14385 bytes differ; first Out[124] Coq 00 GPU 01, Out[132] Coq 00 GPU 01, Out[140] Coq 00 GPU 01, Out[148] Coq 00 GPU 01
+MISMATCH shl_b64_imm_63: 2067 bytes differ; first Out[127] Coq 00 GPU 80, Out[135] Coq 00 GPU 80, Out[143] Coq 00 GPU 80, Out[151] Coq 00 GPU 80
+MISMATCH store_then_load: 28636 bytes differ; first Out[124] Coq 00 GPU 01, Out[132] Coq 00 GPU 01, Out[140] Coq 00 GPU 01, Out[148] Coq 00 GPU 01
+MISMATCH special_registers: 1425 bytes differ; first Out[13] Coq 00 GPU 01, Out[21] Coq 00 GPU 02, Out[29] Coq 00 GPU 03, Out[37] Coq 00 GPU 04
+MISMATCH negative_offset_address: 15925 bytes differ; first Out[4] Coq 00 GPU 37, Out[5] Coq 00 GPU 74, Out[6] Coq 00 GPU fa, Out[7] Coq 00 GPU f2
+mode jit: 379 cases, 363 agree, 16 differ, 0 refused, 0 missing; 543449 threads run by both

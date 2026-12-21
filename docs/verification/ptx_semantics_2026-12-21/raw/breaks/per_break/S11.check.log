@@ -1,0 +1,15 @@
+MISMATCH mul_lo_s32: 12143 bytes differ; first Out[540] Coq 01 GPU 00, Out[548] Coq 01 GPU 00, Out[556] Coq 01 GPU 00, Out[564] Coq 01 GPU 00
+MISMATCH mul_lo_u32: 12132 bytes differ; first Out[540] Coq 01 GPU 00, Out[548] Coq 01 GPU 00, Out[556] Coq 01 GPU 00, Out[564] Coq 01 GPU 00
+MISMATCH guards: 1106 bytes differ; first Out[3404] Coq 02 GPU 00, Out[3596] Coq 02 GPU 00, Out[3604] Coq 02 GPU 00, Out[3788] Coq 02 GPU 00
+MISMATCH mul_lo_s32_imm_2: 1849 bytes differ; first Out[3652] Coq 01 GPU 00, Out[3660] Coq 01 GPU 00, Out[3668] Coq 01 GPU 00, Out[3676] Coq 01 GPU 00
+MISMATCH mul_lo_s32_imm_7: 2897 bytes differ; first Out[3268] Coq 03 GPU 00, Out[3276] Coq 03 GPU 00, Out[3284] Coq 03 GPU 00, Out[3292] Coq 03 GPU 00
+MISMATCH mul_lo_s32_imm_31: 3141 bytes differ; first Out[3268] Coq 0f GPU 00, Out[3276] Coq 0f GPU 00, Out[3284] Coq 0f GPU 00, Out[3292] Coq 0f GPU 00
+MISMATCH mul_lo_s32_imm_32: 3162 bytes differ; first Out[3268] Coq 0f GPU 00, Out[3276] Coq 0f GPU 00, Out[3284] Coq 0f GPU 00, Out[3292] Coq 0f GPU 00
+MISMATCH mul_lo_s32_imm_63: 3219 bytes differ; first Out[3268] Coq 1f GPU 00, Out[3276] Coq 1f GPU 00, Out[3284] Coq 1f GPU 00, Out[3292] Coq 1f GPU 00
+MISMATCH mul_lo_s32_imm_64: 3202 bytes differ; first Out[3268] Coq 1f GPU 00, Out[3276] Coq 1f GPU 00, Out[3284] Coq 1f GPU 00, Out[3292] Coq 1f GPU 00
+MISMATCH mul_lo_s32_imm_65: 3219 bytes differ; first Out[3268] Coq 20 GPU 00, Out[3276] Coq 20 GPU 00, Out[3284] Coq 20 GPU 00, Out[3292] Coq 20 GPU 00
+MISMATCH mul_lo_s32_imm_255: 3242 bytes differ; first Out[3268] Coq 7f GPU 00, Out[3276] Coq 7f GPU 00, Out[3284] Coq 7f GPU 00, Out[3292] Coq 7f GPU 00
+MISMATCH mul_lo_s32_imm_256: 3218 bytes differ; first Out[3268] Coq 7f GPU 00, Out[3276] Coq 7f GPU 00, Out[3284] Coq 7f GPU 00, Out[3292] Coq 7f GPU 00
+MISMATCH mul_lo_s32_imm_65535: 6468 bytes differ; first Out[3268] Coq ff GPU 00, Out[3269] Coq 7f GPU 00, Out[3276] Coq ff GPU 00, Out[3277] Coq 7f GPU 00
+MISMATCH mul_lo_s32_imm_2147483647: 13779 bytes differ; first Out[580] Coq 01 GPU 00, Out[588] Coq 01 GPU 00, Out[596] Coq 01 GPU 00, Out[604] Coq 01 GPU 00
+mode jit: 379 cases, 365 agree, 14 differ, 0 refused, 0 missing; 543449 threads run by both

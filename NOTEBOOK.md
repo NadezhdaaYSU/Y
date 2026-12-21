@@ -44,6 +44,13 @@ workspace (0.81–0.87x) and MSM, still 2.8–4.8x behind icicle:
 
 ## Recent work
 
+The PTX of `exact_pv`, the exact decode kernel with a Coq proof, is now a
+Coq term, and Coq proves its printer gives the emitted file byte for byte.
+A small PTX semantics in Coq runs it, and that semantics was checked against
+the GPU on 379 cases, compiled three ways: every output byte agreed
+([exact_pv's PTX in Coq](#exact_pvs-ptx-in-coq-2026-12-21)). This is the
+first half of replacing a human review with a machine check.
+
 An opt-in [adaptive GPU JIT runtime](docs/adaptive_jit.md) now caches compiled
 FP16 GEMMs and tunes repeatedly used shapes. Rust, C, and Python APIs provide
 warmup preparation and defers tuning to explicit maintenance calls by default. Optional
@@ -97,6 +104,28 @@ Rust callers can explicitly disable it while retaining mandatory module checks
 before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
+
+## exact_pv's PTX in Coq (2026-12-21)
+
+`proofs/ExactPvExact.v` proves a model of `exact_pv`'s PTX that a person
+wrote by reading the text. Until now a review, pinned by a hash, was all that
+tied the model to the text. [The record](docs/verification/ptx_semantics_2026-12-21/README.md)
+starts to replace the review:
+- `proofs/PtxSubset.v` writes down the 17 PTX instruction forms the kernel
+  uses, a printer, and what one thread does.
+- `src/ptx_coq.rs` reads the emitted PTX into a Coq term
+  (`proofs/ExactPvPtx.v`). Coq proves the printer turns the term back into
+  the file byte for byte, so the reader need not be trusted.
+- `proofs/ExactPvPtxRuns.v` runs the term: it gives the device's own
+  answers on the known index-wrap case (1, 1, 6, 6 at T = 3..6).
+- The semantics, extracted to OCaml, was compared with an RTX 4070 Ti SUPER
+  on 379 cases (543,449 threads in all), compiled by the driver and by
+  `ptxas -O3` and `-O0`: 379 of 379 agree in each.
+- 38 deliberate breaks of the semantics and of the term-to-text tie: 37
+  caught, and the one missed was written to change no answer.
+
+Still open: a proof that the PTX meets the capstone for every input. Until
+then the hash pin stays.
 
 ## CPU JIT against C#, measured fairly (2026-12-21)
 

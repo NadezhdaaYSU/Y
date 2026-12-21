@@ -1,0 +1,10 @@
+File "./PtxSubset.v", line 607, characters 4-15:
+Error: In environment
+b : Z
+Hb : 0 <= b < 256
+E : b < 128
+Unable to unify "b" with
+ "if (if b <? 127 then b else b + (4294967296 - 256)) <? 2147483648
+  then if b <? 127 then b else b + (4294967296 - 256)
+  else (if b <? 127 then b else b + (4294967296 - 256)) - 4294967296".
+

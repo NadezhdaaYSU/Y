@@ -1,0 +1,2 @@
+MISMATCH store_then_load: 32659 bytes differ; first Out[0] Coq a5 GPU 00, Out[1] Coq a5 GPU 00, Out[2] Coq a5 GPU 00, Out[3] Coq a5 GPU 00
+mode jit: 379 cases, 378 agree, 1 differ, 0 refused, 0 missing; 543449 threads run by both

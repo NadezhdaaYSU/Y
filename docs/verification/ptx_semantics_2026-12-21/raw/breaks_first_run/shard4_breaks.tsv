@@ -1,0 +1,9 @@
+id	kind	break	result	detail	the file's own lemmas
+S22	sem	a store does not reach memory (only the trace)	CAUGHT	mode jit: 378 cases, 377 agree, 1 differ, 0 refused, 0 missing; 539353 threads run by both | first: MISMATCH store_then_load	lemmas still prove
+S23	sem	%ctaid.y reads %ctaid.x	CAUGHT	mode jit: 378 cases, 174 agree, 46 differ, 158 refused, 0 missing; 523194 threads run by both | first: REFUSED special_registers, REFUSED pv_random_000, MISMATCH pv_random_001, REFUSED pv_random_003	lemmas still prove
+S24	sem	%tid.x reads 0	CAUGHT	mode jit: 378 cases, 28 agree, 0 differ, 350 refused, 0 missing; 104 threads run by both | first: REFUSED add_s32, REFUSED mul_lo_s32, REFUSED setp_eq_s32, REFUSED setp_ne_s32	lemmas still prove
+S25	sem	an immediate is one too large	CAUGHT	mode jit: 378 cases, 0 agree, 0 differ, 378 refused, 0 missing; 0 threads run by both | first: REFUSED add_s32, REFUSED mul_lo_s32, REFUSED setp_eq_s32, REFUSED setp_ne_s32	lemmas still prove
+S26	sem	falling off the end faults	CAUGHT	mode jit: 378 cases, 0 agree, 0 differ, 378 refused, 0 missing; 0 threads run by both | first: REFUSED add_s32, REFUSED mul_lo_s32, REFUSED setp_eq_s32, REFUSED setp_ne_s32	lemmas still prove
+S27	sem	a branch lands on the line after its label (no answer changes)	missed	mode jit: 378 cases, 378 agree, 0 differ, 0 refused, 0 missing; 539353 threads run by both | first: 	lemmas still prove
+C10	coq	a 32-bit address size (term and text)	CAUGHT	ExactPvPtx.v: File "./ExactPvPtx.v", line 224, characters 19-30: Error: Unable to unify "true" with "false".	
+C11	coq	one register too few declared (term and text)	CAUGHT	ExactPvPtx.v: File "./ExactPvPtx.v", line 224, characters 19-30: Error: Unable to unify "true" with "false".	

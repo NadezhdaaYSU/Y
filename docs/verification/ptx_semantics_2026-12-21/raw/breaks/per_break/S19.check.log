@@ -1,0 +1,247 @@
+MISMATCH setp_eq_s32: 910 bytes differ; first Out[0] Coq 00 GPU 01, Out[200] Coq 00 GPU 01, Out[400] Coq 00 GPU 01, Out[600] Coq 00 GPU 01
+MISMATCH setp_ne_s32: 3187 bytes differ; first Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01, Out[32] Coq 00 GPU 01
+MISMATCH setp_lt_s32: 2046 bytes differ; first Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01, Out[32] Coq 00 GPU 01
+MISMATCH setp_le_s32: 2944 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_gt_s32: 1125 bytes differ; first Out[152] Coq 00 GPU 01, Out[160] Coq 00 GPU 01, Out[168] Coq 00 GPU 01, Out[176] Coq 00 GPU 01
+MISMATCH setp_ge_s32: 2054 bytes differ; first Out[0] Coq 00 GPU 01, Out[152] Coq 00 GPU 01, Out[160] Coq 00 GPU 01, Out[168] Coq 00 GPU 01
+MISMATCH setp_eq_u32: 908 bytes differ; first Out[0] Coq 00 GPU 01, Out[200] Coq 00 GPU 01, Out[400] Coq 00 GPU 01, Out[600] Coq 00 GPU 01
+MISMATCH setp_ne_u32: 3190 bytes differ; first Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01, Out[32] Coq 00 GPU 01
+MISMATCH setp_lt_u32: 2033 bytes differ; first Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01, Out[32] Coq 00 GPU 01
+MISMATCH setp_le_u32: 2993 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_gt_u32: 1133 bytes differ; first Out[192] Coq 00 GPU 01, Out[384] Coq 00 GPU 01, Out[392] Coq 00 GPU 01, Out[576] Coq 00 GPU 01
+MISMATCH setp_ge_u32: 2072 bytes differ; first Out[0] Coq 00 GPU 01, Out[192] Coq 00 GPU 01, Out[200] Coq 00 GPU 01, Out[384] Coq 00 GPU 01
+MISMATCH and_pred: 2563 bytes differ; first Out[192] Coq 00 GPU 01, Out[200] Coq 00 GPU 01, Out[208] Coq 00 GPU 01, Out[216] Coq 00 GPU 01
+MISMATCH guards: 14498 bytes differ; first Out[16] Coq 0a GPU 05, Out[24] Coq 0f GPU 05, Out[32] Coq 23 GPU 05, Out[40] Coq 9b GPU 05
+MISMATCH loop_branch: 12445 bytes differ; first Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 03, Out[32] Coq 00 GPU 06, Out[40] Coq 00 GPU 0a
+MISMATCH setp_lt_s32_imm_0: 1863 bytes differ; first Out[3648] Coq 00 GPU 01, Out[3656] Coq 00 GPU 01, Out[3664] Coq 00 GPU 01, Out[3672] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_0: 30 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_1: 1932 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_1: 52 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_2: 1917 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_2: 83 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_7: 2020 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_7: 148 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_31: 2175 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_31: 289 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_32: 2087 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_32: 317 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_63: 2294 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_63: 461 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_64: 2303 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_64: 489 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_65: 2369 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_65: 506 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_255: 2586 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_255: 744 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_256: 2560 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_256: 740 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_65535: 2702 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_65535: 819 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_lt_s32_imm_2147483647: 4072 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH setp_ge_u32_imm_first_2147483647: 2235 bytes differ; first Out[0] Coq 00 GPU 01, Out[8] Coq 00 GPU 01, Out[16] Coq 00 GPU 01, Out[24] Coq 00 GPU 01
+MISMATCH pv_wrap_T3: 1 bytes differ; first Out[0] Coq 00 GPU 01
+MISMATCH pv_wrap_T4: 1 bytes differ; first Out[0] Coq 00 GPU 01
+MISMATCH pv_wrap_T5: 1 bytes differ; first Out[0] Coq 00 GPU 06
+MISMATCH pv_wrap_T6: 1 bytes differ; first Out[0] Coq 00 GPU 06
+REFUSED pv_random_000: thread (1,1,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_002: 30 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_003: 8 bytes differ; first Out[0] Coq 00 GPU 33, Out[1] Coq 00 GPU ad, Out[2] Coq 00 GPU 30, Out[3] Coq 00 GPU 0f
+MISMATCH pv_random_004: 426 bytes differ; first Out[0] Coq 00 GPU 85, Out[1] Coq 00 GPU a9, Out[2] Coq 00 GPU 8f, Out[3] Coq 00 GPU 9c
+MISMATCH pv_random_005: 158 bytes differ; first Out[0] Coq 00 GPU 4d, Out[1] Coq 00 GPU f9, Out[2] Coq 00 GPU 46, Out[3] Coq 00 GPU ac
+REFUSED pv_random_006: thread (2,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_007: 52 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_010: 57 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_011: 2989 bytes differ; first Out[0] Coq 00 GPU d3, Out[1] Coq 00 GPU 9b, Out[2] Coq 00 GPU f2, Out[3] Coq 00 GPU b3
+MISMATCH pv_random_012: 701 bytes differ; first Out[0] Coq 00 GPU 5d, Out[1] Coq 00 GPU d0, Out[2] Coq 00 GPU c9, Out[3] Coq 00 GPU 9c
+MISMATCH pv_random_013: 246 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_014: 3679 bytes differ; first Out[0] Coq 00 GPU 2b, Out[1] Coq 00 GPU d5, Out[2] Coq 00 GPU b3, Out[3] Coq 00 GPU b2
+MISMATCH pv_random_015: 52 bytes differ; first Out[0] Coq 00 GPU 8c, Out[1] Coq 00 GPU 7c, Out[2] Coq 00 GPU c9, Out[3] Coq 00 GPU cf
+REFUSED pv_random_018: thread (2,0,47) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_019: 48 bytes differ; first Out[0] Coq 00 GPU 65, Out[1] Coq 00 GPU 97, Out[2] Coq 00 GPU 75, Out[3] Coq 00 GPU f0
+MISMATCH pv_random_020: 442 bytes differ; first Out[0] Coq 00 GPU 67, Out[1] Coq 00 GPU 1e, Out[2] Coq 00 GPU 1d, Out[3] Coq 00 GPU df
+REFUSED pv_random_021: thread (0,0,8) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_022: 138 bytes differ; first Out[0] Coq 00 GPU 73, Out[1] Coq 00 GPU 8d, Out[2] Coq 00 GPU 09, Out[3] Coq 00 GPU de
+MISMATCH pv_random_023: 234 bytes differ; first Out[0] Coq 00 GPU 81, Out[1] Coq 00 GPU 21, Out[2] Coq 00 GPU f5, Out[3] Coq 00 GPU 9d
+MISMATCH pv_random_026: 39 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_027: thread (0,2,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_028: 625 bytes differ; first Out[0] Coq 00 GPU 12, Out[1] Coq 00 GPU dd, Out[2] Coq 00 GPU d7, Out[3] Coq 00 GPU 2d
+MISMATCH pv_random_029: 480 bytes differ; first Out[0] Coq 00 GPU b5, Out[1] Coq 00 GPU c7, Out[2] Coq 00 GPU 6a, Out[3] Coq 00 GPU f3
+REFUSED pv_random_030: thread (0,0,6) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_031: 24 bytes differ; first Out[0] Coq 00 GPU 63, Out[1] Coq 00 GPU 44, Out[2] Coq 00 GPU 48, Out[3] Coq 00 GPU 96
+REFUSED pv_random_033: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_034: 46 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_035: 8 bytes differ; first Out[0] Coq 00 GPU 80, Out[1] Coq 00 GPU 75, Out[2] Coq 00 GPU 79, Out[3] Coq 00 GPU de
+REFUSED pv_random_036: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_037: 195 bytes differ; first Out[0] Coq 00 GPU e3, Out[1] Coq 00 GPU 55, Out[2] Coq 00 GPU a9, Out[3] Coq 00 GPU 07
+MISMATCH pv_random_038: 344 bytes differ; first Out[0] Coq 00 GPU db, Out[1] Coq 00 GPU 6d, Out[2] Coq 00 GPU af, Out[3] Coq 00 GPU cc
+REFUSED pv_random_039: thread (2,0,3) failed: store to memory that is absent or misaligned
+REFUSED pv_random_042: thread (0,0,4) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_043: 587 bytes differ; first Out[0] Coq 00 GPU 6c, Out[1] Coq 00 GPU c4, Out[2] Coq 00 GPU d5, Out[3] Coq 00 GPU 9b
+MISMATCH pv_random_044: 921 bytes differ; first Out[0] Coq 00 GPU 50, Out[1] Coq 00 GPU e7, Out[2] Coq 00 GPU 17, Out[3] Coq 00 GPU 5b
+REFUSED pv_random_045: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_046: 901 bytes differ; first Out[0] Coq 00 GPU 9a, Out[1] Coq 00 GPU 27, Out[2] Coq 00 GPU e3, Out[3] Coq 00 GPU 8d
+MISMATCH pv_random_047: 175 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_048: thread (1,0,46) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_050: 269 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_051: thread (2,1,12) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_052: 747 bytes differ; first Out[0] Coq 00 GPU fd, Out[1] Coq 00 GPU 03, Out[2] Coq 00 GPU 21, Out[3] Coq 00 GPU 7a
+MISMATCH pv_random_053: 817 bytes differ; first Out[0] Coq 00 GPU 80, Out[1] Coq 00 GPU ea, Out[2] Coq 00 GPU 93, Out[3] Coq 00 GPU 82
+REFUSED pv_random_054: thread (2,1,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_055: 123 bytes differ; first Out[0] Coq 00 GPU 86, Out[1] Coq 00 GPU 7e, Out[2] Coq 00 GPU ee, Out[3] Coq 00 GPU 33
+REFUSED pv_random_057: thread (0,1,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_058: 927 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_059: 39 bytes differ; first Out[0] Coq 00 GPU f3, Out[1] Coq 00 GPU be, Out[2] Coq 00 GPU 6a, Out[3] Coq 00 GPU 3b
+REFUSED pv_random_060: thread (0,0,4) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_061: 437 bytes differ; first Out[0] Coq 00 GPU 80, Out[1] Coq 00 GPU da, Out[2] Coq 00 GPU 22, Out[3] Coq 00 GPU 97
+MISMATCH pv_random_062: 29 bytes differ; first Out[0] Coq 00 GPU d1, Out[1] Coq 00 GPU 06, Out[2] Coq 00 GPU ce, Out[3] Coq 00 GPU e9
+MISMATCH pv_random_063: 8 bytes differ; first Out[0] Coq 00 GPU 80, Out[1] Coq 00 GPU a0, Out[2] Coq 00 GPU 45, Out[3] Coq 00 GPU 6b
+REFUSED pv_random_066: thread (1,1,2) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_067: 1657 bytes differ; first Out[0] Coq 00 GPU f9, Out[1] Coq 00 GPU db, Out[2] Coq 00 GPU 5a, Out[3] Coq 00 GPU fe
+MISMATCH pv_random_068: 13 bytes differ; first Out[0] Coq 00 GPU df, Out[1] Coq 00 GPU ed, Out[2] Coq 00 GPU df, Out[3] Coq 00 GPU 7e
+REFUSED pv_random_069: thread (0,1,1) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_070: 138 bytes differ; first Out[0] Coq 00 GPU 97, Out[1] Coq 00 GPU 44, Out[2] Coq 00 GPU db, Out[3] Coq 00 GPU ea
+MISMATCH pv_random_071: 375 bytes differ; first Out[0] Coq 00 GPU 20, Out[1] Coq 00 GPU 2f, Out[2] Coq 00 GPU d7, Out[3] Coq 00 GPU 3b
+REFUSED pv_random_072: thread (0,0,4) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_074: 10 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_075: thread (0,0,24) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_076: 204 bytes differ; first Out[0] Coq 00 GPU d0, Out[1] Coq 00 GPU b6, Out[2] Coq 00 GPU 2f, Out[3] Coq 00 GPU 39
+MISMATCH pv_random_077: 66 bytes differ; first Out[0] Coq 00 GPU a2, Out[1] Coq 00 GPU a7, Out[2] Coq 00 GPU a5, Out[3] Coq 00 GPU fe
+REFUSED pv_random_078: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_079: 166 bytes differ; first Out[0] Coq 00 GPU 5a, Out[1] Coq 00 GPU a0, Out[2] Coq 00 GPU 58, Out[3] Coq 00 GPU 62
+REFUSED pv_random_081: thread (0,2,5) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_082: 325 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_083: 48 bytes differ; first Out[0] Coq 00 GPU 5e, Out[1] Coq 00 GPU c0, Out[2] Coq 00 GPU ad, Out[3] Coq 00 GPU 4e
+REFUSED pv_random_084: thread (0,1,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_085: 356 bytes differ; first Out[0] Coq 00 GPU 80, Out[1] Coq 00 GPU e8, Out[2] Coq 00 GPU cb, Out[3] Coq 00 GPU 3c
+MISMATCH pv_random_086: 831 bytes differ; first Out[0] Coq 00 GPU 74, Out[1] Coq 00 GPU 76, Out[2] Coq 00 GPU e6, Out[3] Coq 00 GPU 17
+REFUSED pv_random_087: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_090: thread (0,0,23) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_091: 1014 bytes differ; first Out[0] Coq 00 GPU 84, Out[1] Coq 00 GPU f6, Out[2] Coq 00 GPU 87, Out[3] Coq 00 GPU 7e
+MISMATCH pv_random_092: 314 bytes differ; first Out[0] Coq 00 GPU 57, Out[1] Coq 00 GPU b7, Out[2] Coq 00 GPU a1, Out[3] Coq 00 GPU 1b
+REFUSED pv_random_093: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_094: 132 bytes differ; first Out[0] Coq 00 GPU f1, Out[1] Coq 00 GPU 6d, Out[2] Coq 00 GPU c6, Out[3] Coq 00 GPU b9
+MISMATCH pv_random_095: 69 bytes differ; first Out[0] Coq 00 GPU 30, Out[1] Coq 00 GPU c4, Out[2] Coq 00 GPU ab, Out[3] Coq 00 GPU aa
+REFUSED pv_random_096: thread (1,1,2) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_098: 215 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_099: thread (0,0,26) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_100: 64 bytes differ; first Out[1] Coq 00 GPU 4f, Out[2] Coq 00 GPU 9f, Out[3] Coq 00 GPU 01, Out[4] Coq 00 GPU 28
+MISMATCH pv_random_101: 553 bytes differ; first Out[0] Coq 00 GPU 48, Out[1] Coq 00 GPU 93, Out[2] Coq 00 GPU f5, Out[3] Coq 00 GPU 1b
+REFUSED pv_random_102: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_103: 12 bytes differ; first Out[1] Coq 00 GPU 59, Out[2] Coq 00 GPU ca, Out[3] Coq 00 GPU d3, Out[4] Coq 00 GPU ae
+REFUSED pv_random_105: thread (2,0,4) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_106: 437 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_107: 1317 bytes differ; first Out[0] Coq 00 GPU 8d, Out[1] Coq 00 GPU ca, Out[2] Coq 00 GPU 5b, Out[3] Coq 00 GPU a7
+REFUSED pv_random_108: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_109: 838 bytes differ; first Out[1] Coq 00 GPU 98, Out[2] Coq 00 GPU 1b, Out[3] Coq 00 GPU 50, Out[4] Coq 00 GPU 60
+MISMATCH pv_random_110: 560 bytes differ; first Out[0] Coq 00 GPU d5, Out[1] Coq 00 GPU 5e, Out[2] Coq 00 GPU 29, Out[3] Coq 00 GPU e6
+REFUSED pv_random_111: thread (0,0,1) failed: store to memory that is absent or misaligned
+REFUSED pv_random_114: thread (0,1,13) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_115: 184 bytes differ; first Out[0] Coq 00 GPU c9, Out[1] Coq 00 GPU 85, Out[2] Coq 00 GPU cf, Out[3] Coq 00 GPU 81
+MISMATCH pv_random_116: 12 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_117: 32 bytes differ; first Out[0] Coq 00 GPU 88, Out[1] Coq 00 GPU 06, Out[2] Coq 00 GPU 74, Out[3] Coq 00 GPU b8
+MISMATCH pv_random_118: 48 bytes differ; first Out[0] Coq 00 GPU 17, Out[1] Coq 00 GPU 3e, Out[2] Coq 00 GPU c3, Out[3] Coq 00 GPU 63
+MISMATCH pv_random_119: 140 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_122: 12 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_123: thread (0,1,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_124: 1234 bytes differ; first Out[0] Coq 00 GPU 9e, Out[1] Coq 00 GPU 52, Out[2] Coq 00 GPU 13, Out[3] Coq 00 GPU 64
+MISMATCH pv_random_125: 90 bytes differ; first Out[0] Coq 00 GPU 70, Out[1] Coq 00 GPU ca, Out[2] Coq 00 GPU 9d, Out[3] Coq 00 GPU 0e
+REFUSED pv_random_126: thread (2,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_127: 3662 bytes differ; first Out[0] Coq 00 GPU 4b, Out[1] Coq 00 GPU 41, Out[2] Coq 00 GPU d4, Out[3] Coq 00 GPU 39
+REFUSED pv_random_129: thread (0,0,29) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_130: 116 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_131: 156 bytes differ; first Out[0] Coq 00 GPU 51, Out[1] Coq 00 GPU 7a, Out[2] Coq 00 GPU fc, Out[3] Coq 00 GPU 7a
+REFUSED pv_random_132: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_133: 262 bytes differ; first Out[0] Coq 00 GPU 80, Out[1] Coq 00 GPU b3, Out[2] Coq 00 GPU 57, Out[3] Coq 00 GPU 2c
+MISMATCH pv_random_134: 459 bytes differ; first Out[1] Coq 00 GPU 8c, Out[2] Coq 00 GPU 2a, Out[3] Coq 00 GPU 30, Out[4] Coq 00 GPU b2
+MISMATCH pv_random_135: 152 bytes differ; first Out[1] Coq 00 GPU 7c, Out[2] Coq 00 GPU 07, Out[3] Coq 00 GPU a8, Out[4] Coq 00 GPU 7d
+REFUSED pv_random_138: thread (1,0,4) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_139: 489 bytes differ; first Out[0] Coq 00 GPU b5, Out[1] Coq 00 GPU d1, Out[2] Coq 00 GPU 1c, Out[3] Coq 00 GPU 5c
+MISMATCH pv_random_140: 257 bytes differ; first Out[0] Coq 00 GPU bc, Out[1] Coq 00 GPU a6, Out[2] Coq 00 GPU 48, Out[3] Coq 00 GPU 36
+REFUSED pv_random_141: thread (0,1,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_142: 1915 bytes differ; first Out[0] Coq 00 GPU a9, Out[1] Coq 00 GPU ef, Out[2] Coq 00 GPU 8f, Out[3] Coq 00 GPU 43
+MISMATCH pv_random_143: 1711 bytes differ; first Out[0] Coq 00 GPU 69, Out[1] Coq 00 GPU 9b, Out[2] Coq 00 GPU e1, Out[3] Coq 00 GPU bd
+REFUSED pv_random_144: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_146: 149 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_147: thread (1,1,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_148: 40 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_149: 720 bytes differ; first Out[0] Coq 00 GPU 27, Out[1] Coq 00 GPU e1, Out[2] Coq 00 GPU 2b, Out[3] Coq 00 GPU ed
+REFUSED pv_random_150: thread (1,0,1) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_151: 179 bytes differ; first Out[0] Coq 00 GPU 26, Out[1] Coq 00 GPU e6, Out[2] Coq 00 GPU 93, Out[3] Coq 00 GPU 72
+MISMATCH pv_random_154: 195 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_155: 451 bytes differ; first Out[0] Coq 00 GPU 68, Out[1] Coq 00 GPU ea, Out[2] Coq 00 GPU a7, Out[3] Coq 00 GPU 98
+REFUSED pv_random_156: thread (0,2,5) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_157: 40 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_158: 66 bytes differ; first Out[0] Coq 00 GPU 9c, Out[1] Coq 00 GPU 8a, Out[2] Coq 00 GPU 17, Out[3] Coq 00 GPU a5
+REFUSED pv_random_159: thread (0,2,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_162: thread (0,2,3) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_163: 44 bytes differ; first Out[0] Coq 00 GPU 60, Out[1] Coq 00 GPU 62, Out[2] Coq 00 GPU a7, Out[3] Coq 00 GPU 8f
+MISMATCH pv_random_164: 498 bytes differ; first Out[0] Coq 00 GPU 3e, Out[1] Coq 00 GPU b0, Out[2] Coq 00 GPU d9, Out[3] Coq 00 GPU a9
+MISMATCH pv_random_165: 15 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_166: 952 bytes differ; first Out[0] Coq 00 GPU 80, Out[1] Coq 00 GPU e2, Out[2] Coq 00 GPU 49, Out[3] Coq 00 GPU ca
+MISMATCH pv_random_167: 78 bytes differ; first Out[0] Coq 00 GPU 80, Out[1] Coq 00 GPU fb, Out[2] Coq 00 GPU 5e, Out[3] Coq 00 GPU 63
+REFUSED pv_random_168: thread (0,0,10) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_170: 52 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_171: thread (0,1,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_172: 193 bytes differ; first Out[1] Coq 00 GPU b5, Out[2] Coq 00 GPU 3c, Out[3] Coq 00 GPU 07, Out[4] Coq 00 GPU 99
+MISMATCH pv_random_173: 1928 bytes differ; first Out[0] Coq 00 GPU 80, Out[1] Coq 00 GPU db, Out[2] Coq 00 GPU ec, Out[3] Coq 00 GPU 84
+REFUSED pv_random_174: thread (1,1,2) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_175: 409 bytes differ; first Out[0] Coq 00 GPU 21, Out[1] Coq 00 GPU 23, Out[2] Coq 00 GPU f1, Out[3] Coq 00 GPU ed
+REFUSED pv_random_177: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_178: 18 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_179: 579 bytes differ; first Out[0] Coq 00 GPU e2, Out[1] Coq 00 GPU 33, Out[2] Coq 00 GPU a3, Out[4] Coq 00 GPU 8b
+REFUSED pv_random_180: thread (0,0,1) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_181: 713 bytes differ; first Out[0] Coq 00 GPU d7, Out[1] Coq 00 GPU 7d, Out[2] Coq 00 GPU 5e, Out[3] Coq 00 GPU d4
+MISMATCH pv_random_182: 595 bytes differ; first Out[1] Coq 00 GPU 3e, Out[2] Coq 00 GPU 73, Out[3] Coq 00 GPU 81, Out[4] Coq 00 GPU ad
+REFUSED pv_random_183: thread (0,1,4) failed: store to memory that is absent or misaligned
+REFUSED pv_random_186: thread (1,0,15) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_187: 91 bytes differ; first Out[0] Coq 00 GPU 2e, Out[1] Coq 00 GPU 4e, Out[2] Coq 00 GPU d4, Out[3] Coq 00 GPU 3e
+MISMATCH pv_random_188: 32 bytes differ; first Out[0] Coq 00 GPU 1d, Out[1] Coq 00 GPU dd, Out[2] Coq 00 GPU 6a, Out[3] Coq 00 GPU 84
+REFUSED pv_random_189: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_190: 21 bytes differ; first Out[0] Coq 00 GPU 58, Out[1] Coq 00 GPU a0, Out[2] Coq 00 GPU 96, Out[3] Coq 00 GPU fa
+MISMATCH pv_random_191: 404 bytes differ; first Out[0] Coq 00 GPU b2, Out[1] Coq 00 GPU 1c, Out[2] Coq 00 GPU de, Out[3] Coq 00 GPU 69
+REFUSED pv_random_192: thread (1,2,21) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_194: 768 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_195: thread (2,2,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_196: 464 bytes differ; first Out[0] Coq 00 GPU 9f, Out[1] Coq 00 GPU 02, Out[2] Coq 00 GPU e6, Out[3] Coq 00 GPU 93
+MISMATCH pv_random_197: 972 bytes differ; first Out[0] Coq 00 GPU 0d, Out[1] Coq 00 GPU 38, Out[2] Coq 00 GPU a7, Out[3] Coq 00 GPU 27
+REFUSED pv_random_198: thread (0,0,3) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_199: 456 bytes differ; first Out[0] Coq 00 GPU ef, Out[1] Coq 00 GPU 15, Out[2] Coq 00 GPU 1e, Out[3] Coq 00 GPU 66
+REFUSED pv_random_201: thread (0,0,4) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_202: 762 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_203: 38 bytes differ; first Out[0] Coq 00 GPU c4, Out[1] Coq 00 GPU 41, Out[2] Coq 00 GPU ee, Out[3] Coq 00 GPU 55
+MISMATCH pv_random_204: 24 bytes differ; first Out[0] Coq 00 GPU 5a, Out[1] Coq 00 GPU fc, Out[2] Coq 00 GPU 43, Out[3] Coq 00 GPU 5f
+MISMATCH pv_random_205: 149 bytes differ; first Out[0] Coq 00 GPU 0c, Out[1] Coq 00 GPU 8a, Out[2] Coq 00 GPU 4e, Out[3] Coq 00 GPU 49
+MISMATCH pv_random_206: 121 bytes differ; first Out[0] Coq 00 GPU 25, Out[1] Coq 00 GPU ac, Out[2] Coq 00 GPU f9, Out[3] Coq 00 GPU 05
+REFUSED pv_random_207: thread (0,1,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_210: thread (0,0,21) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_211: 511 bytes differ; first Out[0] Coq 00 GPU a6, Out[1] Coq 00 GPU 23, Out[2] Coq 00 GPU 6b, Out[3] Coq 00 GPU e3
+MISMATCH pv_random_212: 24 bytes differ; first Out[0] Coq 00 GPU 1d, Out[1] Coq 00 GPU 09, Out[2] Coq 00 GPU ad, Out[3] Coq 00 GPU b1
+MISMATCH pv_random_213: 60 bytes differ; first Out[0] Coq 00 GPU c0, Out[1] Coq 00 GPU f6, Out[2] Coq 00 GPU 5a, Out[3] Coq 00 GPU 42
+MISMATCH pv_random_214: 115 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_215: 74 bytes differ; first Out[0] Coq 00 GPU 69, Out[1] Coq 00 GPU 99, Out[2] Coq 00 GPU da, Out[4] Coq 00 GPU d6
+REFUSED pv_random_216: thread (1,2,4) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_218: 493 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+REFUSED pv_random_219: thread (0,1,23) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_220: 233 bytes differ; first Out[0] Coq 00 GPU 0d, Out[1] Coq 00 GPU d4, Out[2] Coq 00 GPU 59, Out[3] Coq 00 GPU 52
+MISMATCH pv_random_221: 1136 bytes differ; first Out[0] Coq 00 GPU 58, Out[1] Coq 00 GPU 04, Out[2] Coq 00 GPU b1, Out[3] Coq 00 GPU 89
+MISMATCH pv_random_222: 473 bytes differ; first Out[0] Coq 00 GPU c1, Out[1] Coq 00 GPU 1f, Out[2] Coq 00 GPU b6, Out[3] Coq 00 GPU 36
+MISMATCH pv_random_223: 1282 bytes differ; first Out[0] Coq 00 GPU 52, Out[1] Coq 00 GPU 82, Out[2] Coq 00 GPU 80, Out[3] Coq 00 GPU 5d
+MISMATCH pv_random_226: 1070 bytes differ; first Out[0] Coq 00 GPU 80, Out[4] Coq 00 GPU 80, Out[5] Coq 00 GPU ff, Out[6] Coq 00 GPU ff
+MISMATCH pv_random_227: 365 bytes differ; first Out[0] Coq 00 GPU 70, Out[1] Coq 00 GPU 82, Out[2] Coq 00 GPU 5c, Out[3] Coq 00 GPU 34
+REFUSED pv_random_228: thread (0,1,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_229: 13 bytes differ; first Out[0] Coq 00 GPU 12, Out[1] Coq 00 GPU 24, Out[2] Coq 00 GPU 40, Out[3] Coq 00 GPU 96
+MISMATCH pv_random_230: 124 bytes differ; first Out[0] Coq 00 GPU 67, Out[1] Coq 00 GPU 16, Out[2] Coq 00 GPU cf, Out[3] Coq 00 GPU 31
+REFUSED pv_random_231: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_234: thread (0,0,24) failed: store to memory that is absent or misaligned
+MISMATCH pv_random_235: 1342 bytes differ; first Out[0] Coq 00 GPU 10, Out[1] Coq 00 GPU fd, Out[2] Coq 00 GPU 80, Out[3] Coq 00 GPU 59
+MISMATCH pv_random_236: 408 bytes differ; first Out[0] Coq 00 GPU 2a, Out[1] Coq 00 GPU 5b, Out[2] Coq 00 GPU 94, Out[3] Coq 00 GPU 1f
+MISMATCH pv_random_237: 247 bytes differ; first Out[0] Coq 00 GPU 1d, Out[1] Coq 00 GPU 02, Out[2] Coq 00 GPU 31, Out[3] Coq 00 GPU 95
+MISMATCH pv_random_238: 673 bytes differ; first Out[0] Coq 00 GPU f7, Out[1] Coq 00 GPU f0, Out[2] Coq 00 GPU 7d, Out[3] Coq 00 GPU f0
+MISMATCH pv_random_239: 1359 bytes differ; first Out[0] Coq 00 GPU 79, Out[1] Coq 00 GPU 4b, Out[2] Coq 00 GPU 45, Out[3] Coq 00 GPU cf
+REFUSED pv_bigD_0: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_bigD_1: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_bigD_2: thread (1,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_bigD_3: thread (1,0,0) failed: store to memory that is absent or misaligned
+MISMATCH pv_long_T300: 13 bytes differ; first Out[0] Coq 00 GPU f8, Out[1] Coq 00 GPU 9b, Out[2] Coq 00 GPU 76, Out[3] Coq 00 GPU c3
+MISMATCH pv_long_T1000: 14 bytes differ; first Out[0] Coq 00 GPU d5, Out[1] Coq 00 GPU c1, Out[2] Coq 00 GPU 98, Out[3] Coq 00 GPU f1
+mode jit: 379 cases, 133 agree, 178 differ, 68 refused, 0 missing; 537981 threads run by both

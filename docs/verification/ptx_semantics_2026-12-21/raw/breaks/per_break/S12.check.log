@@ -1,0 +1,2 @@
+REFUSED negative_offset_address: thread (0,0,1) failed: load from memory that is absent or misaligned
+mode jit: 379 cases, 378 agree, 0 differ, 1 refused, 0 missing; 539353 threads run by both

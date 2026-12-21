@@ -1,0 +1,3 @@
+MISMATCH setp_gt_s32: 3190 bytes differ; first Out[8] Coq 01 GPU 00, Out[16] Coq 01 GPU 00, Out[24] Coq 01 GPU 00, Out[32] Coq 01 GPU 00
+MISMATCH setp_gt_u32: 3187 bytes differ; first Out[8] Coq 01 GPU 00, Out[16] Coq 01 GPU 00, Out[24] Coq 01 GPU 00, Out[32] Coq 01 GPU 00
+mode jit: 379 cases, 377 agree, 2 differ, 0 refused, 0 missing; 543449 threads run by both

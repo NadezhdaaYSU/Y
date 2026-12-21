@@ -1,0 +1,58 @@
+MISMATCH add_s32: 1940 bytes differ; first Out[155] Coq 00 GPU 80, Out[163] Coq 00 GPU 80, Out[171] Coq 40 GPU c0, Out[179] Coq 7f GPU ff
+MISMATCH mul_lo_s32: 1897 bytes differ; first Out[347] Coq 00 GPU 80, Out[355] Coq 00 GPU 80, Out[363] Coq 40 GPU c0, Out[371] Coq 7f GPU ff
+MISMATCH add_u32: 1970 bytes differ; first Out[155] Coq 00 GPU 80, Out[163] Coq 00 GPU 80, Out[171] Coq 40 GPU c0, Out[179] Coq 7f GPU ff
+MISMATCH mul_lo_u32: 1939 bytes differ; first Out[347] Coq 00 GPU 80, Out[355] Coq 00 GPU 80, Out[363] Coq 40 GPU c0, Out[371] Coq 7f GPU ff
+MISMATCH guards: 1421 bytes differ; first Out[3411] Coq 00 GPU 80, Out[3419] Coq 00 GPU 80, Out[3427] Coq 00 GPU 80, Out[3435] Coq 00 GPU 80
+MISMATCH loop_branch: 1494 bytes differ; first Out[2547] Coq 7f GPU ff, Out[2555] Coq 00 GPU 80, Out[2571] Coq 00 GPU 80, Out[2587] Coq 00 GPU 80
+MISMATCH add_u32_imm_0: 1878 bytes differ; first Out[3651] Coq 00 GPU 80, Out[3659] Coq 00 GPU 80, Out[3667] Coq 00 GPU 80, Out[3675] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_0: 1918 bytes differ; first Out[3651] Coq 00 GPU 80, Out[3659] Coq 00 GPU 80, Out[3667] Coq 00 GPU 80, Out[3675] Coq 00 GPU 80
+MISMATCH add_u32_imm_1: 1872 bytes differ; first Out[3459] Coq 00 GPU 80, Out[3467] Coq 00 GPU 80, Out[3475] Coq 00 GPU 80, Out[3483] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_1: 1875 bytes differ; first Out[3459] Coq 00 GPU 80, Out[3467] Coq 00 GPU 80, Out[3475] Coq 00 GPU 80, Out[3483] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_1: 1879 bytes differ; first Out[3651] Coq 00 GPU 80, Out[3659] Coq 00 GPU 80, Out[3667] Coq 00 GPU 80, Out[3675] Coq 00 GPU 80
+MISMATCH add_u32_imm_2: 1887 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_2: 1861 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_2: 1855 bytes differ; first Out[3267] Coq 7f GPU ff, Out[3275] Coq 7f GPU ff, Out[3283] Coq 7f GPU ff, Out[3291] Coq 7f GPU ff
+MISMATCH add_u32_imm_7: 1823 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_7: 1830 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_7: 1851 bytes differ; first Out[3651] Coq 00 GPU 80, Out[3659] Coq 00 GPU 80, Out[3667] Coq 00 GPU 80, Out[3675] Coq 00 GPU 80
+MISMATCH add_u32_imm_31: 1757 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_31: 1747 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_31: 1818 bytes differ; first Out[3651] Coq 00 GPU 80, Out[3659] Coq 00 GPU 80, Out[3667] Coq 00 GPU 80, Out[3675] Coq 00 GPU 80
+MISMATCH add_u32_imm_32: 1753 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_32: 1739 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_32: 1867 bytes differ; first Out[3267] Coq 7f GPU ff, Out[3275] Coq 7f GPU ff, Out[3283] Coq 7f GPU ff, Out[3291] Coq 7f GPU ff
+MISMATCH add_u32_imm_63: 1620 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_63: 1579 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_63: 1876 bytes differ; first Out[3651] Coq 00 GPU 80, Out[3659] Coq 00 GPU 80, Out[3667] Coq 00 GPU 80, Out[3675] Coq 00 GPU 80
+MISMATCH add_u32_imm_64: 1576 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_64: 1584 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_64: 1908 bytes differ; first Out[3267] Coq 7f GPU ff, Out[3275] Coq 7f GPU ff, Out[3283] Coq 7f GPU ff, Out[3291] Coq 7f GPU ff
+MISMATCH add_u32_imm_65: 1588 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_65: 1577 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_65: 1903 bytes differ; first Out[3651] Coq 00 GPU 80, Out[3659] Coq 00 GPU 80, Out[3667] Coq 00 GPU 80, Out[3675] Coq 00 GPU 80
+MISMATCH add_u32_imm_255: 1403 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_255: 1416 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_255: 1901 bytes differ; first Out[3651] Coq 00 GPU 80, Out[3659] Coq 00 GPU 80, Out[3667] Coq 00 GPU 80, Out[3675] Coq 00 GPU 80
+MISMATCH add_u32_imm_256: 1433 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_256: 1441 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_256: 1821 bytes differ; first Out[3267] Coq 7f GPU ff, Out[3275] Coq 7f GPU ff, Out[3283] Coq 7f GPU ff, Out[3291] Coq 7f GPU ff
+MISMATCH add_u32_imm_65535: 1424 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_65535: 1388 bytes differ; first Out[3267] Coq 00 GPU 80, Out[3275] Coq 00 GPU 80, Out[3283] Coq 00 GPU 80, Out[3291] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_65535: 1937 bytes differ; first Out[2883] Coq 7f GPU ff, Out[2891] Coq 7f GPU ff, Out[2899] Coq 7f GPU ff, Out[2907] Coq 7f GPU ff
+MISMATCH add_u32_imm_2147483647: 2252 bytes differ; first Out[195] Coq 00 GPU 80, Out[203] Coq 00 GPU 80, Out[211] Coq 00 GPU 80, Out[219] Coq 00 GPU 80
+MISMATCH add_s32_imm_first_2147483647: 2245 bytes differ; first Out[195] Coq 00 GPU 80, Out[203] Coq 00 GPU 80, Out[211] Coq 00 GPU 80, Out[219] Coq 00 GPU 80
+MISMATCH mul_lo_s32_imm_2147483647: 2005 bytes differ; first Out[387] Coq 7f GPU ff, Out[395] Coq 7f GPU ff, Out[403] Coq 7f GPU ff, Out[411] Coq 7f GPU ff
+MISMATCH ld_param_u32_0: 1905 bytes differ; first Out[3651] Coq 00 GPU 80, Out[3659] Coq 00 GPU 80, Out[3667] Coq 00 GPU 80, Out[3675] Coq 00 GPU 80
+MISMATCH ld_param_u32_1: 1884 bytes differ; first Out[3459] Coq 00 GPU 80, Out[3467] Coq 00 GPU 80, Out[3475] Coq 00 GPU 80, Out[3483] Coq 00 GPU 80
+MISMATCH ld_param_u32_2147483647: 2183 bytes differ; first Out[195] Coq 00 GPU 80, Out[203] Coq 00 GPU 80, Out[211] Coq 00 GPU 80, Out[219] Coq 00 GPU 80
+MISMATCH ld_param_u32_2147483648: 2253 bytes differ; first Out[3] Coq 00 GPU 80, Out[11] Coq 00 GPU 80, Out[19] Coq 00 GPU 80, Out[27] Coq 00 GPU 80
+MISMATCH ld_param_u32_4294967295: 1869 bytes differ; first Out[3] Coq 7f GPU ff, Out[11] Coq 7f GPU ff, Out[19] Coq 7f GPU ff, Out[27] Coq 7f GPU ff
+MISMATCH ld_param_u32_123456789: 1443 bytes differ; first Out[3267] Coq 07 GPU 87, Out[3275] Coq 07 GPU 87, Out[3283] Coq 07 GPU 87, Out[3291] Coq 07 GPU 87
+MISMATCH pv_wrap_T3: 1 bytes differ; first Out[0] Coq 04 GPU 01
+MISMATCH pv_wrap_T4: 1 bytes differ; first Out[0] Coq 04 GPU 01
+MISMATCH pv_wrap_T5: 1 bytes differ; first Out[0] Coq 09 GPU 06
+MISMATCH pv_wrap_T6: 1 bytes differ; first Out[0] Coq 09 GPU 06
+MISMATCH pv_bigD_0: 3 bytes differ; first Out[0] Coq 23 GPU 1a, Out[8] Coq f2 GPU fe, Out[16] Coq 12 GPU 03
+REFUSED pv_bigD_1: two threads store to buffer 2 byte 0
+MISMATCH pv_bigD_2: 3 bytes differ; first Out[0] Coq 06 GPU 01, Out[8] Coq f4 GPU fe, Out[16] Coq 12 GPU 03
+mode jit: 379 cases, 322 agree, 56 differ, 1 refused, 0 missing; 543443 threads run by both

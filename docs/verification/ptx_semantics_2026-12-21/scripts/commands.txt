@@ -1,0 +1,28 @@
+# From the repository root.  Every job ran under a memory cap:
+#   systemd-run --user --scope -q -p MemoryMax=<cap> -p MemorySwapMax=0 <command>
+
+# 1. The generated Coq file (proofs/ExactPvPtx.v), from the PTX the compiler
+#    writes with the pinned sm_89 profile, and its gates:
+Y_REWRITE_PTX_COQ=1 cargo test --test ptx_coq_exact_pv     # writes, then checks
+cargo test --test ptx_coq_exact_pv
+cargo test --test proofs_are_checked                         # coqc on every proof
+
+# 2. The three new files alone, as in raw/coq/ (cap 3G), in a copy of proofs/:
+coqc -Q . "" PtxSubset.v
+coqc -Q . "" ExactPvPtx.v
+coqc -Q . "" ExactPvPtxRuns.v        # needs ExactPvExact.v and its chain first
+
+# 3. The GPU check, full case set (cap 8G):
+sh tools/ptx_coq/run.sh OUT
+python3 -I docs/verification/ptx_semantics_2026-12-21/scripts/manifest.py \
+    OUT/cases raw/full/manifest.tsv raw/full/device_wrap_fixture.txt
+
+# 4. The deliberate breaks, against OUT's GPU outputs (cap 6G per shard;
+#    run as four shards at once, each with its own WORK and list of IDs):
+python3 tools/ptx_coq/breaks.py "$PWD" OUT/cases WORK1 S1 S2 S3 S4 S5 S6 S7 C1 C2 C3
+python3 tools/ptx_coq/breaks.py "$PWD" OUT/cases WORK2 S8 S9 S10 S11 S12 S13 S14 C4 C5 C6
+python3 tools/ptx_coq/breaks.py "$PWD" OUT/cases WORK3 S15 S16 S17 S18 S19 S20 S21 C7 C8 C9
+python3 tools/ptx_coq/breaks.py "$PWD" OUT/cases WORK4 S22 S23 S24 S25 S26 S27 C10 C11
+
+# 5. The quick version that runs in cargo test:
+cargo test --test ptx_semantics_gpu

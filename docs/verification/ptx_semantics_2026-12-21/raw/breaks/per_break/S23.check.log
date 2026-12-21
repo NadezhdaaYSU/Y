@@ -1,0 +1,205 @@
+REFUSED special_registers: thread (3,0,0) failed: store to memory that is absent or misaligned
+REFUSED pv_random_000: two threads store to buffer 2 byte 0
+MISMATCH pv_random_001: 144 bytes differ; first Out[96] Coq a5 GPU 00, Out[97] Coq a5 GPU 00, Out[98] Coq a5 GPU 00, Out[99] Coq a5 GPU 00
+REFUSED pv_random_003: two threads store to buffer 2 byte 0
+REFUSED pv_random_004: two threads store to buffer 2 byte 0
+MISMATCH pv_random_005: 87 bytes differ; first Out[144] Coq a5 GPU 15, Out[145] Coq a5 GPU a8, Out[146] Coq a5 GPU 7a, Out[147] Coq a5 GPU ed
+MISMATCH pv_random_006: 455 bytes differ; first Out[504] Coq a5 GPU 80, Out[505] Coq a5 GPU 15, Out[506] Coq a5 GPU 6f, Out[507] Coq a5 GPU 96
+REFUSED pv_random_007: two threads store to buffer 2 byte 0
+REFUSED pv_random_008: two threads store to buffer 2 byte 0
+REFUSED pv_random_009: two threads store to buffer 2 byte 0
+MISMATCH pv_random_010: 48 bytes differ; first Out[272] Coq a5 GPU 80, Out[273] Coq a5 GPU 9a, Out[274] Coq a5 GPU 43, Out[275] Coq a5 GPU 7b
+REFUSED pv_random_011: two threads store to buffer 2 byte 0
+REFUSED pv_random_012: two threads store to buffer 2 byte 0
+REFUSED pv_random_013: two threads store to buffer 2 byte 0
+REFUSED pv_random_014: two threads store to buffer 2 byte 0
+MISMATCH pv_random_017: 432 bytes differ; first Out[296] Coq a5 GPU 00, Out[297] Coq a5 GPU 00, Out[298] Coq a5 GPU 00, Out[299] Coq a5 GPU 00
+MISMATCH pv_random_018: 760 bytes differ; first Out[536] Coq a5 GPU 00, Out[537] Coq a5 GPU 00, Out[538] Coq a5 GPU 00, Out[539] Coq a5 GPU 00
+REFUSED pv_random_019: two threads store to buffer 2 byte 0
+REFUSED pv_random_020: two threads store to buffer 2 byte 0
+REFUSED pv_random_021: two threads store to buffer 2 byte 0
+REFUSED pv_random_022: two threads store to buffer 2 byte 0
+MISMATCH pv_random_024: 256 bytes differ; first Out[184] Coq a5 GPU 00, Out[185] Coq a5 GPU 00, Out[186] Coq a5 GPU 00, Out[187] Coq a5 GPU 00
+REFUSED pv_random_025: two threads store to buffer 2 byte 0
+REFUSED pv_random_026: two threads store to buffer 2 byte 0
+REFUSED pv_random_027: two threads store to buffer 2 byte 0
+REFUSED pv_random_028: two threads store to buffer 2 byte 0
+REFUSED pv_random_029: two threads store to buffer 2 byte 0
+REFUSED pv_random_030: two threads store to buffer 2 byte 0
+MISMATCH pv_random_031: 16 bytes differ; first Out[40] Coq a5 GPU f7, Out[41] Coq a5 GPU 91, Out[42] Coq a5 GPU f2, Out[43] Coq a5 GPU 88
+REFUSED pv_random_032: two threads store to buffer 2 byte 0
+REFUSED pv_random_034: two threads store to buffer 2 byte 0
+REFUSED pv_random_036: two threads store to buffer 2 byte 0
+MISMATCH pv_random_037: 112 bytes differ; first Out[144] Coq a5 GPU ca, Out[145] Coq a5 GPU ca, Out[146] Coq a5 GPU a3, Out[147] Coq a5 GPU 3f
+REFUSED pv_random_038: two threads store to buffer 2 byte 0
+MISMATCH pv_random_039: 143 bytes differ; first Out[272] Coq a5 GPU 44, Out[273] Coq a5 GPU 43, Out[274] Coq a5 GPU f3, Out[275] Coq a5 GPU 10
+REFUSED pv_random_041: two threads store to buffer 2 byte 0
+REFUSED pv_random_043: two threads store to buffer 2 byte 0
+REFUSED pv_random_044: two threads store to buffer 2 byte 0
+REFUSED pv_random_045: two threads store to buffer 2 byte 0
+REFUSED pv_random_046: two threads store to buffer 2 byte 0
+REFUSED pv_random_048: two threads store to buffer 2 byte 0
+MISMATCH pv_random_049: 752 bytes differ; first Out[416] Coq a5 GPU 00, Out[417] Coq a5 GPU 00, Out[418] Coq a5 GPU 00, Out[419] Coq a5 GPU 00
+MISMATCH pv_random_050: 237 bytes differ; first Out[528] Coq a5 GPU 00, Out[529] Coq a5 GPU 50, Out[530] Coq a5 GPU 30, Out[531] Coq a5 GPU 57
+REFUSED pv_random_051: two threads store to buffer 2 byte 0
+REFUSED pv_random_052: two threads store to buffer 2 byte 0
+REFUSED pv_random_053: two threads store to buffer 2 byte 0
+REFUSED pv_random_054: two threads store to buffer 2 byte 0
+MISMATCH pv_random_055: 95 bytes differ; first Out[80] Coq a5 GPU c5, Out[81] Coq a5 GPU f6, Out[82] Coq a5 GPU 24, Out[83] Coq a5 GPU 4c
+MISMATCH pv_random_056: 32 bytes differ; first Out[56] Coq a5 GPU 00, Out[57] Coq a5 GPU 00, Out[58] Coq a5 GPU 00, Out[59] Coq a5 GPU 00
+REFUSED pv_random_057: two threads store to buffer 2 byte 0
+REFUSED pv_random_058: two threads store to buffer 2 byte 0
+MISMATCH pv_random_059: 24 bytes differ; first Out[160] Coq a5 GPU 0a, Out[161] Coq a5 GPU 3f, Out[162] Coq a5 GPU e2, Out[163] Coq a5 GPU ce
+REFUSED pv_random_061: two threads store to buffer 2 byte 0
+REFUSED pv_random_062: two threads store to buffer 2 byte 0
+REFUSED pv_random_063: two threads store to buffer 2 byte 0
+REFUSED pv_random_064: two threads store to buffer 2 byte 0
+REFUSED pv_random_065: two threads store to buffer 2 byte 0
+REFUSED pv_random_066: two threads store to buffer 2 byte 0
+REFUSED pv_random_067: two threads store to buffer 2 byte 0
+REFUSED pv_random_068: two threads store to buffer 2 byte 0
+REFUSED pv_random_069: two threads store to buffer 2 byte 0
+REFUSED pv_random_070: two threads store to buffer 2 byte 0
+REFUSED pv_random_073: two threads store to buffer 2 byte 0
+REFUSED pv_random_074: two threads store to buffer 2 byte 0
+REFUSED pv_random_075: two threads store to buffer 2 byte 0
+REFUSED pv_random_076: two threads store to buffer 2 byte 0
+REFUSED pv_random_077: two threads store to buffer 2 byte 0
+REFUSED pv_random_078: two threads store to buffer 2 byte 0
+MISMATCH pv_random_079: 104 bytes differ; first Out[104] Coq a5 GPU 14, Out[105] Coq a5 GPU d8, Out[106] Coq a5 GPU 41, Out[107] Coq a5 GPU 8c
+REFUSED pv_random_080: two threads store to buffer 2 byte 0
+REFUSED pv_random_081: two threads store to buffer 2 byte 0
+REFUSED pv_random_082: two threads store to buffer 2 byte 0
+REFUSED pv_random_083: two threads store to buffer 2 byte 0
+REFUSED pv_random_084: two threads store to buffer 2 byte 0
+REFUSED pv_random_086: two threads store to buffer 2 byte 0
+REFUSED pv_random_087: two threads store to buffer 2 byte 0
+REFUSED pv_random_088: two threads store to buffer 2 byte 0
+REFUSED pv_random_089: two threads store to buffer 2 byte 0
+REFUSED pv_random_091: two threads store to buffer 2 byte 0
+REFUSED pv_random_092: two threads store to buffer 2 byte 0
+REFUSED pv_random_094: two threads store to buffer 2 byte 0
+MISMATCH pv_random_095: 48 bytes differ; first Out[48] Coq a5 GPU f8, Out[49] Coq a5 GPU d5, Out[50] Coq a5 GPU 18, Out[51] Coq a5 GPU 16
+REFUSED pv_random_096: two threads store to buffer 2 byte 0
+MISMATCH pv_random_097: 272 bytes differ; first Out[168] Coq a5 GPU 00, Out[169] Coq a5 GPU 00, Out[170] Coq a5 GPU 00, Out[171] Coq a5 GPU 00
+REFUSED pv_random_098: two threads store to buffer 2 byte 0
+REFUSED pv_random_100: two threads store to buffer 2 byte 0
+REFUSED pv_random_101: two threads store to buffer 2 byte 0
+REFUSED pv_random_102: two threads store to buffer 2 byte 0
+REFUSED pv_random_104: two threads store to buffer 2 byte 0
+MISMATCH pv_random_105: 328 bytes differ; first Out[376] Coq a5 GPU 00, Out[377] Coq a5 GPU 00, Out[378] Coq a5 GPU 00, Out[379] Coq a5 GPU 00
+REFUSED pv_random_106: two threads store to buffer 2 byte 0
+REFUSED pv_random_107: two threads store to buffer 2 byte 0
+REFUSED pv_random_108: two threads store to buffer 2 byte 0
+REFUSED pv_random_109: two threads store to buffer 2 byte 0
+REFUSED pv_random_110: two threads store to buffer 2 byte 0
+REFUSED pv_random_112: two threads store to buffer 2 byte 0
+REFUSED pv_random_113: two threads store to buffer 2 byte 0
+REFUSED pv_random_114: two threads store to buffer 2 byte 0
+REFUSED pv_random_115: two threads store to buffer 2 byte 0
+MISMATCH pv_random_116: 8 bytes differ; first Out[32] Coq a5 GPU 00, Out[33] Coq a5 GPU e8, Out[34] Coq a5 GPU f1, Out[35] Coq a5 GPU 9c
+REFUSED pv_random_118: two threads store to buffer 2 byte 0
+REFUSED pv_random_119: two threads store to buffer 2 byte 0
+MISMATCH pv_random_120: 480 bytes differ; first Out[488] Coq a5 GPU 00, Out[489] Coq a5 GPU 00, Out[490] Coq a5 GPU 00, Out[491] Coq a5 GPU 00
+REFUSED pv_random_121: two threads store to buffer 2 byte 0
+MISMATCH pv_random_122: 8 bytes differ; first Out[152] Coq a5 GPU 00, Out[153] Coq a5 GPU 75, Out[154] Coq a5 GPU 57, Out[155] Coq a5 GPU b5
+REFUSED pv_random_123: two threads store to buffer 2 byte 0
+REFUSED pv_random_124: two threads store to buffer 2 byte 0
+REFUSED pv_random_125: two threads store to buffer 2 byte 0
+REFUSED pv_random_126: two threads store to buffer 2 byte 0
+REFUSED pv_random_127: two threads store to buffer 2 byte 0
+REFUSED pv_random_130: two threads store to buffer 2 byte 0
+REFUSED pv_random_131: two threads store to buffer 2 byte 0
+MISMATCH pv_random_133: 208 bytes differ; first Out[112] Coq a5 GPU 80, Out[113] Coq a5 GPU 04, Out[114] Coq a5 GPU 06, Out[115] Coq a5 GPU 6e
+MISMATCH pv_random_134: 352 bytes differ; first Out[560] Coq a5 GPU 80, Out[561] Coq a5 GPU 14, Out[562] Coq a5 GPU 43, Out[563] Coq a5 GPU 5a
+MISMATCH pv_random_135: 96 bytes differ; first Out[336] Coq a5 GPU 00, Out[337] Coq a5 GPU 71, Out[338] Coq a5 GPU b2, Out[339] Coq a5 GPU 82
+REFUSED pv_random_136: two threads store to buffer 2 byte 0
+REFUSED pv_random_137: two threads store to buffer 2 byte 0
+MISMATCH pv_random_138: 32 bytes differ; first Out[320] Coq a5 GPU 00, Out[321] Coq a5 GPU 00, Out[322] Coq a5 GPU 00, Out[323] Coq a5 GPU 00
+REFUSED pv_random_139: two threads store to buffer 2 byte 0
+REFUSED pv_random_140: two threads store to buffer 2 byte 0
+REFUSED pv_random_141: two threads store to buffer 2 byte 0
+REFUSED pv_random_142: two threads store to buffer 2 byte 0
+REFUSED pv_random_143: two threads store to buffer 2 byte 0
+REFUSED pv_random_146: two threads store to buffer 2 byte 0
+REFUSED pv_random_147: two threads store to buffer 2 byte 0
+REFUSED pv_random_149: two threads store to buffer 2 byte 0
+REFUSED pv_random_150: two threads store to buffer 2 byte 0
+REFUSED pv_random_151: two threads store to buffer 2 byte 0
+MISMATCH pv_random_152: 16 bytes differ; first Out[312] Coq a5 GPU 00, Out[313] Coq a5 GPU 00, Out[314] Coq a5 GPU 00, Out[315] Coq a5 GPU 00
+MISMATCH pv_random_153: 64 bytes differ; first Out[464] Coq a5 GPU 00, Out[465] Coq a5 GPU 00, Out[466] Coq a5 GPU 00, Out[467] Coq a5 GPU 00
+REFUSED pv_random_154: two threads store to buffer 2 byte 0
+MISMATCH pv_random_155: 248 bytes differ; first Out[376] Coq a5 GPU 46, Out[377] Coq a5 GPU cc, Out[378] Coq a5 GPU 3d, Out[379] Coq a5 GPU 60
+REFUSED pv_random_156: two threads store to buffer 2 byte 0
+MISMATCH pv_random_158: 48 bytes differ; first Out[368] Coq a5 GPU 35, Out[369] Coq a5 GPU d2, Out[370] Coq a5 GPU 1c, Out[371] Coq a5 GPU 29
+REFUSED pv_random_159: two threads store to buffer 2 byte 0
+REFUSED pv_random_160: two threads store to buffer 2 byte 0
+MISMATCH pv_random_161: 64 bytes differ; first Out[104] Coq a5 GPU 00, Out[105] Coq a5 GPU 00, Out[106] Coq a5 GPU 00, Out[107] Coq a5 GPU 00
+REFUSED pv_random_162: two threads store to buffer 2 byte 0
+REFUSED pv_random_163: two threads store to buffer 2 byte 0
+MISMATCH pv_random_164: 279 bytes differ; first Out[536] Coq a5 GPU c0, Out[537] Coq a5 GPU 57, Out[538] Coq a5 GPU 4d, Out[539] Coq a5 GPU 5a
+MISMATCH pv_random_165: 24 bytes differ; first Out[544] Coq a5 GPU 00, Out[545] Coq a5 GPU 00, Out[546] Coq a5 GPU 00, Out[547] Coq a5 GPU 00
+REFUSED pv_random_166: two threads store to buffer 2 byte 0
+MISMATCH pv_random_167: 64 bytes differ; first Out[224] Coq a5 GPU 00, Out[225] Coq a5 GPU cd, Out[226] Coq a5 GPU f7, Out[227] Coq a5 GPU c1
+REFUSED pv_random_169: two threads store to buffer 2 byte 0
+REFUSED pv_random_170: two threads store to buffer 2 byte 0
+REFUSED pv_random_171: two threads store to buffer 2 byte 0
+REFUSED pv_random_173: two threads store to buffer 2 byte 0
+REFUSED pv_random_174: two threads store to buffer 2 byte 0
+MISMATCH pv_random_175: 288 bytes differ; first Out[456] Coq a5 GPU 99, Out[457] Coq a5 GPU a7, Out[458] Coq a5 GPU 83, Out[459] Coq a5 GPU d2
+REFUSED pv_random_176: two threads store to buffer 2 byte 0
+REFUSED pv_random_178: two threads store to buffer 2 byte 0
+MISMATCH pv_random_179: 398 bytes differ; first Out[520] Coq a5 GPU 39, Out[521] Coq a5 GPU c7, Out[522] Coq a5 GPU e5, Out[523] Coq a5 GPU 4f
+MISMATCH pv_random_181: 527 bytes differ; first Out[544] Coq a5 GPU 5e, Out[545] Coq a5 GPU 7e, Out[546] Coq a5 GPU 7a, Out[547] Coq a5 GPU 4b
+REFUSED pv_random_182: two threads store to buffer 2 byte 0
+REFUSED pv_random_183: two threads store to buffer 2 byte 0
+REFUSED pv_random_184: two threads store to buffer 2 byte 0
+REFUSED pv_random_185: two threads store to buffer 2 byte 0
+REFUSED pv_random_186: two threads store to buffer 2 byte 0
+MISMATCH pv_random_187: 56 bytes differ; first Out[512] Coq a5 GPU b5, Out[513] Coq a5 GPU 21, Out[514] Coq a5 GPU 81, Out[515] Coq a5 GPU 64
+REFUSED pv_random_188: two threads store to buffer 2 byte 0
+MISMATCH pv_random_190: 16 bytes differ; first Out[32] Coq a5 GPU 74, Out[33] Coq a5 GPU b1, Out[34] Coq a5 GPU b1, Out[35] Coq a5 GPU 0b
+REFUSED pv_random_191: two threads store to buffer 2 byte 0
+REFUSED pv_random_192: two threads store to buffer 2 byte 0
+REFUSED pv_random_194: two threads store to buffer 2 byte 0
+REFUSED pv_random_195: two threads store to buffer 2 byte 0
+REFUSED pv_random_196: two threads store to buffer 2 byte 0
+MISMATCH pv_random_197: 684 bytes differ; first Out[352] Coq a5 GPU 12, Out[353] Coq a5 GPU 63, Out[354] Coq a5 GPU 69, Out[355] Coq a5 GPU 6f
+REFUSED pv_random_199: two threads store to buffer 2 byte 0
+MISMATCH pv_random_200: 152 bytes differ; first Out[512] Coq a5 GPU 00, Out[513] Coq a5 GPU 00, Out[514] Coq a5 GPU 00, Out[515] Coq a5 GPU 00
+REFUSED pv_random_201: two threads store to buffer 2 byte 0
+REFUSED pv_random_202: two threads store to buffer 2 byte 0
+MISMATCH pv_random_203: 23 bytes differ; first Out[24] Coq a5 GPU 83, Out[25] Coq a5 GPU ff, Out[26] Coq a5 GPU 54, Out[27] Coq a5 GPU cf
+REFUSED pv_random_206: two threads store to buffer 2 byte 0
+REFUSED pv_random_207: two threads store to buffer 2 byte 0
+REFUSED pv_random_208: two threads store to buffer 2 byte 0
+REFUSED pv_random_209: two threads store to buffer 2 byte 0
+REFUSED pv_random_211: two threads store to buffer 2 byte 0
+MISMATCH pv_random_212: 16 bytes differ; first Out[96] Coq a5 GPU 92, Out[97] Coq a5 GPU 0f, Out[98] Coq a5 GPU 8a, Out[99] Coq a5 GPU 42
+MISMATCH pv_random_213: 32 bytes differ; first Out[264] Coq a5 GPU 9a, Out[265] Coq a5 GPU ba, Out[266] Coq a5 GPU 42, Out[267] Coq a5 GPU 1b
+REFUSED pv_random_215: two threads store to buffer 2 byte 0
+REFUSED pv_random_216: two threads store to buffer 2 byte 0
+REFUSED pv_random_217: two threads store to buffer 2 byte 0
+REFUSED pv_random_218: two threads store to buffer 2 byte 0
+REFUSED pv_random_219: two threads store to buffer 2 byte 0
+REFUSED pv_random_220: two threads store to buffer 2 byte 0
+REFUSED pv_random_221: two threads store to buffer 2 byte 0
+REFUSED pv_random_222: two threads store to buffer 2 byte 0
+REFUSED pv_random_223: two threads store to buffer 2 byte 0
+REFUSED pv_random_224: two threads store to buffer 2 byte 0
+REFUSED pv_random_225: two threads store to buffer 2 byte 0
+REFUSED pv_random_226: two threads store to buffer 2 byte 0
+MISMATCH pv_random_227: 184 bytes differ; first Out[456] Coq a5 GPU cf, Out[457] Coq a5 GPU ea, Out[458] Coq a5 GPU 5c, Out[459] Coq a5 GPU db
+REFUSED pv_random_228: two threads store to buffer 2 byte 0
+REFUSED pv_random_229: two threads store to buffer 2 byte 0
+MISMATCH pv_random_230: 64 bytes differ; first Out[496] Coq a5 GPU 7e, Out[497] Coq a5 GPU 25, Out[498] Coq a5 GPU 07, Out[499] Coq a5 GPU 75
+REFUSED pv_random_231: two threads store to buffer 2 byte 0
+REFUSED pv_random_232: two threads store to buffer 2 byte 0
+REFUSED pv_random_233: two threads store to buffer 2 byte 0
+REFUSED pv_random_235: two threads store to buffer 2 byte 0
+REFUSED pv_random_236: two threads store to buffer 2 byte 0
+REFUSED pv_random_237: two threads store to buffer 2 byte 0
+REFUSED pv_random_238: two threads store to buffer 2 byte 0
+REFUSED pv_random_239: two threads store to buffer 2 byte 0
+REFUSED pv_bigD_3: two threads store to buffer 2 byte 16
+mode jit: 379 cases, 175 agree, 46 differ, 158 refused, 0 missing; 527290 threads run by both

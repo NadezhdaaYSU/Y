@@ -26,6 +26,7 @@ pub mod adaptive_jit;
 pub mod adaptive_jit_ffi;
 pub mod cuda_runtime;
 pub mod verified_exact_pv;
+pub mod ptx_coq;
 pub mod empirical_autotune;
 pub mod require;
 pub mod zero_drift;

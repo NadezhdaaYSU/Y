@@ -1,0 +1,6 @@
+S8 CAUGHT mode jit: 378 cases, 376 agree, 2 differ, 0 refused, 0 missing; 539353 threads run by both
+S9 CAUGHT mode jit: 378 cases, 376 agree, 2 differ, 0 refused, 0 missing; 539353 threads run by both
+S10 CAUGHT mode jit: 378 cases, 344 agree, 34 differ, 0 refused, 0 missing; 539353 threads run by both
+S11 CAUGHT mode jit: 378 cases, 364 agree, 14 differ, 0 refused, 0 missing; 539353 threads run by both
+S12 missed mode jit: 378 cases, 378 agree, 0 differ, 0 refused, 0 missing; 539353 threads run by both
+S13 CAUGHT mode jit: 378 cases, 202 agree, 176 differ, 0 refused, 0 missing; 539353 threads run by both

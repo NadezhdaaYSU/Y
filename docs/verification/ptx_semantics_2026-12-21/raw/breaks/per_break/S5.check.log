@@ -1,0 +1,28 @@
+MISMATCH setp_lt_u32: 1078 bytes differ; first Out[152] Coq 00 GPU 01, Out[160] Coq 00 GPU 01, Out[168] Coq 00 GPU 01, Out[176] Coq 00 GPU 01
+MISMATCH setp_le_u32: 1103 bytes differ; first Out[152] Coq 00 GPU 01, Out[160] Coq 00 GPU 01, Out[168] Coq 00 GPU 01, Out[176] Coq 00 GPU 01
+MISMATCH setp_gt_u32: 1071 bytes differ; first Out[152] Coq 01 GPU 00, Out[160] Coq 01 GPU 00, Out[168] Coq 01 GPU 00, Out[176] Coq 01 GPU 00
+MISMATCH setp_ge_u32: 1039 bytes differ; first Out[152] Coq 01 GPU 00, Out[160] Coq 01 GPU 00, Out[168] Coq 01 GPU 00, Out[176] Coq 01 GPU 00
+MISMATCH guards: 4010 bytes differ; first Out[152] Coq 00 GPU 05, Out[155] Coq 80 GPU 00, Out[163] Coq 80 GPU 00, Out[168] Coq 00 GPU 05
+MISMATCH loop_branch: 4420 bytes differ; first Out[616] Coq 00 GPU 03, Out[624] Coq 00 GPU 03, Out[1248] Coq 00 GPU 06, Out[1256] Coq 00 GPU 06
+MISMATCH setp_ge_u32_imm_first_0: 1873 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_1: 1863 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_2: 1888 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_7: 1847 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_31: 1843 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_32: 1854 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_63: 1883 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_64: 1926 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_65: 1855 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_255: 1889 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_256: 1943 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_65535: 1871 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+MISMATCH setp_ge_u32_imm_first_2147483647: 1861 bytes differ; first Out[3648] Coq 01 GPU 00, Out[3656] Coq 01 GPU 00, Out[3664] Coq 01 GPU 00, Out[3672] Coq 01 GPU 00
+REFUSED pv_wrap_T3: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_wrap_T4: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_wrap_T5: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_wrap_T6: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_bigD_0: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_bigD_1: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_bigD_2: thread (0,0,0) failed: load from memory that is absent
+REFUSED pv_bigD_3: thread (0,0,0) failed: load from memory that is absent
+mode jit: 379 cases, 352 agree, 19 differ, 8 refused, 0 missing; 543421 threads run by both

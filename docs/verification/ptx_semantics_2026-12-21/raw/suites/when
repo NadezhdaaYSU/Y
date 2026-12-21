@@ -1,0 +1,7 @@
+start Pzt 21 Ara 2026 22:51:15 +03 sober: none, steam: none
+release build exit 0 Pzt 21 Ara 2026 22:51:30 +03 sober: none, steam: none
+root exit 101 Pzt 21 Ara 2026 23:18:43 +03 sober: none, steam: none
+y-gpu exit 0 Pzt 21 Ara 2026 23:18:48 +03 sober: none, steam: none
+python/tests exit 1 Pzt 21 Ara 2026 23:43:43 +03 sober: none, steam: none
+python/y_lang/tests exit 0 Pzt 21 Ara 2026 23:45:06 +03 sober: none, steam: none
+end Pzt 21 Ara 2026 23:45:06 +03 sober: none, steam: none
