@@ -1,0 +1,2 @@
+prove c: forall x in [0.5, 0.5] { sin(pow(x, 16000)) > -1000 }
+fn main() {}

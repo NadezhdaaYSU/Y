@@ -22,6 +22,22 @@ This checker shares no code with the compiler. For each certificate it
    (l <= 0 or l * l <= a), h >= 0 and b <= h * h, so [l, h] holds sqrt of
    every value in [a, b]; the evaluation goes on with [l, h].
 
+A version 2 certificate (`ycert 2`, written when the statement uses `exp`,
+`log`, `sin`, `cos`, `tan` or `pi()`) has a line `bounds N` where version 1
+has `sqrts N`: each leaf stores a bound for every square root and every one
+of these functions, in the order the evaluation meets them. None has an
+exact rational value, so each stored bound [l, h] is checked like a square
+root's: it must hold f(t) for every t of the argument [a, b] computed
+exactly. The checker decides each comparison with its own enclosures (see
+"the functions" below), raising the precision until the comparison is
+decided, up to PREC_MAX bits; one still undecided there rejects the
+certificate. exp: l <= exp(a) and exp(b) <= h. log: a > 0, l <= log(a) and
+log(b) <= h. sin and cos: the least and greatest value over [a, b], from the
+ends and from every peak (value 1) and dip (-1) that k pi/2 for an integer k
+puts inside it. tan: no pole (pi/2 + k pi) in [a, b], l <= tan(a) and
+tan(b) <= h. pi(): l <= pi <= h. A version 1 certificate whose statement
+uses one of them is rejected.
+
 Exact interval evaluation of the same expression lies inside the rounded one
 the compiler computed, so a certificate of a true statement written by a
 correct prover passes. It prints `OK` for each certificate that passes;
@@ -32,6 +48,7 @@ from fractions import Fraction
 
 OPS1 = {"neg", "sqrt", "abs", "square"}
 OPS2 = {"+", "-", "*", "/", "min", "max"}
+FUNCS = {"exp", "log", "sin", "cos", "tan"}
 RELS = {">", ">=", "<", "<="}
 
 
@@ -231,6 +248,9 @@ class StatementParser:
             if self.peek()[1] != "(":
                 return text
             self.p += 1
+            if self.peek()[1] == ")":  # `pi()`
+                self.p += 1
+                return [text]
             args = [self.expr()]
             while self.peek()[1] == ",":
                 self.p += 1
@@ -313,9 +333,333 @@ def ipow(x, n):
     return (a[0] ** n, a[1] ** n)
 
 
+# ── the functions ──
+#
+# Each enclosure below is a pair of Fractions [lo, hi] holding the true value.
+# They are computed in fixed point: an integer n stands for n * 2**-P, and
+# every rounding is downward for a low end and upward for a high end, so a
+# low end never rises above, and a high end never falls below, what it bounds.
+# A series is cut where its next term is at most one unit, and the rest is
+# bounded and added. `decide` raises the precision until a comparison is
+# settled. The true values compared are irrational except exp(0) = 1,
+# log(1) = 0, sin(0) = tan(0) = 0 and cos(0) = 1 (Lindemann-Weierstrass),
+# which are taken exactly, so every comparison is settled at some precision.
+
+PREC0 = 64
+PREC_MAX = 1 << 14
+
+
+def cdiv(a, b):
+    """ceil(a / b) for an integer a and b > 0."""
+    return -((-a) // b)
+
+
+def fixed(q, P):
+    """floor and ceil of q * 2**P."""
+    n, d = q.numerator << P, q.denominator
+    return n // d, cdiv(n, d)
+
+
+def log2_size(q):
+    """An integer within 1 of log2 |q|, for q != 0."""
+    return abs(q.numerator).bit_length() - q.denominator.bit_length()
+
+
+def show(q):
+    """q for a message: exactly, or approximately when it is long (an exact
+    argument can have thousands of digits, more than Python prints)."""
+    if not isinstance(q, Fraction):
+        return str(q)
+    bits = abs(q.numerator).bit_length() + q.denominator.bit_length()
+    if bits <= 512:
+        return str(q)
+    e = log2_size(q)
+    return f"about {float(q / Fraction(2) ** e)!r} * 2^{e} (a fraction of {bits} bits)"
+
+
+def atanh_fixed(z, P):
+    """[lo, hi] in units of 2**-P holding atanh(z) for a Fraction 0 <= z <= 1/3.
+
+    atanh z = sum z^(2j+1) / (2j+1); after term j the rest is at most
+    z^(2j+1) / (2j+1) / (1 - z^2) <= z^(2j+1) / (2j+1) * 9/8."""
+    if not 0 <= z <= Fraction(1, 3):
+        raise Bad(f"atanh of {z} outside [0, 1/3]")
+    tl, th = fixed(z, P)  # z^(2j+1) * 2^P, rounded down and up
+    z2l, z2h = (tl * tl) >> P, cdiv(th * th, 1 << P)
+    sl = sh = 0
+    j = 0
+    while th > 1:
+        sl += tl // (2 * j + 1)
+        sh += cdiv(th, 2 * j + 1)
+        tl, th = (tl * z2l) >> P, cdiv(th * z2h, 1 << P)
+        j += 1
+    sh += cdiv(th * 9, 8 * (2 * j + 1))
+    return sl, sh
+
+
+_LN2 = [0, 0, 0]  # P, lo, hi
+
+
+def ln2_fixed(P):
+    """ln 2 = 2 atanh(1/3), in units of 2**-P."""
+    if _LN2[0] < P:
+        Q = max(P, 2 * _LN2[0])
+        lo, hi = atanh_fixed(Fraction(1, 3), Q)
+        _LN2[:] = [Q, 2 * lo, 2 * hi]
+    Q, lo, hi = _LN2
+    return lo >> (Q - P), cdiv(hi, 1 << (Q - P))
+
+
+def log_bounds(q, p):
+    """An enclosure of log q for a Fraction q > 0, about p bits past the
+    larger of 1 and |log q|'s leading bit."""
+    if q <= 0:
+        raise Bad(f"log of {q}")
+    if q == 1:
+        return Fraction(0), Fraction(0)
+    e = log2_size(q)
+    f = q / Fraction(2) ** e  # in (1/2, 2)
+    if f * f > 2:
+        f, e = f / 2, e + 1
+    elif 2 * f * f < 1:
+        f, e = f * 2, e - 1
+    z = (f - 1) / (f + 1)  # |z| <= 3 - 2 sqrt 2 < 0.1716
+    P = p + 16 + abs(e).bit_length() + (max(0, -log2_size(z)) if z else 0)
+    lo, hi = atanh_fixed(abs(z), P)
+    if z < 0:
+        lo, hi = -hi, -lo
+    l2lo, l2hi = ln2_fixed(P)
+    elo, ehi = (e * l2lo, e * l2hi) if e >= 0 else (e * l2hi, e * l2lo)
+    return Fraction(2 * lo + elo, 1 << P), Fraction(2 * hi + ehi, 1 << P)
+
+
+def atan_inv_fixed(n, P):
+    """[lo, hi] in units of 2**-P holding atan(1/n) for an integer n >= 2:
+    sum (-1)^j / ((2j+1) n^(2j+1)), alternating with falling terms, so the
+    rest after a term is at most the next term."""
+    tl, th = (1 << P) // n, cdiv(1 << P, n)  # n^-(2j+1) * 2^P
+    n2 = n * n
+    sl = sh = 0
+    j = 0
+    while th > 1:
+        if j % 2 == 0:
+            sl += tl // (2 * j + 1)
+            sh += cdiv(th, 2 * j + 1)
+        else:
+            sl -= cdiv(th, 2 * j + 1)
+            sh -= tl // (2 * j + 1)
+        tl, th = tl // n2, cdiv(th, n2)
+        j += 1
+    return sl - th, sh + th
+
+
+_PI = [0, 0, 0]  # P, lo, hi
+
+
+def pi_fixed(P):
+    """pi = 16 atan(1/5) - 4 atan(1/239) (Machin), in units of 2**-P."""
+    if _PI[0] < P:
+        Q = max(P, 2 * _PI[0])
+        a5 = atan_inv_fixed(5, Q)
+        a239 = atan_inv_fixed(239, Q)
+        _PI[:] = [Q, 16 * a5[0] - 4 * a239[1], 16 * a5[1] - 4 * a239[0]]
+    Q, lo, hi = _PI
+    return lo >> (Q - P), cdiv(hi, 1 << (Q - P))
+
+
+def pi_bounds(p):
+    lo, hi = pi_fixed(p + 8)
+    return Fraction(lo, 1 << (p + 8)), Fraction(hi, 1 << (p + 8))
+
+
+def sin_cos_fixed(R, P):
+    """Enclosures of sin r and cos r in units of 2**-P for r = R * 2**-P with
+    0 <= r <= 1: Taylor series with alternating, falling terms (r^2 / ((2j+2)
+    (2j+3)) < 1), so the rest after a term is at most the next term."""
+    R2, den = R * R, 1 << (2 * P)
+
+    def series(first, k0):
+        tl = th = first  # the term, times 2^P, rounded down and up
+        sl = sh = 0
+        j = 0
+        while th > 1:
+            if j % 2 == 0:
+                sl, sh = sl + tl, sh + th
+            else:
+                sl, sh = sl - th, sh - tl
+            d = (2 * j + k0 + 1) * (2 * j + k0 + 2) * den
+            tl, th = (tl * R2) // d, cdiv(th * R2, d)
+            j += 1
+        return sl - th, sh + th
+
+    return series(R, 1), series(1 << P, 0)
+
+
+def sin_cos_bounds(x, p):
+    """Enclosures (sin x, cos x), each a pair of Fractions, for a Fraction x,
+    or None when the precision is too low to place x among the multiples of
+    pi/2."""
+    if x == 0:
+        return (Fraction(0), Fraction(0)), (Fraction(1), Fraction(1))
+    size = log2_size(x)
+    if abs(size) > PREC_MAX:
+        raise Bad(f"sin or cos of an argument near 2^{size}, beyond what this checker evaluates")
+    P = p + 16 + max(0, size) + max(0, -size)
+    pl, ph = pi_fixed(P)
+    # k: the integer nearest x / (pi/2) by the middle of pi's enclosure; any
+    # k is right, this one keeps r small.
+    k = round(x * Fraction(1 << (P + 2), pl + ph))
+    ends = [x - k * Fraction(ph, 1 << (P + 1)), x - k * Fraction(pl, 1 << (P + 1))]
+    rlo, rhi = min(ends), max(ends)  # r = x - k pi/2 lies here
+    R0 = ((rlo + rhi) / 2 * (1 << P)).__floor__()
+    r0 = Fraction(R0, 1 << P)
+    eps = max(r0 - rlo, rhi - r0)  # sin and cos change by at most |r - r0|
+    if abs(R0) > (1 << P):
+        return None
+    (sl, sh), (cl, ch) = sin_cos_fixed(abs(R0), P)
+    if R0 < 0:
+        sl, sh = -sh, -sl
+    one = Fraction(1)
+    s = (max(-one, Fraction(sl, 1 << P) - eps), min(one, Fraction(sh, 1 << P) + eps))
+    c = (max(-one, Fraction(cl, 1 << P) - eps), min(one, Fraction(ch, 1 << P) + eps))
+    ns, nc = (-s[1], -s[0]), (-c[1], -c[0])
+    return [(s, c), (c, ns), (ns, nc), (nc, s)][k % 4]
+
+
+def decide(test, what):
+    """test(p) is True, False, or None if precision p does not settle it.
+    `what` names the comparison for the message (a string, or a function
+    that makes one, so that nothing is printed unless it is needed)."""
+    p = PREC0
+    while p <= PREC_MAX:
+        r = test(p)
+        if r is not None:
+            return r
+        p *= 2
+    raise Bad(f"{what() if callable(what) else what}: not settled at {PREC_MAX} bits")
+
+
+def compare(v, rel, enclose, what):
+    """Whether `v rel f`, where enclose(p) encloses the value f (or is None)."""
+    def test(p):
+        e = enclose(p)
+        if e is None:
+            return None
+        lo, hi = e
+        if rel == "<=":
+            return True if v <= lo else False if v > hi else None
+        return True if v >= hi else False if v < lo else None  # ">="
+    return decide(test, what)
+
+
+def quarter_turns(a, b):
+    """The integers k with k pi/2 in [a, b], as (first, last); last < first
+    when there is none. k pi/2 is irrational unless k = 0, so it is never an
+    end other than 0, and each is settled at some precision."""
+    def end(x, up):
+        if x == 0:
+            return 0
+        def test(p):
+            pl, ph = pi_bounds(p)
+            qs = [2 * x / pl, 2 * x / ph]
+            lo, hi = min(qs), max(qs)  # x / (pi/2) lies here
+            f = (lambda t: -((-t.numerator) // t.denominator)) if up else (lambda t: t.numerator // t.denominator)
+            return f(lo) if f(lo) == f(hi) else None
+        return decide(test, lambda: f"where {show(x)} lies among the multiples of pi/2")
+    return end(a, True), end(b, False)
+
+
+def has_residue(first, last, r):
+    """Some k in [first, last] with k = r mod 4."""
+    return last - first >= 3 or any(k % 4 == r for k in range(first, last + 1))
+
+
+def check_function(f, a, b, l, h):
+    """Raises Bad unless l <= f(t) <= h for every t in [a, b]; f is `exp`,
+    `log`, `sin`, `cos` or `tan` (`pi` takes no argument: a = b = None)."""
+    def ok(cond, msg):
+        # msg() is called only when the check fails: printing an exact
+        # argument costs time, and one of thousands of digits cannot be
+        # printed at all.
+        if not cond:
+            raise Bad(msg())
+    if f == "pi":
+        ok(compare(l, "<=", pi_bounds, "pi's low end"), lambda: f"pi's low end {show(l)} is above pi")
+        ok(compare(h, ">=", pi_bounds, "pi's high end"), lambda: f"pi's high end {show(h)} is below pi")
+        return
+    if f == "exp":
+        # exp increases: l <= exp(a) is log(l) <= a, and exp(b) <= h is
+        # b <= log(h); a log at a dyadic end stays cheap however large the
+        # argument.
+        ok(l <= 0 or compare(a, ">=", lambda p: log_bounds(l, p), "exp's low end"),
+           lambda: f"exp's low end {show(l)} is above exp({show(a)})")
+        ok(h > 0 and compare(b, "<=", lambda p: log_bounds(h, p), "exp's high end"),
+           lambda: f"exp's high end {show(h)} is below exp({show(b)})")
+        return
+    if f == "log":
+        ok(a > 0, lambda: "a logarithm of values at or below 0")
+        ok(compare(l, "<=", lambda p: log_bounds(a, p), "log's low end"), lambda: f"log's low end {show(l)} is above log({show(a)})")
+        ok(compare(h, ">=", lambda p: log_bounds(b, p), "log's high end"), lambda: f"log's high end {show(h)} is below log({show(b)})")
+        return
+    which = {"sin": 0, "cos": 1, "tan": 2}[f]
+
+    def at(x):
+        def enclose(p):
+            sc = sin_cos_bounds(x, p)
+            if sc is None:
+                return None
+            if which < 2:
+                return sc[which]
+            (sl, sh), (cl, ch) = sc
+            if cl <= 0 <= ch:
+                return None  # at this precision cos x may be 0
+            qs = [sl / cl, sl / ch, sh / cl, sh / ch]
+            return min(qs), max(qs)
+        return enclose
+    if f == "tan":
+        # Poles are pi apart, so a piece wider than 16/5 > pi holds one.
+        ok(b - a <= Fraction(16, 5), lambda: f"a tangent over a pole: [{show(a)}, {show(b)}] is wider than pi")
+        first, last = quarter_turns(a, b)
+        ok(not (has_residue(first, last, 1) or has_residue(first, last, 3)),
+           lambda: f"a tangent over a pole: an odd multiple of pi/2 lies in [{show(a)}, {show(b)}]")
+        ok(compare(l, "<=", at(a), "tan's low end"), lambda: f"tan's low end {show(l)} is above tan({show(a)})")
+        ok(compare(h, ">=", at(b), "tan's high end"), lambda: f"tan's high end {show(h)} is below tan({show(b)})")
+        return
+    if l <= -1 and h >= 1:
+        return  # [-1, 1] holds every value
+    if b - a >= 7:  # 7 > 2 pi: the piece holds a peak and a dip
+        ok(h >= 1, lambda: f"{f}'s high end {show(h)} is below 1 on [{show(a)}, {show(b)}], wider than 2 pi")
+        ok(l <= -1, lambda: f"{f}'s low end {show(l)} is above -1 on [{show(a)}, {show(b)}], wider than 2 pi")
+    first, last = quarter_turns(a, b)
+    peak, dip = (1, 3) if f == "sin" else (0, 2)
+    if has_residue(first, last, peak):
+        ok(h >= 1, lambda: f"{f}'s high end {show(h)} is below 1, the value at a peak inside [{show(a)}, {show(b)}]")
+    else:
+        ok(compare(h, ">=", at(a), f"{f}'s high end") and compare(h, ">=", at(b), f"{f}'s high end"),
+           lambda: f"{f}'s high end {show(h)} is below {f} at an end of [{show(a)}, {show(b)}]")
+    if has_residue(first, last, dip):
+        ok(l <= -1, lambda: f"{f}'s low end {show(l)} is above -1, the value at a dip inside [{show(a)}, {show(b)}]")
+    else:
+        ok(compare(l, "<=", at(a), f"{f}'s low end") and compare(l, "<=", at(b), f"{f}'s low end"),
+           lambda: f"{f}'s low end {show(l)} is above {f} at an end of [{show(a)}, {show(b)}]")
+
+
 class Evaluator:
-    def __init__(self, env, sqrt_bounds):
+    """Evaluates an expression over a leaf's box. `sqrt_bounds` are the
+    leaf's stored bounds, one per square root (version 1) or per square root
+    and function (version 2), taken in the order the evaluation meets them."""
+
+    def __init__(self, env, sqrt_bounds, version=1):
         self.env, self.sqrt_bounds, self.k = env, sqrt_bounds, 0
+        self.version = version
+
+    def stored(self):
+        if self.k >= len(self.sqrt_bounds):
+            raise Bad("more square roots than square root bounds" if self.version == 1
+                      else "more square roots and functions than stored bounds")
+        b = self.sqrt_bounds[self.k]
+        self.k += 1
+        return b
 
     def ev(self, e):
         if isinstance(e, str):
@@ -333,17 +677,21 @@ class Evaluator:
             if op == "square":
                 a = iabs(x)
                 return (a[0] * a[0], a[1] * a[1])
-            if self.k >= len(self.sqrt_bounds):
-                raise Bad("more square roots than square root bounds")
-            l, h = self.sqrt_bounds[self.k]
-            self.k += 1
+            l, h = self.stored()
             a, b = x
             if a < 0:
                 raise Bad("a square root of values below 0")
             if not (l <= 0 or l * l <= a):
-                raise Bad(f"a square root's low end {l} is above the root of {a}")
+                raise Bad(f"a square root's low end {show(l)} is above the root of {show(a)}")
             if not (h >= 0 and b <= h * h):
-                raise Bad(f"a square root's high end {h} is below the root of {b}")
+                raise Bad(f"a square root's high end {show(h)} is below the root of {show(b)}")
+            return (l, h)
+        if (op in FUNCS and len(args) == 1) or (op == "pi" and not args):
+            if self.version < 2:
+                raise Bad(f"{op} in a version 1 certificate, which has no bounds for it")
+            x = self.ev(args[0]) if args else (None, None)
+            l, h = self.stored()
+            check_function(op, x[0], x[1], l, h)
             return (l, h)
         if op == "pow" and len(args) == 2 and isinstance(args[1], str) and args[1].isdigit():
             return ipow(self.ev(args[0]), int(args[1]))
@@ -376,8 +724,10 @@ def check(program_text, path):
             raise Bad(f"expected `{word}` at line {n}: {l!r}")
         return l[len(word):].strip()
 
-    if take("ycert") != "1":
-        raise Bad("not a version 1 certificate")
+    version = take("ycert")
+    if version not in ("1", "2"):
+        raise Bad("not a version 1 or 2 certificate")
+    version = int(version)
     name = take("name")
     vars_ = take("vars").split()
     if not vars_ or len(set(vars_)) != len(vars_):
@@ -425,9 +775,9 @@ def check(program_text, path):
             raise Bad(f"`{n_}` is defined twice")
         names.add(n_)
 
-    nsqrt = int(take("sqrts"))
+    nsqrt = int(take("sqrts" if version == 1 else "bounds"))
     if nsqrt < 0:
-        raise Bad("a negative number of square roots")
+        raise Bad("a negative number of square roots" if version == 1 else "a negative number of bounds")
     root = parse_box(take("root").split(), vars_)
     for v in vars_:
         if not (root[v][0] <= exact_domain[v][0] and exact_domain[v][1] <= root[v][1]):
@@ -456,12 +806,13 @@ def check(program_text, path):
             stack.append(left)
         elif w[0] == "L":
             if len(w) != 1 + 2 + 2 * nsqrt:
-                raise Bad(f"line {n}: a leaf has its bound and {nsqrt} square root bounds")
+                raise Bad(f"line {n}: a leaf has its bound and {nsqrt} square root bounds" if version == 1
+                          else f"line {n}: a leaf has its bound and {nsqrt} stored bounds")
             rest = w[1:]
             blo, bhi = dyadic(rest[0], True), dyadic(rest[1], True)
             sq = [(dyadic(rest[2 + 2 * i]), dyadic(rest[3 + 2 * i])) for i in range(nsqrt)]
             env = dict(box)
-            ev = Evaluator(env, sq)
+            ev = Evaluator(env, sq, version)
             try:
                 for lname, le in st.lets:
                     env[lname] = ev.ev(le)
@@ -469,9 +820,10 @@ def check(program_text, path):
             except Bad as e:
                 raise Bad(f"line {n}: {e}")
             if ev.k != nsqrt:
-                raise Bad(f"line {n}: {nsqrt} square root bounds for {ev.k} square roots")
+                raise Bad(f"line {n}: {nsqrt} square root bounds for {ev.k} square roots" if version == 1
+                          else f"line {n}: {nsqrt} stored bounds for {ev.k} square roots and functions")
             if not (blo <= d[0] and d[1] <= bhi):
-                raise Bad(f"line {n}: the leaf's bound does not hold: lhs - rhs reaches [{d[0]}, {d[1]}]")
+                raise Bad(f"line {n}: the leaf's bound does not hold: lhs - rhs reaches [{show(d[0])}, {show(d[1])}]")
             if not {">": blo > 0, ">=": blo >= 0, "<": bhi < 0, "<=": bhi <= 0}[rel]:
                 raise Bad(f"line {n}: the leaf's bound does not decide `{rel} 0`")
             leaves += 1

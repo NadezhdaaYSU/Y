@@ -1,0 +1,13 @@
+// FPBench fptaylor-real2float.fpcore: sphere
+// Sampled range [-19.999999999999467, 19.999999999999467]; bounds moved out by 1% of it.
+prove upper: forall x in [-10, 10], r in [0, 10], lat in [-1.570796, 1.570796], lon in [-3.14159265, 3.14159265] {
+    let sinLat = sin(lat);
+    let cosLon = cos(lon);
+    (x + ((r * sinLat) * cosLon)) < 20.4
+}
+prove lower: forall x in [-10, 10], r in [0, 10], lat in [-1.570796, 1.570796], lon in [-3.14159265, 3.14159265] {
+    let sinLat = sin(lat);
+    let cosLon = cos(lon);
+    (x + ((r * sinLat) * cosLon)) > -20.4
+}
+fn main() {}

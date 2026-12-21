@@ -1,0 +1,749 @@
+[
+ {
+  "id": "C1",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "log: atanh stops at a term of 2^(P/2) units and its rest is left out",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_exp_that_overflows_is_never_certified",
+   "false_statements_with_functions_are_never_proved",
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "tampered_function_bounds_are_rejected",
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_s_enclosures_hold_against_mpmath"
+  ],
+  "caught": true,
+  "seconds": 36.5
+ },
+ {
+  "id": "C2",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "log: ln 2 is 2 atanh(1/4)",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_exp_that_overflows_is_never_certified",
+   "false_statements_with_functions_are_never_proved",
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "tampered_function_bounds_are_rejected",
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_s_enclosures_hold_against_mpmath"
+  ],
+  "caught": true,
+  "seconds": 20.3
+ },
+ {
+  "id": "C3",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "log: e ln 2 is not swapped for a negative e (a few units of 2^-P)",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_s_enclosures_hold_against_mpmath"
+  ],
+  "caught": true,
+  "seconds": 20.6
+ },
+ {
+  "id": "C4",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "log: no extra bits near 1 (still holds the value, but too wide relative to log x)",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_s_enclosures_hold_against_mpmath"
+  ],
+  "caught": true,
+  "seconds": 20.0
+ },
+ {
+  "id": "C5",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "pi: Machin's low end takes atan(1/239)'s low end (a few units of 2^-Q)",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 19.9
+ },
+ {
+  "id": "C6",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "pi: Machin with 1/238",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_with_functions_are_never_proved",
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "tampered_function_bounds_are_rejected",
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_places_an_end_next_to_a_quarter_turn",
+   "the_checker_s_enclosures_hold_against_mpmath"
+  ],
+  "caught": true,
+  "seconds": 16.8
+ },
+ {
+  "id": "C7",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "pi: atan's negative terms rounded the wrong way (a unit per term)",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_s_enclosures_hold_against_mpmath"
+  ],
+  "caught": true,
+  "seconds": 20.1
+ },
+ {
+  "id": "C8",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "sin/cos: the series' rest is left out",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "long_arguments_and_the_precision_cap",
+   "the_checker_s_enclosures_hold_against_mpmath"
+  ],
+  "caught": true,
+  "seconds": 19.6
+ },
+ {
+  "id": "C9",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "sin/cos: the reduction's error eps is left out",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_places_an_end_next_to_a_quarter_turn",
+   "the_checker_s_enclosures_hold_against_mpmath"
+  ],
+  "caught": true,
+  "seconds": 19.5
+ },
+ {
+  "id": "C10",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "sin/cos: cos in quadrant 1 has the wrong sign",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_s_enclosures_hold_against_mpmath"
+  ],
+  "caught": true,
+  "seconds": 16.5
+ },
+ {
+  "id": "C11",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "sin: peaks and dips swapped",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_places_an_end_next_to_a_quarter_turn"
+  ],
+  "caught": true,
+  "seconds": 16.9
+ },
+ {
+  "id": "C12",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "sin/cos/tan: a quarter turn at the last integer reached is not seen",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_places_an_end_next_to_a_quarter_turn"
+  ],
+  "caught": true,
+  "seconds": 19.8
+ },
+ {
+  "id": "C13",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "tan: a pole at 3 pi/2 + 2 pi k is not seen",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_decides_each_function_to_2_pow_minus_200"
+  ],
+  "caught": true,
+  "seconds": 19.8
+ },
+ {
+  "id": "C14",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "sin/cos/tan: where an end lies among the multiples of pi/2 is taken at 64 bits, settled or not",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_places_an_end_next_to_a_quarter_turn"
+  ],
+  "caught": true,
+  "seconds": 19.7
+ },
+ {
+  "id": "C15",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "log: the domain check is removed (log_bounds still refuses 0 and below)",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "the_checker_decides_each_function_to_2_pow_minus_200"
+  ],
+  "caught": true,
+  "seconds": 20.2
+ },
+ {
+  "id": "C16",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "exp: the low end compared the wrong way",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_exp_that_overflows_is_never_certified",
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "tampered_function_bounds_are_rejected",
+   "the_checker_decides_each_function_to_2_pow_minus_200"
+  ],
+  "caught": true,
+  "seconds": 18.1
+ },
+ {
+  "id": "C17",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "exp: any positive high end is accepted",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_function_bounds_are_rejected",
+   "the_checker_decides_each_function_to_2_pow_minus_200"
+  ],
+  "caught": true,
+  "seconds": 20.4
+ },
+ {
+  "id": "C18",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "sin/cos: a high end of 1 accepts any low end",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "long_arguments_and_the_precision_cap",
+   "tampered_function_bounds_are_rejected",
+   "the_checker_decides_each_function_to_2_pow_minus_200"
+  ],
+  "caught": true,
+  "seconds": 19.5
+ },
+ {
+  "id": "C19",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "a function in a version 1 certificate is not refused",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_function_bounds_are_rejected"
+  ],
+  "caught": true,
+  "seconds": 19.6
+ },
+ {
+  "id": "C20",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "a comparison not settled at 16,384 bits passes",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "long_arguments_and_the_precision_cap"
+  ],
+  "caught": true,
+  "seconds": 19.7
+ },
+ {
+  "id": "C21",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "a low end inside the enclosure counts as below the value",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "long_arguments_and_the_precision_cap",
+   "the_checker_decides_each_function_to_2_pow_minus_200"
+  ],
+  "caught": true,
+  "seconds": 19.6
+ },
+ {
+  "id": "C22",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "a function's bound is taken before its argument's",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "statements_with_functions_are_proved_and_their_certificates_pass"
+  ],
+  "caught": true,
+  "seconds": 18.3
+ },
+ {
+  "id": "C23",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "a function's bound is not checked",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "long_arguments_and_the_precision_cap",
+   "tampered_function_bounds_are_rejected",
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_places_an_end_next_to_a_quarter_turn"
+  ],
+  "caught": true,
+  "seconds": 16.8
+ },
+ {
+  "id": "C24",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "sin/cos: a peak inside does not need a high end of 1",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_function_bounds_are_rejected",
+   "the_checker_decides_each_function_to_2_pow_minus_200",
+   "the_checker_places_an_end_next_to_a_quarter_turn"
+  ],
+  "caught": true,
+  "seconds": 20.0
+ },
+ {
+  "id": "C25",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "sin/cos: arguments beyond 2^16384 are evaluated (slow, not wrong)",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "long_arguments_and_the_precision_cap"
+  ],
+  "caught": true,
+  "seconds": 19.5
+ },
+ {
+  "id": "C27",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "each message is built before its check (as in the first version, found by the first run)",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 0,
+  "failed": [],
+  "caught": false,
+  "seconds": 19.9
+ },
+ {
+  "id": "C26",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "version 3 is read as version 2",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "tampered_function_bounds_are_rejected"
+  ],
+  "caught": true,
+  "seconds": 19.5
+ },
+ {
+  "id": "P1",
+  "files": [
+   "src/prove.rs"
+  ],
+  "what": "a function's stored bound is its argument's first step",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "tampered_function_bounds_are_rejected"
+  ],
+  "caught": true,
+  "seconds": 34.9
+ },
+ {
+  "id": "P2",
+  "files": [
+   "src/prove.rs"
+  ],
+  "what": "every certificate is version 1",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_exp_that_overflows_is_never_certified",
+   "false_statements_with_functions_are_never_proved",
+   "long_arguments_and_the_precision_cap",
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "tampered_function_bounds_are_rejected"
+  ],
+  "caught": true,
+  "seconds": 33.5
+ },
+ {
+  "id": "P3",
+  "files": [
+   "src/prove.rs"
+  ],
+  "what": "every certificate is version 2",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "tampered_certificates_are_rejected"
+  ],
+  "caught": true,
+  "seconds": 33.3
+ },
+ {
+  "id": "P4",
+  "files": [
+   "src/prove.rs"
+  ],
+  "what": "exp, log, sin, cos and tan do not make the certificate version 2",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_exp_that_overflows_is_never_certified",
+   "false_statements_with_functions_are_never_proved",
+   "long_arguments_and_the_precision_cap",
+   "statements_with_functions_are_proved_and_their_certificates_pass"
+  ],
+  "caught": true,
+  "seconds": 34.1
+ },
+ {
+  "id": "P5",
+  "files": [
+   "src/prove.rs"
+  ],
+  "what": "pi()'s bound is not stored",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "statements_with_functions_are_proved_and_their_certificates_pass",
+   "tampered_function_bounds_are_rejected"
+  ],
+  "caught": true,
+  "seconds": 33.9
+ },
+ {
+  "id": "P6",
+  "files": [
+   "src/prove.rs"
+  ],
+  "what": "pi takes any number of arguments",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "misuses_and_the_lean_bridge_are_refused_by_name"
+  ],
+  "caught": true,
+  "seconds": 36.9
+ },
+ {
+  "id": "P7",
+  "files": [
+   "src/prove.rs"
+  ],
+  "what": "the NaI message does not name log and tan",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "false_statements_with_functions_are_never_proved"
+  ],
+  "caught": true,
+  "seconds": 36.7
+ },
+ {
+  "id": "P8",
+  "files": [
+   "src/prove.rs"
+  ],
+  "what": "the not-finite message names only a square root",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "an_exp_that_overflows_is_never_certified"
+  ],
+  "caught": true,
+  "seconds": 36.5
+ },
+ {
+  "id": "P9",
+  "files": [
+   "src/prove/lean.rs"
+  ],
+  "what": "--prove-lean does not refuse the functions",
+  "tests": [
+   "prove_functions",
+   "prove",
+   "lean_bridge"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "misuses_and_the_lean_bridge_are_refused_by_name"
+  ],
+  "caught": true,
+  "seconds": 284.2
+ },
+ {
+  "id": "P10",
+  "files": [
+   "src/prove/lean.rs"
+  ],
+  "what": "--prove-lean misses a function inside another call",
+  "tests": [
+   "prove_functions",
+   "prove",
+   "lean_bridge"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "misuses_and_the_lean_bridge_are_refused_by_name"
+  ],
+  "caught": true,
+  "seconds": 286.8
+ },
+ {
+  "id": "P11",
+  "files": [
+   "src/prove/lean.rs"
+  ],
+  "what": "--prove-lean misses a function in a right operand",
+  "tests": [
+   "prove_functions",
+   "prove",
+   "lean_bridge"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "misuses_and_the_lean_bridge_are_refused_by_name"
+  ],
+  "caught": true,
+  "seconds": 283.3
+ },
+ {
+  "id": "C28",
+  "files": [
+   "tools/ycert_check.py"
+  ],
+  "what": "the first version: each message built before its check, with every fraction printed exactly",
+  "tests": [
+   "prove_functions",
+   "prove"
+  ],
+  "built": true,
+  "exit": 101,
+  "failed": [
+   "long_arguments_and_the_precision_cap"
+  ],
+  "caught": true,
+  "seconds": 36.6
+ }
+]

@@ -5289,8 +5289,14 @@ prove pos: forall x in [-1, 2], y in [0, 1] {
 
 The relation is one of `>`, `>=`, `<` and `<=`. Each side is an expression in
 the block's variables and lets, with numbers, `+`, `-`, `*`, `/`, unary `-`,
-`sqrt`, `abs`, `square`, `pow(x, n)` (`n` a whole-number literal), `min` and
-`max`. Every value is an interval (§20.8). A domain end is a number as written
+`sqrt`, `abs`, `square`, `pow(x, n)` (`n` a whole-number literal), `min`,
+`max`, and since 2026-12-20 `exp`, `log`, `sin`, `cos`, `tan` and `pi()`
+(§20.8, "Functions"). Every value is an interval (§20.8).
+
+```ysu
+prove sinpi: forall t in [0.01, 0.99] { sin(pi() * t) > 0 }
+prove tangent: forall x in [-1, 1] { exp(x) > 1 + x - 0.01 }
+``` A domain end is a number as written
 (`-1`, `0.25`): the box is every real point between the ends, so `[0.1, 0.9]`
 starts at the decimal 0.1, not at the `F64` nearest it. `prove` and `forall`
 are words only here; elsewhere they are still ordinary names.
@@ -5324,8 +5330,11 @@ stops, names the statement and a piece, and gives the piece's bound.
   (`--prove-boxes=`, 1,000,000) or the time (`--prove-seconds=`, 60). The
   message names the first undecided piece.
 - *The piece cannot be split*: no `F64` lies strictly inside any side.
-- *A square root's bound is infinite* (its argument overflowed): such a piece
-  is split further and never certified.
+- *A square root's bound is infinite* (its argument overflowed), or a
+  function's bound is infinite or NaI: such a piece is split further and
+  never certified. A piece where `log`'s argument reaches 0 or below, or where
+  `tan`'s argument may hold a pole, has a NaI bound, so it is never decided:
+  `log(x) < 1` on `[0, 1]` stops at the depth limit, naming the log.
 
 Interval evaluation cannot prove a statement that holds with no room at some
 point: `x * x > 0` on `[-1, 1]` (0 at `x = 0`), or a polynomial that touches
@@ -5338,7 +5347,12 @@ still proved and reported.
 `<program>.<name>.ycert` beside the program: the statement and its domain as
 written, the split tree with every split point as an exact dyadic number
 (`MpE` is M times 2^E), and for each leaf, in order, the bound of
-`lhs - rhs` and the bound of each square root. A leaf's box is not written
+`lhs - rhs` and the bound of each square root. A statement that uses `exp`,
+`log`, `sin`, `cos`, `tan` or `pi()` writes version 2 (`ycert 2`): its line
+`bounds N` replaces `sqrts N`, and each leaf stores the bound of every square
+root and every one of these functions, in the order evaluation meets them
+(the lets, then `lhs`, then `rhs`; each operand before its operation). A
+statement without them writes version 1, as before. A leaf's box is not written
 again: it is the one its splits give, so the leaves tile the root box and a
 gap between pieces cannot be written. `--emit-guarantees` lists each proved
 statement as checked, with its certificate.
@@ -5353,11 +5367,29 @@ arithmetic and requires the result to lie inside the stated bound and the
 bound to decide the relation. A square root has no exact rational value, so
 the checker takes the stated bound `[l, h]` for an argument `[a, b]` when
 `a >= 0`, `l <= 0` or `l * l <= a`, and `b <= h * h`, and goes on with
-`[l, h]`. It prints `OK` or the first reason a certificate fails.
+`[l, h]`. The functions have no exact rational value either, and a stored
+bound `[l, h]` for an argument `[a, b]` computed exactly is checked against
+enclosures the checker computes itself, in exact integer arithmetic (each
+series cut with a bound on the rest; `pi` by Machin's formula, `log` by
+`atanh` after taking out the power of two, `sin` and `cos` after reducing by
+`pi/2`): `exp` needs `l <= exp(a)` and `exp(b) <= h` (asked as
+`log(l) <= a` and `b <= log(h)`, so a large argument costs nothing); `log`
+needs `a > 0`, `l <= log(a)` and `log(b) <= h`; `sin` and `cos` need `h` at
+least the greatest value and `l` at most the least, from the two ends and
+from every peak (1) and dip (-1) that `k pi/2` puts in `[a, b]`; `tan` needs
+no pole in `[a, b]`, `l <= tan(a)` and `tan(b) <= h`; `pi()` needs
+`l <= pi <= h`. Each comparison is computed at 64 bits, then 128, and so on
+until it is settled; one still open at 16,384 bits rejects the certificate,
+and so does `sin`, `cos` or `tan` of an argument beyond `2^16384` or nearer
+0 than `2^-16384`, by name.
+The true values are irrational except at `exp(0)`, `log(1)`, `sin(0)`,
+`cos(0)` and `tan(0)`, which are taken exactly, so every true comparison is
+settled at some precision. It prints `OK` or the first reason a certificate
+fails.
 
 **Refused by name**: `==` and `!=`; two comparisons in one block; `%`;
-`lo`, `hi`, `width` and `mid`; `exp`, `log`, `sin` and the other C library
-functions; a name that is neither a variable nor an earlier let; a let with a
+`lo`, `hi`, `width` and `mid`; `atan`, `exp2`, `log10` and the other C library
+functions; `series`; `pi` without its `()`; a name that is neither a variable nor an earlier let; a let with a
 type; an empty domain; a variable named twice; two blocks of one name; a block
 in a module or in an imported file; an attribute before a block; a `--prove-`
 option on a program with no block. Library entry points (the CPU JIT's source
@@ -5386,6 +5418,20 @@ known to be). Of the 88 statements, `best` proved 86 and `widest` 86, each
 leaving two at the box limit, different ones; every one of the 88 was proved
 by one rule or the other. All 185 certificates of both runs passed the
 checker; the largest was 482 MB and took 632 s to check.
+
+FPBench with the functions (record `solver/check/interval_prove_2026-12-20/`,
+CPU only): 11 more benchmarks have a box domain and use `exp`, `log`, `sin`,
+`cos`, `tan` or `PI` with the operations above; 9 others are still refused
+by an operation (`atan` 3, `if` 3, `while` 2, a cast 1). Of their 22 sampled
+bounds both rules proved 21, and all 42 certificates passed the checker (the
+largest 2.2 MB, 3.6 s). Both rules called the 22nd false: `hartman6`'s lower
+bound -3.24266, which sampling found. They were right. On the piece the prover
+named, 10,001 points all lie below the bound, and the published least value
+of Hartmann 6 is -3.32237, so sampling had missed the minimum. With the bound
+moved to -3.4 the statement was proved (5,935 leaves, 0.21 s, a 1.3 MB
+certificate, checked in 3.0 s); at -3.33, just under that least value, it was
+proved too (4,870,465 pieces, 405,873 leaves, depth 52, 0.50 s, an 88 MB
+certificate, checked in 212 s).
 
 On these problems the GPU does not help: 32 CPU threads were 1.1 to 1.6
 times faster than one, and `--prove-on=gpu` or `both` was slower than the CPU
@@ -5428,8 +5474,11 @@ proved correct once in `proofs/lean/YCert/Interval.lean`. A long tree is
 checked in parts, each its own theorem. A variable or let named like a Lean
 keyword is written `«name»`; the names `min`, `max`, `abs`, `Real`, `Set`,
 `List`, `Rat`, `YCert`, `YProve`, `True` and `False` are refused by name with
-`--prove-lean`. `--prove-lean` takes no value and, like the other `--prove-`
-options, is refused on a program with no prove block.
+`--prove-lean`. So is a statement that uses `exp`, `log`, `sin`, `cos`, `tan`
+or `pi()`, before it is proved: the Lean checker has no bounds for them yet.
+Without `--prove-lean` such a statement is proved and `tools/ycert_check.py`
+checks its certificate (§20.9). `--prove-lean` takes no value and, like the
+other `--prove-` options, is refused on a program with no prove block.
 
 **An UNSAT answer.** `cdcl FORMULA.cnf PROOF.lrat` writes an LRAT proof of
 each UNSAT answer; then

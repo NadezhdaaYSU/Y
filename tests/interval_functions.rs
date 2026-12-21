@@ -817,16 +817,16 @@ fn every_misuse_is_refused_by_name_next_to_an_accepted_twin() {
             "sin, cos, tan, log, exp and pi()",
         ),
         (
-            "sin in a prove block",
+            "sin with two arguments in a prove block",
+            "prove p: forall x in [0, 1] { sin(x, x) <= 1 }\n".into(),
             "prove p: forall x in [0, 1] { sin(x) <= 1 }\n".into(),
-            "prove p: forall x in [0, 1] { square(x) <= 1 }\n".into(),
-            "sin is not yet accepted in a prove block",
+            "sin takes 1 argument, not 2",
         ),
         (
-            "pi() in a prove block",
+            "pi with an argument in a prove block",
+            "prove p: forall x in [0, 1] { x <= pi(x) }\n".into(),
             "prove p: forall x in [0, 1] { x <= pi() }\n".into(),
-            "prove p: forall x in [0, 1] { x <= 4 }\n".into(),
-            "pi is not yet accepted in a prove block",
+            "pi takes no argument, not 1",
         ),
         (
             "series inside an expression",

@@ -1,0 +1,24 @@
+daisy_polartocarthesian_x/daisy_polartocarthesian_x.lower.ycert: OK lower, 1 leaves; comparisons settled at none
+daisy_polartocarthesian_x/daisy_polartocarthesian_x.upper.ycert: OK upper, 1 leaves; comparisons settled at none
+daisy_polartocarthesian_y/daisy_polartocarthesian_y.lower.ycert: OK lower, 1 leaves; comparisons settled at none
+daisy_polartocarthesian_y/daisy_polartocarthesian_y.upper.ycert: OK upper, 1 leaves; comparisons settled at none
+fptaylor_extra_exp1x_32/fptaylor_extra_exp1x_32.lower.ycert: OK lower, 363 leaves; comparisons settled at 64 bits: 726
+fptaylor_extra_exp1x_32/fptaylor_extra_exp1x_32.upper.ycert: OK upper, 51 leaves; comparisons settled at 64 bits: 102
+fptaylor_extra_exp1x_log/fptaylor_extra_exp1x_log.lower.ycert: OK lower, 363 leaves; comparisons settled at 64 bits: 2178
+fptaylor_extra_exp1x_log/fptaylor_extra_exp1x_log.upper.ycert: OK upper, 51 leaves; comparisons settled at 64 bits: 306
+fptaylor_extra_exp1x/fptaylor_extra_exp1x.lower.ycert: OK lower, 363 leaves; comparisons settled at 64 bits: 726
+fptaylor_extra_exp1x/fptaylor_extra_exp1x.upper.ycert: OK upper, 51 leaves; comparisons settled at 64 bits: 102
+fptaylor_extra_i6/fptaylor_extra_i6.lower.ycert: OK lower, 1 leaves; comparisons settled at none
+fptaylor_extra_i6/fptaylor_extra_i6.upper.ycert: OK upper, 1 leaves; comparisons settled at none
+fptaylor_extra_logexp/fptaylor_extra_logexp.lower.ycert: OK lower, 1 leaves; comparisons settled at 64 bits: 4
+fptaylor_extra_logexp/fptaylor_extra_logexp.upper.ycert: OK upper, 1 leaves; comparisons settled at 64 bits: 4
+fptaylor_real2float_hartman3/fptaylor_real2float_hartman3.lower.ycert: OK lower, 332 leaves; comparisons settled at 64 bits: 2656
+fptaylor_real2float_hartman3/fptaylor_real2float_hartman3.upper.ycert: OK upper, 1 leaves; comparisons settled at 64 bits: 8
+fptaylor_real2float_hartman6/fptaylor_real2float_hartman6.upper.ycert: OK upper, 1 leaves; comparisons settled at 64 bits: 8
+fptaylor_real2float_logexp/fptaylor_real2float_logexp.lower.ycert: OK lower, 1 leaves; comparisons settled at 64 bits: 4
+fptaylor_real2float_logexp/fptaylor_real2float_logexp.upper.ycert: OK upper, 1 leaves; comparisons settled at 64 bits: 4
+fptaylor_real2float_sphere/fptaylor_real2float_sphere.lower.ycert: OK lower, 1 leaves; comparisons settled at 64 bits: 6
+fptaylor_real2float_sphere/fptaylor_real2float_sphere.upper.ycert: OK upper, 1 leaves; comparisons settled at 64 bits: 6
+minus_3.4/minus_3.4.lower.ycert: OK lower, 5935 leaves; comparisons settled at 64 bits: 47480
+total: 64 bits: 54320; certificates failed: 0
+exit 0

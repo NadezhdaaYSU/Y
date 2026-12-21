@@ -1,0 +1,41 @@
+     Running tests/cdcl.rs (target/debug/deps/cdcl-0a12f90cb9072046)
+
+running 16 tests
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... FAILED
+test malformed_formulas_are_refused ... ok
+test lucky_phases_find_simple_models_without_search ... ok
+test probing_finds_failed_literals ... ok
+test edge_cases ... ok
+test pigeonhole_formulas_are_refuted ... ok
+test eliminated_variables_keep_proofs_and_models ... ok
+test larger_random_formulas_are_answered_and_checked ... ok
+test small_formulas_get_the_brute_force_answer ... ok
+test proofs_with_deleted_clauses_check ... ok
+test the_portfolio_answers_with_the_winners_own_files ... ok
+test elimination_repeats_during_the_search ... ok
+test a_moved_watch_goes_to_the_end_of_its_list ... ok
+test memory_stays_bounded_over_simplification_rounds ... ok
+test a_setting_starts_the_search_elsewhere_and_is_checked_the_same ... ok
+test stable_decisions_take_the_smaller_index_of_equal_activities ... ok
+
+failures:
+
+---- the_portfolio_takes_the_first_answer_and_stops_the_rest stdout ----
+
+thread 'the_portfolio_takes_the_first_answer_and_stops_the_rest' (3612567) panicked at tests/cdcl.rs:1177:9:
+no `cdcl 0 unlimited` in the log:
+blast 0 unlimited
+blast 1 2900000
+cdcl 1 2900000
+proof-arg 1 /tmp/y_pinned_portfolio_fake_3612549_17/w/p2.lrat
+cdcl 1 ended
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_portfolio_takes_the_first_answer_and_stops_the_rest
+
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.62s
+
+error: test failed, to rerun pass `--test cdcl`

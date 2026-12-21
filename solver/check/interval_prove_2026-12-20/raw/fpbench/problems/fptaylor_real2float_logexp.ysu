@@ -1,0 +1,11 @@
+// FPBench fptaylor-real2float.fpcore: logexp
+// Sampled range [0.0003354063728956624, 8.000335406372896]; bounds moved out by 1% of it.
+prove upper: forall x in [-8, 8] {
+    let e = exp(x);
+    log((1 + e)) < 8.08034
+}
+prove lower: forall x in [-8, 8] {
+    let e = exp(x);
+    log((1 + e)) > -0.0796646
+}
+fn main() {}

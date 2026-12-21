@@ -1,0 +1,570 @@
+
+=== C1: log: atanh stops at a term of 2^(P/2) units and its rest is left out
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 36.5 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.11s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test an_exp_that_overflows_is_never_certified ... FAILED
+test false_statements_with_functions_are_never_proved ... FAILED
+test tampered_function_bounds_are_rejected ... FAILED
+test the_checker_s_enclosures_hold_against_mpmath ... FAILED
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3292786) panicked at tests/prove_functions.rs:508:17:
+thread 'an_exp_that_overflows_is_never_certified' (3292780) panicked at tests/prove_functions.rs:221:5:
+thread 'false_statements_with_functions_are_never_proved' (3292781) panicked at tests/prove_functions.rs:253:9:
+thread 'tampered_function_bounds_are_rejected' (3292785) panicked at tests/prove_functions.rs:353:5:
+thread 'the_checker_s_enclosures_hold_against_mpmath' (3292788) panicked at tests/prove_functions.rs:624:5:
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3292784) panicked at tests/prove_functions.rs:154:5:
+test result: FAILED. 3 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.49s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C1: CAUGHT built=True ['an_exp_that_overflows_is_never_certified', 'false_statements_with_functions_are_never_proved', 'statements_with_functions_are_proved_and_their_certificates_pass', 'tampered_function_bounds_are_rejected', 'the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_s_enclosures_hold_against_mpmath']
+
+=== C2: log: ln 2 is 2 atanh(1/4)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 20.3 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.09s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test false_statements_with_functions_are_never_proved ... FAILED
+test an_exp_that_overflows_is_never_certified ... FAILED
+test tampered_function_bounds_are_rejected ... FAILED
+test the_checker_s_enclosures_hold_against_mpmath ... FAILED
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3395275) panicked at tests/prove_functions.rs:508:17:
+thread 'false_statements_with_functions_are_never_proved' (3395270) panicked at tests/prove_functions.rs:253:9:
+thread 'an_exp_that_overflows_is_never_certified' (3395269) panicked at tests/prove_functions.rs:221:5:
+thread 'tampered_function_bounds_are_rejected' (3395274) panicked at tests/prove_functions.rs:353:5:
+thread 'the_checker_s_enclosures_hold_against_mpmath' (3395277) panicked at tests/prove_functions.rs:624:5:
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3395273) panicked at tests/prove_functions.rs:154:5:
+test result: FAILED. 3 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.08s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C2: CAUGHT built=True ['an_exp_that_overflows_is_never_certified', 'false_statements_with_functions_are_never_proved', 'statements_with_functions_are_proved_and_their_certificates_pass', 'tampered_function_bounds_are_rejected', 'the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_s_enclosures_hold_against_mpmath']
+
+=== C3: log: e ln 2 is not swapped for a negative e (a few units of 2^-P)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 20.6 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.02s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test the_checker_s_enclosures_hold_against_mpmath ... FAILED
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3414914) panicked at tests/prove_functions.rs:508:17:
+thread 'the_checker_s_enclosures_hold_against_mpmath' (3414916) panicked at tests/prove_functions.rs:624:5:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.47s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C3: CAUGHT built=True ['the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_s_enclosures_hold_against_mpmath']
+
+=== C4: log: no extra bits near 1 (still holds the value, but too wide relative to log x)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 20.0 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.42s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_s_enclosures_hold_against_mpmath ... FAILED
+thread 'the_checker_s_enclosures_hold_against_mpmath' (3428226) panicked at tests/prove_functions.rs:624:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.51s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C4: CAUGHT built=True ['the_checker_s_enclosures_hold_against_mpmath']
+
+=== C5: pi: Machin's low end takes atan(1/239)'s low end (a few units of 2^-Q)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [0, 19.9 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.31s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.54s
+--> C5: MISSED built=True []
+
+=== C6: pi: Machin with 1/238
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 16.8 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.51s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_places_an_end_next_to_a_quarter_turn ... FAILED
+test tampered_function_bounds_are_rejected ... FAILED
+test false_statements_with_functions_are_never_proved ... FAILED
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+test the_checker_s_enclosures_hold_against_mpmath ... FAILED
+thread 'the_checker_places_an_end_next_to_a_quarter_turn' (3433475) panicked at tests/prove_functions.rs:561:5:
+thread 'tampered_function_bounds_are_rejected' (3433473) panicked at tests/prove_functions.rs:353:5:
+thread 'false_statements_with_functions_are_never_proved' (3433469) panicked at tests/prove_functions.rs:253:9:
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3433474) panicked at tests/prove_functions.rs:508:17:
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3433472) panicked at tests/prove_functions.rs:154:5:
+thread 'the_checker_s_enclosures_hold_against_mpmath' (3433476) panicked at tests/prove_functions.rs:624:5:
+test result: FAILED. 3 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.15s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C6: CAUGHT built=True ['false_statements_with_functions_are_never_proved', 'statements_with_functions_are_proved_and_their_certificates_pass', 'tampered_function_bounds_are_rejected', 'the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_places_an_end_next_to_a_quarter_turn', 'the_checker_s_enclosures_hold_against_mpmath']
+
+=== C7: pi: atan's negative terms rounded the wrong way (a unit per term)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 20.1 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.57s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_s_enclosures_hold_against_mpmath ... FAILED
+thread 'the_checker_s_enclosures_hold_against_mpmath' (3435895) panicked at tests/prove_functions.rs:624:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.46s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C7: CAUGHT built=True ['the_checker_s_enclosures_hold_against_mpmath']
+
+=== C8: sin/cos: the series' rest is left out
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.5 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.14s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test long_arguments_and_the_precision_cap ... FAILED
+test the_checker_s_enclosures_hold_against_mpmath ... FAILED
+thread 'long_arguments_and_the_precision_cap' (3438471) panicked at tests/prove_functions.rs:593:9:
+thread 'the_checker_s_enclosures_hold_against_mpmath' (3438477) panicked at tests/prove_functions.rs:624:5:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.31s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C8: CAUGHT built=True ['long_arguments_and_the_precision_cap', 'the_checker_s_enclosures_hold_against_mpmath']
+
+=== C9: sin/cos: the reduction's error eps is left out
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.4 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.28s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_places_an_end_next_to_a_quarter_turn ... FAILED
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test the_checker_s_enclosures_hold_against_mpmath ... FAILED
+thread 'the_checker_places_an_end_next_to_a_quarter_turn' (3441274) panicked at tests/prove_functions.rs:561:5:
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3441273) panicked at tests/prove_functions.rs:508:17:
+thread 'the_checker_s_enclosures_hold_against_mpmath' (3441275) panicked at tests/prove_functions.rs:624:5:
+test result: FAILED. 6 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.07s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C9: CAUGHT built=True ['the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_places_an_end_next_to_a_quarter_turn', 'the_checker_s_enclosures_hold_against_mpmath']
+
+=== C10: sin/cos: cos in quadrant 1 has the wrong sign
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 16.5 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.25s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test the_checker_s_enclosures_hold_against_mpmath ... FAILED
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3443771) panicked at tests/prove_functions.rs:154:5:
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3443773) panicked at tests/prove_functions.rs:508:17:
+thread 'the_checker_s_enclosures_hold_against_mpmath' (3443775) panicked at tests/prove_functions.rs:624:5:
+test result: FAILED. 6 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C10: CAUGHT built=True ['statements_with_functions_are_proved_and_their_certificates_pass', 'the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_s_enclosures_hold_against_mpmath']
+
+=== C11: sin: peaks and dips swapped
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 16.9 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.63s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_places_an_end_next_to_a_quarter_turn ... FAILED
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'the_checker_places_an_end_next_to_a_quarter_turn' (3446281) panicked at tests/prove_functions.rs:563:5:
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3446280) panicked at tests/prove_functions.rs:508:17:
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3446278) panicked at tests/prove_functions.rs:154:5:
+test result: FAILED. 6 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C11: CAUGHT built=True ['statements_with_functions_are_proved_and_their_certificates_pass', 'the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_places_an_end_next_to_a_quarter_turn']
+
+=== C12: sin/cos/tan: a quarter turn at the last integer reached is not seen
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.8 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.24s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_places_an_end_next_to_a_quarter_turn ... FAILED
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+thread 'the_checker_places_an_end_next_to_a_quarter_turn' (3448724) panicked at tests/prove_functions.rs:563:5:
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3448723) panicked at tests/prove_functions.rs:508:17:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.41s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C12: CAUGHT built=True ['the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_places_an_end_next_to_a_quarter_turn']
+
+=== C13: tan: a pole at 3 pi/2 + 2 pi k is not seen
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.8 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.44s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3451223) panicked at tests/prove_functions.rs:531:9:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.22s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C13: CAUGHT built=True ['the_checker_decides_each_function_to_2_pow_minus_200']
+
+=== C14: sin/cos/tan: where an end lies among the multiples of pi/2 is taken at 64 bits, settled or not
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.7 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.20s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_places_an_end_next_to_a_quarter_turn ... FAILED
+thread 'the_checker_places_an_end_next_to_a_quarter_turn' (3453765) panicked at tests/prove_functions.rs:561:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.40s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C14: CAUGHT built=True ['the_checker_places_an_end_next_to_a_quarter_turn']
+
+=== C15: log: the domain check is removed (log_bounds still refuses 0 and below)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 20.2 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.52s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3456780) panicked at tests/prove_functions.rs:531:9:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.57s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C15: CAUGHT built=True ['the_checker_decides_each_function_to_2_pow_minus_200']
+
+=== C16: exp: the low end compared the wrong way
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 18.1 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.08s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test an_exp_that_overflows_is_never_certified ... FAILED
+test tampered_function_bounds_are_rejected ... FAILED
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3459801) panicked at tests/prove_functions.rs:508:17:
+thread 'an_exp_that_overflows_is_never_certified' (3459795) panicked at tests/prove_functions.rs:221:5:
+thread 'tampered_function_bounds_are_rejected' (3459800) panicked at tests/prove_functions.rs:353:5:
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3459799) panicked at tests/prove_functions.rs:154:5:
+test result: FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.93s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C16: CAUGHT built=True ['an_exp_that_overflows_is_never_certified', 'statements_with_functions_are_proved_and_their_certificates_pass', 'tampered_function_bounds_are_rejected', 'the_checker_decides_each_function_to_2_pow_minus_200']
+
+=== C17: exp: any positive high end is accepted
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 20.4 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.81s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test tampered_function_bounds_are_rejected ... FAILED
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3462216) panicked at tests/prove_functions.rs:508:17:
+thread 'tampered_function_bounds_are_rejected' (3462215) panicked at tests/prove_functions.rs:386:9:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.47s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C17: CAUGHT built=True ['tampered_function_bounds_are_rejected', 'the_checker_decides_each_function_to_2_pow_minus_200']
+
+=== C18: sin/cos: a high end of 1 accepts any low end
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.5 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.89s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test long_arguments_and_the_precision_cap ... FAILED
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test tampered_function_bounds_are_rejected ... FAILED
+thread 'long_arguments_and_the_precision_cap' (3464672) panicked at tests/prove_functions.rs:593:9:
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3464676) panicked at tests/prove_functions.rs:508:17:
+thread 'tampered_function_bounds_are_rejected' (3464675) panicked at tests/prove_functions.rs:386:9:
+test result: FAILED. 6 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.50s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C18: CAUGHT built=True ['long_arguments_and_the_precision_cap', 'tampered_function_bounds_are_rejected', 'the_checker_decides_each_function_to_2_pow_minus_200']
+
+=== C19: a function in a version 1 certificate is not refused
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.6 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.24s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test tampered_function_bounds_are_rejected ... FAILED
+thread 'tampered_function_bounds_are_rejected' (3467176) panicked at tests/prove_functions.rs:386:9:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.29s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C19: CAUGHT built=True ['tampered_function_bounds_are_rejected']
+
+=== C20: a comparison not settled at 16,384 bits passes
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.7 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.18s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test long_arguments_and_the_precision_cap ... FAILED
+thread 'long_arguments_and_the_precision_cap' (3469781) panicked at tests/prove_functions.rs:593:9:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.40s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C20: CAUGHT built=True ['long_arguments_and_the_precision_cap']
+
+=== C21: a low end inside the enclosure counts as below the value
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.6 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.28s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test long_arguments_and_the_precision_cap ... FAILED
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3472337) panicked at tests/prove_functions.rs:508:17:
+thread 'long_arguments_and_the_precision_cap' (3472333) panicked at tests/prove_functions.rs:593:9:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.25s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C21: CAUGHT built=True ['long_arguments_and_the_precision_cap', 'the_checker_decides_each_function_to_2_pow_minus_200']
+
+=== C22: a function's bound is taken before its argument's
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 18.3 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.20s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3474805) panicked at tests/prove_functions.rs:154:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.04s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C22: CAUGHT built=True ['statements_with_functions_are_proved_and_their_certificates_pass']
+
+=== C23: a function's bound is not checked
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 16.8 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.28s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_places_an_end_next_to_a_quarter_turn ... FAILED
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test long_arguments_and_the_precision_cap ... FAILED
+test tampered_function_bounds_are_rejected ... FAILED
+thread 'the_checker_places_an_end_next_to_a_quarter_turn' (3477338) panicked at tests/prove_functions.rs:563:5:
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3477337) panicked at tests/prove_functions.rs:508:17:
+thread 'long_arguments_and_the_precision_cap' (3477333) panicked at tests/prove_functions.rs:593:9:
+thread 'tampered_function_bounds_are_rejected' (3477336) panicked at tests/prove_functions.rs:386:9:
+test result: FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.43s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C23: CAUGHT built=True ['long_arguments_and_the_precision_cap', 'tampered_function_bounds_are_rejected', 'the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_places_an_end_next_to_a_quarter_turn']
+
+=== C24: sin/cos: a peak inside does not need a high end of 1
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 20.0 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.40s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test the_checker_places_an_end_next_to_a_quarter_turn ... FAILED
+test the_checker_decides_each_function_to_2_pow_minus_200 ... FAILED
+test tampered_function_bounds_are_rejected ... FAILED
+thread 'the_checker_places_an_end_next_to_a_quarter_turn' (3479784) panicked at tests/prove_functions.rs:563:5:
+thread 'the_checker_decides_each_function_to_2_pow_minus_200' (3479783) panicked at tests/prove_functions.rs:508:17:
+thread 'tampered_function_bounds_are_rejected' (3479782) panicked at tests/prove_functions.rs:386:9:
+test result: FAILED. 6 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.51s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C24: CAUGHT built=True ['tampered_function_bounds_are_rejected', 'the_checker_decides_each_function_to_2_pow_minus_200', 'the_checker_places_an_end_next_to_a_quarter_turn']
+
+=== C25: sin/cos: arguments beyond 2^16384 are evaluated (slow, not wrong)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.5 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.10s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test long_arguments_and_the_precision_cap ... FAILED
+thread 'long_arguments_and_the_precision_cap' (3482274) panicked at tests/prove_functions.rs:609:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.30s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C25: CAUGHT built=True ['long_arguments_and_the_precision_cap']
+
+=== C27: each message is built before its check (as in the first version, found by the first run)
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [0, 19.8 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.31s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.44s
+--> C27: MISSED built=True []
+
+=== C26: version 3 is read as version 2
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 19.5 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.14s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test tampered_function_bounds_are_rejected ... FAILED
+thread 'tampered_function_bounds_are_rejected' (3487376) panicked at tests/prove_functions.rs:386:9:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.25s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C26: CAUGHT built=True ['tampered_function_bounds_are_rejected']
+
+=== P1: a function's stored bound is its argument's first step
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 34.9 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.54s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test tampered_function_bounds_are_rejected ... FAILED
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'tampered_function_bounds_are_rejected' (3490429) panicked at tests/prove_functions.rs:353:5:
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3490428) panicked at tests/prove_functions.rs:154:5:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.00s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P1: CAUGHT built=True ['statements_with_functions_are_proved_and_their_certificates_pass', 'tampered_function_bounds_are_rejected']
+
+=== P2: every certificate is version 1
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 33.5 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.78s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test long_arguments_and_the_precision_cap ... FAILED
+test false_statements_with_functions_are_never_proved ... FAILED
+test an_exp_that_overflows_is_never_certified ... FAILED
+test tampered_function_bounds_are_rejected ... FAILED
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'long_arguments_and_the_precision_cap' (3493453) panicked at tests/prove_functions.rs:582:5:
+thread 'false_statements_with_functions_are_never_proved' (3493452) panicked at tests/prove_functions.rs:253:9:
+thread 'an_exp_that_overflows_is_never_certified' (3493451) panicked at tests/prove_functions.rs:221:5:
+thread 'tampered_function_bounds_are_rejected' (3493456) panicked at tests/prove_functions.rs:353:5:
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3493455) panicked at tests/prove_functions.rs:148:9:
+test result: FAILED. 4 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P2: CAUGHT built=True ['an_exp_that_overflows_is_never_certified', 'false_statements_with_functions_are_never_proved', 'long_arguments_and_the_precision_cap', 'statements_with_functions_are_proved_and_their_certificates_pass', 'tampered_function_bounds_are_rejected']
+
+=== P3: every certificate is version 2
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 33.3 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test tampered_certificates_are_rejected ... FAILED
+thread 'tampered_certificates_are_rejected' (3495235) panicked at tests/prove.rs:551:9:
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.21s
+error: test failed, to rerun pass `--test prove`
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3497365) panicked at tests/prove_functions.rs:148:9:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+error: test failed, to rerun pass `--test prove_functions`
+error: 2 targets failed:
+--> P3: CAUGHT built=True ['statements_with_functions_are_proved_and_their_certificates_pass', 'tampered_certificates_are_rejected']
+
+=== P4: exp, log, sin, cos and tan do not make the certificate version 2
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 34.1 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.10s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test an_exp_that_overflows_is_never_certified ... FAILED
+test long_arguments_and_the_precision_cap ... FAILED
+test false_statements_with_functions_are_never_proved ... FAILED
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'an_exp_that_overflows_is_never_certified' (3501328) panicked at tests/prove_functions.rs:202:5:
+[1;32m[1/4][0m Running Lexer...
+thread 'long_arguments_and_the_precision_cap' (3501330) panicked at tests/prove_functions.rs:582:5:
+thread 'false_statements_with_functions_are_never_proved' (3501329) panicked at tests/prove_functions.rs:253:9:
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3501332) panicked at tests/prove_functions.rs:148:9:
+test result: FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P4: CAUGHT built=True ['an_exp_that_overflows_is_never_certified', 'false_statements_with_functions_are_never_proved', 'long_arguments_and_the_precision_cap', 'statements_with_functions_are_proved_and_their_certificates_pass']
+
+=== P5: pi()'s bound is not stored
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 33.9 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.55s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test tampered_function_bounds_are_rejected ... FAILED
+test statements_with_functions_are_proved_and_their_certificates_pass ... FAILED
+thread 'tampered_function_bounds_are_rejected' (3504298) panicked at tests/prove_functions.rs:353:5:
+thread 'statements_with_functions_are_proved_and_their_certificates_pass' (3504297) panicked at tests/prove_functions.rs:149:9:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.20s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P5: CAUGHT built=True ['statements_with_functions_are_proved_and_their_certificates_pass', 'tampered_function_bounds_are_rejected']
+
+=== P6: pi takes any number of arguments
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 36.9 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.48s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test misuses_and_the_lean_bridge_are_refused_by_name ... FAILED
+thread 'misuses_and_the_lean_bridge_are_refused_by_name' (3507267) panicked at tests/prove_functions.rs:291:9:
+[1;32m[1/4][0m Running Lexer...
+[1;32m[3/4][0m Running Semantic Type-Checker...
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.43s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P6: CAUGHT built=True ['misuses_and_the_lean_bridge_are_refused_by_name']
+
+=== P7: the NaI message does not name log and tan
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 36.7 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.58s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test false_statements_with_functions_are_never_proved ... FAILED
+thread 'false_statements_with_functions_are_never_proved' (3510236) panicked at tests/prove_functions.rs:259:5:
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.51s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P7: CAUGHT built=True ['false_statements_with_functions_are_never_proved']
+
+=== P8: the not-finite message names only a square root
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 36.5 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.65s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test an_exp_that_overflows_is_never_certified ... FAILED
+thread 'an_exp_that_overflows_is_never_certified' (3513276) panicked at tests/prove_functions.rs:202:5:
+[1;32m[1/4][0m Running Lexer...
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.55s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P8: CAUGHT built=True ['an_exp_that_overflows_is_never_certified']
+
+=== P9: --prove-lean does not refuse the functions
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove --test lean_bridge  [101, 284.2 s]
+     Running tests/lean_bridge.rs (target/release/deps/lean_bridge-87a01605a8d43c37)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 247.78s
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.22s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test misuses_and_the_lean_bridge_are_refused_by_name ... FAILED
+thread 'misuses_and_the_lean_bridge_are_refused_by_name' (3528835) panicked at tests/prove_functions.rs:310:9:
+[1;32m[1/4][0m Running Lexer...
+thread 'main' (3529077) panicked at src/prove/lean.rs:130:18:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.50s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P9: CAUGHT built=True ['misuses_and_the_lean_bridge_are_refused_by_name']
+
+=== P10: --prove-lean misses a function inside another call
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove --test lean_bridge  [101, 286.8 s]
+     Running tests/lean_bridge.rs (target/release/deps/lean_bridge-87a01605a8d43c37)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 250.17s
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.63s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test misuses_and_the_lean_bridge_are_refused_by_name ... FAILED
+thread 'misuses_and_the_lean_bridge_are_refused_by_name' (3544486) panicked at tests/prove_functions.rs:326:9:
+[1;32m[1/4][0m Running Lexer...
+thread 'main' (3544809) panicked at src/prove/lean.rs:91:18:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.44s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P10: CAUGHT built=True ['misuses_and_the_lean_bridge_are_refused_by_name']
+
+=== P11: --prove-lean misses a function in a right operand
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove --test lean_bridge  [101, 283.3 s]
+     Running tests/lean_bridge.rs (target/release/deps/lean_bridge-87a01605a8d43c37)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 246.39s
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.47s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test misuses_and_the_lean_bridge_are_refused_by_name ... FAILED
+thread 'misuses_and_the_lean_bridge_are_refused_by_name' (3560185) panicked at tests/prove_functions.rs:326:9:
+[1;32m[1/4][0m Running Lexer...
+thread 'main' (3560509) panicked at src/prove/lean.rs:91:18:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.41s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> P11: CAUGHT built=True ['misuses_and_the_lean_bridge_are_refused_by_name']
+
+=== C28: the first version: each message built before its check, with every fraction printed exactly
+$ systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 cargo test --release --no-fail-fast --test prove_functions --test prove  [101, 36.6 s]
+     Running tests/prove.rs (target/release/deps/prove-2d38eb666bf189b2)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.47s
+     Running tests/prove_functions.rs (target/release/deps/prove_functions-f518183095af3c12)
+test long_arguments_and_the_precision_cap ... FAILED
+thread 'long_arguments_and_the_precision_cap' (3563391) panicked at tests/prove_functions.rs:582:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.47s
+error: test failed, to rerun pass `--test prove_functions`
+error: 1 target failed:
+--> C28: CAUGHT built=True ['long_arguments_and_the_precision_cap']

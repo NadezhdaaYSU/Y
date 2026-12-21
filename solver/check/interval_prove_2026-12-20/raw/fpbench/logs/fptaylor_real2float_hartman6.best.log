@@ -1,0 +1,42 @@
+========================================
+=== Y Compiler v1.0 ===
+========================================
+
+[*] Found existing .ysu_hw_profile, skipping Sentinel Probe (assuming PinnedByTest / sm_80).
+    -> NOTE: .ysu_hw_profile says AVX=false AVX512=false, this machine reports AVX=true AVX512=true. Using the machine. Delete the file to re-probe.
+    -> Loaded AVX: true
+    -> Loaded AVX-512: true
+    -> Loaded L2 Cache Line Size: 64 bytes
+    -> Loaded CPU Memory Latency Sweep (L1/L2/L3/Mem): 4 / 12 / 40 / 120 cycles
+    -> Loaded CPU AVX-512 Instruction Throughput: 0.50 cycles per op
+    -> Loaded CPU Thread Scheduling/Context Switch Handoff Cost: 2000 cycles
+    -> Loaded GPU Name: PinnedByTest
+    -> Loaded GPU Vendor: Unknown
+    -> Loaded SM Version / Compute Capability: 8.0 / 8.0
+    -> Loaded SM (Multiprocessor) Count: 66
+    -> GPU FMA/IMAD/MUFU Latencies: 4 / 4 / 40
+    -> GPU Memory Latencies (SMEM/L1/L2/VRAM): 28 / 33 / 90 / 300
+    -> GPU Tensor Core Latencies (F16/TF32): 42 / 66
+    -> Warp Shuffle vs SMEM Exchange: 1 / 5 cycles
+    -> Bit-Field (BFE/BFI vs AND+SHIFT): 4.5 / 4.5 vs 7
+    -> Branch Divergence Penalty: 4.5 cycles (uniform=4.5, divergent=9)
+    -> Texture Unit (TEX1D): 70 cycles
+    -> IMAD.WIDE: 2.6 cycles | SFU (EX2/SIN/RSQ/LG2): 17.5 / 23.5 / 39.5 / 39.5
+    -> Reduced Precision (HFMA2/BF16x2): 4.5 / 4 | LOP3.LUT: 4.5
+    -> FP64 DADD: 48.5 | REDUX.SUM: 60 | MEMBAR.GPU: 205 | LDC: 70
+    -> HW Limits: 255 regs/thread, 65536 regs/SM, warp=32, 48KB smem/SM, 0MB VRAM
+    -> Zero Drift Types: []
+[1;36m[*][0m Reading source: p.ysu
+[1;32m[1/4][0m Running Lexer...
+      -> Extracted 1238 tokens.
+[1;32m[2/4][0m Constructing AST...
+      -> Successfully parsed 3 item(s).
+[1;36m[*][0m Proving the prove blocks...
+      -> prove upper: proved: 1 pieces evaluated, 1 leaves, depth 0, 0.181 s (on the CPU: 1, on the GPU: 0); certificate p.upper.ycert
+[1;31m[!][0m 1 prove block(s) not proved:
+    [1;31m[Error][0m Line 14: prove lower: not proved: the statement is false. At every point of the piece
+    x1 in [0.203125, 0.21875], x2 in [0.140625, 0.15625], x3 in [0.453125, 0.46875], x4 in [0.28125, 0.296875], x5 in [0.296875, 0.3125], x6 in [0.65625, 0.6875]
+  lhs - rhs lies in [-0.12225149284186942, -0.00021099292112403134], so `>` fails there, and the piece meets the domain
+  (4902889 pieces evaluated in 0.484 s)
+
+Compilation aborted: a statement that is not proved is never assumed.

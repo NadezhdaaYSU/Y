@@ -1,0 +1,9 @@
+// FPBench fptaylor-extra.fpcore: i6
+// Sampled range [-0.9999999997953564, 0.999999999992419]; bounds moved out by 1% of it.
+prove upper: forall x in [0.1, 10], y in [-5, 5] {
+    sin((x * y)) < 1.02
+}
+prove lower: forall x in [0.1, 10], y in [-5, 5] {
+    sin((x * y)) > -1.02
+}
+fn main() {}

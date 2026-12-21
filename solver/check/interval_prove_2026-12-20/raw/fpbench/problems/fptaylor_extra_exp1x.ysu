@@ -1,0 +1,9 @@
+// FPBench fptaylor-extra.fpcore: exp1x
+// Sampled range [1.005016708416795, 1.2974425414002564]; bounds moved out by 1% of it.
+prove upper: forall x in [0.01, 0.5] {
+    ((exp(x) - 1) / x) < 1.30037
+}
+prove lower: forall x in [0.01, 0.5] {
+    ((exp(x) - 1) / x) > 1.00209
+}
+fn main() {}

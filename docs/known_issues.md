@@ -117,9 +117,11 @@ Every backend follows one rule for integer arithmetic and its stops since
   NaI, even for a single point, where the true value has a narrower range.
 - `log` of an interval that only touches 0 (`[0, 1]`) is NaI, not
   `[-inf, 0]`.
-- `sin`, `cos`, `tan`, `log`, `exp` and `pi()` are refused in `prove` blocks
-  by name: `tools/ycert_check.py` cannot check their steps yet, and the Lean
-  bridge has no model of them.
+- Since 2026-12-20 (stage T2, record
+  `solver/check/interval_prove_2026-12-20/`) `prove` blocks accept `sin`,
+  `cos`, `tan`, `log`, `exp` and `pi()` and `tools/ycert_check.py` checks
+  their bounds; the Lean bridge (`--prove-lean`) still refuses a statement
+  using one, by name: `proofs/lean/YCert` has no bounds for them.
 - `series(k, n, first, ratio)` bounds the rest only by the ratio test, with
   the ratio evaluated as an interval over `k = [n, +inf]`: a sum whose ratio
   tends to 1 is NaI for every `n`, a ratio that names `k` more than once may
@@ -153,8 +155,21 @@ Every backend follows one rule for integer arithmetic and its stops since
 - `F64` ends only: a statement that needs more precision, such as Rump's
   expression at one point, is not proved.
 - The domain is a box. Preconditions such as `a + b > c` (19 FPBench
-  benchmarks) cannot be written. `exp`, `log`, `sin` and the others are
-  refused (20 FPBench benchmarks).
+  benchmarks) cannot be written. Since 2026-12-20 `exp`, `log`, `sin`, `cos`,
+  `tan` and `pi()` are accepted (11 more FPBench benchmarks convert); `atan`,
+  `if`, `while` and casts are still refused (9 benchmarks).
+- The checker settles each comparison of a function's stored bound by
+  raising its precision from 64 bits; one still open at 16,384 bits (a
+  bound closer to the true value than that) rejects the certificate, and
+  `sin`, `cos` or `tan` of an argument beyond `2^16384` or nearer 0 than
+  `2^-16384` is refused by name. That is safe, but a true statement can be
+  refused by the checker. In the 22 certificates of the
+  FPBench and Hartmann 6 runs, all 54,320 comparisons were settled at the
+  first step, 64 bits. Function bounds are slow to check in Python: a
+  Hartmann 6 certificate of 405,873 leaves with four `exp` bounds each took
+  212 s, about 0.13 ms per bound with the leaf's own arithmetic.
+- `--prove-lean` refuses statements that use `exp`, `log`, `sin`, `cos`, `tan`
+  or `pi()` by name; only `tools/ycert_check.py` checks those certificates.
 - The GPU does not help on the measured problems: `--prove-on=gpu` and
   `both` were slower than 32 CPU threads, and the default never started the
   GPU. 32 threads were only 1.1 to 1.6 times faster than one: the work

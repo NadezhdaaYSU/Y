@@ -1,0 +1,3 @@
+# which compiler is which: prove e: forall x in [0, 1] { exp(x) > 0.5 }, --emit-guarantees, GPU hidden
+Y.base exit 1: prove e: exp is not yet accepted in a prove block: a program can compute it on intervals, but the certificate checker 
+Y.new exit 0: prove e: proved: 1 pieces evaluated, 1 leaves, depth 0, 0.059 s 

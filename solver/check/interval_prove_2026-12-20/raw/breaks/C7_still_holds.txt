@@ -1,0 +1,4 @@
+395 precisions, each with a fresh cache
+atan(1/5): misses 190, least margin of the low end -9.86 and of the high end -4.42 units of 2^-P
+atan(1/239): misses 75, least margin of the low end -2.09 and of the high end -2.60 units of 2^-P
+pi: misses 152, least margin of the low end -165.37 and of the high end -63.40 units of 2^-P

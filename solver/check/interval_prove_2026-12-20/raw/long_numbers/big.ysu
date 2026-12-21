@@ -1,0 +1,2 @@
+prove big: forall x in [0.1, 0.2] { sin(pow(x, 300)) < 1.0001 }
+fn main() {}

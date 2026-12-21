@@ -1,0 +1,13 @@
+# 2026-12-20 23:58:23: tools/ycert_check.py before the fix (messages built before each check), then after
+## before
+REJECTED big.big.ycert: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
+exit 1
+REJECTED c.ycert: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
+REJECTED ok.ycert: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
+exit 1
+## after
+OK big.big.ycert: big, 1 leaves, 1 nodes
+exit 0
+REJECTED c.ycert: line 11: sin's low end: not settled at 16384 bits
+OK ok.ycert: c, 1 leaves, 1 nodes
+exit 1

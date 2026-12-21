@@ -1,0 +1,14 @@
+ycert 2
+# A certificate of a Y `prove` block. Check it with
+#   python3 tools/ycert_check.py PROGRAM.ysu THIS_FILE
+name big
+vars x
+domain x 0.1 0.2
+lhs (sin (pow x 300))
+rel <
+rhs 1.0001
+bounds 1
+root x 7205759403792793p-56 3602879701896397p-54
+nodes 1
+L -2252024993666617p-51 -281503124208327p-48 6032057205060051p-1049 6032057205060681p-749
+end

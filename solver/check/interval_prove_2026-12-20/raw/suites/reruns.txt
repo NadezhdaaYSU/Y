@@ -1,0 +1,23 @@
+tests/cdcl.rs the_portfolio_takes_the_first_answer_and_stops_the_rest alone in the worktree, no source changed, after the suites, 10 runs:
+start 2026-12-21 17:24:59 +0300 sober: none, steam: none
+run 1: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 1: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.22s
+run 2: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 2: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.26s
+run 3: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 3: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.18s
+run 4: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 4: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.24s
+run 5: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 5: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.25s
+run 6: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 6: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.26s
+run 7: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 7: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.24s
+run 8: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 8: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.23s
+run 9: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 9: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.25s
+run 10: test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+run 10: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 13.22s
+end 2026-12-21 17:27:14 +0300

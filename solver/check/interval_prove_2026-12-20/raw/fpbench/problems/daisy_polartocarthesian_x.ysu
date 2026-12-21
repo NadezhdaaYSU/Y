@@ -1,0 +1,13 @@
+// FPBench daisy.fpcore: polarToCarthesian, x
+// Sampled range [-9.99144066518203, 10.0]; bounds moved out by 1% of it.
+prove upper: forall radius in [1, 10], theta in [0, 360] {
+    let v_pi = 3.14159265359;
+    let radiant = (theta * (v_pi / 180));
+    (radius * cos(radiant)) < 10.2
+}
+prove lower: forall radius in [1, 10], theta in [0, 360] {
+    let v_pi = 3.14159265359;
+    let radiant = (theta * (v_pi / 180));
+    (radius * cos(radiant)) > -10.1914
+}
+fn main() {}

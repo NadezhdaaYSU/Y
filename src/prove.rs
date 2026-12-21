@@ -33,6 +33,14 @@
 //! rational value). `tools/ycert_check.py`, which shares no code with this
 //! module, reads the statement from the program itself and checks the
 //! certificate in exact rational arithmetic.
+//!
+//! A statement may also use `exp`, `log`, `sin`, `cos`, `tan` and `pi()`
+//! (`src/interval/elementary.rs`). None has an exact rational value either,
+//! so each leaf stores their bounds beside the square roots', and the checker
+//! checks each one against the argument it computes exactly, with
+//! enclosures of its own. Such a statement's certificate is version 2
+//! (`ycert 2`, `bounds N` where version 1 has `sqrts N`); a statement without
+//! them keeps version 1, byte for byte as before.
 
 use crate::ast::{Item, ProveDecl, ProveExpr, ProveRel, Program};
 
@@ -174,17 +182,25 @@ pub struct Plan {
     /// One Y expression per value; the first `vars.len()` are the variables
     /// and the last is `lhs - rhs`.
     steps: Vec<String>,
-    /// The steps that are square roots, in the order the checker meets them:
-    /// the lets in order, then `lhs`, then `rhs`, each operand before its
-    /// operation and the left before the right.
+    /// The steps whose bounds a leaf stores (square roots and, since stage
+    /// T2, `exp`, `log`, `sin`, `cos`, `tan` and `pi()`), in the order the
+    /// checker meets them: the lets in order, then `lhs`, then `rhs`, each
+    /// operand before its operation and the left before the right.
     sqrts: Vec<usize>,
+    /// The statement uses one of those functions: its certificate is
+    /// version 2.
+    functions: bool,
     /// The statement's lines in the certificate.
     text: Vec<String>,
 }
 
 const ALLOWED: &str = "a prove block accepts numbers, its variables and lets, `+`, `-`, `*`, `/`, \
                        unary `-`, sqrt, abs, square, pow(x, n) with a literal n of 0 or more, \
-                       min and max";
+                       min, max, exp, log, sin, cos, tan and pi()";
+
+/// The functions whose bounds a version 2 certificate stores beside the
+/// square roots'.
+pub const FUNCTIONS: [&str; 6] = ["exp", "log", "sin", "cos", "tan", "pi"];
 
 pub fn plan(d: &ProveDecl) -> Result<Plan, String> {
     let at = |msg: String| format!("Line {}: prove {}: {}", d.span.line, d.name, msg);
@@ -214,16 +230,17 @@ pub fn plan(d: &ProveDecl) -> Result<Plan, String> {
         root.push((a.0, b.1));
     }
     let mut sqrts = Vec::new();
+    let mut functions = false;
     for (name, e) in &d.lets {
         if env.contains_key(name) {
             return Err(at(format!("`let {name}` names a variable or let already defined")));
         }
-        let k = lower(e, &env, &mut steps, &mut sqrts).map_err(&at)?;
+        let k = lower(e, &env, &mut steps, &mut sqrts, &mut functions).map_err(&at)?;
         text.push(format!("let {name} {}", sexpr(e)));
         env.insert(name.clone(), k);
     }
-    let l = lower(&d.lhs, &env, &mut steps, &mut sqrts).map_err(&at)?;
-    let r = lower(&d.rhs, &env, &mut steps, &mut sqrts).map_err(&at)?;
+    let l = lower(&d.lhs, &env, &mut steps, &mut sqrts, &mut functions).map_err(&at)?;
+    let r = lower(&d.rhs, &env, &mut steps, &mut sqrts, &mut functions).map_err(&at)?;
     steps.push(format!("yp_t{l} - yp_t{r}"));
     text.push(format!("lhs {}", sexpr(&d.lhs)));
     text.push(format!("rel {}", rel_text(d.rel)));
@@ -237,6 +254,7 @@ pub fn plan(d: &ProveDecl) -> Result<Plan, String> {
         rel: d.rel,
         steps,
         sqrts,
+        functions,
         text,
     })
 }
@@ -255,6 +273,7 @@ fn lower(
     env: &HashMap<String, usize>,
     steps: &mut Vec<String>,
     sqrts: &mut Vec<usize>,
+    functions: &mut bool,
 ) -> Result<usize, String> {
     let step = match e {
         ProveExpr::Name(n, _) => {
@@ -264,25 +283,25 @@ fn lower(
         }
         ProveExpr::Num(t, _) => t.clone(),
         ProveExpr::Neg(a) => {
-            let a = lower(a, env, steps, sqrts)?;
+            let a = lower(a, env, steps, sqrts, functions)?;
             format!("-yp_t{a}")
         }
         ProveExpr::Bin(op, a, b) => {
-            let a = lower(a, env, steps, sqrts)?;
-            let b = lower(b, env, steps, sqrts)?;
+            let a = lower(a, env, steps, sqrts, functions)?;
+            let b = lower(b, env, steps, sqrts, functions)?;
             format!("yp_t{a} {op} yp_t{b}")
         }
         ProveExpr::Call(f, args, _) => match (f.as_str(), args.as_slice()) {
             ("sqrt" | "abs" | "square", [a]) => {
-                let a = lower(a, env, steps, sqrts)?;
+                let a = lower(a, env, steps, sqrts, functions)?;
                 if f == "sqrt" {
                     sqrts.push(steps.len());
                 }
                 format!("{f}(yp_t{a})")
             }
             ("min" | "max", [a, b]) => {
-                let a = lower(a, env, steps, sqrts)?;
-                let b = lower(b, env, steps, sqrts)?;
+                let a = lower(a, env, steps, sqrts, functions)?;
+                let b = lower(b, env, steps, sqrts, functions)?;
                 format!("{f}(yp_t{a}, yp_t{b})")
             }
             ("pow", [a, n]) => {
@@ -296,7 +315,7 @@ fn lower(
                         )
                     }
                 };
-                let a = lower(a, env, steps, sqrts)?;
+                let a = lower(a, env, steps, sqrts, functions)?;
                 format!("pow(yp_t{a}, {n})")
             }
             ("sqrt" | "abs" | "square" | "min" | "max" | "pow", _) => {
@@ -310,12 +329,22 @@ fn lower(
                      interval ({ALLOWED})"
                 ))
             }
-            ("exp" | "log" | "sin" | "cos" | "tan" | "pi", _) => {
-                return Err(format!(
-                    "{f} is not yet accepted in a prove block: a program can compute it on \
-                     intervals, but the certificate checker (tools/ycert_check.py) cannot check \
-                     its steps yet ({ALLOWED})"
-                ))
+            ("exp" | "log" | "sin" | "cos" | "tan", [a]) => {
+                let a = lower(a, env, steps, sqrts, functions)?;
+                sqrts.push(steps.len());
+                *functions = true;
+                format!("{f}(yp_t{a})")
+            }
+            ("pi", []) => {
+                sqrts.push(steps.len());
+                *functions = true;
+                "pi()".to_string()
+            }
+            ("exp" | "log" | "sin" | "cos" | "tan", _) => {
+                return Err(format!("{f} takes 1 argument, not {}", args.len()))
+            }
+            ("pi", _) => {
+                return Err(format!("pi takes no argument, not {}", args.len()))
             }
             ("atan" | "asin" | "acos" | "sinh" | "cosh"
             | "tanh" | "log2" | "log10" | "exp2" | "cbrt" | "erf" | "atan2" | "hypot", _) => {
@@ -857,9 +886,10 @@ pub fn prove(p: &Plan, o: &Options) -> Result<Proof, String> {
                 results.extend_from_slice(r);
                 continue;
             }
-            // A bound that decides the statement while a square root's bound
-            // has an infinite end (its argument overflowed) cannot go in a
-            // certificate; the piece is split like an undecided one.
+            // A bound that decides the statement while a stored bound (a
+            // square root's or a function's) has an infinite end (its
+            // argument overflowed) or is NaI cannot go in a certificate; the
+            // piece is split like an undecided one.
             if depth < o.limits.depth {
                 push_candidates(bx, &p.root, o.split, &mut cands);
             }
@@ -873,7 +903,7 @@ pub fn prove(p: &Plan, o: &Options) -> Result<Proof, String> {
                 return Err(format!(
                     "{head}: on the piece\n    {}\n  {}, {why}\n  {}",
                     show_box(p, bx),
-                    why_open(p.rel, r),
+                    why_open(p, r),
                     took(evaluated)
                 ));
             }
@@ -890,7 +920,7 @@ pub fn prove(p: &Plan, o: &Options) -> Result<Proof, String> {
                 "{head}: {what}, with {} pieces still undecided; the first is\n    {}\n  where {}\n  {}",
                 open.len(),
                 show_box(p, &boxes[d2 * first..d2 * first + d2]),
-                why_open(p.rel, &outs[w * first..w * first + w]),
+                why_open(p, &outs[w * first..w * first + w]),
                 took(evaluated)
             )
         };
@@ -981,17 +1011,31 @@ pub fn prove(p: &Plan, o: &Options) -> Result<Proof, String> {
 }
 
 /// Why a piece with results `r` is still open: its bound does not decide
-/// the statement, or it does but a square root's bound has an infinite end.
-fn why_open(relation: ProveRel, r: &[f64]) -> String {
+/// the statement, or it does but a stored bound is not finite.
+fn why_open(p: &Plan, r: &[f64]) -> String {
+    let relation = p.rel;
     let (lo, hi) = (r[0], r[1]);
     let rel = rel_text(relation);
+    if lo.is_nan() && p.functions {
+        return format!(
+            "the bound of lhs - rhs is NaI (a divisor holding 0, a square root of values below \
+             0, a log of values at or below 0, or a tan of a piece that may hold a pole), which \
+             does not decide `{rel} 0`"
+        );
+    }
     if lo.is_nan() {
         return format!(
             "the bound of lhs - rhs is NaI (a divisor holding 0, or a square root of values \
              below 0), which does not decide `{rel} 0`"
         );
     }
-    if decided(relation, lo, hi) {
+    if decided(relation, lo, hi) && p.functions {
+        format!(
+            "the bound of lhs - rhs is [{lo:?}, {hi:?}], which decides `{rel} 0`, but the bound \
+             of a square root, exp, log, sin, cos, tan or pi() in it has an infinite end or is \
+             NaI, which a certificate cannot hold"
+        )
+    } else if decided(relation, lo, hi) {
         format!(
             "the bound of lhs - rhs is [{lo:?}, {hi:?}], which decides `{rel} 0`, but a square \
              root's bound has an infinite end, which a certificate cannot hold"
@@ -1035,7 +1079,7 @@ fn push_dyadic(s: &mut String, x: f64) {
 /// Writes the certificate of `proof`.
 pub fn write_certificate(p: &Plan, proof: &Proof, out: &mut dyn Write) -> std::io::Result<()> {
     let w = 2 + 2 * p.sqrts.len();
-    writeln!(out, "ycert 1")?;
+    writeln!(out, "ycert {}", if p.functions { 2 } else { 1 })?;
     writeln!(out, "# A certificate of a Y `prove` block. Check it with")?;
     writeln!(out, "#   python3 tools/ycert_check.py PROGRAM.ysu THIS_FILE")?;
     writeln!(out, "name {}", p.name)?;
@@ -1046,7 +1090,7 @@ pub fn write_certificate(p: &Plan, proof: &Proof, out: &mut dyn Write) -> std::i
     for t in &p.text {
         writeln!(out, "{t}")?;
     }
-    writeln!(out, "sqrts {}", p.sqrts.len())?;
+    writeln!(out, "{} {}", if p.functions { "bounds" } else { "sqrts" }, p.sqrts.len())?;
     // A box as `x lo hi y lo hi ...`, appended to `s`.
     let show = |s: &mut String, bx: &[(f64, f64)]| {
         for (k, (v, (l, h))) in p.vars.iter().zip(bx).enumerate() {

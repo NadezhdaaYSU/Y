@@ -249,8 +249,38 @@ fn rel(r: ProveRel) -> (&'static str, &'static str) {
     }
 }
 
-/// Refuses names the Lean file cannot use as written.
+/// The first of `exp`, `log`, `sin`, `cos`, `tan` and `pi()` in `e`, left
+/// to right.
+fn first_function(e: &ProveExpr) -> Option<&str> {
+    match e {
+        ProveExpr::Name(..) | ProveExpr::Num(..) => None,
+        ProveExpr::Neg(a) => first_function(a),
+        ProveExpr::Bin(_, a, b) => first_function(a).or_else(|| first_function(b)),
+        ProveExpr::Call(f, args, _) => {
+            if super::FUNCTIONS.contains(&f.as_str()) {
+                return Some(f);
+            }
+            args.iter().find_map(first_function)
+        }
+    }
+}
+
+/// Refuses names the Lean file cannot use as written, and the functions it
+/// cannot state: `YCert` (`proofs/lean/YCert/Interval.lean`) has no
+/// expression or checked bound for `exp`, `log`, `sin`, `cos`, `tan` or
+/// `pi()`, so a statement using one is refused by name, before it is proved,
+/// rather than written without it.
 pub fn check_names(d: &ProveDecl) -> Result<(), String> {
+    let exprs = d.lets.iter().map(|l| &l.1).chain([&d.lhs, &d.rhs]);
+    if let Some(f) = exprs.into_iter().find_map(first_function) {
+        let call = if f == "pi" { "pi()".to_string() } else { format!("`{f}`") };
+        return Err(format!(
+            "Line {}: prove {}: --prove-lean: {call} cannot be stated in Lean yet: the Lean \
+             checker (proofs/lean/YCert) has no bounds for it; without --prove-lean the \
+             statement is proved and tools/ycert_check.py checks its certificate",
+            d.span.line, d.name
+        ));
+    }
     let names = d.vars.iter().map(|v| &v.0).chain(d.lets.iter().map(|l| &l.0));
     for n in names {
         if TAKEN.contains(&n.as_str()) {

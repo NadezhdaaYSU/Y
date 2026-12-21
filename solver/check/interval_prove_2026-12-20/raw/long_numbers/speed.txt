@@ -1,0 +1,7 @@
+# 2026-12-20 23:58:23 checker speed, Hartmann 6 > -3.4 certificate (5,935 leaves), old = before the fix, new = after; the breaks were running in another worktree; sober none, steam running
+old round 1: 3.040455428 s
+new round 1: 2.878633636 s
+old round 2: 3.016120853 s
+new round 2: 2.877278088 s
+old round 3: 3.165151519 s
+new round 3: 2.946438215 s

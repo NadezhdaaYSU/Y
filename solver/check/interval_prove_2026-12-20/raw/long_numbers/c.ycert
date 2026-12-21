@@ -1,0 +1,12 @@
+ycert 2
+name c
+vars x
+domain x 0.5 0.5
+lhs (sin (pow x 16000))
+rel >
+rhs (neg 1000)
+bounds 1
+root x 1p-1 1p-1
+nodes 1
+L 1p0 1p20 1p-16000 1p0
+end
