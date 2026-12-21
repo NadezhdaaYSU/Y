@@ -1,5 +1,17 @@
 # CPU JIT verification policy and compilation costs — 2026-10-08
 
+> **Note added 2026-12-21.** The C# figures in this report come from the old
+> harness (tools/benchmark_cpu_jit.py): .NET 8 with tiered compilation, and so
+> its dynamic PGO, turned off, and, where the report has string workloads, a
+> `StringBuilder` read one character at a time instead of one `ToString()`
+> scan. The `StringBuilder` reads cost C# 2.8-3.2x on those kernels; turning
+> tiering off changed little (-4% to +11% per kernel on .NET 10). The figures
+> are kept as measured. For Y against C# measured fairly in one session (C# on
+> .NET 8, 10 and 11, with its dynamic PGO), see
+> [the 2026-12-21 record](benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md):
+> with PGO on both sides Y is faster on 10 of 15 kernels and level on 5, and
+> the string ratios are 2.4-2.6x.
+
 Opting out of LLVM verification after every individual pass reduces small-input cold preparation from **419.106 to 329.331 ms (21.42% lower)** and full-size preparation from **862.352 to 769.482 ms (10.77% lower)**. All five cold and nine warm pairs improve. Both settings keep mandatory full-module checks before optimization and after each attempted pipeline. **Per-pass verification remains enabled by default**; this is an explicit Rust option and controlled comparison, with existing C/Python compilation using the default.
 
 The largest saving occurs in the default LLVM O3 pipeline. Profile selection is a small part of total compilation. Eager ORC materialization becomes the largest measured compilation phase in the boundary-only arm. Explicit boundary verification and cold materialization become slower; all losses are retained. The comparison measures the incremental wall-clock effect of the verification policy, not an exclusive timer for LLVM verifier work.

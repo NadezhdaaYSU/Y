@@ -329,6 +329,16 @@ What they do not do yet:
 
 ### Benchmarks
 
+- The CPU JIT without a profile (`JitOptions::default()`) turns a rarely-taken
+  `if` on a loop's dependency chain into a select: float_recurrence runs 1.9x
+  slower than C# on .NET 10 (2.06 against 1.08 ms), while with a profile it
+  is level (`docs/benchmarks/cpu_jit_vs_csharp_2026-12-21/`). LLVM's
+  SelectOptimize, turned on in `llc`, does not change the loop on x86.
+  Performance, not correctness.
+- The CPU JIT reports of 2026-10-06 to 2026-10-08 (`docs/cpu_jit_benchmarks*.md`,
+  `docs/cpu_jit_vs_ryujit_all_workloads_2026-10-08.md`) compared against C# on
+  .NET 8 with tiering off, one CPU and `StringBuilder` reads; each now carries a
+  note, and their C# ratios are superseded by that record.
 - `python/examples/benchmark_3d_block_ptr.py` has been run only on a busy GPU
   since its rewrite (2026-10-11); no figure from it is published.
 - A Y launch from Python costs 1.72 us of CPU time per call through the

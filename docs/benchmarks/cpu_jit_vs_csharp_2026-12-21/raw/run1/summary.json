@@ -1,0 +1,1923 @@
+{
+ "metadata": {
+  "arms": [
+   "y_default",
+   "y_pgo",
+   "cs10_pgo",
+   "cs10_nopgo",
+   "cs11_pgo",
+   "cs8_old"
+  ],
+  "repeats": 7,
+  "warm_seconds": 1.5,
+  "rounds": 11,
+  "calls": 32,
+  "training": 12,
+  "cpus": "2,3",
+  "git_commit": "948f40901bf9d09dab5c26b1fd17a8780aca5865",
+  "git_tracked_changes": 1,
+  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+  "kernel": "7.3.6-2-cachyos",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "sdks": {
+   "dotnet8": "8.0.428",
+   "dotnet10": "10.0.405",
+   "dotnet11": "11.0.101"
+  },
+  "governors": {
+   "2": "powersave",
+   "3": "powersave"
+  }
+ },
+ "runtimes": {
+  "y_default": "Y, LLVM 23.1.5",
+  "y_pgo": "Y, LLVM 23.1.5",
+  "cs10_pgo": ".NET 10.0.16",
+  "cs10_nopgo": ".NET 10.0.16",
+  "cs11_pgo": ".NET 11.0.1",
+  "cs8_old": ".NET 8.0.34"
+ },
+ "drops": [
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "0_cs11_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "0_cs11_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "0_cs11_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "0_cs11_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "1_cs10_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "1_cs10_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "1_cs10_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "1_cs10_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "1_cs11_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "1_cs11_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "1_cs11_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "1_cs11_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "2_cs10_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "2_cs10_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "2_cs10_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "2_cs10_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "2_cs11_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "2_cs11_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "2_cs11_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "2_cs11_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "3_cs11_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "3_cs11_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "3_cs11_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "3_cs11_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "3_cs10_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "3_cs10_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "3_cs10_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "3_cs10_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "4_cs11_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "4_cs11_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "4_cs11_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "4_cs11_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "4_cs10_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "4_cs10_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "4_cs10_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "4_cs10_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "5_cs10_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "5_cs10_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "5_cs10_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "5_cs10_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "5_cs11_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "5_cs11_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "5_cs11_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "5_cs11_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "6_cs10_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "6_cs10_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "6_cs10_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "6_cs10_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "6_cs11_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "2 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "6_cs11_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "1 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "6_cs11_pgo",
+   "kernel": "float_recurrence",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "6_cs11_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "5 JIT compiles while timed"
+   ]
+  }
+ ],
+ "table": {
+  "y_default/integer_branch": {
+   "median_ms": 0.58657009375,
+   "min_ms": 0.5732128125,
+   "processes": 7
+  },
+  "y_default/recursive_fib": {
+   "median_ms": 0.156159875,
+   "min_ms": 0.15470234375,
+   "processes": 7
+  },
+  "y_default/float_recurrence": {
+   "median_ms": 2.06058734375,
+   "min_ms": 2.015147625,
+   "processes": 7
+  },
+  "y_default/indexed_memory": {
+   "median_ms": 0.10811065625,
+   "min_ms": 0.103762375,
+   "processes": 7
+  },
+  "y_default/unsigned_mix": {
+   "median_ms": 0.45061059375,
+   "min_ms": 0.4393415625,
+   "processes": 7
+  },
+  "y_default/float_dot": {
+   "median_ms": 0.0953794375,
+   "min_ms": 0.0938410625,
+   "processes": 7
+  },
+  "y_default/short_circuit": {
+   "median_ms": 1.7903276562500001,
+   "min_ms": 1.7673576875,
+   "processes": 7
+  },
+  "y_default/binary_search": {
+   "median_ms": 1.45592640625,
+   "min_ms": 1.43660315625,
+   "processes": 7
+  },
+  "y_default/string_scan": {
+   "median_ms": 0.03609809375,
+   "min_ms": 0.03553309375,
+   "processes": 7
+  },
+  "y_default/vec_scan_append": {
+   "median_ms": 0.06029090625,
+   "min_ms": 0.0596745625,
+   "processes": 7
+  },
+  "y_default/vec_dynamic_byte": {
+   "median_ms": 0.062819625,
+   "min_ms": 0.0597145625,
+   "processes": 7
+  },
+  "y_default/vec_dynamic_i64": {
+   "median_ms": 0.03736840625,
+   "min_ms": 0.036649125000000005,
+   "processes": 7
+  },
+  "y_default/string_bulk_append": {
+   "median_ms": 0.0314256875,
+   "min_ms": 0.031141031250000003,
+   "processes": 7
+  },
+  "y_default/string_scan_helper": {
+   "median_ms": 0.03699871875,
+   "min_ms": 0.03656309375,
+   "processes": 7
+  },
+  "y_default/vec_scan_append_helper": {
+   "median_ms": 0.060482281250000006,
+   "min_ms": 0.059723,
+   "processes": 7
+  },
+  "y_pgo/integer_branch": {
+   "median_ms": 0.58676803125,
+   "min_ms": 0.57357209375,
+   "processes": 7
+  },
+  "y_pgo/recursive_fib": {
+   "median_ms": 0.154943875,
+   "min_ms": 0.14925428124999998,
+   "processes": 7
+  },
+  "y_pgo/float_recurrence": {
+   "median_ms": 1.08235525,
+   "min_ms": 1.05865321875,
+   "processes": 7
+  },
+  "y_pgo/indexed_memory": {
+   "median_ms": 0.10755278124999999,
+   "min_ms": 0.10347300000000001,
+   "processes": 7
+  },
+  "y_pgo/unsigned_mix": {
+   "median_ms": 0.44989640625,
+   "min_ms": 0.43930678125,
+   "processes": 7
+  },
+  "y_pgo/float_dot": {
+   "median_ms": 0.09539568749999999,
+   "min_ms": 0.0939065,
+   "processes": 7
+  },
+  "y_pgo/short_circuit": {
+   "median_ms": 1.78018575,
+   "min_ms": 1.74652840625,
+   "processes": 7
+  },
+  "y_pgo/binary_search": {
+   "median_ms": 1.4291194999999999,
+   "min_ms": 1.40660959375,
+   "processes": 7
+  },
+  "y_pgo/string_scan": {
+   "median_ms": 0.03699446875,
+   "min_ms": 0.0362425625,
+   "processes": 7
+  },
+  "y_pgo/vec_scan_append": {
+   "median_ms": 0.06333203125,
+   "min_ms": 0.06295453125,
+   "processes": 7
+  },
+  "y_pgo/vec_dynamic_byte": {
+   "median_ms": 0.0632511875,
+   "min_ms": 0.06310846875000001,
+   "processes": 7
+  },
+  "y_pgo/vec_dynamic_i64": {
+   "median_ms": 0.03924071875,
+   "min_ms": 0.03906440625,
+   "processes": 7
+  },
+  "y_pgo/string_bulk_append": {
+   "median_ms": 0.028842875,
+   "min_ms": 0.0287460625,
+   "processes": 7
+  },
+  "y_pgo/string_scan_helper": {
+   "median_ms": 0.03632278125,
+   "min_ms": 0.03574403125,
+   "processes": 7
+  },
+  "y_pgo/vec_scan_append_helper": {
+   "median_ms": 0.0604945625,
+   "min_ms": 0.060294468749999997,
+   "processes": 7
+  },
+  "cs10_pgo/indexed_memory": {
+   "median_ms": 0.12600546875,
+   "min_ms": 0.1247684375,
+   "processes": 7
+  },
+  "cs10_pgo/float_dot": {
+   "median_ms": 0.09551325,
+   "min_ms": 0.09420184375,
+   "processes": 7
+  },
+  "cs10_pgo/short_circuit": {
+   "median_ms": 1.77818040625,
+   "min_ms": 1.74067396875,
+   "processes": 7
+  },
+  "cs10_pgo/binary_search": {
+   "median_ms": 1.40178184375,
+   "min_ms": 1.37782784375,
+   "processes": 7
+  },
+  "cs10_pgo/string_scan": {
+   "median_ms": 0.08635746875,
+   "min_ms": 0.08423103124999999,
+   "processes": 7
+  },
+  "cs10_pgo/vec_scan_append": {
+   "median_ms": 0.09245484375,
+   "min_ms": 0.08544771875,
+   "processes": 7
+  },
+  "cs10_pgo/vec_dynamic_byte": {
+   "median_ms": 0.09047784375,
+   "min_ms": 0.08559515625,
+   "processes": 7
+  },
+  "cs10_pgo/vec_dynamic_i64": {
+   "median_ms": 0.06445015625,
+   "min_ms": 0.06278603125,
+   "processes": 7
+  },
+  "cs10_pgo/string_bulk_append": {
+   "median_ms": 0.07575746875,
+   "min_ms": 0.074091375,
+   "processes": 7
+  },
+  "cs10_pgo/string_scan_helper": {
+   "median_ms": 0.09209021875,
+   "min_ms": 0.08483884374999999,
+   "processes": 7
+  },
+  "cs10_pgo/vec_scan_append_helper": {
+   "median_ms": 0.09251575,
+   "min_ms": 0.08652809374999999,
+   "processes": 7
+  },
+  "cs10_pgo/string_scan_stringbuilder": {
+   "median_ms": 0.24919375,
+   "min_ms": 0.2449584375,
+   "processes": 7
+  },
+  "cs10_pgo/string_bulk_append_stringbuilder": {
+   "median_ms": 0.23509940624999998,
+   "min_ms": 0.22746075,
+   "processes": 7
+  },
+  "cs10_pgo/string_scan_helper_stringbuilder": {
+   "median_ms": 0.24702156249999999,
+   "min_ms": 0.24086624999999998,
+   "processes": 7
+  },
+  "cs10_nopgo/integer_branch": {
+   "median_ms": 1.0112199375,
+   "min_ms": 0.9965672812499999,
+   "processes": 7
+  },
+  "cs10_nopgo/recursive_fib": {
+   "median_ms": 0.28982403125,
+   "min_ms": 0.2880193125,
+   "processes": 7
+  },
+  "cs10_nopgo/float_recurrence": {
+   "median_ms": 1.08146540625,
+   "min_ms": 1.06237303125,
+   "processes": 7
+  },
+  "cs10_nopgo/indexed_memory": {
+   "median_ms": 0.1262650625,
+   "min_ms": 0.12498315624999999,
+   "processes": 7
+  },
+  "cs10_nopgo/unsigned_mix": {
+   "median_ms": 0.45028578124999996,
+   "min_ms": 0.44082812499999996,
+   "processes": 7
+  },
+  "cs10_nopgo/float_dot": {
+   "median_ms": 0.09572325,
+   "min_ms": 0.09404521874999999,
+   "processes": 7
+  },
+  "cs10_nopgo/short_circuit": {
+   "median_ms": 1.7685514062499998,
+   "min_ms": 1.7415323437499999,
+   "processes": 7
+  },
+  "cs10_nopgo/binary_search": {
+   "median_ms": 1.4520822812499998,
+   "min_ms": 1.400621125,
+   "processes": 7
+  },
+  "cs10_nopgo/string_scan": {
+   "median_ms": 0.0883131875,
+   "min_ms": 0.08236525,
+   "processes": 7
+  },
+  "cs10_nopgo/vec_scan_append": {
+   "median_ms": 0.08772478125,
+   "min_ms": 0.08669575,
+   "processes": 7
+  },
+  "cs10_nopgo/vec_dynamic_byte": {
+   "median_ms": 0.08658196875,
+   "min_ms": 0.08597962499999999,
+   "processes": 7
+  },
+  "cs10_nopgo/vec_dynamic_i64": {
+   "median_ms": 0.06377409375,
+   "min_ms": 0.0624710625,
+   "processes": 7
+  },
+  "cs10_nopgo/string_bulk_append": {
+   "median_ms": 0.08814040625,
+   "min_ms": 0.0832761875,
+   "processes": 7
+  },
+  "cs10_nopgo/string_scan_helper": {
+   "median_ms": 0.08615940625,
+   "min_ms": 0.08032446875,
+   "processes": 7
+  },
+  "cs10_nopgo/vec_scan_append_helper": {
+   "median_ms": 0.08844178124999999,
+   "min_ms": 0.085980875,
+   "processes": 7
+  },
+  "cs10_nopgo/string_scan_stringbuilder": {
+   "median_ms": 0.26228059375,
+   "min_ms": 0.24470415625,
+   "processes": 7
+  },
+  "cs10_nopgo/string_bulk_append_stringbuilder": {
+   "median_ms": 0.254295125,
+   "min_ms": 0.239747875,
+   "processes": 7
+  },
+  "cs10_nopgo/string_scan_helper_stringbuilder": {
+   "median_ms": 0.2514051875,
+   "min_ms": 0.24330968749999998,
+   "processes": 7
+  },
+  "cs11_pgo/indexed_memory": {
+   "median_ms": 0.12617128125,
+   "min_ms": 0.12410421875,
+   "processes": 7
+  },
+  "cs11_pgo/float_dot": {
+   "median_ms": 0.09533165625,
+   "min_ms": 0.0940338125,
+   "processes": 7
+  },
+  "cs11_pgo/short_circuit": {
+   "median_ms": 1.78292296875,
+   "min_ms": 1.7436317499999998,
+   "processes": 7
+  },
+  "cs11_pgo/binary_search": {
+   "median_ms": 1.40013796875,
+   "min_ms": 1.36706703125,
+   "processes": 7
+  },
+  "cs11_pgo/string_scan": {
+   "median_ms": 0.0901750625,
+   "min_ms": 0.077351375,
+   "processes": 7
+  },
+  "cs11_pgo/vec_scan_append": {
+   "median_ms": 0.086559875,
+   "min_ms": 0.08441799999999999,
+   "processes": 7
+  },
+  "cs11_pgo/vec_dynamic_byte": {
+   "median_ms": 0.08709759375,
+   "min_ms": 0.08177146874999999,
+   "processes": 7
+  },
+  "cs11_pgo/vec_dynamic_i64": {
+   "median_ms": 0.06345624999999999,
+   "min_ms": 0.06250396875,
+   "processes": 7
+  },
+  "cs11_pgo/string_bulk_append": {
+   "median_ms": 0.0768068125,
+   "min_ms": 0.06612696875,
+   "processes": 7
+  },
+  "cs11_pgo/string_scan_helper": {
+   "median_ms": 0.09065156249999999,
+   "min_ms": 0.07923515625,
+   "processes": 7
+  },
+  "cs11_pgo/vec_scan_append_helper": {
+   "median_ms": 0.09055843749999999,
+   "min_ms": 0.083610125,
+   "processes": 7
+  },
+  "cs11_pgo/string_scan_stringbuilder": {
+   "median_ms": 0.13560878125,
+   "min_ms": 0.12519434375,
+   "processes": 7
+  },
+  "cs11_pgo/string_bulk_append_stringbuilder": {
+   "median_ms": 0.1345765,
+   "min_ms": 0.11787296875,
+   "processes": 7
+  },
+  "cs11_pgo/string_scan_helper_stringbuilder": {
+   "median_ms": 0.12666803125,
+   "min_ms": 0.122415,
+   "processes": 7
+  },
+  "cs8_old/integer_branch": {
+   "median_ms": 1.041269625,
+   "min_ms": 1.0196590625,
+   "processes": 7
+  },
+  "cs8_old/recursive_fib": {
+   "median_ms": 0.289590375,
+   "min_ms": 0.28731940624999996,
+   "processes": 7
+  },
+  "cs8_old/float_recurrence": {
+   "median_ms": 1.0801321874999998,
+   "min_ms": 1.0604415624999999,
+   "processes": 7
+  },
+  "cs8_old/indexed_memory": {
+   "median_ms": 0.163113375,
+   "min_ms": 0.15983390625,
+   "processes": 7
+  },
+  "cs8_old/unsigned_mix": {
+   "median_ms": 0.4502493125,
+   "min_ms": 0.4404860625,
+   "processes": 7
+  },
+  "cs8_old/float_dot": {
+   "median_ms": 0.09544562499999999,
+   "min_ms": 0.09409809375,
+   "processes": 7
+  },
+  "cs8_old/short_circuit": {
+   "median_ms": 1.78034453125,
+   "min_ms": 1.74925425,
+   "processes": 7
+  },
+  "cs8_old/binary_search": {
+   "median_ms": 1.45357959375,
+   "min_ms": 1.4268673749999998,
+   "processes": 7
+  },
+  "cs8_old/string_scan": {
+   "median_ms": 0.09354559374999999,
+   "min_ms": 0.08905437499999999,
+   "processes": 7
+  },
+  "cs8_old/vec_scan_append": {
+   "median_ms": 0.09221737499999999,
+   "min_ms": 0.08855034375,
+   "processes": 7
+  },
+  "cs8_old/vec_dynamic_byte": {
+   "median_ms": 0.08722943749999999,
+   "min_ms": 0.08589784375,
+   "processes": 7
+  },
+  "cs8_old/vec_dynamic_i64": {
+   "median_ms": 0.0642626875,
+   "min_ms": 0.0625845625,
+   "processes": 7
+  },
+  "cs8_old/string_bulk_append": {
+   "median_ms": 0.0871015,
+   "min_ms": 0.085098125,
+   "processes": 7
+  },
+  "cs8_old/string_scan_helper": {
+   "median_ms": 0.08775896875,
+   "min_ms": 0.085394375,
+   "processes": 7
+  },
+  "cs8_old/vec_scan_append_helper": {
+   "median_ms": 0.08818931249999999,
+   "min_ms": 0.0848634375,
+   "processes": 7
+  },
+  "cs8_old/string_scan_stringbuilder": {
+   "median_ms": 0.260599125,
+   "min_ms": 0.25007103124999996,
+   "processes": 7
+  },
+  "cs8_old/string_bulk_append_stringbuilder": {
+   "median_ms": 0.25698215625,
+   "min_ms": 0.24525440625,
+   "processes": 7
+  },
+  "cs8_old/string_scan_helper_stringbuilder": {
+   "median_ms": 0.257814125,
+   "min_ms": 0.24842424999999999,
+   "processes": 7
+  }
+ },
+ "paired": {
+  "cs10_pgo/y_pgo/integer_branch": null,
+  "cs10_pgo/y_pgo/recursive_fib": null,
+  "cs10_pgo/y_pgo/float_recurrence": null,
+  "cs10_pgo/y_pgo/indexed_memory": {
+   "median": 1.1755643813255643,
+   "low": 1.1453222879765463,
+   "high": 1.1913084279125274,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/unsigned_mix": null,
+  "cs10_pgo/y_pgo/float_dot": {
+   "median": 1.0012246289537554,
+   "low": 0.9830720212643459,
+   "high": 1.0166336777075031,
+   "y_faster": 4,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/short_circuit": {
+   "median": 0.9952200988193809,
+   "low": 0.9731137122533248,
+   "high": 1.0144807995951377,
+   "y_faster": 2,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/binary_search": {
+   "median": 0.9893729737569795,
+   "low": 0.9562976060654789,
+   "high": 1.058220774564493,
+   "y_faster": 2,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/string_scan": {
+   "median": 2.3564643569781394,
+   "low": 2.2927721283161753,
+   "high": 2.5023311303362172,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/vec_scan_append": {
+   "median": 1.4565107799978536,
+   "low": 1.370687938059345,
+   "high": 1.4877577252821808,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/vec_dynamic_byte": {
+   "median": 1.4251620284003725,
+   "low": 1.3617465468352852,
+   "high": 1.4727726625168072,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/vec_dynamic_i64": {
+   "median": 1.6463402465513073,
+   "low": 1.6195847977526676,
+   "high": 1.7716441898396786,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/string_bulk_append": {
+   "median": 2.6156419482912225,
+   "low": 2.5941827054341844,
+   "high": 3.4686647614812722,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/string_scan_helper": {
+   "median": 2.554219158258978,
+   "low": 2.357852418156545,
+   "high": 3.1203170083926484,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_pgo/vec_scan_append_helper": {
+   "median": 1.528575625537944,
+   "low": 1.4819006347013435,
+   "high": 1.666010894632864,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/integer_branch": {
+   "median": 1.7280789624992015,
+   "low": 1.7156072448367687,
+   "high": 1.7519570553021582,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/recursive_fib": {
+   "median": 1.860291610625454,
+   "low": 1.848932272392299,
+   "high": 1.8841713417897812,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/float_recurrence": {
+   "median": 0.5247053271143338,
+   "low": 0.5197136962075034,
+   "high": 0.5336331147579813,
+   "y_faster": 0,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/indexed_memory": {
+   "median": 1.1679242997842776,
+   "low": 1.15241117122722,
+   "high": 1.1906319739112117,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/unsigned_mix": {
+   "median": 1.001958509339936,
+   "low": 0.9822099432256254,
+   "high": 1.015708178818105,
+   "y_faster": 4,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/float_dot": {
+   "median": 1.0038724122742622,
+   "low": 0.993494102529231,
+   "high": 1.0124253720829501,
+   "y_faster": 6,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/short_circuit": {
+   "median": 0.9902852768113372,
+   "low": 0.9817962344892605,
+   "high": 1.0097147322169309,
+   "y_faster": 1,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/binary_search": {
+   "median": 0.9946363216265282,
+   "low": 0.9735207040105157,
+   "high": 1.0255184465276195,
+   "y_faster": 3,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/string_scan": {
+   "median": 2.4464778697628597,
+   "low": 2.332728636211399,
+   "high": 2.5665004379764618,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/vec_scan_append": {
+   "median": 1.462159649355824,
+   "low": 1.4384514683444798,
+   "high": 1.5571564741573276,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/vec_dynamic_byte": {
+   "median": 1.380523743431497,
+   "low": 1.3620838835340932,
+   "high": 1.3909442120543363,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/vec_dynamic_i64": {
+   "median": 1.7208501781211225,
+   "low": 1.700745694699883,
+   "high": 1.8186239244913815,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/string_bulk_append": {
+   "median": 2.822900934497126,
+   "low": 2.6565054358892857,
+   "high": 2.8989043340322254,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/string_scan_helper": {
+   "median": 2.3032270596925533,
+   "low": 2.1709359680700677,
+   "high": 2.3931722289396027,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_nopgo/y_default/vec_scan_append_helper": {
+   "median": 1.464987074220262,
+   "low": 1.4500388285205428,
+   "high": 1.4831432749442612,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/integer_branch": null,
+  "cs11_pgo/y_pgo/recursive_fib": null,
+  "cs11_pgo/y_pgo/float_recurrence": null,
+  "cs11_pgo/y_pgo/indexed_memory": {
+   "median": 1.1801190671739525,
+   "low": 1.1574596863954558,
+   "high": 1.207069122320948,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/unsigned_mix": null,
+  "cs11_pgo/y_pgo/float_dot": {
+   "median": 1.0003753247592624,
+   "low": 0.9812029639884028,
+   "high": 1.0082017538551415,
+   "y_faster": 4,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/short_circuit": {
+   "median": 1.0019688430904816,
+   "low": 0.9745967482113924,
+   "high": 1.039606007547404,
+   "y_faster": 4,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/binary_search": {
+   "median": 0.9779432905684337,
+   "low": 0.9574740775701404,
+   "high": 0.9923151226340599,
+   "y_faster": 0,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/string_scan": {
+   "median": 2.456364572737062,
+   "low": 2.1247989118022774,
+   "high": 2.511685833552012,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/vec_scan_append": {
+   "median": 1.3703243067284467,
+   "low": 1.3380187966906556,
+   "high": 1.6687433540985628,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/vec_dynamic_byte": {
+   "median": 1.3752697250223402,
+   "low": 1.3131210614484523,
+   "high": 1.4314266197788854,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/vec_dynamic_i64": {
+   "median": 1.6190014719338028,
+   "low": 1.5923442361714726,
+   "high": 1.627950627164587,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/string_bulk_append": {
+   "median": 2.6667180230539547,
+   "low": 2.3116594092479215,
+   "high": 3.383632018727091,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/string_scan_helper": {
+   "median": 2.4884076122611445,
+   "low": 2.2169755723207456,
+   "high": 2.70642490807376,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs11_pgo/y_pgo/vec_scan_append_helper": {
+   "median": 1.4969682192511102,
+   "low": 1.3893939722474333,
+   "high": 1.5317871531666334,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/integer_branch": null,
+  "cs10_pgo/y_default/recursive_fib": null,
+  "cs10_pgo/y_default/float_recurrence": null,
+  "cs10_pgo/y_default/indexed_memory": {
+   "median": 1.1695050296395169,
+   "low": 1.1501073389245795,
+   "high": 1.1889017339672516,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/unsigned_mix": null,
+  "cs10_pgo/y_default/float_dot": {
+   "median": 1.0007986686452588,
+   "low": 0.9948161201104744,
+   "high": 1.0169610541788006,
+   "y_faster": 4,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/short_circuit": {
+   "median": 0.9933310287750152,
+   "low": 0.9733884612167342,
+   "high": 1.0052989011126363,
+   "y_faster": 1,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/binary_search": {
+   "median": 0.9744300047414839,
+   "low": 0.9474006767820964,
+   "high": 1.044657259098321,
+   "y_faster": 2,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/string_scan": {
+   "median": 2.402068502420129,
+   "low": 2.3649509282689163,
+   "high": 2.5885735843820195,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/vec_scan_append": {
+   "median": 1.5312615321232874,
+   "low": 1.4480567947726306,
+   "high": 1.5779255679638604,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/vec_dynamic_byte": {
+   "median": 1.440279908547687,
+   "low": 1.37530958058886,
+   "high": 1.4726627776784065,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/vec_dynamic_i64": {
+   "median": 1.7488776232000867,
+   "low": 1.6915172019715774,
+   "high": 1.8614704898846346,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/string_bulk_append": {
+   "median": 2.411265129353802,
+   "low": 2.3673910485657874,
+   "high": 3.1675555489529015,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/string_scan_helper": {
+   "median": 2.5102885843050045,
+   "low": 2.326609459169471,
+   "high": 3.096706635312535,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs10_pgo/y_default/vec_scan_append_helper": {
+   "median": 1.5265019562711017,
+   "low": 1.4804766981443,
+   "high": 1.6661821928219678,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/integer_branch": {
+   "median": 1.7780242990838815,
+   "low": 1.7074750867834751,
+   "high": 1.785825514643028,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/recursive_fib": {
+   "median": 1.8741270484428245,
+   "low": 1.789448560719727,
+   "high": 2.0176808058058056,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/float_recurrence": {
+   "median": 0.9997071239736177,
+   "low": 0.979934111465332,
+   "high": 1.0030300061908148,
+   "y_faster": 2,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/indexed_memory": {
+   "median": 1.5141309978908613,
+   "low": 1.4908811887940476,
+   "high": 1.5428670441674766,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/unsigned_mix": {
+   "median": 1.001753320576873,
+   "low": 0.985090253445123,
+   "high": 1.0149000199204412,
+   "y_faster": 5,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/float_dot": {
+   "median": 1.0002450320408875,
+   "low": 0.9850475417924551,
+   "high": 1.0060143824185284,
+   "y_faster": 4,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/short_circuit": {
+   "median": 0.9983163491500503,
+   "low": 0.9845259702691747,
+   "high": 1.00566657480906,
+   "y_faster": 1,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/binary_search": {
+   "median": 1.0151600234273672,
+   "low": 1.0000264351449004,
+   "high": 1.021084901402577,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/string_scan": {
+   "median": 2.5109772352281468,
+   "low": 2.4450651722352306,
+   "high": 2.5596849710933323,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/vec_scan_append": {
+   "median": 1.4574399939153073,
+   "low": 1.3975154362164999,
+   "high": 1.5500243014864614,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/vec_dynamic_byte": {
+   "median": 1.3766923886702047,
+   "low": 1.3612070776080827,
+   "high": 1.3827051964166324,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/vec_dynamic_i64": {
+   "median": 1.6347636758778008,
+   "low": 1.6059326304120531,
+   "high": 1.6692310140430444,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/string_bulk_append": {
+   "median": 3.0136581062028043,
+   "low": 2.957621374227939,
+   "high": 3.044067620780725,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/string_scan_helper": {
+   "median": 2.430194854363303,
+   "low": 2.3316783172208644,
+   "high": 2.4504340018472544,
+   "y_faster": 7,
+   "pairs": 7
+  },
+  "cs8_old/y_pgo/vec_scan_append_helper": {
+   "median": 1.4569416006616505,
+   "low": 1.4277787466769203,
+   "high": 1.5003977630220897,
+   "y_faster": 7,
+   "pairs": 7
+  }
+ },
+ "final_tiers": {
+  "0_cs10_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "0_cs10_nopgo": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "0_cs11_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "0_cs8_old": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "1_cs10_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "1_cs10_nopgo": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "1_cs11_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "1_cs8_old": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "2_cs10_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "2_cs10_nopgo": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "2_cs11_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "2_cs8_old": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "3_cs10_nopgo": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "3_cs11_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "3_cs8_old": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "3_cs10_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "4_cs11_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "4_cs8_old": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "4_cs10_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "4_cs10_nopgo": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "5_cs8_old": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "5_cs10_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "5_cs10_nopgo": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "5_cs11_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "6_cs10_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "6_cs10_nopgo": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  },
+  "6_cs11_pgo": {
+   "IntegerBranch": "Tier1 with Dynamic PGO",
+   "RecursiveFib": "Tier1 with Dynamic PGO",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1 with Dynamic PGO",
+   "UnsignedMix": "Tier1 with Dynamic PGO",
+   "FloatDot": "Tier1 with Dynamic PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1 with Synthesized PGO",
+   "VecScanAppend": "Tier1 with Synthesized PGO",
+   "VecDynamicByte": "Tier1 with Synthesized PGO",
+   "VecDynamicI64": "Tier1 with Synthesized PGO",
+   "StringBulkAppend": "Tier1 with Synthesized PGO",
+   "StringScanHelper": "Tier1 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1 with Synthesized PGO"
+  },
+  "6_cs8_old": {
+   "IntegerBranch": "FullOpts",
+   "RecursiveFib": "FullOpts",
+   "FloatRecurrence": "FullOpts",
+   "IndexedMemory": "FullOpts",
+   "UnsignedMix": "FullOpts",
+   "FloatDot": "FullOpts",
+   "ShortCircuit": "FullOpts",
+   "BinarySearch": "FullOpts",
+   "StringScan": "FullOpts",
+   "VecScanAppend": "FullOpts",
+   "VecDynamicByte": "FullOpts",
+   "VecDynamicI64": "FullOpts",
+   "StringBulkAppend": "FullOpts",
+   "StringScanHelper": "FullOpts",
+   "VecScanAppendHelper": "FullOpts",
+   "StringScanStringBuilder": "FullOpts",
+   "StringBulkAppendStringBuilder": "FullOpts",
+   "StringScanHelperStringBuilder": "FullOpts"
+  }
+ }
+}

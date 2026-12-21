@@ -1,0 +1,31 @@
+Commands, run from the repository root. <dotnet> is the folder holding the three
+SDKs (raw/dotnet_sdks.txt), <scratch> a scratch folder. Every command ran under
+systemd-run --user --scope -q -p MemoryMax=... -p MemorySwapMax=0 (16G for the
+runs, 8G for the controls and builds, 4G for the checks).
+
+# Run 1 (18:25-18:45, harness scripts/csharp/Program.run1.cs) and run 2 (18:53-19:16):
+python3 tools/benchmark_cpu_jit_fair.py --output <scratch>/fair_runN \
+  --dotnet8 <dotnet>/sdk-8.0.428/dotnet --dotnet10 <dotnet>/sdk-10.0.405/dotnet \
+  --dotnet11 <dotnet>/sdk-11.0.101/dotnet --repeats 7 --warm-seconds 1.5 --rounds 11 --calls 32
+
+# Checks on the saved records (no timing):
+python3 scripts/controls/tamper_check.py <repo> raw/run2      > raw/controls/tamper_check.out
+python3 scripts/controls/order_check.py raw/run2             > raw/controls/order_check_run2.out
+python3 scripts/controls/order_check.py <a copy of run 2 with one JIT log line moved; see README>
+python3 scripts/controls/analyse.py raw/run2 raw/run1        > raw/controls/analysis.txt
+
+# Control runs (the short-warmup copy built from scripts/csharp/ with
+# scripts/controls/short_warmup_mutant.diff applied, by
+#   dotnet build -c Release -p:FairTfm=net10.0 -o <scratch>/controls/mutant_build/bin_net10.0):
+scripts/controls/run_controls.sh <repo> <scratch>/controls <dotnet>/sdk-10.0.405/dotnet
+
+# float_recurrence's code (scripts/float_ir_probe.rs as a temporary example):
+cargo build --release --example zz_tmp_float_ir_probe
+target/release/examples/zz_tmp_float_ir_probe <scratch>/float_ir > raw/float_ir/float_recurrence_ir.txt
+llc -O3 -mcpu=native <scratch>/float_ir/default.ll   # and pgo.ll; and default.ll with -disable-select-optimize=false
+
+# C#'s code for FloatRecurrence on .NET 10 (the run-2 build of the C# worker), with no game running:
+DOTNET_TieredCompilation=0 DOTNET_ReadyToRun=0 DOTNET_JitDisasm=FloatRecurrence DOTNET_JitStdOutFile=raw/float_ir/csharp_float_recurrence_net10_tiering_off.txt \
+  taskset -c 2,3 <dotnet>/sdk-10.0.405/dotnet <build>/bin_net10.0/CSharpFairBench.dll 0.01 1 32
+DOTNET_JitDisasm=FloatRecurrence DOTNET_JitStdOutFile=raw/float_ir/csharp_float_recurrence_net10_default.txt \
+  taskset -c 2,3 <dotnet>/sdk-10.0.405/dotnet <build>/bin_net10.0/CSharpFairBench.dll 1.5 1 32

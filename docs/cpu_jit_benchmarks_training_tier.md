@@ -1,5 +1,17 @@
 # CPU JIT training-tier results — 2026-10-08
 
+> **Note added 2026-12-21.** The C# figures in this report come from the old
+> harness (tools/benchmark_cpu_jit.py): .NET 8 with tiered compilation, and so
+> its dynamic PGO, turned off, and, where the report has string workloads, a
+> `StringBuilder` read one character at a time instead of one `ToString()`
+> scan. The `StringBuilder` reads cost C# 2.8-3.2x on those kernels; turning
+> tiering off changed little (-4% to +11% per kernel on .NET 10). The figures
+> are kept as measured. For Y against C# measured fairly in one session (C# on
+> .NET 8, 10 and 11, with its dynamic PGO), see
+> [the 2026-12-21 record](benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md):
+> with PGO on both sides Y is faster on 10 of 15 kernels and level on 5, and
+> the string ratios are 2.4-2.6x.
+
 **Explicit O1 training reduces median full preparation 2.83% and cold preparation 6.60%, with all nine warm and five cold pairs improving. Instrumented compilation falls about 20%.** Final execution remains O3.
 
 This comparison changes only the temporary instrumented IR tier from inherited O3 to explicit O1. Final profiled IR and machine-code optimization remain O3; per-pass verification and atomic counters remain enabled. All retained training outputs, exact profiles and saved final IR match between arms. The Rust option is explicit; **default training still inherits the requested IR level**.

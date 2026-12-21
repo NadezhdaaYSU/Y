@@ -1,0 +1,100 @@
+1. Paired C# / Y, run 2: median (lowest-highest pair, pairs Y won). Above 1: Y faster.
+
+| kernel | both PGO: cs10_pgo / y_pgo | neither: cs10_nopgo / y_default | each default: cs10_pgo / y_default | .NET 11: cs11_pgo / y_pgo |
+|---|---:|---:|---:|---:|
+| integer_branch | 1.75 (1.74-1.78, 7/7) | 1.77 (1.72-1.83, 7/7) | 1.75 (1.73-1.77, 7/7) | 1.75 (1.74-1.80, 7/7) |
+| recursive_fib | 1.88 (1.85-2.13, 7/7) | 1.86 (1.85-1.88, 7/7) | 1.86 (1.85-2.04, 7/7) | 1.87 (1.86-1.95, 7/7) |
+| float_recurrence | 1.00 (0.99-1.00, 5/7) | 0.53 (0.52-0.54, 0/7) | 0.52 (0.52-0.53, 0/7) | 1.00 (0.99-1.02, 3/7) |
+| indexed_memory | 1.18 (1.16-1.19, 7/7) | 1.18 (1.16-1.19, 7/7) | 1.17 (1.16-1.18, 7/7) | 1.18 (1.17-1.56, 7/7) |
+| unsigned_mix | 1.00 (1.00-1.00, 6/7) | 1.00 (0.98-1.03, 4/7) | 1.00 (0.98-1.00, 2/7) | 1.00 (1.00-1.02, 6/7) |
+| float_dot | 1.01 (1.00-1.02, 6/7) | 1.00 (1.00-1.02, 6/7) | 1.00 (1.00-1.02, 6/7) | 1.00 (1.00-1.01, 5/7) |
+| short_circuit | 1.00 (0.99-1.03, 3/7) | 0.99 (0.98-1.00, 2/7) | 1.00 (0.98-1.01, 2/7) | 0.99 (0.98-1.01, 3/7) |
+| binary_search | 0.99 (0.97-1.08, 3/7) | 0.99 (0.99-1.02, 3/7) | 0.97 (0.95-1.06, 2/7) | 0.99 (0.98-1.02, 3/7) |
+| string_scan | 2.45 (2.28-2.55, 7/7) | 2.42 (2.37-2.62, 7/7) | 2.52 (2.34-2.60, 7/7) | 2.45 (2.13-2.50, 7/7) |
+| vec_scan_append | 1.45 (1.35-1.47, 7/7) | 1.46 (1.45-1.48, 7/7) | 1.51 (1.42-1.54, 7/7) | 1.43 (1.36-1.52, 7/7) |
+| vec_dynamic_byte | 1.42 (1.39-1.69, 7/7) | 1.45 (1.43-1.45, 7/7) | 1.44 (1.39-1.72, 7/7) | 1.34 (1.30-1.44, 7/7) |
+| vec_dynamic_i64 | 1.68 (1.62-1.72, 7/7) | 1.72 (1.70-1.81, 7/7) | 1.77 (1.71-1.80, 7/7) | 1.65 (1.64-1.76, 7/7) |
+| string_bulk_append | 2.61 (2.58-3.46, 7/7) | 2.67 (2.62-2.74, 7/7) | 2.38 (2.35-3.19, 7/7) | 2.64 (2.48-3.40, 7/7) |
+| string_scan_helper | 2.38 (2.35-2.62, 7/7) | 2.43 (2.28-2.59, 7/7) | 2.31 (2.30-2.56, 7/7) | 2.48 (2.29-2.55, 7/7) |
+| vec_scan_append_helper | 1.46 (1.44-1.52, 7/7) | 1.49 (1.47-1.55, 7/7) | 1.46 (1.44-1.52, 7/7) | 1.41 (1.39-1.59, 7/7) |
+
+Counts (Y: every pair above 1.02; C#: every pair below 0.98; else tie):
+  cs10_pgo / y_pgo: Y 10, tie 5, C# 0
+  cs10_nopgo / y_default: Y 10, tie 4, C# 1  (C#: ['float_recurrence'])
+  cs10_pgo / y_default: Y 10, tie 4, C# 1  (C#: ['float_recurrence'])
+  cs11_pgo / y_pgo: Y 10, tie 5, C# 0
+  cs8_old / y_pgo: Y 10, tie 5, C# 0
+
+2. Published 2026-10-08 ratio against this record's paired ratio (cs10_pgo / y_pgo), and the C# StringBuilder rows.
+
+| kernel | published RyuJIT / Y | fair cs10_pgo / y_pgo | old C# settings today: cs8_old / y_pgo |
+|---|---:|---:|---:|
+| integer_branch | 1.85 | 1.75 | 1.73 |
+| recursive_fib | 2.48 | 1.88 | 1.87 |
+| float_recurrence | 1.01 | 1.00 | 1.00 |
+| indexed_memory | 1.57 | 1.18 | 1.53 |
+| unsigned_mix | 1.00 | 1.00 | 1.00 |
+| float_dot | 0.98 | 1.01 | 1.00 |
+| short_circuit | 1.10 | 1.00 | 1.00 |
+| binary_search | 0.96 | 0.99 | 0.99 |
+| string_scan | 9.21 | 2.45 | 2.36 |
+| vec_scan_append | 1.48 | 1.45 | 1.45 |
+| vec_dynamic_byte | 1.62 | 1.42 | 1.42 |
+| vec_dynamic_i64 | 2.73 | 1.68 | 1.64 |
+| string_bulk_append | 12.22 | 2.61 | 3.07 |
+| string_scan_helper | 9.71 | 2.38 | 2.40 |
+| vec_scan_append_helper | 1.54 | 1.46 | 1.44 |
+
+StringBuilder rows (C# only) divided by Y PGO's median of the matching kernel:
+  string_scan_stringbuilder: cs8_old 6.91x, cs10_pgo 6.85x, cs11_pgo 3.54x
+  string_bulk_append_stringbuilder: cs8_old 8.82x, cs10_pgo 8.25x, cs11_pgo 4.55x
+  string_scan_helper_stringbuilder: cs8_old 7.12x, cs10_pgo 6.96x, cs11_pgo 3.64x
+
+3. Y with a profile against Y without one (median ms, run 2):
+
+  integer_branch           default 0.5862  pgo 0.5841  default/pgo 1.004
+  recursive_fib            default 0.1561  pgo 0.1536  default/pgo 1.016
+  float_recurrence         default 2.0593  pgo 1.0814  default/pgo 1.904
+  indexed_memory           default 0.1065  pgo 0.1063  default/pgo 1.002
+  unsigned_mix             default 0.4500  pgo 0.4495  default/pgo 1.001
+  float_dot                default 0.0952  pgo 0.0949  default/pgo 1.003
+  short_circuit            default 1.7915  pgo 1.7896  default/pgo 1.001
+  binary_search            default 1.4596  pgo 1.4187  default/pgo 1.029
+  string_scan              default 0.0360  pgo 0.0368  default/pgo 0.978
+  vec_scan_append          default 0.0604  pgo 0.0632  default/pgo 0.955
+  vec_dynamic_byte         default 0.0625  pgo 0.0631  default/pgo 0.990
+  vec_dynamic_i64          default 0.0371  pgo 0.0391  default/pgo 0.950
+  string_bulk_append       default 0.0313  pgo 0.0288  default/pgo 1.087
+  string_scan_helper       default 0.0369  pgo 0.0359  default/pgo 1.028
+  vec_scan_append_helper   default 0.0603  pgo 0.0604  default/pgo 0.998
+
+4. Run 1 against run 2 (median of medians, ms; only arm/kernel cells valid in both runs):
+
+  82 cells; largest run1/run2 difference 1.072 at cs10_pgo/string_scan_helper
+  y_default  15 cells, run1/run2 from 0.997 to 1.015
+  y_pgo      15 cells, run1/run2 from 0.995 to 1.012
+  cs10_pgo   11 cells, run1/run2 from 0.958 to 1.072
+  cs10_nopgo 15 cells, run1/run2 from 0.961 to 1.056
+  cs11_pgo   11 cells, run1/run2 from 0.966 to 1.059
+  cs8_old    15 cells, run1/run2 from 0.973 to 1.071
+
+5. C# allocation and collections inside the timed rounds (run 2, cs10_pgo; per process: bytes per call, gen0/1/2 counts):
+
+  integer_branch                                1 B/call  collections over 7 processes gen0 0 gen1 0 gen2 0
+  recursive_fib                                 1 B/call  collections over 7 processes gen0 0 gen1 0 gen2 0
+  float_recurrence                              1 B/call  collections over 7 processes gen0 0 gen1 0 gen2 0
+  indexed_memory                                1 B/call  collections over 7 processes gen0 0 gen1 0 gen2 0
+  unsigned_mix                                  1 B/call  collections over 7 processes gen0 0 gen1 0 gen2 0
+  float_dot                                     1 B/call  collections over 7 processes gen0 0 gen1 0 gen2 0
+  short_circuit                                 1 B/call  collections over 7 processes gen0 0 gen1 0 gen2 0
+  binary_search                                 1 B/call  collections over 7 processes gen0 0 gen1 0 gen2 0
+  string_scan                               82041 B/call  collections over 7 processes gen0 12 gen1 2 gen2 0
+  vec_scan_append                           33113 B/call  collections over 7 processes gen0 7 gen1 1 gen2 0
+  vec_dynamic_byte                          33113 B/call  collections over 7 processes gen0 5 gen1 0 gen2 0
+  vec_dynamic_i64                          262457 B/call  collections over 7 processes gen0 119 gen1 100 gen2 99
+  string_bulk_append                        82249 B/call  collections over 7 processes gen0 13 gen1 2 gen2 0
+  string_scan_helper                        82041 B/call  collections over 7 processes gen0 12 gen1 0 gen2 0
+  vec_scan_append_helper                    33113 B/call  collections over 7 processes gen0 5 gen1 0 gen2 0
+  string_scan_stringbuilder                 49249 B/call  collections over 7 processes gen0 7 gen1 2 gen2 0
+  string_bulk_append_stringbuilder          49457 B/call  collections over 7 processes gen0 7 gen1 1 gen2 0
+  string_scan_helper_stringbuilder          49249 B/call  collections over 7 processes gen0 7 gen1 1 gen2 0

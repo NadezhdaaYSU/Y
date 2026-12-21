@@ -1,5 +1,17 @@
 # CPU JIT scalar-helper effect results — 2026-10-07
 
+> **Note added 2026-12-21.** The C# figures in this report come from the old
+> harness (tools/benchmark_cpu_jit.py): .NET 8 with tiered compilation, and so
+> its dynamic PGO, turned off, and, where the report has string workloads, a
+> `StringBuilder` read one character at a time instead of one `ToString()`
+> scan. The `StringBuilder` reads cost C# 2.8-3.2x on those kernels; turning
+> tiering off changed little (-4% to +11% per kernel on .NET 10). The figures
+> are kept as measured. For Y against C# measured fairly in one session (C# on
+> .NET 8, 10 and 11, with its dynamic PGO), see
+> [the 2026-12-21 record](benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md):
+> with PGO on both sides Y is faster on 10 of 15 kernels and level on 5, and
+> the string ratios are 2.4-2.6x.
+
 Preserving local runtime proofs across ordinary scalar helpers improves the complete helper String workload from **4.691276 to 0.036576 ms/call (128.26×)** and the helper Vec workload from **4.751707 to 0.061095 ms/call (77.78×)**. Both improve in all nine previous/next pairs. These are repeated, full-size results from the final verified sources; the earlier small smoke is not used as performance evidence.
 
 There is a preparation cost: small-input cold preparation increases from **306.054 to 342.875 ms (+12.03%)**. Nine of the thirteen existing workload medians also become slightly slower (0.02–0.99%); all losses and samples are retained below. The helper result restores the local runtime paths already available to direct code. It does not establish that helper calls inherently improve speed or that Y generally beats C#.

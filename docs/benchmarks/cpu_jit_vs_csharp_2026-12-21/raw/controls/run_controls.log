@@ -1,0 +1,71 @@
+short warmup, no quiet window: 2026-12-21T19:17:45+03:00
+2026-12-21T19:17:45+03:00 start games={'sober': False, 'steam': False}
+2026-12-21T19:17:51+03:00 references ready games={'sober': False, 'steam': False}
+2026-12-21T19:18:01+03:00 repeat 0 cs10_pgo ok 9.1 s, 18 dropped games={'sober': False, 'steam': False}
+2026-12-21T19:18:01+03:00 end games={'sober': False, 'steam': False}
+# Y CPU JIT against C#, each in its normal configuration
+
+Runtimes: {"cs10_pgo": ".NET 10.0.16"}
+Dropped C# samples: 18
+
+Median over processes of each process's median, ms per call:
+
+| kernel | cs10_pgo |
+|---|---:|
+| integer_branch |  |
+| recursive_fib |  |
+| float_recurrence |  |
+| indexed_memory |  |
+| unsigned_mix |  |
+| float_dot |  |
+| short_circuit |  |
+| binary_search |  |
+| string_scan |  |
+| vec_scan_append |  |
+| vec_dynamic_byte |  |
+| vec_dynamic_i64 |  |
+| string_bulk_append |  |
+| string_scan_helper |  |
+| vec_scan_append_helper |  |
+| string_scan_stringbuilder |  |
+| string_bulk_append_stringbuilder |  |
+| string_scan_helper_stringbuilder |  |
+
+Paired ratios C# / Y (above 1: Y faster), median [low, high], Y faster in k of n pairs:
+
+one CPU, real harness: 2026-12-21T19:18:01+03:00
+2026-12-21T19:18:01+03:00 start games={'sober': False, 'steam': False}
+2026-12-21T19:18:07+03:00 references ready games={'sober': False, 'steam': False}
+2026-12-21T19:18:39+03:00 repeat 0 cs10_pgo ok 31.3 s, 16 dropped games={'sober': False, 'steam': False}
+2026-12-21T19:18:39+03:00 end games={'sober': False, 'steam': False}
+# Y CPU JIT against C#, each in its normal configuration
+
+Runtimes: {"cs10_pgo": ".NET 10.0.16"}
+Dropped C# samples: 16
+
+Median over processes of each process's median, ms per call:
+
+| kernel | cs10_pgo |
+|---|---:|
+| integer_branch |  |
+| recursive_fib |  |
+| float_recurrence | 1.0801 |
+| indexed_memory |  |
+| unsigned_mix |  |
+| float_dot |  |
+| short_circuit | 1.7979 |
+| binary_search |  |
+| string_scan |  |
+| vec_scan_append |  |
+| vec_dynamic_byte |  |
+| vec_dynamic_i64 |  |
+| string_bulk_append |  |
+| string_scan_helper |  |
+| vec_scan_append_helper |  |
+| string_scan_stringbuilder |  |
+| string_bulk_append_stringbuilder |  |
+| string_scan_helper_stringbuilder |  |
+
+Paired ratios C# / Y (above 1: Y faster), median [low, high], Y faster in k of n pairs:
+
+end: 2026-12-21T19:18:39+03:00

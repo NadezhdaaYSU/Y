@@ -70,6 +70,10 @@ host functions through LLVM ORC on Linux x86-64. Run
 `cargo run --release --bin Y -- examples/cpu_jit.ysu --jit` or embed it from
 Rust/C. A [reproducible C# comparison](benchmarks/cpu_jit/README.md) checks
 integer branching, recursion, floating-point arithmetic, and indexed memory.
+Measured fairly on 2026-12-21, with PGO on both sides, Y is faster than C#
+on .NET 10 on 10 of 15 kernels and level on 5
+([CPU JIT against C#](#cpu-jit-against-c-measured-fairly-2026-12-21)); the
+older C# ratios further down, up to 12x, came from a C# setup that favoured Y.
 Checked dynamic calls, a Python `CPUJit` wrapper, and a bounded process-local
 compilation cache now make embedding easier. The expanded comparison also
 checks unsigned bit mixing, F64 dot reduction, short-circuit side effects, and
@@ -93,6 +97,49 @@ Rust callers can explicitly disable it while retaining mandatory module checks
 before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
+
+## CPU JIT against C#, measured fairly (2026-12-21)
+
+The earlier comparisons, from 2026-10-06 to 2026-10-08 (below), favoured Y in
+three ways:
+- C# ran on .NET 8 with tiered compilation, and so dynamic PGO, turned off,
+  while Y used a measured profile.
+- Each process was pinned to one CPU, on which default .NET cannot finish
+  tiering.
+- The three string kernels read a `StringBuilder` one character at a time,
+  which cost C# 2.8-3.2x on them.
+
+[The record](docs/benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md) runs Y
+and C# in one session on the same two CPUs of a Ryzen 9 9950X:
+- C# on .NET 8, 10 and 11, with and without its dynamic PGO;
+- Y without and with a profile;
+- 7 interleaved processes each.
+
+Every output is checked against independent references. A C# sample is
+dropped if anything was compiled while it was timed or its code was not yet
+full Tier1; the run dropped none. Paired C# / Y, median (pairs Y won), above
+1 favours Y:
+
+| Kernel | Both with PGO (.NET 10) | Neither with PGO | Published 2026-10-08 |
+| --- | ---: | ---: | ---: |
+| integer_branch | 1.75 (7/7) | 1.77 (7/7) | 1.85 |
+| recursive_fib | 1.88 (7/7) | 1.86 (7/7) | 2.48 |
+| float_recurrence | 1.00 (5/7) | **0.53** (0/7) | 1.01 |
+| indexed_memory | 1.18 (7/7) | 1.18 (7/7) | 1.57 |
+| unsigned_mix, float_dot, short_circuit, binary_search | 0.99-1.01 | 0.99-1.00 | 0.96-1.10 |
+| string_scan, string_bulk_append, string_scan_helper | 2.38-2.61 (7/7) | 2.42-2.67 (7/7) | 9.21-12.22 |
+| four Vec kernels | 1.42-1.68 (7/7) | 1.45-1.72 (7/7) | 1.48-2.73 |
+
+With PGO on both sides, Y is faster on 10 kernels and level on 5. Without
+a profile, Y loses float_recurrence 1.9x. LLVM turns its rarely-taken `if`
+into a select on the loop's dependency chain, while RyuJIT keeps a branch,
+and a profile keeps it a branch in Y too. Only warm, steady-state speed is
+compared; compile time is not.
+
+Today's run is also 1.0-1.3x faster on Y's side, and 1.0-1.75x faster on
+C#'s side with the old settings, than the published numbers on the same
+code. So no ratio here mixes days. The C# columns of the sections below
+are kept as measured and are superseded by this one.
 
 ## CPU JIT training-tier results (2026-10-08)
 
@@ -170,6 +217,8 @@ now retain the local String/Vec paths already available to their direct forms:
 | String allocation/append/scan/free | 4.691276 | 0.036576 | 0.264349 | 128.26x | 7.23x |
 | Vec allocation/append/scan/free | 4.751707 | 0.061095 | 0.092458 | 77.78x | 1.51x |
 
+*C# column superseded on 2026-12-21 (.NET 8 with tiering off, one CPU, `StringBuilder` reads): see [the fair comparison](#cpu-jit-against-c-measured-fairly-2026-12-21).*
+
 Both helper workloads improve in all nine previous/next pairs. Ratios divide
 per-engine medians. Small-input cold preparation rises 12.03%, from 306.054 to
 342.875 ms; nine existing workload medians regress by 0.02–0.99%. The report
@@ -199,6 +248,8 @@ workloads show:
 | Dynamic byte Vec | 0.35829 | 0.06336 | 0.09230 | 5.65x | 1.46x | 6/9 |
 | Dynamic I64 Vec | 0.32825 | 0.04001 | 0.11243 | 8.20x | 2.81x | 9/9 |
 | Bulk String append | 0.04666 | 0.02910 | 0.26557 | 1.60x | 9.13x | 9/9 |
+
+*C# column superseded on 2026-12-21 (.NET 8 with tiering off, one CPU, `StringBuilder` reads): see [the fair comparison](#cpu-jit-against-c-measured-fairly-2026-12-21).*
 
 Ratios divide median times. The byte-vector C# / Y ratio ranges from 0.60 to
 2.55 across paired samples, so its median advantage is inconsistent. All nine

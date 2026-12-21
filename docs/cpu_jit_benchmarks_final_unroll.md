@@ -1,5 +1,17 @@
 # CPU JIT final loop-unrolling tradeoff — 2026-10-08
 
+> **Note added 2026-12-21.** The C# figures in this report come from the old
+> harness (tools/benchmark_cpu_jit.py): .NET 8 with tiered compilation, and so
+> its dynamic PGO, turned off, and, where the report has string workloads, a
+> `StringBuilder` read one character at a time instead of one `ToString()`
+> scan. The `StringBuilder` reads cost C# 2.8-3.2x on those kernels; turning
+> tiering off changed little (-4% to +11% per kernel on .NET 10). The figures
+> are kept as measured. For Y against C# measured fairly in one session (C# on
+> .NET 8, 10 and 11, with its dynamic PGO), see
+> [the 2026-12-21 record](benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md):
+> with PGO on both sides Y is faster on 10 of 15 kernels and level on 5, and
+> the string ratios are 2.4-2.6x.
+
 **Disabling final loop unrolling reduces median warm full preparation 17.36% and changes cold preparation -45.26%. The native fifteen-workload bundle rises 1.60%.** This is an opt-in compilation-latency tradeoff; the production default remains true.
 
 This comparison changes only requested `JitOptions.final_loop_unrolling` from true to false. True leaves LLVM’s existing default tuning untouched; explicit false requests `LLVMPassBuilderOptionsSetLoopUnrolling(..., 0)` in ordinary/profile-use mode. Instrument mode retains inherited loop unrolling in both arms. Both arms use explicit training IR O1, final IR O3, native O3, VerifyEach enabled and eager compilation. Instrumented IR and reconstructed instrumented assembly match byte for byte; final IR and reconstructed final assembly change. Exact profiles, full returned training/results and checked memory contents match. Native optimization stays O3, while changed final IR produces changed code. No general execution-speed improvement is claimed.

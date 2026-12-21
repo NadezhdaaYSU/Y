@@ -1,0 +1,38 @@
+start 2026-12-21 18:07:27 +0300 sober: none, steam: none
+round 1 old net8.0 begin 18:07:27 sober: none, steam: none
+round 1 old net8.0 exit 0 18:07:56
+round 1 default net8.0 begin 18:07:56 sober: none, steam: none
+round 1 default net8.0 exit 0 18:08:24
+round 1 old net10.0 begin 18:08:24 sober: none, steam: none
+round 1 old net10.0 exit 0 18:08:52
+round 1 default net10.0 begin 18:08:52 sober: none, steam: none
+round 1 default net10.0 exit 0 18:09:21
+round 1 old net11.0 begin 18:09:21 sober: none, steam: none
+round 1 old net11.0 exit 0 18:09:49
+round 1 default net11.0 begin 18:09:49 sober: none, steam: none
+round 1 default net11.0 exit 0 18:10:17
+round 2 old net10.0 begin 18:10:17 sober: none, steam: none
+round 2 old net10.0 exit 0 18:10:45
+round 2 default net10.0 begin 18:10:45 sober: none, steam: none
+round 2 default net10.0 exit 0 18:11:14
+round 2 old net11.0 begin 18:11:14 sober: none, steam: none
+round 2 old net11.0 exit 0 18:11:42
+round 2 default net11.0 begin 18:11:42 sober: none, steam: none
+round 2 default net11.0 exit 0 18:12:10
+round 2 old net8.0 begin 18:12:10 sober: none, steam: none
+round 2 old net8.0 exit 0 18:12:38
+round 2 default net8.0 begin 18:12:38 sober: none, steam: none
+round 2 default net8.0 exit 0 18:13:07
+round 3 old net11.0 begin 18:13:07 sober: none, steam: none
+round 3 old net11.0 exit 0 18:13:35
+round 3 default net11.0 begin 18:13:35 sober: none, steam: none
+round 3 default net11.0 exit 0 18:14:03
+round 3 old net8.0 begin 18:14:03 sober: none, steam: none
+round 3 old net8.0 exit 0 18:14:31
+round 3 default net8.0 begin 18:14:31 sober: none, steam: none
+round 3 default net8.0 exit 0 18:15:00
+round 3 old net10.0 begin 18:15:00 sober: none, steam: none
+round 3 old net10.0 exit 0 18:15:28
+round 3 default net10.0 begin 18:15:28 sober: none, steam: none
+round 3 default net10.0 exit 0 18:15:56
+end 2026-12-21 18:15:56 +0300 sober: none, steam: none

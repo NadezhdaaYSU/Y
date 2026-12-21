@@ -1,0 +1,46 @@
+; Assembly listing for method Program:FloatRecurrence(long,double):double (FullOpts)
+; Emitting BLENDED_CODE for generic X64 + VEX + EVEX on Unix
+; FullOpts code
+; optimized code
+; rbp based frame
+; fully interruptible
+; No PGO data
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rbp
+       mov      rbp, rsp
+ 
+G_M000_IG02:                ;; offset=0x0004
+       test     rdi, rdi
+       jle      SHORT G_M000_IG07
+ 
+G_M000_IG03:                ;; offset=0x0009
+       vmovsd   xmm1, qword ptr [reloc @RWD00]
+       vmovsd   xmm2, qword ptr [reloc @RWD08]
+       vmovsd   xmm3, qword ptr [reloc @RWD16]
+       align    [0 bytes for IG04]
+ 
+G_M000_IG04:                ;; offset=0x0021
+       vmulsd   xmm0, xmm0, xmm1
+       vaddsd   xmm0, xmm0, xmm2
+       vucomisd xmm0, xmm3
+       jbe      SHORT G_M000_IG06
+ 
+G_M000_IG05:                ;; offset=0x002F
+       vsubsd   xmm0, xmm0, qword ptr [reloc @RWD24]
+ 
+G_M000_IG06:                ;; offset=0x0037
+       dec      rdi
+       jne      SHORT G_M000_IG04
+ 
+G_M000_IG07:                ;; offset=0x003C
+       pop      rbp
+       ret      
+ 
+RWD00  	dq	3FF000010C6F7A0Bh	;     1.000001
+RWD08  	dq	3E9421F5F40D8376h	;        3e-07
+RWD16  	dq	4000000000000000h	;            2
+RWD24  	dq	3FFFFF972474538Fh	;       1.9999
+
+; Total bytes of code 62
+

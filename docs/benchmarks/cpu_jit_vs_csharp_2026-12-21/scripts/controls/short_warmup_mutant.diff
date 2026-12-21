@@ -1,0 +1,11 @@
+--- benchmarks/cpu_jit/fair/Program.cs
++++ short-warmup copy/Program.cs
+@@ -60,7 +60,7 @@
+             int count = JitCount();
+             double now = warm.Elapsed.TotalSeconds;
+             if (count != lastCount) { lastCount = count; lastChange = now; }
+-            if (now >= warmSeconds && warmCalls >= 64 && now - lastChange >= 0.5) break;
++            if (now >= warmSeconds && warmCalls >= 64) break; // MUTANT: no quiet window
+             if (now >= 30) { capped = true; break; }
+         }
+         var roundMs = new double[rounds];

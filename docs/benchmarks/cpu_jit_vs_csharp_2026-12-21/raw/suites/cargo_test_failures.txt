@@ -1,0 +1,24 @@
+     Running tests/generated_files_are_ignored.rs (target/debug/deps/generated_files_are_ignored-42df755eef5374e1)
+
+running 2 tests
+test every_generated_path_is_ignored ... ok
+test no_tracked_file_is_ignored ... FAILED
+
+failures:
+
+---- no_tracked_file_is_ignored stdout ----
+
+thread 'no_tracked_file_is_ignored' (183143) panicked at tests/generated_files_are_ignored.rs:115:5:
+3 tracked file(s) match an ignore pattern:
+  solver/check/interval_prove_2026-12-20/raw/long_numbers/big.big.ycert
+  solver/check/interval_prove_2026-12-20/raw/long_numbers/c.ycert
+  solver/check/interval_prove_2026-12-20/raw/long_numbers/ok.ycert
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    no_tracked_file_is_ignored
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test generated_files_are_ignored`

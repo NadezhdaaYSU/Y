@@ -519,6 +519,46 @@ check hook availability and preserve session ownership.
 
 ## Compare with C#
 
+**Measured fairly on 2026-12-21.** The comparisons further down in this
+section, and the dated reports they link, favoured Y. Their C# ran on .NET 8
+with tiered compilation, and so dynamic PGO, turned off, while Y used a
+measured profile. Each process was pinned to one CPU, on which default .NET
+cannot finish tiering. And the three string kernels read a `StringBuilder`
+one character at a time instead of scanning its `ToString()` once, which
+cost C# 2.8-3.2x on them.
+
+[The fair record](benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md) runs Y
+and C# in one session on the same two CPUs. It runs C# on .NET 8, 10 and
+11, with and without its dynamic PGO, and every output is checked against
+independent references. A C# sample is dropped if anything was compiled
+while it was timed or its code was not yet full Tier1. Run 2 dropped none.
+
+With PGO on both sides (.NET 10), Y is faster on 10 of the 15 kernels and
+level on 5:
+
+| | C# / Y |
+| --- | ---: |
+| string kernels | 2.4-2.6x (the old reports said 7-12x) |
+| Vec kernels | 1.4-1.7x |
+| integer_branch | 1.75x |
+| recursive_fib | 1.88x |
+| indexed_memory | 1.18x |
+| float_recurrence, unsigned_mix, float_dot, short_circuit, binary_search | 0.99-1.01 |
+
+Without a profile on either side, Y loses float_recurrence: C# is 1.9x
+faster. LLVM turns the loop's rarely-taken `if` into a select on the loop's
+dependency chain; a profile keeps the branch. Only warm, steady-state speed
+is compared; compile time is not.
+
+```sh
+python3 tools/benchmark_cpu_jit_fair.py --output NEW_DIR \
+  --dotnet8 /path/to/sdk-8/dotnet --dotnet10 /path/to/sdk-10/dotnet \
+  --dotnet11 /path/to/sdk-11/dotnet --warm-seconds 1.5
+```
+
+The older harness and its results follow, kept as they were measured. Their
+C# figures are superseded by the record above.
+
 ```sh
 python3 tools/benchmark_cpu_jit.py --dotnet /path/to/dotnet
 python3 tools/benchmark_cpu_jit.py --dotnet /path/to/dotnet \
@@ -569,6 +609,8 @@ reflection counterpart. Native kernel comparisons with C# remain separate.
 The [copy results](cpu_jit_benchmarks_runtime_copies.md) show all three added
 workloads improving over callback lowering. On a Ryzen 9 9950X with LLVM 23.1.1
 and .NET 8.0.31, the nine-repeat results are:
+
+(The C# column is the old setup; the fair bulk-String ratio is 2.61x, not 9.13x.)
 
 | Workload | Next Y median ms/call | C# median ms/call | Previous Y / next Y | C# / next Y | Y wins vs C# |
 | --- | ---: | ---: | ---: | ---: | ---: |

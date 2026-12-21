@@ -1,0 +1,11 @@
+The three .NET SDKs, downloaded on 2026-12-21 from builds.dotnet.microsoft.com
+(the links in each channel's releases.json), each into a folder of its own.
+Each archive's SHA-512 was compared with the one releases.json gives, and matched.
+
+archive                                  bytes      runtime   SHA-512
+dotnet-sdk-8.0.428-linux-x64.tar.gz      217266728  8.0.34    33212bb99a2bf003973d41106c7e8fe94208a12958ff601d4a476be379403c85a7dc9183a6ec64dfb44ded7102965be09f35add1758e68e9251bae7891d7b7bf
+dotnet-sdk-10.0.405-linux-x64.tar.gz     243163691  10.0.16   04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5
+dotnet-sdk-11.0.101-linux-x64.tar.gz     211478232  11.0.1    295c0ef8402bc44557afca3ec502aae5cff0fd3b0311e3aa617b15b04d5346bec039012c109fc27f116ab4db2b96f3af0846d72b38dfc5fd7d1aa2c0fc2d6c06
+
+Support: .NET 8 (LTS) ended on 2026-11-10; .NET 10 is the current LTS;
+.NET 11 (STS) was released on 2026-11-10.

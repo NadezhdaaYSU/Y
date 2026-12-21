@@ -1,0 +1,321 @@
+; Assembly listing for method Program:FloatRecurrence(long,double):double (Instrumented Tier0)
+; Emitting BLENDED_CODE for generic X64 + VEX + EVEX on Unix
+; Instrumented Tier0 code
+; rbp based frame
+; fully interruptible
+; compiling with minopt
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rbp
+       sub      rsp, 80
+       lea      rbp, [rsp+0x50]
+       xor      eax, eax
+       mov      qword ptr [rbp-0x40], rax
+       mov      qword ptr [rbp-0x48], rax
+       mov      qword ptr [rbp-0x30], rdi
+       vmovsd   qword ptr [rbp-0x38], xmm0
+ 
+G_M000_IG02:                ;; offset=0x001D
+       mov      dword ptr [rbp-0x50], 0x3E8
+       vmovsd   xmm0, qword ptr [rbp-0x38]
+       vmovsd   qword ptr [rbp-0x40], xmm0
+       xor      eax, eax
+       mov      qword ptr [rbp-0x48], rax
+       jmp      SHORT G_M000_IG05
+ 
+G_M000_IG03:                ;; offset=0x0036
+       vmovsd   xmm0, qword ptr [rbp-0x40]
+       vmulsd   xmm0, xmm0, qword ptr [reloc @RWD00]
+       vaddsd   xmm0, xmm0, qword ptr [reloc @RWD08]
+       vmovsd   qword ptr [rbp-0x40], xmm0
+       vmovsd   xmm0, qword ptr [rbp-0x40]
+       vucomisd xmm0, qword ptr [reloc @RWD16]
+       jbe      SHORT G_M000_IG04
+       mov      rdi, 0x7FDF939BFC18
+       call     CORINFO_HELP_COUNTPROFILE32
+       vmovsd   xmm0, qword ptr [rbp-0x40]
+       vsubsd   xmm0, xmm0, qword ptr [reloc @RWD24]
+       vmovsd   qword ptr [rbp-0x40], xmm0
+ 
+G_M000_IG04:                ;; offset=0x0080
+       mov      rdi, 0x7FDF939BFC1C
+       call     CORINFO_HELP_COUNTPROFILE32
+       mov      rax, qword ptr [rbp-0x48]
+       inc      rax
+       mov      qword ptr [rbp-0x48], rax
+ 
+G_M000_IG05:                ;; offset=0x009A
+       mov      eax, dword ptr [rbp-0x50]
+       dec      eax
+       mov      dword ptr [rbp-0x50], eax
+       cmp      dword ptr [rbp-0x50], 0
+       jg       SHORT G_M000_IG07
+ 
+G_M000_IG06:                ;; offset=0x00A8
+       lea      rdi, [rbp-0x50]
+       mov      esi, 58
+       call     CORINFO_HELP_PATCHPOINT
+ 
+G_M000_IG07:                ;; offset=0x00B6
+       mov      rax, qword ptr [rbp-0x48]
+       cmp      rax, qword ptr [rbp-0x30]
+       jl       G_M000_IG03
+       mov      rdi, 0x7FDF939BFC20
+       call     CORINFO_HELP_COUNTPROFILE32
+       vmovsd   xmm0, qword ptr [rbp-0x40]
+ 
+G_M000_IG08:                ;; offset=0x00D8
+       add      rsp, 80
+       pop      rbp
+       ret      
+ 
+RWD00  	dq	3FF000010C6F7A0Bh	;     1.000001
+RWD08  	dq	3E9421F5F40D8376h	;        3e-07
+RWD16  	dq	4000000000000000h	;            2
+RWD24  	dq	3FFFFF972474538Fh	;       1.9999
+
+; Total bytes of code 222
+
+; Assembly listing for method Program:FloatRecurrence(long,double):double (Tier1-OSR)
+; Emitting BLENDED_CODE for generic X64 + VEX + EVEX on Unix
+; Tier1-OSR code
+; OSR variant for entry point 0x3a
+; optimized code
+; optimized using Synthesized PGO
+; rbp based frame
+; fully interruptible
+; with Synthesized PGO: fgCalledCount is 1
+
+G_M000_IG01:                ;; offset=0x0000
+       mov      rax, qword ptr [rbp]
+       push     rax
+       mov      rbp, rsp
+       mov      rax, qword ptr [rbp+0x30]
+       vmovsd   xmm0, qword ptr [rbp+0x20]
+       mov      rcx, qword ptr [rbp+0x18]
+ 
+G_M000_IG02:                ;; offset=0x0015
+       cmp      rcx, rax
+       jge      SHORT G_M000_IG04
+ 
+G_M000_IG03:                ;; offset=0x001A
+       vmovsd   xmm1, qword ptr [reloc @RWD00]
+       vmovsd   xmm2, qword ptr [reloc @RWD08]
+       vmovsd   xmm3, qword ptr [reloc @RWD16]
+       jmp      SHORT G_M000_IG08
+       align    [6 bytes for IG06]
+ 
+G_M000_IG04:                ;; offset=0x003A
+       add      rsp, 96
+       pop      rbp
+       ret      
+ 
+G_M000_IG05:                ;; offset=0x0040
+ 
+G_M000_IG06:                ;; offset=0x0040
+       vsubsd   xmm0, xmm0, qword ptr [reloc @RWD24]
+ 
+G_M000_IG07:                ;; offset=0x0048
+       inc      rcx
+       cmp      rcx, rax
+       jge      SHORT G_M000_IG04
+ 
+G_M000_IG08:                ;; offset=0x0050
+       vmulsd   xmm0, xmm0, xmm1
+       vaddsd   xmm0, xmm0, xmm2
+       vucomisd xmm0, xmm3
+       jbe      SHORT G_M000_IG07
+       jmp      SHORT G_M000_IG06
+ 
+RWD00  	dq	3FF000010C6F7A0Bh	;     1.000001
+RWD08  	dq	3E9421F5F40D8376h	;        3e-07
+RWD16  	dq	4000000000000000h	;            2
+RWD24  	dq	3FFFFF972474538Fh	;       1.9999
+
+; Total bytes of code 96
+
+; Assembly listing for method Program:FloatRecurrence(long,double):double (Instrumented Tier0)
+; Emitting BLENDED_CODE for generic X64 + VEX + EVEX on Unix
+; Instrumented Tier0 code
+; rbp based frame
+; fully interruptible
+; compiling with minopt
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rbp
+       sub      rsp, 80
+       lea      rbp, [rsp+0x50]
+       xor      eax, eax
+       mov      qword ptr [rbp-0x40], rax
+       mov      qword ptr [rbp-0x48], rax
+       mov      qword ptr [rbp-0x30], rdi
+       vmovsd   qword ptr [rbp-0x38], xmm0
+ 
+G_M000_IG02:                ;; offset=0x001D
+       mov      dword ptr [rbp-0x50], 0x3E8
+       vmovsd   xmm0, qword ptr [rbp-0x38]
+       vmovsd   qword ptr [rbp-0x40], xmm0
+       xor      eax, eax
+       mov      qword ptr [rbp-0x48], rax
+       jmp      SHORT G_M000_IG05
+ 
+G_M000_IG03:                ;; offset=0x0036
+       vmovsd   xmm0, qword ptr [rbp-0x40]
+       vmulsd   xmm0, xmm0, qword ptr [reloc @RWD00]
+       vaddsd   xmm0, xmm0, qword ptr [reloc @RWD08]
+       vmovsd   qword ptr [rbp-0x40], xmm0
+       vmovsd   xmm0, qword ptr [rbp-0x40]
+       vucomisd xmm0, qword ptr [reloc @RWD16]
+       jbe      SHORT G_M000_IG04
+       mov      rdi, 0x7FDF939BFC18
+       call     CORINFO_HELP_COUNTPROFILE32
+       vmovsd   xmm0, qword ptr [rbp-0x40]
+       vsubsd   xmm0, xmm0, qword ptr [reloc @RWD24]
+       vmovsd   qword ptr [rbp-0x40], xmm0
+ 
+G_M000_IG04:                ;; offset=0x0080
+       mov      rdi, 0x7FDF939BFC1C
+       call     CORINFO_HELP_COUNTPROFILE32
+       mov      rax, qword ptr [rbp-0x48]
+       inc      rax
+       mov      qword ptr [rbp-0x48], rax
+ 
+G_M000_IG05:                ;; offset=0x009A
+       mov      eax, dword ptr [rbp-0x50]
+       dec      eax
+       mov      dword ptr [rbp-0x50], eax
+       cmp      dword ptr [rbp-0x50], 0
+       jg       SHORT G_M000_IG07
+ 
+G_M000_IG06:                ;; offset=0x00A8
+       lea      rdi, [rbp-0x50]
+       mov      esi, 58
+       call     CORINFO_HELP_PATCHPOINT
+ 
+G_M000_IG07:                ;; offset=0x00B6
+       mov      rax, qword ptr [rbp-0x48]
+       cmp      rax, qword ptr [rbp-0x30]
+       jl       G_M000_IG03
+       mov      rdi, 0x7FDF939BFC20
+       call     CORINFO_HELP_COUNTPROFILE32
+       vmovsd   xmm0, qword ptr [rbp-0x40]
+ 
+G_M000_IG08:                ;; offset=0x00D8
+       add      rsp, 80
+       pop      rbp
+       ret      
+ 
+RWD00  	dq	3FF000010C6F7A0Bh	;     1.000001
+RWD08  	dq	3E9421F5F40D8376h	;        3e-07
+RWD16  	dq	4000000000000000h	;            2
+RWD24  	dq	3FFFFF972474538Fh	;       1.9999
+
+; Total bytes of code 222
+
+; Assembly listing for method Program:FloatRecurrence(long,double):double (Tier1-OSR)
+; Emitting BLENDED_CODE for generic X64 + VEX + EVEX on Unix
+; Tier1-OSR code
+; OSR variant for entry point 0x3a
+; optimized code
+; optimized using Synthesized PGO
+; rbp based frame
+; fully interruptible
+; with Synthesized PGO: fgCalledCount is 1
+
+G_M000_IG01:                ;; offset=0x0000
+       mov      rax, qword ptr [rbp]
+       push     rax
+       mov      rbp, rsp
+       mov      rax, qword ptr [rbp+0x30]
+       vmovsd   xmm0, qword ptr [rbp+0x20]
+       mov      rcx, qword ptr [rbp+0x18]
+ 
+G_M000_IG02:                ;; offset=0x0015
+       cmp      rcx, rax
+       jge      SHORT G_M000_IG04
+ 
+G_M000_IG03:                ;; offset=0x001A
+       vmovsd   xmm1, qword ptr [reloc @RWD00]
+       vmovsd   xmm2, qword ptr [reloc @RWD08]
+       vmovsd   xmm3, qword ptr [reloc @RWD16]
+       jmp      SHORT G_M000_IG08
+       align    [6 bytes for IG06]
+ 
+G_M000_IG04:                ;; offset=0x003A
+       add      rsp, 96
+       pop      rbp
+       ret      
+ 
+G_M000_IG05:                ;; offset=0x0040
+ 
+G_M000_IG06:                ;; offset=0x0040
+       vsubsd   xmm0, xmm0, qword ptr [reloc @RWD24]
+ 
+G_M000_IG07:                ;; offset=0x0048
+       inc      rcx
+       cmp      rcx, rax
+       jge      SHORT G_M000_IG04
+ 
+G_M000_IG08:                ;; offset=0x0050
+       vmulsd   xmm0, xmm0, xmm1
+       vaddsd   xmm0, xmm0, xmm2
+       vucomisd xmm0, xmm3
+       jbe      SHORT G_M000_IG07
+       jmp      SHORT G_M000_IG06
+ 
+RWD00  	dq	3FF000010C6F7A0Bh	;     1.000001
+RWD08  	dq	3E9421F5F40D8376h	;        3e-07
+RWD16  	dq	4000000000000000h	;            2
+RWD24  	dq	3FFFFF972474538Fh	;       1.9999
+
+; Total bytes of code 96
+
+; Assembly listing for method Program:FloatRecurrence(long,double):double (Tier1)
+; Emitting BLENDED_CODE for generic X64 + VEX + EVEX on Unix
+; Tier1 code
+; optimized code
+; optimized using Dynamic PGO
+; rbp based frame
+; fully interruptible
+; with Dynamic PGO: fgCalledCount is 100
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rbp
+       mov      rbp, rsp
+ 
+G_M000_IG02:                ;; offset=0x0004
+       test     rdi, rdi
+       jle      SHORT G_M000_IG07
+ 
+G_M000_IG03:                ;; offset=0x0009
+       vmovsd   xmm1, qword ptr [reloc @RWD00]
+       vmovsd   xmm2, qword ptr [reloc @RWD08]
+       vmovsd   xmm3, qword ptr [reloc @RWD16]
+       jmp      SHORT G_M000_IG06
+       align    [0 bytes for IG04]
+ 
+G_M000_IG04:                ;; offset=0x0023
+       vsubsd   xmm0, xmm0, qword ptr [reloc @RWD24]
+ 
+G_M000_IG05:                ;; offset=0x002B
+       dec      rdi
+       je       SHORT G_M000_IG07
+ 
+G_M000_IG06:                ;; offset=0x0030
+       vmulsd   xmm0, xmm0, xmm1
+       vaddsd   xmm0, xmm0, xmm2
+       vucomisd xmm0, xmm3
+       jbe      SHORT G_M000_IG05
+       jmp      SHORT G_M000_IG04
+ 
+G_M000_IG07:                ;; offset=0x0040
+       pop      rbp
+       ret      
+ 
+RWD00  	dq	3FF000010C6F7A0Bh	;     1.000001
+RWD08  	dq	3E9421F5F40D8376h	;        3e-07
+RWD16  	dq	4000000000000000h	;            2
+RWD24  	dq	3FFFFF972474538Fh	;       1.9999
+
+; Total bytes of code 66
+

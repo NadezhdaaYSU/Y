@@ -1,0 +1,176 @@
+{
+ "metadata": {
+  "arms": [
+   "cs10_pgo"
+  ],
+  "repeats": 1,
+  "warm_seconds": 1.2,
+  "rounds": 11,
+  "calls": 32,
+  "training": 12,
+  "cpus": "2",
+  "git_commit": "948f40901bf9d09dab5c26b1fd17a8780aca5865",
+  "git_tracked_changes": 1,
+  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+  "kernel": "7.3.6-2-cachyos",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "sdks": {
+   "dotnet10": "10.0.405"
+  },
+  "governors": {
+   "2": "powersave"
+  }
+ },
+ "runtimes": {
+  "cs10_pgo": ".NET 10.0.16"
+ },
+ "drops": [
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "integer_branch",
+   "reasons": [
+    "final code 'Tier1-OSR @0x31 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "recursive_fib",
+   "reasons": [
+    "final code 'Tier0', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "indexed_memory",
+   "reasons": [
+    "final code 'Tier1-OSR @0x3f with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "unsigned_mix",
+   "reasons": [
+    "final code 'Tier1-OSR @0x37 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "float_dot",
+   "reasons": [
+    "final code 'Tier1-OSR @0x33 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "binary_search",
+   "reasons": [
+    "8 JIT compiles while timed"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "string_scan",
+   "reasons": [
+    "final code 'Tier1-OSR @0x27 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "vec_scan_append",
+   "reasons": [
+    "final code 'Tier1-OSR @0x26 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "vec_dynamic_byte",
+   "reasons": [
+    "final code 'Tier1-OSR @0x35 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "vec_dynamic_i64",
+   "reasons": [
+    "final code 'Tier1-OSR @0x4f with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "string_bulk_append",
+   "reasons": [
+    "final code 'Tier1-OSR @0xc2 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "string_scan_helper",
+   "reasons": [
+    "final code 'Tier1-OSR @0x26 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "vec_scan_append_helper",
+   "reasons": [
+    "final code 'Tier1-OSR @0x25 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "string_scan_stringbuilder",
+   "reasons": [
+    "final code 'Tier1-OSR @0x27 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "string_bulk_append_stringbuilder",
+   "reasons": [
+    "final code 'Tier1-OSR @0xb6 with Synthesized PGO', not full Tier1"
+   ]
+  },
+  {
+   "process": "0_cs10_pgo",
+   "kernel": "string_scan_helper_stringbuilder",
+   "reasons": [
+    "final code 'Tier1-OSR @0x26 with Synthesized PGO', not full Tier1"
+   ]
+  }
+ ],
+ "table": {
+  "cs10_pgo/float_recurrence": {
+   "median_ms": 1.08011403125,
+   "min_ms": 1.07956028125,
+   "processes": 1
+  },
+  "cs10_pgo/short_circuit": {
+   "median_ms": 1.7979321874999998,
+   "min_ms": 1.793420625,
+   "processes": 1
+  }
+ },
+ "paired": {},
+ "final_tiers": {
+  "0_cs10_pgo": {
+   "IntegerBranch": "Tier1-OSR @0x31 with Synthesized PGO",
+   "RecursiveFib": "Tier0",
+   "FloatRecurrence": "Tier1 with Dynamic PGO",
+   "IndexedMemory": "Tier1-OSR @0x3f with Synthesized PGO",
+   "UnsignedMix": "Tier1-OSR @0x37 with Synthesized PGO",
+   "FloatDot": "Tier1-OSR @0x33 with Synthesized PGO",
+   "ShortCircuit": "Tier1 with Dynamic PGO",
+   "BinarySearch": "Tier1 with Synthesized PGO",
+   "StringScan": "Tier1-OSR @0x27 with Synthesized PGO",
+   "VecScanAppend": "Tier1-OSR @0x26 with Synthesized PGO",
+   "VecDynamicByte": "Tier1-OSR @0x35 with Synthesized PGO",
+   "VecDynamicI64": "Tier1-OSR @0x4f with Synthesized PGO",
+   "StringBulkAppend": "Tier1-OSR @0xc2 with Synthesized PGO",
+   "StringScanHelper": "Tier1-OSR @0x26 with Synthesized PGO",
+   "VecScanAppendHelper": "Tier1-OSR @0x25 with Synthesized PGO",
+   "StringScanStringBuilder": "Tier1-OSR @0x27 with Synthesized PGO",
+   "StringBulkAppendStringBuilder": "Tier1-OSR @0xb6 with Synthesized PGO",
+   "StringScanHelperStringBuilder": "Tier1-OSR @0x26 with Synthesized PGO"
+  }
+ }
+}

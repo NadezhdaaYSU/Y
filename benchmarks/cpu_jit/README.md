@@ -1,5 +1,47 @@
 # CPU JIT comparison with C#
 
+## The fair comparison (2026-12-21)
+
+Use this one to compare Y with C#. The older harness described further down
+ran C# on .NET 8 with tiered compilation, and so dynamic PGO, turned off. It
+pinned each process to one CPU, on which default .NET cannot finish tiering.
+And its string kernels read a `StringBuilder` one character at a time,
+which cost C# 2.8-3.2x on them. Together these favoured Y.
+
+```sh
+python3 tools/benchmark_cpu_jit_fair.py --output NEW_DIR \
+  --dotnet8 /path/to/sdk-8/dotnet --dotnet10 /path/to/sdk-10/dotnet \
+  --dotnet11 /path/to/sdk-11/dotnet --warm-seconds 1.5
+```
+
+What the fair runner does:
+- **Workers.** It builds the Y worker (`examples/cpu_jit_fair_bench.rs`) and
+  the C# worker (`fair/`, from a copy, so no `obj/` lands here).
+- **Arms.** Y without and with a measured profile; C# on .NET 10 and 11 by
+  default (tiered, dynamic PGO); C# on .NET 10 and 8 with the old setting.
+- **Processes.** Each arm runs in its own process on CPUs 2 and 3 (`--cpus`).
+  There are 7 repeats, with the order rotated each repeat.
+- **Timing.** Each kernel is warmed for at least 64 calls and 1.2 s by
+  default. The record used `--warm-seconds 1.5`: in an early test with 1.2 s
+  and a 0.25 s quiet window, binary_search moved up a tier after its warmup.
+  C# also waits until nothing has been JIT-compiled for 0.5 s. Then 11 rounds
+  of 32 calls are timed.
+- **Checks.** Every output is checked against the Python references of
+  `tools/benchmark_cpu_jit.py`.
+- **Drops.** A C# sample is dropped if anything was compiled while it was
+  timed, its warmup hit 30 s, or (tiered) the JIT log does not show its final
+  code as full Tier1.
+- **Output.** It writes `summary.md` and `summary.json`, with paired C# / Y
+  ratios.
+
+[The record](../../docs/benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md)
+has the results, two runs, the checks that the guards can fail, and why Y
+loses float_recurrence without a profile. Its short version: with PGO on
+both sides, Y is faster on 10 of 15 kernels and level on 5. The string
+kernels are 2.4-2.6x, not 7-12x.
+
+## The older harness
+
 These benchmarks compare equivalent algorithms on one machine. Controlled
 optimized Y runs use measured branch profiles (PGO); C# uses .NET 8 with tiering
 and dynamic PGO disabled. Runtime workloads include allocation, growth, scans

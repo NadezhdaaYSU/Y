@@ -1,5 +1,17 @@
 # CPU JIT atomic profile-edge results — 2026-10-08
 
+> **Note added 2026-12-21.** The C# figures in this report come from the old
+> harness (tools/benchmark_cpu_jit.py): .NET 8 with tiered compilation, and so
+> its dynamic PGO, turned off, and, where the report has string workloads, a
+> `StringBuilder` read one character at a time instead of one `ToString()`
+> scan. The `StringBuilder` reads cost C# 2.8-3.2x on those kernels; turning
+> tiering off changed little (-4% to +11% per kernel on .NET 10). The figures
+> are kept as measured. For Y against C# measured fairly in one session (C# on
+> .NET 8, 10 and 11, with its dynamic PGO), see
+> [the 2026-12-21 record](benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md):
+> with PGO on both sides Y is faster on 10 of 15 kernels and level on 5, and
+> the string ratios are 2.4-2.6x.
+
 **Fixed-address atomic edge counters reduce median full preparation 0.74%; cold preparation falls 2.35%. Full-size training execution rises 0.32%.** Final execution remains O3.
 
 This comparison changes only the requested `JitOptions.profile_edge_counters` flag from false to true. Both arms use explicit O1 training IR, final IR/native O3, per-pass verification and eager compilation. Eligible branches use fixed-address atomic increments on the selected edge; PHI-successor branches retain the preceding selected-address form. Every retained profile and output stream matches, and saved final IR and reconstructed final assembly are byte-identical. The new Rust option defaults to false; existing C/Python compilation policy is unchanged.

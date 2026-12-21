@@ -1,0 +1,8 @@
+After the suites, with the .gitignore exception for solver/check/interval_prove_2026-12-20/raw/long_numbers/*.ycert added
+and no other file changed, in the same worktree, 2026-12-21 20:10:21 +0300, Y_REQUIRE_LEAN=1 Y_REQUIRE_GAPPA=1:
+$ git ls-files -c -i --exclude-standard | wc -l
+0
+$ cargo test --test generated_files_are_ignored
+test every_generated_path_is_ignored ... ok
+test no_tracked_file_is_ignored ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

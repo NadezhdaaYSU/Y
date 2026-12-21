@@ -1,5 +1,17 @@
 # CPU JIT outer loop-unrolling tradeoff — 2026-10-08
 
+> **Note added 2026-12-21.** The C# figures in this report come from the old
+> harness (tools/benchmark_cpu_jit.py): .NET 8 with tiered compilation, and so
+> its dynamic PGO, turned off, and, where the report has string workloads, a
+> `StringBuilder` read one character at a time instead of one `ToString()`
+> scan. The `StringBuilder` reads cost C# 2.8-3.2x on those kernels; turning
+> tiering off changed little (-4% to +11% per kernel on .NET 10). The figures
+> are kept as measured. For Y against C# measured fairly in one session (C# on
+> .NET 8, 10 and 11, with its dynamic PGO), see
+> [the 2026-12-21 record](benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md):
+> with PGO on both sides Y is faster on 10 of 15 kernels and level on 5, and
+> the string ratios are 2.4-2.6x.
+
 **Suppressing eligible outer-loop unrolling reduces median warm full preparation 15.32% and changes cold preparation -36.02%. The median per-process sum of fifteen native workload costs falls 2.65% (5/9 pair gains); the sum of separate workload medians changes +0.085413%.** This is an opt-in compilation-latency tradeoff; both production unrolling defaults remain true.
 
 This comparison changes only requested `JitOptions.final_unroll_outer_loops` from true to false. Both arms retain global `final_loop_unrolling=true`. Explicit outer false adds `llvm.loop.unroll.disable` to eligible original natural loops containing a strictly nested natural loop in the same function. Innermost loops retain default tuning. The selector skips an entire chosen loop when existing `llvm.loop` metadata on any selected latch or ambiguous/unsupported latches prevent a shared valid LoopID. Instrument mode ignores this policy in both arms. Both arms use explicit training IR O1, final IR O3, native O3, VerifyEach and eager compilation. Instrumented IR and reconstructed instrumented assembly match byte for byte. Saved whole-module final IR and reconstructed assembly artifacts differ; only the eight eligible source kernels change function bodies. Exact profiles, returned training/results and checked memory contents match. Native optimization stays O3 while changed final IR produces changed code. These are measured policy tradeoffs, not a general execution-speed claim.

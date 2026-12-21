@@ -1,0 +1,14 @@
+untouched: 42 of 42 records pass with no drops
+refused  Y integer_branch output + 1: 0_y_default/integer_branch/0: got -67154819281345, expected -67154819281346
+refused  C# recursive_fib last output + 1: 0_cs10_pgo/recursive_fib/31: got 121394, expected 121393
+refused  C# StringBuilder row output + 1 (checked against its ToString twin's reference): 0_cs10_pgo/string_scan_stringbuilder/0: got 51972097, expected 51972096
+refused  Y float_recurrence output times (1 + 1e-11): 0_y_pgo/float_recurrence/0: got 1.8746243752572722, expected 1.8746243752385259
+refused  C# float_dot output times (1 - 1e-11): 0_cs11_pgo/float_dot/0: got 32778.85047021512, expected 32778.85047054291
+refused  Y indexed_memory memory hash changed: 0_y_pgo: memory contents differ from the Python reference
+refused  C# short_circuit counters changed: 0_cs8_old: short-circuit side effects differ from the Python reference
+refused  Y one kernel missing: 0_y_default: kernel set ['binary_search', 'float_dot', 'float_recurrence', 'indexed_memory', 'integer_branch', 'recursive_fib', 'short_circuit', 'string_bulk_append', 'string_scan', 'string_scan_helper', 'unsigned_mix', 'vec_dynamic_byte', 'vec_dynamic_i64', 'vec_scan_append']
+refused  C# one output missing: 0_cs10_nopgo/binary_search: 31 outputs
+dropped  C# 1 JIT compile while timed: unsigned_mix: 1 JIT compiles while timed
+dropped  C# warmup capped: float_dot: warmup hit the 30 s cap
+dropped  C# tiered: last JIT log line for IntegerBranch made Tier1-OSR: integer_branch: final code 'Tier1-OSR @0x31 with Synthesized PGO', not full Tier1
+0 break(s) got through

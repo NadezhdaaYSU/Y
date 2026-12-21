@@ -1,5 +1,15 @@
 # Y versus RyuJIT — every existing matched CPU workload
 
+> **Superseded on 2026-12-21.** RyuJIT here ran with tiering and dynamic PGO
+> off, each process on one CPU, and its three string kernels read a
+> `StringBuilder` one character at a time. Measured fairly in one session
+> ([the record](benchmarks/cpu_jit_vs_csharp_2026-12-21/README.md)), with PGO
+> on both sides and C# on .NET 10, Y is faster on 10 of 15 kernels and level
+> on 5: the string kernels 2.4-2.6x (not 9.2-12.2x), vec_dynamic_i64 1.7x
+> (not 2.7x), recursive_fib 1.9x, integer_branch 1.75x, indexed_memory 1.18x.
+> Without a profile on either side, Y loses float_recurrence 1.9x. The tables
+> below are kept as measured; do not mix them with numbers from another day.
+
 This comparison covers all **15 existing matched CPU JIT workloads**. The original, expanded, runtime and copies suites are subsets of the helpers suite; rows are counted once.
 
 These are reanalysed sealed measurements from 2026-10-08T18:08:22.299912+00:00, not a new timed run. AMD Ryzen 9 9950X 16-Core Processor; logical CPU0; LLVM23.1.1; .NET8.0.31 x64 RyuJIT. Nine rotating warm triples, five cold triples, 32 timed calls, 12 standard warmups and 12 Y training calls. Host frequency/activity remain uncontrolled.

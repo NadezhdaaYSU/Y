@@ -1,0 +1,19 @@
+runtime .NET 8.0.34
+tiered default pgo default r2r default
+integer_branch min_ms 1.021597 median_ms 1.029135 warm_calls 1443 jit_during_timing 1 check -1.2045690362890262E+17
+recursive_fib min_ms 0.290745 median_ms 0.292342 warm_calls 5028 jit_during_timing 0 check 528364420
+float_recurrence min_ms 1.079921 median_ms 1.080634 warm_calls 1383 jit_during_timing 0 check 3265.665921639352
+indexed_memory min_ms 0.168750 median_ms 0.169350 warm_calls 8828 jit_during_timing 0 check 78851004170240
+unsigned_mix min_ms 0.449491 median_ms 0.449881 warm_calls 3325 jit_during_timing 0 check 3.6243314573118697E+22
+float_dot min_ms 0.095372 median_ms 0.095641 warm_calls 15562 jit_during_timing 0 check 521657647.9073529
+short_circuit min_ms 1.771255 median_ms 1.773114 warm_calls 842 jit_during_timing 0 check -1.2010014911018416E+17
+binary_search min_ms 1.445499 median_ms 1.449016 warm_calls 1033 jit_during_timing 0 check 302242329263
+string_scan min_ms 0.255737 median_ms 0.257438 warm_calls 5689 jit_during_timing 0 check 356665168896
+string_scan_tostring min_ms 0.085564 median_ms 0.086663 warm_calls 16545 jit_during_timing 0 check 997624252416
+vec_scan_append min_ms 0.086740 median_ms 0.088240 warm_calls 16468 jit_during_timing 0 check 993073625088
+vec_dynamic_byte min_ms 0.087465 median_ms 0.087805 warm_calls 16335 jit_during_timing 0 check 985508260864
+vec_dynamic_i64 min_ms 0.062156 median_ms 0.062679 warm_calls 23059 jit_during_timing 0 check 1.3212369562783424E+23
+string_bulk_append min_ms 0.238684 median_ms 0.242607 warm_calls 6215 jit_during_timing 0 check 387838224384
+string_bulk_append_tostring min_ms 0.072323 median_ms 0.073193 warm_calls 20252 jit_during_timing 0 check 1216825826304
+string_scan_helper min_ms 0.262368 median_ms 0.265265 warm_calls 5612 jit_during_timing 0 check 352114541568
+vec_scan_append_helper min_ms 0.086414 median_ms 0.086748 warm_calls 16386 jit_during_timing 0 check 988232318976
