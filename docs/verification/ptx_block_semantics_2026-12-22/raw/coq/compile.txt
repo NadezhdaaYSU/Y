@@ -1,0 +1,33 @@
+== PtxSubset.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+1.185 s
+== PtxBlock.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+1.102 s
+== Int8GemmPtx.v
+Closed under the global context
+Closed under the global context
+1.773 s
+== Int8GemmPtxRuns.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+51.748 s

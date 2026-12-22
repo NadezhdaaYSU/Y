@@ -1,0 +1,4 @@
+FOUND refusal load_after_store: accepted, not "a global byte is read after a thread wrote it"
+FOUND refusal load_after_add: accepted, not "a global byte is read after a thread wrote it"
+FOUND refusal copy_after_store: accepted, not "a global byte is read after a thread wrote it"
+hunt ended

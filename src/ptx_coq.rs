@@ -17,12 +17,12 @@
 use std::fmt::Write as _;
 
 /// A Coq string literal: Coq escapes `"` by doubling it and nothing else.
-fn coq_string(s: &str) -> String {
+pub(crate) fn coq_string(s: &str) -> String {
     format!("\"{}\"", s.replace('"', "\"\""))
 }
 
 /// A decimal number with no sign and no leading zero.
-fn number(s: &str, what: &str) -> Result<u64, String> {
+pub(crate) fn number(s: &str, what: &str) -> Result<u64, String> {
     let ok = !s.is_empty()
         && s.bytes().all(|b| b.is_ascii_digit())
         && (s == "0" || !s.starts_with('0'))
@@ -33,7 +33,7 @@ fn number(s: &str, what: &str) -> Result<u64, String> {
     s.parse::<u64>().map_err(|e| format!("{what} `{s}`: {e}"))
 }
 
-fn ident(s: &str) -> bool {
+pub(crate) fn ident(s: &str) -> bool {
     let mut it = s.bytes();
     match it.next() {
         Some(c) if c.is_ascii_alphabetic() || c == b'_' => {}
@@ -42,14 +42,14 @@ fn ident(s: &str) -> bool {
     it.all(|c| c.is_ascii_alphanumeric() || c == b'_')
 }
 
-fn label_name(s: &str) -> bool {
+pub(crate) fn label_name(s: &str) -> bool {
     s.len() > 1
         && s.starts_with('$')
         && s[1..].bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
 }
 
 /// `%r<n>`, `%rd<n>` or `%p<n>`: the class must be the one asked for.
-fn reg(s: &str, class: &str) -> Result<u64, String> {
+pub(crate) fn reg(s: &str, class: &str) -> Result<u64, String> {
     let rest = match class {
         "rd" => s.strip_prefix("%rd"),
         "r" => s.strip_prefix("%r").filter(|r| !r.starts_with('d')),
@@ -117,7 +117,7 @@ fn cmp(c: &str) -> Result<&'static str, String> {
     })
 }
 
-fn arity(m: &str, ops: &[&str], n: usize) -> Result<(), String> {
+pub(crate) fn arity(m: &str, ops: &[&str], n: usize) -> Result<(), String> {
     if ops.len() == n {
         Ok(())
     } else {
@@ -245,14 +245,14 @@ fn body_line(text: &str) -> Result<String, String> {
     Ok(format!("Ins {guard} {}", instruction(rest)?))
 }
 
-struct Cursor<'a> {
-    lines: Vec<&'a str>,
-    i: usize,
+pub(crate) struct Cursor<'a> {
+    pub(crate) lines: Vec<&'a str>,
+    pub(crate) i: usize,
 }
 
 impl<'a> Cursor<'a> {
     /// The next line and its 1-based number.
-    fn next(&mut self, what: &str) -> Result<(usize, &'a str), String> {
+    pub(crate) fn next(&mut self, what: &str) -> Result<(usize, &'a str), String> {
         let l = self
             .lines
             .get(self.i)
@@ -263,8 +263,13 @@ impl<'a> Cursor<'a> {
     }
 }
 
-/// The whole kernel as a `PtxSubset.kernel` term.
-pub fn kernel_term(ptx: &str) -> Result<String, String> {
+/// A line's refusal, with its 1-based number.
+pub(crate) fn fail(n: usize, msg: String) -> String {
+    format!("line {n}: {msg}")
+}
+
+/// The text's lines, if it is plain ASCII ending in a line feed.
+pub(crate) fn text_lines(ptx: &str) -> Result<Cursor<'_>, String> {
     if let Some(b) = ptx.bytes().find(|&b| !(b == b'\n' || (32..127).contains(&b))) {
         return Err(format!(
             "byte {b:#04x} is not printable ASCII or a line feed; the subset's text is plain ASCII"
@@ -273,9 +278,12 @@ pub fn kernel_term(ptx: &str) -> Result<String, String> {
     let body = ptx
         .strip_suffix('\n')
         .ok_or("the text does not end in a line feed")?;
-    let mut cur = Cursor { lines: body.split('\n').collect(), i: 0 };
-    let fail = |n: usize, msg: String| format!("line {n}: {msg}");
+    Ok(Cursor { lines: body.split('\n').collect(), i: 0 })
+}
 
+/// `.version`, `.target`, `.address_size` and the blank line after them:
+/// `(major, minor, target, address size)`.
+pub(crate) fn read_head<'a>(cur: &mut Cursor<'a>) -> Result<(u64, u64, &'a str, u64), String> {
     let (_, l) = cur.next(".version")?;
     let v = l.strip_prefix(".version ").ok_or_else(|| fail(1, "expected `.version X.Y`".into()))?;
     let (maj, min) = v.split_once('.').ok_or_else(|| fail(1, "expected `.version X.Y`".into()))?;
@@ -294,15 +302,23 @@ pub fn kernel_term(ptx: &str) -> Result<String, String> {
     if cur.next("a blank line")?.1 != "" {
         return Err(fail(4, "expected a blank line".into()));
     }
-    let (_, l) = cur.next(".entry")?;
+    Ok((maj, min, target, asz))
+}
+
+/// `.visible .entry NAME(`
+pub(crate) fn read_entry(n: usize, l: &str) -> Result<&str, String> {
     let name = l
         .strip_prefix(".visible .entry ")
         .and_then(|r| r.strip_suffix('('))
-        .ok_or_else(|| fail(5, "expected `.visible .entry NAME(`".into()))?;
+        .ok_or_else(|| fail(n, "expected `.visible .entry NAME(`".into()))?;
     if !ident(name) {
-        return Err(fail(5, format!("kernel name `{name}` is not an identifier")));
+        return Err(fail(n, format!("kernel name `{name}` is not an identifier")));
     }
+    Ok(name)
+}
 
+/// The parameters up to `)`, as `(PU64 | PB32, name)`.
+pub(crate) fn read_params(cur: &mut Cursor) -> Result<Vec<(&'static str, String)>, String> {
     let mut params = Vec::new();
     loop {
         let (n, l) = cur.next("`)`")?;
@@ -333,7 +349,11 @@ pub fn kernel_term(ptx: &str) -> Result<String, String> {
             return Err(fail(*n, "a comma where the printer writes none, or none where it writes one".into()));
         }
     }
+    Ok(params.into_iter().map(|(ty, p, _, _)| (ty, p)).collect())
+}
 
+/// The comments and the optional `.maxnreg` up to `{`.
+pub(crate) fn read_notes(cur: &mut Cursor) -> Result<(Vec<String>, Option<u64>), String> {
     let mut notes = Vec::new();
     let mut maxnreg = None;
     loop {
@@ -354,7 +374,11 @@ pub fn kernel_term(ptx: &str) -> Result<String, String> {
             return Err(fail(n, format!("expected a comment, `.maxnreg` or `{{`, found `{l}`")));
         }
     }
+    Ok((notes, maxnreg))
+}
 
+/// The register declarations up to the blank line, as `PtxSubset.decl` terms.
+pub(crate) fn read_decls(cur: &mut Cursor) -> Result<Vec<String>, String> {
     let mut decls = Vec::new();
     loop {
         let (n, l) = cur.next("the blank line before the body")?;
@@ -378,6 +402,18 @@ pub fn kernel_term(ptx: &str) -> Result<String, String> {
         };
         decls.push(format!("{c} {}", number(count, "register count")?));
     }
+    Ok(decls)
+}
+
+/// The whole kernel as a `PtxSubset.kernel` term.
+pub fn kernel_term(ptx: &str) -> Result<String, String> {
+    let mut cur = text_lines(ptx)?;
+    let (maj, min, target, asz) = read_head(&mut cur)?;
+    let (n, l) = cur.next(".entry")?;
+    let name = read_entry(n, l)?;
+    let params = read_params(&mut cur)?;
+    let (notes, maxnreg) = read_notes(&mut cur)?;
+    let decls = read_decls(&mut cur)?;
 
     let mut body_terms = Vec::new();
     loop {
@@ -402,7 +438,7 @@ pub fn kernel_term(ptx: &str) -> Result<String, String> {
     let _ = writeln!(t, "  k_address_size := {asz}%nat;");
     let _ = writeln!(t, "  k_name := {};", coq_string(name));
     let ps: Vec<String> =
-        params.iter().map(|(ty, p, _, _)| format!("({ty}, {})", coq_string(p))).collect();
+        params.iter().map(|(ty, p)| format!("({ty}, {})", coq_string(p))).collect();
     let _ = writeln!(t, "  k_params := [{}];", ps.join("; "));
     let ns: Vec<String> = notes.iter().map(|c| format!("    {}", coq_string(c))).collect();
     if ns.is_empty() {
@@ -430,18 +466,23 @@ pub fn kernel_term(ptx: &str) -> Result<String, String> {
 /// `<def>_is_well_formed`, `<def>_prints_back`); `doc` is the file's opening
 /// comment, written by the caller.
 pub fn proof_file(def: &str, ptx: &str, doc: &str) -> Result<String, String> {
+    file_about(def, ptx, doc, &kernel_term(ptx)?, "PtxSubset")
+}
+
+/// [`proof_file`] for a term of the syntax in `<syntax>.v`, which defines
+/// `kernel`, `wf_kernel` and `print_kernel`.
+pub(crate) fn file_about(def: &str, ptx: &str, doc: &str, term: &str, syntax: &str) -> Result<String, String> {
     if !ident(def) {
         return Err(format!("`{def}` is not a Coq identifier"));
     }
     if doc.contains("*)") {
         return Err("the opening comment may not contain `*)`".into());
     }
-    let term = kernel_term(ptx)?;
     let mut f = String::new();
     let _ = writeln!(f, "(** {doc} *)");
     let _ = writeln!(f);
     let _ = writeln!(f, "From Stdlib Require Import ZArith List String.");
-    let _ = writeln!(f, "Require Import PtxSubset.");
+    let _ = writeln!(f, "Require Import {syntax}.");
     let _ = writeln!(f, "Import ListNotations.");
     let _ = writeln!(f, "Local Open Scope string_scope.");
     let _ = writeln!(f);

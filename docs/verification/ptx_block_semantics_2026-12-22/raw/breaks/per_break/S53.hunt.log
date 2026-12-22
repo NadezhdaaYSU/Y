@@ -1,0 +1,7 @@
+FOUND refusal no_barrier: refused with "a copy writes a shared byte another thread wrote since the last barrier", not "a shared byte is read that another thread wrote"
+FOUND refusal one_slot_in_turn: refused with "two copies in flight write one shared byte", not "a copy writes a shared byte another thread wrote"
+FOUND refusal copy_over_a_reader: refused with "a copy writes a shared byte another thread wrote since the last barrier", not "a copy writes a shared byte another thread read"
+FOUND refusal copy_over_many_readers: refused with "a copy writes a shared byte another thread wrote since the last barrier", not "a copy writes a shared byte another thread read"
+FOUND refusal row_unaligned: refused with "a copy writes a shared byte another thread wrote since the last barrier", not "an ldmatrix row that is not aligned to 16 bytes"
+FOUND case ldmatrix: Coq refuses it: a copy writes a shared byte another thread wrote since the last barrier
+hunt ended

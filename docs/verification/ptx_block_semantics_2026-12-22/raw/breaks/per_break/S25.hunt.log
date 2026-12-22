@@ -1,0 +1,2 @@
+FOUND case special_registers: Coq refuses it: two threads store to one global byte
+hunt ended

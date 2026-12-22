@@ -1,0 +1,3 @@
+FOUND refusal lanes_at_two_lines: accepted, not "the block did not end"
+FOUND case and_rr: Coq's answer is not the GPU's
+hunt ended

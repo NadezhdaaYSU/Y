@@ -1,0 +1,5 @@
+FOUND refusal read_in_flight: accepted, not "a shared byte is read before its copy was waited for"
+FOUND refusal read_open_group: accepted, not "a shared byte is read before its copy was waited for"
+FOUND refusal read_newest_group: accepted, not "a shared byte is read before its copy was waited for"
+FOUND refusal barrier_without_wait: accepted, not "a shared byte is read before its copy was waited for"
+hunt ended

@@ -1,0 +1,104 @@
+id	kind	break	result	detail	the file's own lemmas
+S1	sem	32-bit results wrap at 2^31	CAUGHT	0 refusals, 1 case; case add_rr: Coq's answer is not the GPU's	lemmas still prove
+S2	sem	64-bit sums wrap at 2^63	CAUGHT	0 refusals, 1 case; case setp64_lt_4294967295: Coq's answer is not the GPU's	lemmas still prove
+S3	sem	sub with its operands swapped	CAUGHT	0 refusals, 1 case; case sub_rr: Coq's answer is not the GPU's	lemmas still prove
+S4	sem	mul.hi rounds up	CAUGHT	0 refusals, 1 case; case mul_hi_rr: Coq's answer is not the GPU's	lemmas still prove
+S5	sem	div rounds up	CAUGHT	0 refusals, 1 case; case div_rr: Coq's answer is not the GPU's	lemmas still prove
+S6	sem	rem gives the quotient	CAUGHT	0 refusals, 1 case; case rem_rr: Coq's answer is not the GPU's	lemmas still prove
+S7	sem	min of the signed readings	CAUGHT	0 refusals, 1 case; case min_rr: Coq's answer is not the GPU's	lemmas still prove
+S8	sem	and is or	CAUGHT	1 refusals, 1 case; refusal lanes_at_two_lines: accepted, not "the block did not end" | case and_rr: Coq's answer is not the GPU's	lemmas still prove
+S9	sem	xor is or	CAUGHT	0 refusals, 1 case; case xor_rr: Coq's answer is not the GPU's	lemmas still prove
+S10	sem	shl takes the amount mod 32 (as x86 does)	CAUGHT	0 refusals, 1 case; case shl_rr: Coq's answer is not the GPU's	lemmas still prove
+S11	sem	shr takes the amount mod 32	CAUGHT	0 refusals, 1 case; case shr_rr: Coq's answer is not the GPU's	lemmas still prove
+S12	sem	shr copies the sign bit	CAUGHT	0 refusals, 1 case; case shr_rr: Coq's answer is not the GPU's	lemmas still prove
+S13	sem	setp lt is le	CAUGHT	0 refusals, 1 case; case setp_lt_rr: Coq's answer is not the GPU's	lemmas still prove
+S14	sem	setp ge is gt	CAUGHT	0 refusals, 1 case; case setp_ge_rr: Coq's answer is not the GPU's	lemmas still prove
+S15	sem	setp .u32 compares the signed readings	CAUGHT	0 refusals, 1 case; case setp_lt_rr: Coq's answer is not the GPU's	lemmas still prove
+S16	sem	setp .u64 looks at the low 32 bits	CAUGHT	0 refusals, 1 case; case setp64_lt_4294967295: Coq's answer is not the GPU's	lemmas still prove
+S17	sem	selp with its operands swapped	CAUGHT	0 refusals, 1 case; case div_rr: Coq refuses it: a division by 0	lemmas still prove
+S18	sem	mad.lo drops the addend	CAUGHT	0 refusals, 1 case; case add_rr: Coq refuses it: two threads store to one global byte	lemmas still prove
+S19	sem	mul.wide keeps 32 bits	CAUGHT	0 refusals, 1 case; case setp64_lt_4294967295: Coq's answer is not the GPU's	lemmas still prove
+S20	sem	cvt.u64.u32 sign-extends	CAUGHT	0 refusals, 1 case; case add_s64: Coq's answer is not the GPU's	lemmas still prove
+S21	sem	and.pred is or	CAUGHT	0 refusals, 1 case; case and_pred: Coq's answer is not the GPU's	lemmas still prove
+S22	sem	@!%p acts as @%p	CAUGHT	0 refusals, 1 case; case setp_eq_rr: Coq's answer is not the GPU's	lemmas still prove
+S23	sem	%tid.x counts across the whole block	CAUGHT	0 refusals, 1 case; case block_shape: Coq refuses it: an atomic add to global memory that is not there	lemmas still prove
+S24	sem	%ctaid.x and %ctaid.y exchanged	CAUGHT	0 refusals, 1 case; case add_rr: Coq refuses it: two threads store to one global byte	lemmas still prove
+S25	sem	blocks counted z before y	CAUGHT	0 refusals, 1 case; case special_registers: Coq refuses it: two threads store to one global byte	lemmas still prove
+S26	sem	%nctaid.z reads 1	CAUGHT	0 refusals, 1 case; case special_registers: Coq's answer is not the GPU's	lemmas still prove
+S27	sem	%ntid.y and %ntid.z exchanged	CAUGHT	0 refusals, 1 case; case block_shape: Coq's answer is not the GPU's	lemmas still prove
+S28	sem	arguments matched from the last parameter	CAUGHT	20 refusals, 1 case; refusal read_in_flight: refused with "a load from global memory that is not there", not "a shared byte is read before its copy was waited for" | refusal read_open_group: refused with "a load from global memory that is not there", not "a shared byte is read before its copy was waited for" | case add_rr: Coq's answer is not the GPU's	lemmas still prove
+S29	sem	memory is big-endian	CAUGHT	0 refusals, 1 case; case add_rr: Coq's answer is not the GPU's	lemmas still prove
+S30	sem	the signed reading of byte 128 is 128	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S31	sem	a copy of size 0 copies its bytes	CAUGHT	0 refusals, 1 case; case copy_sizes: Coq's answer is not the GPU's	lemmas still prove
+S32	sem	a copy ignores its global offset	CAUGHT	1 refusals, 1 case; refusal copy_global_unaligned: accepted, not "a copy that is not aligned to 16 bytes" | case ldmatrix_offset: Coq's answer is not the GPU's	lemmas still prove
+S33	sem	a copy ignores its shared offset	CAUGHT	2 refusals, 1 case; refusal shared_outside: accepted, not "an address outside shared memory" | refusal copy_shared_unaligned: accepted, not "a copy that is not aligned to 16 bytes" | case ldmatrix_offset: Coq refuses it: a shared byte is read before it is written	lemmas still prove
+S34	sem	ldmatrix ignores its offset	CAUGHT	1 refusals, 1 case; refusal row_unaligned: accepted, not "an ldmatrix row that is not aligned to 16 bytes" | case ldmatrix_offset: Coq refuses it: a shared byte is read before it is written	lemmas still prove
+S35	sem	ldmatrix: a register gets elements of row [l mod 4]	CAUGHT	0 refusals, 1 case; case ldmatrix: Coq's answer is not the GPU's	lemmas still prove
+S36	sem	ldmatrix: registers 1 and 2 exchanged	CAUGHT	0 refusals, 1 case; case ldmatrix: Coq's answer is not the GPU's	lemmas still prove
+S37	sem	ldmatrix writes its registers backwards	CAUGHT	0 refusals, 1 case; case ldmatrix: Coq's answer is not the GPU's	lemmas still prove
+S38	sem	mma: A's row halves exchanged (registers 1 and 2)	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S39	sem	mma: A's lanes counted the other way	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S40	sem	mma: B's two registers exchanged	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S41	sem	mma: B's lanes counted the other way	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S42	sem	mma: B's bytes read as unsigned	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S43	sem	mma: the output's rows and columns exchanged within a register pair	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S44	sem	mma forgets the accumulator	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S45	sem	mma saturates at 2^31 - 1	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S46	sem	mma saturates at -2^31	CAUGHT	0 refusals, 1 case; case mma: Coq's answer is not the GPU's	lemmas still prove
+S47	sem	an atomic add forgets what was there	CAUGHT	0 refusals, 1 case; case block_shape: Coq's answer is not the GPU's	lemmas still prove
+S48	sem	an atomic add starts from the memory of the launch every time	CAUGHT	0 refusals, 1 case; case block_shape: Coq's answer is not the GPU's	lemmas still prove
+S49	sem	what atomic adds left is not in the final memory	CAUGHT	0 refusals, 1 case; case block_shape: Coq's answer is not the GPU's	lemmas still prove
+S50	sem	st.global.v2 stores its registers in the other order	CAUGHT	0 refusals, 1 case; case add_rr: Coq's answer is not the GPU's	lemmas still prove
+S51	sem	st.global.v2 ignores its offset	CAUGHT	0 refusals, 1 case; case add_rr: Coq's answer is not the GPU's	lemmas still prove
+S52	sem	a warp is lanes 32 w + 1 on	CAUGHT	3 refusals, 1 case; refusal copy_over_a_reader: refused with "a warp with fewer than 32 threads", not "a copy writes a shared byte another thread read" | refusal copy_over_many_readers: refused with "a warp with fewer than 32 threads", not "a copy writes a shared byte another thread read" | case ldmatrix: Coq refuses it: a warp with fewer than 32 threads	coqc refuses: File "./PtxBlock.v", line 1170, characters 92-95: Error: In environment k : kernel
+S53	sem	a copy lands one row further on	CAUGHT	5 refusals, 1 case; refusal no_barrier: refused with "a copy writes a shared byte another thread wrote since the last barrier", not "a shared byte is read that another thread wrote" | refusal one_slot_in_turn: refused with "two copies in flight write one shared byte", not "a copy writes a shared byte another thread wrote" | case ldmatrix: Coq refuses it: a copy writes a shared byte another thread 	lemmas still prove
+S54	sem	a branch lands on the line after its label (no answer changes)	missed	hunt: 115 cases agree	lemmas still prove
+R1	rule	a byte in flight may be read (as 0)	CAUGHT	4 refusals, 0 case; refusal read_in_flight: accepted, not "a shared byte is read before its copy was waited for" | refusal read_open_group: accepted, not "a shared byte is read before its copy was waited for" | refusal barrier_without_wait: accepted, not "a shared byte is read before its copy was waited for"	lemmas still prove
+R2	rule	a byte never written may be read (as 0)	CAUGHT	1 refusals, 0 case; refusal read_unwritten: accepted, not "a shared byte is read before it is written"	lemmas still prove
+R3	rule	a byte another thread wrote may be read before a barrier	CAUGHT	1 refusals, 0 case; refusal no_barrier: accepted, not "a shared byte is read that another thread wrote"	lemmas still prove
+R4	rule	two copies in flight may share a byte	CAUGHT	2 refusals, 0 case; refusal one_slot_for_all: accepted, not "two copies in flight write one shared byte" | refusal own_slot_twice: accepted, not "two copies in flight write one shared byte"	lemmas still prove
+R5	rule	a copy may cover what another thread wrote	CAUGHT	1 refusals, 0 case; refusal one_slot_in_turn: accepted, not "a copy writes a shared byte another thread wrote"	lemmas still prove
+R6	rule	a copy may cover what another thread read	CAUGHT	2 refusals, 0 case; refusal copy_over_a_reader: accepted, not "a copy writes a shared byte another thread read" | refusal copy_over_many_readers: accepted, not "a copy writes a shared byte another thread read"	lemmas still prove
+R7	rule	a barrier does not clear the marks	CAUGHT	2 refusals, 0 case; refusal copy_over_a_reader: refused with "a shared byte is read that another thread wrote since the last barrier", not "a copy writes a shared byte another thread read" | refusal copy_over_many_readers: refused with "a shared byte is read that another thread wrote since the last barrier", not "a copy writes a shared byte another thread read"	lemmas still prove
+R8	rule	a barrier also ends copies in flight	CAUGHT	1 refusals, 0 case; refusal barrier_without_wait: refused with "a shared byte is read before it is written", not "a shared byte is read before its copy was waited for"	lemmas still prove
+R9	rule	wait_group covers the open group	CAUGHT	2 refusals, 0 case; refusal read_open_group: accepted, not "a shared byte is read before its copy was waited for" | refusal read_newest_group: accepted, not "a shared byte is read before its copy was waited for"	lemmas still prove
+R10	rule	wait_group n leaves n + 1 groups	CAUGHT	0 refusals, 1 case; case copy_groups: Coq refuses it: two copies in flight write one shared byte	lemmas still prove
+R11	rule	commit_group closes nothing	CAUGHT	0 refusals, 1 case; case copy_groups: Coq refuses it: two copies in flight write one shared byte	lemmas still prove
+R12	rule	shared memory ends one row late	CAUGHT	1 refusals, 0 case; refusal shared_too_small: accepted, not "an address outside shared memory"	lemmas still prove
+R13	rule	a load may follow another thread's store	CAUGHT	3 refusals, 0 case; refusal load_after_store: accepted, not "a global byte is read after a thread wrote it" | refusal load_after_add: accepted, not "a global byte is read after a thread wrote it" | refusal copy_after_store: accepted, not "a global byte is read after a thread wrote it"	lemmas still prove
+R14	rule	two threads may store to one byte	CAUGHT	2 refusals, 0 case; refusal two_stores: accepted, not "two threads store to one global byte" | refusal two_blocks_store: accepted, not "two threads store to one global byte"	lemmas still prove
+R15	rule	only the thread number is compared, not the block	CAUGHT	1 refusals, 0 case; refusal two_blocks_store: accepted, not "two threads store to one global byte"	lemmas still prove
+R16	rule	a store may follow a load	CAUGHT	1 refusals, 0 case; refusal store_after_load: accepted, not "a store to a global byte that was read"	lemmas still prove
+R17	rule	a store may follow an atomic add	CAUGHT	1 refusals, 0 case; refusal store_after_add: accepted, not "a store to a global byte an atomic add changed"	lemmas still prove
+R18	rule	an atomic add may follow a load	CAUGHT	1 refusals, 0 case; refusal add_after_load: accepted, not "an atomic add to a global byte that was read"	lemmas still prove
+R19	rule	an atomic add may follow a store	CAUGHT	1 refusals, 0 case; refusal add_after_store: accepted, not "an atomic add to a global byte that was stored"	lemmas still prove
+R20	rule	a load from nowhere gives 0	CAUGHT	1 refusals, 0 case; refusal load_gone: accepted, not "a load from global memory that is not there"	lemmas still prove
+R21	rule	a store to nowhere is ignored	CAUGHT	1 refusals, 0 case; refusal store_gone: accepted, not "a store to global memory that is not there"	lemmas still prove
+R22	rule	an atomic add to nowhere finds 0	CAUGHT	1 refusals, 0 case; refusal add_gone: accepted, not "an atomic add to global memory that is not there"	lemmas still prove
+R23	rule	a division by 0 gives 2^32 - 1	CAUGHT	1 refusals, 0 case; refusal div_0: accepted, not "a division by 0"	lemmas still prove
+R24	rule	alignment is never checked	CAUGHT	7 refusals, 0 case; refusal copy_shared_unaligned: refused with "an address outside shared memory", not "a copy that is not aligned to 16 bytes" | refusal copy_global_unaligned: accepted, not "a copy that is not aligned to 16 bytes" | refusal add_unaligned: accepted, not "an atomic add that is not aligned"	lemmas still prove
+R25	rule	a copy may have any size (as 16)	CAUGHT	1 refusals, 0 case; refusal copy_of_8: accepted, not "a copy of a size other than 0 or 16"	lemmas still prove
+R26	rule	trap does nothing	CAUGHT	1 refusals, 0 case; refusal trap: accepted, not "trap"	lemmas still prove
+R27	rule	32-bit registers start at 0	CAUGHT	2 refusals, 0 case; refusal unset_r: accepted, not "a register is read before it is set" | refusal unset_in_a_warp: accepted, not "a register is read before it is set"	lemmas still prove
+R28	rule	a short warp may run mma	CAUGHT	1 refusals, 0 case; refusal short_warp: accepted, not "a warp with fewer than 32 threads"	lemmas still prove
+R29	rule	threads that ended do not hold up the others	CAUGHT	2 refusals, 0 case; refusal one_thread_ends: accepted, not "the block did not end" | refusal one_lane_ends: accepted, not "the block did not end"	lemmas still prove
+R30	rule	lanes at different lines may run a warp instruction together	CAUGHT	2 refusals, 0 case; refusal lanes_at_two_lines: accepted, not "the block did not end" | refusal warps_at_two_barriers: accepted, not "the block did not end"	lemmas still prove
+R31	rule	a launch with too few arguments may start	CAUGHT	1 refusals, 0 case; refusal one_argument: refused with "a parameter the launch did not give", not "the kernel or its launch is not well formed"	lemmas still prove
+R32	rule	a grid of no blocks may start	CAUGHT	1 refusals, 0 case; refusal no_blocks: accepted, not "the kernel or its launch is not well formed"	lemmas still prove
+R33	rule	a guard may stand before a warp-wide instruction	CAUGHT	2 refusals, 0 case; refusal guarded_warp_op: accepted, not "the kernel or its launch is not well formed" | refusal guarded_barrier: refused with "the block did not end (out of rounds, or stuck)", not "the kernel or its launch is not well formed"	lemmas still prove
+C1	coq	the text changes one byte (mma's accumulator register), the term does not	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89	
+C2	coq	a reader that drops a barrier	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 749, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89	
+C3	coq	a reader that drops a commit	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 749, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89	
+C4	coq	a reader that reads wait_group 2 as wait_all	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89	
+C5	coq	a reader that misreads a guard: the first @%p as @!%p	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89	
+C6	coq	a reader that misreads an operation: shr as shl	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89	
+C7	coq	a reader that swaps a kernel's first two parameters	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89	
+C8	coq	the printer writes st.global.v2.s32 as .u32	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89	
+C9	coq	the printer writes shr as shl	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89	
+C10	coq	a branch to a label that is not there (term and text)	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 747, characters 19-30: Error: Unable to unify "true" with "false".	
+C11	coq	one register too few declared (term and text)	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 747, characters 19-30: Error: Unable to unify "true" with "false".	
+C12	coq	a 32-bit address size (term and text)	CAUGHT	Int8GemmPtx.v: File "./Int8GemmPtx.v", line 747, characters 19-30: Error: Unable to unify "true" with "false".	
+P1	print	the printer drops the guard's !	CAUGHT	case setp_eq_rr: Coq's answer is not the GPU's	
+P2	print	the printer writes min as max	CAUGHT	case min_rr: Coq's answer is not the GPU's	
+P3	print	the printer writes rem as div	CAUGHT	case rem_rr: Coq's answer is not the GPU's	
+P4	print	the printer writes mul.hi as mul.lo	CAUGHT	case mul_hi_rr: Coq's answer is not the GPU's	

@@ -1,0 +1,7 @@
+start Sal 22 Ara 2026 20:56:39 +03 sober: running, steam: none
+release build exit 0 Sal 22 Ara 2026 20:56:56 +03 sober: running, steam: none
+root exit 101 Sal 22 Ara 2026 21:28:31 +03 sober: none, steam: none
+y-gpu exit 0 Sal 22 Ara 2026 21:28:36 +03 sober: none, steam: none
+python/tests exit 0 Sal 22 Ara 2026 21:42:11 +03 sober: none, steam: none
+python/y_lang/tests exit 0 Sal 22 Ara 2026 21:43:23 +03 sober: none, steam: none
+end Sal 22 Ara 2026 21:43:23 +03 sober: none, steam: none

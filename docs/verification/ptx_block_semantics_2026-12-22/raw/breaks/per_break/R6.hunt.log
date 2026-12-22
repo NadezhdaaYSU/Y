@@ -1,0 +1,3 @@
+FOUND refusal copy_over_a_reader: accepted, not "a copy writes a shared byte another thread read"
+FOUND refusal copy_over_many_readers: accepted, not "a copy writes a shared byte another thread read"
+hunt ended

@@ -1,0 +1,3 @@
+FOUND refusal one_slot_for_all: accepted, not "two copies in flight write one shared byte"
+FOUND refusal own_slot_twice: accepted, not "two copies in flight write one shared byte"
+hunt ended

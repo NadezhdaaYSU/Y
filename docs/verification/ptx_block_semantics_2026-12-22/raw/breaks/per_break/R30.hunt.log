@@ -1,0 +1,3 @@
+FOUND refusal lanes_at_two_lines: accepted, not "the block did not end"
+FOUND refusal warps_at_two_barriers: accepted, not "the block did not end"
+hunt ended

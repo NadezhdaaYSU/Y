@@ -1,0 +1,54 @@
+2026-12-22 21:43:41
+test the_attention_kernel_is_proved_and_not_validated ... ok
+test the_proof_and_the_validator_cover_the_same_kernel ... ok
+test the_tval_doc_credits_no_kernel_with_a_proof_it_does_not_have ... ok
+test the_tval_doc_states_the_right_number_of_proofs_for_a_kernel ... ok
+test the_emitted_accumulator_is_the_wrapping_int64_the_proof_models ... ok
+test the_emitted_loads_are_the_operand_domains_the_proof_states ... ok
+test the_emitted_indices_are_thirty_two_bit_and_the_bound_is_unsigned ... ok
+test device::the_index_ceiling_is_one_iteration_wide_on_the_device ... ok
+test device::the_accumulator_ceiling_is_one_iteration_wide_on_the_device ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.49s
+test the_string_coq_prints_back_to_is_the_emitted_file ... ok
+test the_committed_coq_term_is_what_the_compiler_writes_today ... ok
+test the_reader_refuses_what_the_subset_cannot_say ... ok
+test coq_prints_back_every_shape_and_tile_the_reader_takes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.69s
+test fp8_refuses_below_ada_and_still_works_on_it ... ok
+test the_gate_actually_rejects_an_unportable_kernel ... ok
+test an_architecture_specific_target_does_not_travel ... ok
+test the_coprocessor_module_assembles_at_every_supported_target ... ok
+test no_source_file_hardcodes_a_target_above_the_floor ... ok
+test no_source_file_hardcodes_a_ptx_version_above_the_floor ... ok
+test the_llvm_backend_works_from_a_foreign_directory ... ok
+test the_drift_probe_loads_on_every_supported_card ... ok
+test exact_attention_loads_on_every_supported_card ... ok
+test every_shipped_kernel_loads_on_every_supported_card ... ok
+test only_the_kernel_that_needs_a_newer_isa_declares_one ... ok
+test the_coprocessor_backend_declares_the_same_floor_as_the_ptx_backend ... ok
+test no_kernel_declares_an_architecture_specific_target ... ok
+test the_emitter_declares_the_real_driver_floor ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.80s
+test every_source_file_is_either_a_module_or_a_binary ... ok
+test every_lexed_directive_is_matched_by_the_parser ... ok
+test the_readme_layout_names_only_files_that_exist ... ok
+test an_unknown_directive_is_still_refused_with_a_line_number ... ok
+test the_ypm_docs_name_the_right_binary_and_the_right_manifest ... ok
+test every_documented_y_command_over_a_repo_fixture_succeeds ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test assumption_command_count_ignores_comments_and_handles_coq_whitespace ... ok
+test proof_content_controls_ignore_comments_and_require_whole_names ... ok
+test every_proof_has_a_content_control ... ok
+test only_the_capstone_states_a_global_negative ... ok
+test nothing_in_any_proof_is_admitted ... ok
+test every_path_a_proof_or_a_gate_cites_exists ... ok
+test each_proof_still_proves_the_thing_it_exists_for ... ok
+test every_coq_proof_still_checks_and_rests_on_no_axioms ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 180.21s
+test the_block_semantics_agrees_with_the_gpu_and_the_check_can_fail ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.85s
+2026-12-22 21:47:17
+== python/tests/test_proof_inventory.py
+Ran 4 tests in 0.072s
+
+OK

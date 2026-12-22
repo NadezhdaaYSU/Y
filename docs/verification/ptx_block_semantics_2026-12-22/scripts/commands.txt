@@ -1,0 +1,27 @@
+# From the repository root.  Every job ran under a memory cap:
+#   systemd-run --user --scope -q -p MemoryMax=<cap> -p MemorySwapMax=0 <command>
+
+# 1. The generated Coq file (proofs/Int8GemmPtx.v), from the PTX the compiler
+#    writes with the pinned sm_89 profile, and its gates:
+Y_REWRITE_PTX_COQ=1 cargo test --test ptx_coq_int8_gemm    # writes, then checks
+cargo test --test ptx_coq_int8_gemm
+cargo test --test proofs_are_checked                       # coqc on every proof
+
+# 2. The new files alone, as in raw/coq/ (cap 4G), in a copy of proofs/ where
+#    Int8GemmExact.v and its chain are compiled:
+coqc -Q . "" PtxSubset.v
+coqc -Q . "" PtxBlock.v
+coqc -Q . "" Int8GemmPtx.v
+coqc -Q . "" Int8GemmPtxRuns.v
+
+# 3. The GPU check (cap 26G for this and 4 together):
+cargo build --bin Y --example ptx_to_coq
+JOBS=16 tools/ptx_coq/run_block.sh FULL
+tools/ptx_coq/run_block.sh QUICK quick
+python3 -I docs/verification/ptx_block_semantics_2026-12-22/scripts/manifest.py FULL raw/full/manifest.tsv
+
+# 4. The deliberate breaks, against QUICK's GPU outputs:
+JOBS=10 python3 tools/ptx_coq/breaks_block.py . QUICK WORK
+
+# 5. The quick version that runs in cargo test:
+cargo test --test ptx_block_semantics_gpu

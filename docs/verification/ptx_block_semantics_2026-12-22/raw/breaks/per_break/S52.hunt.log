@@ -1,0 +1,5 @@
+FOUND refusal copy_over_a_reader: refused with "a warp with fewer than 32 threads", not "a copy writes a shared byte another thread read"
+FOUND refusal copy_over_many_readers: refused with "a warp with fewer than 32 threads", not "a copy writes a shared byte another thread read"
+FOUND refusal one_lane_ends: refused with "a warp with fewer than 32 threads", not "the block did not end"
+FOUND case ldmatrix: Coq refuses it: a warp with fewer than 32 threads
+hunt ended

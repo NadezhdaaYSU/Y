@@ -1,0 +1,9 @@
+refusals: 58 launches, 58 refused for the reason named
+wrote 398 cases
+jit: 398 of 398 cases ran
+O3: 398 of 398 cases ran
+O0: 398 of 398 cases ran
+mode jit: 398 cases, 398 agree, 0 differ, 0 without an answer, 0 missing; 1402848 threads and 23642288 output bytes in both
+mode O3: 398 cases, 398 agree, 0 differ, 0 without an answer, 0 missing; 1402848 threads and 23642288 output bytes in both
+mode O0: 398 cases, 398 agree, 0 differ, 0 without an answer, 0 missing; 1402848 threads and 23642288 output bytes in both
+exit 0

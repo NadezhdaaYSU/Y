@@ -1,0 +1,4 @@
+FOUND refusal shared_outside: accepted, not "an address outside shared memory"
+FOUND refusal copy_shared_unaligned: accepted, not "a copy that is not aligned to 16 bytes"
+FOUND case ldmatrix_offset: Coq refuses it: a shared byte is read before it is written
+hunt ended

@@ -1,0 +1,15 @@
+
+---- the_tval_doc_states_the_right_number_of_proofs_for_a_kernel stdout ----
+
+thread 'the_tval_doc_states_the_right_number_of_proofs_for_a_kernel' (445978) panicked at tests/exact_pv_proof.rs:405:13:
+assertion `left == right` failed: the tval doc says `exact_pv` carries 7 Rocq file(s); 8 name it: ["ExactPvExact.v", "ExactPvLaunchContract.v", "ExactPvPtx.v", "ExactPvPtxLaunch.v", "ExactPvPtxRuns.v", "ExactPvPtxThread.v", "PtxBlock.v", "PtxSubset.v"].
+sentence: Today `exact_pv` carries seven Rocq files (three of them
+  left: 8
+ right: 7
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_tval_doc_states_the_right_number_of_proofs_for_a_kernel
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.34s

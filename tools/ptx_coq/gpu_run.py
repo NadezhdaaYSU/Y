@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the cases driver.ml wrote on the GPU, and save what each kernel stored.
+"""Run the cases driver.ml or driver_block.ml wrote on the GPU, and save what each kernel stored.
 
     gpu_run.py DIR MODES [PTXAS]
 
@@ -10,7 +10,7 @@ MODES is a comma list of:
 
 For each case and mode it writes DIR/<case>.<mode>.<buffer>.bin for every
 output buffer, and DIR/gpu_<mode>.txt with the device, the driver version and
-one line per case. Nothing here decides right or wrong: driver.ml compares
+one line per case. Nothing here decides right or wrong: the driver compares
 these bytes with Coq's semantics.
 
 A kernel that faults poisons the CUDA context, so the first launch error stops
@@ -92,8 +92,11 @@ def main():
                 else:
                     vals.append(ctypes.c_uint32(a["b32"]))
             params = (ctypes.c_void_p * len(vals))(*[ctypes.cast(ctypes.pointer(v), ctypes.c_void_p) for v in vals])
-            gx, gy = case["grid"]
-            check(cuda.cuLaunchKernel(fn, gx, gy, 1, case["block"], 1, 1, 0, None, params, None), f"{n}: cuLaunchKernel")
+            # driver.ml writes a 2-D grid and one block size, driver_block.ml three
+            # of each and the dynamic shared memory.
+            grid = (case["grid"] + [1])[:3]
+            block = case["block"] if isinstance(case["block"], list) else [case["block"], 1, 1]
+            check(cuda.cuLaunchKernel(fn, *grid, *block, case.get("smem", 0), None, params, None), f"{n}: cuLaunchKernel")
             check(cuda.cuCtxSynchronize(), f"{n}: the kernel")
             for o in case["outs"]:
                 size = next(b["size"] for b in case["bufs"] if b["name"] == o)

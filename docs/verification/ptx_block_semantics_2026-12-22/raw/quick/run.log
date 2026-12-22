@@ -1,0 +1,9 @@
+refusals: 58 launches, 58 refused for the reason named
+wrote 115 cases
+jit: 115 of 115 cases ran
+O3: 115 of 115 cases ran
+O0: 115 of 115 cases ran
+mode jit: 115 cases, 115 agree, 0 differ, 0 without an answer, 0 missing; 428640 threads and 6848688 output bytes in both
+mode O3: 115 cases, 115 agree, 0 differ, 0 without an answer, 0 missing; 428640 threads and 6848688 output bytes in both
+mode O0: 115 cases, 115 agree, 0 differ, 0 without an answer, 0 missing; 428640 threads and 6848688 output bytes in both
+exit 0

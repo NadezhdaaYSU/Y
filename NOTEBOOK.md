@@ -44,6 +44,12 @@ workspace (0.81–0.87x) and MSM, still 2.8–4.8x behind icicle:
 
 ## Recent work
 
+The PTX the compiler emits for the int8 tensor-core matrix multiply is now a
+Coq term too, with a written-down meaning for shared memory, asynchronous
+copies, barriers and `mma`, checked against the GPU on 398 cases. Its proof for
+every launch is not done yet
+([the int8 GEMM's PTX in Coq](#the-int8-gemms-ptx-in-coq-2026-12-22)).
+
 Coq now proves that the PTX the compiler emits for `exact_pv`, an exact
 decode kernel, gives the source's sums for every launch that meets a stated
 contract, whatever order the threads run in, and the compiler writes that proof
@@ -107,6 +113,30 @@ Rust callers can explicitly disable it while retaining mandatory module checks
 before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
+
+## The int8 GEMM's PTX in Coq (2026-12-22)
+
+`exact_pv`'s threads each work alone. The int8 matrix multiply is harder: 128
+threads copy one tile into shared memory without waiting, meet at barriers, and
+multiply in groups of 32. [The record](docs/verification/ptx_block_semantics_2026-12-22/README.md)
+is the first of three steps towards a proof of it:
+- `proofs/PtxBlock.v` writes down what each instruction does, for a whole
+  launch, in any order. **A race is a fault**: the semantics refuses a program
+  whose answer could depend on who is faster, it does not guess.
+- `src/ptx_coq_block.rs` reads the emitted PTX into a Coq term
+  (`proofs/Int8GemmPtx.v`), and Coq prints it back byte for byte.
+- `proofs/Int8GemmPtxRuns.v` runs it: 128 threads give the matrix product. Take
+  out one barrier and the run is refused.
+- The semantics, extracted to OCaml, was compared with an RTX 4070 Ti SUPER on
+  398 cases (1,402,848 threads), compiled by the driver and by `ptxas -O3` and
+  `-O0`: 398 of 398 agree in each. 57 of the cases are whole GEMMs in nine
+  shapes, also compared with plain loops.
+- 58 launches that each break one rule: all refused, for the right reason. 103
+  deliberate breaks: 102 caught, and the one missed was written to change no
+  answer.
+
+Not proved yet: that every order gives this answer, on every launch. That is
+the next step; the certificate comes after it.
 
 ## exact_pv's PTX, proved for every launch (2026-12-22)
 

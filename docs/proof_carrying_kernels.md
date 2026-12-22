@@ -8,7 +8,7 @@ failed to find a counterexample.**
 |---|---|
 | Horizon | 4–6 years |
 | First publishable result | ~6 months |
-| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: a Coq proof that `exact_pv`'s emitted PTX computes the source's sums for every launch that meets its contract, with a certificate beside the PTX (2026-12-22, under Phase 3) |
+| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: the int8 tensor-core GEMM's emitted PTX as a Coq term, with a semantics for shared memory, `cp.async`, barriers and `mma` that was checked against the GPU (2026-12-22, under Phase 3; its theorem for every launch is next). Before it, `exact_pv`'s PTX proved for every launch that meets its contract, with a certificate beside the PTX |
 | Drafted | 2026-08-12 |
 | Status line updated | 2026-12-22 (until 2026-12-21 it said "pre-Phase 0", which had been stale since 2026-08-25) |
 
@@ -3322,8 +3322,40 @@ Still trusted, and listed in the certificate: the instruction semantics (checked
 on the GPU, not proved), memory where every thread sees a store at once, the
 launch, and that the sum in the theorem is what the source says. The proof is
 about one kernel; the tools under it (`PtxSteps.v`, `PtxThreads.v`) are not.
-Next: the int8 tensor-core GEMM, which needs shared memory, barriers and
-`mma.sync` in the semantics.
+The int8 tensor-core GEMM needs shared memory, barriers and `mma.sync` in the
+semantics: the next entry.
+
+#### Phase 3 progress, 2026-12-22 — the int8 GEMM's PTX is a Coq term, and a semantics for threads that work together was checked on the GPU
+
+`exact_pv`'s threads never meet. The int8 GEMM's 128 threads share one tile.
+This is the first of three steps for that kernel: the text and its meaning.
+Record:
+[ptx_block_semantics_2026-12-22](verification/ptx_block_semantics_2026-12-22/README.md).
+
+- `proofs/PtxBlock.v`: the instruction forms of an unscaled int8 GEMM of any
+  shape on sm_80 and later, a printer, and what one step does: of a thread, of
+  a warp at `ldmatrix` or `mma`, of a block at a barrier, in any order. A race
+  is a fault. Reading shared memory before its copy was waited for is a fault,
+  and so is reading what another thread wrote before a barrier.
+- `proofs/Int8GemmPtx.v`, written by `src/ptx_coq_block.rs` from the PTX the
+  compiler emits today for `tests/int8_gemm.ysu`: Coq prints it back byte for
+  byte. `tests/ptx_coq_int8_gemm.rs` has Coq do the same for eight other shapes
+  and tiles.
+- `proofs/Int8GemmPtxRuns.v`: whole launches inside Coq. 128 threads give the
+  matrix product, also with K split over two blocks. With the first barrier
+  gone, a wait too short, or a store where an atomic add belongs, the run is
+  refused.
+- The semantics, extracted to OCaml, was compared with the GPU on 398 cases
+  (1,402,848 threads), compiled three ways: every output byte agreed. 57 of them
+  are nine emitted GEMMs of different shapes on different grids, and there
+  Coq's answer is also compared with plain loops. 58 more launches break one
+  rule each, and Coq refuses each for the reason named.
+- 103 deliberate breaks: 102 caught, and the one missed was written to change
+  no answer.
+
+Not done: that every order of a launch gives one answer, and that the answer
+is the product for every launch. Those are the next step, and then the
+certificate.
 
 ### Phase 4 — Bounded error where exactness is impossible · 3–4 years
 

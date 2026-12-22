@@ -1,0 +1,2 @@
+FOUND case add_rr: Coq refuses it: two threads store to one global byte
+hunt ended

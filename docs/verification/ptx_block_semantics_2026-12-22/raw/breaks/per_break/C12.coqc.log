@@ -1,0 +1,15 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./Int8GemmPtx.v", line 747, characters 19-30:
+Error: Unable to unify "true" with "false".
+

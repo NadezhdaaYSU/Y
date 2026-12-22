@@ -1,0 +1,3 @@
+FOUND refusal guarded_warp_op: accepted, not "the kernel or its launch is not well formed"
+FOUND refusal guarded_barrier: refused with "the block did not end (out of rounds, or stuck)", not "the kernel or its launch is not well formed"
+hunt ended

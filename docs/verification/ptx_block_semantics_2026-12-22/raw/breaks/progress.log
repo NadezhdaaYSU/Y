@@ -1,0 +1,105 @@
+S1 CAUGHT 0 refusals, 1 case; case add_rr: Coq's answer is not the GPU's
+S3 CAUGHT 0 refusals, 1 case; case sub_rr: Coq's answer is not the GPU's
+S4 CAUGHT 0 refusals, 1 case; case mul_hi_rr: Coq's answer is not the GPU's
+S6 CAUGHT 0 refusals, 1 case; case rem_rr: Coq's answer is not the GPU's
+S5 CAUGHT 0 refusals, 1 case; case div_rr: Coq's answer is not the GPU's
+S7 CAUGHT 0 refusals, 1 case; case min_rr: Coq's answer is not the GPU's
+S9 CAUGHT 0 refusals, 1 case; case xor_rr: Coq's answer is not the GPU's
+S8 CAUGHT 1 refusals, 1 case; refusal lanes_at_two_lines: accepted, not "the block did not end" | case and_rr: Coq's answer is not the GPU's
+S10 CAUGHT 0 refusals, 1 case; case shl_rr: Coq's answer is not the GPU's
+S2 CAUGHT 0 refusals, 1 case; case setp64_lt_4294967295: Coq's answer is not the GPU's
+S18 CAUGHT 0 refusals, 1 case; case add_rr: Coq refuses it: two threads store to one global byte
+S11 CAUGHT 0 refusals, 1 case; case shr_rr: Coq's answer is not the GPU's
+S17 CAUGHT 0 refusals, 1 case; case div_rr: Coq refuses it: a division by 0
+S13 CAUGHT 0 refusals, 1 case; case setp_lt_rr: Coq's answer is not the GPU's
+S15 CAUGHT 0 refusals, 1 case; case setp_lt_rr: Coq's answer is not the GPU's
+S14 CAUGHT 0 refusals, 1 case; case setp_ge_rr: Coq's answer is not the GPU's
+S16 CAUGHT 0 refusals, 1 case; case setp64_lt_4294967295: Coq's answer is not the GPU's
+S19 CAUGHT 0 refusals, 1 case; case setp64_lt_4294967295: Coq's answer is not the GPU's
+S20 CAUGHT 0 refusals, 1 case; case add_s64: Coq's answer is not the GPU's
+S22 CAUGHT 0 refusals, 1 case; case setp_eq_rr: Coq's answer is not the GPU's
+S28 CAUGHT 20 refusals, 1 case; refusal read_in_flight: refused with "a load from global memory that is not there", not "a shared byte is read before its copy was waited for" | refu
+S21 CAUGHT 0 refusals, 1 case; case and_pred: Coq's answer is not the GPU's
+S29 CAUGHT 0 refusals, 1 case; case add_rr: Coq's answer is not the GPU's
+S24 CAUGHT 0 refusals, 1 case; case add_rr: Coq refuses it: two threads store to one global byte
+S31 CAUGHT 0 refusals, 1 case; case copy_sizes: Coq's answer is not the GPU's
+S30 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S32 CAUGHT 1 refusals, 1 case; refusal copy_global_unaligned: accepted, not "a copy that is not aligned to 16 bytes" | case ldmatrix_offset: Coq's answer is not the GPU's
+S33 CAUGHT 2 refusals, 1 case; refusal shared_outside: accepted, not "an address outside shared memory" | refusal copy_shared_unaligned: accepted, not "a copy that is not aligned to
+S34 CAUGHT 1 refusals, 1 case; refusal row_unaligned: accepted, not "an ldmatrix row that is not aligned to 16 bytes" | case ldmatrix_offset: Coq refuses it: a shared byte is read b
+S35 CAUGHT 0 refusals, 1 case; case ldmatrix: Coq's answer is not the GPU's
+S36 CAUGHT 0 refusals, 1 case; case ldmatrix: Coq's answer is not the GPU's
+S37 CAUGHT 0 refusals, 1 case; case ldmatrix: Coq's answer is not the GPU's
+S38 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S39 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S12 CAUGHT 0 refusals, 1 case; case shr_rr: Coq's answer is not the GPU's
+S41 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S40 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S42 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S43 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S44 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S45 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S50 CAUGHT 0 refusals, 1 case; case add_rr: Coq's answer is not the GPU's
+S51 CAUGHT 0 refusals, 1 case; case add_rr: Coq's answer is not the GPU's
+S46 CAUGHT 0 refusals, 1 case; case mma: Coq's answer is not the GPU's
+S52 CAUGHT 3 refusals, 1 case; refusal copy_over_a_reader: refused with "a warp with fewer than 32 threads", not "a copy writes a shared byte another thread read" | refusal copy_ove
+S53 CAUGHT 5 refusals, 1 case; refusal no_barrier: refused with "a copy writes a shared byte another thread wrote since the last barrier", not "a shared byte is read that another th
+S23 CAUGHT 0 refusals, 1 case; case block_shape: Coq refuses it: an atomic add to global memory that is not there
+R1 CAUGHT 4 refusals, 0 case; refusal read_in_flight: accepted, not "a shared byte is read before its copy was waited for" | refusal read_open_group: accepted, not "a shared byte i
+R2 CAUGHT 1 refusals, 0 case; refusal read_unwritten: accepted, not "a shared byte is read before it is written"
+S25 CAUGHT 0 refusals, 1 case; case special_registers: Coq refuses it: two threads store to one global byte
+S26 CAUGHT 0 refusals, 1 case; case special_registers: Coq's answer is not the GPU's
+S27 CAUGHT 0 refusals, 1 case; case block_shape: Coq's answer is not the GPU's
+R3 CAUGHT 1 refusals, 0 case; refusal no_barrier: accepted, not "a shared byte is read that another thread wrote"
+R4 CAUGHT 2 refusals, 0 case; refusal one_slot_for_all: accepted, not "two copies in flight write one shared byte" | refusal own_slot_twice: accepted, not "two copies in flight wri
+R5 CAUGHT 1 refusals, 0 case; refusal one_slot_in_turn: accepted, not "a copy writes a shared byte another thread wrote"
+R6 CAUGHT 2 refusals, 0 case; refusal copy_over_a_reader: accepted, not "a copy writes a shared byte another thread read" | refusal copy_over_many_readers: accepted, not "a copy wr
+R7 CAUGHT 2 refusals, 0 case; refusal copy_over_a_reader: refused with "a shared byte is read that another thread wrote since the last barrier", not "a copy writes a shared byte an
+R8 CAUGHT 1 refusals, 0 case; refusal barrier_without_wait: refused with "a shared byte is read before it is written", not "a shared byte is read before its copy was waited for"
+R9 CAUGHT 2 refusals, 0 case; refusal read_open_group: accepted, not "a shared byte is read before its copy was waited for" | refusal read_newest_group: accepted, not "a shared byt
+R12 CAUGHT 1 refusals, 0 case; refusal shared_too_small: accepted, not "an address outside shared memory"
+R13 CAUGHT 3 refusals, 0 case; refusal load_after_store: accepted, not "a global byte is read after a thread wrote it" | refusal load_after_add: accepted, not "a global byte is read
+R14 CAUGHT 2 refusals, 0 case; refusal two_stores: accepted, not "two threads store to one global byte" | refusal two_blocks_store: accepted, not "two threads store to one global by
+R10 CAUGHT 0 refusals, 1 case; case copy_groups: Coq refuses it: two copies in flight write one shared byte
+R11 CAUGHT 0 refusals, 1 case; case copy_groups: Coq refuses it: two copies in flight write one shared byte
+R15 CAUGHT 1 refusals, 0 case; refusal two_blocks_store: accepted, not "two threads store to one global byte"
+R16 CAUGHT 1 refusals, 0 case; refusal store_after_load: accepted, not "a store to a global byte that was read"
+R17 CAUGHT 1 refusals, 0 case; refusal store_after_add: accepted, not "a store to a global byte an atomic add changed"
+R18 CAUGHT 1 refusals, 0 case; refusal add_after_load: accepted, not "an atomic add to a global byte that was read"
+R19 CAUGHT 1 refusals, 0 case; refusal add_after_store: accepted, not "an atomic add to a global byte that was stored"
+R20 CAUGHT 1 refusals, 0 case; refusal load_gone: accepted, not "a load from global memory that is not there"
+R21 CAUGHT 1 refusals, 0 case; refusal store_gone: accepted, not "a store to global memory that is not there"
+R22 CAUGHT 1 refusals, 0 case; refusal add_gone: accepted, not "an atomic add to global memory that is not there"
+R23 CAUGHT 1 refusals, 0 case; refusal div_0: accepted, not "a division by 0"
+R24 CAUGHT 7 refusals, 0 case; refusal copy_shared_unaligned: refused with "an address outside shared memory", not "a copy that is not aligned to 16 bytes" | refusal copy_global_una
+R25 CAUGHT 1 refusals, 0 case; refusal copy_of_8: accepted, not "a copy of a size other than 0 or 16"
+R26 CAUGHT 1 refusals, 0 case; refusal trap: accepted, not "trap"
+R27 CAUGHT 2 refusals, 0 case; refusal unset_r: accepted, not "a register is read before it is set" | refusal unset_in_a_warp: accepted, not "a register is read before it is set"
+R28 CAUGHT 1 refusals, 0 case; refusal short_warp: accepted, not "a warp with fewer than 32 threads"
+R29 CAUGHT 2 refusals, 0 case; refusal one_thread_ends: accepted, not "the block did not end" | refusal one_lane_ends: accepted, not "the block did not end"
+R30 CAUGHT 2 refusals, 0 case; refusal lanes_at_two_lines: accepted, not "the block did not end" | refusal warps_at_two_barriers: accepted, not "the block did not end"
+R31 CAUGHT 1 refusals, 0 case; refusal one_argument: refused with "a parameter the launch did not give", not "the kernel or its launch is not well formed"
+R32 CAUGHT 1 refusals, 0 case; refusal no_blocks: accepted, not "the kernel or its launch is not well formed"
+R33 CAUGHT 2 refusals, 0 case; refusal guarded_warp_op: accepted, not "the kernel or its launch is not well formed" | refusal guarded_barrier: refused with "the block did not end (o
+S47 CAUGHT 0 refusals, 1 case; case block_shape: Coq's answer is not the GPU's
+C2 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 749, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+S48 CAUGHT 0 refusals, 1 case; case block_shape: Coq's answer is not the GPU's
+C3 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 749, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+S49 CAUGHT 0 refusals, 1 case; case block_shape: Coq's answer is not the GPU's
+C10 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 747, characters 19-30: Error: Unable to unify "true" with "false".
+C4 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C5 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C11 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 747, characters 19-30: Error: Unable to unify "true" with "false".
+C12 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 747, characters 19-30: Error: Unable to unify "true" with "false".
+C1 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C7 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C8 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+C6 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+P2 CAUGHT case min_rr: Coq's answer is not the GPU's
+P3 CAUGHT case rem_rr: Coq's answer is not the GPU's
+P4 CAUGHT case mul_hi_rr: Coq's answer is not the GPU's
+P1 CAUGHT case setp_eq_rr: Coq's answer is not the GPU's
+C9 CAUGHT Int8GemmPtx.v: File "./Int8GemmPtx.v", line 750, characters 19-30: Error: Unable to unify  "".version 7.8 .target sm_89
+S54 missed hunt: 115 cases agree
+breaks: 103: 102 CAUGHT, 1 missed
+exit 0

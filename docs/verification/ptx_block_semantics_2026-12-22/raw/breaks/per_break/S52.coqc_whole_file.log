@@ -1,0 +1,41 @@
+File "./PtxBlock.v", line 1170, characters 92-95:
+Error:
+In environment
+k : kernel
+L : launch
+m, m' : machine
+H : ended m = true
+c, w : nat
+b : block
+Hc : nth_error (blocks m) c = Some b
+Ha :
+  match common_op k WarpWide (warp_of w (threads b)) with
+  | Some o =>
+      if negb (Datatypes.length (warp_of w (threads b)) =? 32)%nat
+      then Faults "a warp with fewer than 32 threads"
+      else
+       match exec_warp L (32 * w) (warp_of w (threads b)) (smem b) o with
+       | Ok (ts', sh') =>
+           Moved
+             (with_block m c
+                {| threads := put_warp w (threads b) ts'; smem := sh' |}
+                (gmem m))
+       | Bad why => Faults why
+       end
+  | None => Waits
+  end = Moved m'
+Hdead :
+  forall (c : nat) (b : block) (t : nat) (th : thread),
+  nth_error (blocks m) c = Some b ->
+  nth_error (threads b) t = Some th -> live th = false
+Hno :
+  forall (which : kind) (c : nat) (b : block) (ts : list thread),
+  nth_error (blocks m) c = Some b ->
+  (forall th : thread, In th ts -> In th (threads b)) ->
+  common_op k which ts = None
+th : thread
+Hin : In th (firstn 32 (skipn (32 * w + 1) (threads b)))
+The term "Hin" has type "In th (firstn 32 (skipn (32 * w + 1) (threads b)))"
+while it is expected to have type
+ "In th (firstn 32 (skipn (32 * w) (threads b)))".
+

@@ -1,0 +1,8 @@
+FOUND refusal copy_shared_unaligned: refused with "an address outside shared memory", not "a copy that is not aligned to 16 bytes"
+FOUND refusal copy_global_unaligned: accepted, not "a copy that is not aligned to 16 bytes"
+FOUND refusal row_unaligned: refused with "a shared byte is read that another thread wrote since the last barrier", not "an ldmatrix row that is not aligned to 16 bytes"
+FOUND refusal load_unaligned: accepted, not "a load that is not aligned"
+FOUND refusal store_unaligned: accepted, not "a store that is not aligned"
+FOUND refusal store64_unaligned: refused with "two threads store to one global byte", not "a store that is not aligned"
+FOUND refusal add_unaligned: accepted, not "an atomic add that is not aligned"
+hunt ended
