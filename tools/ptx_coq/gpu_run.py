@@ -8,6 +8,9 @@ MODES is a comma list of:
   O3   ptxas -arch=<target> -O3, then the cubin is loaded
   O0   ptxas -arch=<target> -O0, then the cubin is loaded
 
+If DIR/<case>.<mode>.cubin is there already (cubins.sh made it, for a machine
+without ptxas), it is loaded as it is.
+
 For each case and mode it writes DIR/<case>.<mode>.<buffer>.bin for every
 output buffer, and DIR/gpu_<mode>.txt with the device, the driver version and
 one line per case. Nothing here decides right or wrong: the driver compares
@@ -47,7 +50,13 @@ def main():
     ctx = ctypes.c_void_p()
     check(cuda.cuDevicePrimaryCtxRetain(ctypes.byref(ctx), dev), "cuDevicePrimaryCtxRetain")
     check(cuda.cuCtxSetCurrent(ctx), "cuCtxSetCurrent")
-    ptxas_version = subprocess.run([ptxas, "--version"], capture_output=True, text=True).stdout.strip().splitlines()[-1]
+    made = os.path.join(root, "cubins.txt")
+    if os.path.exists(made):
+        ptxas_version = open(made).read().strip()
+    elif modes == ["jit"]:
+        ptxas_version = ""
+    else:
+        ptxas_version = subprocess.run([ptxas, "--version"], capture_output=True, text=True).stdout.strip().splitlines()[-1]
 
     for mode in modes:
         log = [f"device {name.value.decode()}", f"driver API version {version.value}",
@@ -61,13 +70,16 @@ def main():
                 image = ctypes.c_char_p(ptx)
             elif mode in ("O3", "O0"):
                 cubin = os.path.join(root, f"{n}.{mode}.cubin")
-                r = subprocess.run([ptxas, f"-arch={target}", f"-{mode}", ptx_path, "-o", cubin],
-                                   capture_output=True, text=True)
-                if r.returncode != 0:
-                    log.append(f"{n} ptxas refused: {r.stderr.strip()}")
-                    continue
+                ready = os.path.exists(cubin)
+                if not ready:
+                    r = subprocess.run([ptxas, f"-arch={target}", f"-{mode}", ptx_path, "-o", cubin],
+                                       capture_output=True, text=True)
+                    if r.returncode != 0:
+                        log.append(f"{n} ptxas refused: {r.stderr.strip()}")
+                        continue
                 image = ctypes.c_char_p(open(cubin, "rb").read())
-                os.remove(cubin)
+                if not ready:
+                    os.remove(cubin)
             else:
                 sys.exit(f"unknown mode {mode}")
             mod = ctypes.c_void_p()

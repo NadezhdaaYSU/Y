@@ -1,0 +1,11 @@
+NVIDIA A10, 8.6, 620.70.10, 23028 MiB
+== pv cases (2 s, exit 0)
+jit: 379 of 379 cases ran
+O3: 379 of 379 cases ran
+O0: 379 of 379 cases ran
+== block cases (3 s, exit 0)
+jit: 398 of 398 cases ran
+O3: 398 of 398 cases ran
+O0: 398 of 398 cases ran
+== repeated launches (705 s, exit 0)
+NVIDIA A10: 35 kernels Coq accepts, 34714624 launches, 0 wrong; 39 it refuses, 30955520 launches, 16254718 wrong, 12 of the 39 never seen wrong, 16 not seen wrong in 4096 launches one at a time

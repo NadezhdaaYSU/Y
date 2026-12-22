@@ -1,0 +1,5 @@
+Tesla T4, 7.5, 620.70.10, 15360 MiB
+== pv cases (3 s, exit 0)
+jit: 379 of 379 cases ran
+O3: 379 of 379 cases ran
+O0: 379 of 379 cases ran

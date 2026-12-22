@@ -1,0 +1,6 @@
+block/cases/gpu_O0.txt: device NVIDIA B200; driver API version 13050; mode O0; ptxas Build cuda_13.5.r13.5/compiler.39514324_0, -arch=sm_100; 398 cases ran, 0 refused
+block/cases/gpu_O3.txt: device NVIDIA B200; driver API version 13050; mode O3; ptxas Build cuda_13.5.r13.5/compiler.39514324_0, -arch=sm_100; 398 cases ran, 0 refused
+block/cases/gpu_jit.txt: device NVIDIA B200; driver API version 13050; mode jit; ptxas (not used: the driver compiles); 398 cases ran, 0 refused
+pv/cases/gpu_O0.txt: device NVIDIA B200; driver API version 13050; mode O0; ptxas Build cuda_13.5.r13.5/compiler.39514324_0, -arch=sm_100; 379 cases ran, 0 refused
+pv/cases/gpu_O3.txt: device NVIDIA B200; driver API version 13050; mode O3; ptxas Build cuda_13.5.r13.5/compiler.39514324_0, -arch=sm_100; 379 cases ran, 0 refused
+pv/cases/gpu_jit.txt: device NVIDIA B200; driver API version 13050; mode jit; ptxas (not used: the driver compiles); 379 cases ran, 0 refused

@@ -1897,7 +1897,9 @@ They hold no theorem for every launch. Record:
 
 The PTX forms `exact_pv` uses (17 instruction forms, guards, labels,
 comments), a printer, a well-formedness check, and what one thread does.
-The semantics is trusted; it was compared with the GPU on 379 cases.
+The semantics is trusted; it was compared with eleven GPUs, from a T4 to a
+B300, on 379 cases each
+([record](verification/ptx_semantics_on_other_gpus_2026-12-22/README.md)).
 
 - On the decode path: no theorem about a kernel; the language the next two
   files use.
@@ -2091,8 +2093,9 @@ Also proved: `every_coordinate_has_one_thread`, `small_meets_the_contract`,
 The PTX forms of an unscaled int8 GEMM (sm_80 and later, any shape): shared
 memory, `cp.async` and its waits, `bar.sync`, `ldmatrix`, `mma`, atomic adds,
 trap. What one step of a thread, a warp or a block does, in any order, with a
-race as a fault. The semantics is trusted; it was compared with the GPU on 398
-cases.
+race as a fault. The semantics is trusted; it was compared with ten GPUs, from
+an A100 to a B300, on 398 cases each
+([record](verification/ptx_semantics_on_other_gpus_2026-12-22/README.md)).
 
 - On the decode path: no theorem about a kernel; the language the next two
   files use.

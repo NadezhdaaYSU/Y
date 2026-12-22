@@ -8,7 +8,7 @@ failed to find a counterexample.**
 |---|---|
 | Horizon | 4–6 years |
 | First publishable result | ~6 months |
-| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: the int8 tensor-core GEMM's emitted PTX as a Coq term, with a semantics for shared memory, `cp.async`, barriers and `mma` that was checked against the GPU (2026-12-22, under Phase 3; its theorem for every launch is next). Before it, `exact_pv`'s PTX proved for every launch that meets its contract, with a certificate beside the PTX |
+| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: the int8 tensor-core GEMM's emitted PTX as a Coq term, with a semantics for shared memory, `cp.async`, barriers and `mma` that was checked against the GPU (2026-12-22, under Phase 3; its theorem for every launch is next), and that semantics compared with ten more GPUs. Before it, `exact_pv`'s PTX proved for every launch that meets its contract, with a certificate beside the PTX |
 | Drafted | 2026-08-12 |
 | Status line updated | 2026-12-22 (until 2026-12-21 it said "pre-Phase 0", which had been stale since 2026-08-25) |
 
@@ -3356,6 +3356,26 @@ Record:
 Not done: that every order of a launch gives one answer, and that the answer
 is the product for every launch. Those are the next step, and then the
 certificate.
+
+#### Phase 3 progress, 2026-12-22 — the PTX semantics compared with eleven GPUs, and what a test misses when a barrier is gone
+
+The semantics is the trusted part, and it had met one GPU. Record:
+[ptx_semantics_on_other_gpus_2026-12-22](verification/ptx_semantics_on_other_gpus_2026-12-22/README.md).
+
+- The same cases on ten rented cards (T4, A100, A10, L4, L40S, H100, H200, B200,
+  B300, RTX PRO 6000), each with files emitted for its own family and compiled
+  three ways: every output byte is the one Coq says. The T4 ran `exact_pv`'s
+  cases only; its int8 GEMM is outside `PtxBlock.v`.
+- The emitted GEMMs, and changed copies Coq also accepts, launched 417,336,320
+  times with many launches at once: 0 wrong. This is evidence for the trusted
+  reading of memory, not a proof of it.
+- 39 copies with one barrier, wait or commit removed or weakened, all refused by
+  Coq, all seen wrong on some card. 16 of them passed 4,096 launches done one at
+  a time on every card. The rarest was wrong once in 1,943,552 launches. One was
+  never wrong on the A100 and nearly always wrong on four other cards.
+- Y declared a PTX version that does not support `sm_88`, `sm_103` (the B300),
+  `sm_107`, `sm_110` or `sm_121`. ptxas refused the files. Fixed, and
+  `tests/ptx_portability.rs` measures those floors too.
 
 ### Phase 4 — Bounded error where exactness is impossible · 3–4 years
 

@@ -114,6 +114,26 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## The PTX semantics on eleven GPUs (2026-12-22)
+
+The two sections below compare Coq's PTX semantics with one GPU. This one uses
+ten rented ones as well, from a T4 to a B300
+([the record](docs/verification/ptx_semantics_on_other_gpus_2026-12-22/README.md)):
+- **Every case agrees on every card**: 379 for `exact_pv` on all eleven, 398 for
+  the int8 GEMM on ten (the T4's GEMM is another kernel), compiled three ways.
+- **Kernels Coq accepts, launched 417,336,320 times**, many at once: 0 wrong
+  answers.
+- **39 copies with one barrier, wait or commit removed or weakened.** Coq refuses
+  each. All 39 give wrong answers on some card, but a test could miss them: 16
+  were right in 4,096 launches done one at a time on every card, one was wrong
+  once in 1.9 million launches, and one was never wrong on an A100 and nearly
+  always wrong on four other cards.
+- **A bug found**: Y gave the B300 and four other new targets a PTX version that
+  does not support them, so nothing it emitted for them assembled. Fixed.
+
+These are measurements, not a proof. That every order gives one answer is still
+the next step.
+
 ## The int8 GEMM's PTX in Coq (2026-12-22)
 
 `exact_pv`'s threads each work alone. The int8 matrix multiply is harder: 128

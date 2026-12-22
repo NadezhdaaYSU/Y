@@ -1,0 +1,31 @@
+# From the repository root.  Local jobs ran under a memory cap:
+#   systemd-run --user --scope -q -p MemoryMax=<cap> -p MemorySwapMax=0 <command>
+cargo build --bin Y --example ptx_to_coq
+
+# 1. One folder a family: everything but the GPU's part (cap 16G each).
+JOBS=12 tools/ptx_coq/other_gpus.sh prepare JOBS/sm_75  7.5  sm_75
+JOBS=12 tools/ptx_coq/other_gpus.sh prepare JOBS/sm_80  8.0  sm_80
+JOBS=12 tools/ptx_coq/other_gpus.sh prepare JOBS/sm_86  8.6  sm_86
+JOBS=20 tools/ptx_coq/other_gpus.sh prepare JOBS/sm_89  8.9  sm_89
+JOBS=12 tools/ptx_coq/other_gpus.sh prepare JOBS/sm_90  9.0  sm_90
+JOBS=12 tools/ptx_coq/other_gpus.sh prepare JOBS/sm_100 10.0 sm_100
+JOBS=10 tools/ptx_coq/other_gpus.sh prepare JOBS/sm_103 10.3 sm_103
+JOBS=12 tools/ptx_coq/other_gpus.sh prepare JOBS/sm_120 12.0 sm_120
+
+# 2. The rented cards (Modal), each for its family; first a short smoke test.
+Y_JOBS=JOBS modal run modal_gpus.py --gpus t4,l4 --emitted 1 --changed 0.5 --out SMOKE
+Y_JOBS=JOBS modal run modal_gpus.py --gpus t4,l4,a10,a100,l40s,rtxpro6000,h100,h200,b200,b300 \
+    --emitted 12 --changed 8 --out OUT      # b300 still named sm_110 here: refused
+Y_JOBS=JOBS modal run modal_gpus.py --gpus b300 --emitted 12 --changed 8 --out OUT
+
+# 3. The local card, from a copy of JOBS/sm_89/job.
+python3 on_gpu.py LOCAL 6 5
+
+# 4. Coq's verdict on what each card sent back (cap 8G each), then the tables.
+tools/ptx_coq/other_gpus.sh judge JOBS/<family> OUT/<card>/result.tar > OUT/<card>/judge.txt
+python3 -I collect.py OUT RECORD
+python3 -I table.py RECORD
+
+# 5. The short version that runs in cargo test, and the PTX version floors.
+cargo test --test ptx_block_semantics_gpu
+cargo test --test ptx_portability

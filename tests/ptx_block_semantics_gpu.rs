@@ -22,10 +22,18 @@
 //! must be noticed by the refusals, and a reader that drops a barrier (C2) must
 //! make `coqc` refuse the print-back theorem.
 //!
-//! Needs coqc, ocamlfind with zarith, python3, ptxas and a CUDA device; each
+//! Last, the emitted GEMMs are launched thousands of times with many launches on
+//! the GPU at once (`tools/ptx_coq/gpu_repeat.py`): Coq accepts them, so none may
+//! ever be wrong. Beside them run copies with one barrier, wait or commit gone.
+//! Coq refuses those that race, and some of them must be seen giving wrong
+//! answers, or the launches could not show a race at all.
+//!
+//! Needs coqc, ocamlfind with zarith, python3 with numpy, ptxas and a CUDA device; each
 //! missing one is a reported skip, and a failure under
 //! `Y_VERIFICATION_STRICT=1`. The full run (398 cases, all breaks) is in
-//! `docs/verification/ptx_block_semantics_2026-12-22/README.md`.
+//! `docs/verification/ptx_block_semantics_2026-12-22/README.md`, and the same
+//! checks on ten rented GPUs in
+//! `docs/verification/ptx_semantics_on_other_gpus_2026-12-22/README.md`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -62,6 +70,7 @@ fn prerequisites() -> bool {
             "ocamlfind with zarith, to run the extracted semantics",
         )
         && verification::prerequisite_available(runs("ptxas", &["--version"]), "ptxas on PATH")
+        && verification::prerequisite_available(runs("python3", &["-c", "import numpy"]), "numpy for python3")
         && verification::prerequisite_available(cuda_device(), "a CUDA device")
 }
 
@@ -110,6 +119,45 @@ fn summary(out: &str, mode: &str) -> (usize, usize) {
     assert_eq!(nums[2] + nums[3] + nums[4], 0, "the GPU and the semantics disagree: {line}\n{out}");
     assert_eq!(nums[0], nums[1], "{line}");
     (nums[0], nums[5])
+}
+
+/// The emitted GEMMs, and copies with one line changed, launched again and
+/// again: never wrong where Coq accepts, and seen wrong where it refuses.
+fn launched_many_times(dir: &Path, run: &Path) {
+    let races = dir.join("races");
+    std::fs::create_dir_all(&races).expect("temp dir");
+    let parts: Vec<_> = (0..8)
+        .map(|i| {
+            Command::new(run.join("build/driver_block"))
+                .arg("races")
+                .arg(&races)
+                .args([i.to_string(), "8".to_string()])
+                .spawn()
+                .expect("run driver_block races")
+        })
+        .collect();
+    for mut p in parts {
+        assert!(p.wait().expect("driver_block races").success(), "driver_block races failed");
+    }
+    let r = Command::new("python3")
+        .arg(repo().join("tools/ptx_coq/gpu_repeat.py"))
+        .arg(&races)
+        .args(["0.1", "0.05"])
+        .output()
+        .expect("run gpu_repeat.py");
+    let text = format!("{}{}", String::from_utf8_lossy(&r.stdout), String::from_utf8_lossy(&r.stderr));
+    assert!(r.status.success(), "a kernel Coq accepts gave a wrong answer, or the run failed:\n{text}");
+    let tsv = std::fs::read_to_string(races.join("repeat.tsv")).expect("repeat.tsv");
+    let rows: Vec<Vec<&str>> = tsv.lines().skip(2).map(|l| l.split('\t').collect()).collect();
+    let number = |r: &Vec<&str>, i: usize| r[i].parse::<u64>().unwrap_or_else(|_| panic!("{r:?}"));
+    let (accepted, refused): (Vec<_>, Vec<_>) = rows.iter().partition(|r| r[1] == "accepted");
+    assert!(accepted.iter().filter(|r| r[0].contains("_emitted_")).count() == 12, "{tsv}");
+    assert!(accepted.iter().map(|r| number(r, 2)).sum::<u64>() >= 12 * 1024, "{tsv}");
+    assert!(refused.len() >= 20 && refused.iter().all(|r| r[1].starts_with("refused: ")), "{tsv}");
+    assert!(
+        refused.iter().any(|r| number(r, 3) * 2 > number(r, 2)),
+        "no racing kernel was wrong in half its launches, so these launches show nothing:\n{tsv}"
+    );
 }
 
 #[test]
@@ -167,5 +215,7 @@ fn the_block_semantics_agrees_with_the_gpu_and_the_check_can_fail() {
             .unwrap_or_else(|| panic!("break {id} did not run:\n{tsv}"));
         assert!(row.split('\t').nth(3) == Some("CAUGHT"), "break {id} was not caught: {row}");
     }
+
+    launched_many_times(&dir, &run);
     let _ = std::fs::remove_dir_all(&dir);
 }

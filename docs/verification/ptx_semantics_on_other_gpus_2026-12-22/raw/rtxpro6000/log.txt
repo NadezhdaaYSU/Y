@@ -1,0 +1,11 @@
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 12.0, 620.70.10, 97887 MiB
+== pv cases (1 s, exit 0)
+jit: 379 of 379 cases ran
+O3: 379 of 379 cases ran
+O0: 379 of 379 cases ran
+== block cases (3 s, exit 0)
+jit: 398 of 398 cases ran
+O3: 398 of 398 cases ran
+O0: 398 of 398 cases ran
+== repeated launches (703 s, exit 0)
+NVIDIA RTX PRO 6000 Blackwell Server Edition: 35 kernels Coq accepts, 71798784 launches, 0 wrong; 39 it refuses, 67655680 launches, 34020171 wrong, 16 of the 39 never seen wrong, 16 not seen wrong in 4096 launches one at a time

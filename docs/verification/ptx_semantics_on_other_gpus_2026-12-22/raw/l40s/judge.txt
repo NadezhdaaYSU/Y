@@ -1,0 +1,8 @@
+exact_pv and its instructions (PtxSubset.v)
+mode jit: 379 cases, 379 agree, 0 differ, 0 refused, 0 missing; 543449 threads run by both
+mode O3: 379 cases, 379 agree, 0 differ, 0 refused, 0 missing; 543449 threads run by both
+mode O0: 379 cases, 379 agree, 0 differ, 0 refused, 0 missing; 543449 threads run by both
+the int8 GEMM and its instructions (PtxBlock.v)
+mode jit: 398 cases, 398 agree, 0 differ, 0 without an answer, 0 missing; 1402848 threads and 23642288 output bytes in both
+mode O3: 398 cases, 398 agree, 0 differ, 0 without an answer, 0 missing; 1402848 threads and 23642288 output bytes in both
+mode O0: 398 cases, 398 agree, 0 differ, 0 without an answer, 0 missing; 1402848 threads and 23642288 output bytes in both

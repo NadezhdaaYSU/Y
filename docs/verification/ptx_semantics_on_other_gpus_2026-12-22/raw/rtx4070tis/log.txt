@@ -1,0 +1,11 @@
+NVIDIA GeForce RTX 4070 Ti SUPER, 8.9, 620.85.02, 16376 MiB
+== pv cases (0 s, exit 0)
+jit: 379 of 379 cases ran
+O3: 379 of 379 cases ran
+O0: 379 of 379 cases ran
+== block cases (1 s, exit 0)
+jit: 398 of 398 cases ran
+O3: 398 of 398 cases ran
+O0: 398 of 398 cases ran
+== repeated launches (398 s, exit 0)
+NVIDIA GeForce RTX 4070 Ti SUPER: 35 kernels Coq accepts, 43513856 launches, 0 wrong; 39 it refuses, 46621696 launches, 24233711 wrong, 0 of the 39 never seen wrong, 16 not seen wrong in 4096 launches one at a time

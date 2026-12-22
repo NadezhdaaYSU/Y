@@ -1,0 +1,76 @@
+# NVIDIA L40S, driver API version 13050
+name	coq	launches	wrong launches	wrong words	wrong in the first batch	launched alone	wrong alone	seconds
+g1_emitted_grid_1_1_1	accepted	2411520	0	0	0	4096	0	12.0
+g1_emitted_grid_1_1_2	accepted	1509376	0	0	0	4096	0	12.0
+g1_emitted_grid_1_1_3	accepted	1520640	0	0	0	4096	0	12.0
+g2_emitted_grid_1_1_1	accepted	3430400	0	0	0	4096	0	12.0
+g2_emitted_grid_1_1_2	accepted	1559552	0	0	0	4096	0	12.0
+g2_emitted_grid_1_1_3	accepted	1648640	0	0	0	4096	0	12.0
+g3_emitted_grid_1_1_1	accepted	2753536	0	0	0	4096	0	12.0
+g3_emitted_grid_1_1_2	accepted	1680384	0	0	0	4096	0	12.0
+g3_emitted_grid_1_1_3	accepted	1647616	0	0	0	4096	0	12.0
+g4_emitted_grid_1_1_2	accepted	636928	0	0	0	4096	0	12.0
+g4_emitted_grid_6_1_1	accepted	741376	0	0	0	4096	0	12.0
+g4_emitted_grid_6_1_3	accepted	527360	0	0	0	4096	0	12.0
+g5_emitted_grid_1_1_1	accepted	723968	0	0	0	4096	0	12.0
+g5_emitted_grid_1_1_2	accepted	558080	0	0	0	4096	0	12.0
+g5_emitted_grid_1_1_3	accepted	513024	0	0	0	4096	0	12.0
+g6_emitted_grid_1_1_1	accepted	1837056	0	0	0	4096	0	12.0
+g6_emitted_grid_1_1_2	accepted	1243136	0	0	0	4096	0	12.0
+g6_emitted_grid_1_1_3	accepted	1029120	0	0	0	4096	0	12.0
+g7_emitted_grid_1_1_1	accepted	1710080	0	0	0	4096	0	12.0
+g7_emitted_grid_1_1_2	accepted	1331200	0	0	0	4096	0	12.0
+g7_emitted_grid_1_1_3	accepted	1313792	0	0	0	4096	0	12.0
+g8_emitted_grid_1_1_1	accepted	1298432	0	0	0	4096	0	12.0
+g8_emitted_grid_1_1_2	accepted	888832	0	0	0	4096	0	12.0
+g8_emitted_grid_1_1_3	accepted	1002496	0	0	0	4096	0	12.0
+g9_emitted_grid_1_1_1	accepted	2833408	0	0	0	4096	0	12.0
+g9_emitted_grid_1_1_2	accepted	1720320	0	0	0	4096	0	12.0
+g9_emitted_grid_1_1_3	accepted	1667072	0	0	0	4096	0	12.0
+g1_01_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1244160	1244160	2462120811	1024	4096	4096	8.0
+g1_02_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1190912	1190912	2358015731	1024	4096	4096	8.0
+g1_03_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1332224	1332224	2538222637	1024	4096	4096	8.0
+g1_04_no_wait_group_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1301504	1301504	2453532553	1024	4096	4096	8.0
+g1_04_wait_group_3_for_2_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1198080	1198080	2169693058	1024	4096	4096	8.0
+g1_05_no_barrier_grid_1_1_1	refused: a shared byte is read that another thread wrote since the last barrier	1209344	1209340	567999245	1024	4096	4096	8.0
+g1_06_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1545216	0	0	0	4096	0	8.0
+g1_07_no_wait_group_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1619968	0	0	0	4096	0	8.0
+g1_07_wait_group_3_for_2_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1630208	0	0	0	4096	0	8.0
+g1_08_no_barrier_grid_1_1_1	refused: a shared byte is read that another thread wrote since the last barrier	1627136	0	0	0	4096	0	8.0
+g1_09_no_wait_all_grid_1_1_1	accepted	1564672	0	0	0	4096	0	8.0
+g1_10_no_barrier_grid_1_1_1	accepted	1559552	0	0	0	4096	0	8.0
+g3_01_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1600512	1600512	1780529874	1024	4096	4096	8.0
+g3_02_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1338368	1338368	1532539563	1024	4096	4096	8.0
+g3_03_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1316864	1316864	1505099833	1024	4096	4096	8.0
+g3_04_no_wait_group_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1272832	1272831	1451286846	1024	4096	4096	8.0
+g3_04_wait_group_3_for_2_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1489920	1489920	1700972259	1024	4096	4096	8.0
+g3_05_no_barrier_grid_1_1_1	refused: a shared byte is read that another thread wrote since the last barrier	1585152	1188863	138676927	768	4096	3071	8.0
+g3_06_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1850368	0	0	0	4096	0	8.0
+g3_07_no_wait_group_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1855488	0	0	0	4096	0	8.0
+g3_07_wait_group_3_for_2_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1836032	0	0	0	4096	0	8.0
+g3_08_no_barrier_grid_1_1_1	refused: a shared byte is read that another thread wrote since the last barrier	1820672	0	0	0	4096	0	8.0
+g3_09_no_wait_all_grid_1_1_1	accepted	1858560	0	0	0	4096	0	8.0
+g3_10_no_barrier_grid_1_1_1	accepted	1852416	0	0	0	4096	0	8.0
+g5_01_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	259072	259072	2060112411	1024	4096	4096	8.0
+g5_02_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	241664	241664	1691468461	1024	4096	4096	8.0
+g5_03_no_wait_group_grid_1_1_1	refused: a shared byte is read before its copy was waited for	250880	250880	1718986113	1024	4096	4096	8.0
+g5_03_wait_group_2_for_1_grid_1_1_1	refused: a shared byte is read before its copy was waited for	236544	236544	1565214244	1024	4096	4096	8.0
+g5_04_no_barrier_grid_1_1_1	refused: a shared byte is read that another thread wrote since the last barrier	248832	248831	965753843	1023	4096	4096	8.0
+g5_05_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	432128	0	0	0	4096	0	8.0
+g5_06_no_wait_group_grid_1_1_1	refused: a shared byte is read before its copy was waited for	434176	0	0	0	4096	0	8.0
+g5_06_wait_group_2_for_1_grid_1_1_1	refused: a shared byte is read before its copy was waited for	506880	0	0	0	4096	0	8.0
+g5_07_no_barrier_grid_1_1_1	refused: a shared byte is read that another thread wrote since the last barrier	423936	0	0	0	4096	0	8.0
+g5_08_no_wait_all_grid_1_1_1	accepted	506880	0	0	0	4096	0	8.0
+g5_09_no_barrier_grid_1_1_1	accepted	440320	0	0	0	4096	0	8.0
+g6_01_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	775168	775168	2974281299	1024	4096	4096	8.0
+g6_02_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	731136	731136	2858131724	1024	4096	4096	8.0
+g6_03_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	793600	793600	3160087797	1024	4096	4096	8.0
+g6_04_no_wait_group_grid_1_1_1	refused: a shared byte is read before its copy was waited for	788480	788480	3014565758	1024	4096	4096	8.0
+g6_04_wait_group_3_for_2_grid_1_1_1	refused: a shared byte is read before its copy was waited for	758784	758784	2762894418	1024	4096	4096	8.0
+g6_05_no_barrier_grid_1_1_1	refused: a shared byte is read that another thread wrote since the last barrier	1097728	2	224	0	4096	1	8.0
+g6_06_no_commit_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1085440	0	0	0	4096	0	8.0
+g6_07_no_wait_group_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1040384	0	0	0	4096	0	8.0
+g6_07_wait_group_3_for_2_grid_1_1_1	refused: a shared byte is read before its copy was waited for	1106944	0	0	0	4096	0	8.0
+g6_08_no_barrier_grid_1_1_1	refused: a shared byte is read that another thread wrote since the last barrier	1093632	0	0	0	4096	0	8.0
+g6_09_no_wait_all_grid_1_1_1	accepted	1033216	0	0	0	4096	0	8.0
+g6_10_no_barrier_grid_1_1_1	accepted	1094656	0	0	0	4096	0	8.0

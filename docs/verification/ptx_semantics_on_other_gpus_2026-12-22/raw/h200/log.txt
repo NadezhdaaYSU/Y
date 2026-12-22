@@ -1,0 +1,11 @@
+NVIDIA H200, 9.0, 620.70.10, 143771 MiB
+== pv cases (4 s, exit 0)
+jit: 379 of 379 cases ran
+O3: 379 of 379 cases ran
+O0: 379 of 379 cases ran
+== block cases (7 s, exit 0)
+jit: 398 of 398 cases ran
+O3: 398 of 398 cases ran
+O0: 398 of 398 cases ran
+== repeated launches (706 s, exit 0)
+NVIDIA H200: 35 kernels Coq accepts, 44569600 launches, 0 wrong; 39 it refuses, 39854080 launches, 16935318 wrong, 14 of the 39 never seen wrong, 16 not seen wrong in 4096 launches one at a time

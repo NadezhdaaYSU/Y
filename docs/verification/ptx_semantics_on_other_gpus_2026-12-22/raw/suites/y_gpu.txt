@@ -1,0 +1,45 @@
+   Compiling Y-compiler v1.0.0 (<repo>)
+   Compiling y-gpu v0.1.0 (<repo>/crates/y-gpu)
+warning: unused import: `Variable`
+  --> crates/y-gpu/tests/prove.rs:14:21
+   |
+14 |     SynthesisError, Variable,
+   |                     ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `y-gpu` (test "prove") generated 1 warning (run `cargo fix --test "prove" -p y-gpu` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.39s
+     Running unittests src/lib.rs (target/debug/deps/y_gpu-559d04b900a2e05f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prove.rs (target/debug/deps/prove-55a8a9b55c2c9c44)
+
+running 4 tests
+test a_wrong_assignment_length_is_an_error_not_a_panic ... ok
+test a_tampered_statement_is_rejected ... ok
+test gpu_proof_matches_arkworks_sparse ... ok
+test gpu_proof_matches_arkworks_dense ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running tests/ptx_is_not_stale.rs (target/debug/deps/ptx_is_not_stale-72417592e2106425)
+
+running 4 tests
+test every_embedded_kernel_declares_the_entry_it_is_filed_under ... ok
+test every_embedded_kernel_still_has_a_source ... ok
+test every_embedded_kernel_is_the_file_it_names ... ok
+test embedded_ptx_assembles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+   Doc-tests y_gpu
+
+running 1 test
+test crates/y-gpu/src/groth16.rs - groth16 (line 10) ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

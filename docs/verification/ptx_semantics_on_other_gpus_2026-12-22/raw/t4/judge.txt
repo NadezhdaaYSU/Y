@@ -1,0 +1,4 @@
+exact_pv and its instructions (PtxSubset.v)
+mode jit: 379 cases, 379 agree, 0 differ, 0 refused, 0 missing; 543449 threads run by both
+mode O3: 379 cases, 379 agree, 0 differ, 0 refused, 0 missing; 543449 threads run by both
+mode O0: 379 cases, 379 agree, 0 differ, 0 refused, 0 missing; 543449 threads run by both

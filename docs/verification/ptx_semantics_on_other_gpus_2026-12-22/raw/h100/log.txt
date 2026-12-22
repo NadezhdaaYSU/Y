@@ -1,0 +1,11 @@
+NVIDIA H100 80GB HBM3, 9.0, 620.70.10, 81559 MiB
+== pv cases (3 s, exit 0)
+jit: 379 of 379 cases ran
+O3: 379 of 379 cases ran
+O0: 379 of 379 cases ran
+== block cases (6 s, exit 0)
+jit: 398 of 398 cases ran
+O3: 398 of 398 cases ran
+O0: 398 of 398 cases ran
+== repeated launches (706 s, exit 0)
+NVIDIA H100 80GB HBM3: 35 kernels Coq accepts, 38827008 launches, 0 wrong; 39 it refuses, 34195456 launches, 14528501 wrong, 12 of the 39 never seen wrong, 16 not seen wrong in 4096 launches one at a time

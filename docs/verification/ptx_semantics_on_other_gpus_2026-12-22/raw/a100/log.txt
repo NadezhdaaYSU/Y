@@ -1,0 +1,11 @@
+NVIDIA A100 80GB PCIe, 8.0, 620.70.10, 81920 MiB
+== pv cases (3 s, exit 0)
+jit: 379 of 379 cases ran
+O3: 379 of 379 cases ran
+O0: 379 of 379 cases ran
+== block cases (5 s, exit 0)
+jit: 398 of 398 cases ran
+O3: 398 of 398 cases ran
+O0: 398 of 398 cases ran
+== repeated launches (706 s, exit 0)
+NVIDIA A100 80GB PCIe: 35 kernels Coq accepts, 39844864 launches, 0 wrong; 39 it refuses, 39475200 launches, 7450439 wrong, 19 of the 39 never seen wrong, 20 not seen wrong in 4096 launches one at a time
