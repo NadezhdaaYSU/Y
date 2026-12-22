@@ -535,6 +535,11 @@ const SPEC_FLOOR_ABOVE_MEASURED: [(&str, &str, &str); 1] = [(
      the difference supports sm_90 at all.",
 )];
 
+/// Cards newer than some assemblers: the floor is measured where ptxas knows
+/// the target and the card is named as skipped where it does not. The B300
+/// (sm_103) used to get `.version 8.7` and sm_110 7.8, and nothing loaded.
+const NEWER_ARCHES: [&str; 5] = ["sm_88", "sm_103", "sm_107", "sm_110", "sm_121"];
+
 #[test]
 fn the_emitter_declares_the_real_driver_floor() {
     let Some(tool) = ptxas() else {
@@ -542,18 +547,22 @@ fn the_emitter_declares_the_real_driver_floor() {
         return;
     };
     // Ascending, so the first that assembles is the floor.
-    const CANDIDATES: [&str; 12] =
-        ["6.0", "6.2", "6.3", "6.5", "7.0", "7.1", "7.2", "7.3", "7.5", "7.8", "8.0", "8.7"];
+    const CANDIDATES: [&str; 19] = [
+        "6.0", "6.2", "6.3", "6.5", "7.0", "7.1", "7.2", "7.3", "7.5", "7.8", "8.0", "8.7", "8.8",
+        "9.0", "9.1", "9.2", "9.3", "9.4", "9.5",
+    ];
     let body = ".address_size 64\n.visible .entry k(){ .reg .b32 %r<2>; mov.u32 %r0, 1; ret; }\n";
 
-    for arch in ARCHES {
-        let floor = CANDIDATES
-            .iter()
-            .find(|v| {
-                let ptx = format!(".version {}\n.target {}\n{}", v, arch, body);
-                assembles(&tool, &ptx, arch, &format!("bisect_{}_{}", arch, v)).is_ok()
-            })
-            .unwrap_or_else(|| panic!("{}: no candidate .version assembles at all", arch));
+    for arch in ARCHES.into_iter().chain(NEWER_ARCHES) {
+        let floor = CANDIDATES.iter().find(|v| {
+            let ptx = format!(".version {}\n.target {}\n{}", v, arch, body);
+            assembles(&tool, &ptx, arch, &format!("bisect_{}_{}", arch, v)).is_ok()
+        });
+        let Some(floor) = floor else {
+            assert!(NEWER_ARCHES.contains(&arch), "{arch}: no candidate .version assembles at all");
+            eprintln!("skipping {arch}: this ptxas does not know it");
+            continue;
+        };
 
         let declared = emitted_version_for(arch);
 

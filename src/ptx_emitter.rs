@@ -376,7 +376,9 @@ fn ptx_version_ge(a: &str, b: &str) -> bool {
 ///
 /// ```text
 ///   sm_75 -> 6.3   sm_80 -> 7.0   sm_86 -> 7.1   sm_87 -> 7.5
-///   sm_89 -> 7.8   sm_90 -> 8.0   sm_120 -> 8.7
+///   sm_88 -> 9.0   sm_89 -> 7.8   sm_90 -> 8.0   sm_100 -> 8.7
+///   sm_103 -> 8.8  sm_107 -> 9.4  sm_110 -> 9.0  sm_120 -> 8.7
+///   sm_121 -> 8.8
 /// ```
 ///
 /// sm_89 was **8.4** here, over-stating the requirement by a whole CUDA major
@@ -594,6 +596,20 @@ pub fn ptx_version_for_sm(sm: &str) -> &'static str {
         format!("sm_{}", sm)
     };
     let s = normalized.as_str();
+    // The dotted form ("10.3") and an `a`/`f` suffix name the same card.
+    let plain = s.replace('.', "");
+    let plain = plain.trim_end_matches(|c: char| c.is_ascii_lowercase());
+    // The later parts of a family each need a newer ISA than its first.
+    // sm_103 (the B300), sm_107 and sm_121 were given 8.7 with the rest of
+    // their family, and sm_88 and sm_110 fell through to 7.8 below: ptxas
+    // refuses both, so nothing Y emitted for those cards assembled. Measured
+    // with ptxas 13.5, as the table above.
+    match plain {
+        "sm_103" | "sm_121" => return ".version 8.8",
+        "sm_88" | "sm_110" => return ".version 9.0",
+        "sm_107" => return ".version 9.4",
+        _ => {}
+    }
     if s.starts_with("sm_10") || s.starts_with("sm_12") {
         ".version 8.7" // Blackwell / RTX 5000 series
     } else {
@@ -21639,6 +21655,14 @@ mod tests_3d {
         assert_eq!(ptx_version_for_sm("sm_120"), ".version 8.7");
         assert_eq!(ptx_version_for_sm("10.0"), ".version 8.7");
         assert_eq!(ptx_version_for_sm("12.0"), ".version 8.7");
+        // The later cards of the family, by any of their spellings.
+        for (sm, version) in [
+            ("sm_103", ".version 8.8"), ("10.3", ".version 8.8"), ("sm_121a", ".version 8.8"),
+            ("sm_110", ".version 9.0"), ("11.0", ".version 9.0"), ("sm_88", ".version 9.0"),
+            ("sm_107", ".version 9.4"), ("sm_100a", ".version 8.7"), ("sm_120f", ".version 8.7"),
+        ] {
+            assert_eq!(ptx_version_for_sm(sm), version, "{sm}");
+        }
 
         let mut hw = HardwareProfile::default();
         hw.sm_version = "sm_120".to_string();
