@@ -5,8 +5,11 @@
 //! receipt, not an authenticated proof: its producer and initial storage
 //! remain trusted, as do the existing validator, disassembler and ISA model.
 //! Opening pins the receipt, and every load rechecks all artifact hashes.
-//! A fixed full-PTX subject pin also limits this API to the transcription
-//! reviewed against ExactPvExact.v; that transcription remains trusted.
+//! A fixed full-PTX subject pin also limits this API to the text
+//! proofs/ExactPvPtxLaunch.v is about (comments and spacing aside): run by
+//! proofs/PtxSubset.v's semantics, that text stores the source's sums for
+//! every launch that meets the contract there. The semantics is checked
+//! against the GPU, not proved, and the validator is still trusted.
 //! The exact checked in-memory cubin bytes are handed to the CUDA driver.
 
 use sha2::{Digest, Sha256};
@@ -28,12 +31,13 @@ const KEYS: [&str; 10] = [
     "cubin_sha256",
 ];
 
-/// A nonempty launch domain for the fixed reviewed exact_pv subject.
+/// A nonempty launch domain for the fixed proved exact_pv subject.
 ///
 /// These checks imply the arithmetic theorem's input-index and accumulator
-/// premises, and the separate output-index licence. They do not prove the
-/// model-to-PTX transcription or hardware execution. T = 0 is deliberately
-/// rejected: ExactPvExact's current capstone requires T >= 1.
+/// premises, and the separate output-index licence, and with the buffer checks
+/// they imply the contract of ExactPvPtxLaunch.v (a test here compares the two).
+/// They do not prove hardware execution. T = 0 is deliberately rejected:
+/// ExactPvExact's capstone and that contract require T >= 1.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ExactPvShape {
     batch: i32,
@@ -191,8 +195,9 @@ impl ValidatedExactPv {
     }
 }
 
-/// Full subject identity reviewed against ExactPvExact's model. This closes
-/// the opcode-presence gate without claiming a formally verified PTX decoder.
+/// Full identity of the text proofs/ExactPvPtxLaunch.v is about, comments and
+/// spacing aside. tests/exact_pv_certificate.rs checks the pin is that text's
+/// hash. This function's own reading of the PTX is not proved.
 fn require_proved_subject(bytes: &[u8]) -> Result<(), String> {
     let mut clean = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -213,10 +218,10 @@ fn require_proved_subject(bytes: &[u8]) -> Result<(), String> {
             i += 2;
             clean.push(b' ');
         } else {
-            // The reviewed subject contains no quoted directives or non-ASCII
+            // The proved subject contains no quoted directives or non-ASCII
             // tokens. Refuse them rather than parsing a different language.
             if !bytes[i].is_ascii() || bytes[i] == b'"' || bytes[i] == 0 {
-                return Err("unreviewed exact_pv PTX token".into());
+                return Err("exact_pv PTX token outside the proved subject".into());
             }
             clean.push(bytes[i]);
             i += 1;
@@ -226,7 +231,7 @@ fn require_proved_subject(bytes: &[u8]) -> Result<(), String> {
     let canonical = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let expected = include_str!("../tools/ptxas_tval/exact_pv_subject.sha256").trim();
     if format!("{:x}", Sha256::digest(canonical.as_bytes())) != expected {
-        return Err("PTX differs from the reviewed ExactPvExact proof subject".into());
+        return Err("PTX differs from the proved exact_pv subject (proofs/ExactPvPtxLaunch.v)".into());
     }
     Ok(())
 }
@@ -480,6 +485,179 @@ mod tests {
     use super::*;
     use test_support::Bundle;
 
+    /// `proofs/ExactPvPtxLaunch.v`'s `contract` and `args_of`, as this test
+    /// reads them. The Coq file has to say exactly this, or the comparison
+    /// below is with something else.
+    const CONTRACT: &str = "\
+Record contract (L : launch) : Prop := {
+  shape_ok : ExactPvLaunchContract.checked_shape (B L) (Q L) (T L) (D L);
+  P_aligned : P_ptr L mod 4 = 0;
+  Out_aligned : Out_ptr L mod 8 = 0;
+  P_fits : 0 <= P_ptr L /\\ P_ptr L + 4 * (B L * Q L * T L) <= two64;
+  V_fits : 0 <= V_ptr L /\\ V_ptr L + B L * T L * D L <= two64;
+  Out_fits : 0 <= Out_ptr L /\\ Out_ptr L + 8 * (B L * Q L * D L) <= two64;
+  P_there : there (before L) (P_ptr L) (4 * (B L * Q L * T L));
+  V_there : there (before L) (V_ptr L) (B L * T L * D L);
+  Out_there : there (before L) (Out_ptr L) (8 * (B L * Q L * D L));
+  Out_apart_P : apart (Out_ptr L) (8 * (B L * Q L * D L)) (P_ptr L) (4 * (B L * Q L * T L));
+  Out_apart_V : apart (Out_ptr L) (8 * (B L * Q L * D L)) (V_ptr L) (B L * T L * D L);
+  bytes : holds_bytes (before L)
+}.";
+    const SHAPE: &str = "\
+Definition checked_shape (B Q T D : Z) : Prop :=
+  1 <= B /\\ 1 <= Q /\\ 1 <= T /\\ 1 <= D /\\
+  B * Q * T <= MC.I32MAX /\\
+  B * T * D <= MC.I32MAX /\\
+  B * Q * D <= MC.I32MAX /\\
+  T * (EP.PMAX * EP.VABS) <= EP.I64MAX.";
+    /// What a launch passes, in the order the driver matches to the kernel's
+    /// parameters.
+    const PASSED: &str = "\
+Definition passed (L : launch) : list Z :=
+  [P_ptr L; V_ptr L; Out_ptr L; T L; D L; Q L;
+   B L * Q L * T L; B L * T L * D L; B L * Q L * D L].";
+    const FIELDS: [&str; 11] = [
+        "shape_ok", "P_aligned", "Out_aligned", "P_fits", "V_fits", "Out_fits",
+        "P_there", "V_there", "Out_there", "Out_apart_P", "Out_apart_V",
+    ];
+
+    /// The fields of `contract` for these numbers, in `FIELDS`' order. (`bytes`
+    /// says memory holds bytes; nothing a launcher could check.) A buffer is
+    /// "there" when its allocation holds at least the extent.
+    fn contract(dims: [i64; 4], buffers: [(u64, usize); 3]) -> [bool; 11] {
+        // Saturating: the products of four i64 do not fit i128, and a
+        // saturated one is above every limit here.
+        let m = |xs: &[i128]| xs.iter().fold(1i128, |a, &x| a.saturating_mul(x));
+        let [b, q, t, d] = dims.map(i128::from);
+        let [(p, p_len), (v, v_len), (o, o_len)] = buffers.map(|(a, n)| (a as i128, n as i128));
+        let (i32max, two64) = (i32::MAX as i128, 1i128 << 64);
+        let (pb, vb, ob) = (m(&[4, b, q, t]), m(&[b, t, d]), m(&[8, b, q, d]));
+        let apart = |a: i128, n: i128, a2: i128, n2: i128| {
+            a.saturating_add(n) <= a2 || a2.saturating_add(n2) <= a
+        };
+        [
+            [b, q, t, d].iter().all(|&x| 1 <= x)
+                && m(&[b, q, t]) <= i32max
+                && m(&[b, t, d]) <= i32max
+                && m(&[b, q, d]) <= i32max
+                && m(&[t, u32::MAX as i128, 128]) <= i64::MAX as i128,
+            p % 4 == 0,
+            o % 8 == 0,
+            p.saturating_add(pb) <= two64,
+            v.saturating_add(vb) <= two64,
+            o.saturating_add(ob) <= two64,
+            pb <= p_len,
+            vb <= v_len,
+            ob <= o_len,
+            apart(o, ob, p, pb),
+            apart(o, ob, v, vb),
+        ]
+    }
+
+    /// The launcher's checks against the contract the theorem assumes: what
+    /// passes meets the contract, and what is refused breaks it, apart from the
+    /// two things the launcher is stricter about (a null pointer, and a buffer
+    /// that ends at exactly 2^64).
+    #[test]
+    fn the_launcher_accepts_what_the_coq_contract_allows() {
+        let launch = include_str!("../proofs/ExactPvPtxLaunch.v");
+        let shape = include_str!("../proofs/ExactPvLaunchContract.v");
+        for (name, text, wanted) in [
+            ("contract", launch, CONTRACT),
+            ("passed", launch, PASSED),
+            ("checked_shape", shape, SHAPE),
+        ] {
+            assert!(text.contains(wanted), "the proof's `{name}` is not what this test compares with");
+        }
+        // splitmix64
+        let mut state = 0x2026_1222u64;
+        let mut pick = |n: usize| {
+            state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut z = state;
+            z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            ((z ^ (z >> 31)) % n as u64) as usize
+        };
+        const SMALL: [i64; 6] = [1, 2, 3, 4, 8, 64];
+        const EDGE: [i64; 10] = [
+            -1, 0, 46_340, 46_341, 65_536, 16_777_216, 16_777_217,
+            i32::MAX as i64, i32::MAX as i64 + 1, i64::MAX,
+        ];
+        let (mut accepted, mut stricter) = (0usize, 0usize);
+        let mut only = [0usize; 11];
+        for _ in 0..400_000 {
+            let mut dims = [0i64; 4];
+            for x in &mut dims {
+                *x = if pick(8) == 0 { EDGE[pick(EDGE.len())] } else { SMALL[pick(SMALL.len())] };
+            }
+            let shape = ExactPvShape::new(dims[0], dims[1], dims[2], dims[3]);
+            let need = shape.as_ref().map_or([64, 64, 64], |s| s.required_bytes());
+            // Each pointer starts at an aligned address, at the top of the
+            // address space, or right beside another buffer, then moves a bit.
+            let mut at = [0u64; 3];
+            let mut buffers = [(0u64, 0usize); 3];
+            for (i, n) in need.iter().enumerate() {
+                let n = *n as u64;
+                let base = match pick(4) {
+                    0 => 0u64.wrapping_sub(n),
+                    1 if i > 0 => at[pick(i)].wrapping_add(need[pick(3)] as u64),
+                    2 if i > 0 => at[pick(i)].wrapping_sub(n),
+                    _ => (pick(1 << 20) as u64) << 12,
+                };
+                at[i] = match pick(4) {
+                    0 => base.wrapping_add(pick(9) as u64),
+                    1 => base.wrapping_sub(pick(9) as u64),
+                    _ => base,
+                };
+                let len = match pick(12) {
+                    0 => n.saturating_sub(1),
+                    1 => n + 5,
+                    _ => n,
+                };
+                buffers[i] = (at[i], len as usize);
+            }
+            let ok = shape.and_then(|s| check_launch_buffers(s, buffers)).is_ok();
+            let fields = contract(dims, buffers);
+            let meets = fields.iter().all(|&f| f);
+            assert!(!ok || meets, "accepted, but breaks the contract: {dims:?} {buffers:?} {fields:?}");
+            if meets {
+                let ends_at_the_top = |i: usize| at[i] as u128 + need[i] as u128 == 1u128 << 64;
+                if (0..3).any(|i| at[i] == 0 || ends_at_the_top(i)) {
+                    stricter += 1;
+                    assert!(!ok, "a null pointer or a wrapped end was accepted: {buffers:?}");
+                } else {
+                    assert!(ok, "refused, but meets the contract: {dims:?} {buffers:?}");
+                }
+            }
+            accepted += ok as usize;
+            if fields.iter().filter(|&&f| !f).count() == 1 {
+                only[fields.iter().position(|&f| !f).unwrap()] += 1;
+            }
+        }
+        assert!(accepted > 10_000, "only {accepted} launches accepted");
+        assert!(stricter > 1_000, "only {stricter} at the two stricter edges");
+        // Each field was the only thing wrong, often: so each one's check, on
+        // its own, is what refused a launch.
+        for (field, n) in FIELDS.iter().zip(only) {
+            assert!(n > 50, "`{field}` was the only thing wrong in {n} launches");
+        }
+    }
+
+    /// The launch the checked API makes is the one the theorem is about: the
+    /// scalar parameters in `args_of`'s order, the grid `(Q, B)`, `D` threads.
+    #[test]
+    fn the_launcher_passes_what_the_coq_launch_says() {
+        let s = ExactPvShape::new(2, 3, 5, 7).unwrap();
+        let (b, q, t, d) = (2, 3, 5, 7);
+        assert_eq!(s.scalar_parameters(), [t, d, q, b * q * t, b * t * d, b * q * d]);
+        assert_eq!(s.grid(), (q as u32, b as u32, 1));
+        assert_eq!(s.block(), (d as u32, 1, 1));
+        let launch = include_str!("../proofs/ExactPvPtxLaunch.v");
+        assert!(launch.contains(
+            "  mk_thread ((Z.of_nat i / D L) mod Q L) (Z.of_nat i / D L / Q L) (Z.of_nat i mod D L)."
+        ));
+    }
+
     #[test]
     fn verified_exact_pv_checks_and_pins_all_artifacts() {
         let bundle = Bundle::new();
@@ -554,12 +732,12 @@ mod tests {
         let bundle = Bundle::new();
         let subject = include_str!("../tests/exact_pv.ptx");
         let altered = subject.replacen("add.s32 %r17, %r11, %r14;", "mov.u32 %r17, %r11;", 1);
-        assert_ne!(altered, subject, "reviewed index anchor moved");
+        assert_ne!(altered, subject, "index anchor moved");
         fs::write(bundle.directory.join("exact_pv.ptx"), altered).unwrap();
         bundle.write_receipt("VALIDATED");
         assert!(ValidatedExactPv::open(&bundle.directory, None)
             .unwrap_err()
-            .contains("reviewed ExactPvExact proof subject"));
+            .contains("PTX differs from the proved exact_pv subject"));
     }
 
     #[test]

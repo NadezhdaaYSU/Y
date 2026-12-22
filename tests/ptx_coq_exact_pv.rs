@@ -51,7 +51,7 @@ fn emit_ptx(tag: &str) -> String {
     std::fs::create_dir_all(&dir).expect("temp dir");
     let src = dir.join("exact_pv.ysu");
     std::fs::copy(repo().join("tests/exact_pv.ysu"), &src).expect("copy source");
-    // sm_89, the target the reviewed subject, its validated SASS and the
+    // sm_89, the target the proved subject, its validated SASS and the
     // committed tests/exact_pv.ptx declare (the floor profile writes sm_80).
     pinned::pin(&dir, pinned::SM_FP8);
     let out = Command::new(y_binary())
@@ -84,7 +84,9 @@ const DOC: &str = "* [exact_pv]'s PTX, read into Coq, and printed back byte for 
     emitted program, read by the grammar [PtxSubset.print_kernel] writes.
 
     What the instructions mean is [PtxSubset.exec], checked against the GPU,
-    not proved; [ExactPvPtxRuns.v] runs this kernel with it.";
+    not proved.  With it, [ExactPvPtxRuns.v] runs this kernel on a few
+    launches, and [ExactPvPtxLaunch.v] proves what it computes for every
+    launch that meets its contract.";
 
 fn proof_path() -> PathBuf {
     repo().join("proofs/ExactPvPtx.v")

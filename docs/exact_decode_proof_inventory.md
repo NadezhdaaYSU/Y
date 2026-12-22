@@ -47,7 +47,7 @@ elementwise.
 | 7 | Integer `exp2` | `attention.exp2_neg_q16_16` | none | int64 | `SoftmaxErrorBound.v` assumes an abstract `expf`. The recipe itself is not in Coq, and its range `0..2^28` is not proved. |
 | 8 | Denominator | `p.sum` | `sum_t p[t]` | int64 | none for this path |
 | 9 | Fold the V scale | `kv.fold_scale_into_weights` | max over keys of `p * sv` | float64 | none |
-| 10 | `p.V` | `attention.exact_pv`: Y's kernel, or base-2^dbits digits | `sum_t W[t] * v[t][d]`; per digit a float32 matmul, recombined in float64 | int64, or float32 below 2^24 then float64 below 2^53 | `ExactPvExact.v` and `ExactPvLaunchContract.v`, for Y's kernel only. Nothing for the digit split, which is the default. |
+| 10 | `p.V` | `attention.exact_pv`: Y's kernel, or base-2^dbits digits | `sum_t W[t] * v[t][d]`; per digit a float32 matmul, recombined in float64 | int64, or float32 below 2^24 then float64 below 2^53 | `ExactPvExact.v` and `ExactPvLaunchContract.v`, and `ExactPvPtxLaunch.v` for the PTX itself (since 2026-12-22), for Y's kernel only. Nothing for the digit split, which is the default. |
 | 11 | Output divide | same | none | float64 | trusted |
 | 12 | Residual adds, SiLU, the MLP product | transformers, `model.ExactSiLU` | none | float32, int32 | trusted; the SiLU table interpolation is integer but elementwise |
 | 13 | Next token | `greedy.greedy` | argmax over the vocabulary | float32 | none |
@@ -1880,14 +1880,14 @@ Theorem every_valid_execution_runs_the_same_program :
   same (run_from M1 pc P e1) (run_from M2 pc P e2).
 ```
 
-## Added for proof-carrying kernels (2026-12-21)
+## Added for proof-carrying kernels (2026-12-21 and 2026-12-22)
 
-These three put `exact_pv`'s emitted PTX itself into Coq, so that the hand
-model `ExactPvExact.v` proves can later be tied to the text by a proof, not
-by the review pinned by a hash. Record:
+The first three put `exact_pv`'s emitted PTX itself into Coq. Record:
 [`docs/verification/ptx_semantics_2026-12-21/README.md`](verification/ptx_semantics_2026-12-21/README.md).
-No theorem here yet says the PTX meets `ExactPvExact.v`'s capstone for every
-input; that is the next stage.
+The other four prove what that text computes, for every launch that meets a
+stated contract, so the hand model in `ExactPvExact.v` is tied to the text by
+a proof and no longer by a review. Record:
+[`docs/verification/exact_pv_all_inputs_2026-12-22/README.md`](verification/exact_pv_all_inputs_2026-12-22/README.md).
 
 ### `proofs/PtxSubset.v`
 
@@ -1921,7 +1921,7 @@ a term, and the emitted file as a string. Coq's printer gives the file byte
 for byte, so the program that reads the PTX into Coq is not trusted.
 
 - On the decode path: yes, with `Y_EXACT_V_INT8=1` (the kernel's text).
-- Covers: p.V (stage 10), the text only; nothing about its values yet.
+- Covers: p.V (stage 10), the text only; its values are `ExactPvPtxLaunch.v`'s.
 - Theorems: 2. Quoted below: 2.
 
 ```coq
@@ -1953,6 +1953,134 @@ Theorem the_ptx_reads_v0_twice_as_the_device_did :
 Also proved: `the_ptx_and_the_hand_model_agree_on_the_wrap`,
 `the_ptx_computes_the_source_dot_product_here`,
 `a_masked_store_writes_nothing`, `the_loop_bound_is_read_as_signed`.
+
+### `proofs/PtxSteps.v`
+
+Tools for a proof about a whole kernel body: counted steps, one lemma per
+instruction form, and the tactics that apply them line by line. It names no
+kernel.
+
+- On the decode path: no theorem about a kernel; the next files use it.
+- Theorems and lemmas: 83. Quoted below: 2.
+
+```coq
+Lemma steps_read_only_the_body : forall k1 k2 e n s,
+  k_body k1 = k_body k2 -> steps n k1 e s = steps n k2 e s.
+```
+
+```coq
+Lemma load_what_was_stored : forall n m a v,
+  load_bytes (store_bytes m a n v) a n = Some (v mod 256 ^ Z.of_nat n).
+```
+
+Also proved: `steps_then_run` (counted steps followed by the interpreter are
+one run) and 80 small lemmas, one per instruction form, kind of line and
+register look-up.
+
+### `proofs/PtxThreads.v`
+
+Many threads over one memory, taking whole instructions in any order. If each
+thread exits when run alone, and no thread stores to a byte another one
+touches (both are premises of the file's section), every order gives one
+answer. It names no kernel, and it assumes every thread sees a store at once,
+which is more than a GPU promises.
+
+- On the decode path: no theorem about a kernel.
+- Theorems and lemmas: 19. Quoted below: 3.
+
+```coq
+Theorem threads_that_do_not_race_give_one_answer : forall n M,
+  reach n M -> all_exited M ->
+  n = total len N
+  /\ (forall i x, (i < N)%nat -> stores_byte (events (last i)) x -> shared M x = mem (last i) x)
+  /\ (forall x, (forall i, (i < N)%nat -> ~ stores_byte (events (last i)) x) -> shared M x = m0 x).
+```
+
+```coq
+Theorem no_order_makes_a_thread_fault : forall n M i why,
+  reach n M -> (i < N)%nat ->
+  step k (E i) (on (threads M i) (shared M)) <> Fault why.
+```
+
+```coq
+Theorem every_launch_finishes : exists M, reach (total len N) M /\ all_exited M.
+```
+
+Also proved: `load_at_agree`, `guard_val_on`, `val32_on`,
+`every_step_is_quiet_or_loads_or_stores`, `one_step_grows_the_trace`,
+`the_trace_only_grows`, `an_exit_does_not_look_at_memory`, `rest_of_the_run`,
+`next_step_is_the_same`, `total_same`, `total_zero`, `total_one_more`,
+`total_le`, `every_order_keeps_step_with_running_alone`, `every_order_ends`,
+`someone_can_step_or_all_exited`.
+
+### `proofs/ExactPvPtxThread.v`
+
+One thread of the emitted `exact_pv` text, for any nine parameters, any
+coordinates and any memory that holds the three buffers: 41 + 40 steps per
+loop pass, no fault, the loads `ExactPvExact.v`'s masked indices name, and one
+stored word, the bits of its `wacc`. No licence is needed.
+
+- On the decode path: yes, with `Y_EXACT_V_INT8=1`.
+- Covers: p.V (stage 10), on that kernel only, one thread.
+- Theorems and lemmas: 41. Quoted below: 1.
+
+```coq
+Theorem one_thread : exists s,
+  steps (41 + 40 * passes) exact_pv e (init m) = Some s
+  /\ step exact_pv e s = Exit s
+  /\ mem s = mem_after passes
+  /\ events s = stored passes ++ accesses passes.
+```
+
+Also proved: `one_thread_run` (the same through the interpreter the GPU check
+compares with the device, for any kernel with this body),
+`accesses_are_loads_in_range`, `accesses_never_store`, and 37 lemmas on the
+way.
+
+### `proofs/ExactPvPtxLaunch.v`
+
+The capstone: for every launch that meets `contract` (the shape and buffer
+checks the checked launchers make) and every order of the threads' steps, the
+emitted PTX faults nowhere, ends, leaves the source's sum in every output
+element and changes nothing else. It holds for every kernel with the emitted
+parameters and body, so for every target that gets them. The certificate
+`--emit-ptx` writes beside `exact_pv`'s PTX is an instance of it.
+
+- On the decode path: yes, with `Y_EXACT_V_INT8=1`.
+- Covers: p.V (stage 10), on that kernel only, under the PTX semantics of
+  `PtxSubset.v`, which is checked on the GPU and not proved.
+- Theorems and lemmas: 38. Quoted below: 2.
+
+```coq
+Theorem exact_pv_computes_the_source_sums : forall k,
+  k_params k = k_params exact_pv -> k_body k = k_body exact_pv ->
+  forall L, contract L ->
+  (forall n M i why, ran k L n M -> (i < thread_count L)%nat ->
+     step k (env_of k L i) (on (threads M i) (shared M)) <> Fault why)
+  /\ (forall n M, ran k L n M -> (n <= thread_count L * thread_steps L)%nat)
+  /\ (exists M, ran k L (thread_count L * thread_steps L) M /\ ended k L M)
+  /\ (forall n M, ran k L n M -> ended k L M ->
+       (forall b q d, 0 <= b < B L -> 0 <= q < Q L -> 0 <= d < D L ->
+          int64_at (shared M) (Out_ptr L + 8 * ((b * Q L + q) * D L + d))
+            = Some (source_sum L b q d))
+       /\ (forall x, ~ (Out_ptr L <= x < Out_ptr L + 8 * (B L * Q L * D L)) ->
+             shared M x = before L x)).
+```
+
+```coq
+Theorem output_over_the_weights_gives_two_answers :
+  let L := two_threads 4096 4096 in
+  sums L = [325528864154; -385076827109]
+  /\ (exists n M, ran exact_pv L n M /\ ended exact_pv L M
+        /\ int64_at (shared M) (Out_ptr L + 8 * 1) = Some (-385076827109))
+  /\ (exists n M, ran exact_pv L n M /\ ended exact_pv L M
+        /\ int64_at (shared M) (Out_ptr L + 8 * 1) = Some (-330412744538)).
+```
+
+Also proved: `every_coordinate_has_one_thread`, `small_meets_the_contract`,
+`small_gives_the_source_sums_in_two_orders`,
+`two_threads_apart_meet_the_contract`, `misaligned_weights_fault`,
+`parameters_in_another_order_give_another_answer`, and 30 lemmas on the way.
 
 ## Still open
 

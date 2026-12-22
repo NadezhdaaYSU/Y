@@ -1,0 +1,43 @@
+....................................<repo>/venv/lib/python3.14/site-packages/torch/jit/_script.py:359: DeprecationWarning: `torch.jit.script_method` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+USDT:2026-12-22 19:01:49 239965:239965 SyncActivityProfilerHandler.cpp:52] profiler_start
+<repo>/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py:321: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+W1222 19:01:55.017000 239965 torch/_inductor/utils.py:1953] [0/0] Not enough SMs to use max_autotune_gemm mode
+USDT:2026-12-22 19:02:49 239965:239965 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-22 19:03:02 239965:239965 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-22 19:03:35 239965:239965 SyncActivityProfilerHandler.cpp:59] profiler_stop
+..<worktree>/tools/exact_decode_check.py:53: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree>/proofs/ExactDecodeConstants.v' mode='r' encoding='UTF-8'>
+  text = open(path).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....................................F.........USDT:2026-12-22 19:07:44 239965:239965 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-22 19:07:44 239965:239965 SyncActivityProfilerHandler.cpp:59] profiler_stop
+........Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 76.90it/s]
+Loading weights:   0%|          | 0/20 [00:00<?, ?it/s]Loading weights: 100%|██████████| 20/20 [00:00<00:00, 21514.77it/s]
+    (15 linear layers + 5 norms converted to exact form)
+Loading weights:   0%|          | 0/20 [00:00<?, ?it/s]Loading weights: 100%|██████████| 20/20 [00:00<00:00, 22963.61it/s]
+.Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 264.93it/s]
+Loading weights:   0%|          | 0/26 [00:00<?, ?it/s]Loading weights: 100%|██████████| 26/26 [00:00<00:00, 14300.01it/s]
+    (15 linear layers + 5 norms converted to exact form)
+Loading weights:   0%|          | 0/26 [00:00<?, ?it/s]Loading weights: 100%|██████████| 26/26 [00:00<00:00, 21179.24it/s]
+Loading weights:   0%|          | 0/26 [00:00<?, ?it/s]Loading weights: 100%|██████████| 26/26 [00:00<00:00, 26820.44it/s]
+.[transformers] Calling `crop` with a positive value is deprecated and will be removed in version 5.18. Please use a negative integer to remove that number of tokens from the cache instead.
+........................USDT:2026-12-22 19:09:19 239965:239965 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-22 19:09:46 239965:239965 SyncActivityProfilerHandler.cpp:59] profiler_stop
+....USDT:2026-12-22 19:11:54 239965:239965 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-22 19:12:23 239965:239965 SyncActivityProfilerHandler.cpp:59] profiler_stop
+..................................................................................................................................................
+======================================================================
+FAIL: test_padding_compiles_once_for_every_length (test_exact_lora.Recompiles.test_padding_compiles_once_for_every_length)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<worktree>/python/tests/test_exact_lora.py", line 513, in test_padding_compiles_once_for_every_length
+    self.assertEqual(n, 1)
+    ~~~~~~~~~~~~~~~~^^^^^^
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 268 tests in 971.214s
+
+FAILED (failures=1)

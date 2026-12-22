@@ -44,12 +44,15 @@ workspace (0.81–0.87x) and MSM, still 2.8–4.8x behind icicle:
 
 ## Recent work
 
-The PTX of `exact_pv`, the exact decode kernel with a Coq proof, is now a
-Coq term, and Coq proves its printer gives the emitted file byte for byte.
-A small PTX semantics in Coq runs it, and that semantics was checked against
-the GPU on 379 cases, compiled three ways: every output byte agreed
-([exact_pv's PTX in Coq](#exact_pvs-ptx-in-coq-2026-12-21)). This is the
-first half of replacing a human review with a machine check.
+Coq now proves that the PTX the compiler emits for `exact_pv`, an exact
+decode kernel, gives the source's sums for every launch that meets a stated
+contract, whatever order the threads run in, and the compiler writes that proof
+as a certificate beside the PTX
+([exact_pv proved for every launch](#exact_pvs-ptx-proved-for-every-launch-2026-12-22)).
+The PTX is a Coq term whose printer gives the emitted file byte for byte, and the
+PTX semantics it runs on was checked against the GPU on 379 cases
+([exact_pv's PTX in Coq](#exact_pvs-ptx-in-coq-2026-12-21)). Before this, a
+person's review tied the proof to the text.
 
 An opt-in [adaptive GPU JIT runtime](docs/adaptive_jit.md) now caches compiled
 FP16 GEMMs and tunes repeatedly used shapes. Rust, C, and Python APIs provide
@@ -105,6 +108,34 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## exact_pv's PTX, proved for every launch (2026-12-22)
+
+The stage below put the PTX text into Coq and ran it on a few launches. This
+one proves what it does on all of them
+([the record](docs/verification/exact_pv_all_inputs_2026-12-22/README.md)):
+- **The theorem** (`proofs/ExactPvPtxLaunch.v`): take any launch that meets
+  the contract (positive sizes under the index and accumulator limits, buffers
+  that are there, aligned and apart). Then, in every order the threads can take
+  their steps, no thread faults, the launch ends, each output element is the
+  source's sum in whole numbers, and no other byte changes.
+- **How**: one lemma per PTX instruction, one proof for a whole thread
+  (`ExactPvPtxThread.v`), and a general proof that threads which do not race
+  give one answer in every order (`PtxThreads.v`).
+- **The certificate**: `Y tests/exact_pv.ysu --emit-ptx` writes
+  `exact_pv_certificate.v` beside the PTX. It holds the file's own bytes. The
+  checker compares it with the PTX file and does not trust its wording:
+
+```text
+$ python3 tools/ptx_coq/check_certificate.py tests/exact_pv_certificate.v tests/exact_pv.ptx
+```
+
+- **Would it notice a wrong kernel?** 446 one-step changes to the PTX: 355 do
+  something else when run, and the proof fails for all 355. 28 of 28 weakened
+  conditions or formulas make a proof file fail.
+- **Still trusted**: that a GPU does what the semantics says (checked on 379
+  cases, not proved), that a launch with no race behaves as if each instruction
+  were one whole step, and that the sum in the theorem is what the source says.
+
 ## exact_pv's PTX in Coq (2026-12-21)
 
 `proofs/ExactPvExact.v` proves a model of `exact_pv`'s PTX that a person
@@ -124,8 +155,7 @@ starts to replace the review:
 - 38 deliberate breaks of the semantics and of the term-to-text tie: 37
   caught, and the one missed was written to change no answer.
 
-Still open: a proof that the PTX meets the capstone for every input. Until
-then the hash pin stays.
+The proof for every input came the next day (above).
 
 ## CPU JIT against C#, measured fairly (2026-12-21)
 
@@ -543,7 +573,7 @@ matters more than any single row below:
 | **CPU exact GEMM** (`vpdpwssd`) | **End to end**: the threaded, tiled, row- or K-split kernel holds the source dot products. The operand licence is checked exhaustively over int16, and a compilation emits its own certificate. | not applicable | `vpdpwssd`'s semantics (pinned on hardware, not proved); the ordering `pthread_join` imposes (ThreadSanitizer, dynamic); everything below the LLVM IR |
 | **Exact int8 attention** | Launch schedule byte-identical to the proof; exact at every launch geometry and every order the atomics land; a proved softmax error bound. Certificate emitted. The kernel traps on a `KFix` outside `1..2^31`. | **no** | `ptxas` is trusted; the int8 `V` quantisation is not modelled |
 | **int8 tensor-core GEMM** | Schedule (block-size trap, grid stride, grouped tiles, striped split K) *and* the value through the swizzled shared stages and `ldmatrix`: exact in int32, with the emitter refusing `K > 131,040` | **no** — `cp.async` in the K loop, opcode gaps | the proof-to-code tie is transcription plus a gate, not extraction; `mma.sync`, `ldmatrix` and `cp.async` semantics are trusted. Speed: 0.91–1.77x cuBLASLt (1.03x at 4096³) |
-| **`exact_pv`** | Conditional source-dot-product model; index and accumulator ceilings | **yes, at `-O1`**; checked execution loads the SHA-256-bound cubin directly | Checked Rust/Python launches enforce positive dimensions, ceilings, exact geometry, buffer and device contracts on `sm_89`; model-to-PTX transcription remains trusted; general `-O2`/`-O3` unroll is not matched |
+| **`exact_pv`** | **The emitted PTX itself**: for every launch that meets the contract, in every thread order, it stores the source's sums; certificate emitted | **yes, at `-O1`**; checked execution loads the SHA-256-bound cubin directly | Checked Rust/Python launches enforce positive dimensions, ceilings, exact geometry, buffer and device contracts on `sm_89`; the PTX semantics is checked on the GPU, not proved; general `-O2`/`-O3` unroll is not matched |
 | **`y_cpu_matmul`** (three nested loops) | nothing | **yes, at `-O1`**, by the nest validator | the first multi-loop kernel validated; at `-O3` it has a SASS opcode gap and `-O2` up unroll |
 | **f16 / fp8 tensor-core GEMMs** | the warp tile partition only (an illegal tile is refused) | no | **the value carries no proof: 923 of the 925 `mma.sync` this repository emits are floating point** |
 
@@ -4103,12 +4133,11 @@ $ python3 tools/ydb/yverify.py tests/exact_pv.ysu 64
 ...
 The code the GPU runs (Y --emit-ptx for sm_89, then ptxas):
   SAME PTX     this compile's kernel is tests/exact_pv.ptx's, instruction for instruction
-  PROVED       proofs/ExactPvExact.v: The exact PV kernel computes the source dot product -- and its
-               SASS is validated (the_emitted_exact_pv_holds_the_source_dot_product). It assumes, in
-               its own words: Hidx: every index this kernel computes stays inside i32; Hin: the
-               accesses the source intends are in range; Hacc: the accumulator licence - conditions
-               on the arguments the kernel is launched with: the compiler cannot check them, and
-               nothing checks them at launch
+  PROVED       proofs/ExactPvPtxLaunch.v: Every launch of [exact_pv]'s PTX gives the source's sums
+               (exact_pv_computes_the_source_sums). It assumes, in its own words: Launch: the shape
+               and the buffers meet [contract] - a condition on the launch, which the compiler
+               cannot check: the checked launchers (verified_exact_pv in Rust, exact_pv_launch.py in
+               Python) refuse a launch that breaks it, a raw launch checks nothing
   VALIDATED    the SASS ptxas -O1 makes for sm_89: loopval.py proves it stores what this PTX stores
                - a standing result of tools/ptxas_tval/regress.sh (row o1/exact_pv), not re-run here
   ...

@@ -36,6 +36,7 @@ pub mod c_api;
 pub mod cpu_specializer;
 pub mod cpu_gemm;
 pub mod exact_attention_certificate;
+pub mod exact_pv_certificate;
 pub mod exact_gemm_certificate;
 pub mod guarantees;
 pub mod interval;

@@ -177,9 +177,11 @@ LOWERINGS = [
 # the bug it refutes). `tests/ydb_verify.rs` checks each entry: the proof names
 # the fixture, and the theorem exists.
 FIXTURE_PROOFS = {
-    "proofs/ExactPvExact.v": ("exact_pv", "the_emitted_exact_pv_holds_the_source_dot_product",
-                              "conditions on the arguments the kernel is launched with: the "
-                              "compiler cannot check them, and nothing checks them at launch"),
+    "proofs/ExactPvPtxLaunch.v": ("exact_pv", "exact_pv_computes_the_source_sums",
+                                  "a condition on the launch, which the compiler cannot check: "
+                                  "the checked launchers (verified_exact_pv in Rust, "
+                                  "exact_pv_launch.py in Python) refuse a launch that breaks it, "
+                                  "a raw launch checks nothing"),
 }
 
 
@@ -581,7 +583,7 @@ def selftest(repo=REPO):
         if not theorem_hypotheses(os.path.join(repo, path), theorem):
             bad.append("%s's %s states no hypothesis comment to quote" % (path, theorem))
     # Controls: a theorem and a marker that do not exist must be reported.
-    if theorem_exists("proofs/ExactPvExact.v", "no_such_theorem_anywhere"):
+    if theorem_exists("proofs/ExactPvPtxLaunch.v", "no_such_theorem_anywhere"):
         bad.append("CONTROL: theorem_exists found a theorem that does not exist")
     if "[Y NO SUCH LOWERING]" in emitter_src:
         bad.append("CONTROL: the marker check would accept anything")

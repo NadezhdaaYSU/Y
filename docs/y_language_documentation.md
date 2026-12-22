@@ -7935,12 +7935,11 @@ $ python3 tools/ydb/yverify.py tests/exact_pv.ysu 64
 ...
 The code the GPU runs (Y --emit-ptx for sm_89, then ptxas):
   SAME PTX     this compile's kernel is tests/exact_pv.ptx's, instruction for instruction
-  PROVED       proofs/ExactPvExact.v: The exact PV kernel computes the source dot product -- and its
-               SASS is validated (the_emitted_exact_pv_holds_the_source_dot_product). It assumes, in
-               its own words: Hidx: every index this kernel computes stays inside i32; Hin: the
-               accesses the source intends are in range; Hacc: the accumulator licence - conditions
-               on the arguments the kernel is launched with: the compiler cannot check them, and
-               nothing checks them at launch
+  PROVED       proofs/ExactPvPtxLaunch.v: Every launch of [exact_pv]'s PTX gives the source's sums
+               (exact_pv_computes_the_source_sums). It assumes, in its own words: Launch: the shape
+               and the buffers meet [contract] - a condition on the launch, which the compiler
+               cannot check: the checked launchers (verified_exact_pv in Rust, exact_pv_launch.py in
+               Python) refuse a launch that breaks it, a raw launch checks nothing
   VALIDATED    the SASS ptxas -O1 makes for sm_89: loopval.py proves it stores what this PTX stores
                - a standing result of tools/ptxas_tval/regress.sh (row o1/exact_pv), not re-run here
   ...
@@ -7972,6 +7971,20 @@ The code the GPU runs (Y --emit-ptx for sm_89, then ptxas):
 - Building it found that strict mode did not bounds-check an array reached
   through a reference (`a: &mut [I16; 4]`): `a[9] = 1` compiled and wrote past
   the array. Fixed in `034b19f`.
+- **A certificate beside the PTX.** For one kernel, `tests/exact_pv.ysu`'s
+  `exact_pv`, `--emit-ptx` also writes `<stem>_certificate.v`: a Coq file that
+  holds the PTX file's own bytes and proves that every launch meeting a stated
+  contract (sizes, alignment, buffers that are there and apart) ends with the
+  source's sums, in every order the threads can run. Its header lists what is
+  still trusted. Check it against the PTX, which needs `coqc` and takes about
+  15 seconds:
+
+  ```bash
+  python3 tools/ptx_coq/check_certificate.py exact_pv_certificate.v exact_pv.ptx
+  ```
+
+  A kernel named `exact_pv` whose instructions or parameters differ gets no certificate and a
+  line saying why; other kernels get none. `Y_NO_CERTIFICATE=1` turns it off.
 
 ### 38.10 GPU kernels on the GPU: `--emit-ptx -g` and `ydb --gpu`
 

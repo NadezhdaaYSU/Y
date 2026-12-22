@@ -102,12 +102,14 @@ only after successful validation. Both verified loaders check the pinned
 receipt and files before loading the checked cubin bytes directly. They refuse
 changed or missing artifacts and devices other than `sm_89`; no PTX compilation
 or fallback occurs at load. Bundle format v1 supports CUDA ELF ABI 8 only.
-The builder and both loaders also require the fixed complete PTX subject
-reviewed against `ExactPvExact.v`, via `exact_pv_subject.sha256`. Comments and
-whitespace can change; instructions, operands and declarations cannot silently
-change the reviewed algorithm. This identity check is a trusted transcription
-boundary, not a formal proof of PTX lowering. Updating the pin requires reviewing
-the entire subject and rerunning source emission, proof and device gates.
+The builder and both loaders also require the complete PTX text that
+`proofs/ExactPvPtxLaunch.v` is about, via `exact_pv_subject.sha256`. Comments and
+whitespace can change; instructions, operands and declarations cannot. What that
+text computes is proved there, for every launch that meets the contract the
+checked launchers enforce, under the PTX semantics in `proofs/PtxSubset.v`, which
+is checked against the GPU rather than proved. `tests/exact_pv_certificate.rs`
+checks that the pin is the hash of the text in `proofs/ExactPvPtx.v`, so a new
+pin needs a new proof.
 
 Checked execution uses Rust `CudaContext::load_checked_exact_pv` and
 `launch_checked_exact_pv`, or Python `exact_pv_launch.CheckedExactPv` (used by

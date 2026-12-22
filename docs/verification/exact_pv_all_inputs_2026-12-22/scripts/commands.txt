@@ -1,0 +1,31 @@
+# From the repository root.  Every job ran under a memory cap:
+#   systemd-run --user --scope -q -p MemoryMax=<cap> -p MemorySwapMax=0 <command>
+
+# 1. Every proof, and the registrations of the four new files:
+cargo test --test proofs_are_checked
+PYTHONPATH=python python3 -m unittest python/tests/test_proof_inventory.py
+
+# 2. The four new files alone, as in raw/coq/compile.txt (cap 4G), in a folder
+#    that holds the compiled proofs they need:
+coqc -w none -Q . "" PtxSteps.v
+coqc -w none -Q . "" PtxThreads.v
+coqc -w none -Q . "" ExactPvPtxThread.v
+coqc -w none -Q . "" ExactPvPtxLaunch.v
+
+# 3. The certificate, as in raw/certificate.txt (in a copy of the program, with
+#    an sm_89 .ysu_hw_profile beside it):
+Y exact_pv.ysu --emit-ptx
+python3 tools/ptx_coq/check_certificate.py exact_pv_certificate.v exact_pv.ptx
+
+# 4. All the deliberate breaks (cap 30G; 24 coqc at a time, 3 GB each at most;
+#    427 s here):
+python3 tools/ptx_coq/proof_breaks.py OUT --jobs 24
+#    one or a few of them:
+python3 tools/ptx_coq/proof_breaks.py OUT --only K42.4 C.apart_P
+
+# 5. The tests of this stage:
+cargo test --test exact_pv_certificate
+cargo test --test certificate_states_its_trust_boundary
+cargo test --lib exact_pv
+cargo test --test exact_pv_artifact_binding --test exact_pv_launch_contract
+cargo test --test exact_pv_proof --test ptx_coq_exact_pv --test ydb_verify

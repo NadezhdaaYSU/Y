@@ -37,9 +37,9 @@ impl Drop for TemporaryArtifacts {
 }
 
 #[test]
-fn freshly_emitted_ptx_matches_the_complete_reviewed_proof_subject() {
+fn freshly_emitted_ptx_matches_the_complete_proved_subject() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    // A PINNED sm_89 profile, the target the reviewed subject declares. With
+    // A PINNED sm_89 profile, the target the proved subject declares. With
     // the repository as working directory the emitted `.target` was whatever
     // this machine's profile said - an unprobed worktree's says `sm_00` - and
     // the subject check failed for a reason unrelated to the subject.
@@ -63,7 +63,7 @@ fn freshly_emitted_ptx_matches_the_complete_reviewed_proof_subject() {
         .env("PYTHONDONTWRITEBYTECODE", "1").output().unwrap();
     assert!(
         checked.status.success(),
-        "fresh PTX left the reviewed proof subject: {}{}",
+        "fresh PTX left the proved subject: {}{}",
         String::from_utf8_lossy(&checked.stdout),
         String::from_utf8_lossy(&checked.stderr)
     );

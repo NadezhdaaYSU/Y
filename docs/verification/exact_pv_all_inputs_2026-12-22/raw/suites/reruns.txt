@@ -1,0 +1,60 @@
+The Rust tests that touch the file changed after the suites
+reruns start Sal 22 Ara 2026 19:34:19 +03 sober: none, steam: none
+== cargo test --lib (final code)
+test result: ok. 289 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+== cargo test --test ptx_portability (final code)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.57s
+== cargo test --test exact_pv_certificate (final code)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.60s
+== cargo test --test certificate_states_its_trust_boundary (final code)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+== cargo test --test exact_pv_proof (final code)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.51s
+== cargo test --test ptx_coq_exact_pv (final code)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+== cargo test --test source_surface (final code)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+== cargo test --test proofs_are_checked (final code)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 141.46s
+reruns end Sal 22 Ara 2026 19:37:37 +03
+
+python/tests/test_exact_lora.py, the whole file (python3 -m unittest test_exact_lora), 2026-12-22
+first, right after the suites      Ran 35 tests in 175.477s, FAILED (failures=1)
+three at once, recompile log, 1    Ran 35 tests in 111.583s, OK
+three at once, recompile log, 2    Ran 35 tests in 111.272s, OK
+same, five of the classes only     Ran 29 tests in 110.151s, OK
+three at once, no log, 1           Ran 35 tests in 134.942s, OK
+three at once, no log, 2           Ran 35 tests in 134.934s, OK
+three at once, no log, 3           Ran 35 tests in 134.424s, OK
+empty folder, recompile log        Ran 35 tests in 108.184s, OK
+empty folder and Triton cache, log Ran 35 tests in 125.657s, OK
+empty folder, no log               Ran 35 tests in 107.673s, OK
+empty folder, three at once, 1     Ran 35 tests in 123.865s, OK
+empty folder, three at once, 2     Ran 35 tests in 125.628s, OK
+empty folder, three at once, 3     Ran 35 tests in 126.019s, OK
+empty folder, three at once, 4     Ran 35 tests in 108.780s, OK
+empty folder, three at once, 5     Ran 35 tests in 110.818s, OK
+empty folder, three at once, 6     Ran 35 tests in 110.274s, OK
+empty folder, three at once, 7     Ran 35 tests in 106.066s, OK
+empty folder, three at once, 8     Ran 35 tests in 108.882s, OK
+empty folder, three at once, 9     Ran 35 tests in 108.762s, OK
+empty folder, three at once, 10    Ran 35 tests in 108.725s, OK
+empty folder, three at once, 11    Ran 35 tests in 108.537s, OK
+empty folder, three at once, 12    Ran 35 tests in 108.758s, OK
+alone, first run's folder emptied  Ran 35 tests in 103.208s, OK
+
+test_padding_compiles_once_for_every_length alone
+PYTHONHASHSEED 1 to 48: 48 OK, 0 failed
+torch compile cache empty, then warm, 1: OK OK 
+torch compile cache empty, then warm, 2: OK OK 
+torch compile cache empty, then warm, 3: OK OK 
+right after the suites, before the whole file: 5 of 5 OK (results read on screen, no log kept)
+
+the whole python/tests suite again, TORCH_LOGS=recompiles (the 1 MB log is not kept; it is mostly torch's recompile reasons)
+python/tests again start Sal 22 Ara 2026 19:44:10 +03 sober: none, steam: none
+python/tests again exit 0 Sal 22 Ara 2026 19:57:50 +03 sober: none, steam: none
+Ran 268 tests in 800.839s
+OK
+
+tests/source_surface.rs after the last edit of docs/known_issues.md, Sal 22 Ara 2026 19:57:54 +03
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s

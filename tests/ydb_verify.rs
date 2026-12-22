@@ -311,9 +311,9 @@ fn a_committed_kernel_is_credited_only_when_its_ptx_is_the_same() {
         return;
     }
     assert!(text.contains("SAME PTX this compile's kernel is tests/exact_pv.ptx's"), "{}", text);
-    assert!(text.contains("PROVED proofs/ExactPvExact.v"), "{}", text);
-    assert!(text.contains("Hacc: the accumulator licence"), "the proof's own hypotheses are quoted:\n{}", text);
-    assert!(text.contains("nothing checks them at launch"), "{}", text);
+    assert!(text.contains("PROVED proofs/ExactPvPtxLaunch.v"), "{}", text);
+    assert!(text.contains("Launch: the shape and the buffers meet [contract]"), "the proof's own hypothesis is quoted:\n{}", text);
+    assert!(text.contains("a raw launch checks nothing"), "{}", text);
     assert!(text.contains("row o1/exact_pv"), "{}", text);
     assert!(text.contains("VALIDATED the SASS ptxas -O1 makes for sm_89: loopval.py"), "{}", text);
     // There is no binary here, so nothing is said about one.
@@ -324,7 +324,7 @@ fn a_committed_kernel_is_credited_only_when_its_ptx_is_the_same() {
     let text = yverify(&dir, &prog, acc);
     assert!(text.contains("NOT COVERED tests/exact_pv.ptx's proofs and validation are about the kernel"), "{}", text);
     assert!(!text.contains("VALIDATED"), "a different kernel was credited with exact_pv's validation:\n{}", text);
-    assert!(!text.contains("proofs/ExactPvExact.v"), "a different kernel was credited with exact_pv's proof:\n{}", text);
+    assert!(!text.contains("proofs/ExactPvPtxLaunch.v"), "a different kernel was credited with exact_pv's proof:\n{}", text);
     assert!(text.contains("ptxas: the SASS is not checked against the PTX for this kernel"), "{}", text);
     let _ = fs::remove_dir_all(&dir);
 }

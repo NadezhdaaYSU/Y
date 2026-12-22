@@ -264,9 +264,9 @@ class ArtifactBindingTests(unittest.TestCase):
     def test_expected_ptx_identity_must_match(self):
         self.assert_refused(lambda: binding.open_verified(self.directory, expected_ptx_sha256="0" * 64))
 
-    def test_rehashed_wrong_index_ptx_is_outside_the_reviewed_proof_subject(self):
+    def test_rehashed_wrong_index_ptx_is_outside_the_proved_subject(self):
         wrong = PTX.replace(b"add.s32 %r17, %r11, %r14;", b"mov.u32 %r17, %r11;", 1)
-        self.assertNotEqual(wrong, PTX, "reviewed index anchor moved")
+        self.assertNotEqual(wrong, PTX, "index anchor moved")
         (self.directory / "exact_pv.ptx").write_bytes(wrong)
         receipt = self.directory / "receipt.txt"
         receipt.write_text(receipt.read_text().replace(sha256(PTX), sha256(wrong)))
@@ -275,8 +275,8 @@ class ArtifactBindingTests(unittest.TestCase):
         # fixed proof subject accepted by the verified loader.
         self.assert_refused(lambda: binding.open_verified(self.directory))
 
-    def test_comment_and_whitespace_changes_preserve_reviewed_subject_identity(self):
-        changed = b"/* reviewed subject, comments only */\n" + PTX.replace(
+    def test_comment_and_whitespace_changes_preserve_the_proved_subject_identity(self):
+        changed = b"/* proved subject, comments only */\n" + PTX.replace(
             b"    add.s32 %r17, %r11, %r14;", b"\tadd.s32  %r17, %r11, %r14; // index\n", 1)
         (self.directory / "exact_pv.ptx").write_bytes(changed)
         receipt = self.directory / "receipt.txt"
@@ -371,7 +371,7 @@ class BuildBindingTests(unittest.TestCase):
         self.assertNotEqual(wrong, PTX)
         self.source.write_bytes(wrong)
         with mock.patch.object(binding.subprocess, "run") as compiler:
-            with self.assertRaisesRegex(binding.ArtifactError, 'reviewed ExactPvExact proof subject'):
+            with self.assertRaisesRegex(binding.ArtifactError, 'PTX differs from the proved exact_pv subject'):
                 binding.build(self.source, self.directory)
         compiler.assert_not_called()
         self.assertFalse(self.directory.exists())

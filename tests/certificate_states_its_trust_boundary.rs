@@ -56,6 +56,7 @@ use y::exact_attention_certificate::{
     CAPSTONE as GPU_CAPSTONE, TRUST_BOUNDARY as GPU_TRUST_BOUNDARY,
 };
 use y::exact_gemm_certificate::{Check, TrustItem, CAPSTONE, TRUST_BOUNDARY};
+use y::exact_pv_certificate::{CAPSTONE as PV_CAPSTONE, TRUST_BOUNDARY as PV_TRUST_BOUNDARY};
 
 #[path = "common/verification.rs"]
 mod verification;
@@ -206,20 +207,26 @@ fn every_trust_item_reaches_the_emitted_certificate() {
 /// A trust boundary that names its checks is only worth the checks existing.
 #[test]
 fn every_named_check_is_a_file_that_exists() {
-    let mut named = 0usize;
-    for item in TRUST_BOUNDARY {
-        if let Check::Pinned(path) = item.check {
-            named += 1;
-            assert!(
-                repo().join(path).is_file(),
-                "the trust boundary says `{}` is checked by `{path}`, which does not \
-                 exist. A certificate naming a check that has been renamed or deleted \
-                 is worse than one admitting the item is unchecked.",
-                item.claim
-            );
+    for (what, items) in [
+        ("exact GEMM", TRUST_BOUNDARY),
+        ("attention", GPU_TRUST_BOUNDARY),
+        ("exact_pv", PV_TRUST_BOUNDARY),
+    ] {
+        let mut named = 0usize;
+        for item in items {
+            if let Check::Pinned(path) = item.check {
+                named += 1;
+                assert!(
+                    repo().join(path).is_file(),
+                    "the {what} trust boundary says `{}` is checked by `{path}`, which does \
+                     not exist. A certificate naming a check that has been renamed or deleted \
+                     is worse than one admitting the item is unchecked.",
+                    item.claim
+                );
+            }
         }
+        assert!(named >= 2, "only {named} {what} items name a check; the sweep is near-vacuous");
     }
-    assert!(named >= 2, "only {named} items name a check; the sweep is near-vacuous");
 }
 
 /// The bullets of the capstone's own exclusion list.
@@ -345,6 +352,60 @@ fn the_gpu_capstone_and_its_certificate_claim_the_same_exclusions() {
         GPU_TRUST_BOUNDARY,
         "exact_attention_certificate",
     );
+}
+
+/// `exact_pv`'s chain: `ExactPvPtxLaunch.v` against the certificate written
+/// beside its PTX.
+#[test]
+fn the_exact_pv_capstone_and_its_certificate_claim_the_same_exclusions() {
+    assert_bijection(PV_CAPSTONE, GPU_MARKER, PV_TRUST_BOUNDARY, "exact_pv_certificate");
+}
+
+/// The certificate `exact_pv` gets carries its whole list, and names what lies
+/// below the model: the PTX compilers, the GPU, `coqc`, and the comparison of
+/// the text inside with the file on disk.
+#[test]
+fn the_exact_pv_certificate_states_its_whole_trust_boundary() {
+    let ptx = std::fs::read_to_string(repo().join("tests/exact_pv.ptx")).expect("tests/exact_pv.ptx");
+    let cert = match y::exact_pv_certificate::for_ptx(&ptx, "tests/exact_pv.ysu", "probe") {
+        y::exact_pv_certificate::Outcome::Certificate(c) => c,
+        o => panic!("no certificate for the committed PTX: {o:?}"),
+    };
+    let flat: String = cert.split_whitespace().collect::<Vec<_>>().join(" ");
+    let has = |phrase: &str| {
+        let want: String = phrase.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(flat.contains(&want), "the certificate does not say:\n  {want}");
+    };
+    let (mut pinned, mut unchecked) = (0, 0);
+    for item in PV_TRUST_BOUNDARY {
+        has(item.claim);
+        has(item.because);
+        match item.check {
+            Check::Pinned(f) => {
+                pinned += 1;
+                has(&format!("Checked by: {f}"));
+            }
+            Check::Unchecked(what) => {
+                unchecked += 1;
+                has(&format!("NOT CHECKED. Closing it means {what}."));
+            }
+        }
+    }
+    assert!(pinned >= 2 && unchecked >= 2, "{pinned} checked and {unchecked} unchecked items");
+
+    let below: String = PV_TRUST_BOUNDARY
+        .iter()
+        .filter(|i| i.stated_in.is_none())
+        .flat_map(|i| [i.claim, i.because])
+        .collect::<Vec<_>>()
+        .join(" ");
+    for want in ["`ptxas`", "inside the driver", "closed source", "The GPU", "`coqc`", "on disk"] {
+        assert!(below.contains(want), "no item below the model mentions {want:?}");
+    }
+    // `ptxas` is trusted here and validated for one translation. Saying only
+    // the second would read as covering this file.
+    let ptxas = PV_TRUST_BOUNDARY.iter().find(|i| i.claim.contains("ptxas")).expect("a ptxas item");
+    assert!(matches!(ptxas.check, Check::Unchecked(route) if route.contains("tools/ptxas_tval/")));
 }
 
 /// The GPU certificate's own below-the-model items, and the one Phase 3 names.

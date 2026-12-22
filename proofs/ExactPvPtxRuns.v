@@ -19,9 +19,10 @@
     - [the_loop_bound_is_read_as_signed]: [T = -3] runs the loop zero times
       and stores 0.  Read as unsigned it would run about four billion times.
 
-    These are single points, not a proof for every input; that is the next
-    step.  What they show is that the semantics, on the real text, has the
-    behaviour the device showed, including the wrong answer. *)
+    These are single points.  Every launch that meets the contract is
+    [ExactPvPtxLaunch.v]'s theorem; three of these four launches do not meet
+    it, and what they show is that the semantics, on the real text, has the
+    behaviour the device showed there too, including the wrong answer. *)
 
 From Stdlib Require Import ZArith List String Bool Lia.
 Require Import PtxSubset ExactPvPtx.

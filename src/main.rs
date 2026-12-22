@@ -743,6 +743,48 @@ fn write_attention_certificate(head_dim: usize, seq_len: usize) {
     }
 }
 
+/// Write the `.v` certificate beside `exact_pv`'s PTX, or say why there is
+/// none. Any other kernel is left alone.
+///
+/// The file is named like the exact-GEMM certificate's and `Y_NO_CERTIFICATE`
+/// suppresses it the same way. The PTX is already written when this runs, and
+/// a missing certificate is never an error: it only means nothing here says
+/// what that PTX computes, which is what the line printed says.
+fn write_exact_pv_certificate(ptx: &str, output_path: &str, source_label: &str) {
+    use y::exact_pv_certificate::{for_ptx, Outcome};
+    let base = std::path::Path::new(output_path);
+    let stem = base.file_stem().map_or("output".into(), |s| s.to_string_lossy().into_owned());
+    let stem = exact_gemm_certificate::module_stem(&format!("{stem}_certificate"));
+    let text = match for_ptx(ptx, source_label, &stem) {
+        Outcome::NotThisKernel => return,
+        Outcome::None(why) => {
+            println!("      -> No certificate for `exact_pv`: {why}");
+            return;
+        }
+        Outcome::Certificate(text) => text,
+    };
+    if matches!(env::var("Y_NO_CERTIFICATE").as_deref(), Ok("1") | Ok("true") | Ok("yes")) {
+        println!("      -> exact_pv certificate suppressed by Y_NO_CERTIFICATE");
+        return;
+    }
+    let path = base.with_file_name(format!("{stem}.v"));
+    match fs::write(&path, text) {
+        Ok(()) => println!(
+            "      -> Certificate: {} (check with `python3 tools/ptx_coq/check_certificate.py {} {}`)",
+            path.display(),
+            path.display(),
+            output_path
+        ),
+        Err(e) => {
+            log_error!(
+                "could not write the exact_pv certificate to {}: {}. The PTX is unaffected.",
+                path.display(),
+                e
+            );
+        }
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     // Run records (manual 20.12): the GPU launch child, then `--record` and
@@ -2458,6 +2500,7 @@ fn main() {
                 exit(1);
             }
         }
+        write_exact_pv_certificate(&ptx_output, &write_path, source_file.as_deref().unwrap_or("<stdin>"));
         println!("======= GENERATED PTX BLOB =======");
         println!("{}", ptx_output);
         println!("==================================");

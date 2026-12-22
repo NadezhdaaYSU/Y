@@ -11,7 +11,9 @@
     emitted program, read by the grammar [PtxSubset.print_kernel] writes.
 
     What the instructions mean is [PtxSubset.exec], checked against the GPU,
-    not proved; [ExactPvPtxRuns.v] runs this kernel with it. *)
+    not proved.  With it, [ExactPvPtxRuns.v] runs this kernel on a few
+    launches, and [ExactPvPtxLaunch.v] proves what it computes for every
+    launch that meets its contract. *)
 
 From Stdlib Require Import ZArith List String.
 Require Import PtxSubset.

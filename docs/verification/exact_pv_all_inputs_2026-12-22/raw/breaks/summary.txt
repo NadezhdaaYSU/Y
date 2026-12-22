@@ -1,0 +1,8 @@
+446 breaks of the kernel: 355 do something else on the runs, 91 do not
+  of the 355 that do: 355 not proved, 0 PROVED (must be 0)
+  of the others: 79 proved, 12 not proved
+28 breaks of a statement: 28 not proved, as they must be
+harmless changes that must pass: 3 of 3 passed
+stopped by the 40 s or 3 GB limit (counted as not proved): 0
+not as they should be: 0
+427 s with 24 jobs

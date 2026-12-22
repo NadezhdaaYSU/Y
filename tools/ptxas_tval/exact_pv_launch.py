@@ -1,9 +1,9 @@
 """Checked, synchronous launch of the pinned exact_pv cubin on torch tensors.
 
 These checks establish the arithmetic, layout and ownership preconditions of
-ExactPvExact.v for a positive contraction. They do not prove the transcription
-of that model into operational PTX, the validator, or NVIDIA hardware. CUDA
-and torch metadata are trusted. Ordinary CUDA allocations with no physically
+ExactPvExact.v and of ExactPvPtxLaunch.v's contract for a positive contraction.
+They do not prove PtxSubset.v's semantics (which is checked on the GPU), the
+validator, or NVIDIA hardware. CUDA and torch metadata are trusted. Ordinary CUDA allocations with no physically
 aliased mappings are required. Callers must not concurrently mutate inputs,
 free storage, switch contexts or unload the module during this call. Unknown
 allocation encodings (including pools unsupported by the range query) refuse.

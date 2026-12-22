@@ -364,6 +364,56 @@ fn content_controls() -> Vec<(&'static str, &'static [&'static str])> {
             ],
         ),
         (
+            // Tools about `PtxSubset.v`'s semantics that name no kernel: what
+            // a proof about PTX text is allowed to lean on. The second is why
+            // the proof of one body covers every `.version` and `.target`.
+            "PtxSteps.v",
+            &[
+                "Print Assumptions steps_then_run",
+                "Print Assumptions steps_read_only_the_body",
+                "Print Assumptions load_what_was_stored",
+            ],
+        ),
+        (
+            // Many threads, stepping in any order. Running each alone settles
+            // a launch only if no thread stores a byte another touches, and
+            // the last two stop that from being said of launches that never
+            // end or never finish.
+            "PtxThreads.v",
+            &[
+                "Print Assumptions threads_that_do_not_race_give_one_answer",
+                "Print Assumptions no_order_makes_a_thread_fault",
+                "Print Assumptions every_order_ends",
+                "Print Assumptions every_launch_finishes",
+            ],
+        ),
+        (
+            // One thread of the emitted text on ANY arguments: its step count,
+            // the one value it stores and every access it makes.
+            "ExactPvPtxThread.v",
+            &[
+                "Print Assumptions one_thread",
+                "Print Assumptions one_thread_run",
+            ],
+        ),
+        (
+            // The capstone, and what stops it being empty: launches that meet
+            // the contract (one run to the end in two orders), and what
+            // happens when the contract's separate-buffers or alignment
+            // conditions are dropped.
+            "ExactPvPtxLaunch.v",
+            &[
+                "Print Assumptions exact_pv_computes_the_source_sums",
+                "Print Assumptions every_coordinate_has_one_thread",
+                "Print Assumptions small_meets_the_contract",
+                "Print Assumptions small_gives_the_source_sums_in_two_orders",
+                "Print Assumptions two_threads_apart_meet_the_contract",
+                "Print Assumptions output_over_the_weights_gives_two_answers",
+                "Print Assumptions misaligned_weights_fault",
+                "Print Assumptions parameters_in_another_order_give_another_answer",
+            ],
+        ),
+        (
             // The int8 GEMM's VALUE, as against `Int8GemmSchedule.v`'s
             // schedule. The four entries are the four claims, and the last two
             // are what stop the file being satisfied by something nothing

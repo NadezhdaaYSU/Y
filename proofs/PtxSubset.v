@@ -2,9 +2,11 @@
 
     [ExactPvExact.v] proves a hand-written MODEL of [exact_pv]'s PTX: [p_index],
     [v_index], [mload] and [wacc] were read off the emitted text by a person.
-    What ties that model to the text has been a review pinned by a hash
-    ([tools/ptxas_tval/exact_pv_subject.py]).  This file is the first half of
-    replacing that review with a machine check.
+    What tied that model to the text was a review pinned by a hash
+    ([tools/ptxas_tval/exact_pv_subject.py]).  This file is where the machine
+    check that replaced the review starts; [ExactPvPtxLaunch.v] is where it
+    ends, with a theorem about the text for every launch that meets its
+    contract.
 
     - [kernel] is the syntax of the PTX forms [exact_pv] uses, and no more.
     - [print_kernel] writes a [kernel] as PTX text.  [ExactPvPtx.v] proves that
@@ -26,7 +28,7 @@
       instruction and on the whole kernel, by [tools/ptx_coq/] (the record is
       [docs/verification/ptx_semantics_2026-12-21/README.md]), not proved.
     - One thread only.  Nothing in this file is about other threads,
-      barriers, or memory another thread writes.
+      barriers, or memory another thread writes; [PtxThreads.v] is.
 
     ** Fail-closed choices
 

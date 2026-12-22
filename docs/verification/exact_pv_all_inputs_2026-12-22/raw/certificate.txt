@@ -1,0 +1,36 @@
+$ Y exact_pv.ysu --emit-ptx
+      -> Extracted 214 tokens.
+      -> Successfully parsed 2 item(s).
+      -> 0 Bank Conflicts Detected.
+      -> Fragment Roles & Linear Obligations verified.
+      -> Pass 1: Multi-Stage Asynchronous Software Pipelining Pass (cp.async multi-buffering)
+      -> Pass 2: Automated Grid Block Swizzling Pass (grouped-raster L2 locality, group size 8)
+      -> Pass 3: JIT Dynamic Autotuning Pass (CTA tile / num_warps / num_stages search) [cached measurements where available, else the analytic model; pass --autotune to measure this GPU]
+      -> Pass 4: Automated Shared Memory Layout Permutation Pass (0-bank conflict XOR swizzling)
+      -> PTX target: sm_89
+      -> Written to: exact_pv.ptx
+      -> Certificate: exact_pv_certificate.v (check with `python3 tools/ptx_coq/check_certificate.py exact_pv_certificate.v exact_pv.ptx`)
+exact_pv.ptx is tests/exact_pv.ptx, byte for byte
+
+$ python3 tools/ptx_coq/check_certificate.py exact_pv_certificate.v exact_pv.ptx
+ACCEPTED: exact_pv.ptx computes the source's sums on every launch that meets the contract
+exit 0, 16 s
+
+$ # the same certificate, one register of the PTX changed (%r8 to %r7 in the V index)
+$ python3 tools/ptx_coq/check_certificate.py exact_pv_certificate.v bent.ptx
+REFUSED: coqc refuses the_check.v:
+File "./the_check.v", line 113, characters 13-53:
+Error:
+The term "exact_pv_certificate.emitted_prints_back" has type
+ "print_kernel K = exact_pv_certificate.emitted_text"
+while it is expected to have type "print_kernel K = the_file".
+exit 1
+
+$ # a forged pair: P_0 and V_1 exchanged in the header of both files, the body as it was
+$ python3 tools/ptx_coq/check_certificate.py forged/exact_pv_certificate.v swapped.ptx
+REFUSED: coqc refuses exact_pv_certificate.v:
+Closed under the global context
+Closed under the global context
+File "./exact_pv_certificate.v", line 300, characters 7-18:
+Error: Unable to unify "k_params exact_pv" with "k_params emitted".
+exit 1

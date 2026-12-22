@@ -1,0 +1,478 @@
+name	change	proof	why not	behaviour (kernel) or what was asked (statement)	as it should be
+K.none	HARMLESS: the kernel as it is	PROVED		same	yes
+K00.drop	line 0 gone: Ins Always (LdParamU64 0 "P_0")	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 14 of 16	yes
+K00.swap	lines 0 and 1 swapped	PROVED		same	yes
+K00.0	line 0: register 0 -> 1 (at 0): Ins Always (LdParamU64 0 "P_0")	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 14 of 16	yes
+K00.1	line 0: "P_0" -> another name: Ins Always (LdParamU64 0 "P_0")	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 11 of 16	yes
+K01.drop	line 1 gone: Ins Always (LdParamU64 1 "V_1")	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 14 of 16	yes
+K01.swap	lines 1 and 2 swapped	PROVED		same	yes
+K01.0	line 1: register 1 -> 0 (at 0): Ins Always (LdParamU64 1 "V_1")	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 14 of 16	yes
+K01.1	line 1: "V_1" -> another name: Ins Always (LdParamU64 1 "V_1")	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 13 of 16	yes
+K02.drop	line 2 gone: Ins Always (LdParamU64 2 "Out_2")	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 16 of 16	yes
+K02.swap	lines 2 and 3 swapped	PROVED		same	yes
+K02.0	line 2: register 2 -> 1 (at 0): Ins Always (LdParamU64 2 "Out_2")	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 16 of 16	yes
+K02.1	line 2: "Out_2" -> another name: Ins Always (LdParamU64 2 "Out_2")	not proved	ExactPvPtxThread.v:323: No such assumption.	differs in 12 of 16, not well formed	yes
+K03.drop	line 3 gone: Ins Always (LdParamU32 0 "T_3")	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K03.swap	lines 3 and 4 swapped	PROVED		same	yes
+K03.0	line 3: register 0 -> 1 (at 0): Ins Always (LdParamU32 0 "T_3")	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K03.1	line 3: "T_3" -> another name: Ins Always (LdParamU32 0 "T_3")	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M4008 * ?M4009)"	differs in 14 of 16	yes
+K04.drop	line 4 gone: Ins Always (LdParamU32 1 "D_4")	not proved	ExactPvPtxThread.v:325: No matching clauses for match.	differs in 16 of 16	yes
+K04.swap	lines 4 and 5 swapped	PROVED		same	yes
+K04.0	line 4: register 1 -> 0 (at 0): Ins Always (LdParamU32 1 "D_4")	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M4135 * ?M4136)"	differs in 16 of 16	yes
+K04.1	line 4: "D_4" -> another name: Ins Always (LdParamU32 1 "D_4")	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M3947 * ?M3948)"	differs in 8 of 16	yes
+K05.drop	line 5 gone: Ins Always (LdParamU32 2 "Q_5")	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K05.swap	lines 5 and 6 swapped	PROVED		same	yes
+K05.0	line 5: register 2 -> 1 (at 0): Ins Always (LdParamU32 2 "Q_5")	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K05.1	line 5: "Q_5" -> another name: Ins Always (LdParamU32 2 "Q_5")	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M3929 * ?M3930)"	differs in 6 of 16	yes
+K06.drop	line 6 gone: Ins Always (LdParamU32 3 "NP_6")	not proved	ExactPvPtxThread.v:325: No matching clauses for match.	differs in 14 of 16	yes
+K06.swap	lines 6 and 7 swapped	PROVED		same	yes
+K06.0	line 6: register 3 -> 2 (at 0): Ins Always (LdParamU32 3 "NP_6")	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M4074 * ?M4075)"	differs in 15 of 16	yes
+K06.1	line 6: "NP_6" -> another name: Ins Always (LdParamU32 3 "NP_6")	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M3911 * ?M3912)"	differs in 6 of 16	yes
+K07.drop	line 7 gone: Ins Always (LdParamU32 4 "NV_7")	not proved	ExactPvPtxThread.v:325: No matching clauses for match.	differs in 14 of 16	yes
+K07.swap	lines 7 and 8 swapped	PROVED		same	yes
+K07.0	line 7: register 4 -> 3 (at 0): Ins Always (LdParamU32 4 "NV_7")	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M4065 * ?M4066)"	differs in 14 of 16	yes
+K07.1	line 7: "NV_7" -> another name: Ins Always (LdParamU32 4 "NV_7")	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M3893 * ?M3894)"	differs in 6 of 16	yes
+K08.drop	line 8 gone: Ins Always (LdParamU32 5 "NO_8")	not proved	ExactPvPtxThread.v:325: No matching clauses for match.	differs in 16 of 16	yes
+K08.swap	lines 8 and 9 swapped	PROVED		same	yes
+K08.0	line 8: register 5 -> 4 (at 0): Ins Always (LdParamU32 5 "NO_8")	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M4047 * ?M4048)"	differs in 16 of 16	yes
+K08.1	line 8: "NO_8" -> another name: Ins Always (LdParamU32 5 "NO_8")	not proved	ExactPvPtxThread.v:323: No such assumption.	differs in 3 of 16, not well formed	yes
+K09.drop	line 9 gone: Ins Always (MovU32 6 (Sreg CtaidX))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K09.swap	lines 9 and 10 swapped	PROVED		same	yes
+K09.0	line 9: register 6 -> 5 (at 0): Ins Always (MovU32 6 (Sreg CtaidX))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K09.1	line 9: CtaidX -> CtaidY: Ins Always (MovU32 6 (Sreg CtaidX))	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M3857 * ?M3858)"	differs in 5 of 16	yes
+K10.drop	line 10 gone: Ins Always (MovU32 7 (Sreg CtaidY))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K10.swap	lines 10 and 11 swapped	PROVED		same	yes
+K10.0	line 10: register 7 -> 6 (at 0): Ins Always (MovU32 7 (Sreg CtaidY))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K10.1	line 10: CtaidY -> TidX: Ins Always (MovU32 7 (Sreg CtaidY))	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M3879 * ?M3880)"	differs in 8 of 16	yes
+K11.drop	line 11 gone: Ins Always (MovU32 8 (Sreg TidX))	not proved	ExactPvPtxThread.v:325: No matching clauses for match.	differs in 16 of 16	yes
+K11.swap	lines 11 and 12 swapped	PROVED		same	yes
+K11.0	line 11: register 8 -> 7 (at 0): Ins Always (MovU32 8 (Sreg TidX))	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M4015 * ?M4016)"	differs in 16 of 16	yes
+K11.1	line 11: TidX -> CtaidX: Ins Always (MovU32 8 (Sreg TidX))	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M3821 * ?M3822)"	differs in 8 of 16	yes
+K12.drop	line 12 gone: Ins Always (MulLo32 S32 9 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K12.swap	lines 12 and 13 swapped	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K12.0	line 12: MulLo32 -> Add32: Ins Always (MulLo32 S32 9 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:326: In environment	differs in 11 of 16	yes
+K12.1	line 12: S32 -> U32: Ins Always (MulLo32 S32 9 (Reg32 7) (Reg32 2))	PROVED		same	yes
+K12.2	line 12: register 9 -> 8 (at 4): Ins Always (MulLo32 S32 9 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K12.3	line 12: %r7 -> %r6: Ins Always (MulLo32 S32 9 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:326: In environment	differs in 4 of 16	yes
+K12.4	line 12: %r2 -> %r1: Ins Always (MulLo32 S32 9 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:326: In environment	differs in 4 of 16	yes
+K13.drop	line 13 gone: Ins Always (Add32 S32 10 (Reg32 9) (Reg32 6))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K13.swap	lines 13 and 14 swapped	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K13.0	line 13: Add32 -> MulLo32: Ins Always (Add32 S32 10 (Reg32 9) (Reg32 6))	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 ((u32 ?z + ?y) * ?M3726)"	differs in 8 of 16	yes
+K13.1	line 13: S32 -> U32: Ins Always (Add32 S32 10 (Reg32 9) (Reg32 6))	PROVED		same	yes
+K13.2	line 13: register 10 -> 9 (at 4): Ins Always (Add32 S32 10 (Reg32 9) (Reg32 6))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K13.3	line 13: %r9 -> %r8: Ins Always (Add32 S32 10 (Reg32 9) (Reg32 6))	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 ((u32 ?z + ?y) * ?M3735)"	differs in 9 of 16	yes
+K13.4	line 13: %r6 -> %r5: Ins Always (Add32 S32 10 (Reg32 9) (Reg32 6))	not proved	ExactPvPtxThread.v:326: In environment	differs in 11 of 16	yes
+K14.drop	line 14 gone: Ins Always (MulLo32 S32 11 (Reg32 10) (Reg32 0))	not proved	ExactPvPtxThread.v:325: No matching clauses for match.	differs in 14 of 16	yes
+K14.swap	lines 14 and 15 swapped	PROVED		same	yes
+K14.0	line 14: MulLo32 -> Add32: Ins Always (MulLo32 S32 11 (Reg32 10) (Reg32 0))	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M3718 * ?M3719)"	differs in 13 of 16	yes
+K14.1	line 14: S32 -> U32: Ins Always (MulLo32 S32 11 (Reg32 10) (Reg32 0))	PROVED		same	yes
+K14.2	line 14: register 11 -> 10 (at 4): Ins Always (MulLo32 S32 11 (Reg32 10) (Reg32 0))	not proved	ExactPvPtxThread.v:325: No matching clauses for match.	differs in 14 of 16	yes
+K14.3	line 14: %r10 -> %r9: Ins Always (MulLo32 S32 11 (Reg32 10) (Reg32 0))	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 ((u32 ?z + ?y) * ?M3735)"	differs in 8 of 16	yes
+K14.4	line 14: %r0 -> %r1: Ins Always (MulLo32 S32 11 (Reg32 10) (Reg32 0))	not proved	ExactPvPtxThread.v:326: In environment	differs in 8 of 16	yes
+K15.drop	line 15 gone: Ins Always (MulLo32 S32 12 (Reg32 7) (Reg32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 14 of 16	yes
+K15.swap	lines 15 and 16 swapped	PROVED		same	yes
+K15.0	line 15: MulLo32 -> Add32: Ins Always (MulLo32 S32 12 (Reg32 7) (Reg32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 13 of 16	yes
+K15.1	line 15: S32 -> U32: Ins Always (MulLo32 S32 12 (Reg32 7) (Reg32 0))	PROVED		same	yes
+K15.2	line 15: register 12 -> 11 (at 4): Ins Always (MulLo32 S32 12 (Reg32 7) (Reg32 0))	not proved	ExactPvPtxThread.v:326: Found no subterm matching "u32 (u32 ?M3872 * ?M3873)"	differs in 14 of 16	yes
+K15.3	line 15: %r7 -> %r6: Ins Always (MulLo32 S32 12 (Reg32 7) (Reg32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 5 of 16	yes
+K15.4	line 15: %r0 -> %r1: Ins Always (MulLo32 S32 12 (Reg32 7) (Reg32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 7 of 16	yes
+K16.drop	line 16 gone: Ins Always (MovU32 13 (Imm32 0))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K16.swap	lines 16 and 17 swapped	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K16.0	line 16: register 13 -> 12 (at 0): Ins Always (MovU32 13 (Imm32 0))	not proved	ExactPvPtxThread.v:323: No matching clauses for match.	differs in 16 of 16	yes
+K16.1	line 16: Imm32 0 -> 1: Ins Always (MovU32 13 (Imm32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 12 of 16	yes
+K17.drop	line 17 gone: Ins Always (CvtS64S32 3 13)	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 16 of 16	yes
+K17.swap	lines 17 and 18 swapped	PROVED		same	yes
+K17.0	line 17: CvtS64S32 -> CvtU64U32: Ins Always (CvtS64S32 3 13)	PROVED		same	yes
+K17.1	line 17: register 3 -> 2 (at 0): Ins Always (CvtS64S32 3 13)	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 16 of 16	yes
+K17.2	line 17: register 13 -> 12 (at 2): Ins Always (CvtS64S32 3 13)	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 4 of 16	yes
+K18.drop	line 18 gone: Note "for t in ..."	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	same	yes
+K18.swap	lines 18 and 19 swapped	PROVED		same	yes
+K19.drop	line 19 gone: Ins Always (MovU32 14 (Imm32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 16 of 16	yes
+K19.swap	lines 19 and 20 swapped	PROVED		same	yes
+K19.0	line 19: register 14 -> 13 (at 0): Ins Always (MovU32 14 (Imm32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 16 of 16	yes
+K19.1	line 19: Imm32 0 -> 1: Ins Always (MovU32 14 (Imm32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 13 of 16	yes
+K20.drop	line 20 gone: Ins Always (MovU32 15 (Reg32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 16 of 16	yes
+K20.swap	lines 20 and 21 swapped	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	same	yes
+K20.0	line 20: register 15 -> 14 (at 0): Ins Always (MovU32 15 (Reg32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 16 of 16	yes
+K20.1	line 20: %r0 -> %r1: Ins Always (MovU32 15 (Reg32 0))	not proved	ExactPvPtxThread.v:327: (in proof the_prologue): Attempt to save an incomplete proof	differs in 14 of 16	yes
+K21.drop	line 21 gone: Label "$LOOP_START_0"	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16, not well formed	yes
+K21.swap	lines 21 and 22 swapped	not proved	ExactPvPtxThread.v:396: Found no subterm matching "Z.of_nat (S n)" in the current goal.	differs in 14 of 16	yes
+K22.drop	line 22 gone: Ins Always (Setp32 CGe S32 0 (Reg32 14) (Reg32 15))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 16 of 16	yes
+K22.swap	lines 22 and 23 swapped	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 16 of 16	yes
+K22.0	line 22: CGe -> CGt: Ins Always (Setp32 CGe S32 0 (Reg32 14) (Reg32 15))	not proved	ExactPvPtxThread.v:388: In environment	differs in 8 of 16	yes
+K22.1	line 22: CGe -> CLt: Ins Always (Setp32 CGe S32 0 (Reg32 14) (Reg32 15))	not proved	ExactPvPtxThread.v:388: In environment	differs in 15 of 16	yes
+K22.2	line 22: S32 -> U32: Ins Always (Setp32 CGe S32 0 (Reg32 14) (Reg32 15))	not proved	ExactPvPtxThread.v:388: In environment	differs in 1 of 16	yes
+K22.3	line 22: register 0 -> 1 (at 8): Ins Always (Setp32 CGe S32 0 (Reg32 14) (Reg32 15))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 16 of 16	yes
+K22.4	line 22: %r14 -> %r13: Ins Always (Setp32 CGe S32 0 (Reg32 14) (Reg32 15))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K22.5	line 22: %r15 -> %r14: Ins Always (Setp32 CGe S32 0 (Reg32 14) (Reg32 15))	not proved	ExactPvPtxThread.v:388: In environment	differs in 13 of 16	yes
+K23.drop	line 23 gone: Ins (GIf 0) (Bra "$LOOP_END_1")	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 16 of 16	yes
+K23.swap	lines 23 and 24 swapped	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	same	yes
+K23.0	line 23: guard gone: Ins (GIf 0) (Bra "$LOOP_END_1")	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 13 of 16	yes
+K23.1	line 23: guard flipped: Ins (GIf 0) (Bra "$LOOP_END_1")	not proved	ExactPvPtxThread.v:388: In environment	differs in 15 of 16	yes
+K23.2	line 23: guard from another predicate: Ins (GIf 0) (Bra "$LOOP_END_1")	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 16 of 16	yes
+K23.3	line 23: "$LOOP_END_1" -> another name: Ins (GIf 0) (Bra "$LOOP_END_1")	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K24.drop	line 24 gone: Ins Always (MovU32 16 (Imm32 0))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K24.swap	lines 24 and 25 swapped	PROVED		same	yes
+K24.0	line 24: register 16 -> 15 (at 0): Ins Always (MovU32 16 (Imm32 0))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K24.1	line 24: Imm32 0 -> 1: Ins Always (MovU32 16 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K25.drop	line 25 gone: Ins Always (Add32 S32 17 (Reg32 11) (Reg32 14))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K25.swap	lines 25 and 26 swapped	PROVED		same	yes
+K25.0	line 25: Add32 -> MulLo32: Ins Always (Add32 S32 17 (Reg32 11) (Reg32 14))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 12 of 16	yes
+K25.1	line 25: S32 -> U32: Ins Always (Add32 S32 17 (Reg32 11) (Reg32 14))	PROVED		same	yes
+K25.2	line 25: register 17 -> 16 (at 4): Ins Always (Add32 S32 17 (Reg32 11) (Reg32 14))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K25.3	line 25: %r11 -> %r10: Ins Always (Add32 S32 17 (Reg32 11) (Reg32 14))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 9 of 16	yes
+K25.4	line 25: %r14 -> %r13: Ins Always (Add32 S32 17 (Reg32 11) (Reg32 14))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 10 of 16	yes
+K26.drop	line 26 gone: Ins Always (MovU32 18 (Imm32 1))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K26.swap	lines 26 and 27 swapped	PROVED		same	yes
+K26.0	line 26: register 18 -> 17 (at 0): Ins Always (MovU32 18 (Imm32 1))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K26.1	line 26: Imm32 1 -> 2: Ins Always (MovU32 18 (Imm32 1))	PROVED		same	yes
+K27.drop	line 27 gone: Note "[Y 2D TENSOR BLOCK POINTER LOAD - 2D STRIDED MASKED ACCESS]"	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	same	yes
+K27.swap	lines 27 and 28 swapped	PROVED		same	yes
+K28.drop	line 28 gone: Ins Always (MulLo32 S32 20 (Reg32 16) (Reg32 3))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K28.swap	lines 28 and 29 swapped	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K28.0	line 28: MulLo32 -> Add32: Ins Always (MulLo32 S32 20 (Reg32 16) (Reg32 3))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K28.1	line 28: S32 -> U32: Ins Always (MulLo32 S32 20 (Reg32 16) (Reg32 3))	PROVED		same	yes
+K28.2	line 28: register 20 -> 19 (at 4): Ins Always (MulLo32 S32 20 (Reg32 16) (Reg32 3))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K28.3	line 28: %r16 -> %r15: Ins Always (MulLo32 S32 20 (Reg32 16) (Reg32 3))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K28.4	line 28: %r3 -> %r2: Ins Always (MulLo32 S32 20 (Reg32 16) (Reg32 3))	PROVED		same	yes
+K29.drop	line 29 gone: Ins Always (Add32 S32 19 (Reg32 20) (Reg32 17))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K29.swap	lines 29 and 30 swapped	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K29.0	line 29: Add32 -> MulLo32: Ins Always (Add32 S32 19 (Reg32 20) (Reg32 17))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 10 of 16	yes
+K29.1	line 29: S32 -> U32: Ins Always (Add32 S32 19 (Reg32 20) (Reg32 17))	PROVED		same	yes
+K29.2	line 29: register 19 -> 18 (at 4): Ins Always (Add32 S32 19 (Reg32 20) (Reg32 17))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K29.3	line 29: %r20 -> %r19: Ins Always (Add32 S32 19 (Reg32 20) (Reg32 17))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K29.4	line 29: %r17 -> %r16: Ins Always (Add32 S32 19 (Reg32 20) (Reg32 17))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 10 of 16	yes
+K30.drop	line 30 gone: Ins Always (CvtU64U32 5 19)	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K30.swap	lines 30 and 31 swapped	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K30.0	line 30: CvtU64U32 -> CvtS64S32: Ins Always (CvtU64U32 5 19)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	same	yes
+K30.1	line 30: register 5 -> 4 (at 0): Ins Always (CvtU64U32 5 19)	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K30.2	line 30: register 19 -> 18 (at 2): Ins Always (CvtU64U32 5 19)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K31.drop	line 31 gone: Ins Always (ShlB64 4 5 (Imm32 2))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K31.swap	lines 31 and 32 swapped	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K31.0	line 31: register 4 -> 3 (at 0): Ins Always (ShlB64 4 5 (Imm32 2))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K31.1	line 31: register 5 -> 4 (at 2): Ins Always (ShlB64 4 5 (Imm32 2))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K31.2	line 31: Imm32 2 -> 3: Ins Always (ShlB64 4 5 (Imm32 2))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 10 of 16	yes
+K32.drop	line 32 gone: Ins Always (Add64 U64 6 0 4)	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 11 of 16	yes
+K32.swap	lines 32 and 33 swapped	PROVED		same	yes
+K32.0	line 32: Add64 -> MulLo64: Ins Always (Add64 U64 6 0 4)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K32.1	line 32: U64 -> S64: Ins Always (Add64 U64 6 0 4)	PROVED		same	yes
+K32.2	line 32: register 6 -> 5 (at 4): Ins Always (Add64 U64 6 0 4)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K32.3	line 32: register 0 -> 1 (at 6): Ins Always (Add64 U64 6 0 4)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K32.4	line 32: register 4 -> 3 (at 8): Ins Always (Add64 U64 6 0 4)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 10 of 16	yes
+K33.drop	line 33 gone: Ins Always (Setp32 CLt U32 1 (Reg32 16) (Reg32 18))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K33.swap	lines 33 and 34 swapped	PROVED		same	yes
+K33.0	line 33: CLt -> CLe: Ins Always (Setp32 CLt U32 1 (Reg32 16) (Reg32 18))	PROVED		same	yes
+K33.1	line 33: CLt -> CGe: Ins Always (Setp32 CLt U32 1 (Reg32 16) (Reg32 18))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K33.2	line 33: U32 -> S32: Ins Always (Setp32 CLt U32 1 (Reg32 16) (Reg32 18))	PROVED		same	yes
+K33.3	line 33: register 1 -> 0 (at 8): Ins Always (Setp32 CLt U32 1 (Reg32 16) (Reg32 18))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K33.4	line 33: %r16 -> %r15: Ins Always (Setp32 CLt U32 1 (Reg32 16) (Reg32 18))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K33.5	line 33: %r18 -> %r17: Ins Always (Setp32 CLt U32 1 (Reg32 16) (Reg32 18))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 4 of 16	yes
+K34.drop	line 34 gone: Ins Always (Setp32 CLt U32 2 (Reg32 17) (Reg32 3))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K34.swap	lines 34 and 35 swapped	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K34.0	line 34: CLt -> CLe: Ins Always (Setp32 CLt U32 2 (Reg32 17) (Reg32 3))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 2 of 16	yes
+K34.1	line 34: CLt -> CGe: Ins Always (Setp32 CLt U32 2 (Reg32 17) (Reg32 3))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 14 of 16	yes
+K34.2	line 34: U32 -> S32: Ins Always (Setp32 CLt U32 2 (Reg32 17) (Reg32 3))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	same	yes
+K34.3	line 34: register 2 -> 1 (at 8): Ins Always (Setp32 CLt U32 2 (Reg32 17) (Reg32 3))	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K34.4	line 34: %r17 -> %r16: Ins Always (Setp32 CLt U32 2 (Reg32 17) (Reg32 3))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 3 of 16	yes
+K34.5	line 34: %r3 -> %r2: Ins Always (Setp32 CLt U32 2 (Reg32 17) (Reg32 3))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 10 of 16	yes
+K35.drop	line 35 gone: Ins Always (AndPred 3 1 2)	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K35.swap	lines 35 and 36 swapped	not proved	ExactPvPtxThread.v:388: No matching clauses for match.	differs in 14 of 16	yes
+K35.0	line 35: register 3 -> 2 (at 0): Ins Always (AndPred 3 1 2)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 14 of 16	yes
+K35.1	line 35: register 1 -> 0 (at 2): Ins Always (AndPred 3 1 2)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K35.2	line 35: register 2 -> 1 (at 4): Ins Always (AndPred 3 1 2)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 4 of 16	yes
+K36.drop	line 36 gone: Ins (GIf 3) (LdGlobalU32 21 6)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K36.swap	lines 36 and 37 swapped	not proved	ExactPvPtxThread.v:379: No applicable tactic.	same	yes
+K36.0	line 36: guard gone: Ins (GIf 3) (LdGlobalU32 21 6)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 4 of 16	yes
+K36.1	line 36: guard flipped: Ins (GIf 3) (LdGlobalU32 21 6)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 14 of 16	yes
+K36.2	line 36: guard from another predicate: Ins (GIf 3) (LdGlobalU32 21 6)	PROVED		same	yes
+K36.3	line 36: LdGlobalU32 -> LdGlobalS8: Ins (GIf 3) (LdGlobalU32 21 6)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K36.4	line 36: register 21 -> 20 (at 0): Ins (GIf 3) (LdGlobalU32 21 6)	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 11 of 16	yes
+K36.5	line 36: register 6 -> 5 (at 3): Ins (GIf 3) (LdGlobalU32 21 6)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K37.drop	line 37 gone: Ins (GIfNot 3) (MovU32 21 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 4 of 16	yes
+K37.swap	lines 37 and 38 swapped	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 4 of 16	yes
+K37.0	line 37: guard gone: Ins (GIfNot 3) (MovU32 21 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 10 of 16	yes
+K37.1	line 37: guard flipped: Ins (GIfNot 3) (MovU32 21 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K37.2	line 37: guard from another predicate: Ins (GIfNot 3) (MovU32 21 (Imm32 0))	PROVED		same	yes
+K37.3	line 37: register 21 -> 20 (at 0): Ins (GIfNot 3) (MovU32 21 (Imm32 0))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 4 of 16	yes
+K37.4	line 37: Imm32 0 -> 1: Ins (GIfNot 3) (MovU32 21 (Imm32 0))	not proved	ExactPvPtxThread.v:397: In environment	differs in 1 of 16	yes
+K38.drop	line 38 gone: Ins Always (CvtU64U32 7 21)	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K38.swap	lines 38 and 39 swapped	PROVED		same	yes
+K38.0	line 38: CvtU64U32 -> CvtS64S32: Ins Always (CvtU64U32 7 21)	not proved	ExactPvPtxThread.v:397: In environment	differs in 10 of 16	yes
+K38.1	line 38: register 7 -> 6 (at 0): Ins Always (CvtU64U32 7 21)	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K38.2	line 38: register 21 -> 20 (at 2): Ins Always (CvtU64U32 7 21)	not proved	ExactPvPtxThread.v:397: In environment	differs in 10 of 16	yes
+K39.drop	line 39 gone: Ins Always (MovU32 22 (Imm32 0))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K39.swap	lines 39 and 40 swapped	PROVED		same	yes
+K39.0	line 39: register 22 -> 21 (at 0): Ins Always (MovU32 22 (Imm32 0))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K39.1	line 39: Imm32 0 -> 1: Ins Always (MovU32 22 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K40.drop	line 40 gone: Ins Always (Add32 S32 23 (Reg32 12) (Reg32 14))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K40.swap	lines 40 and 41 swapped	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K40.0	line 40: Add32 -> MulLo32: Ins Always (Add32 S32 23 (Reg32 12) (Reg32 14))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 12 of 16	yes
+K40.1	line 40: S32 -> U32: Ins Always (Add32 S32 23 (Reg32 12) (Reg32 14))	PROVED		same	yes
+K40.2	line 40: register 23 -> 22 (at 4): Ins Always (Add32 S32 23 (Reg32 12) (Reg32 14))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K40.3	line 40: %r12 -> %r11: Ins Always (Add32 S32 23 (Reg32 12) (Reg32 14))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 9 of 16	yes
+K40.4	line 40: %r14 -> %r13: Ins Always (Add32 S32 23 (Reg32 12) (Reg32 14))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 12 of 16	yes
+K41.drop	line 41 gone: Ins Always (MulLo32 S32 24 (Reg32 23) (Reg32 1))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K41.swap	lines 41 and 42 swapped	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K41.0	line 41: MulLo32 -> Add32: Ins Always (MulLo32 S32 24 (Reg32 23) (Reg32 1))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K41.1	line 41: S32 -> U32: Ins Always (MulLo32 S32 24 (Reg32 23) (Reg32 1))	PROVED		same	yes
+K41.2	line 41: register 24 -> 23 (at 4): Ins Always (MulLo32 S32 24 (Reg32 23) (Reg32 1))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K41.3	line 41: %r23 -> %r22: Ins Always (MulLo32 S32 24 (Reg32 23) (Reg32 1))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 12 of 16	yes
+K41.4	line 41: %r1 -> %r0: Ins Always (MulLo32 S32 24 (Reg32 23) (Reg32 1))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 12 of 16	yes
+K42.drop	line 42 gone: Ins Always (Add32 S32 25 (Reg32 24) (Reg32 8))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K42.swap	lines 42 and 43 swapped	PROVED		same	yes
+K42.0	line 42: Add32 -> MulLo32: Ins Always (Add32 S32 25 (Reg32 24) (Reg32 8))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 12 of 16	yes
+K42.1	line 42: S32 -> U32: Ins Always (Add32 S32 25 (Reg32 24) (Reg32 8))	PROVED		same	yes
+K42.2	line 42: register 25 -> 24 (at 4): Ins Always (Add32 S32 25 (Reg32 24) (Reg32 8))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K42.3	line 42: %r24 -> %r23: Ins Always (Add32 S32 25 (Reg32 24) (Reg32 8))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 12 of 16	yes
+K42.4	line 42: %r8 -> %r7: Ins Always (Add32 S32 25 (Reg32 24) (Reg32 8))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 7 of 16	yes
+K43.drop	line 43 gone: Ins Always (MovU32 26 (Imm32 1))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K43.swap	lines 43 and 44 swapped	PROVED		same	yes
+K43.0	line 43: register 26 -> 25 (at 0): Ins Always (MovU32 26 (Imm32 1))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K43.1	line 43: Imm32 1 -> 2: Ins Always (MovU32 26 (Imm32 1))	PROVED		same	yes
+K44.drop	line 44 gone: Note "[Y 2D TENSOR BLOCK POINTER LOAD - 2D STRIDED MASKED ACCESS]"	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	same	yes
+K44.swap	lines 44 and 45 swapped	PROVED		same	yes
+K45.drop	line 45 gone: Ins Always (MulLo32 S32 28 (Reg32 22) (Reg32 4))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K45.swap	lines 45 and 46 swapped	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K45.0	line 45: MulLo32 -> Add32: Ins Always (MulLo32 S32 28 (Reg32 22) (Reg32 4))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K45.1	line 45: S32 -> U32: Ins Always (MulLo32 S32 28 (Reg32 22) (Reg32 4))	PROVED		same	yes
+K45.2	line 45: register 28 -> 27 (at 4): Ins Always (MulLo32 S32 28 (Reg32 22) (Reg32 4))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K45.3	line 45: %r22 -> %r21: Ins Always (MulLo32 S32 28 (Reg32 22) (Reg32 4))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K45.4	line 45: %r4 -> %r3: Ins Always (MulLo32 S32 28 (Reg32 22) (Reg32 4))	PROVED		same	yes
+K46.drop	line 46 gone: Ins Always (Add32 S32 27 (Reg32 28) (Reg32 25))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K46.swap	lines 46 and 47 swapped	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K46.0	line 46: Add32 -> MulLo32: Ins Always (Add32 S32 27 (Reg32 28) (Reg32 25))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K46.1	line 46: S32 -> U32: Ins Always (Add32 S32 27 (Reg32 28) (Reg32 25))	PROVED		same	yes
+K46.2	line 46: register 27 -> 26 (at 4): Ins Always (Add32 S32 27 (Reg32 28) (Reg32 25))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K46.3	line 46: %r28 -> %r27: Ins Always (Add32 S32 27 (Reg32 28) (Reg32 25))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K46.4	line 46: %r25 -> %r24: Ins Always (Add32 S32 27 (Reg32 28) (Reg32 25))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 10 of 16	yes
+K47.drop	line 47 gone: Ins Always (CvtU64U32 9 27)	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K47.swap	lines 47 and 48 swapped	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K47.0	line 47: CvtU64U32 -> CvtS64S32: Ins Always (CvtU64U32 9 27)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	same	yes
+K47.1	line 47: register 9 -> 8 (at 0): Ins Always (CvtU64U32 9 27)	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K47.2	line 47: register 27 -> 26 (at 2): Ins Always (CvtU64U32 9 27)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K48.drop	line 48 gone: Ins Always (ShlB64 8 9 (Imm32 0))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K48.swap	lines 48 and 49 swapped	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K48.0	line 48: register 8 -> 7 (at 0): Ins Always (ShlB64 8 9 (Imm32 0))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K48.1	line 48: register 9 -> 8 (at 2): Ins Always (ShlB64 8 9 (Imm32 0))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K48.2	line 48: Imm32 0 -> 1: Ins Always (ShlB64 8 9 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K49.drop	line 49 gone: Ins Always (Add64 U64 10 1 8)	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 13 of 16	yes
+K49.swap	lines 49 and 50 swapped	PROVED		same	yes
+K49.0	line 49: Add64 -> MulLo64: Ins Always (Add64 U64 10 1 8)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K49.1	line 49: U64 -> S64: Ins Always (Add64 U64 10 1 8)	PROVED		same	yes
+K49.2	line 49: register 10 -> 9 (at 4): Ins Always (Add64 U64 10 1 8)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K49.3	line 49: register 1 -> 0 (at 7): Ins Always (Add64 U64 10 1 8)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K49.4	line 49: register 8 -> 7 (at 9): Ins Always (Add64 U64 10 1 8)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K50.drop	line 50 gone: Ins Always (Setp32 CLt U32 4 (Reg32 22) (Reg32 26))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K50.swap	lines 50 and 51 swapped	PROVED		same	yes
+K50.0	line 50: CLt -> CLe: Ins Always (Setp32 CLt U32 4 (Reg32 22) (Reg32 26))	PROVED		same	yes
+K50.1	line 50: CLt -> CGe: Ins Always (Setp32 CLt U32 4 (Reg32 22) (Reg32 26))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K50.2	line 50: U32 -> S32: Ins Always (Setp32 CLt U32 4 (Reg32 22) (Reg32 26))	PROVED		same	yes
+K50.3	line 50: register 4 -> 3 (at 8): Ins Always (Setp32 CLt U32 4 (Reg32 22) (Reg32 26))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K50.4	line 50: %r22 -> %r21: Ins Always (Setp32 CLt U32 4 (Reg32 22) (Reg32 26))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K50.5	line 50: %r26 -> %r25: Ins Always (Setp32 CLt U32 4 (Reg32 22) (Reg32 26))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 3 of 16	yes
+K51.drop	line 51 gone: Ins Always (Setp32 CLt U32 5 (Reg32 25) (Reg32 4))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K51.swap	lines 51 and 52 swapped	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K51.0	line 51: CLt -> CLe: Ins Always (Setp32 CLt U32 5 (Reg32 25) (Reg32 4))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 1 of 16	yes
+K51.1	line 51: CLt -> CGe: Ins Always (Setp32 CLt U32 5 (Reg32 25) (Reg32 4))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 14 of 16	yes
+K51.2	line 51: U32 -> S32: Ins Always (Setp32 CLt U32 5 (Reg32 25) (Reg32 4))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 1 of 16	yes
+K51.3	line 51: register 5 -> 4 (at 8): Ins Always (Setp32 CLt U32 5 (Reg32 25) (Reg32 4))	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K51.4	line 51: %r25 -> %r24: Ins Always (Setp32 CLt U32 5 (Reg32 25) (Reg32 4))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 2 of 16	yes
+K51.5	line 51: %r4 -> %r3: Ins Always (Setp32 CLt U32 5 (Reg32 25) (Reg32 4))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 5 of 16	yes
+K52.drop	line 52 gone: Ins Always (AndPred 6 4 5)	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K52.swap	lines 52 and 53 swapped	not proved	ExactPvPtxThread.v:391: No matching clauses for match.	differs in 14 of 16	yes
+K52.0	line 52: register 6 -> 5 (at 0): Ins Always (AndPred 6 4 5)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 14 of 16	yes
+K52.1	line 52: register 4 -> 3 (at 2): Ins Always (AndPred 6 4 5)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 3 of 16	yes
+K52.2	line 52: register 5 -> 4 (at 4): Ins Always (AndPred 6 4 5)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 4 of 16	yes
+K53.drop	line 53 gone: Ins (GIf 6) (LdGlobalS8 29 10)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K53.swap	lines 53 and 54 swapped	not proved	ExactPvPtxThread.v:379: No applicable tactic.	same	yes
+K53.0	line 53: guard gone: Ins (GIf 6) (LdGlobalS8 29 10)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 4 of 16	yes
+K53.1	line 53: guard flipped: Ins (GIf 6) (LdGlobalS8 29 10)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 14 of 16	yes
+K53.2	line 53: guard from another predicate: Ins (GIf 6) (LdGlobalS8 29 10)	PROVED		same	yes
+K53.3	line 53: LdGlobalS8 -> LdGlobalU32: Ins (GIf 6) (LdGlobalS8 29 10)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K53.4	line 53: register 29 -> 28 (at 0): Ins (GIf 6) (LdGlobalS8 29 10)	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 13 of 16	yes
+K53.5	line 53: register 10 -> 9 (at 3): Ins (GIf 6) (LdGlobalS8 29 10)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 13 of 16	yes
+K54.drop	line 54 gone: Ins (GIfNot 6) (MovU32 29 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 4 of 16	yes
+K54.swap	lines 54 and 55 swapped	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 4 of 16	yes
+K54.0	line 54: guard gone: Ins (GIfNot 6) (MovU32 29 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 10 of 16	yes
+K54.1	line 54: guard flipped: Ins (GIfNot 6) (MovU32 29 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 11 of 16	yes
+K54.2	line 54: guard from another predicate: Ins (GIfNot 6) (MovU32 29 (Imm32 0))	PROVED		same	yes
+K54.3	line 54: register 29 -> 28 (at 0): Ins (GIfNot 6) (MovU32 29 (Imm32 0))	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 4 of 16	yes
+K54.4	line 54: Imm32 0 -> 1: Ins (GIfNot 6) (MovU32 29 (Imm32 0))	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 3 of 16	yes
+K55.drop	line 55 gone: Ins Always (CvtS64S32 11 29)	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K55.swap	lines 55 and 56 swapped	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K55.0	line 55: CvtS64S32 -> CvtU64U32: Ins Always (CvtS64S32 11 29)	not proved	ExactPvPtxThread.v:397: In environment	differs in 5 of 16	yes
+K55.1	line 55: register 11 -> 10 (at 0): Ins Always (CvtS64S32 11 29)	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K55.2	line 55: register 29 -> 28 (at 3): Ins Always (CvtS64S32 11 29)	not proved	ExactPvPtxThread.v:379: No applicable tactic.	differs in 10 of 16	yes
+K56.drop	line 56 gone: Ins Always (MulLo64 S64 12 7 11)	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K56.swap	lines 56 and 57 swapped	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K56.0	line 56: MulLo64 -> Add64: Ins Always (MulLo64 S64 12 7 11)	not proved	ExactPvPtxThread.v:397: In environment	differs in 10 of 16	yes
+K56.1	line 56: S64 -> U64: Ins Always (MulLo64 S64 12 7 11)	PROVED		same	yes
+K56.2	line 56: register 12 -> 11 (at 4): Ins Always (MulLo64 S64 12 7 11)	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K56.3	line 56: register 7 -> 6 (at 7): Ins Always (MulLo64 S64 12 7 11)	not proved	ExactPvPtxThread.v:397: In environment	differs in 10 of 16	yes
+K56.4	line 56: register 11 -> 10 (at 9): Ins Always (MulLo64 S64 12 7 11)	not proved	ExactPvPtxThread.v:397: In environment	differs in 10 of 16	yes
+K57.drop	line 57 gone: Ins Always (Add64 S64 13 3 12)	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K57.swap	lines 57 and 58 swapped	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K57.0	line 57: Add64 -> MulLo64: Ins Always (Add64 S64 13 3 12)	not proved	ExactPvPtxThread.v:397: In environment	differs in 10 of 16	yes
+K57.1	line 57: S64 -> U64: Ins Always (Add64 S64 13 3 12)	PROVED		same	yes
+K57.2	line 57: register 13 -> 12 (at 4): Ins Always (Add64 S64 13 3 12)	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 14 of 16	yes
+K57.3	line 57: register 3 -> 2 (at 7): Ins Always (Add64 S64 13 3 12)	not proved	ExactPvPtxThread.v:397: In environment	differs in 10 of 16	yes
+K57.4	line 57: register 12 -> 11 (at 9): Ins Always (Add64 S64 13 3 12)	not proved	ExactPvPtxThread.v:397: In environment	differs in 10 of 16	yes
+K58.drop	line 58 gone: Ins Always (MovU64 3 13)	not proved	ExactPvPtxThread.v:396: Found no subterm matching "Z.of_nat (S n)" in the current goal.	differs in 10 of 16	yes
+K58.swap	lines 58 and 59 swapped	PROVED		same	yes
+K58.0	line 58: register 3 -> 2 (at 0): Ins Always (MovU64 3 13)	not proved	ExactPvPtxThread.v:397: In environment	differs in 10 of 16	yes
+K58.1	line 58: register 13 -> 12 (at 2): Ins Always (MovU64 3 13)	not proved	ExactPvPtxThread.v:397: In environment	differs in 9 of 16	yes
+K59.drop	line 59 gone: Ins Always (Add32 U32 14 (Reg32 14) (Imm32 1))	not proved	ExactPvPtxThread.v:396: Found no subterm matching "Z.of_nat (S n)" in the current goal.	differs in 14 of 16	yes
+K59.swap	lines 59 and 60 swapped	not proved	ExactPvPtxThread.v:396: Found no subterm matching "Z.of_nat (S n)" in the current goal.	differs in 14 of 16	yes
+K59.0	line 59: Add32 -> MulLo32: Ins Always (Add32 U32 14 (Reg32 14) (Imm32 1))	not proved	ExactPvPtxThread.v:396: In environment	differs in 14 of 16	yes
+K59.1	line 59: U32 -> S32: Ins Always (Add32 U32 14 (Reg32 14) (Imm32 1))	PROVED		same	yes
+K59.2	line 59: register 14 -> 13 (at 4): Ins Always (Add32 U32 14 (Reg32 14) (Imm32 1))	not proved	ExactPvPtxThread.v:396: In environment	differs in 14 of 16	yes
+K59.3	line 59: %r14 -> %r13: Ins Always (Add32 U32 14 (Reg32 14) (Imm32 1))	not proved	ExactPvPtxThread.v:394: No matching clauses for match.	differs in 13 of 16	yes
+K59.4	line 59: Imm32 1 -> 2: Ins Always (Add32 U32 14 (Reg32 14) (Imm32 1))	not proved	ExactPvPtxThread.v:396: In environment	differs in 12 of 16	yes
+K60.drop	line 60 gone: Ins Always (Bra "$LOOP_START_0")	not proved	ExactPvPtxThread.v:396: Found no subterm matching "Z.of_nat (S n)" in the current goal.	differs in 12 of 16	yes
+K60.swap	lines 60 and 61 swapped	not proved	ExactPvPtxThread.v:396: Found no subterm matching "Z.of_nat (S n)" in the current goal.	differs in 16 of 16	yes
+K60.0	line 60: "$LOOP_START_0" -> another name: Ins Always (Bra "$LOOP_START_0")	not proved	ExactPvPtxThread.v:396: Found no subterm matching "Z.of_nat (S n)" in the current goal.	differs in 12 of 16	yes
+K61.drop	line 61 gone: Label "$LOOP_END_1"	not proved	ExactPvPtxThread.v:443: In environment	differs in 16 of 16, not well formed	yes
+K61.swap	lines 61 and 62 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K62.drop	line 62 gone: Ins Always (MovU32 30 (Imm32 0))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K62.swap	lines 62 and 63 swapped	PROVED		same	yes
+K62.0	line 62: register 30 -> 29 (at 0): Ins Always (MovU32 30 (Imm32 0))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K62.1	line 62: Imm32 0 -> 1: Ins Always (MovU32 30 (Imm32 0))	not proved	ExactPvPtxThread.v:444: In environment	differs in 12 of 16	yes
+K63.drop	line 63 gone: Ins Always (MulLo32 S32 31 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K63.swap	lines 63 and 64 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K63.0	line 63: MulLo32 -> Add32: Ins Always (MulLo32 S32 31 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:444: In environment	differs in 12 of 16	yes
+K63.1	line 63: S32 -> U32: Ins Always (MulLo32 S32 31 (Reg32 7) (Reg32 2))	PROVED		same	yes
+K63.2	line 63: register 31 -> 30 (at 4): Ins Always (MulLo32 S32 31 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K63.3	line 63: %r7 -> %r6: Ins Always (MulLo32 S32 31 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:444: In environment	differs in 3 of 16	yes
+K63.4	line 63: %r2 -> %r1: Ins Always (MulLo32 S32 31 (Reg32 7) (Reg32 2))	not proved	ExactPvPtxThread.v:444: In environment	differs in 3 of 16	yes
+K64.drop	line 64 gone: Ins Always (Add32 S32 32 (Reg32 31) (Reg32 6))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K64.swap	lines 64 and 65 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K64.0	line 64: Add32 -> MulLo32: Ins Always (Add32 S32 32 (Reg32 31) (Reg32 6))	not proved	ExactPvPtxThread.v:444: In environment	differs in 8 of 16	yes
+K64.1	line 64: S32 -> U32: Ins Always (Add32 S32 32 (Reg32 31) (Reg32 6))	PROVED		same	yes
+K64.2	line 64: register 32 -> 31 (at 4): Ins Always (Add32 S32 32 (Reg32 31) (Reg32 6))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K64.3	line 64: %r31 -> %r30: Ins Always (Add32 S32 32 (Reg32 31) (Reg32 6))	not proved	ExactPvPtxThread.v:444: In environment	differs in 7 of 16	yes
+K64.4	line 64: %r6 -> %r5: Ins Always (Add32 S32 32 (Reg32 31) (Reg32 6))	not proved	ExactPvPtxThread.v:444: In environment	differs in 11 of 16	yes
+K65.drop	line 65 gone: Ins Always (MulLo32 S32 33 (Reg32 32) (Reg32 1))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K65.swap	lines 65 and 66 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K65.0	line 65: MulLo32 -> Add32: Ins Always (MulLo32 S32 33 (Reg32 32) (Reg32 1))	not proved	ExactPvPtxThread.v:444: In environment	differs in 14 of 16	yes
+K65.1	line 65: S32 -> U32: Ins Always (MulLo32 S32 33 (Reg32 32) (Reg32 1))	PROVED		same	yes
+K65.2	line 65: register 33 -> 32 (at 4): Ins Always (MulLo32 S32 33 (Reg32 32) (Reg32 1))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K65.3	line 65: %r32 -> %r31: Ins Always (MulLo32 S32 33 (Reg32 32) (Reg32 1))	not proved	ExactPvPtxThread.v:444: In environment	differs in 9 of 16	yes
+K65.4	line 65: %r1 -> %r0: Ins Always (MulLo32 S32 33 (Reg32 32) (Reg32 1))	not proved	ExactPvPtxThread.v:444: In environment	differs in 8 of 16	yes
+K66.drop	line 66 gone: Ins Always (Add32 S32 34 (Reg32 33) (Reg32 8))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K66.swap	lines 66 and 67 swapped	PROVED		same	yes
+K66.0	line 66: Add32 -> MulLo32: Ins Always (Add32 S32 34 (Reg32 33) (Reg32 8))	not proved	ExactPvPtxThread.v:444: In environment	differs in 10 of 16	yes
+K66.1	line 66: S32 -> U32: Ins Always (Add32 S32 34 (Reg32 33) (Reg32 8))	PROVED		same	yes
+K66.2	line 66: register 34 -> 33 (at 4): Ins Always (Add32 S32 34 (Reg32 33) (Reg32 8))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K66.3	line 66: %r33 -> %r32: Ins Always (Add32 S32 34 (Reg32 33) (Reg32 8))	not proved	ExactPvPtxThread.v:444: In environment	differs in 9 of 16	yes
+K66.4	line 66: %r8 -> %r7: Ins Always (Add32 S32 34 (Reg32 33) (Reg32 8))	not proved	ExactPvPtxThread.v:444: In environment	differs in 6 of 16	yes
+K67.drop	line 67 gone: Ins Always (MovU32 35 (Imm32 1))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K67.swap	lines 67 and 68 swapped	PROVED		same	yes
+K67.0	line 67: register 35 -> 34 (at 0): Ins Always (MovU32 35 (Imm32 1))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K67.1	line 67: Imm32 1 -> 2: Ins Always (MovU32 35 (Imm32 1))	PROVED		same	yes
+K68.drop	line 68 gone: Note "[Y 2D TENSOR BLOCK POINTER STORE - 2D STRIDED MASKED ACCESS]"	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	same	yes
+K68.swap	lines 68 and 69 swapped	PROVED		same	yes
+K69.drop	line 69 gone: Ins Always (MulLo32 S32 37 (Reg32 30) (Reg32 5))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K69.swap	lines 69 and 70 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K69.0	line 69: MulLo32 -> Add32: Ins Always (MulLo32 S32 37 (Reg32 30) (Reg32 5))	not proved	ExactPvPtxThread.v:444: In environment	differs in 12 of 16	yes
+K69.1	line 69: S32 -> U32: Ins Always (MulLo32 S32 37 (Reg32 30) (Reg32 5))	PROVED		same	yes
+K69.2	line 69: register 37 -> 36 (at 4): Ins Always (MulLo32 S32 37 (Reg32 30) (Reg32 5))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K69.3	line 69: %r30 -> %r29: Ins Always (MulLo32 S32 37 (Reg32 30) (Reg32 5))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 9 of 16	yes
+K69.4	line 69: %r5 -> %r4: Ins Always (MulLo32 S32 37 (Reg32 30) (Reg32 5))	PROVED		same	yes
+K70.drop	line 70 gone: Ins Always (Add32 S32 36 (Reg32 37) (Reg32 34))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K70.swap	lines 70 and 71 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K70.0	line 70: Add32 -> MulLo32: Ins Always (Add32 S32 36 (Reg32 37) (Reg32 34))	not proved	ExactPvPtxThread.v:444: In environment	differs in 9 of 16	yes
+K70.1	line 70: S32 -> U32: Ins Always (Add32 S32 36 (Reg32 37) (Reg32 34))	PROVED		same	yes
+K70.2	line 70: register 36 -> 35 (at 4): Ins Always (Add32 S32 36 (Reg32 37) (Reg32 34))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K70.3	line 70: %r37 -> %r36: Ins Always (Add32 S32 36 (Reg32 37) (Reg32 34))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K70.4	line 70: %r34 -> %r33: Ins Always (Add32 S32 36 (Reg32 37) (Reg32 34))	not proved	ExactPvPtxThread.v:444: In environment	differs in 9 of 16	yes
+K71.drop	line 71 gone: Ins Always (CvtU64U32 15 36)	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K71.swap	lines 71 and 72 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K71.0	line 71: CvtU64U32 -> CvtS64S32: Ins Always (CvtU64U32 15 36)	not proved	ExactPvPtxThread.v:444: In environment	same	yes
+K71.1	line 71: register 15 -> 14 (at 0): Ins Always (CvtU64U32 15 36)	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K71.2	line 71: register 36 -> 35 (at 3): Ins Always (CvtU64U32 15 36)	not proved	ExactPvPtxThread.v:444: In environment	differs in 10 of 16	yes
+K72.drop	line 72 gone: Ins Always (ShlB64 14 15 (Imm32 3))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K72.swap	lines 72 and 73 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K72.0	line 72: register 14 -> 13 (at 0): Ins Always (ShlB64 14 15 (Imm32 3))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K72.1	line 72: register 15 -> 14 (at 3): Ins Always (ShlB64 14 15 (Imm32 3))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K72.2	line 72: Imm32 3 -> 4: Ins Always (ShlB64 14 15 (Imm32 3))	not proved	ExactPvPtxThread.v:444: In environment	differs in 9 of 16	yes
+K73.drop	line 73 gone: Ins Always (Add64 U64 16 2 14)	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 12 of 16	yes
+K73.swap	lines 73 and 74 swapped	PROVED		same	yes
+K73.0	line 73: Add64 -> MulLo64: Ins Always (Add64 U64 16 2 14)	not proved	ExactPvPtxThread.v:444: In environment	differs in 12 of 16	yes
+K73.1	line 73: U64 -> S64: Ins Always (Add64 U64 16 2 14)	PROVED		same	yes
+K73.2	line 73: register 16 -> 15 (at 4): Ins Always (Add64 U64 16 2 14)	not proved	ExactPvPtxThread.v:444: No matching clauses for match.	differs in 12 of 16	yes
+K73.3	line 73: register 2 -> 1 (at 7): Ins Always (Add64 U64 16 2 14)	not proved	ExactPvPtxThread.v:444: In environment	differs in 12 of 16	yes
+K73.4	line 73: register 14 -> 13 (at 9): Ins Always (Add64 U64 16 2 14)	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 12 of 16	yes
+K74.drop	line 74 gone: Ins Always (Setp32 CLt U32 7 (Reg32 30) (Reg32 35))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K74.swap	lines 74 and 75 swapped	PROVED		same	yes
+K74.0	line 74: CLt -> CLe: Ins Always (Setp32 CLt U32 7 (Reg32 30) (Reg32 35))	PROVED		same	yes
+K74.1	line 74: CLt -> CGe: Ins Always (Setp32 CLt U32 7 (Reg32 30) (Reg32 35))	not proved	ExactPvPtxThread.v:444: In environment	differs in 12 of 16	yes
+K74.2	line 74: U32 -> S32: Ins Always (Setp32 CLt U32 7 (Reg32 30) (Reg32 35))	PROVED		same	yes
+K74.3	line 74: register 7 -> 6 (at 8): Ins Always (Setp32 CLt U32 7 (Reg32 30) (Reg32 35))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K74.4	line 74: %r30 -> %r29: Ins Always (Setp32 CLt U32 7 (Reg32 30) (Reg32 35))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 9 of 16	yes
+K74.5	line 74: %r35 -> %r34: Ins Always (Setp32 CLt U32 7 (Reg32 30) (Reg32 35))	not proved	ExactPvPtxThread.v:444: In environment	differs in 3 of 16	yes
+K75.drop	line 75 gone: Ins Always (Setp32 CLt U32 8 (Reg32 34) (Reg32 5))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K75.swap	lines 75 and 76 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K75.0	line 75: CLt -> CLe: Ins Always (Setp32 CLt U32 8 (Reg32 34) (Reg32 5))	not proved	ExactPvPtxThread.v:444: In environment	differs in 1 of 16	yes
+K75.1	line 75: CLt -> CGe: Ins Always (Setp32 CLt U32 8 (Reg32 34) (Reg32 5))	not proved	ExactPvPtxThread.v:444: In environment	differs in 16 of 16	yes
+K75.2	line 75: U32 -> S32: Ins Always (Setp32 CLt U32 8 (Reg32 34) (Reg32 5))	not proved	ExactPvPtxThread.v:444: In environment	differs in 1 of 16	yes
+K75.3	line 75: register 8 -> 7 (at 8): Ins Always (Setp32 CLt U32 8 (Reg32 34) (Reg32 5))	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K75.4	line 75: %r34 -> %r33: Ins Always (Setp32 CLt U32 8 (Reg32 34) (Reg32 5))	not proved	ExactPvPtxThread.v:444: In environment	differs in 1 of 16	yes
+K75.5	line 75: %r5 -> %r4: Ins Always (Setp32 CLt U32 8 (Reg32 34) (Reg32 5))	not proved	ExactPvPtxThread.v:444: In environment	differs in 3 of 16	yes
+K76.drop	line 76 gone: Ins Always (AndPred 9 7 8)	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K76.swap	lines 76 and 77 swapped	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 16 of 16	yes
+K76.0	line 76: register 9 -> 8 (at 0): Ins Always (AndPred 9 7 8)	not proved	ExactPvPtxThread.v:444: No matching clauses for match.	differs in 16 of 16	yes
+K76.1	line 76: register 7 -> 6 (at 2): Ins Always (AndPred 9 7 8)	not proved	ExactPvPtxThread.v:443: No matching clauses for match.	differs in 5 of 16	yes
+K76.2	line 76: register 8 -> 7 (at 4): Ins Always (AndPred 9 7 8)	not proved	ExactPvPtxThread.v:444: In environment	differs in 4 of 16	yes
+K77.drop	line 77 gone: Ins (GIf 9) (StGlobalU64 16 3)	not proved	ExactPvPtxThread.v:444: No matching clauses for match.	differs in 12 of 16	yes
+K77.0	line 77: guard gone: Ins (GIf 9) (StGlobalU64 16 3)	not proved	ExactPvPtxThread.v:444: No matching clauses for match.	differs in 4 of 16	yes
+K77.1	line 77: guard flipped: Ins (GIf 9) (StGlobalU64 16 3)	not proved	ExactPvPtxThread.v:444: In environment	differs in 16 of 16	yes
+K77.2	line 77: guard from another predicate: Ins (GIf 9) (StGlobalU64 16 3)	PROVED		same	yes
+K77.3	line 77: register 16 -> 15 (at 0): Ins (GIf 9) (StGlobalU64 16 3)	not proved	ExactPvPtxThread.v:444: In environment	differs in 12 of 16	yes
+K77.4	line 77: register 3 -> 2 (at 3): Ins (GIf 9) (StGlobalU64 16 3)	not proved	ExactPvPtxThread.v:445: In environment	differs in 12 of 16	yes
+Kp0.drop	parameter 0 gone: (PU64, "P_0")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16, not well formed	yes
+Kp0.swap	parameters 0 and 1 swapped: (PU64, "P_0")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 13 of 16	yes
+Kp1.drop	parameter 1 gone: (PU64, "V_1")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16, not well formed	yes
+Kp1.swap	parameters 1 and 2 swapped: (PU64, "V_1")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 15 of 16	yes
+Kp2.drop	parameter 2 gone: (PU64, "Out_2")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16, not well formed	yes
+Kp2.swap	parameters 2 and 3 swapped: (PU64, "Out_2")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16	yes
+Kp3.drop	parameter 3 gone: (PB32, "T_3")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16, not well formed	yes
+Kp3.swap	parameters 3 and 4 swapped: (PB32, "T_3")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 14 of 16	yes
+Kp4.drop	parameter 4 gone: (PB32, "D_4")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16, not well formed	yes
+Kp4.swap	parameters 4 and 5 swapped: (PB32, "D_4")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 8 of 16	yes
+Kp5.drop	parameter 5 gone: (PB32, "Q_5")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16, not well formed	yes
+Kp5.swap	parameters 5 and 6 swapped: (PB32, "Q_5")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 11 of 16	yes
+Kp6.drop	parameter 6 gone: (PB32, "NP_6")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16, not well formed	yes
+Kp6.swap	parameters 6 and 7 swapped: (PB32, "NP_6")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 8 of 16	yes
+Kp7.drop	parameter 7 gone: (PB32, "NV_7")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16, not well formed	yes
+Kp7.swap	parameters 7 and 8 swapped: (PB32, "NV_7")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 7 of 16	yes
+Kp8.drop	parameter 8 gone: (PB32, "NO_8")	not proved	ExactPvPtxLaunch.v:158: In environment	differs in 16 of 16, not well formed	yes
+C.shape	the shape checks gone	not proved	ExactPvPtxLaunch.v:223: Tactic failure:  Cannot find witness.	must fail	yes
+C.P_aligned	P may be misaligned	not proved	ExactPvPtxLaunch.v:246: In environment	must fail	yes
+C.Out_aligned	Out may be misaligned	not proved	ExactPvPtxLaunch.v:265: In environment	must fail	yes
+C.P_fits	P may run past 2^64	not proved	ExactPvPtxLaunch.v:233: Tactic failure:  Cannot find witness.	must fail	yes
+C.V_fits	V may run past 2^64	not proved	ExactPvPtxLaunch.v:233: Tactic failure:  Cannot find witness.	must fail	yes
+C.Out_fits	Out may run past 2^64	not proved	ExactPvPtxLaunch.v:233: Tactic failure:  Cannot find witness.	must fail	yes
+C.P_there	P's bytes may be missing	not proved	ExactPvPtxLaunch.v:248: In environment	must fail	yes
+C.V_there	V's bytes may be missing	not proved	ExactPvPtxLaunch.v:259: Illegal application (Non-functional construction): 	must fail	yes
+C.Out_there	Out's bytes may be missing	not proved	ExactPvPtxLaunch.v:266: In environment	must fail	yes
+C.Out_there_4	half of Out's bytes may be missing	not proved	ExactPvPtxLaunch.v:266: In environment	must fail	yes
+C.apart_P	Out may overlap P	not proved	ExactPvPtxLaunch.v:407: Tactic failure:  Cannot find witness.	must fail	yes
+C.apart_V	Out may overlap V	not proved	ExactPvPtxLaunch.v:407: Tactic failure:  Cannot find witness.	must fail	yes
+C.bytes	memory may hold more than bytes	not proved	ExactPvPtxLaunch.v:247: In environment	must fail	yes
+S.p_row	the source reads P at row b*Q	not proved	ExactPvPtxLaunch.v:417: In environment	must fail	yes
+S.v_column	the source reads V without d	not proved	ExactPvPtxLaunch.v:417: In environment	must fail	yes
+S.one_more	the source sums T + 1 terms	not proved	ExactPvPtxLaunch.v:417: In environment	must fail	yes
+S.u8	V read as unsigned	not proved	ExactPvPtxLaunch.v:258: In environment	must fail	yes
+S.i32	P read as signed	not proved	ExactPvPtxLaunch.v:249: In environment	must fail	yes
+S.u64	the output read as unsigned	not proved	ExactPvPtxLaunch.v:439: Tactic failure:  Cannot find witness.	must fail	yes
+S.grid	the grid is (B, Q), not (Q, B)	not proved	ExactPvPtxLaunch.v:190: In environment	must fail	yes
+S.args	T and D passed in the other order	not proved	ExactPvPtxLaunch.v:158: In environment	must fail	yes
+S.params	any parameters, in any order	not proved	ExactPvPtxLaunch.v:475: In environment	must fail	yes
+S.elsewhere	every byte of memory unchanged, the output too	not proved	ExactPvPtxLaunch.v:502: In environment	must fail	yes
+S.fewer_steps	one step fewer than the threads take	not proved	ExactPvPtxLaunch.v:481: In environment	must fail	yes
+R.store_store	two threads may store to one byte	not proved	PtxThreads.v:283: In environment	must fail	yes
+R.store_load	a thread may load what another stores	not proved	PtxThreads.v:273: In environment	must fail	yes
+O.args_ok	the parameters may be of any size	not proved	ExactPvPtxThread.v:323: No such assumption.	must fail	yes
+O.address	the weights sit 4 bytes further on	not proved	ExactPvPtxThread.v:253: In environment	must fail	yes
+H.comment	HARMLESS: a comment changed	PROVED		must pass	yes
+H.weaker	HARMLESS: one step more allowed than the threads take	PROVED		must pass	yes

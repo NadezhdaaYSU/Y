@@ -389,7 +389,7 @@ pub struct KernelModule {
     drv: Driver,
 }
 
-/// The reviewed, hash-bound exact_pv module with a live originating context.
+/// The proved, hash-bound exact_pv module with a live originating context.
 ///
 /// Its kernel handle is private and cannot be implicitly used by the generic
 /// launch API. Launch through `CudaContext::launch_checked_exact_pv`; the
@@ -1693,7 +1693,7 @@ mod tests {
         }
 
         #[test]
-        fn checked_launch_uses_the_reviewed_module_exact_geometry_and_typed_parameter_abi() {
+        fn checked_launch_uses_the_proved_module_exact_geometry_and_typed_parameter_abi() {
             reset();
             let bundle = bundle();
             let ctx = context(true);

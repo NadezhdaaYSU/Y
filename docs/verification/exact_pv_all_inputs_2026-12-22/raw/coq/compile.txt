@@ -1,0 +1,25 @@
+== coqc -w none -Q . "" PtxSteps.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+exit 0, 0.4129 s
+== coqc -w none -Q . "" PtxThreads.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+exit 0, 0.9269 s
+== coqc -w none -Q . "" ExactPvPtxThread.v
+Closed under the global context
+Closed under the global context
+exit 0, 6.829 s
+== coqc -w none -Q . "" ExactPvPtxLaunch.v
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+exit 0, 2.334 s

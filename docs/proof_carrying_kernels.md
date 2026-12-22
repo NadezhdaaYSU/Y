@@ -8,9 +8,9 @@ failed to find a counterexample.**
 |---|---|
 | Horizon | 4–6 years |
 | First publishable result | ~6 months |
-| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: `exact_pv`'s PTX read into Coq and its semantics checked on the GPU (2026-12-21, under Phase 3) |
+| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: a Coq proof that `exact_pv`'s emitted PTX computes the source's sums for every launch that meets its contract, with a certificate beside the PTX (2026-12-22, under Phase 3) |
 | Drafted | 2026-08-12 |
-| Status line updated | 2026-12-21 (it said "pre-Phase 0" until then, which had been stale since 2026-08-25) |
+| Status line updated | 2026-12-22 (until 2026-12-21 it said "pre-Phase 0", which had been stale since 2026-08-25) |
 
 > Every claim about this repository below was verified against the source
 > while drafting, not recalled.
@@ -3293,8 +3293,37 @@ replace the review with a machine check. Record:
   A first run missed a 64-bit add that does not wrap: no case used a wrapped
   sum as an address, so one was added.
 
-Not done: the theorem that the PTX meets the capstone for **every** input.
-That is the next increment; the hash pin stays the tie until then.
+Not done in this increment: the theorem that the PTX meets the capstone for
+**every** input. The next entry is that theorem.
+
+#### Phase 3 progress, 2026-12-22 — `exact_pv`'s PTX proved for every launch, and the compiler writes the certificate
+
+The hand model is out of the trusted base for this kernel. Record:
+[exact_pv_all_inputs_2026-12-22](verification/exact_pv_all_inputs_2026-12-22/README.md).
+
+- `proofs/ExactPvPtxThread.v`: one thread of the emitted text, for any nine
+  parameters, any coordinates and any memory that holds the buffers. It takes
+  41 + 40 steps per loop pass, never faults, and stores the bits of
+  `ExactPvExact.wacc`. So the model a person read off the PTX is now a
+  theorem about the PTX.
+- `proofs/PtxThreads.v`: threads that do not race give one answer, in every
+  order of their steps. It names no kernel, so the next kernel can use it.
+- `proofs/ExactPvPtxLaunch.v`, `exact_pv_computes_the_source_sums`: for every
+  launch that meets `contract`, in every order, no fault, an end, the source's
+  sum in every output element, and nothing else changed.
+- `--emit-ptx` writes `<stem>_certificate.v` beside the PTX of a kernel whose
+  parameters and body are the proved ones, for any target. `tools/ptx_coq/check_certificate.py`
+  checks it against the PTX file with a statement of its own.
+- 446 one-step changes to the kernel (`tools/ptx_coq/proof_breaks.py`), each
+  judged by Coq and by running it: 355 do something else, and none of those is
+  proved. 28 of 28 dropped conditions or changed formulas make a proof fail.
+
+Still trusted, and listed in the certificate: the instruction semantics (checked
+on the GPU, not proved), memory where every thread sees a store at once, the
+launch, and that the sum in the theorem is what the source says. The proof is
+about one kernel; the tools under it (`PtxSteps.v`, `PtxThreads.v`) are not.
+Next: the int8 tensor-core GEMM, which needs shared memory, barriers and
+`mma.sync` in the semantics.
 
 ### Phase 4 — Bounded error where exactness is impossible · 3–4 years
 

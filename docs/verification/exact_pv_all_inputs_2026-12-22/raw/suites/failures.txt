@@ -1,0 +1,30 @@
+failures:
+
+---- no_source_file_hardcodes_a_target_above_the_floor stdout ----
+
+thread 'no_source_file_hardcodes_a_target_above_the_floor' (215353) panicked at tests/ptx_portability.rs:354:5:
+a `.target` above sm_80 is hardcoded in source. PTX is forward compatible, so emit the LOWEST architecture the instructions require - naming a higher one makes the kernel unloadable on every older card:
+  exact_pv_certificate.rs:316: let other = ptx.replacen(".target sm_89", ".target sm_80", 1).replacen("    // [ADV", "   
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    no_source_file_hardcodes_a_target_above_the_floor
+
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.76s
+
+error: test failed, to rerun pass `--test ptx_portability`
+
+31-======================================================================
+32:FAIL: test_padding_compiles_once_for_every_length (test_exact_lora.Recompiles.test_padding_compiles_once_for_every_length)
+33-----------------------------------------------------------------------
+34-Traceback (most recent call last):
+35-  File "<worktree>/python/tests/test_exact_lora.py", line 513, in test_padding_compiles_once_for_every_length
+36-    self.assertEqual(n, 1)
+37-    ~~~~~~~~~~~~~~~~^^^^^^
+38-AssertionError: 2 != 1
+39-
+40-----------------------------------------------------------------------
+41-Ran 268 tests in 971.214s
+42-
+43-FAILED (failures=1)

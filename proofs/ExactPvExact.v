@@ -19,6 +19,11 @@
       SASS the GPU runs
     >>
 
+    The first seam has a proof since 2026-12-22: [ExactPvPtxLaunch.v] proves
+    that the emitted text itself, run by [PtxSubset.v]'s semantics, stores the
+    sums this file is about, for every launch that meets its contract.  What
+    follows is how this file alone is tied to the text.
+
     Neither seam is free and both are named.  The first is a TRANSCRIPTION
     plus a gate - [ptx_emitter.rs] does not go through the [Ix] extraction
     layer, so [tests/exact_pv_proof.rs] reads the emitted text and asserts it
@@ -87,8 +92,10 @@
       [the_semantic_domain_raises_the_accumulator_ceiling]; the index ceiling
       does not move, which is the whole point of the finding.
     - [T], [D], [Q] and the extents are RUNTIME parameters, so no compilation
-      can check either licence.  Both are launch-boundary obligations and
-      neither is checked; that is recorded rather than fixed.
+      can check either licence.  Both are launch-boundary obligations: the
+      checked launchers ([src/verified_exact_pv.rs] and
+      [tools/ptxas_tval/exact_pv_launch.py]) refuse a launch that breaks one,
+      and a raw launch checks neither.
     - It is per-thread and says nothing about how many threads run.  The
       output PARTITION is separate and is
       [every_output_element_is_written_by_one_thread].

@@ -13,7 +13,8 @@
 //! FOUR JOBS, and the first is the seam.
 //! These opcode/domain assertions are supplementary: the fixed full-subject
 //! identity gate in `exact_pv_artifact_binding.rs` now checks every instruction
-//! and operand. The model-to-subject transcription still requires review.
+//! and operand, and `proofs/ExactPvPtxLaunch.v` proves what that subject
+//! computes, so the hand model is no longer what ties a proof to the text.
 //!
 //!   1. The TRANSCRIPTION tie. `ptx_emitter.rs` does not go through the `Ix`
 //!      extraction layer, so nothing renders the proof and the kernel from one
@@ -374,7 +375,8 @@ fn the_tval_doc_states_the_right_number_of_proofs_for_a_kernel() {
     let doc = tval_doc();
     let words = [
         ("no", 0usize), ("one", 1), ("two", 2), ("three", 3),
-        ("four", 4), ("five", 5), ("six", 6),
+        ("four", 4), ("five", 5), ("six", 6), ("seven", 7), ("eight", 8),
+        ("nine", 9), ("ten", 10),
     ];
     let named = table_kernels(&doc);
     let mut checked = 0usize;

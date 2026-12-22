@@ -3,7 +3,9 @@
     This connects the positive shape/product/accumulator checks in
     [verified_exact_pv::ExactPvShape] to the existing dot-product theorem.
     It does not prove the Rust checker, buffer ownership, launch API, decoder,
-    PTX control flow, output stores or hardware. Those are separate boundaries.
+    PTX control flow, output stores or hardware. Those are separate boundaries;
+    control flow and stores are [ExactPvPtxLaunch.v]'s, which uses
+    [checked_shape] as the shape part of its contract.
     Zero T is excluded because the imported capstone requires T >= 1. *)
 
 From Stdlib Require Import ZArith Lia.
