@@ -1,0 +1,42 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1526, characters 81-91:
+Error:
+In environment
+k : kernel
+L : launch
+c, t : nat
+th : thread
+n : nat
+f : nat -> tree scell
+g : tree gcell
+Hk : kind_of (CpWaitGroup n) = OneThread
+Same :
+  forall x : thread, rsame (Ok (x, (f, g))) (whole (f, g) c (Ok (x, f c, g)))
+Unable to unify
+ "Ok
+    (after_wait t (fun g : nat => (g + n <=? commits th)%nat) th,
+     (upd f c
+        (fst
+           (land_flight t (fun g : nat => (g + n <=? commits th)%nat) 
+              (f c) (flight th))),
+      g))"
+with
+ "Ok
+    (after_wait t (fun g : nat => (g + n <? commits th)%nat) th,
+     (upd f c
+        (fst
+           (land_flight t (fun g : nat => (g + n <? commits th)%nat) 
+              (f c) (flight th))),
+      g))".
+

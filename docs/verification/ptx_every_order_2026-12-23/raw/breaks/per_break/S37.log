@@ -1,0 +1,40 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1581, characters 65-76:
+Error:
+In environment
+L : launch
+c, first : nat
+ts : list thread
+d : quad
+a : nat
+o : Z
+f : nat -> tree scell
+g : tree gcell
+Same :
+  forall x : list thread,
+  rsame (Ok (x, (f, g))) (with_shared (f, g) c (Ok (x, f c)))
+ads : list Z
+s1 : mem
+rows' : list (list Z)
+sh : tree scell
+R : mem_eq s1 (upd f c sh, g)
+Unable to unify
+ "each_lane
+    (fun (l : nat) (t : thread) =>
+     put4 t d (fun m : nat => ldmatrix_reg rows' l (3 - m)))
+    0 ts"
+with
+ "each_lane (fun (l : nat) (t : thread) => put4 t d (ldmatrix_reg rows' l)) 0
+    ts".
+

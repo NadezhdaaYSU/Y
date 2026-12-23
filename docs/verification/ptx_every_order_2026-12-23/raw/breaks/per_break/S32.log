@@ -1,0 +1,53 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1508, characters 68-75:
+Error:
+In environment
+k : kernel
+L : launch
+c, t : nat
+th : thread
+a : nat
+o : Z
+ga : nat
+go : Z
+n : nat
+f : nat -> tree scell
+g : tree gcell
+Hk : kind_of (CpAsync a o ga go n) = OneThread
+Same :
+  forall x : thread, rsame (Ok (x, (f, g))) (whole (f, g) c (Ok (x, f c, g)))
+s, g0, m : Z
+The term "Logic.I" has type "True" while it is expected to have type
+ "rsame (run L (Fail "") (f, g))
+    (whole (f, g) c
+       (need aligned (s + o) 16 && aligned g0 16
+        else "a copy that is not aligned to 16 bytes";
+        do sh' <- start_copy_bytes L t (f c) (s + o) 16;
+        do r <-
+        (if m =? 16
+         then read_global_bytes L g g0 16
+         else
+          need m =? 0 else "a copy of a size other than 0 or 16";
+          Ok (repeat 0 16, g));
+        Ok
+          ({|
+             live := live th;
+             pc := S (pc th);
+             rs := rs th;
+             rds := rds th;
+             ps := ps th;
+             commits := commits th;
+             flight := flight th ++ [(commits th, s + o, fst r)]
+           |}, sh', snd r)))".
+

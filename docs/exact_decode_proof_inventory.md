@@ -2097,7 +2097,7 @@ race as a fault. The semantics is trusted; it was compared with ten GPUs, from
 an A100 to a B300, on 398 cases each
 ([record](verification/ptx_semantics_on_other_gpus_2026-12-22/README.md)).
 
-- On the decode path: no theorem about a kernel; the language the next two
+- On the decode path: no theorem about a kernel; the language the next three
   files use.
 - Theorems and lemmas: 13. Quoted below: 2.
 
@@ -2111,8 +2111,49 @@ Theorem an_ended_launch_has_no_step : forall k L m m', ended m = true -> ~ mstep
 ```
 
 Also proved: `tget_tset_same`, `tget_tset_other`, `tget_tmap`,
-`key_is_the_address`, and small lemmas on the way. Not proved: that every
-order of a launch gives the same answer.
+`key_is_the_address`, and small lemmas on the way. That every order of a
+launch gives the same answer is the next file.
+
+### `proofs/PtxBlockOrders.v`
+
+One order is enough. If `run_launch`, which takes one order of a launch's
+steps, gives an answer, then in every order no step faults, the launch is never
+stuck, it ends after the same number of steps, and every byte of global memory
+is the same. For every kernel in `PtxBlock.v`'s subset and every launch. A race
+is a fault there, so the one order also finds every race.
+
+- On the decode path: no theorem about a kernel; it turns a run inside Coq into
+  a statement about every order, and the last file below uses it.
+- Theorems and lemmas: 176. Quoted below: 3.
+
+```coq
+Theorem every_order_gives_the_answer : forall fuel_rounds fuel k L mE,
+  run_launch fuel_rounds fuel k L = Ok mE ->
+  exists n, forall j m, run_of k L j (start k L) m ->
+    (j <= n)%nat
+    /\ (forall a w, act k L a m <> Faults w)
+    /\ (exists mE', msteps k L m mE' /\ ended mE' = true)
+    /\ (ended m = true -> j = n /\ forall a, final_byte L (gmem m) a = final_byte L (gmem mE) a)
+    /\ (ended m = false -> exists a m', act k L a m = Moved m').
+```
+
+```coq
+Theorem two_steps_change_places : forall k L a b m ma mb, wf_kernel k = true -> good m -> a <> b ->
+  act k L a m = Moved ma -> act k L b m = Moved mb ->
+  (exists m1 m2, act k L b ma = Moved m1 /\ act k L a mb = Moved m2 /\ meq m1 m2)
+  \/ (faults k L b ma /\ faults k L a mb).
+```
+
+```coq
+Theorem a_fault_stays : forall k L a b m ma, wf_kernel k = true -> good m -> a <> b ->
+  act k L a m = Moved ma -> faults k L b m -> faults k L b ma.
+```
+
+Also proved: `prim_comm` and `prog_comm` (two accesses, and two programs of
+accesses, of different threads change places), `exec_is_its_program`,
+`warp_is_its_program`, `an_action_is_its_program`, `act_respects`,
+`good_at_every_step`, `good_at_the_start`, `one_good_order_decides`, and small
+lemmas on the way.
 
 ### `proofs/Int8GemmPtx.v`
 
@@ -2137,9 +2178,10 @@ Theorem int8_gemm_is_well_formed : wf_kernel int8_gemm = true.
 
 That text run on whole launches with one pair of inputs: the product comes
 out, also with K split over two blocks, and three one-line changes are refused.
+On three of the launches the product is shown to come out in every order.
 
 - On the decode path: not this shape, as above.
-- Theorems: 11. Quoted below: 2.
+- Theorems and lemmas: 15. Quoted below: 3.
 
 ```coq
 Theorem one_block_computes_the_product : gives 0 (go int8_gemm (1, 1, 1) 128 165) = true.
@@ -2151,13 +2193,19 @@ Theorem without_a_barrier_it_faults :
   = "a shared byte is read that another thread wrote since the last barrier"%string.
 ```
 
+```coq
+Theorem in_every_order_the_product_comes_out :
+  gives_in_every_order int8_gemm (fst (go int8_gemm (1, 1, 1) 128 165)) 0.
+```
+
 Also proved: `the_inputs_span_the_range`,
 `k_split_over_two_blocks_computes_the_product`,
 `a_split_launch_adds_to_what_c_held`, `a_block_with_no_tile_writes_nothing`,
 `a_short_block_traps`, `waiting_for_too_little_it_faults`,
 `storing_a_split_launch_faults`,
 `changing_a_line_to_itself_changes_nothing`,
-`a_run_is_an_order_of_the_machine`.
+`a_run_is_an_order_of_the_machine`, `one_order_is_enough`,
+`in_every_order_two_blocks_share_k`, `in_every_order_a_split_launch_adds`.
 
 ## Still open
 

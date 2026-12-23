@@ -1,0 +1,17 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1766, characters 66-75:
+Error: Unable to apply lemma of type
+ "forall a b : bool, a && b = true -> a = true /\ b = true"
+on hypothesis of type "live th = true".
+

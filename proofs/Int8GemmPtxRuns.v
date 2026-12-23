@@ -23,6 +23,12 @@
       thread reads shared memory that nothing says is there yet, and the run
       is refused.  On a GPU such a kernel would often give the right answer.
 
+    - [in_every_order_the_product_comes_out] and the two theorems after it: on
+      the first three launches the answer does not depend on the order the
+      threads take their steps in.  In every order no step faults, the launch
+      ends, and C is the same product.  The runs above are one order each;
+      [PtxBlockOrders.every_order_gives_the_answer] carries them to the rest.
+
     These are single launches with one pair of inputs.  A theorem for every
     launch is not here.
 
@@ -30,7 +36,7 @@
     Gates:  tests/proofs_are_checked.rs *)
 
 From Stdlib Require Import ZArith List String Bool Lia.
-Require Import PtxBlock Int8GemmPtx.
+Require Import PtxBlock PtxBlockOrders Int8GemmPtx.
 Require Int8GemmExact.
 Import ListNotations.
 
@@ -175,6 +181,48 @@ Proof.
   exact (the_runner_only_takes_steps _ _ _ _ _ H).
 Qed.
 
+(** ** The same launches in every order                                *)
+
+(** [L] gives the product whatever order its steps come in: wherever a run of
+    the machine's steps has got to, no step from there faults, and there is one
+    that goes on unless the launch is over; it takes no more than [n] steps;
+    and when it is over, C is the product (over what it started with). *)
+Definition gives_in_every_order (k : kernel) (L : launch) (from : Z) : Prop :=
+  exists n, forall j m, run_of k L j (start k L) m ->
+    (j <= n)%nat
+    /\ (forall a w, act k L a m <> Faults w)
+    /\ (ended m = false -> exists a m', act k L a m = Moved m')
+    /\ (ended m = true -> gives from (L, Ok m) = true).
+
+Lemma one_order_is_enough : forall k grid threads c0 from,
+  gives from (go k grid threads c0) = true ->
+  gives_in_every_order k (fst (go k grid threads c0)) from.
+Proof.
+  intros k grid threads c0 from H. unfold go in *. cbn [fst] in *.
+  match type of H with gives _ (?L, _) = true => set (l := L) in * end.
+  destruct (run_launch 50 5000 k l) as [mE | w] eqn:E; [| discriminate H].
+  destruct (every_order_gives_the_answer _ _ _ _ _ E) as [n Hn]. exists n. intros j m Hj.
+  destruct (Hn j m Hj) as [H1 [H2 [_ [H3 H4]]]].
+  split; [exact H1 | split; [exact H2 | split; [exact H4 |]]].
+  intros Em. destruct (H3 Em) as [_ Same]. rewrite <- H. unfold gives.
+  unfold every_output.
+  assert (Ex : forall T (f g : T -> bool) l, (forall x, f x = g x) -> forallb f l = forallb g l).
+  { intros T f g ls Hfg. induction ls as [| x ls IH]; cbn; [reflexivity | rewrite Hfg, IH; reflexivity]. }
+  apply Ex. intros r. apply Ex. intros c. unfold word. rewrite !Same. reflexivity.
+Qed.
+
+Theorem in_every_order_the_product_comes_out :
+  gives_in_every_order int8_gemm (fst (go int8_gemm (1, 1, 1) 128 165)) 0.
+Proof. exact (one_order_is_enough _ _ _ _ _ one_block_computes_the_product). Qed.
+
+Theorem in_every_order_two_blocks_share_k :
+  gives_in_every_order int8_gemm (fst (go int8_gemm (1, 1, 2) 128 0)) 0.
+Proof. exact (one_order_is_enough _ _ _ _ _ k_split_over_two_blocks_computes_the_product). Qed.
+
+Theorem in_every_order_a_split_launch_adds :
+  gives_in_every_order int8_gemm (fst (go int8_gemm (1, 1, 2) 128 1)) 16843009.
+Proof. exact (one_order_is_enough _ _ _ _ _ a_split_launch_adds_to_what_c_held). Qed.
+
 Print Assumptions the_inputs_span_the_range.
 Print Assumptions one_block_computes_the_product.
 Print Assumptions k_split_over_two_blocks_computes_the_product.
@@ -186,3 +234,7 @@ Print Assumptions waiting_for_too_little_it_faults.
 Print Assumptions storing_a_split_launch_faults.
 Print Assumptions changing_a_line_to_itself_changes_nothing.
 Print Assumptions a_run_is_an_order_of_the_machine.
+Print Assumptions one_order_is_enough.
+Print Assumptions in_every_order_the_product_comes_out.
+Print Assumptions in_every_order_two_blocks_share_k.
+Print Assumptions in_every_order_a_split_launch_adds.

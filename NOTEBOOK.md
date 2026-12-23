@@ -114,6 +114,26 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## One order decides every order (2026-12-23)
+
+128 threads can take their steps in more orders than anyone can run. Coq runs
+one. Now it is proved that one is enough
+([the record](docs/verification/ptx_every_order_2026-12-23/README.md)):
+- **The theorem** (`proofs/PtxBlockOrders.v`): if Coq's one order gives an
+  answer, then in every order no step faults, the launch ends, and every byte
+  of the output is the same. It holds for every kernel in the subset, not for
+  one.
+- **So one order finds every race.** The semantics refuses a race. A kernel
+  that races in some order gets no answer from the one order either.
+- **For the emitted int8 GEMM** (`proofs/Int8GemmPtxRuns.v`): on three launches
+  the matrix product comes out in every order.
+- **How**: two steps of different threads change places with the same result,
+  or fault in both orders. This is where each race rule is used: weaken any of
+  them and the proof stops.
+
+Not proved yet: the product on every launch of the GEMM, whatever its size and
+its inputs. Still trusted: that a GPU does what the semantics says.
+
 ## The PTX semantics on eleven GPUs (2026-12-22)
 
 The two sections below compare Coq's PTX semantics with one GPU. This one uses
@@ -131,8 +151,8 @@ ten rented ones as well, from a T4 to a B300
 - **A bug found**: Y gave the B300 and four other new targets a PTX version that
   does not support them, so nothing it emitted for them assembled. Fixed.
 
-These are measurements, not a proof. That every order gives one answer is still
-the next step.
+These are measurements, not a proof. That every order gives one answer was
+proved the next day (the section above).
 
 ## The int8 GEMM's PTX in Coq (2026-12-22)
 

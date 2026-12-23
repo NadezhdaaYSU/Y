@@ -1,0 +1,39 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1543, characters 59-70:
+Error:
+In environment
+k : kernel
+L : launch
+c, t : nat
+th : thread
+a : nat
+o : Z
+v : nat
+f : nat -> tree scell
+g : tree gcell
+Hk : kind_of (RedAdd a o v) = OneThread
+Same :
+  forall x : thread, rsame (Ok (x, (f, g))) (whole (f, g) c (Ok (x, f c, g)))
+g0, x : Z
+bs : list Z
+Heqr : Ok bs = added_bytes L g (g0 + o) 4
+p : positive
+Unable to unify
+ "tget p
+    (snd
+       (upd f c (f c),
+        put_added g (g0 + o) (to_bytes 4 (u32 (0 * of_bytes bs + x)))))"
+with
+ "tget p (snd (f, put_added g (g0 + o) (to_bytes 4 (u32 (of_bytes bs + x)))))".
+

@@ -1,0 +1,38 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1577, characters 64-71:
+Error:
+In environment
+L : launch
+c, first : nat
+ts : list thread
+d : quad
+a : nat
+o : Z
+f : nat -> tree scell
+g : tree gcell
+Same :
+  forall x : list thread,
+  rsame (Ok (x, (f, g))) (with_shared (f, g) c (Ok (x, f c)))
+why : string
+The term "Logic.I" has type "True" while it is expected to have type
+ "rsame (Bad why)
+    (with_shared (f, g) c
+       (do ads <- all (fun t : thread => do v <- get (rs t) a; Ok v) ts;
+        do r <- read_rows L first (fst (f, g) c) ads;
+        Ok
+          (each_lane
+             (fun (l : nat) (t : thread) => put4 t d (ldmatrix_reg (fst r) l))
+             0 ts,
+           snd r)))".
+

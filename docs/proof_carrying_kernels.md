@@ -8,9 +8,9 @@ failed to find a counterexample.**
 |---|---|
 | Horizon | 4–6 years |
 | First publishable result | ~6 months |
-| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: the int8 tensor-core GEMM's emitted PTX as a Coq term, with a semantics for shared memory, `cp.async`, barriers and `mma` that was checked against the GPU (2026-12-22, under Phase 3; its theorem for every launch is next), and that semantics compared with ten more GPUs. Before it, `exact_pv`'s PTX proved for every launch that meets its contract, with a certificate beside the PTX |
+| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: the int8 tensor-core GEMM's emitted PTX as a Coq term, with a semantics for shared memory, `cp.async`, barriers and `mma` that was checked against the GPU (2026-12-22, under Phase 3), that semantics compared with ten more GPUs, and a proof that one order of a launch decides every order (2026-12-23; the GEMM's theorem for every launch is next). Before it, `exact_pv`'s PTX proved for every launch that meets its contract, with a certificate beside the PTX |
 | Drafted | 2026-08-12 |
-| Status line updated | 2026-12-22 (until 2026-12-21 it said "pre-Phase 0", which had been stale since 2026-08-25) |
+| Status line updated | 2026-12-23 (until 2026-12-21 it said "pre-Phase 0", which had been stale since 2026-08-25) |
 
 > Every claim about this repository below was verified against the source
 > while drafting, not recalled.
@@ -3376,6 +3376,31 @@ The semantics is the trusted part, and it had met one GPU. Record:
 - Y declared a PTX version that does not support `sm_88`, `sm_103` (the B300),
   `sm_107`, `sm_110` or `sm_121`. ptxas refused the files. Fixed, and
   `tests/ptx_portability.rs` measures those floors too.
+
+#### Phase 3 progress, 2026-12-23 — one order of a launch decides every order
+
+The threads of a launch can take their steps in more orders than anyone can
+run. `PtxBlock.v` runs one of them. Now it is proved that one is enough. Record:
+[ptx_every_order_2026-12-23](verification/ptx_every_order_2026-12-23/README.md).
+
+- `proofs/PtxBlockOrders.v`, `every_order_gives_the_answer`: if the one order
+  gives an answer, then in every order no step faults, the launch is never
+  stuck, it ends after the same number of steps, and every byte of global
+  memory is the same. This holds for every kernel in `PtxBlock.v`'s subset and
+  every launch, not for one kernel.
+- A race is a fault there. So the one order finds every race: if some order
+  faults, the one order gives no answer.
+- `proofs/Int8GemmPtxRuns.v`: for the emitted int8 GEMM on three launches (one
+  block; K split over two blocks; the same over a C that held values), the
+  matrix product comes out in every order.
+- `tools/ptx_coq/breaks_orders.py`: 27 of the 33 rules that refuse a launch,
+  when weakened, stop the proof. Every rule about races is among them; the six
+  others are about a thread on its own. 41 of 54 changes to what an instruction
+  computes do not stop it.
+
+What a GPU does with memory is still trusted, not proved. Not done: the product
+for every launch of the GEMM. For that the one good order has to be shown for
+every launch; the step from there to every order is now done.
 
 ### Phase 4 — Bounded error where exactness is impossible · 3–4 years
 

@@ -1,0 +1,17 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 796, characters 79-88:
+Error: Unable to apply lemma of type
+ "forall a b : bool, a && b = true -> a = true /\ b = true"
+on hypothesis of type "(a2 =? b2)%nat = true".
+

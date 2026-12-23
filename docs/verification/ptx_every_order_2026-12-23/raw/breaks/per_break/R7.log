@@ -1,0 +1,63 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1739, characters 11-99:
+Error:
+In environment
+k : kernel
+L : launch
+c : nat
+m : machine
+b : block
+H : th_of m c = Some (threads b)
+Eb : nth_error (blocks m) c = Some b
+Es : fst (mem_of m) c = smem b
+o : op
+The term
+ "with_block_is m c b
+    {| threads := map next (threads b); smem := tmap settle (smem b) |}
+    (gmem m) Eb"
+has type
+ "(forall d : nat,
+   th_of
+     (with_block m c
+        {| threads := map next (threads b); smem := tmap settle (smem b) |}
+        (gmem m))
+     d =
+   (if (d =? c)%nat
+    then
+     Some
+       (threads
+          {| threads := map next (threads b); smem := tmap settle (smem b) |})
+    else th_of m d)) /\
+  mem_eq
+    (mem_of
+       (with_block m c
+          {| threads := map next (threads b); smem := tmap settle (smem b) |}
+          (gmem m)))
+    (upd (fst (mem_of m)) c
+       (smem
+          {| threads := map next (threads b); smem := tmap settle (smem b) |}),
+     gmem m)"
+while it is expected to have type
+ "(forall d : nat,
+   th_of
+     (with_block m c {| threads := map next (threads b); smem := smem b |}
+        (gmem m))
+     d =
+   (if (d =? c)%nat then Some (map next (threads b)) else th_of m d)) /\
+  mem_eq
+    (mem_of
+       (with_block m c {| threads := map next (threads b); smem := smem b |}
+          (gmem m)))
+    (upd (fst (mem_of m)) c (tmap settle (smem b)), snd (mem_of m))".
+

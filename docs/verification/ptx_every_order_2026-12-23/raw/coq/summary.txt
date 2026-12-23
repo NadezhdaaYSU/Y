@@ -1,0 +1,15 @@
+PtxSubset exit 0 closed 6 axioms 0
+PtxBlock exit 0 closed 6 axioms 0
+PtxBlockOrders exit 0 closed 12 axioms 0
+Int8GemmPtx exit 0 closed 2 axioms 0
+MixedRadix exit 0 closed 9 axioms 0
+Decomposition exit 0 closed 17 axioms 0
+ExactGemmSchedule exit 0 closed 11 axioms 0
+ExactGemmKsplit exit 0 closed 6 axioms 0
+AttentionSchedule exit 0 closed 10 axioms 0
+GridStrideSplit exit 0 closed 11 axioms 0
+Int8GemmSchedule exit 0 closed 39 axioms 0
+ExactGemmMicro exit 0 closed 8 axioms 0
+Int8GemmExact exit 0 closed 42 axioms 0
+Int8GemmPtxRuns exit 0 closed 15 axioms 0
+The Rocq Prover, version 9.1.1

@@ -1,0 +1,25 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1279, characters 27-38:
+Error:
+In environment
+L : launch
+e : nat
+f : nat -> tree scell
+g : tree gcell
+z : Z
+Hl : True
+q : positive
+Hq : tget q (f e) = Some InFlight
+Unable to unify "Some InFlight" with "option_map settle (Some InFlight)".
+

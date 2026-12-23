@@ -1,0 +1,89 @@
+id	kind	break	result	detail
+none	control	nothing changed	still proved	12 results, no axioms
+S1	sem	32-bit results wrap at 2^31	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 982, characters 33-48: Error: In environment z : Z Unable to unify "two32" with "2147483648".
+S2	sem	64-bit sums wrap at 2^63	still proved	12 results, no axioms
+S3	sem	sub with its operands swapped	still proved	12 results, no axioms
+S4	sem	mul.hi rounds up	still proved	12 results, no axioms
+S5	sem	div rounds up	still proved	12 results, no axioms
+S6	sem	rem gives the quotient	still proved	12 results, no axioms
+S7	sem	min of the signed readings	still proved	12 results, no axioms
+S8	sem	and is or	still proved	12 results, no axioms
+S9	sem	xor is or	still proved	12 results, no axioms
+S10	sem	shl takes the amount mod 32 (as x86 does)	still proved	12 results, no axioms
+S11	sem	shr takes the amount mod 32	still proved	12 results, no axioms
+S12	sem	shr copies the sign bit	still proved	12 results, no axioms
+S13	sem	setp lt is le	still proved	12 results, no axioms
+S14	sem	setp ge is gt	still proved	12 results, no axioms
+S15	sem	setp .u32 compares the signed readings	still proved	12 results, no axioms
+S16	sem	setp .u64 looks at the low 32 bits	still proved	12 results, no axioms
+S17	sem	selp with its operands swapped	still proved	12 results, no axioms
+S18	sem	mad.lo drops the addend	still proved	12 results, no axioms
+S19	sem	mul.wide keeps 32 bits	still proved	12 results, no axioms
+S20	sem	cvt.u64.u32 sign-extends	still proved	12 results, no axioms
+S21	sem	and.pred is or	still proved	12 results, no axioms
+S22	sem	@!%p acts as @%p	still proved	12 results, no axioms
+S23	sem	%tid.x counts across the whole block	still proved	12 results, no axioms
+S24	sem	%ctaid.x and %ctaid.y exchanged	still proved	12 results, no axioms
+S25	sem	blocks counted z before y	still proved	12 results, no axioms
+S26	sem	%nctaid.z reads 1	still proved	12 results, no axioms
+S27	sem	%ntid.y and %ntid.z exchanged	still proved	12 results, no axioms
+S28	sem	arguments matched from the last parameter	still proved	12 results, no axioms
+S29	sem	memory is big-endian	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 978, characters 58-61: Error: Tactic failure:  Cannot find witness.
+S30	sem	the signed reading of byte 128 is 128	still proved	12 results, no axioms
+S31	sem	a copy of size 0 copies its bytes	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1524, characters 53-58: Error: Not an inductive definition.
+S32	sem	a copy ignores its global offset	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1508, characters 68-75: Error: In environment k : kernel
+S33	sem	a copy ignores its shared offset	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1508, characters 68-75: Error: In environment k : kernel
+S34	sem	ldmatrix ignores its offset	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1577, characters 64-71: Error: In environment L : launch
+S35	sem	ldmatrix: a register gets elements of row [l mod 4]	still proved	12 results, no axioms
+S36	sem	ldmatrix: registers 1 and 2 exchanged	still proved	12 results, no axioms
+S37	sem	ldmatrix writes its registers backwards	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1581, characters 65-76: Error: In environment L : launch
+S38	sem	mma: A's row halves exchanged (registers 1 and 2)	still proved	12 results, no axioms
+S39	sem	mma: A's lanes counted the other way	still proved	12 results, no axioms
+S40	sem	mma: B's two registers exchanged	still proved	12 results, no axioms
+S41	sem	mma: B's lanes counted the other way	still proved	12 results, no axioms
+S42	sem	mma: B's bytes read as unsigned	still proved	12 results, no axioms
+S43	sem	mma: the output's rows and columns exchanged within a register pair	still proved	12 results, no axioms
+S44	sem	mma forgets the accumulator	still proved	12 results, no axioms
+S45	sem	mma saturates at 2^31 - 1	still proved	12 results, no axioms
+S46	sem	mma saturates at -2^31	still proved	12 results, no axioms
+S47	sem	an atomic add forgets what was there	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1543, characters 59-70: Error: In environment k : kernel
+S48	sem	an atomic add starts from the memory of the launch every time	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 995, characters 77-88: Error: In environment L : launch
+S49	sem	what atomic adds left is not in the final memory	still proved	12 results, no axioms
+S50	sem	st.global.v2 stores its registers in the other order	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1535, characters 105-112: Error: In environment k : kernel
+S51	sem	st.global.v2 ignores its offset	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1535, characters 105-112: Error: In environment k : kernel
+S52	sem	a warp is lanes 32 w + 1 on	refused in PtxBlock.v	File "./PtxBlock.v", line 1172, characters 92-95: Error: In environment k : kernel
+S53	sem	a copy lands one row further on	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 281, characters 10-24: Error: In environment t : nat
+S54	sem	a branch lands on the line after its label (no answer changes)	still proved	12 results, no axioms
+R1	rule	a byte in flight may be read (as 0)	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 366, characters 21-22: Error: The variable w was not found in the current environment.
+R2	rule	a byte never written may be read (as 0)	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 368, characters 2-3: Error: [Focus] Wrong bullet -: Current bullet - is not finished.
+R3	rule	a byte another thread wrote may be read before a barrier	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 368, characters 2-3: Error: [Focus] Wrong bullet -: Current bullet - is not finished.
+R4	rule	two copies in flight may share a byte	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 370, characters 21-22: Error: The variable w was not found in the current environment.
+R5	rule	a copy may cover what another thread wrote	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 372, characters 2-3: Error: [Focus] Wrong bullet -: Current bullet - is not finished.
+R6	rule	a copy may cover what another thread read	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 372, characters 2-3: Error: [Focus] Wrong bullet -: Current bullet - is not finished.
+R7	rule	a barrier does not clear the marks	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1739, characters 11-99: Error: In environment k : kernel
+R8	rule	a barrier also ends copies in flight	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1279, characters 27-38: Error: In environment L : launch
+R9	rule	wait_group covers the open group	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1526, characters 81-91: Error: In environment k : kernel
+R10	rule	wait_group n leaves n + 1 groups	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1526, characters 81-91: Error: In environment k : kernel
+R11	rule	commit_group closes nothing	still proved	12 results, no axioms
+R12	rule	shared memory ends one row late	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 663, characters 34-41: Error: In environment L : launch
+R13	rule	a load may follow another thread's store	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 780, characters 0-4: Error:  (in proof get_is_single): Attempt to save an incomplete proof (there are remaining open goals).
+R14	rule	two threads may store to one byte	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 788, characters 0-4: Error:  (in proof put_is_single): Attempt to save an incomplete proof (there are remaining open goals).
+R15	rule	only the thread number is compared, not the block	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 796, characters 79-88: Error: Unable to apply lemma of type  "forall a b : bool, a && b = true -> a = true /\ b = true" on hypothesis of type "(a2 =? b2)%nat = true".
+R16	rule	a store may follow a load	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 787, characters 90-91: Error: The variable w was not found in the current environment.
+R17	rule	a store may follow an atomic add	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 788, characters 0-4: Error:  (in proof put_is_single): Attempt to save an incomplete proof (there are remaining open goals).
+R18	rule	an atomic add may follow a load	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 864, characters 46-58: Error: No primitive equality found.
+R19	rule	an atomic add may follow a store	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 864, characters 46-58: Error: No primitive equality found.
+R20	rule	a load from nowhere gives 0	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 377, characters 2-3: Error: [Focus] Wrong bullet -: Current bullet - is not finished.
+R21	rule	a store to nowhere is ignored	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 381, characters 2-3: Error: [Focus] Wrong bullet -: Current bullet - is not finished.
+R22	rule	an atomic add to nowhere finds 0	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 862, characters 27-39: Error: No primitive equality found.
+R23	rule	a division by 0 gives 2^32 - 1	still proved	12 results, no axioms
+R24	rule	alignment is never checked	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 479, characters 41-52: Error: In environment L : launch
+R25	rule	a copy may have any size (as 16)	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1524, characters 53-58: Error: Not an inductive definition.
+R26	rule	trap does nothing	still proved	12 results, no axioms
+R27	rule	32-bit registers start at 0	still proved	12 results, no axioms
+R28	rule	a short warp may run mma	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1732, characters 79-86: Error: In environment k : kernel
+R29	rule	threads that ended do not hold up the others	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1766, characters 66-75: Error: Unable to apply lemma of type  "forall a b : bool, a && b = true -> a = true /\ b = true" on hypothesis of type "negb (live th) || (pc th =? pc t0)%nat = true".
+R30	rule	lanes at different lines may run a warp instruction together	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1766, characters 66-75: Error: Unable to apply lemma of type  "forall a b : bool, a && b = true -> a = true /\ b = true" on hypothesis of type "live th = true".
+R31	rule	a launch with too few arguments may start	still proved	12 results, no axioms
+R32	rule	a grid of no blocks may start	still proved	12 results, no axioms
+R33	rule	a guard may stand before a warp-wide instruction	refused in PtxBlockOrders.v	File "./PtxBlockOrders.v", line 1777, characters 51-61: Error: Tactic failure: congruence failed.

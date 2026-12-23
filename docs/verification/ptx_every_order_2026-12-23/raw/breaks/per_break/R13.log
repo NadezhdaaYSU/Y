@@ -1,0 +1,16 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 780, characters 0-4:
+Error:  (in proof get_is_single): Attempt to save an incomplete proof
+(there are remaining open goals).
+

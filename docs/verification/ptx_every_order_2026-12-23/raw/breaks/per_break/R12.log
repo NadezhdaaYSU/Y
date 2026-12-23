@@ -1,0 +1,41 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 663, characters 34-41:
+Error:
+In environment
+L : launch
+t : nat
+a : Z
+sh : tree scell
+The term "Logic.I" has type "True" while it is expected to have type
+ "like (Bad "")
+    match
+      (need (l_shared_at L <=? a) &&
+            (a <? l_shared_at L + l_shared_bytes L + 16) && 
+            (0 <=? a)
+       else "an address outside shared memory";
+       Ok match tget (key a) sh with
+          | Some c => c
+          | None => fresh
+          end)
+    with
+    | Ok InFlight =>
+        Bad "a shared byte is read before its copy was waited for"
+    | Ok (Byte (Some v) w r) =>
+        need mine t w
+        else "a shared byte is read that another thread wrote since the last barrier";
+        Ok (v, tset (key a) (Byte (Some v) w (read_by t r)) sh)
+    | Ok (Byte None _ _) => Bad "a shared byte is read before it is written"
+    | Bad w => Bad w
+    end".
+

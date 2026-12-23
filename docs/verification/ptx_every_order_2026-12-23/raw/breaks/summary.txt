@@ -1,0 +1,6 @@
+control: 1 still proved
+rule: 27 refused in PtxBlockOrders.v
+rule: 6 still proved
+sem: 1 refused in PtxBlock.v
+sem: 12 refused in PtxBlockOrders.v
+sem: 41 still proved

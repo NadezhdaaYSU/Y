@@ -18,7 +18,9 @@
       threads of a warp run one warp-wide instruction together, or a whole
       block passes a barrier.  [mstep] is any such step, in any order.
     - [run_launch] is one order of those steps, made to be run.
-      [the_runner_only_takes_steps] proves it takes no other kind.
+      [the_runner_only_takes_steps] proves it takes no other kind.  One order
+      is enough: [PtxBlockOrders.v] proves that if it gives an answer, every
+      order of the launch gives that answer and none faults.
 
     ** A race is a fault
 
@@ -69,7 +71,7 @@
     either.  [cvta.to.global] keeps the address: that is so for an address in
     global memory, the only kind the launch contract allows.
 
-    Used by: [Int8GemmPtx.v], [Int8GemmPtxRuns.v].
+    Used by: [PtxBlockOrders.v], [Int8GemmPtx.v], [Int8GemmPtxRuns.v].
     Gates:  tests/proofs_are_checked.rs, tests/ptx_coq_int8_gemm.rs,
             tests/ptx_block_semantics_gpu.rs *)
 

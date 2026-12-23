@@ -1,0 +1,17 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 982, characters 33-48:
+Error: In environment
+z : Z
+Unable to unify "two32" with "2147483648".
+

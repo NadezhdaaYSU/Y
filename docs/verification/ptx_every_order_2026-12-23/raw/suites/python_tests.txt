@@ -1,0 +1,65 @@
+(5617 lines of torch's recompile log, turned on for these runs, are left out)
+....................................<home>/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/torch/jit/_script.py:359: DeprecationWarning: `torch.jit.script_method` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+USDT:2026-12-23 18:12:36 183897:183897 SyncActivityProfilerHandler.cpp:52] profiler_start
+<home>/NVME files/YSU-engine-main/YSU-engine-main/src/Y_lang/Y/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py:321: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+W1223 18:12:41.268000 183897 torch/_inductor/utils.py:1953] [0/0] Not enough SMs to use max_autotune_gemm mode
+USDT:2026-12-23 18:13:35 183897:183897 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-23 18:13:47 183897:183897 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-23 18:14:01 183897:183897 SyncActivityProfilerHandler.cpp:59] profiler_stop
+..<repo>/tools/exact_decode_check.py:53: ResourceWarning: unclosed file <_io.TextIOWrapper name='<repo>/proofs/ExactDecodeConstants.v' mode='r' encoding='UTF-8'>
+  text = open(path).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...........
+.
+....
+...
+...
+..
+.......
+.
+..
+..
+.
+.........USDT:2026-12-23 18:16:04 183897:183897 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-23 18:16:04 183897:183897 SyncActivityProfilerHandler.cpp:59] profiler_stop
+........Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 62.71it/s]
+
+Loading weights:   0%|          | 0/20 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 20/20 [00:00<00:00, 20054.05it/s]
+    (15 linear layers + 5 norms converted to exact form)
+
+Loading weights:   0%|          | 0/20 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 20/20 [00:00<00:00, 19454.10it/s]
+.
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 255.63it/s]
+
+Loading weights:   0%|          | 0/26 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 26/26 [00:00<00:00, 27441.34it/s]
+    (15 linear layers + 5 norms converted to exact form)
+
+Loading weights:   0%|          | 0/26 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 26/26 [00:00<00:00, 22392.59it/s]
+
+Loading weights:   0%|          | 0/26 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 26/26 [00:00<00:00, 25872.34it/s]
+.[transformers] Calling `crop` with a positive value is deprecated and will be removed in version 5.18. Please use a negative integer to remove that number of tokens from the cache instead.
+..
+......................USDT:2026-12-23 18:17:41 183897:183897 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-23 18:17:54 183897:183897 SyncActivityProfilerHandler.cpp:59] profiler_stop
+....USDT:2026-12-23 18:19:41 183897:183897 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-23 18:19:55 183897:183897 SyncActivityProfilerHandler.cpp:59] profiler_stop
+............
+.
+.....................
+.....
+...........................................................................................................
+----------------------------------------------------------------------
+Ran 268 tests in 759.277s
+
+OK

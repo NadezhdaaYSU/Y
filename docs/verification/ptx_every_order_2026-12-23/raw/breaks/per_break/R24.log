@@ -1,0 +1,29 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 479, characters 41-52:
+Error:
+In environment
+L : launch
+a, x : Z
+f : nat -> tree scell
+g : tree gcell
+Unable to unify
+ "match
+    (do bs <- added_bytes L g a 4;
+     Ok (0, put_added g a (to_bytes 4 (u32 (of_bytes bs + x)))))
+  with
+  | Ok (z, g) => Ok (z, (f, g))
+  | Bad w => Bad w
+  end"
+with "Bad "an atomic add that is not aligned"".
+

@@ -1,0 +1,36 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 995, characters 77-88:
+Error:
+In environment
+L : launch
+n : nat
+gl : tree gcell
+a : Z
+new : list Z
+Ha : 0 <= a
+Hn : Datatypes.length new = n
+Hok :
+  forall i : nat,
+  (i < n)%nat -> exists v : Z, added_byte L gl (a + Z.of_nat i) = Ok v
+i : nat
+Hi : (i < n)%nat
+b : Z
+E1 : nth_error new i = Some b
+E2 : tget (key (a + Z.of_nat i)) (put_added gl a new) = Some (GAdded b)
+v : Z
+T1 : in_range (a + Z.of_nat i) two64 = true
+z : Z
+T2 : true = true
+Unable to unify "Ok b" with "Ok z".
+

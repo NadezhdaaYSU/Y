@@ -1,0 +1,35 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 281, characters 10-24:
+Error:
+In environment
+t : nat
+done : nat -> bool
+g : nat
+a : Z
+bs : list Z
+fl : list (nat * Z * list Z)
+IH :
+  forall (sh : tree scell) (p : positive),
+  placed fl ->
+  tget p (fst (land_flight t done sh fl)) =
+  match landed done fl p with
+  | Some b => Some (Byte (Some b) (Some t) Nobody)
+  | None => tget p sh
+  end
+sh : tree scell
+p : positive
+Ha : bs <> [] -> 0 <= a
+H : placed fl
+Unable to unify "a" with "a + 16".
+

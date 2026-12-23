@@ -1,0 +1,40 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1535, characters 105-112:
+Error:
+In environment
+k : kernel
+L : launch
+c, t : nat
+th : thread
+a : nat
+o : Z
+v, w : nat
+f : nat -> tree scell
+g : tree gcell
+Hk : kind_of (StV2 a o v w) = OneThread
+Same :
+  forall x : thread, rsame (Ok (x, (f, g))) (whole (f, g) c (Ok (x, f c, g)))
+g0, x, y : Z
+why : string
+The term "Logic.I" has type "True" while it is expected to have type
+ "rsame
+    match with_global (f, g) (Bad why) with
+    | Ok (_, s') => run L (Ret (next th)) s'
+    | Bad w => Bad w
+    end
+    (whole (f, g) c
+       (do gl' <-
+        store_global_bytes L (c, t) g g0 (to_bytes 4 x ++ to_bytes 4 y);
+        Ok (next th, f c, gl')))".
+

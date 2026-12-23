@@ -1,0 +1,35 @@
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+Closed under the global context
+File "./PtxBlockOrders.v", line 1732, characters 79-86:
+Error:
+In environment
+k : kernel
+L : launch
+c, w : nat
+m : machine
+b : block
+H : th_of m c = Some (threads b)
+Eb : nth_error (blocks m) c = Some b
+Es : fst (mem_of m) c = smem b
+o : op
+The term "Logic.I" has type "True" while it is expected to have type
+ "outcome_is m (AWarp c w) (threads b) (run L (Fail "") (mem_of m))
+    match exec_warp L (32 * w) (warp_of w (threads b)) (smem b) o with
+    | Ok (ts', sh') =>
+        Moved
+          (with_block m c
+             {| threads := put_warp w (threads b) ts'; smem := sh' |}
+             (gmem m))
+    | Bad why => Faults why
+    end".
+
