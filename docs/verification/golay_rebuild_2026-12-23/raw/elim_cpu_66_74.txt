@@ -1,0 +1,4 @@
+  66         0 0000000000000000 known=      0 ok         73.02 s  d=18 prefixes=262144 jobs=30
+  68         0 0000000000000000 known=      0 ok        158.29 s  d=18 prefixes=262144 jobs=30
+  70         0 0000000000000000 known=      0 ok        313.74 s  d=18 prefixes=262144 jobs=30
+  74         0 0000000000000000 known=      0 ok       1579.53 s  d=18 prefixes=262144 jobs=30

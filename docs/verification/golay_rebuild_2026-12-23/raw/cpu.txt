@@ -1,0 +1,94 @@
+start 2026-12-23 22:26:55
+# method plain on cpu; lengths 30..34, depth 8
+   n     pairs packed           known         verdict        time
+  30         0 0000000000000000 known=      0 ok          4.52 s  d=8 prefixes=4194304 jobs=30
+  32     15360 2832a15b3e400f00 known=  15360 ok         18.77 s  d=8 prefixes=4194304 jobs=30
+  34         0 0000000000000000 known=      0 ok         67.09 s  d=8 prefixes=4194304 jobs=30
+all as known
+exit 0
+# method hv on cpu; lengths 4..54, depth 10
+   n     pairs packed           known         verdict        time
+   4        32 5c1ff63300000004 known=     32 ok          0.08 s  d=1 prefixes=4 jobs=30
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 prefixes=16 jobs=30
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 prefixes=64 jobs=30
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 prefixes=256 jobs=30
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 prefixes=1024 jobs=30
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 prefixes=4096 jobs=30
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 prefixes=16384 jobs=30
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 prefixes=65536 jobs=30
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 prefixes=262144 jobs=30
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  36         0 0000000000000000 known=      0 ok          0.18 s  d=10 prefixes=1048576 jobs=30
+  38         0 0000000000000000 known=      0 ok          0.01 s  d=10 prefixes=1048576 jobs=30
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.98 s  d=10 prefixes=1048576 jobs=30
+  42         0 0000000000000000 known=      0 ok          0.05 s  d=10 prefixes=1048576 jobs=30
+  44         0 0000000000000000 known=      0 ok          8.52 s  d=10 prefixes=1048576 jobs=30
+  46         0 0000000000000000 known=      0 ok          0.15 s  d=10 prefixes=1048576 jobs=30
+  48         0 0000000000000000 known=      0 ok         57.17 s  d=10 prefixes=1048576 jobs=30
+  50         0 0000000000000000 known=      0 ok          1.36 s  d=10 prefixes=1048576 jobs=30
+  52       512 7b53197300000040 known=    512 ok        359.81 s  d=10 prefixes=1048576 jobs=30
+  54         0 0000000000000000 known=      0 ok          0.80 s  d=10 prefixes=1048576 jobs=30
+all as known
+exit 0
+# method elim on cpu; lengths 4..64, depth 16
+   n     pairs packed           known         verdict        time
+   4        32 5c1ff63300000004 known=     32 ok          0.08 s  d=1 prefixes=2 jobs=30
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 prefixes=4 jobs=30
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 prefixes=8 jobs=30
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 prefixes=16 jobs=30
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 prefixes=32 jobs=30
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 prefixes=64 jobs=30
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 prefixes=128 jobs=30
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 prefixes=256 jobs=30
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 prefixes=512 jobs=30
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1024 jobs=30
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=11 prefixes=2048 jobs=30
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=12 prefixes=4096 jobs=30
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=13 prefixes=8192 jobs=30
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=14 prefixes=16384 jobs=30
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.00 s  d=15 prefixes=32768 jobs=30
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  36         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  38         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.11 s  d=16 prefixes=65536 jobs=30
+  42         0 0000000000000000 known=      0 ok          0.05 s  d=16 prefixes=65536 jobs=30
+  44         0 0000000000000000 known=      0 ok          0.10 s  d=16 prefixes=65536 jobs=30
+  46         0 0000000000000000 known=      0 ok          0.20 s  d=16 prefixes=65536 jobs=30
+  48         0 0000000000000000 known=      0 ok          2.08 s  d=16 prefixes=65536 jobs=30
+  50         0 0000000000000000 known=      0 ok          0.54 s  d=16 prefixes=65536 jobs=30
+  52       512 7b53197300000040 known=    512 ok          1.26 s  d=16 prefixes=65536 jobs=30
+  54         0 0000000000000000 known=      0 ok          2.41 s  d=16 prefixes=65536 jobs=30
+  56         0 0000000000000000 known=      0 ok         11.08 s  d=16 prefixes=65536 jobs=30
+  58         0 0000000000000000 known=      0 ok          9.23 s  d=16 prefixes=65536 jobs=30
+  60         0 0000000000000000 known=      0 ok         16.73 s  d=16 prefixes=65536 jobs=30
+  62         0 0000000000000000 known=      0 ok         41.41 s  d=16 prefixes=65536 jobs=30
+  64    184320 ee50287300005a00 known= 184320 ok        116.27 s  d=16 prefixes=65536 jobs=30
+all as known
+exit 0
+   4       32       4 5c1ff63300000004      0.0 s
+   6        0       0 0000000000000000      0.0 s
+   8      192      24 a7d6554f00000018      0.0 s
+  10      128      16 2ad6874700000010      0.0 s
+  12        0       0 0000000000000000      0.0 s
+  14        0       0 0000000000000000      0.0 s
+  16     1536     192 70ef8f8d000000c0      0.2 s
+  18        0       0 0000000000000000      0.0 s
+  20     1088     136 04aaf75900000088      0.1 s
+  22        0       0 0000000000000000      0.0 s
+  24        0       0 0000000000000000      0.4 s
+  26       64       8 76b0820000000008      0.2 s
+  28        0       0 0000000000000000      0.5 s
+  30        0       0 0000000000000000      1.0 s
+  32    15360    1920 7b2cbd3c00000780      5.2 s
+  34        0       0 0000000000000000      5.1 s
+  36        0       0 0000000000000000     11.6 s
+  38        0       0 0000000000000000     24.3 s
+  40     9728    1216 dbb404e6000004c0     86.4 s
+exit 0
+end 2026-12-23 22:42:11

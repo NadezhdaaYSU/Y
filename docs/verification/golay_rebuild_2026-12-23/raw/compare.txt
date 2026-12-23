@@ -1,0 +1,39 @@
+| n | ordered pairs | quad sum (hv, elim, Python) | runs (all give this count and their family's sum) | elim time, 30 processes |
+| ---: | ---: | --- | --- | ---: |
+| 2 | 8 | - | brute force (Python) | - |
+| 4 | 32 | `5c1ff63300000004` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU, brute force (Python) | 0.08 s |
+| 6 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU, brute force (Python) | 0.00 s |
+| 8 | 192 | `a7d6554f00000018` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU, brute force (Python) | 0.00 s |
+| 10 | 128 | `2ad6874700000010` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU, brute force (Python) | 0.00 s |
+| 12 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU, brute force (Python) | 0.00 s |
+| 14 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU, brute force (Python) | 0.00 s |
+| 16 | 1536 | `70ef8f8d000000c0` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU, brute force (Python) | 0.00 s |
+| 18 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU, brute force (Python) | 0.00 s |
+| 20 | 1088 | `04aaf75900000088` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU, brute force (Python) | 0.00 s |
+| 22 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU | 0.00 s |
+| 24 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU | 0.00 s |
+| 26 | 64 | `76b0820000000008` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU | 0.00 s |
+| 28 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU | 0.00 s |
+| 30 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU | 0.00 s |
+| 32 | 15360 | `7b2cbd3c00000780` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU | 0.00 s |
+| 34 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python), plain CPU, plain GPU | 0.00 s |
+| 36 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python) | 0.00 s |
+| 38 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU, quad ref (Python) | 0.00 s |
+| 40 | 9728 | `dbb404e6000004c0` | elim CPU, hv CPU, hv GPU, quad ref (Python) | 0.11 s |
+| 42 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU | 0.05 s |
+| 44 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU | 0.10 s |
+| 46 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU | 0.20 s |
+| 48 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU | 2.08 s |
+| 50 | 0 | `0000000000000000` | elim CPU, hv CPU, hv GPU | 0.54 s |
+| 52 | 512 | `7b53197300000040` | elim CPU, hv CPU | 1.26 s |
+| 54 | 0 | `0000000000000000` | elim CPU, hv CPU | 2.41 s |
+| 56 | 0 | `0000000000000000` | elim CPU | 11.08 s |
+| 58 | 0 | `0000000000000000` | elim CPU | 9.23 s |
+| 60 | 0 | `0000000000000000` | elim CPU | 16.73 s |
+| 62 | 0 | `0000000000000000` | elim CPU | 41.41 s |
+| 64 | 184320 | `ee50287300005a00` | elim CPU | 116.27 s |
+| 66 | 0 | `0000000000000000` | elim CPU | 73.02 s |
+| 68 | 0 | `0000000000000000` | elim CPU | 158.29 s |
+| 70 | 0 | `0000000000000000` | elim CPU | 313.74 s |
+| 74 | 0 | `0000000000000000` | elim CPU | 1579.53 s |
+36 lengths, 146 results, 0 problems

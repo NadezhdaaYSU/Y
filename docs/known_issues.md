@@ -260,6 +260,22 @@ What they do not do yet:
   them with `if`). A kernel writes each buffer only at its own
   `global_thread_id()` and may add one exact grid sum; shared memory,
   shuffles, barriers and atomics are refused.
+- **`!` and `break` are host-only.** Manual 20.12 lists both as allowed,
+  but the PTX backend refuses them by name ("the unary operator `Not` is not
+  lowered by this backend", "`break` (this backend keeps no loop-exit label
+  stack)"), and with `!` the `if` around it, so a `@reproducible` function
+  that uses either compiles natively and not inside a kernel. Nothing gives
+  a wrong answer. Found 2026-12-23 writing `tools/golay/`, whose searches use
+  `I32` flags in their loop conditions instead.
+- **No population count.** Y has no popcount built-in. The LLVM backend
+  recognises the usual bit-twiddling popcount and emits `popcnt` (11 of them
+  in the Golay quad walk's native build); the PTX backend inlines it as
+  written (10 copies of 94 PTX lines, each with a 64-bit multiply, in the same
+  walk's PTX, and no `popc`, which `src/reproducible.rs` already accepts).
+  That walk ran 12 times slower on the RTX 4070 Ti SUPER than on 30 CPU
+  processes of a Ryzen 9 9950X (length 44: 58.3 s and 4.7 s, 2026-12-23;
+  record `docs/verification/golay_rebuild_2026-12-23/`). How much of that is
+  the popcount and how much the threads' diverging searches was not measured.
 - **Two kinds of machine.** x86-64 CPUs (the LLVM backend reads MXCSR) and
   NVIDIA GPUs. Records were made on an AMD Ryzen 9 9950X with an RTX 4070
   Ti SUPER and rerun there, on a Tesla T4 with an Intel Xeon (Kaggle) and

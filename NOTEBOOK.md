@@ -114,6 +114,30 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## Golay pairs rebuilt in Y, to length 74 so far (2026-12-23)
+
+The first step of a search for an open question: rebuild what is known about
+binary Golay pairs, with Y, on the CPU and the GPU
+([the record](docs/verification/golay_rebuild_2026-12-23/README.md)):
+- **Three searches in Y** (`tools/golay/`): a plain one from both ends, and
+  Borwein and Ferguson's quad method (Math. Comp. 2004) twice, once walked bit
+  by bit (it runs on the GPU) and once with Gaussian elimination (CPU only).
+  Two references in plain Python do not use Y.
+- **Every count is the known one**, at every even length 4 to 70 and at 74.
+  Lengths 80 and 82 were still running when this was written.
+- **The same bits.** Each run returns a count and a checksum of which pairs it
+  found. CPU and GPU agree, the two quad methods agree, and each method agrees
+  with a Python reference, wherever two of them reach a length.
+- **Found on the way**: the PTX backend refuses `!` and `break` (the manual
+  said they were allowed), and Y has no popcount built-in. The GPU ran the
+  quad walk 12 times slower than 30 CPU processes; how much of that is the
+  popcount was not measured. Both are in the known issues.
+
+Not new mathematics: every number was known. Next: a complete count at length
+100, which Borwein and Ferguson searched only in part. A line through the
+times at 66 to 70 predicts about 200 days for it on this machine (a model, not
+a measurement), so the search needs to get about 1000 times faster first.
+
 ## The int8 GEMM gives the product on every launch (2026-12-23)
 
 The section below turns one run into every order of one launch. This one is

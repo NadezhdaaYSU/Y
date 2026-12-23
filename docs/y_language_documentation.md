@@ -5724,7 +5724,8 @@ the C API's `y_interpret_kernel` refuse it, naming the function or kernel.
 - `F32` and `F64` with `+ - * /`, unary `-`, comparisons and `as`;
 - `Bool`, `&&`, `||`, `!`, `if`, `while`, `for` (counting in `I32` or `I64`,
   with a literal step), `break`, `return`, `@safe` blocks, `let` and
-  assignment;
+  assignment (the PTX backend refuses `!` and `break` by name, so a function
+  a kernel calls uses neither: known issues, "Reproducible results");
 - calls of other `@reproducible` functions (not of itself, directly or
   through others), `print_int`, `println` of a string, and `f32_to_bits`,
   `f64_to_bits`, `f32_from_bits`, `f64_from_bits`;

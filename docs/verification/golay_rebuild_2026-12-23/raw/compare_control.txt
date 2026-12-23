@@ -1,0 +1,22 @@
+== control: in gpu.txt, sed 's/dbb404e6000004c0 known=   9728/dbb404e6000004c1 known=   9728/'
+PROBLEM: gpu.txt: n=40 ('hv', 'gpu') differs from an earlier run
+PROBLEM: n=40: packed sums differ within ('hv', 'elim', 'hv_ref'): {('hv', 'cpu'): (9728, 'dbb404e6000004c0', 0.56), ('elim', 'cpu'): (9728, 'dbb404e6000004c0', 0.11), ('hv_ref', 'python'): (9728, 'dbb404e6000004c0', 86.4), ('hv', 'gpu'): (9728, 'dbb404e6000004c1', 11.98)}
+36 lengths, 146 results, 2 problems
+exit 1
+== control: in elim_cpu_66_74.txt, sed 's/^  74         0 0000000000000000 known=      0/  74         8 0000000000000008 known=      0/'
+PROBLEM: elim_cpu_66_74.txt: n=74 8 pairs, known 0
+36 lengths, 146 results, 1 problems
+exit 1
+== control: in earlier/hv_cpu_4_56.txt, sed 's/^  52       512 7b53197300000040/  52       512 7b53197300000041/'
+PROBLEM: hv_cpu_4_56.txt: n=52 ('hv', 'cpu') differs from an earlier run
+PROBLEM: n=52: packed sums differ within ('hv', 'elim', 'hv_ref'): {('hv', 'cpu'): (512, '7b53197300000041', 279.36), ('elim', 'cpu'): (512, '7b53197300000040', 1.26)}
+36 lengths, 146 results, 2 problems
+exit 1
+== control: in plain_gpu_30_34.txt, sed 's/2832a15b3e400f00/2832a15b3e400f01/'
+PROBLEM: n=32: packed sums differ within ('plain', 'plain_ref'): {('plain', 'cpu'): (15360, '2832a15b3e400f00', 18.77), ('hv', 'cpu'): (15360, '7b2cbd3c00000780', 0.01), ('elim', 'cpu'): (15360, '7b2cbd3c00000780', 0.0), ('hv_ref', 'python'): (15360, '7b2cbd3c00000780', 5.2), ('hv', 'gpu'): (15360, '7b2cbd3c00000780', 0.67), ('plain', 'gpu'): (15360, '2832a15b3e400f01', 10.92)}
+36 lengths, 146 results, 1 problems
+exit 1
+== control: in cpu.txt, sed 's/^  40     9728    1216 dbb404e6000004c0/  40     9728    1215 dbb404e6000004c0/'
+PROBLEM: cpu.txt: n=40 total 9728 is not 8 x 1215
+36 lengths, 146 results, 1 problems
+exit 1

@@ -1,0 +1,226 @@
+// Binary Golay pairs of even length n, searched from both ends inwards.
+//
+// A Golay pair is two sequences a, b of +1 and -1 with
+// N_a(s) + N_b(s) = 0 for every shift s = 1 .. n-1, where
+// N_a(s) = sum over i of a[i] * a[i+s]. Write a[i] = (-1)^x[i] and
+// b[i] = (-1)^y[i]; then N_a(s) = (n - s) - 2 * #{i : x[i] != x[i+s]}, and
+// the condition at shift s says that the unequal neighbours at distance s,
+// in a and b together, number exactly n - s.
+//
+// Level k (1 .. n/2) fixes x[k-1], x[n-k], y[k-1], y[n-k]. After level k the
+// pairs at shift n - k are (i, n-k+i) for i < k, all fixed, so the shift
+// n - k is checked there; shifts below n/2 are checked when all n/2 levels are
+// done. Each level only tries the 8 choices with
+// x[k-1] + x[n-k] + y[k-1] + y[n-k] odd: every Golay pair of even length has
+// that property (the proof is in golay_ref.py, which also checks it on every
+// pair it finds without using it).
+//
+// The bits are held in four words. F has bit i = x[i] for i < k. R has bit
+// t = x[n-k+t] for t < k: a new level shifts R left by one and puts x[n-k] in
+// bit 0, so bit t of F and bit t of R are the two ends of the pair (t, n-k+t)
+// at shift n - k. The same for b in G and S. When k = n/2, x is F followed by
+// R. The choice made at level k can be read back from the words (bit k-1 of F
+// and G, bit 0 of R), so the search needs no stack: it walks the tree with a
+// loop over these four words and the depth. That suits a GPU thread, which
+// has no local arrays in Y.
+//
+// Work is split by prefix. A prefix fixes levels 1 .. d: level 1 has
+// x[0] = y[0] = 0 (a[0] = b[0] = +1; negating a or b keeps a Golay pair, so
+// the full count is four times this one) and x[n-1] free (2 choices), and
+// levels 2 .. d one of 8 choices each, so there are 2 * 8^(d-1) prefixes,
+// numbered so that the choice at level j is digit j of the number. A prefix
+// that breaks a shift on the way gives nothing. `search` returns, for the
+// pairs below one prefix, the sum over pairs of (mix of the pair's words with
+// its low 20 bits cleared) + 1, modulo 2^64: the low 20 bits count the pairs
+// (fewer than 2^20 below any prefix at every length searched, since fewer than
+// 2^20 exist at all), the rest are a checksum of which pairs they are.
+// golay_ref.py computes the same value in plain Python.
+//
+// Lengths up to 100: F, R, G, S hold at most 50 bits each and every shift is
+// below 64. `search` returns 0 for a length it was not written for, and the
+// host refuses such a length before it calls it.
+//
+// This file holds the search only (its bit helpers are in golay_bits.ysu).
+// golay_cpu.ysu runs it natively (LLVM) and
+// golay_gpu.ysu as one GPU thread per prefix (PTX); both import it, so the two
+// runs compile the same functions, and Y's @reproducible rules make them give
+// the same bits on each backend.
+
+import golay_bits;
+
+// What one finished pair adds to the sum.
+@reproducible
+fn pair_value(f: U64, r: U64, g: U64, s: U64) -> U64 {
+    let hsh: U64 = mixer(f ^ mixer(r ^ mixer(g ^ mixer(s))));
+    let clear: U64 = low(20);
+    return (hsh - (hsh & clear)) + 1;
+}
+
+// Unequal neighbours at distance `sh` (1 <= sh < h) in a sequence of length
+// 2h held as F (positions 0 .. h-1) and R (positions h .. 2h-1).
+@reproducible
+fn unequal(f: U64, r: U64, h: I32, sh: I32) -> U64 {
+    let s64: U64 = sh as U64;
+    let rest: U64 = (h - sh) as U64;
+    let inner: U64 = low(h - sh);
+    let lo_lo: U64 = popc((f ^ (f >> s64)) & inner);
+    let hi_hi: U64 = popc((r ^ (r >> s64)) & inner);
+    let cross: U64 = popc(((f >> rest) ^ r) & low(sh));
+    return lo_lo + hi_hi + cross;
+}
+
+// 1 when every shift below n/2 cancels, else 0. (I32 flags rather than bool,
+// and no `break` or `!`: Y's PTX backend lowers neither, though its LLVM
+// backend does.)
+@reproducible
+fn leaf_ok(f: U64, r: U64, g: U64, s: U64, n: I32) -> I32 {
+    let h: I32 = n / 2;
+    let sh: I32 = 1;
+    let ok: I32 = 1;
+    @invariant(sh >= 1)
+    while sh < h && ok == 1 {
+        let want: U64 = (n - sh) as U64;
+        if unequal(f, r, h, sh) + unequal(g, s, h, sh) != want {
+            ok = 0;
+        }
+        sh = sh + 1;
+    }
+    return ok;
+}
+
+// 1 when the shift n - k cancels, with levels 1 .. k fixed, else 0.
+@reproducible
+fn level_ok(f: U64, r: U64, g: U64, s: U64, k: I32) -> I32 {
+    let m: U64 = low(k);
+    let want: U64 = k as U64;
+    let ok: I32 = 0;
+    if popc((f ^ r) & m) + popc((g ^ s) & m) == want {
+        ok = 1;
+    }
+    return ok;
+}
+
+@reproducible
+fn prefix_count(n: I32, d: I32) -> I64 {
+    let p: I64 = 2;
+    let j: I32 = 1;
+    @invariant(j >= 1)
+    while j < d {
+        p = p * 8;
+        j = j + 1;
+    }
+    return p;
+}
+
+// The packed sum over the Golay pairs of length n below prefix `pre` of depth
+// d (see the header). 0 for a prefix that breaks a shift, and for arguments
+// outside 2 <= d <= n/2, 4 <= n <= 100, n even, 0 <= pre < 2 * 8^(d-1).
+@reproducible
+fn search(pre: I64, n: I32, d: I32) -> U64 {
+    let total: U64 = 0;
+    let h: I32 = n / 2;
+    let one: U64 = 1;
+    let valid: I32 = 1;
+    if n < 4 || n > 100 || n % 2 != 0 || d < 2 || d > h {
+        valid = 0;
+    }
+    if pre < 0 {
+        valid = 0;
+    }
+    if valid == 1 {
+        if pre >= prefix_count(n, d) {
+            valid = 0;
+        }
+    }
+    let f: U64 = 0;
+    let r: U64 = 0;
+    let g: U64 = 0;
+    let s: U64 = 0;
+    if valid == 1 {
+        // Level 1: x[0] = y[0] = 0, x[n-1] = the lowest digit, y[n-1] = 1 - x[n-1].
+        let first: U64 = (pre % 2) as U64;
+        r = first;
+        s = one - first;
+        let rest: I64 = pre / 2;
+        let lev: I32 = 1;
+        @invariant(lev >= 1)
+        while lev < d && valid == 1 {
+            let c: U64 = (rest % 8) as U64;
+            rest = rest / 8;
+            let xa: U64 = c & one;
+            let xb: U64 = (c >> 1) & one;
+            let ya: U64 = (c >> 2) & one;
+            let yb: U64 = one ^ xa ^ xb ^ ya;
+            let lk: U64 = lev as U64;
+            f = f | (xa << lk);
+            g = g | (ya << lk);
+            r = (r << one) | xb;
+            s = (s << one) | yb;
+            lev = lev + 1;
+            if level_ok(f, r, g, s, lev) == 0 {
+                valid = 0;
+            }
+        }
+    }
+    if valid == 1 {
+        // Depth-first below the prefix. `dep` levels are fixed; `next` is the
+        // next choice to try at level dep + 1.
+        // `up` is dep - d, never negative and never above h - d. The loop ends
+        // when `going` is 0; `steps` counts its passes only to give the checker
+        // an invariant it can prove (it cannot follow the branches that keep
+        // up at 0 or more), and 2^63 - 1 passes are never reached.
+        let up: I32 = 0;
+        let next: U64 = 0;
+        let going: I32 = 1;
+        let steps: I64 = 0;
+        @invariant(steps >= 0)
+        while steps < 9223372036854775807 && going == 1 {
+            steps = steps + 1;
+            let dep: I32 = d + up;
+            if dep == h {
+                if leaf_ok(f, r, g, s, n) == 1 {
+                    total = total + pair_value(f, r, g, s);
+                }
+                next = 8;
+            }
+            if next < 8 {
+                let xa: U64 = next & one;
+                let xb: U64 = (next >> 1) & one;
+                let ya: U64 = (next >> 2) & one;
+                let yb: U64 = one ^ xa ^ xb ^ ya;
+                let kk: U64 = dep as U64;
+                f = f | (xa << kk);
+                g = g | (ya << kk);
+                r = (r << one) | xb;
+                s = (s << one) | yb;
+                if level_ok(f, r, g, s, dep + 1) == 1 {
+                    up = up + 1;
+                    next = 0;
+                } else {
+                    f = f ^ (xa << kk);
+                    g = g ^ (ya << kk);
+                    r = r >> one;
+                    s = s >> one;
+                    next = next + 1;
+                }
+            } else {
+                if up == 0 {
+                    going = 0;
+                } else {
+                    // Undo level dep and move to the choice after it.
+                    let kk: U64 = (dep - 1) as U64;
+                    let fa: U64 = (f >> kk) & one;
+                    let ga: U64 = (g >> kk) & one;
+                    let c: U64 = fa | ((r & one) << one) | (ga << 2);
+                    f = f ^ (fa << kk);
+                    g = g ^ (ga << kk);
+                    r = r >> one;
+                    s = s >> one;
+                    up = up - 1;
+                    next = c + 1;
+                }
+            }
+        }
+    }
+    return total;
+}

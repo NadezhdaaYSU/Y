@@ -1,0 +1,366 @@
+// Binary Golay pairs of even length n by quads, solving for V and for the
+// signs by Gaussian elimination over GF(2), as Borwein and Ferguson's program
+// does (Math. Comp. 73 (2004), section 6). The quads, the words H, V, S, the
+// shift conditions and the symmetry that fixes h_0 = 0, v_0 = 1, s_0 = +1 are
+// as in golay_hv.ysu, whose functions this file uses; read its header first.
+//
+// Why a second search: golay_hv.ysu walks H and V together, fixing v_J at
+// depth J. When n is divisible by 4 many H leave the parity rows of the long
+// shifts (J < m) silent about V, and that walk then tries each such V one by
+// one, to see nearly all of them fail at the short shifts (J >= m) only when
+// all m quads are set: the work grew about 8 times for each 4 added to n
+// (52 took 279 s on 30 cores). Here the walk is over H alone, one bit per
+// depth, and the parity condition of each shift is a row over GF(2) in the
+// unknowns v_1 .. v_{m-1} (bit 0 of a row holds its constant, v_0 = 1 being
+// folded in). Depth J adds the row of shift J and reduces it against the rows
+// already there; a row that reduces to 0 = 1 ends the branch. When all of H is
+// set, the rows of the short shifts are added, and each solution V of the
+// whole system (2^f of them for f free unknowns) goes to the signs: the shift
+// conditions modulo 4 are rows over GF(2) in s_1 .. s_{m-1} (Borwein and
+// Ferguson's second reduction), solved the same way, and each solution S is
+// tested exactly at every shift. The rows sit in local arrays, which Y's PTX
+// backend and @reproducible code do not have, so this search runs natively
+// only (golay_elim_cpu.ysu); golay_hv.ysu is the one the GPU runs, and the two
+// must give the same packed sums.
+//
+// signs_elim, v_solutions and elim_search are @unsafe: their loops pass the
+// row arrays to calls, which Y's invariant checker does not model (it refuses
+// rather than guess), so in them each array index is checked when the program
+// runs, and a bad one stops it, instead of being proved before.
+//
+// Rows are kept in the order they came: each is reduced against the earlier
+// ones when it arrives, so it has a zero at every earlier pivot, its pivot is
+// its lowest unknown, and taking the walk back one depth removes at most the
+// last row. Solutions are read off from the last row to the first.
+//
+// Work is split by prefix: a prefix of depth d fixes h_1 .. h_d, bit J-1 of
+// its number being h_J; there are 2^d. `elim_search` returns the same packed
+// sum as `hv_search` (hv_value over the pairs below the prefix).
+
+import golay_hv;
+
+// A row with the constant c, after folding v_0 = 1 (or s_0's 0) into it.
+fn fold0(mask: U64, c: U64, zero_is_one: I32) -> U64 {
+    let one: U64 = 1;
+    let cc: U64 = c & one;
+    if zero_is_one == 1 {
+        if (mask & one) != 0 {
+            cc = cc ^ one;
+        }
+    }
+    return ((mask >> one) << one) | cc;
+}
+
+// The parity row of shift J < m in V, with h_0 .. h_J set and hr reversed at depth J.
+fn long_row(hw: U64, hr: U64, j: I32) -> U64 {
+    let msk: U64 = low(j + 1);
+    let dh: U64 = (hw ^ hr) & msk;
+    return fold0(dh, popc(dh) >> 1, 1);
+}
+
+// The parity row of shift J >= m in V, with all of H set and hr reversed over m bits.
+fn short_row(hw: U64, hr: U64, m: I32, n: I32, j: I32) -> U64 {
+    let k: I32 = n - 1 - j;
+    let sk: U64 = k as U64;
+    let sg: U64 = (j - m + 1) as U64;
+    let lm: U64 = low(m - k);
+    let eh: U64 = ((hw ^ (hw >> sk)) & lm) ^ lm;
+    let rng: U64 = low(m) ^ low(j - m + 1);
+    let dh: U64 = (hw ^ (hr << sg)) & rng;
+    return fold0(eh ^ (eh << sk) ^ dh, popc(eh) + (popc(dh) >> 1), 1);
+}
+
+// Reduces `row0` against rows 0 .. cnt-1 and keeps it as row cnt when it still
+// has an unknown. Returns the new number of rows, or -1 when it reduced to 0 = 1.
+fn add_row(rows: &mut [U64; 64], piv: &mut [U64; 64], cnt: I32, row0: U64) -> I32 {
+    let one: U64 = 1;
+    let zero: U64 = 0;
+    let row: U64 = row0;
+    @invariant(c >= 0)
+    for c in 0..cnt {
+        let ci: I32 = c & 63;
+        if (row & piv[ci]) != 0 {
+            row = row ^ rows[ci];
+        }
+    }
+    let unknowns: U64 = (row >> one) << one;
+    let out: I32 = cnt;
+    if unknowns == 0 {
+        if (row & one) != 0 {
+            out = -1;
+        }
+    } else {
+        let ci: I32 = cnt & 63;
+        rows[ci] = row;
+        piv[ci] = unknowns & (zero - unknowns);
+        out = cnt + 1;
+    }
+    return out;
+}
+
+// The solution of rows 0 .. cnt-1 whose free unknowns are `free_bits`, with
+// bit 0 set to `bit0`.
+fn back_substitute(rows: &[U64; 64], piv: &[U64; 64], cnt: I32, free_bits: U64, bit0: U64) -> U64 {
+    let one: U64 = 1;
+    let x: U64 = free_bits | bit0;
+    @invariant(t >= 0)
+    for t in 0..cnt {
+        let ci: I32 = (cnt - 1 - t) & 63;
+        let r: U64 = rows[ci];
+        if ((r & one) ^ (popc(((r >> one) << one) & x) & one)) != 0 {
+            x = x | piv[ci];
+        }
+    }
+    return x;
+}
+
+// x with bits 0 .. m-1 in the reverse order.
+fn reverse_bits(x: U64, m: I32) -> U64 {
+    let one: U64 = 1;
+    let y: U64 = 0;
+    @invariant(i >= 0)
+    for i in 0..m {
+        let si: U64 = i as U64;
+        let to: U64 = (m - 1 - i) as U64;
+        y = y | (((x >> si) & one) << to);
+    }
+    return y;
+}
+
+// 1 when (H, V, S) meets every shift exactly; all words complete, hr, vr, sr
+// reversed over m bits.
+fn exact_all(hw: U64, hr: U64, vw: U64, vr: U64, sw: U64, sr: U64, m: I32, n: I32) -> I32 {
+    let ok: I32 = 1;
+    let j: I32 = 1;
+    @invariant(j >= 1)
+    while j < m && ok == 1 {
+        let sh: U64 = (m - 1 - j) as U64;
+        if sign_long_ok(hw, hr, vw, vr, sw, sr >> sh, m, j) == 0 {
+            ok = 0;
+        }
+        j = j + 1;
+    }
+    if ok == 1 {
+        ok = sign_short_ok(hw, hr, vw, vr, sw, sr, m, n);
+    }
+    return ok;
+}
+
+// The sum of hv_value over the S with s_0 = +1 that make (H, V, S) a Golay
+// pair, for one V that meets every parity row; hr, vr reversed over m bits.
+@unsafe
+fn signs_elim(hw: U64, hr: U64, vw: U64, vr: U64, m: I32, n: I32) -> U64 {
+    let rows: [U64; 64] = {};
+    let piv: [U64; 64] = {};
+    let one: U64 = 1;
+    let cnt: I32 = 0;
+    let total: U64 = 0;
+    // Shift J's nonzero terms T: the sum of s_i s_j over T is 0 only if the
+    // pairs with unequal signs number |T|/2, so (mod 2) the sum over T of
+    // (S_i + S_j) is |T|/2: a row in S, with S_0 = 0.
+    let j: I32 = 1;
+    let last: I32 = n - 1;
+    @invariant(j >= 1)
+    while j < last && cnt >= 0 {
+        let mask: U64 = 0;
+        let half: U64 = 0;
+        if j < m {
+            let sh: U64 = (m - 1 - j) as U64;
+            let msk: U64 = low(j + 1);
+            let dh: U64 = (hw ^ (hr >> sh)) & msk;
+            let dv: U64 = (vw ^ (vr >> sh)) & msk;
+            let z: U64 = dh & (dv ^ msk);
+            mask = z;
+            half = popc(z) >> 2;
+        } else {
+            let k: I32 = n - 1 - j;
+            let sk: U64 = k as U64;
+            let e: U64 = straight(hw, vw, m, k);
+            let z: U64 = crossed(hw, hr, vw, vr, m, j);
+            mask = e ^ (e << sk) ^ z;
+            half = (popc(e) + (popc(z) >> 1)) >> 1;
+        }
+        cnt = add_row(&mut rows, &mut piv, cnt, fold0(mask, half, 0));
+        j = j + 1;
+    }
+    if cnt >= 0 {
+        let pivots: U64 = 0;
+        @invariant(c >= 0)
+        for c in 0..cnt {
+            pivots = pivots | piv[c & 63];
+        }
+        let free_bits: U64 = (low(m) ^ one) ^ pivots;
+        let sub: U64 = 0;
+        let going: I32 = 1;
+        let steps: I64 = 0;
+        @invariant(steps >= 0)
+        while steps < 9223372036854775807 && going == 1 {
+            steps = steps + 1;
+            let sw: U64 = back_substitute(&rows, &piv, cnt, sub, 0);
+            if exact_all(hw, hr, vw, vr, sw, reverse_bits(sw, m), m, n) == 1 {
+                total = total + hv_value(hw, vw, sw);
+            }
+            sub = (sub - free_bits) & free_bits;
+            if sub == 0 {
+                going = 0;
+            }
+        }
+    }
+    return total;
+}
+
+// The sum over the solutions V (v_0 = 1) of rows 0 .. cnt-1 of the signs' sum.
+@unsafe
+fn v_solutions(rows: &[U64; 64], piv: &[U64; 64], cnt: I32, hw: U64, hr: U64, m: I32, n: I32) -> U64 {
+    let one: U64 = 1;
+    let total: U64 = 0;
+    let pivots: U64 = 0;
+    @invariant(c >= 0)
+    for c in 0..cnt {
+        pivots = pivots | piv[c & 63];
+    }
+    let free_bits: U64 = (low(m) ^ one) ^ pivots;
+    let sub: U64 = 0;
+    let going: I32 = 1;
+    let steps: I64 = 0;
+    @invariant(steps >= 0)
+    while steps < 9223372036854775807 && going == 1 {
+        steps = steps + 1;
+        let vw: U64 = back_substitute(rows, piv, cnt, sub, one);
+        total = total + signs_elim(hw, hr, vw, reverse_bits(vw, m), m, n);
+        sub = (sub - free_bits) & free_bits;
+        if sub == 0 {
+            going = 0;
+        }
+    }
+    return total;
+}
+
+fn elim_prefixes(d: I32) -> I64 {
+    let p: I64 = 1;
+    let j: I32 = 0;
+    @invariant(j >= 0)
+    while j < d {
+        p = p * 2;
+        j = j + 1;
+    }
+    return p;
+}
+
+// The packed sum over the Golay pairs of length n (h_0 = 0, v_0 = 1,
+// s_0 = +1) below prefix `pre` of depth d. 0 for a prefix whose rows are
+// inconsistent, and for arguments outside 4 <= n <= 126, n even,
+// 1 <= d <= n/2 - 1, 0 <= pre < 2^d.
+@unsafe
+fn elim_search(pre: I64, n: I32, d: I32) -> U64 {
+    let total: U64 = 0;
+    let m: I32 = n / 2;
+    let one: U64 = 1;
+    let valid: I32 = 1;
+    if n < 4 || n > 126 || n % 2 != 0 || d < 1 || d > m - 1 {
+        valid = 0;
+    }
+    if pre < 0 {
+        valid = 0;
+    }
+    if valid == 1 {
+        if pre >= elim_prefixes(d) {
+            valid = 0;
+        }
+    }
+    let rows: [U64; 64] = {};
+    let piv: [U64; 64] = {};
+    let cnt: I32 = 0;
+    // Bit J of `added` is set when depth J added a row.
+    let added: U64 = 0;
+    let hw: U64 = 0;
+    let hr: U64 = 0;
+    if valid == 1 {
+        let rest: I64 = pre;
+        let lev: I32 = 0;
+        @invariant(lev >= 0)
+        while lev < d && valid == 1 {
+            let hj: U64 = (rest % 2) as U64;
+            rest = rest / 2;
+            lev = lev + 1;
+            let lk: U64 = lev as U64;
+            hw = hw | (hj << lk);
+            hr = (hr << one) | hj;
+            let nc: I32 = add_row(&mut rows, &mut piv, cnt, long_row(hw, hr, lev));
+            if nc < 0 {
+                valid = 0;
+            } else {
+                if nc > cnt {
+                    added = added | (one << lk);
+                }
+                cnt = nc;
+            }
+        }
+    }
+    if valid == 1 {
+        // Depth-first below the prefix: h_0 .. h_dep set, dep = d + up; `next`
+        // is the next value to try for h_{dep+1}. `steps` only gives the
+        // checker an invariant.
+        let up: I32 = 0;
+        let next: U64 = 0;
+        let going: I32 = 1;
+        let steps: I64 = 0;
+        @invariant(steps >= 0)
+        while steps < 9223372036854775807 && going == 1 {
+            steps = steps + 1;
+            let dep: I32 = d + up;
+            if dep == m - 1 {
+                // All of H: add the short shifts' rows after the others
+                // (they are dropped again by keeping cnt as it was).
+                let tc: I32 = cnt;
+                let t: I32 = 0;
+                let tmax: I32 = m - 1;
+                @invariant(t >= 0)
+                while t < tmax && tc >= 0 {
+                    tc = add_row(&mut rows, &mut piv, tc, short_row(hw, hr, m, n, m + t));
+                    t = t + 1;
+                }
+                if tc >= 0 {
+                    total = total + v_solutions(&rows, &piv, tc, hw, hr, m, n);
+                }
+                next = 2;
+            }
+            if next < 2 {
+                let jj: I32 = dep + 1;
+                let sj: U64 = jj as U64;
+                hw = hw | (next << sj);
+                hr = (hr << one) | next;
+                let nc: I32 = add_row(&mut rows, &mut piv, cnt, long_row(hw, hr, jj));
+                if nc >= 0 {
+                    if nc > cnt {
+                        added = added | (one << sj);
+                    }
+                    cnt = nc;
+                    up = up + 1;
+                    next = 0;
+                } else {
+                    hw = hw ^ (next << sj);
+                    hr = hr >> one;
+                    next = next + 1;
+                }
+            } else {
+                if up == 0 {
+                    going = 0;
+                } else {
+                    // Undo depth dep (its row, if it added one, is the last).
+                    let sd: U64 = dep as U64;
+                    let b: U64 = (hw >> sd) & one;
+                    hw = hw ^ (b << sd);
+                    hr = hr >> one;
+                    if ((added >> sd) & one) != 0 {
+                        added = added ^ (one << sd);
+                        cnt = cnt - 1;
+                    }
+                    up = up - 1;
+                    next = b + 1;
+                }
+            }
+        }
+    }
+    return total;
+}

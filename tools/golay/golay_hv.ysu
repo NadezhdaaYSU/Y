@@ -1,0 +1,339 @@
+// Binary Golay pairs of even length n by quads: the method of Borwein and
+// Ferguson (Math. Comp. 73 (2004) 967-985, sections 2 and 6), written so that
+// one GPU thread can run it with no arrays.
+//
+// Quad i (0 <= i < m = n/2) is the 2 x 2 block
+//     X_i = [[a_i, a_{n-1-i}], [b_i, b_{n-1-i}]].
+// In a Golay pair of even length, three of its entries are equal and one, the
+// odd one, differs (Golay 1961; Proposition 2.1 of that paper; golay_ref.py
+// proves it and checks it on every pair it finds). So quad i is three bits:
+//     h_i = 1 when the odd entry is in the left column (position i),
+//           0 when it is in the right column (position n-1-i);
+//     v_i = 1 when the odd entry is in b, 0 when it is in a;
+//     s_i, the sign of the three equal entries.
+// The words: H has bit i = h_i, V bit i = v_i, S bit i = 1 when s_i = -1.
+//
+// With X.Y a quarter of the sum of the products of matching entries and X*
+// for X with its columns swapped, the condition at shift k (1 <= k <= n-1) is
+//     sum over i with i + k < m of X_i.X_{i+k}
+//   + sum over i < j < m with i + j = n-1-k of X_i.X_j*   = 0.
+// X_i.X_{i+k} is s_i s_{i+k} when the odd entries of the two quads are in the
+// same place (same h, same v) and 0 otherwise; X_i.X_j* is s_i s_j when the
+// odd entries are in mirrored places (h differs, v the same) and 0 otherwise.
+// So shift k holds exactly when its nonzero terms T_k satisfy
+//     #{(i, j) in T_k : s_i != s_j} = |T_k| / 2,
+// and this needs |T_k| even, which, once H is fixed, is linear in V over GF(2):
+// Borwein and Ferguson's first reduction. The signs come after.
+//
+// Write J = n-1-k. For J < m the shift has the second sum only, over pairs
+// i < j <= J: it involves quads 0 .. J alone. The search walks the quads from
+// 1 to m-1, fixing (h_J, v_J) at depth J and testing the parity of |T_J| at
+// once; this solves the linear system of Borwein and Ferguson one row at a
+// time, for when h_J = 1 the row fixes v_J and when h_J = 0 it is a test on
+// earlier bits, so the walk has about two children per node. When all m quads
+// have their h and v, the shifts J = m .. n-2 (k = m-1 down to 1) are tested
+// for parity, and each (H, V) that passes goes to a second walk over the signs,
+// which tests every shift exactly. Each test is a few popcounts on the words H
+// and V and on their reversals Hr and Vr (bit t = h_{J-t} at depth J): bit i of
+// H ^ Hr is h_i ^ h_{J-i}, the two ends of the pair (i, J-i) side by side. A
+// walk reads each choice back from the words, so it needs no stack.
+//
+// Symmetry: reversing both sequences complements H, interchanging them
+// complements V, and negating both flips S, and none of the three changes the
+// other two words. So among the 8 images of a Golay pair under these maps
+// exactly one has h_0 = 0, v_0 = 1 and s_0 = +1 (X_0 = [[1, 1], [1, -1]]), and
+// the number of all ordered pairs is 8 times the number of those. The search
+// finds those; golay_hv_ref.py counts all pairs without this and checks the
+// factor.
+//
+// Work is split by prefix: a prefix of depth d fixes (h_J, v_J) for
+// J = 1 .. d, digit J-1 (base 4) of its number being 2 h_J + v_J; there are
+// 4^d. A prefix that fails a test on the way gives 0. `hv_search` returns, for
+// the pairs below one prefix, the sum over pairs of (mix of H, V, S with its
+// low 32 bits cleared) + 1, modulo 2^64: the low 32 bits count the pairs, the
+// high 32 bits are a checksum of which pairs they are (the host adds the low
+// halves of the prefixes as counts and the high halves modulo 2^32).
+// golay_hv_ref.py computes the same value by another method.
+//
+// Lengths 4 .. 126: H, V, S hold at most 63 bits and every shift is below 64.
+// `hv_search` returns 0 for a length it was not written for, and the host
+// refuses such a length before it calls it. golay_hv_cpu.ysu runs this file
+// natively (LLVM) and golay_hv_gpu.ysu one GPU thread per prefix (PTX).
+
+import golay_bits;
+
+// What one Golay pair adds to the sum.
+@reproducible
+fn hv_value(hw: U64, vw: U64, sw: U64) -> U64 {
+    let hsh: U64 = mixer(hw ^ mixer(vw ^ mixer(sw)));
+    let clear: U64 = low(32);
+    return (hsh - (hsh & clear)) + 1;
+}
+
+// 1 when shift J (J < m) has an even number of nonzero terms, with h and v
+// of quads 0 .. J in the words and hr, vr reversed at depth J; else 0.
+@reproducible
+fn long_even(hw: U64, hr: U64, vw: U64, vr: U64, j: I32) -> I32 {
+    let msk: U64 = low(j + 1);
+    let dh: U64 = (hw ^ hr) & msk;
+    let dv: U64 = (vw ^ vr) & msk;
+    // Bit i of dh & (dv ^ msk) is set at both ends of each nonzero pair
+    // (i, J-i); its middle bit, when J is even, is never set.
+    let ends: U64 = popc(dh & (dv ^ msk));
+    let ok: I32 = 0;
+    if (ends & 3) == 0 {
+        ok = 1;
+    }
+    return ok;
+}
+
+// The nonzero straight terms (i, i+k) of shift k < m, as bit i.
+@reproducible
+fn straight(hw: U64, vw: U64, m: I32, k: I32) -> U64 {
+    let sk: U64 = k as U64;
+    let msk: U64 = low(m - k);
+    let diff: U64 = ((hw ^ (hw >> sk)) | (vw ^ (vw >> sk))) & msk;
+    return diff ^ msk;
+}
+
+// Both ends of the nonzero crossed terms (i, J-i) of shift J >= m, with all m
+// quads in the words and hr, vr reversed over m bits (bit t = h_{m-1-t}).
+@reproducible
+fn crossed(hw: U64, hr: U64, vw: U64, vr: U64, m: I32, j: I32) -> U64 {
+    let g: I32 = j - m + 1;
+    let sg: U64 = g as U64;
+    let rng: U64 = low(m) ^ low(g);
+    let dh: U64 = (hw ^ (hr << sg)) & rng;
+    let dv: U64 = (vw ^ (vr << sg)) & rng;
+    return dh & (dv ^ rng);
+}
+
+// 1 when every shift J = m .. n-2 has an even number of nonzero terms; else 0.
+@reproducible
+fn short_even(hw: U64, hr: U64, vw: U64, vr: U64, m: I32, n: I32) -> I32 {
+    let cnt: I32 = m - 1;
+    let t: I32 = 0;
+    let ok: I32 = 1;
+    @invariant(t >= 0)
+    while t < cnt && ok == 1 {
+        let jj: I32 = m + t;
+        let pairs: U64 = popc(straight(hw, vw, m, n - 1 - jj)) + (popc(crossed(hw, hr, vw, vr, m, jj)) >> 1);
+        if (pairs & 1) != 0 {
+            ok = 0;
+        }
+        t = t + 1;
+    }
+    return ok;
+}
+
+// 1 when shift J (J < m) holds exactly, with H and V complete (hr, vr reversed
+// over m bits) and the signs of quads 0 .. J in sw, sr (sr reversed at depth
+// J); else 0. Twice the pairs is popc(z); twice the pairs with unequal signs
+// is popc(z & (sw ^ sr)); the second must be half the first.
+@reproducible
+fn sign_long_ok(hw: U64, hr: U64, vw: U64, vr: U64, sw: U64, sr: U64, m: I32, j: I32) -> I32 {
+    let sh: U64 = (m - 1 - j) as U64;
+    let msk: U64 = low(j + 1);
+    let dh: U64 = (hw ^ (hr >> sh)) & msk;
+    let dv: U64 = (vw ^ (vr >> sh)) & msk;
+    let z: U64 = dh & (dv ^ msk);
+    let ok: I32 = 0;
+    if popc(z & (sw ^ sr)) * 2 == popc(z) {
+        ok = 1;
+    }
+    return ok;
+}
+
+// 1 when every shift J = m .. n-2 holds exactly, with H, V and S complete and
+// hr, vr, sr reversed over m bits; else 0.
+@reproducible
+fn sign_short_ok(hw: U64, hr: U64, vw: U64, vr: U64, sw: U64, sr: U64, m: I32, n: I32) -> I32 {
+    let cnt: I32 = m - 1;
+    let t: I32 = 0;
+    let ok: I32 = 1;
+    @invariant(t >= 0)
+    while t < cnt && ok == 1 {
+        let jj: I32 = m + t;
+        let k: I32 = n - 1 - jj;
+        let e: U64 = straight(hw, vw, m, k);
+        let z: U64 = crossed(hw, hr, vw, vr, m, jj);
+        let sk: U64 = k as U64;
+        let sg: U64 = (jj - m + 1) as U64;
+        let pairs2: U64 = popc(e) * 2 + popc(z);
+        let unequal2: U64 = popc(e & (sw ^ (sw >> sk))) * 2 + popc(z & (sw ^ (sr << sg)));
+        if unequal2 * 2 != pairs2 {
+            ok = 0;
+        }
+        t = t + 1;
+    }
+    return ok;
+}
+
+// The sum of hv_value over the sign words S with s_0 = +1 that make (H, V, S)
+// a Golay pair; H and V complete, hr and vr reversed over m bits.
+@reproducible
+fn signs(hw: U64, hr: U64, vw: U64, vr: U64, m: I32, n: I32) -> U64 {
+    let total: U64 = 0;
+    let one: U64 = 1;
+    let sw: U64 = 0;
+    let sr: U64 = 0;
+    let dep: I32 = 0;
+    let next: U64 = 0;
+    let going: I32 = 1;
+    let steps: I64 = 0;
+    // dep sign bits after s_0 are fixed; `next` is the next value to try for
+    // the sign of quad dep + 1. `steps` only gives the checker an invariant.
+    @invariant(steps >= 0)
+    while steps < 9223372036854775807 && going == 1 {
+        steps = steps + 1;
+        if dep == m - 1 {
+            if sign_short_ok(hw, hr, vw, vr, sw, sr, m, n) == 1 {
+                total = total + hv_value(hw, vw, sw);
+            }
+            next = 2;
+        }
+        if next < 2 {
+            let jj: I32 = dep + 1;
+            let sj: U64 = jj as U64;
+            sw = sw | (next << sj);
+            sr = (sr << one) | next;
+            if sign_long_ok(hw, hr, vw, vr, sw, sr, m, jj) == 1 {
+                dep = dep + 1;
+                next = 0;
+            } else {
+                sw = sw ^ (next << sj);
+                sr = sr >> one;
+                next = next + 1;
+            }
+        } else {
+            if dep == 0 {
+                going = 0;
+            } else {
+                let sd: U64 = dep as U64;
+                let b: U64 = (sw >> sd) & one;
+                sw = sw ^ (b << sd);
+                sr = sr >> one;
+                dep = dep - 1;
+                next = b + 1;
+            }
+        }
+    }
+    return total;
+}
+
+@reproducible
+fn hv_prefixes(d: I32) -> I64 {
+    let p: I64 = 1;
+    let j: I32 = 0;
+    @invariant(j >= 0)
+    while j < d {
+        p = p * 4;
+        j = j + 1;
+    }
+    return p;
+}
+
+// The packed sum over the Golay pairs of length n (with h_0 = 0, v_0 = 1,
+// s_0 = +1) below prefix `pre` of depth d (see the header). 0 for a prefix that
+// fails a test, and for arguments outside 4 <= n <= 126, n even,
+// 1 <= d <= n/2 - 1, 0 <= pre < 4^d.
+@reproducible
+fn hv_search(pre: I64, n: I32, d: I32) -> U64 {
+    let total: U64 = 0;
+    let m: I32 = n / 2;
+    let one: U64 = 1;
+    let valid: I32 = 1;
+    if n < 4 || n > 126 || n % 2 != 0 || d < 1 || d > m - 1 {
+        valid = 0;
+    }
+    if pre < 0 {
+        valid = 0;
+    }
+    if valid == 1 {
+        if pre >= hv_prefixes(d) {
+            valid = 0;
+        }
+    }
+    // Quad 0: h_0 = 0, v_0 = 1.
+    let hw: U64 = 0;
+    let hr: U64 = 0;
+    let vw: U64 = 1;
+    let vr: U64 = 1;
+    if valid == 1 {
+        let rest: I64 = pre;
+        let lev: I32 = 0;
+        @invariant(lev >= 0)
+        while lev < d && valid == 1 {
+            let c: U64 = (rest % 4) as U64;
+            rest = rest / 4;
+            lev = lev + 1;
+            let hj: U64 = c >> one;
+            let vj: U64 = c & one;
+            let lk: U64 = lev as U64;
+            hw = hw | (hj << lk);
+            vw = vw | (vj << lk);
+            hr = (hr << one) | hj;
+            vr = (vr << one) | vj;
+            if long_even(hw, hr, vw, vr, lev) == 0 {
+                valid = 0;
+            }
+        }
+    }
+    if valid == 1 {
+        // Depth-first below the prefix: quads 0 .. dep have h and v, with
+        // dep = d + up; `next` is the next choice 2 h + v for quad dep + 1.
+        // The loop ends when `going` is 0; `steps` only gives the checker an
+        // invariant (it cannot follow the branches that keep up at 0 or more).
+        let up: I32 = 0;
+        let next: U64 = 0;
+        let going: I32 = 1;
+        let steps: I64 = 0;
+        @invariant(steps >= 0)
+        while steps < 9223372036854775807 && going == 1 {
+            steps = steps + 1;
+            let dep: I32 = d + up;
+            if dep == m - 1 {
+                if short_even(hw, hr, vw, vr, m, n) == 1 {
+                    total = total + signs(hw, hr, vw, vr, m, n);
+                }
+                next = 4;
+            }
+            if next < 4 {
+                let jj: I32 = dep + 1;
+                let sj: U64 = jj as U64;
+                let hj: U64 = next >> one;
+                let vj: U64 = next & one;
+                hw = hw | (hj << sj);
+                vw = vw | (vj << sj);
+                hr = (hr << one) | hj;
+                vr = (vr << one) | vj;
+                if long_even(hw, hr, vw, vr, jj) == 1 {
+                    up = up + 1;
+                    next = 0;
+                } else {
+                    hw = hw ^ (hj << sj);
+                    vw = vw ^ (vj << sj);
+                    hr = hr >> one;
+                    vr = vr >> one;
+                    next = next + 1;
+                }
+            } else {
+                if up == 0 {
+                    going = 0;
+                } else {
+                    // Undo quad dep and move to the choice after it.
+                    let sd: U64 = dep as U64;
+                    let hb: U64 = (hw >> sd) & one;
+                    let vb: U64 = (vw >> sd) & one;
+                    hw = hw ^ (hb << sd);
+                    vw = vw ^ (vb << sd);
+                    hr = hr >> one;
+                    vr = vr >> one;
+                    up = up - 1;
+                    next = (hb << one) + vb + 1;
+                }
+            }
+        }
+    }
+    return total;
+}

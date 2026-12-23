@@ -1,0 +1,12 @@
+// The GPU run of golay_search.ysu: one thread per prefix.
+import golay_search;
+
+// One thread per prefix; Out[i] is the packed sum below prefix i.
+@reproducible
+kernel golay_search(@min_len(np) Out: GlobalMemory<U64>, np: I32, n: I32, d: I32) {
+    let i = global_thread_id();
+    if i < np {
+        let pre: I64 = i as I64;
+        Out[i] = search(pre, n, d);
+    }
+}

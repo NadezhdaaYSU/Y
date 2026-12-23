@@ -1,0 +1,12 @@
+start 2026-12-23 23:32:52
+games: 
+# method plain on gpu; lengths 30..34, depth 9
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen
+  30         0 0000000000000000 known=      0 ok          2.92 s  d=9 threads=33554432 launches=1
+  32     15360 2832a15b3e400f00 known=  15360 ok         10.92 s  d=9 threads=33554432 launches=1
+  34         0 0000000000000000 known=      0 ok         45.24 s  d=9 threads=33554432 launches=1
+# GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+all as known
+exit 0
+end 2026-12-23 23:33:51

@@ -1,0 +1,28 @@
+# method hv on cpu; lengths 4..56, depth 10
+   n     pairs packed           known         verdict        time
+   4        32 5c1ff63300000004 known=     32 ok          0.01 s  d=1 prefixes=4 jobs=30
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 prefixes=16 jobs=30
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 prefixes=64 jobs=30
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 prefixes=256 jobs=30
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 prefixes=1024 jobs=30
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 prefixes=4096 jobs=30
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 prefixes=16384 jobs=30
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 prefixes=65536 jobs=30
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 prefixes=262144 jobs=30
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.01 s  d=10 prefixes=1048576 jobs=30
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  36         0 0000000000000000 known=      0 ok          0.10 s  d=10 prefixes=1048576 jobs=30
+  38         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1048576 jobs=30
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.56 s  d=10 prefixes=1048576 jobs=30
+  42         0 0000000000000000 known=      0 ok          0.01 s  d=10 prefixes=1048576 jobs=30
+  44         0 0000000000000000 known=      0 ok          4.72 s  d=10 prefixes=1048576 jobs=30
+  46         0 0000000000000000 known=      0 ok          0.04 s  d=10 prefixes=1048576 jobs=30
+  48         0 0000000000000000 known=      0 ok         35.84 s  d=10 prefixes=1048576 jobs=30
+  50         0 0000000000000000 known=      0 ok          0.77 s  d=10 prefixes=1048576 jobs=30
+  52       512 7b53197300000040 known=    512 ok        279.36 s  d=10 prefixes=1048576 jobs=30
+  54         0 0000000000000000 known=      0 ok          1.06 s  d=10 prefixes=1048576 jobs=30

@@ -1,0 +1,12 @@
+// The GPU run of golay_hv.ysu: one thread per prefix, prefixes base .. base+np-1.
+import golay_hv;
+
+// Out[i] is the packed sum below prefix base + i.
+@reproducible
+kernel golay_hv(@min_len(np) Out: GlobalMemory<U64>, np: I32, n: I32, d: I32, base: I64) {
+    let i = global_thread_id();
+    if i < np {
+        let pre: I64 = base + (i as I64);
+        Out[i] = hv_search(pre, n, d);
+    }
+}

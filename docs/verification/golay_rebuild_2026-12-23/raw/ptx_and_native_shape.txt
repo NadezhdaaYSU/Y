@@ -1,0 +1,32 @@
+# the quad walk (golay_hv.ysu), compiled by the release compiler at 718985e
+emit-ptx exit 0
+.version 7.8
+.target sm_89
+PTX lines: 3077
+64-bit multiplies (mul.lo.[su]64): 22
+lines that contain "popc": 20 (comments, below)
+calls: 59
+## ptxas -arch=sm_89 -O3 -v (Build cuda_13.5.r13.5/compiler.39514324_0)
+467 bytes gmem, 104 bytes cmem[4]
+Compiling entry function 'golay_hv' for 'sm_89'
+Function properties for golay_hv
+    32 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 55 registers, used 0 barriers, 32 bytes cumulative stack size, 384 bytes cmem[0], 8 bytes cmem[2]
+Compile time = 45.980 ms
+Function properties for __y_stop
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Function properties for __y_stop_index
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Function properties for __y_stop_launch
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Function properties for __y_stop_min_len
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Function properties for __y_stop_shift
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+native build exit 0
+popcnt instructions in the native program: 11
+imul instructions in the native program: 10
+inlined copies of Y's popc function (comment markers): 10
+PTX lines per copy: 94 
+64-bit multiplies inside those copies: 10
+popc instructions (lines starting popc.): 0

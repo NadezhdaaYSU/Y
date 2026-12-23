@@ -1,0 +1,79 @@
+// The CPU run of golay_search.ysu, natively through LLVM.
+import golay_search;
+
+@reproducible
+fn show(x: U64) -> I32 {
+    let hi: U32 = (x >> 32) as U32;
+    let lo: U32 = (x & 4294967295) as U32;
+    print_int(hi);
+    println(" ");
+    print_int(lo);
+    println(" ");
+    return 0;
+}
+
+// The CPU run's settings. run_golay.py rewrites these five return values for
+// each run; as written, the file runs lengths 4 to 26 with all prefixes.
+@reproducible
+fn n_lo() -> I32 {
+    return 4;
+}
+
+@reproducible
+fn n_hi() -> I32 {
+    return 26;
+}
+
+@reproducible
+fn d_fix() -> I32 {
+    return 6;
+}
+
+@reproducible
+fn pre_lo() -> I64 {
+    return 0;
+}
+
+@reproducible
+fn pre_hi() -> I64 {
+    return -1;
+}
+
+// The CPU run: lengths n_lo() .. n_hi() (even), prefixes of depth d_fix() (or
+// n/2 when that is smaller), prefixes pre_lo() .. pre_hi() - 1 of each length
+// (all of them when pre_hi() is -1). Prints, per length: n, then the packed
+// sum as two 32-bit halves.
+@reproducible
+fn main() -> I32 {
+    let nlo: I32 = n_lo();
+    let nhi: I32 = n_hi();
+    let n: I32 = 4;
+    @invariant(n >= 4)
+    while n <= 100 {
+      if n >= nlo && n <= nhi {
+        let d: I32 = d_fix();
+        if d > n / 2 {
+            d = n / 2;
+        }
+        let np: I64 = prefix_count(n, d);
+        let lo: I64 = pre_lo();
+        let hi: I64 = pre_hi();
+        if hi < 0 || hi > np {
+            hi = np;
+        }
+        let total: U64 = 0;
+        let cnt: I64 = hi - lo;
+        let t: I64 = 0;
+        @invariant(t >= 0)
+        while t < cnt {
+            total = total + search(lo + t, n, d);
+            t = t + 1;
+        }
+        print_int(n);
+        println(" ");
+        let shown: I32 = show(total);
+      }
+      n = n + 2;
+    }
+    return 0;
+}

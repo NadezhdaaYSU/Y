@@ -1,0 +1,3581 @@
+   Compiling Y-compiler v1.0.0 (<repo>)
+   Compiling y-gpu v0.1.0 (<repo>/crates/y-gpu)
+warning: unused import: `Path`
+ --> tests/common/ptxas.rs:3:17
+  |
+3 | use std::path::{Path, PathBuf};
+  |                 ^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `j`
+   --> tests/ptx_carry_chain.rs:123:13
+    |
+123 |         for j in 0..4 {
+    |             ^ help: if this is intentional, prefix it with an underscore: `_j`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `Y-compiler` (test "coprocessor_ptx_assembles") generated 1 warning (run `cargo fix --test "coprocessor_ptx_assembles" -p Y-compiler` to apply 1 suggestion)
+warning: `Y-compiler` (test "ptx_carry_chain") generated 1 warning (run `cargo fix --test "ptx_carry_chain" -p Y-compiler` to apply 1 suggestion)
+warning: `Y-compiler` (test "ptx_let_bound_rounding") generated 1 warning (1 duplicate)
+warning: `Y-compiler` (test "ptx_control_flow") generated 1 warning (1 duplicate)
+warning: variable does not need to be mutable
+   --> tests/emitted_attribute_groups.rs:348:9
+    |
+348 |     let mut flush = |name: &str, body: &str, off: &mut Vec<(String, usize)>, ok: &mut usize| {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `P_HEX` is never used
+  --> tests/gpu_attention_invariance.rs:80:7
+   |
+80 | const P_HEX: &str = "0f4D800000"; // 2^28
+   |       ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::path::PathBuf`
+  --> tests/cpu_gemm_vnni_micro.rs:34:5
+   |
+34 | use std::path::PathBuf;
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `inside` is never read
+  --> tests/cpu_emitter_output_compiles.rs:78:13
+   |
+78 |             inside = false;
+   |             ^^^^^^^^^^^^^^
+   |
+   = help: maybe it is overwritten before being read?
+   = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `Y-compiler` (test "emitted_attribute_groups") generated 1 warning (run `cargo fix --test "emitted_attribute_groups" -p Y-compiler` to apply 1 suggestion)
+warning: `Y-compiler` (test "ptx_typed_collectives") generated 1 warning (1 duplicate)
+warning: `Y-compiler` (test "gpu_attention_invariance") generated 1 warning
+warning: `Y-compiler` (test "cpu_emitter_output_compiles") generated 1 warning
+warning: `Y-compiler` (test "cpu_gemm_vnni_micro") generated 1 warning (run `cargo fix --test "cpu_gemm_vnni_micro" -p Y-compiler` to apply 1 suggestion)
+warning: `Y-compiler` (test "verification_strictness") generated 1 warning (1 duplicate)
+warning: `Y-compiler` (test "ptx_portability") generated 1 warning (1 duplicate)
+warning: `Y-compiler` (test "ptx_intrinsics_assemble") generated 1 warning (1 duplicate)
+warning: `Y-compiler` (test "ptx_launch_bounds") generated 1 warning (1 duplicate)
+warning: `Y-compiler` (test "f32_simt_gemm") generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.05s
+     Running unittests src/lib.rs (target/debug/deps/y-ff76347e8e3d4eae)
+
+running 289 tests
+test bank_conflict::tests::test_swizzle_solves_conflicts ... ok
+test adaptive_jit::tests::restored_decisions_do_not_claim_new_tuning_or_schedule_more_work ... ok
+test adaptive_jit_ffi::tests::rejects_config_versions_sizes_and_invalid_values_before_cuda ... ok
+test adaptive_jit_ffi::tests::json_escapes_all_control_characters_and_nonfinite_numbers ... ok
+test adaptive_jit_ffi::tests::boundary_catches_panics_and_sanitizes_error_strings ... ok
+test autotuner::tests::persisted_values_round_trip_and_reject_garbage ... ok
+test adaptive_jit::tests::invalid_shapes_and_policies_are_rejected ... ok
+test adaptive_jit::tests::persistent_kernel_identity_includes_code_and_each_launch_requirement ... ok
+test adaptive_jit::cache::tests::miss_does_not_create_a_directory_and_keys_cannot_escape ... ok
+test cpu_gemm::tests::canonical_matmul_is_recognized ... ok
+test autotuner::tests::split_candidates_add_the_large_tiles_that_fit ... ok
+test autotuner::tests::test_autotuner_candidate_generation ... ok
+test adaptive_jit::tests::promotion_requires_a_resolved_improvement ... ok
+test bank_conflict::tests::test_swizzle_128b_xor_ldmatrix_x4 ... ok
+test adaptive_jit::tests::a_known_incorrect_baseline_is_rejected_instead_of_used_as_fallback ... ok
+test cpu_gemm::tests::an_unlicensed_plan_is_not_an_error ... ok
+test bank_conflict::tests::test_no_swizzle_conflicts ... ok
+test adaptive_jit::tests::break_even_estimate_requires_real_positive_savings ... ok
+test adaptive_jit::tests::hotness_and_failure_do_not_retry_tuning ... ok
+test adaptive_jit::tests::coarse_screening_results_cannot_trigger_promotion ... ok
+test autotuner::tests::forced_config_short_circuits_and_always_clears ... ok
+test cpu_gemm::tests::a_leading_dimension_is_recorded_not_refused ... ok
+test cpu_gemm::tests::a_zero_drift_accumulator_is_recorded_with_its_bounds ... ok
+test adaptive_jit::tests::persistent_identity_separates_device_driver_compiler_shape_and_policy ... ok
+test bank_conflict::tests::test_auto_swizzle_layout_pass ... ok
+test adaptive_jit_ffi::tests::config_init_and_null_handle_errors_obey_ownership_contract ... ok
+test autotuner::tests::persist_key_separates_shape_precision_and_gpu ... ok
+test coprocessor_scheduler::tests::test_interleaved_double_buffer ... ok
+test cpu_gemm::tests::one_bounded_operand_does_not_licence_the_pair ... ok
+test cpu_gemm::tests::near_misses_are_refused ... ok
+test autotuner::tests::test_autotuner_selection ... ok
+test cpu_gemm::tests::operand_bounds_are_carried_from_the_loads ... ok
+test cpu_jit::loops::tests::nested_dominance_spans_bitset_words ... ok
+test adaptive_jit::cache::tests::rejects_extra_duplicate_missing_and_noncanonical_fields ... ok
+test cpu_gemm::tests::scratch_layout_holds_for_the_largest_runtime_kc ... ok
+test cpu_gemm::tests::emitted_module_has_the_expected_pieces ... ok
+test adaptive_jit::cache::tests::filesystem_errors_and_failed_rename_are_reported_and_cleaned ... ok
+test adaptive_jit::cache::tests::rejects_corruption_truncation_oversize_and_wrong_key ... ok
+test adaptive_jit::cache::tests::roundtrips_promoted_and_retained_baselines ... ok
+test adaptive_jit::cache::tests::rejects_resigned_nonfinite_invalid_candidates_and_geometry ... ok
+test adaptive_jit::cache::tests::evicts_oldest_owned_records_and_preserves_foreign_files ... ok
+test cpu_gemm::tests::runtime_kc_rule_matches_the_measured_optima ... ok
+test cpu_jit::option_tests::invalid_training_override_is_rejected_before_semantic_checks_or_llvm ... ok
+test cpu_jit::profile::tests::snapshots_own_counts_and_total_does_not_overflow_u64 ... ok
+test cpu_jit::loops::tests::unreachable_irreducible_shared_and_overlapping_regions_preserve_policy ... ok
+test cpu_jit::loops::tests::nested_loops_merge_latches_and_select_only_strict_outers ... ok
+test cpu_jit::profile::tests::weights_preserve_measured_ratios_and_zero_outcomes ... ok
+test cpu_specializer::tests::test_classify_decode_gemv ... ok
+test cpu_jit_ffi::tests::options_ffi_initializes_defaults_and_checks_header_before_fields ... ok
+test cpu_jit::runtime::tests::equality_accepts_c_text_and_llvm_wrapped_literals ... ok
+test cpu_jit::object_observer_tests::callback_preserves_buffer_and_handles_poisoned_and_nonunique_observations ... ok
+test cpu_jit::profile::tests::unreachable_and_irreducible_cycles_do_not_receive_loop_policy ... ok
+test cpu_jit::runtime::tests::headers_match_compiler_visible_cpu_jit_layouts ... ok
+test cpu_jit::profile::tests::dominance_bitsets_handle_loops_across_word_boundaries ... ok
+test cpu_jit::profile::tests::fingerprints_include_all_original_ir_bytes ... ok
+test cpu_jit::runtime::tests::strings_support_handle_references_binary_contents_and_self_append ... ok
+test cpu_jit::profile::tests::natural_loop_controls_preserve_work_breaks_and_multiple_backedges ... ok
+test cpu_gemm::tests::oversized_operand_bounds_are_refused ... ok
+test cpu_jit_ffi::tests::options_ffi_rejects_invalid_levels_in_every_compilation_mode ... ok
+test cpu_jit::runtime::tests::vectors_preserve_typed_values_and_sources_across_growth ... ok
+test cpu_specializer::tests::irregular_shapes_do_not_take_the_masked_path_without_avx512 ... ok
+test cpu_jit_ffi::tests::profile_json_escapes_names_and_controls ... ok
+test cpu_jit::runtime::tests::file_callbacks_round_trip_binary_strings_and_missing_files ... ok
+test cpu_gemm::tests::over_budget_tiles_are_refused ... ok
+test cuda_runtime::tests::borrowed_context_rejects_unterminated_device_name ... ok
+test cuda_runtime::tests::borrowed_context_preserves_host_context_and_device ... ok
+test cuda_runtime::tests::cache_identity_rejects_unavailable_optional_symbols ... ok
+test cuda_runtime::tests::cache_identity_rejects_unidentified_success_results ... ok
+test cuda_runtime::tests::borrowed_context_rejects_missing_and_failed_context_queries ... ok
+test cuda_runtime::tests::cache_identity_driver_build_is_bounded_and_validated ... ok
+test cuda_runtime::tests::cache_identity_preserves_device_uuid_and_driver_versions ... ok
+test cuda_runtime::tests::context_drop_only_destroys_owned_contexts ... ok
+test cuda_runtime::tests::cache_identity_driver_build_propagates_read_errors ... ok
+test cpu_specializer::tests::test_classify_nice_square ... ok
+test cpu_specializer::tests::test_classify_deep_k ... ok
+test cpu_specializer::tests::test_classify_small_direct ... ok
+test cpu_specializer::tests::test_classify_irregular_masked ... ok
+test debug_info::tests::a_trailing_comment_stays_after_the_attachment ... ok
+test debug_info::tests::struct_layout_matches_the_c_rules_llvm_uses ... ok
+test empirical_autotune::tests::adaptive_screen_keeps_the_baseline_when_no_challenger_clears_the_margin ... ok
+test debug_info::tests::a_semicolon_inside_inline_asm_text_is_not_a_comment ... ok
+test empirical_autotune::tests::adaptive_screen_rejects_invalid_timing_instead_of_caching_a_decision ... ok
+test cuda_runtime::tests::launch_preserves_driver_errors_for_stack_and_fallback_arguments ... ok
+test empirical_autotune::tests::adaptive_screen_honors_the_configured_improvement_threshold ... ok
+test empirical_autotune::tests::adaptive_screen_uses_dispersion_to_admit_ambiguous_challengers ... ok
+test cuda_runtime::tests::exact_pv_checked_tests::memory_bindings_refuse_legacy_only_size_or_pointer_abis ... ok
+test cuda_runtime::tests::launch_marshals_owned_pointer_arguments_for_three_and_other_counts ... ok
+test empirical_autotune::tests::adaptive_screen_retries_only_when_dispersion_makes_a_challenger_plausible ... ok
+test debug_info::tests::a_path_is_escaped_byte_for_byte ... ok
+test empirical_autotune::tests::adaptive_final_pass_keeps_a_screened_out_baseline ... ok
+test cuda_runtime::tests::cache_identity_rejects_failed_driver_queries ... ok
+test cpu_jit::loops::native_tests::distinct_loop_ids_share_all_latches_and_preserve_inner_loops_and_profiles ... ok
+test empirical_autotune::tests::a_split_wins_only_where_it_is_measurably_faster ... ok
+test debug_info::tests::new_metadata_starts_above_the_modules_own ... ok
+test cuda_runtime::tests::generated_f16_is_always_a_bounded_normal ... ok
+test cuda_runtime::tests::f16_decode_matches_known_values ... ok
+test cpu_jit::loops::native_tests::existing_metadata_nonbranch_latches_and_ambiguous_cfgs_are_unchanged ... ok
+test empirical_autotune::tests::adaptive_screen_preserves_a_clear_first_pass_gain_without_retrying ... ok
+test empirical_autotune::tests::candidate_codegen_still_accepts_a_type_checked_gemm ... ok
+test empirical_autotune::tests::adaptive_screen_sends_promising_challengers_to_full_validation ... ok
+test empirical_autotune::tests::distinct_budget_handles_empty_limits_and_propagates_codegen_errors ... ok
+test empirical_autotune::tests::gemm_identity_ignores_line_comments_but_keeps_code_and_literals ... ok
+test empirical_autotune::tests::known_wrong_baseline_is_fatal_but_other_candidate_failures_are_not ... ok
+test empirical_autotune::tests::gemm_identity_keeps_each_launch_requirement ... ok
+test empirical_autotune::tests::emittability_matches_the_emitters_own_contract ... ok
+test cuda_runtime::tests::exact_pv_checked_tests::checked_launch_preserves_read_only_input_aliasing_and_touching_output_boundaries ... ok
+test empirical_autotune::tests::launch_config_reports_zero_smem_on_the_synchronous_fallback ... ok
+test empirical_autotune::tests::missing_gemm_comment_is_an_error_not_a_silent_default ... ok
+test cuda_runtime::tests::verified_exact_pv_rejects_mutation_target_and_failed_validation_before_loading ... ok
+test empirical_autotune::tests::probe_source_is_shaped_like_the_shipping_gemm_tests ... ok
+test empirical_autotune::tests::tie_band_tracks_the_regimes_noise_floor_not_a_fixed_percentage ... ok
+test empirical_autotune::tests::tie_break_prefers_warps_then_k_depth_but_never_overrides_a_real_gap ... ok
+test empirical_autotune::tests::weight_replication_defeats_l2_only_where_it_has_to ... ok
+test empirical_autotune::tests::distinct_budget_retains_effective_stage_differences ... ok
+test cuda_runtime::tests::exact_pv_checked_tests::checked_launch_uses_the_proved_module_exact_geometry_and_typed_parameter_abi ... ok
+test empirical_autotune::tests::median_is_order_independent ... ok
+test exact_gemm_certificate::tests::a_module_stem_is_a_legal_coq_identifier ... ok
+test empirical_autotune::tests::launch_config_is_parsed_from_the_emitter_comment ... ok
+test fixed_exp::tests::the_saturation_guard_covers_the_whole_input_range ... ok
+test cuda_runtime::tests::exact_pv_checked_tests::checked_launch_requires_the_originating_current_context_and_allocation_generation ... ok
+test empirical_autotune::tests::tie_break_is_deterministic_for_identical_structure ... ok
+test fixed_exp::tests::exp2_of_zero_is_exactly_one ... ok
+test error_bound::tests::decimals_are_exact ... ok
+test fixed_exp::tests::integral_arguments_are_exact_powers_of_two ... ok
+test error_bound::tests::float_bounds_hold_the_decimals ... ok
+test exact_gemm_certificate::tests::rounding_up_never_breaks_a_licence_y_granted ... ok
+test guarantees::tests::identical_facts_are_written_once ... ok
+test exact_gemm_certificate::tests::the_integer_bound_rounds_up ... ok
+test cpu_jit::profile::tests::instrumentation_and_profile_use_verify_with_effect_attributes ... ok
+test interval::elementary::tests::every_series_constant_brackets_its_rational ... ok
+test int_rules::tests::the_rule_on_the_cases_the_manual_names ... ok
+test intrinsics::tests::shape_dependent_results_are_not_reported_as_scalars_or_void ... ok
+test lexer::tests::test_arrow_and_range ... ok
+test lexer::tests::test_attribute ... ok
+test interval::tests::negated_and_integer_literals ... ok
+test intrinsics::tests::a_known_namespace_does_not_admit_arbitrary_functions ... ok
+test lexer::tests::test_block_comment_skipped ... ok
+test intrinsics::tests::coprocessor_mapping_entries_have_frontend_names ... ok
+test lexer::tests::test_cache_policy_attr ... ok
+test lexer::tests::test_eof ... ok
+test guarantees::tests::json_strings_are_ascii_and_escaped ... ok
+test interval::tests::decimal_literals_round_outward_from_the_decimal ... ok
+test ir_grapher::tests::test_operator_fusion_pass ... ok
+test lexer::tests::test_pipeline_type ... ok
+test lexer::tests::test_tokenize_empty ... ok
+test lexer::tests::test_tokenize_lines_and_columns ... ok
+test lexer::tests::test_tokenize_unknown_characters ... ok
+test lexer::tests::test_kernel_keyword ... ok
+test lexer::tests::test_float_literal ... ok
+test lexer::tests::test_fragment_type ... ok
+test lexical_scope::tests::a_function_that_binds_no_name_twice_is_unchanged ... ok
+test lexical_scope::tests::a_parameter_keeps_its_name_and_a_let_of_it_does_not ... ok
+test lexer::tests::test_line_comment_skipped ... ok
+test lexer::tests::test_memory_types ... ok
+test lexer::tests::test_tokenize ... ok
+test lexer::tests::test_tokenize_complex ... ok
+test lexer::tests::test_tokenize_experimental_attributes ... ok
+test lexer::tests::test_unterminated_block_comment ... ok
+test exact_pv_certificate::tests::a_source_name_cannot_end_the_comment ... ok
+test lexer::tests::test_unterminated_string ... ok
+test lexical_scope::tests::a_callee_is_never_renamed ... ok
+test fixed_exp::tests::the_series_is_truncated_at_the_right_place ... ok
+test exact_pv_certificate::tests::only_a_kernel_called_exact_pv_gets_a_note ... ok
+test mini_json::tests::strings_read_back_as_written ... ok
+test lexical_scope::tests::an_inner_binding_shadows_and_the_outer_one_comes_back ... ok
+test parser::tests::prefetch_stride_is_refused_wherever_it_is_written ... ok
+test parser::tests::test_parse_experimental_features ... ok
+test parser::tests::test_parse_empty_program ... ok
+test mini_json::tests::broken_escapes_are_refused ... ok
+test parser::tests::test_parse_fn_level_tile_directive_still_works ... ok
+test lexical_scope::tests::the_source_name_is_recovered ... ok
+test lexical_scope::tests::an_initialiser_reads_the_binding_it_shadows ... ok
+test error_bound::tests::each_error_formula_covers_its_worst_case_operands ... ok
+test empirical_autotune::tests::split_probe_is_the_split_k_shape_with_both_entries ... ok
+test cuda_runtime::tests::verified_exact_pv_loads_the_identical_cubin_without_ptx_jit ... ok
+test cpu_jit_ffi::tests::ffi_calls_native_code_and_reports_errors ... ok
+test prove::tests::a_split_point_lies_strictly_inside ... ok
+test prove::tests::decimals_compare_exactly ... ok
+test ptx_debug_info::tests::a_register_name_is_its_ascii_bytes ... ok
+test ptx_emitter::tests::fp8_padded_tile_picks_the_measured_best ... ok
+test ptx_emitter::tests::test_2d_tensor_block_pointer ... ok
+test ptx_emitter::tests::test_automated_vectorizing_loop_pass ... ok
+test ptx_emitter::tests::test_cp_async_double_buffering ... ok
+test parser::tests::test_parse_simple_program ... ok
+test cuda_runtime::tests::exact_pv_checked_tests::checked_launch_propagates_pre_launch_launch_and_completion_errors_without_fallback ... ok
+test parser::tests::test_parse_kernel_level_tile_directive ... ok
+test exact_pv_certificate::tests::the_proved_kernel_gets_a_certificate_and_a_changed_one_does_not ... ok
+test ptx_emitter::tests::an_fp8_tile_that_does_not_divide_is_refused ... ok
+test ptx_emitter::tests::test_128bit_simd_v4_vectorization ... ok
+test ptx_emitter::tests::test_adaptive_cta_tile_selection ... ok
+test ptx_emitter::tests::test_block_tile_boundary_masking ... ok
+test cpu_jit_ffi::tests::profile_ffi_rejects_nulls_stale_source_and_nontraining_sessions ... ok
+test intrinsics::tests::ptx_named_dispatch_entries_have_frontend_names ... ok
+test empirical_autotune::tests::distinct_budget_skips_k_clamped_stages_and_preserves_ranked_order ... ok
+test ptx_emitter::tests::test_gemm_compute_block_uses_ldmatrix_mma_sync_not_wmma_load ... ok
+test ptx_emitter::tests::test_fused_swiglu_pipelined_dispatch_with_real_hw_profile ... ok
+test ptx_emitter::tests::test_fp8_gemm_kernel_reachable_and_uses_mma_sync_m16n8k32 ... ok
+test ptx_emitter::tests::test_fp8_gemm_kernel_pipelined_double_buffering ... ok
+test ptx_emitter::tests::test_fp8_gemm_operands_rejects_wrong_element_type ... ok
+test ptx_emitter::tests::test_fp8_gemm_kernel_small_tile_selection ... ok
+test ptx_emitter::tests::test_fused_bias_relu_epilogue_dispatch ... ok
+test parser::tests::test_parse_multiple_items ... ok
+test empirical_autotune::tests::distinct_budget_skips_shared_memory_clamped_stages ... ok
+test parser::tests::test_parse_kernel_without_tile_leaves_tile_none ... ok
+test cpu_jit_ffi::tests::dynamic_ffi_checks_metadata_tags_and_arity_before_executing ... ok
+test prove::tests::dyadic_is_exact ... ok
+test ptx_emitter::tests::test_warp_butterfly_shuffle_reductions ... ok
+test ptx_emitter::tests_3d::test_blackwell_5000_series_ptx_version_target ... ok
+test ptx_emitter::tests::test_ldmatrix_addressing_bank_conflict_free_with_existing_padding ... ok
+test ptx_emitter::tests::test_grid_swizzle_pass ... ok
+test ptx_emitter::tests::test_gemm_k_not_multiple_of_8_is_rejected_not_silently_wrong - should panic ... ok
+test ptx_emitter::tests::test_hierarchical_cta_tiling ... ok
+test ptx_emitter::tests::test_ldmatrix_addressing_bank_conflict_free_with_the_swizzle ... ok
+test ptx_emitter::tests_builtin_arity::arity_shapes_accept_exactly_what_they_say ... ok
+test ptx_emitter::tests_3d::test_3d_block_pointer_ptx ... ok
+test ptx_emitter::tests_element_reads::a_loaded_value_used_as_an_address_is_found ... ok
+test ptx_emitter::tests::test_fused_swiglu_epilogue_dispatch ... ok
+test ptx_emitter::tests::test_gemm_k_tail_is_covered_not_truncated ... ok
+test ptx_emitter::tests::test_plain_gemm_epilogue_unaffected_by_fused_shape ... ok
+test quantization_pass::tests::test_epilogue_fusion_relu_gelu_silu ... ok
+test require::tests::sm_versions_parse_both_spellings ... ok
+test cpu_jit_ffi::tests::profile_ffi_records_explicit_calls_and_owns_each_native_session ... ok
+test require::tests::every_advertised_feature_is_recognised_even_when_unprobed ... ok
+test require::tests::the_operators_are_the_ones_the_message_advertises ... ok
+test ptx_emitter::tests::test_fp8_gemm_kernel_multiwarp_cta_tiling ... ok
+test ptx_emitter::tests_builtin_arity::path_arity_covers_every_lowered_path ... ok
+test ptx_emitter::tests_paged_decode_attention::rejects_shapes_the_codegen_cannot_lower ... ok
+test sentinel::profile_write_tests::a_profile_is_written_into_a_directory_that_does_not_exist_yet ... ok
+test ptx_emitter::tests_paged_decode_attention::dispatches_and_emits_the_online_softmax_core ... ok
+test ptx_emitter::tests_swiglu_tile_override::override_guard_rejects_infeasible_tiles ... ok
+test ptx_emitter::tests::test_fp8_gemm_kernel_async_copies_raw_tiles ... ok
+test uniformity::tests::a_chisel_block_may_write_what_it_names_and_may_branch ... ok
+test uniformity::tests::a_loop_carried_value_reaches_the_loops_own_condition ... ok
+test cuda_runtime::tests::exact_pv_checked_tests::checked_launch_refuses_short_misaligned_wrapping_or_overlapping_allocations ... ok
+test ptx_emitter::tests_paged_decode_attention::split_shape_merges_gqa_heads_and_emits_both_entries ... ok
+test ptx_emitter::tests_paged_decode_attention::warp_count_defaults_to_32_and_is_overridable_by_name ... ok
+test ptx_emitter::tests_builtin_arity::builtin_arity_covers_every_lowered_name ... ok
+test uniformity::tests::instructions_are_classified_by_what_they_require ... ok
+test type_checker::tests::test_kernel_level_tile_fused_bias_relu_shape_passes ... ok
+test type_checker::tests::test_kernel_level_tile_rejects_missing_k ... ok
+test uniformity::tests::a_return_some_threads_take_is_an_exit ... ok
+test type_checker::tests::test_enum_item_does_not_produce_type_errors ... ok
+test type_checker::tests::test_eval_interval_div ... ok
+test type_checker::tests::test_kernel_level_tile_rejects_wrong_param_shape ... ok
+test sentinel::profile_write_tests::the_profile_path_rules ... ok
+test type_checker::tests::test_kernel_level_tile_swiglu_shape_passes ... ok
+test type_checker::tests::test_kernel_level_tile_valid_shape_passes ... ok
+test type_checker::tests::test_type_checker_starts_with_clean_state ... ok
+test uniformity::tests::only_a_collective_the_region_cannot_run_is_reported ... ok
+test verified_exact_pv::tests::the_launcher_passes_what_the_coq_launch_says ... ok
+test verified_exact_pv::tests::verified_exact_pv_subject_identity_ignores_comments_and_whitespace ... ok
+test zero_drift::tests::an_operand_wider_than_int16_is_refused_for_the_right_reason ... ok
+test zero_drift::tests::a_non_power_of_two_flush_interval_is_refused ... ok
+test zero_drift::tests::an_overflowing_nest_is_refused_with_a_workable_reason ... ok
+test uniformity::tests::thread_indices_memory_and_branches_make_values_differ ... ok
+test zero_drift::tests::bounds_make_a_float_accumulator_satisfiable ... ok
+test zero_drift::tests::cost_table_round_trips_through_the_profile ... ok
+test zero_drift::tests::an_unknown_type_name_is_refused_not_guessed ... ok
+test zero_drift::tests::the_measured_probe_configuration_is_licensed ... ok
+test zero_drift::tests::the_report_names_what_lost_and_not_only_what_won ... ok
+test zero_drift::tests::the_kahan_probe_compensates ... ok
+test zero_drift::tests::falls_back_to_narrowest_without_measurements ... ok
+test zero_drift::tests::the_operand_bound_is_derived_from_the_flush_interval ... ok
+test zero_drift::tests::floats_are_never_selected_even_when_fastest ... ok
+test zero_drift::tests::impossible_requirement_returns_none ... ok
+test zero_drift::tests::missing_operand_bounds_are_a_refusal_not_a_default ... ok
+test zero_drift::tests::only_fixed_point_counts_as_exact ... ok
+test zero_drift::tests::probe_is_not_constant_foldable ... ok
+test zero_drift::tests::probe_ptx_has_the_requested_chain_length ... ok
+test zero_drift::tests::q32_32_and_int64_probes_are_identical ... ok
+test zero_drift::tests::selection_follows_measured_cost ... ok
+test ptx_emitter::tests::test_fp8_gemm_kernel_tile_selection_boundary ... ok
+test zero_drift::tests::the_derivation_can_never_exceed_int16 ... ok
+test fixed_exp::tests::it_is_monotonically_non_increasing ... ok
+test verified_exact_pv::tests::verified_exact_pv_rejects_wrong_index_even_with_a_fresh_valid_receipt ... ok
+test verified_exact_pv::tests::verified_exact_pv_checks_and_pins_all_artifacts ... ok
+test adaptive_jit::cache::tests::concurrent_writers_publish_only_complete_records ... ok
+test verified_exact_pv::tests::verified_exact_pv_fails_closed_for_receipts_and_missing_artifacts ... ok
+test cuda_runtime::tests::exact_pv_checked_tests::checked_launch_refuses_unidentified_or_insufficient_device_and_function_limits ... ok
+test verified_exact_pv::tests::verified_exact_pv_rejects_unidentified_or_incompatible_elf ... ok
+test ptx_emitter::tests_paged_decode_attention::loop_layout_follows_the_register_budget ... ok
+test type_checker::tests::bitwise_and_remainder_intervals_hold_every_value_they_cover ... ok
+test fixed_exp::tests::the_whole_domain_digest_is_the_cross_language_anchor ... ok
+test fixed_exp::tests::it_is_sub_ulp_accurate_everywhere ... ok
+test ptx_emitter::tests::test_grid_swizzle_uneven_grid_is_bijection ... ok
+test cpu_jit_ffi::tests::options_ffi_matches_rust_training_and_final_ir_and_native_outputs ... ok
+test sentinel::profile_write_tests::a_reader_never_sees_a_partial_profile ... ok
+test verified_exact_pv::tests::the_launcher_accepts_what_the_coq_contract_allows ... ok
+test ptx_emitter::tests_paged_decode_attention::emitted_ptx_actually_assembles ... ok
+
+test result: ok. 289 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running unittests src/main.rs (target/debug/deps/Y-d1bb434c9f85a32d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/autotune_verify.rs (target/debug/deps/autotune_verify-6cdbddd566d5350a)
+
+running 1 test
+test verify_tests::test_predicted_ranking_roughly_matches_measured ... ignored, needs a real CUDA GPU + nvcc on PATH; run explicitly with -- --ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/ypm.rs (target/debug/deps/ypm-8582f719e39b148c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/ysu_gpu_probe.rs (target/debug/deps/ysu_gpu_probe-77371872adcf3fb4)
+
+running 1 test
+test fallback_tests::an_nvidia_card_seen_without_cuda_claims_no_architecture ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adaptive_jit_ffi_gpu.rs (target/debug/deps/adaptive_jit_ffi_gpu-966ff0e8fede570c)
+
+running 3 tests
+test c_abi_deferred_tuning_reuses_external_buffers_and_preserves_host_context ... ignored, requires an sm_80+ CUDA GPU; run serially without other GPU measurements
+test c_abi_rejects_missing_or_different_context_and_allows_close_retry ... ignored, requires an sm_80+ CUDA GPU
+test c_abi_rejects_other_threads_without_consuming_handle ... ignored, requires an sm_80+ CUDA GPU
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adaptive_jit_gpu.rs (target/debug/deps/adaptive_jit_gpu-5dafece424c00f72)
+
+running 10 tests
+test a_second_context_on_the_same_device_is_rejected_without_switching ... ignored, requires an sm_80+ CUDA GPU
+test baseline_hot_tuning_and_reuse_match_cpu_with_ragged_rows ... ignored, requires an sm_80+ CUDA GPU; run serially without other GPU measurements
+test cold_shapes_remain_separate_and_evict_the_least_recently_used ... ignored, requires an sm_80+ CUDA GPU; run serially without other GPU measurements
+test disabled_tuning_reuses_prepared_kernels_without_pending_work ... ignored, requires an sm_80+ CUDA GPU
+test disk_cache_failures_leave_successfully_tuned_kernels_usable ... ignored, requires an sm_80+ CUDA GPU; run serially without other GPU measurements
+test persisted_decisions_reuse_across_runtimes_and_invalid_records_fall_back ... ignored, requires an sm_80+ CUDA GPU; run serially without other GPU measurements
+test preparation_updates_lru_and_eviction_removes_pending_work ... ignored, requires an sm_80+ CUDA GPU
+test prepared_deferred_shapes_tune_only_during_explicit_maintenance ... ignored, requires an sm_80+ CUDA GPU; run serially without other GPU measurements
+test rejected_shapes_and_null_or_unaligned_pointers_leave_no_cache_entries ... ignored, requires an sm_80+ CUDA GPU
+test tuning_failure_retains_the_working_baseline_and_does_not_retry ... ignored, requires an sm_80+ CUDA GPU; modifies Y_SMEM_PAD, run serially
+
+test result: ok. 0 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adaptive_jit_screening_gpu.rs (target/debug/deps/adaptive_jit_screening_gpu-cc3d294b10dd8ed8)
+
+running 1 test
+test screened_baseline_stays_correct_and_persists_without_repeated_tuning ... ignored, requires an sm_80+ CUDA GPU; run serially without other GPU measurements
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/args_and_files.rs (target/debug/deps/args_and_files-1e3f0c226b23c0b9)
+
+running 11 tests
+test the_runtime_is_declared_only_when_used ... ok
+test a_vector_declared_in_a_loop_body_hands_out_nothing ... ok
+test too_many_strings_stop_the_program ... ok
+test a_store_to_an_element_keeps_the_slice ... ok
+test what_the_built_ins_refuse ... ok
+test arguments_and_files_arrive_as_bytes ... ok
+test files_are_written_and_appended ... ok
+test a_file_that_cannot_be_read_stops_the_program ... ok
+test integer_casts_are_modelled ... ok
+test an_argument_past_the_last_stops_the_program ... ok
+test a_literal_printed_a_million_times_is_printed ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests/attention_certificate.rs (target/debug/deps/attention_certificate-38fafee2b8a40eba)
+
+running 6 tests
+test the_certificate_states_its_obligation_and_evaluates_its_model ... ok
+test the_certificate_states_the_ptxas_boundary ... ok
+test suppression_is_available_and_says_so ... ok
+test the_ptxas_item_is_a_checked_claim_and_not_a_remembered_count ... ok
+test the_certificate_refuses_exactly_the_lengths_the_compiler_refuses has been running for over 60 seconds
+test the_emitted_kernel_carries_a_certificate_that_checks has been running for over 60 seconds
+test the_emitted_kernel_carries_a_certificate_that_checks ... ok
+test the_certificate_refuses_exactly_the_lengths_the_compiler_refuses ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 335.49s
+
+     Running tests/attention_kfix_is_checked_at_launch.rs (target/debug/deps/attention_kfix_is_checked_at_launch-acf0aab1c21228fe)
+
+running 1 test
+test a_temperature_out_of_range_stops_the_kernel ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.60s
+
+     Running tests/attention_quantization_error.rs (target/debug/deps/attention_quantization_error-583d28de2b2141f7)
+
+running 4 tests
+test the_model_here_is_the_kernel_the_compiler_emits ... ok
+test int8_v_dominates_the_softmax_representation ... ok
+test the_fixed_point_width_is_wide_enough_and_the_sweep_shows_why ... ok
+test the_exact_path_is_no_more_wrong_than_the_f32_flash_path ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/avx512_probes_agree.rs (target/debug/deps/avx512_probes_agree-e3c1b642424c9db0)
+
+running 5 tests
+test the_authority_checks_the_register_state ... ok
+test the_producers_agree ... ok
+test the_fast_path_is_still_taken_on_hardware_that_has_it ... ok
+test the_emitted_attributes_do_not_outrun_the_machine ... ok
+test a_stale_profile_cannot_raise_the_answer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/backend_differential.rs (target/debug/deps/backend_differential-ef7ffa76b6dbb402)
+
+running 4 tests
+test a_deep_sweep_finds_nothing_more ... ignored
+test the_generator_writes_early_returns ... ok
+test the_corpus_is_not_all_skips ... ok
+test the_two_runnable_backends_compute_the_same_answer ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.83s
+
+     Running tests/backend_function_state.rs (target/debug/deps/backend_function_state-b180a0a97a23bdcf)
+
+running 6 tests
+test llvm_buffer_element_facts_do_not_escape_their_function ... ok
+test ptx_directives_are_local_to_each_kernel ... ok
+test ptx_double_registers_start_fresh_in_each_kernel ... ok
+test ptx_labels_start_fresh_in_each_kernel ... ok
+test llvm_inferred_locals_do_not_inherit_old_signedness ... ok
+test llvm_directives_are_local_to_functions_and_kernels ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/backends_refuse_empty_artifacts.rs (target/debug/deps/backends_refuse_empty_artifacts-4676bfa87c2ac667)
+
+running 11 tests
+test c_api_reports_refusals::a_source_with_no_kernel_is_an_error_not_a_ptx_string ... ok
+test the_ptx_backend_refuses_a_source_with_no_kernel ... ok
+test the_coprocessor_backend_refuses_a_source_with_nothing_to_fuse ... ok
+test c_api_reports_refusals::a_real_kernel_still_comes_back_as_ptx ... ok
+test native_refuses_a_kernel::a_kernel_is_refused_by_name_not_dropped ... ok
+test native_refuses_a_kernel::an_ordinary_program_still_builds_and_runs ... ok
+test the_ptx_backend_still_emits_a_real_kernel ... ok
+test native_refuses_a_kernel::a_type_declaration_beside_main_is_still_fine ... ok
+test the_coprocessor_backend_still_emits_a_real_fused_kernel ... ok
+test no_emitted_coprocessor_kernel_is_a_bare_ret ... ok
+test no_emitted_ptx_module_is_empty ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.30s
+
+     Running tests/barrier_check_follows_buffers.rs (target/debug/deps/barrier_check_follows_buffers-081c43c58d2e75c3)
+
+running 17 tests
+test a_write_in_a_match_arm_is_seen ... ok
+test a_buffer_chosen_by_a_branch_is_either_and_a_declared_one_is_its_own ... ok
+test a_copy_of_a_typed_parameter_is_the_parameter ... ok
+test a_global_memory_parameter_is_followed ... ok
+test one_message_for_each_group_of_accesses_that_meet ... ok
+test a_barrier_after_reads_is_redundant_only_when_no_write_follows ... ok
+test a_compound_assignment_is_a_write ... ok
+test cp_async_writes_its_destination ... ok
+test a_barrier_on_one_side_of_a_branch_orders_only_that_side ... ok
+test a_copy_of_a_global_buffer_is_the_buffer_and_another_buffer_is_not ... ok
+test shared_memory_parameters_and_allocations_are_followed ... ok
+test each_storing_built_in_writes_its_first_argument ... ok
+test a_typed_race_around_a_loop_is_refused ... ok
+test unreachable_statements_and_loop_variables_are_not_buffers ... ok
+test break_and_return_paths_are_followed ... ok
+test the_compiler_prints_the_warning_and_builds ... ok
+test a_loop_s_last_accesses_meet_the_next_pass ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/bit_reinterpretation.rs (target/debug/deps/bit_reinterpretation-7278d0b49d6c7fd1)
+
+running 4 tests
+test wrong_operands_are_refused_by_name ... ok
+test every_reinterpretation_through_llvm_matches_rust ... ok
+test every_reinterpretation_on_the_gpu_matches_rust ... ok
+test every_reinterpretation_through_emitted_rust_matches_rust ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/bitwise_index_bounds.rs (target/debug/deps/bitwise_index_bounds-3a6950befdb90cc4)
+
+running 3 tests
+test what_is_not_proved_is_refused ... ok
+test each_form_is_proved_and_picks_the_right_element ... ok
+test operands_that_reach_the_top_bit_have_a_bound ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/bounds_control_flow.rs (target/debug/deps/bounds_control_flow-9e2560cddbc70c77)
+
+running 4 tests
+test annotated_integer_width_controls_the_stored_range ... ok
+test each_branch_starts_from_the_entry_facts_and_exits_are_joined ... ok
+test match_arms_do_not_overwrite_each_others_facts ... ok
+test compound_assignment_updates_or_invalidates_the_range ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bounds_enforcement.rs (target/debug/deps/bounds_enforcement-2160313e135189dd)
+
+running 7 tests
+test constant_out_of_range_index_is_rejected ... ok
+test initialiser_outside_declared_bounds_is_rejected ... ok
+test negative_index_is_rejected ... ok
+test unknown_loop_bounds_do_not_get_a_fabricated_interval ... ok
+test loop_index_past_the_end_is_rejected ... ok
+test provably_safe_access_still_compiles ... ok
+test index_through_an_unmodelled_operator_is_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/bounds_runtime_check.rs (target/debug/deps/bounds_runtime_check-0b9eb019659cd4a2)
+
+running 7 tests
+test a_proved_bound_emits_no_check ... ok
+test the_jit_stops_it_too ... ok
+test emit_cpu_panics_and_native_refuses ... ok
+test the_exact_gemm_scans_its_operands_before_computing ... ok
+test the_llvm_backend_stops_a_value_outside_its_bounds ... ok
+test every_scalar_kind_compares_as_its_own_type ... ok
+test the_gpu_traps_a_value_outside_its_bounds ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+
+     Running tests/build_is_warning_free.rs (target/debug/deps/build_is_warning_free-74d7c67418eaf102)
+
+running 3 tests
+test no_module_suppresses_the_dead_code_census ... ok
+test the_binary_uses_the_library_rather_than_recompiling_it ... ok
+test the_build_reports_no_warnings has been running for over 60 seconds
+test the_build_reports_no_warnings ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 70.48s
+
+     Running tests/bvblast.rs (target/debug/deps/bvblast-14dee54871291b64)
+
+running 15 tests
+test products_by_sparse_constants_stay_small ... ok
+test shared_trees_and_rings_stay_small ... ok
+test partial_sums_share_their_adders ... ok
+test pointer_sums_keep_their_size ... ok
+test products_as_factors_stay_small ... ok
+test sums_keep_the_sharing_they_were_written_with ... ok
+test absorption_and_complemented_sums_cases ... ok
+test products_as_factors_cases ... ok
+test scoping_names_and_commands ... ok
+test random_formulas_with_functions ... ok
+test rules_cases ... ok
+test random_formulas_get_the_brute_force_answer ... ok
+test random_regrouped_products ... ok
+test random_formulas_for_the_rules ... ok
+test ground_terms_have_their_values ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.30s
+
+     Running tests/cdcl.rs (target/debug/deps/cdcl-0a12f90cb9072046)
+
+running 16 tests
+test malformed_formulas_are_refused ... ok
+test lucky_phases_find_simple_models_without_search ... ok
+test probing_finds_failed_literals ... ok
+test edge_cases ... ok
+test pigeonhole_formulas_are_refuted ... ok
+test eliminated_variables_keep_proofs_and_models ... ok
+test larger_random_formulas_are_answered_and_checked ... ok
+test small_formulas_get_the_brute_force_answer ... ok
+test proofs_with_deleted_clauses_check ... ok
+test elimination_repeats_during_the_search ... ok
+test the_portfolio_answers_with_the_winners_own_files ... ok
+test a_moved_watch_goes_to_the_end_of_its_list ... ok
+test the_portfolio_takes_the_first_answer_and_stops_the_rest ... ok
+test memory_stays_bounded_over_simplification_rounds ... ok
+test a_setting_starts_the_search_elsewhere_and_is_checked_the_same ... ok
+test stable_decisions_take_the_smaller_index_of_equal_activities ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.23s
+
+     Running tests/certificate_states_its_trust_boundary.rs (target/debug/deps/certificate_states_its_trust_boundary-538a2dc1b28baa99)
+
+running 9 tests
+test every_named_check_is_a_file_that_exists ... ok
+test the_gpu_certificate_states_the_ptxas_boundary_below_the_model ... ok
+test the_certificate_states_the_boundary_below_the_model_too ... ok
+test the_gpu_capstone_and_its_certificate_claim_the_same_exclusions ... ok
+test the_exact_pv_capstone_and_its_certificate_claim_the_same_exclusions ... ok
+test the_capstone_and_the_certificate_claim_the_same_exclusions ... ok
+test the_exact_pv_certificate_states_its_whole_trust_boundary ... ok
+test every_proof_of_the_chain_is_reachable_from_the_capstone ... ok
+test every_trust_item_reaches_the_emitted_certificate ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/checker_types_operations_by_the_rule.rs (target/debug/deps/checker_types_operations_by_the_rule-e236e00da66b8b13)
+
+running 4 tests
+test a_shuffle_has_its_sources_type_in_an_operation ... ok
+test a_narrower_conversion_of_the_same_operations_is_refused_by_the_checker ... ok
+test an_enum_tag_and_a_literal_field_have_their_types_in_an_operation ... ok
+test an_operation_on_calls_elements_and_fields_has_the_rules_type ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/chisel_register_scope.rs (target/debug/deps/chisel_register_scope-a07447fc7347c19a)
+
+running 8 tests
+test the_reference_documents_the_convention_the_compiler_implements ... ok
+test a_vector_variable_is_refused_rather_than_substituted ... ok
+test a_name_that_is_neither_a_variable_nor_a_special_register_is_refused ... ok
+test the_faq_names_only_flags_the_cli_recognises ... ok
+test the_llvm_backend_refuses_ptx_chisel_and_still_lowers_host_chisel ... ok
+test a_chisel_block_with_no_variable_references_still_compiles ... ok
+test a_ptx_special_register_passes_through ... ok
+test the_documented_naming_convention_resolves_to_the_allocated_register ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/circom_anonymous_components.rs (target/debug/deps/circom_anonymous_components-ce306335faf363ea)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circom_assert_is_witness_domain.rs (target/debug/deps/circom_assert_is_witness_domain-a61dcd8fb0ea0b33)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circom_declaration_forms.rs (target/debug/deps/circom_declaration_forms-4fd07d4bdc37d8df)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circom_frontend.rs (target/debug/deps/circom_frontend-b495b367f314d900)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circom_opaque_array_index.rs (target/debug/deps/circom_opaque_array_index-e64bb8ed9cb20846)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circom_opaque_index_value.rs (target/debug/deps/circom_opaque_index_value-e04e40b6ca935f42)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circom_quadratic_overflow.rs (target/debug/deps/circom_quadratic_overflow-1ae242620d6efe28)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circom_signed_var_compare.rs (target/debug/deps/circom_signed_var_compare-b71df623c5b1a229)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circom_witness_domain.rs (target/debug/deps/circom_witness_domain-aabf8255511c12f3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/circom_witness_inputs.rs (target/debug/deps/circom_witness_inputs-6ce54d69075db5b8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli_prints_its_profile.rs (target/debug/deps/cli_prints_its_profile-d3534405386f364f)
+
+running 1 test
+test the_command_line_names_the_profile_it_loaded ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/committed_ptx_artifacts.rs (target/debug/deps/committed_ptx_artifacts-dac8f98eab759920)
+
+running 5 tests
+test the_artifact_sweep_actually_finds_artifacts ... ok
+test no_committed_ptx_module_is_empty ... ok
+test every_committed_ptx_declares_the_version_floor_for_its_target ... ok
+test the_shipped_gpu_kernels_match_their_sources ... ok
+test every_committed_artifact_still_has_a_source_that_compiles ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.68s
+
+     Running tests/compile_time_assertions.rs (target/debug/deps/compile_time_assertions-db8636364f426e41)
+
+running 4 tests
+test embedded_cpu_entrypoint_propagates_frontend_assertion_errors ... ok
+test true_assertions_are_evaluated_and_erased ... ok
+test false_assertions_fail_before_emission_at_both_syntax_sites ... ok
+test unsupported_nonboolean_and_invalid_arithmetic_are_not_verified ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/compound_assign_lowering.rs (target/debug/deps/compound_assign_lowering-574fb7e4b321037f)
+
+running 4 tests
+test the_two_spellings_emit_byte_identical_kernels ... ok
+test the_compound_form_really_computes ... ok
+test a_drift_accumulator_still_takes_its_exact_path ... ok
+test the_emitted_kernel_assembles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/coprocessor_ptx_assembles.rs (target/debug/deps/coprocessor_ptx_assembles-89eeceff205892b8)
+
+running 1 test
+test every_coprocessor_workload_assembles ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/cpu_emitter_kernel_refusal.rs (target/debug/deps/cpu_emitter_kernel_refusal-2f18e21273098247)
+
+running 2 tests
+test gpu_kernel_is_refused_without_writing_a_host_blob ... ok
+test host_functions_still_emit_compilable_rust ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/cpu_emitter_lowering.rs (target/debug/deps/cpu_emitter_lowering-7810f0f450eb3227)
+
+running 5 tests
+test unlowerable_constructs_are_refused_not_guessed ... ok
+test unknown_paths_are_rejected_by_frontend_and_cpu_backend ... ok
+test literals_keep_their_type_and_value ... ok
+test arithmetic_is_not_replaced_by_zero ... ok
+test control_flow_statements_are_not_dropped ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/cpu_emitter_output_compiles.rs (target/debug/deps/cpu_emitter_output_compiles-df553bc9b0568d3a)
+
+running 6 tests
+test a_gpu_intrinsic_is_refused_rather_than_transcribed ... ok
+test a_matrix_fragment_has_no_host_equivalent ... ok
+test an_ordinary_host_program_still_emits_a_blob_that_compiles_verbatim ... ok
+test the_documented_example_emits_valid_rust ... ok
+test no_emitted_blob_imports_a_path_only_the_compiler_can_resolve ... ok
+test no_emitted_blob_is_invalid_rust ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.30s
+
+     Running tests/cpu_emitter_types.rs (target/debug/deps/cpu_emitter_types-4bd96dce06989b55)
+
+running 3 tests
+test field_arithmetic_wraps_in_a_debug_build_as_the_llvm_backend_does ... ok
+test emit_cpu_computes_what_the_llvm_backend_computes ... ok
+test every_case_runs_on_the_llvm_backend_as_stated ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+     Running tests/cpu_gemm_end_to_end.rs (target/debug/deps/cpu_gemm_end_to_end-eae08492acfb34f7)
+
+running 1 test
+test emitted_cpu_gemm_matches_a_reference_on_ragged_shapes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/cpu_gemm_exact_accumulation.rs (target/debug/deps/cpu_gemm_exact_accumulation-101d31ad47e7da89)
+
+running 4 tests
+test an_unlicensed_matmul_says_why_the_fast_path_was_skipped ... ok
+test a_licensed_matmul_reports_the_licence_and_its_terms ... ok
+test a_zero_drift_matmul_is_not_lowered_to_the_f32_kernel ... ok
+test a_plain_matmul_still_gets_the_f32_kernel ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/cpu_gemm_exact_threaded.rs (target/debug/deps/cpu_gemm_exact_threaded-dff974c9623f2472)
+
+running 1 test
+test the_exact_gemm_is_bit_identical_across_threads_and_intervals ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/cpu_gemm_leading_dimensions.rs (target/debug/deps/cpu_gemm_leading_dimensions-df80835853731e63)
+
+running 2 tests
+test submatrix_operands_are_correct_threaded ... ok
+test submatrix_operands_are_correct_single_threaded ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+
+     Running tests/cpu_gemm_threaded.rs (target/debug/deps/cpu_gemm_threaded-ea7dc17cfdbd5df7)
+
+running 1 test
+test threaded_cpu_gemm_is_correct_and_terminates ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.69s
+
+     Running tests/cpu_gemm_vnni_micro.rs (target/debug/deps/cpu_gemm_vnni_micro-b50b73b75ae708da)
+
+running 4 tests
+test the_emitter_and_the_licence_agree_on_legal_intervals ... ok
+test the_intrinsic_is_declared_in_a_form_every_llvm_accepts ... ok
+test the_hot_loop_does_not_spill_the_accumulators ... ok
+test the_exact_micro_kernel_is_exact_and_order_independent ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/cpu_jit.rs (target/debug/deps/cpu_jit-cfc799549855e784)
+
+running 12 tests
+test rejects_invalid_semantics_unsupported_host_lowering_and_unresolved_symbols ... ok
+test string_construction_cloning_mutation_equality_and_queries_execute ... ok
+test file_callbacks_write_read_and_preserve_content ... ok
+test user_defined_runtime_names_take_precedence_and_void_main_runs ... ok
+test vector_char_push_get_and_length_execute ... ok
+test float_arguments_and_returns_preserve_f32_and_f64_precision ... ok
+test local_array_copies_assignments_and_by_value_parameters_do_not_alias ... ok
+test numeric_string_helpers_preserve_values_above_32_bits ... ok
+test returned_structs_with_array_fields_retain_their_contents ... ok
+test recursion_nested_control_flow_and_main_alias_execute_at_o0_and_o3 ... ok
+test host_memory_references_use_byte_word_and_integer_pointee_widths ... ok
+test repeated_compilation_isolates_identical_symbols_and_releases_sessions ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/cpu_jit_adapter_optimization.rs (target/debug/deps/cpu_jit_adapter_optimization-a9a9970c31764313)
+
+running 4 tests
+test unavailable_runtime_still_fails_during_compilation_before_any_lookup_or_call ... ok
+test optimized_loop_adapter_calls_one_native_body_without_copying_control_flow ... ok
+test noinline_is_only_attached_to_adapter_call_sites ... ok
+test compact_and_original_adapters_preserve_scalar_float_pointer_and_void_calls ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/cpu_jit_calls.rs (target/debug/deps/cpu_jit_calls-66f5ce419c93dbb7)
+
+running 7 tests
+test tagged_values_reject_invalid_tags_and_noncanonical_bits ... ok
+test adapter_names_do_not_collide_with_user_functions ... ok
+test bounded_cache_keys_options_and_eviction_preserves_retained_code ... ok
+test aggregate_signatures_are_inspectable_and_direct_lookup_still_works ... ok
+test pointer_and_void_calls_check_arguments_before_memory_mutation ... ok
+test dynamic_calls_preserve_scalar_types_ieee_bits_and_mixed_abi_arguments ... ok
+test cache_distinguishes_all_lowering_and_profile_policy_options ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/cpu_jit_cli.rs (target/debug/deps/cpu_jit_cli-9fbf9a38899ed440)
+
+running 4 tests
+test cli_frontend_failure_is_a_failure ... ok
+test cli_accepts_void_main_and_target_alias ... ok
+test cli_refuses_wrong_entry_abi_and_conflicting_flags ... ok
+test cli_runs_native_main_with_full_width_printing ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/cpu_jit_codegen.rs (target/debug/deps/cpu_jit_codegen-a2d4bf76b9bee494)
+
+running 2 tests
+test invalid_codegen_level_is_refused_before_llvm ... ok
+test codegen_levels_preserve_ir_profiles_and_full_results ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/cpu_jit_differential.rs (target/debug/deps/cpu_jit_differential-1b76e4638b3b6ec4)
+
+running 1 test
+test seeded_valid_programs_match_full_results_with_and_without_optimizations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.09s
+
+     Running tests/cpu_jit_final_unroll.rs (target/debug/deps/cpu_jit_final_unroll-67416b2442bc6439)
+
+running 3 tests
+test final_unrolling_false_reaches_ordinary_and_profile_use_pipelines ... ok
+test final_unrolling_flag_preserves_native_loop_and_work_snapshot_concurrency ... ok
+test final_unrolling_policy_preserves_independent_full_results_and_training_identity ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+
+     Running tests/cpu_jit_helper_effects.rs (target/debug/deps/cpu_jit_helper_effects-fc33a05b8a433428)
+
+running 7 tests
+test ast_only_load_source_collision_cannot_authorize_scalar_helper_effects ... ok
+test malformed_override_arguments_and_emitted_name_collisions_cannot_gain_runtime_protection ... ok
+test special_intrinsic_store_names_cannot_authorize_scalar_helper_effects ... ok
+test source_conversion_overrides_remain_source_calls_with_proved_scalar_effects ... ok
+test impure_pointer_runtime_annotation_and_recursive_calls_keep_ownership_barriers ... ok
+test proved_helpers_preserve_unseen_profiled_freeing_paths_and_option_identity ... ok
+test direct_transitive_and_scoped_scalar_helpers_keep_runtime_paths_with_independent_flags ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.81s
+
+     Running tests/cpu_jit_loader.rs (target/debug/deps/cpu_jit_loader-687d3bf9d5fedf4f)
+
+running 3 tests
+test explicit_override_is_strict_even_when_real_llvm_is_installed ... ok
+test failed_discovery_reports_each_candidate_and_its_reason ... ok
+test candidate_discovery_falls_back_after_incomplete_and_old_libraries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/cpu_jit_outer_unroll.rs (target/debug/deps/cpu_jit_outer_unroll-8f92394819d23899)
+
+running 5 tests
+test outer_policy_metadata_preserves_inner_tuning_and_changes_known_o3_nested_recurrence ... ok
+test global_disable_takes_precedence_and_single_loops_keep_identical_final_ir ... ok
+test outer_policy_preserves_native_nested_concurrency_and_owned_exact_snapshots ... ok
+test outer_policy_preserves_ieee_operations_inside_eligible_nested_loops ... ok
+test outer_unrolling_policy_preserves_full_contents_ieee_and_exact_training_profiles ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.35s
+
+     Running tests/cpu_jit_profile.rs (target/debug/deps/cpu_jit_profile-476f1be2ea096422)
+
+running 8 tests
+test unobserved_short_circuit_memory_paths_remain_guarded_and_callable ... ok
+test stale_profiles_and_different_lowering_options_are_rejected ... ok
+test counters_record_actual_taken_edges_and_snapshots_are_independent ... ok
+test loop_control_policy_keeps_counts_and_profiles_nested_work_and_breaks ... ok
+test concurrent_native_calls_record_each_observation_atomically ... ok
+test branchless_programs_and_cache_rotation_settings_are_handled ... ok
+test profile_guided_recurrence_keeps_ieee_results_and_conditional_work ... ok
+test measured_profiles_recompile_without_counters_and_preserve_unseen_inputs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/cpu_jit_profile_edges.rs (target/debug/deps/cpu_jit_profile_edges-a036814ceee8693a)
+
+running 4 tests
+test edge_counters_preserve_atomic_native_concurrency_and_owned_snapshots ... ok
+test loop_edge_counters_observe_native_loop_and_work_concurrency_exactly ... ok
+test edge_counters_preserve_full_results_exact_profiles_and_final_ir ... ok
+test loop_edge_counters_preserve_independent_full_results_and_all_profiles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.80s
+
+     Running tests/cpu_jit_runtime_optimizations.rs (target/debug/deps/cpu_jit_runtime_optimizations-e7a29c84d47dc8d4)
+
+running 13 tests
+test aot_emitter_keeps_runtime_optimization_disabled ... ok
+test statement_bearing_indices_are_refused_before_any_header_fast_path ... ok
+test mutation_overrides_and_handle_aliases_keep_source_calls ... ok
+test user_defined_runtime_aliases_override_queries_and_constructors ... ok
+test append_ir_has_capacity_guards_and_overlap_safe_constant_copies_with_callback_fallbacks ... ok
+test external_handles_and_reference_slots_retain_registry_resolution ... ok
+test copy_ir_requires_both_flags_exact_scalar_extent_and_two_proven_string_handles ... ok
+test closed_local_reads_match_expected_values_with_growth_bounds_and_freed_slots ... ok
+test only_proven_closed_local_queries_are_compiler_visible ... ok
+test equality_normalization_preserves_typed_slots_direct_handles_binary_bytes_and_short_c_text ... ok
+test bulk_source_overrides_and_external_handle_forms_preserve_callbacks ... ok
+test guarded_appends_match_capacity_boundary_values_with_each_flag_independent ... ok
+test exact_width_dynamic_copies_and_bulk_appends_match_every_byte_at_o0_and_o3 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.31s
+
+     Running tests/cpu_jit_timings.rs (target/debug/deps/cpu_jit_timings-f81c7a5708fda7cd)
+
+running 2 tests
+test cache_hits_retain_original_compilation_measurements ... ok
+test source_and_ast_timings_partition_each_compilation_mode ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/cpu_jit_training_tier.rs (target/debug/deps/cpu_jit_training_tier-6d722f5128c54227)
+
+running 2 tests
+test invalid_training_tier_is_rejected_in_every_compilation_mode ... ok
+test instrumented_tiers_preserve_exact_profiles_and_final_o3_full_results ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+     Running tests/cpu_jit_verification.rs (target/debug/deps/cpu_jit_verification-ffada37772176f60)
+
+running 1 test
+test both_verification_policies_preserve_profiles_ir_and_full_results ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/cuda_driver_abi_versions.rs (target/debug/deps/cuda_driver_abi_versions-e612c5a9990b0155)
+
+running 2 tests
+test each_binding_still_uses_the_versioned_form ... ok
+test the_two_driver_bindings_agree_on_which_symbols_are_abi_versioned ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/debug_info.rs (target/debug/deps/debug_info-6a4d4dfaecd3b79b)
+
+running 32 tests
+test without_g_the_module_carries_no_debug_information ... ok
+test a_for_loop_increment_carries_the_for_line_in_the_module ... ok
+test the_debug_information_says_when_it_is_optimised ... ok
+test an_optimisation_level_is_refused_where_it_would_do_nothing ... ok
+test with_g_every_function_and_variable_is_described ... ok
+test every_backend_without_debug_information_refuses_g_by_name ... ok
+test the_embedded_extension_is_the_compilers_file ... ok
+test the_line_table_names_the_y_source_and_its_lines ... ok
+test string_new_holds_the_text_it_was_given ... ok
+test a_backtrace_shows_the_y_frames ... ok
+test a_runtime_frame_above_y_code_is_kept ... ok
+test a_g_build_behaves_like_a_plain_build ... ok
+test stepping_into_a_call_finds_its_arguments_already_stored ... ok
+test a_variable_is_visible_exactly_where_its_scope_is ... ok
+test a_data_enum_prints_its_variant_and_fields ... ok
+test debug_starts_gdb_on_the_first_line_of_main ... ok
+test next_from_a_functions_last_line_returns_to_the_caller ... ok
+test an_attributed_statement_is_on_its_keywords_line ... ok
+test a_for_loop_increment_belongs_to_the_for_line ... ok
+test an_unreachable_binding_is_not_described ... ok
+test gdb_prints_y_values_with_y_types ... ok
+test outside_the_safe_path_gdb_shows_the_raw_view ... ok
+test next_visits_each_statement_of_a_loop_once_per_iteration ... ok
+test a_function_breakpoint_stops_after_the_parameters_are_stored ... ok
+test an_imported_function_is_reported_in_its_own_file ... ok
+test y_values_print_as_y ... ok
+test a_zero_drift_accumulator_is_shown_as_its_raw_representation ... ok
+test an_optimised_build_never_shows_a_wrong_value ... ok
+test an_inlined_function_is_still_a_frame ... ok
+test an_optimised_g_build_behaves_like_a_plain_one ... ok
+test every_corpus_program_the_backend_accepts_still_verifies_with_g ... ok
+test every_corpus_program_that_builds_at_o2_builds_with_g ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.49s
+
+     Running tests/directives_are_consumed_or_refused.rs (target/debug/deps/directives_are_consumed_or_refused-de77c835d629efda)
+
+running 8 tests
+test the_refusal_reaches_nested_functions ... ok
+test ghost_on_a_function_is_refused_and_the_other_forms_still_work ... ok
+test hdl_emit_is_refused_by_every_backend ... ok
+test only_sealed_or_ignored_copies_are_exempt ... ok
+test tile_is_refused_on_a_loop_and_a_fn_and_kept_on_a_kernel ... ok
+test a_ghost_block_is_emitted_not_stripped ... ok
+test every_funcdecl_attribute_has_a_consumer ... ok
+test no_gated_document_has_a_second_copy ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/divergence_annotation.rs (target/debug/deps/divergence_annotation-3d088dc97e78cae1)
+
+running 2 tests
+test a_branch_the_lanes_can_disagree_on_is_refused ... ok
+test a_branch_every_lane_takes_alike_is_accepted ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/duplicate_definitions.rs (target/debug/deps/duplicate_definitions-dd3b7712342c4653)
+
+running 2 tests
+test distinct_owners_may_share_a_method_name ... ok
+test every_kind_of_repeated_definition_is_refused_on_every_backend ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/emit_cpu_claims_no_simd.rs (target/debug/deps/emit_cpu_claims_no_simd-93ba1e82c854cbcb)
+
+running 4 tests
+test the_documentation_does_not_advertise_simd_it_cannot_emit ... ok
+test an_ordinary_program_still_emits_a_blob_containing_its_code ... ok
+test the_backend_does_not_advertise_simd_it_cannot_emit ... ok
+test no_emitted_blob_contains_simd ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.88s
+
+     Running tests/emitted_attribute_groups.rs (target/debug/deps/emitted_attribute_groups-54305fd999428ed8)
+
+running 6 tests
+test no_function_names_the_same_group_twice ... ok
+test the_vnni_group_still_carries_what_vpdpwssd_needs ... ok
+test no_attribute_group_is_defined_twice ... ok
+test every_group_a_function_names_is_defined ... ok
+test the_host_target_cpu_is_what_llvm_actually_reads ... ok
+test on_a_host_without_avx512_only_the_vnni_kernels_use_it ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests/empty_proofs.rs (target/debug/deps/empty_proofs-80f675f268ccb37b)
+
+running 11 tests
+test an_undecided_question_is_said ... ok
+test a_range_no_value_lies_in_is_refused ... ok
+test a_proof_about_a_vector_is_decided ... ok
+test an_empty_proof_names_the_facts_that_clash ... ok
+test explain_proofs_names_the_facts_each_proof_used ... ok
+test a_for_over_an_empty_range_has_an_empty_proof ... ok
+test a_tile_index_from_a_range_no_value_lies_in_is_empty ... ok
+test an_invariant_true_by_itself_is_said_to_state_nothing ... ok
+test a_report_lists_its_facts_in_one_order ... ok
+test verify_reports_an_empty_proof ... ok
+test an_index_from_a_range_no_value_lies_in_keeps_its_check ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests/error_bound.rs (target/debug/deps/error_bound-38e3cf36a3017786)
+
+running 15 tests
+test gpu_trap_child ... ignored
+test backends_without_error_bounds_refuse_them_by_name ... ok
+test the_oracle_fails_results_above_the_bound_and_passes_the_rounded_one ... ok
+test arguments_outside_the_bounds_and_a_wrong_mxcsr_stop_the_program ... ok
+test code_that_differs_from_the_model_is_refused ... ok
+test the_gappa_script_carries_a_literals_rounding ... ok
+test an_argument_outside_the_bounds_traps_on_the_gpu ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test unprovable_bounds_are_refused_next_to_provable_twins ... ok
+test prove_options_set_the_limits_of_an_error_bound ... ok
+test every_function_is_within_its_bound_on_the_gpu ... ok
+test every_function_is_within_its_bound_under_the_jit ... ok
+test every_function_is_within_its_bound_natively ... ok
+test the_least_bound_y_proves_is_one_gappa_proves ... ok
+test gappa_checks_every_proved_bound_and_rejects_broken_twins has been running for over 60 seconds
+test gappa_checks_every_proved_bound_and_rejects_broken_twins ... ok
+
+test result: ok. 14 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 64.52s
+
+     Running tests/exact_attention_bounds.rs (target/debug/deps/exact_attention_bounds-b82e0eedad06fe61)
+
+running 7 tests
+test the_temperature_multiplier_carries_two_to_the_thirty_two ... ok
+test the_emitted_kernel_multiplies_by_a_runtime_temperature ... ok
+test the_sequence_bound_is_the_accumulator_width ... ok
+test shapes_outside_the_exactness_argument_are_refused ... ok
+test the_shape_reaches_the_generated_kernel ... ok
+test the_shapes_a_model_uses_still_generate ... ok
+test the_saturate_is_what_stops_a_far_key_wrapping_into_a_large_weight ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/exact_attention_schedule.rs (target/debug/deps/exact_attention_schedule-e35c14d622f75cda)
+
+running 9 tests
+test the_generator_is_a_function_of_the_schedule_not_of_the_committed_file ... ok
+test the_dependency_walk_handles_a_redefined_register ... ok
+test the_committed_attention_schedule_is_what_the_emitter_generates ... ok
+test the_proof_and_the_compiler_agree_on_the_accumulator_bound ... ok
+test the_emitted_kernels_contain_the_rendered_schedule ... ok
+test every_reducing_entry_was_actually_examined ... ok
+test the_worker_index_and_the_worker_count_use_paired_registers ... ok
+test the_sequence_marker_is_doing_work ... ok
+test the_stride_is_the_worker_count ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exact_gemm_allocation_failure.rs (target/debug/deps/exact_gemm_allocation_failure-cd24c7611d873104)
+
+running 2 tests
+test every_allocation_failure_exits_with_a_diagnosis_rather_than_a_null_dereference ... ok
+test the_wrapper_is_live_and_the_kernel_is_correct_without_an_injected_failure ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/exact_gemm_certificate.rs (target/debug/deps/exact_gemm_certificate-365be392ce5afe3f)
+
+running 8 tests
+test the_naive_reading_of_the_same_source_emits_no_certificate ... ok
+test a_nest_left_on_the_scalar_path_emits_no_certificate ... ok
+test the_certificate_states_the_source_s_own_bound ... ok
+test the_certificate_can_be_suppressed ... ok
+test a_fractional_bound_is_certified_at_the_integer_above_it ... ok
+test a_source_name_that_is_not_a_coq_identifier_is_sanitised has been running for over 60 seconds
+test a_substituted_exact_gemm_emits_a_certificate_that_coqc_accepts has been running for over 60 seconds
+test the_certificate_refuses_exactly_the_bounds_the_compiler_refuses has been running for over 60 seconds
+test the_certificate_refuses_exactly_the_bounds_the_compiler_refuses ... ok
+test a_source_name_that_is_not_a_coq_identifier_is_sanitised ... ok
+test a_substituted_exact_gemm_emits_a_certificate_that_coqc_accepts ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 403.18s
+
+     Running tests/exact_gemm_chain_model.rs (target/debug/deps/exact_gemm_chain_model-6ef4eb799a335e60)
+
+running 2 tests
+test the_licence_boundary_is_one_unit_wide_through_the_whole_chain ... ok
+test the_kernel_computes_the_source_dot_product ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/exact_gemm_ksplit_model.rs (target/debug/deps/exact_gemm_ksplit_model-a723da15aa514255)
+
+running 5 tests
+test the_model_and_the_emitter_agree_on_their_constants ... ok
+test the_dropped_remainder_mutation_does_not_tile ... ok
+test summing_the_band_partials_equals_the_naive_sum ... ok
+test the_thread_count_floors_at_one_and_never_hands_out_a_sliver ... ok
+test the_bands_tile_at_every_thread_count ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/exact_gemm_licence_obligations.rs (target/debug/deps/exact_gemm_licence_obligations-0b89572fa9e62fd1)
+
+running 7 tests
+test a_magnitude_below_one_is_not_representable_and_is_refused ... ok
+test the_boundary_is_where_the_arithmetic_says_it_is ... ok
+test an_over_wide_operand_is_diagnosed_as_a_width_problem_not_an_overflow_one ... ok
+test the_int64_accumulator_has_a_stated_k_ceiling ... ok
+test the_magnitude_rule_lives_in_exactly_one_place_and_gives_a_reason ... ok
+test zero_and_one_are_still_licensed ... ok
+test the_licence_is_exactly_the_overflow_obligation_over_the_whole_int16_domain ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/exact_gemm_micro_model.rs (target/debug/deps/exact_gemm_micro_model-5e8d3fbfb9a5dd39)
+
+running 6 tests
+test the_default_interval_boundary_is_one_unit_wide ... ok
+test the_lane_round_trip_is_the_identity ... ok
+test the_licence_is_the_bound_the_proof_assumes ... ok
+test the_emitter_uses_the_interval_it_is_given ... ok
+test the_flush_chunks_tile_the_k_pair_range ... ok
+test exceeding_the_bound_by_one_really_does_go_wrong ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/exact_gemm_msplit.rs (target/debug/deps/exact_gemm_msplit-ec0af67a0d7b6381)
+
+running 5 tests
+test a_short_m_still_takes_the_contraction_axis ... ok
+test the_row_bands_write_the_callers_c_at_the_callers_stride ... ok
+test the_m_path_allocates_no_private_c_and_reduces_nothing ... ok
+test the_emitted_dispatch_is_the_axis_the_model_predicts ... ok
+test the_two_axes_give_the_same_bits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests/exact_gemm_packing_model.rs (target/debug/deps/exact_gemm_packing_model-527b942d3e1432a0)
+
+running 5 tests
+test the_a_panel_slots_are_a_bijection ... ok
+test the_b_lane_layout_is_exactly_the_plain_interleave ... ok
+test the_b_panel_slots_are_a_bijection ... ok
+test the_model_and_the_packers_agree_on_their_layout ... ok
+test the_packers_exclude_everything_outside_the_live_tile ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/exact_gemm_packing_schedule.rs (target/debug/deps/exact_gemm_packing_schedule-c95405aee68a388f)
+
+running 2 tests
+test the_schedule_sweep_is_not_vacuous ... ok
+test the_driver_packs_a_once_and_b_once_per_column_panel ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/exact_gemm_panel_model.rs (target/debug/deps/exact_gemm_panel_model-bcb0ac1a94b0e7c4)
+
+running 3 tests
+test the_decode_inverts_the_write_map_over_the_whole_panel ... ok
+test every_panel_slot_is_what_the_model_says ... ok
+test the_next_group_is_not_padding ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/exact_gemm_register_tile_model.rs (target/debug/deps/exact_gemm_register_tile_model-7cd026b7a6962e4a)
+
+running 3 tests
+test the_accumulator_lanes_tile_the_columns_exactly_once ... ok
+test the_slots_the_tile_reads_are_the_slots_the_packers_write ... ok
+test every_accumulator_lane_gets_its_own_column ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/exact_gemm_requires_its_hardware.rs (target/debug/deps/exact_gemm_requires_its_hardware-28e0a229a4f7d122)
+
+running 6 tests
+test the_override_cannot_claim_hardware_the_machine_lacks ... ok
+test the_predicate_agrees_with_the_machine ... ok
+test the_licence_does_not_consult_the_host ... ok
+test without_the_hardware_no_vpdpwssd_is_emitted ... ok
+test the_fast_path_is_still_taken_on_hardware_that_has_it ... ok
+test the_refusal_does_not_change_the_answer ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests/exact_gemm_schedule_proof.rs (target/debug/deps/exact_gemm_schedule_proof-7b648c4125e6be3a)
+
+running 10 tests
+test the_committed_schedule_proof_is_what_cpu_gemm_generates ... ok
+test the_shipped_schedule_is_the_rust_constants ... ok
+test the_generated_index_maps_agree_with_the_rust_ones ... ok
+test the_generator_is_a_function_of_the_schedule_not_of_the_committed_file ... ok
+test the_driver_opens_the_loop_it_was_described_with ... ok
+test the_driver_nests_its_loops_the_way_it_claims_to ... ok
+test the_raw_emitted_sites_use_the_shared_schedule_expressions ... ok
+test the_emitted_arithmetic_is_the_arithmetic_the_proof_describes ... ok
+test the_fold_back_loops_are_bounded_by_the_tile_width_the_proof_describes ... ok
+test the_f32_kernel_emits_the_band_arithmetic_the_proof_describes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/exact_gemm_signed_dimensions.rs (target/debug/deps/exact_gemm_signed_dimensions-bb43380cf76ae36c)
+
+running 1 test
+test exact_native_helpers_preserve_signed_empty_ranges ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/exact_gemm_spawn_failure.rs (target/debug/deps/exact_gemm_spawn_failure-3e740ffb48bd4fb1)
+
+running 3 tests
+test the_wrappers_are_live_and_the_kernel_spawns_without_them ... ok
+test a_worker_whose_thread_id_is_zero_is_still_joined ... ok
+test a_failed_spawn_runs_its_band_inline_and_the_answer_does_not_move ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running tests/exact_gemm_thread_invariance.rs (target/debug/deps/exact_gemm_thread_invariance-8e433969abc42489)
+
+running 2 tests
+test the_exact_gemm_gives_the_same_bits_at_every_thread_count ... ok
+test the_min_band_floor_is_what_the_model_says ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/exact_gemm_thread_sanitizer.rs (target/debug/deps/exact_gemm_thread_sanitizer-1da57e729a085d9a)
+
+running 5 tests
+test the_memoised_thread_count_is_accessed_atomically ... ok
+test the_attribute_rewrite_is_what_instruments_the_kernel ... ok
+test concurrent_callers_do_not_race_on_the_memoised_thread_count ... ok
+test the_threaded_kernel_is_race_free_at_every_thread_count ... ok
+test the_sanitizer_reports_a_race_when_there_is_one ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+     Running tests/exact_gemm_threading_layout.rs (target/debug/deps/exact_gemm_threading_layout-81e1d6084875b39e)
+
+running 7 tests
+test the_join_loop_reads_the_started_flag_and_not_the_thread_id ... ok
+test the_job_record_is_exactly_the_slots_the_writer_uses ... ok
+test the_parser_actually_found_the_record ... ok
+test the_worker_is_handed_the_compact_stride_for_its_private_buffer ... ok
+test the_reduction_frees_pointers_the_spawn_loop_stored ... ok
+test every_zeroed_buffer_is_zeroed_for_its_whole_allocation ... ok
+test the_worker_reads_the_record_the_spawn_loop_wrote ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exact_gemm_tile_enumeration.rs (target/debug/deps/exact_gemm_tile_enumeration-223201ac5e4c8944)
+
+running 2 tests
+test the_enumeration_sweep_is_not_vacuous ... ok
+test the_driver_enumerates_the_tiles_the_model_names ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/exact_gemm_tiling_model.rs (target/debug/deps/exact_gemm_tiling_model-c4222ee59cf1d927)
+
+running 5 tests
+test every_position_is_named_exactly_once ... ok
+test the_unclamped_tail_would_write_past_the_end ... ok
+test the_model_and_the_driver_agree_on_the_tile_shape ... ok
+test the_output_tiles_cover_the_axis_exactly ... ok
+test the_kernel_writes_only_the_live_rectangle ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/exact_pv_artifact_binding.rs (target/debug/deps/exact_pv_artifact_binding-290e757a36fb75d9)
+
+running 3 tests
+test freshly_emitted_ptx_matches_the_complete_proved_subject ... ok
+test exact_pv_checked_launch_enforces_the_tensor_and_hardware_contract ... ok
+test verified_exact_pv_loads_only_the_validated_cubin ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.40s
+
+     Running tests/exact_pv_certificate.rs (target/debug/deps/exact_pv_certificate-98a730bcd0da8590)
+
+running 5 tests
+test the_launchers_pin_is_the_hash_of_the_proved_text ... ok
+test a_kernel_that_is_not_the_proved_one_gets_no_certificate_and_a_reason ... ok
+test a_compile_of_the_proved_kernel_writes_a_certificate_the_checker_accepts ... ok
+test the_checker_refuses_a_certificate_that_does_not_fit_and_forged_ones ... ok
+test broken_kernels_and_dropped_conditions_are_not_proved ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.50s
+
+     Running tests/exact_pv_launch_contract.rs (target/debug/deps/exact_pv_launch_contract-192eba02e2ec4f82)
+
+running 3 tests
+test every_checked_launch_coordinate_has_exactly_its_source_indices ... ok
+test index_lengths_and_full_operand_domain_accumulator_bound_are_exact ... ok
+test signed_empty_ranges_are_refused_without_claiming_the_positive_t_theorem ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exact_pv_proof.rs (target/debug/deps/exact_pv_proof-b40b4e8b7b5a0210)
+
+running 9 tests
+test the_attention_kernel_is_proved_and_not_validated ... ok
+test the_proof_and_the_validator_cover_the_same_kernel ... ok
+test the_tval_doc_credits_no_kernel_with_a_proof_it_does_not_have ... ok
+test the_tval_doc_states_the_right_number_of_proofs_for_a_kernel ... ok
+test the_emitted_accumulator_is_the_wrapping_int64_the_proof_models ... ok
+test the_emitted_indices_are_thirty_two_bit_and_the_bound_is_unsigned ... ok
+test the_emitted_loads_are_the_operand_domains_the_proof_states ... ok
+test device::the_index_ceiling_is_one_iteration_wide_on_the_device ... ok
+test device::the_accumulator_ceiling_is_one_iteration_wide_on_the_device ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.68s
+
+     Running tests/f16_split_k_rule.rs (target/debug/deps/f16_split_k_rule-33cf8724d46e27e6)
+
+running 8 tests
+test a_measured_choice_reads_back_and_anything_else_is_refused ... ok
+test every_split_tile_tiles_and_fits_its_block_sums ... ok
+test each_bound_of_the_rule_on_both_sides ... ok
+test the_split_counts_and_the_shape_check ... ok
+test the_measured_choice_tries_unsplit_and_every_split_down_to_its_depth ... ok
+test the_rule_splits_where_the_unsplit_grid_leaves_sms_without_a_cta ... ok
+test every_choice_over_a_grid_of_shapes_keeps_the_rules_bounds ... ok
+test the_rule_leaves_full_grids_short_splits_dram_bound_and_decode_gemms_unsplit ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/f32_band_split_model.rs (target/debug/deps/f32_band_split_model-8eddd4f3d9e09aa7)
+
+running 4 tests
+test the_two_splits_are_different_partitions ... ok
+test the_last_band_clamps_are_redundant ... ok
+test the_granule_bands_tile_and_snap_to_the_granularity ... ok
+test the_proportional_bands_tile ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+
+     Running tests/f32_simt_gemm.rs (target/debug/deps/f32_simt_gemm-b468c1682f2da59b)
+
+running 18 tests
+test child_sanitized_streamk_runs ... ok
+test child_sanitized_runs ... ok
+test child_launch_with_a_given_block ... ok
+test child_streamk_launch_on_a_given_grid ... ok
+test what_cannot_be_addressed_is_refused_and_so_is_the_host_backend ... ok
+test odd_n_stores_c_in_aligned_pieces_on_the_256_column_tiles ... ok
+test the_workspace_form_splits_k_where_the_model_says_and_is_otherwise_the_same_kernel ... ok
+test on_turing_the_tile_is_the_one_that_fills_a_wave ... ok
+test a_ragged_k_keeps_the_sign_of_a_zero_sum ... ok
+test a_streamk_grid_of_2_to_the_32_ctas_traps ... ok
+test a_launch_with_the_wrong_block_traps ... ok
+test below_sm_80_the_gemm_uses_plain_loads_fits_the_block_and_assembles ... ok
+test the_tile_follows_the_shape_and_each_kernel_assembles_without_spills ... ok
+test the_workspace_form_is_the_in_order_fma_chain_on_every_grid ... ok
+test built_for_sm_75_the_workspace_form_is_the_in_order_fma_chain ... ok
+test built_for_sm_75_each_element_is_the_same_fma_chain has been running for over 60 seconds
+test compute_sanitizer_finds_no_invalid_access_and_no_race has been running for over 60 seconds
+test each_element_is_the_in_order_fma_chain_on_every_grid has been running for over 60 seconds
+test built_for_sm_75_each_element_is_the_same_fma_chain ... ok
+test each_element_is_the_in_order_fma_chain_on_every_grid ... ok
+test compute_sanitizer_finds_no_invalid_access_and_no_race ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 173.27s
+
+     Running tests/field_attributes_are_lowered_or_refused.rs (target/debug/deps/field_attributes_are_lowered_or_refused-2f45ec2fc4b786d0)
+
+running 4 tests
+test the_llvm_backend_still_lowers_atomic_and_uncached_fields ... ok
+test the_hand_padded_fixtures_still_compile ... ok
+test emit_cpu_refuses_a_field_attribute_it_would_drop ... ok
+test align_is_refused_on_every_backend ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fma_contraction.rs (target/debug/deps/fma_contraction-837e1617ceb2f15f)
+
+running 12 tests
+test the_committed_artifacts_say_what_the_hardware_does ... ok
+test the_rope_rotation_states_its_subtract_on_the_addend ... ok
+test forbidding_the_fusion_changes_nothing_where_it_is_all_stated ... ok
+test an_integer_multiply_feeding_a_subtract_stays_exactly_where_it_was ... ok
+test an_integer_multiply_feeding_an_add_stays_exactly_where_it_was ... ok
+test a_float_multiply_feeding_an_add_is_emitted_as_one_fma ... ok
+test a_float_multiply_feeding_a_subtract_is_fused_with_the_sign_on_the_right_operand ... ok
+test a_subtract_from_a_float_multiply_negates_a_multiplicand_instead ... ok
+test an_integer_subtract_from_a_multiply_keeps_its_operand_order ... ok
+test stating_the_fusion_is_free_and_forbidding_it_is_not ... ok
+test no_operator_other_than_add_and_subtract_reaches_the_fusion ... ok
+test the_hand_written_kernels_state_their_fusions ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.96s
+
+     Running tests/for_header_semantics.rs (target/debug/deps/for_header_semantics-e1b3b4e5bba5dd47)
+
+running 5 tests
+test the_jit_reads_the_header_once ... ok
+test a_zero_step_is_refused_everywhere ... ok
+test emit_cpu_reads_the_header_once_and_compares_in_32_bits ... ok
+test the_llvm_backend_reads_the_header_once ... ok
+test a_register_step_on_the_device ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/for_loop_ranges.rs (target/debug/deps/for_loop_ranges-e64b63cff66af388)
+
+running 5 tests
+test an_unproved_loop_lends_no_range ... ok
+test an_end_bound_is_read_as_the_loop_reads_it ... ok
+test a_bound_is_read_as_the_loop_reads_it ... ok
+test a_step_that_wraps_keeps_the_check ... ok
+test a_negative_step_in_unsafe_code_keeps_the_check ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running tests/frontend_semantics.rs (target/debug/deps/frontend_semantics-588a3530d47beb95)
+
+running 4 tests
+test calls_validate_arity_argument_types_and_return_types ... ok
+test operators_have_types_and_boolean_conditions_are_required ... ok
+test undeclared_names_are_not_unknown_typed_values ... ok
+test valid_forward_calls_polymorphic_literals_and_struct_fields_work ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gemm_compute_schedule_gpu.rs (target/debug/deps/gemm_compute_schedule_gpu-d908f2733c62ba1e)
+
+running 2 tests
+test fused_swiglu_pipelined_shared_compute_matches_full_cpu_reference ... ignored, requires an sm_80+ CUDA GPU; run serially without concurrent GPU work
+test fused_swiglu_synchronous_shared_compute_matches_full_cpu_reference ... ignored, requires an sm_80+ CUDA GPU; run serially without concurrent GPU work
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gemm_substitution_differential.rs (target/debug/deps/gemm_substitution_differential-3c0458ab361ad3e0)
+
+running 4 tests
+test an_f32_zero_drift_nest_falls_back_to_scalar_exact_lowering ... ok
+test a_truncating_product_is_refused_rather_than_widened_by_the_kernel ... ok
+test the_exact_kernel_is_bit_identical_to_the_naive_nest ... ok
+test the_packed_kernel_computes_what_the_naive_nest_computes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/gemm_tile_borrow.rs (target/debug/deps/gemm_tile_borrow-d4596015c5277744)
+
+running 1 test
+test a_measured_tile_is_not_lent_across_m_32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/gemm_tile_partition.rs (target/debug/deps/gemm_tile_partition-2394e221095b9efe)
+
+running 6 tests
+test the_proof_states_the_tile_that_was_actually_compiled ... ok
+test every_builtin_candidate_tiles ... ok
+test each_emitter_passes_its_own_fragment_shape ... ok
+test a_tile_that_does_not_tile_is_refused ... ok
+test a_legal_tile_still_compiles ... ok
+test a_corrupted_autotune_cache_line_is_refused ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/generated_files_are_ignored.rs (target/debug/deps/generated_files_are_ignored-42df755eef5374e1)
+
+running 2 tests
+test no_tracked_file_is_ignored ... ok
+test every_generated_path_is_ignored ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/golay_searches.rs (target/debug/deps/golay_searches-c5ea22cefc67972f)
+
+running 4 tests
+test the_gpu_gives_the_same_bits ... ok
+test a_changed_test_in_a_search_gets_counts_wrong ... ok
+test the_three_searches_rebuild_the_known_counts_with_the_same_bits ... ok
+test the_python_references_compute_the_same_sums ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.00s
+
+     Running tests/gpu_attention_cost.rs (target/debug/deps/gpu_attention_cost-850aea6ef46e4ed0)
+
+running 2 tests
+test the_f32_baseline_being_timed_really_does_move_with_the_split_count ... ignored, requires a CUDA device
+test what_exactness_costs_in_the_decode_accumulation ... ignored, benchmark; requires a CUDA device
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gpu_attention_invariance.rs (target/debug/deps/gpu_attention_invariance-0bd3c2be2c575a7b)
+
+running 7 tests
+test the_two_level_reduction_is_ordered_by_real_barriers ... ok
+test the_attention_kernels_contain_no_floating_point ... ok
+test the_online_softmax_in_f32_is_not_partition_invariant ... ok
+test the_scores_kernel_is_launch_invariant_too ... ok
+test the_accumulating_entries_undo_the_bias ... ok
+test a_zeroed_max_buffer_is_the_identity ... ok
+test attention_is_bit_identical_across_every_launch_geometry ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/gpu_batch_invariance.rs (target/debug/deps/gpu_batch_invariance-979cc904a7008951)
+
+running 2 tests
+test the_same_split_structure_in_f32_is_not_reproducible ... ok
+test the_int8_gemm_is_bit_identical_across_every_split_k_geometry ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/gpu_less_target.rs (target/debug/deps/gpu_less_target-af09ae9cfe69bbf3)
+
+running 6 tests
+test the_c_api_evaluates_require_and_refuses_a_target_that_names_nothing ... ok
+test no_consumer_derives_a_target_from_sm_version_itself ... ok
+test require_sm_is_refused_not_answered_on_a_gpu_less_profile ... ok
+test the_coprocessor_and_ptx_backends_decide_the_target_alike ... ok
+test a_real_architecture_is_honoured_and_not_called_assumed ... ok
+test a_profile_that_names_no_gpu_targets_the_floor_and_says_so ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.02s
+
+     Running tests/host_cache_directives.rs (target/debug/deps/host_cache_directives-110ebf35dd0da7f7)
+
+running 4 tests
+test a_policy_is_found_in_every_place_a_let_can_be_written ... ok
+test gpu_uncached_is_volatile_and_never_non_temporal ... ok
+test prefetch_stride_is_refused_on_every_backend ... ok
+test every_backend_honours_or_refuses_a_cache_policy ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/host_main_contract.rs (target/debug/deps/host_main_contract-3269bb1f3f5b0cc0)
+
+running 3 tests
+test a_main_with_parameters_is_refused_by_every_host_entry ... ok
+test a_main_returning_a_float_is_refused ... ok
+test an_integer_or_absent_result_is_the_exit_status ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/int8_gemm_every_launch.rs (target/debug/deps/int8_gemm_every_launch-c54de49343a17422)
+
+running 1 test
+test a_kernel_the_check_accepts_is_right_and_the_theorem_needs_its_conditions has been running for over 60 seconds
+test a_kernel_the_check_accepts_is_right_and_the_theorem_needs_its_conditions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 117.61s
+
+     Running tests/int8_gemm_exactness.rs (target/debug/deps/int8_gemm_exactness-9afb6e8549b7596c)
+
+running 7 tests
+test the_emitter_and_the_proof_agree_on_the_bound ... ok
+test an_ordinary_shape_is_still_emitted ... ok
+test the_zeroed_destination_precondition_is_stated_in_both_places ... ok
+test the_licence_boundary_is_one_k_step_wide ... ok
+test the_largest_admitted_k_is_exact_on_the_device ... ok
+test the_split_k_accumulation_is_exact_at_the_licensed_maximum ... ok
+test accumulating_across_launches_wraps_although_each_launch_is_licensed ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/int8_gemm_launch_contract.rs (target/debug/deps/int8_gemm_launch_contract-2621d91f11cb1e12)
+
+running 15 tests
+test child_int8_launch_with_a_given_geometry ... ok
+test child_sanitized_int8_runs ... ok
+test the_proof_states_the_epilogue_split_the_emitter_makes ... ok
+test the_plain_kernel_stores_only_when_k_is_not_split ... ok
+test the_emitted_kernel_traps_on_any_other_block ... ok
+test a_malformed_tile_override_is_refused ... ok
+test the_proof_states_the_schedule_the_emitter_makes ... ok
+test only_the_reducing_epilogue_reads_the_split_k_index ... ok
+test the_tile_is_chosen_from_the_shape_and_narrows_nothing ... ok
+test the_fused_epilogue_answers_the_same_at_every_split_k_geometry ... ok
+test a_grid_of_2_to_the_32_ctas_traps ... ok
+test the_declared_block_is_correct_and_any_other_traps ... ok
+test the_answer_does_not_depend_on_the_grid ... ok
+test every_tile_computes_the_same_matrix ... ok
+test compute_sanitizer_finds_no_invalid_access_and_no_race ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.90s
+
+     Running tests/integer_dot.rs (target/debug/deps/integer_dot-d8b9f332044c65c4)
+
+running 4 tests
+test wrong_operands_are_refused_by_name ... ok
+test every_dot_product_on_the_gpu_matches_the_ptx_definition ... ok
+test every_dot_product_through_llvm_matches_the_model ... ok
+test every_dot_product_through_emitted_rust_matches_the_model ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running tests/integer_literal_diagnostics.rs (target/debug/deps/integer_literal_diagnostics-c5644a076570df88)
+
+running 8 tests
+test representable_nonnegative_integers_are_preserved ... ok
+test malformed_float_is_refused_instead_of_becoming_zero ... ok
+test ordinary_decimal_floats_and_range_tokens_still_work ... ok
+test integer_overflow_preserves_its_spelling_and_is_refused ... ok
+test integer_errors_name_the_literal_and_supported_range_in_every_context ... ok
+test nonfinite_float_is_refused ... ok
+test signed_minimum_is_preserved_including_leading_zeroes ... ok
+test the_cli_refuses_a_u64_literal_it_cannot_lower_without_writing_ir ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/integer_stops_every_backend.rs (target/debug/deps/integer_stops_every_backend-2298e73b7d16d943)
+
+running 5 tests
+test ptx_refuses_a_narrow_kernel_parameter_by_name ... ok
+test emit_native_stops_like_the_llvm_backend ... ok
+test a_kernel_prints_text_as_the_host_does ... ok
+test print_int_checks_the_type_the_rule_gives ... ok
+test every_backend_prints_and_stops_as_the_rule_says ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.32s
+
+     Running tests/interval.rs (target/debug/deps/interval-0c8aee268ec2e35e)
+
+running 12 tests
+test backends_without_intervals_refuse_them_by_name ... ok
+test the_cpu_assembly_keeps_each_rounding ... ok
+test misuses_are_refused_by_name_next_to_the_accepted_form ... ok
+test the_oracle_fails_wrong_results_and_passes_exact_ones ... ok
+test a_flushing_or_rounding_mxcsr_stops_the_program ... ok
+test the_debugger_shows_intervals_and_tribools ... ok
+test loops_and_assignment_agree_between_the_jit_and_the_gpu ... ok
+test literals_are_rounded_outward_from_their_decimal ... ok
+test the_gpu_code_keeps_each_rounding ... ok
+test every_operation_matches_the_exact_oracle_under_the_jit ... ok
+test every_operation_matches_the_exact_oracle_on_the_gpu ... ok
+test every_operation_matches_the_exact_oracle_natively ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+
+     Running tests/interval_functions.rs (target/debug/deps/interval_functions-2555a05eeb3792e0)
+
+running 4 tests
+test every_misuse_is_refused_by_name_next_to_an_accepted_twin ... ok
+test a_programs_own_sin_and_series_are_its_own ... ok
+test series_holds_the_sum_or_is_nai_on_every_backend_with_the_same_bits ... ok
+test every_function_holds_the_true_range_on_every_backend_with_the_same_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.37s
+
+     Running tests/ir_grapher_dependency_coverage.rs (target/debug/deps/ir_grapher_dependency_coverage-8911c80dec8208fd)
+
+running 5 tests
+test a_compound_assign_graphs_exactly_like_its_desugaring ... ok
+test a_dropped_edge_costs_a_sync_barrier_and_a_precision_conversion ... ok
+test every_statement_that_can_carry_an_op_is_walked ... ok
+test the_control_is_not_vacuous ... ok
+test a_read_reaching_a_consumer_indirectly_is_still_a_dependency ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lean_bridge.rs (target/debug/deps/lean_bridge-438437bbda3f62f7)
+
+running 7 tests
+test the_option_and_the_names_it_refuses ... ok
+test a_long_proof_is_checked_in_parts has been running for over 60 seconds
+test a_weaker_or_different_statement_is_rejected has been running for over 60 seconds
+test an_unsat_answer_becomes_a_lean_theorem has been running for over 60 seconds
+test proved_statements_become_lean_theorems_the_gate_accepts has been running for over 60 seconds
+test the_gate_catches_each_planted_cheat has been running for over 60 seconds
+test the_text_check_refuses_what_y_does_not_write has been running for over 60 seconds
+test the_text_check_refuses_what_y_does_not_write ... ok
+test an_unsat_answer_becomes_a_lean_theorem ... ok
+test a_long_proof_is_checked_in_parts ... ok
+test the_gate_catches_each_planted_cheat ... ok
+test proved_statements_become_lean_theorems_the_gate_accepts ... ok
+test a_weaker_or_different_statement_is_rejected ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 407.86s
+
+     Running tests/let_binding_aliasing.rs (target/debug/deps/let_binding_aliasing-002cd5d6192e2455)
+
+running 5 tests
+test an_ordinary_binding_still_costs_no_copy ... ok
+test a_binding_initialised_from_another_does_not_share_its_register ... ok
+test the_copy_is_emitted_at_the_width_of_the_register_it_copies ... ok
+test the_wide_fixture_assembles ... ok
+test the_grid_stride_loop_does_not_destroy_the_thread_index ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/lexical_scope.rs (target/debug/deps/lexical_scope-aa53072b58649a0f)
+
+running 7 tests
+test two_loops_may_use_the_same_variable_name ... ok
+test a_loop_variable_shadows_only_inside_its_loop ... ok
+test sibling_and_nested_scopes_each_see_their_own_binding ... ok
+test a_let_may_shadow_a_parameter ... ok
+test a_repeated_let_may_change_the_type ... ok
+test an_initialiser_reads_the_binding_it_shadows ... ok
+test an_inner_let_shadows_the_outer_binding_until_its_block_ends ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+     Running tests/linear_tracker_enforcement.rs (target/debug/deps/linear_tracker_enforcement-1bdcdb20c72f2056)
+
+running 13 tests
+test copy_then_await_compiles ... ok
+test unbound_obligation_is_rejected ... ok
+test unconsumed_obligation_is_rejected ... ok
+test an_await_in_every_match_arm_is_still_rejected ... ok
+test copy_and_await_within_the_same_branch_compiles ... ok
+test shadowing_a_pending_obligation_is_rejected ... ok
+test obligation_pending_at_scope_exit_is_rejected ... ok
+test an_await_inside_a_match_arm_is_rejected ... ok
+test double_consume_is_rejected ... ok
+test a_match_beside_a_correct_transfer_still_compiles ... ok
+test conditionally_awaited_transfer_is_rejected ... ok
+test copy_and_await_within_the_same_iteration_compiles ... ok
+test transfer_awaited_once_per_loop_iteration_is_rejected ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/llvm_arith_checks.rs (target/debug/deps/llvm_arith_checks-9b7484a34c362f43)
+
+running 4 tests
+test the_optimizer_removes_the_checks_it_can_prove ... ok
+test each_undefined_division_and_shift_stops_at_its_line ... ok
+test the_jit_stops_at_the_same_lines ... ok
+test literal_operands_need_no_check_unless_they_are_undefined ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests/llvm_control_flow.rs (target/debug/deps/llvm_control_flow-40e357885b3da7f1)
+
+running 3 tests
+test a_while_loop_runs_the_right_number_of_times ... ok
+test a_while_whose_condition_is_false_runs_zero_times ... ok
+test a_while_nested_in_a_for_still_terminates ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/llvm_enum_payloads.rs (target/debug/deps/llvm_enum_payloads-6656d6017cd3a8cd)
+
+running 6 tests
+test invalid_fields_and_patterns_fail_before_codegen ... ok
+test unsupported_payload_layouts_are_refused_explicitly ... ok
+test all_eight_fields_keep_width_signedness_and_float_bits_through_copies_and_calls ... ok
+test constructor_argument_side_effects_run_once_in_source_order ... ok
+test references_in_payloads_keep_their_pointee_width ... ok
+test matches_extract_typed_fields_and_keep_bindings_inside_each_arm ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/llvm_fields_of_values.rs (target/debug/deps/llvm_fields_of_values-1fa24d990c666806)
+
+running 2 tests
+test a_payload_read_from_a_value_is_refused_by_name_and_its_let_twin_runs ... ok
+test fields_of_values_and_enum_tags_run_natively_and_under_the_jit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/llvm_fixed_point.rs (target/debug/deps/llvm_fixed_point-40a2532d78dc0c05)
+
+running 8 tests
+test uses_without_a_fixed_point_lowering_are_refused_by_name ... ok
+test sixty_four_bit_division_runs_in_the_jit ... ok
+test the_reported_comparison_now_holds ... ok
+test literals_round_to_nearest_with_ties_away_from_zero ... ok
+test statements_keep_the_scale_through_lets_assignments_and_calls ... ok
+test struct_fields_keep_the_scale ... ok
+test overflow_and_division_by_zero_trap_instead_of_wrapping ... ok
+test arithmetic_matches_the_oracle_in_every_format ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.26s
+
+     Running tests/llvm_integer_widths.rs (target/debug/deps/llvm_integer_widths-d0ffa61b36fc79b0)
+
+running 10 tests
+test a_false_comparison_is_still_zero ... ok
+test narrow_values_still_work ... ok
+test widening_a_signed_value_still_sign_extends ... ok
+test a_comparison_used_as_a_value_is_one_not_minus_one ... ok
+test unsigned_types_are_not_narrowed_to_i32 ... ok
+test widening_an_unsigned_value_does_not_invent_a_sign_bit ... ok
+test a_comparison_in_an_operand_position_is_not_compared_as_one_bit ... ok
+test wide_literals_keep_their_value ... ok
+test arithmetic_on_booleans_is_done_at_a_real_width ... ok
+test a_literal_shifted_past_its_width_is_refused ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests/llvm_local_arrays.rs (target/debug/deps/llvm_local_arrays-709f627357e9ff71)
+
+running 12 tests
+test array_storage_honours_the_alignment_its_copies_claim ... ok
+test arrays_this_backend_cannot_hold_are_refused_by_name ... ok
+test a_u32_argument_is_declared_as_its_definition_declares_it ... ok
+test a_q_format_parameter_never_runs_to_a_wrong_answer ... ok
+test a_zero_initialised_element_reads_zero ... ok
+test a_redeclared_array_gets_storage_of_its_own ... ok
+test struct_field_arrays_meet_local_arrays ... ok
+test struct_field_arrays_still_work ... ok
+test an_array_argument_is_passed_by_value ... ok
+test let_and_assignment_copy_the_array ... ok
+test a_local_array_holds_what_is_written ... ok
+test elements_keep_their_declared_type ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+     Running tests/llvm_operand_widths.rs (target/debug/deps/llvm_operand_widths-29b42c9f5692369b)
+
+running 5 tests
+test a_u32_index_that_stops_is_named_unsigned ... ok
+test a_narrow_unsigned_beside_a_literal_wraps_in_its_type ... ok
+test a_narrow_index_is_widened_by_its_signedness ... ok
+test a_u32_beside_a_wide_literal_wraps_at_32_bits ... ok
+test a_loop_variable_can_be_cast ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/llvm_pointer_elements.rs (target/debug/deps/llvm_pointer_elements-d2874d52e3bd12fe)
+
+running 5 tests
+test an_unhandled_expression_is_refused_not_evaluated_as_zero ... ok
+test an_unknown_element_type_is_refused_by_name ... ok
+test a_reference_to_an_array_is_indexed_at_its_element_width ... ok
+test the_debugger_reads_what_the_kernel_wrote ... ok
+test every_element_type_steps_and_stores_its_own_width ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+
+     Running tests/llvm_reference_deref_width.rs (target/debug/deps/llvm_reference_deref_width-a370c03a267a7687)
+
+running 4 tests
+test a_read_through_a_mut_i32_loads_four_bytes_not_eight ... ok
+test a_write_through_a_mut_i32_still_lands ... ok
+test a_write_through_a_mut_i32_does_not_touch_the_next_field ... ok
+test a_write_through_a_mut_i64_keeps_its_full_width ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/llvm_refuses_gpu_constructs.rs (target/debug/deps/llvm_refuses_gpu_constructs-ee0681ee99a1570f)
+
+running 6 tests
+test a_gpu_only_type_is_refused_rather_than_named ... ok
+test a_gpu_intrinsic_is_refused_rather_than_declared ... ok
+test a_struct_may_be_declared_after_the_function_that_uses_it ... ok
+test runtime_symbols_match_the_runtime ... ok
+test ordinary_host_code_still_emits_valid_ir ... ok
+test every_emitted_module_is_valid_llvm_ir ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.95s
+
+     Running tests/llvm_rotates.rs (target/debug/deps/llvm_rotates-1b90b43f02cdc147)
+
+running 6 tests
+test benchmark_unsigned_mix_uses_rotate_and_preserves_wrapping_results ... ok
+test emitter_uses_funnel_shifts_and_the_option_preserves_generic_lowering ... ok
+test native_rotates_match_rust_across_widths_and_high_bits_at_o0_and_o3 ... ok
+test repeated_calls_and_index_side_effects_are_evaluated_twice_in_order ... ok
+test signed_near_miss_and_unproved_counts_keep_the_original_ir_contract ... ok
+test aot_and_jit_preserve_rotate_widths_and_high_bits ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/llvm_short_circuit.rs (target/debug/deps/llvm_short_circuit-bd547380977105b5)
+
+running 4 tests
+test rhs_array_address_evaluation_and_bounds_checks_are_skipped_together ... ok
+test nested_boolean_results_have_the_right_phi_inputs_for_every_truth_case ... ok
+test pointer_side_effects_run_once_in_left_to_right_short_circuit_order ... ok
+test aot_and_jit_share_short_circuit_side_effect_and_local_storage_semantics ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/llvm_unsigned_ops.rs (target/debug/deps/llvm_unsigned_ops-c890a3140e18ec35)
+
+running 5 tests
+test unsigned_function_results_and_nested_expressions_keep_their_signedness ... ok
+test compounds_and_unsigned_storage_elements_use_the_same_operator_rules ... ok
+test float_literals_preserve_bits_and_nan_inequality_is_unordered ... ok
+test mixed_widths_zero_extend_sources_and_preserve_wider_signed_arithmetic ... ok
+test unsigned_high_bits_choose_division_remainder_shift_and_ordering ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/llvm_void_main_status.rs (target/debug/deps/llvm_void_main_status-85f6e1d31b3e3c5e)
+
+running 4 tests
+test only_the_aot_entry_point_changes_its_return_type ... ok
+test a_bare_return_in_a_void_main_exits_zero ... ok
+test a_main_that_returns_a_value_still_exits_with_it ... ok
+test a_void_main_exits_zero_at_every_level ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/llvm_zero_drift_integer.rs (target/debug/deps/llvm_zero_drift_integer-8eadfd810725f2ef)
+
+running 3 tests
+test initialization_and_readback_preserve_the_full_signed_integer ... ok
+test integer_terms_keep_signedness_when_widened ... ok
+test every_accumulation_spelling_preserves_wide_terms_and_readers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/local_linkage.rs (target/debug/deps/local_linkage-ca3f88f2470f37c8)
+
+running 1 test
+test an_executables_functions_are_local_and_its_ir_keeps_them_external ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/lrat_check.rs (target/debug/deps/lrat_check-a28ba7f0e3426d6c)
+
+running 6 tests
+test usage_and_missing_files ... ok
+test proofs_that_follow_the_rules_check ... ok
+test each_broken_rule_is_refused ... ok
+test resolution_proofs_of_complete_formulas_check ... ok
+test satisfiable_formulas_never_check ... ok
+test every_hint_and_literal_is_needed ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/manual_examples.rs (target/debug/deps/manual_examples-33d73b27e5ef267a)
+
+running 2 tests
+test the_compile_helper_can_tell_the_two_apart ... ok
+test every_example_compiles_or_says_it_does_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+     Running tests/msm_counting_sort_model.rs (target/debug/deps/msm_counting_sort_model-39fcdca72ef038fc)
+
+running 3 tests
+test the_reference_does_not_call_the_implementation_it_is_the_oracle_for ... ok
+test the_destination_map_is_the_one_the_proof_describes ... ok
+test the_parallel_counting_sort_places_what_a_sequential_one_places ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.53s
+
+     Running tests/native_emitter_codegen.rs (target/debug/deps/native_emitter_codegen-4be3c927932caa9b)
+
+running 18 tests
+test a_second_definition_of_a_function_is_refused ... ok
+test the_emitter_itself_refuses_an_undefined_callee ... ok
+test a_forward_call_still_resolves ... ok
+test parameters_are_spilled_and_readable ... ok
+test identifiers_resolve_to_their_own_local ... ok
+test a_program_without_main_is_refused ... ok
+test a_call_to_a_function_the_program_does_not_define_is_refused ... ok
+test unknown_names_are_rejected_by_frontend_and_native_backend ... ok
+test an_uninitialized_let_is_refused ... ok
+test sixty_four_bit_types_and_literals_are_refused ... ok
+test a_function_named_write_is_the_programs_own ... ok
+test falling_off_the_end_returns_zero ... ok
+test constructs_this_backend_cannot_encode_are_refused ... ok
+test bool_still_compiles_and_runs ... ok
+test thirty_two_bit_programs_still_compile_and_run ... ok
+test return_is_a_terminator ... ok
+test declared_types_other_than_i32_and_bool_are_refused ... ok
+test every_integer_binary_operator_computes_its_own_operation ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/nested_let_scopes.rs (target/debug/deps/nested_let_scopes-857e918a9a8eb5ec)
+
+running 4 tests
+test a_chisel_block_naming_a_shadowed_variable_is_refused ... ok
+test native_binds_a_nested_let_in_its_own_scope ... ok
+test ptx_binds_a_nested_let_in_its_own_scope ... ok
+test cpu_binds_a_nested_let_in_its_own_scope ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/numeric_casts.rs (target/debug/deps/numeric_casts-964d3383db2275e8)
+
+running 6 tests
+test as_binds_tighter_than_a_binary_operator ... ok
+test refused_casts_are_refused_by_name ... ok
+test as_binds_like_rust ... ok
+test every_conversion_on_the_gpu_matches_rust_as ... ok
+test every_conversion_through_emitted_rust_matches_rust_as ... ok
+test every_conversion_through_llvm_matches_rust_as ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests/param_facts_every_backend.rs (target/debug/deps/param_facts_every_backend-935873c89f0b4fe7)
+
+running 2 tests
+test a_parameter_fact_is_found_in_every_kind_of_item ... ok
+test every_backend_checks_or_refuses_a_parameter_fact ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/parser_block_header_ambiguity.rs (target/debug/deps/parser_block_header_ambiguity-851169bac7116417)
+
+running 4 tests
+test a_reserved_word_used_as_a_variable_names_itself ... ok
+test an_empty_block_after_an_identifier_header_parses ... ok
+test an_ordinary_name_still_parses ... ok
+test struct_literals_still_parse_where_they_are_unambiguous ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/portable_binaries.rs (target/debug/deps/portable_binaries-0fedab5d60785b91)
+
+running 5 tests
+test the_gui_list_is_the_headers_gui_surface ... ok
+test static_refuses_what_it_cannot_link ... ok
+test only_a_program_that_draws_links_libx11 ... ok
+test portable_modules_ask_for_no_cpu_feature ... ok
+test static_executables_need_no_shared_library ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.15s
+
+     Running tests/print_builtins.rs (target/debug/deps/print_builtins-16c78fde8416fa57)
+
+running 3 tests
+test the_jit_refuses_them_too ... ok
+test wrong_arguments_are_refused ... ok
+test the_types_they_print_still_print ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+
+     Running tests/printf_varargs.rs (target/debug/deps/printf_varargs-658da8e1eba4ea3c)
+
+running 3 tests
+test a_format_that_is_not_a_literal_is_refused ... ok
+test printf_prints_every_argument_kind_through_the_jit ... ok
+test printf_prints_every_argument_kind_through_emit_llvm ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/proof_fuzz.rs (target/debug/deps/proof_fuzz-6a0b9c3b6c71aa81)
+
+running 7 tests
+test print_one_differential ... ignored
+test print_one_program ... ignored
+test the_comparison_names_each_difference ... ok
+test the_twin_keeps_a_narrow_index_as_computed ... ok
+test the_twin_hides_every_index ... ok
+test proved_checks_hold_when_the_program_runs ... ok
+test every_backend_prints_and_stops_alike ... ok
+
+test result: ok. 5 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 40.78s
+
+     Running tests/proof_mutation_checks.rs (target/debug/deps/proof_mutation_checks-1aefaac1098696bc)
+
+running 6 tests
+test axiomatized_partition_compiles_but_is_rejected_by_the_proof_gate ... ok
+test unfinished_proof_is_rejected_by_coq ... ok
+test admitted_partition_compiles_but_is_rejected_by_the_proof_gate ... ok
+test changed_stride_is_rejected_and_its_wrong_index_is_proved ... ok
+test valid_grid_stride_partition_is_accepted ... ok
+test removing_worker_bound_is_rejected_and_zero_worker_counterexample_checks ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+     Running tests/proofs_are_checked.rs (target/debug/deps/proofs_are_checked-63004c9b8d49c937)
+
+running 8 tests
+test assumption_command_count_ignores_comments_and_handles_coq_whitespace ... ok
+test proof_content_controls_ignore_comments_and_require_whole_names ... ok
+test every_proof_has_a_content_control ... ok
+test only_the_capstone_states_a_global_negative ... ok
+test nothing_in_any_proof_is_admitted ... ok
+test every_path_a_proof_or_a_gate_cites_exists ... ok
+test each_proof_still_proves_the_thing_it_exists_for ... ok
+test every_coq_proof_still_checks_and_rests_on_no_axioms has been running for over 60 seconds
+test every_coq_proof_still_checks_and_rests_on_no_axioms ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 340.13s
+
+     Running tests/prove.rs (target/debug/deps/prove-8bfd42fe3223bdf0)
+
+running 15 tests
+test entry_points_that_do_not_prove_refuse_prove_blocks ... ok
+test the_guarantees_table_lists_proved_statements ... ok
+test one_statement_not_proved_does_not_hide_the_others ... ok
+test a_square_root_that_overflows_is_never_certified ... ok
+test not_proved_names_the_piece_where_it_fails ... ok
+test the_root_box_holds_the_decimal_domain ... ok
+test misuses_are_refused_by_name ... ok
+test each_limit_stops_with_an_undecided_piece ... ok
+test true_statements_are_proved_and_their_certificates_pass ... ok
+test tampered_certificates_are_rejected ... ok
+test the_checker_does_not_trust_the_bounds ... ok
+test the_split_rule_changes_the_pieces_not_the_answer ... ok
+test false_statements_are_never_proved ... ok
+test the_checker_computes_each_operation_exactly ... ok
+test the_certificate_does_not_depend_on_the_processor ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.52s
+
+     Running tests/prove_functions.rs (target/debug/deps/prove_functions-3777e2bcca1383be)
+
+running 9 tests
+test the_checker_places_an_end_next_to_a_quarter_turn ... ok
+test an_exp_that_overflows_is_never_certified ... ok
+test long_arguments_and_the_precision_cap ... ok
+test tampered_function_bounds_are_rejected ... ok
+test false_statements_with_functions_are_never_proved ... ok
+test the_checker_s_enclosures_hold_against_mpmath ... ok
+test the_checker_decides_each_function_to_2_pow_minus_200 ... ok
+test misuses_and_the_lean_bridge_are_refused_by_name ... ok
+test statements_with_functions_are_proved_and_their_certificates_pass ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.23s
+
+     Running tests/ptx_bf16.rs (target/debug/deps/ptx_bf16-dffa0594796340b6)
+
+running 12 tests
+test the_v4_forms_are_refused ... ok
+test a_bf16_value_is_refused ... ok
+test the_type_checker_accepts_the_bf16_shapes_and_refuses_a_mixed_one ... ok
+test the_conversion_needs_sm_80 ... ok
+test backends_without_the_conversion_refuse_it ... ok
+test the_gemm_is_the_f16_gemm_with_bf16_mmas ... ok
+test a_store_rounds_an_f32_to_nearest_even ... ok
+test a_predicated_load_past_the_edge_reads_zero ... ok
+test a_load_widens_every_pattern_exactly ... ok
+test an_f64_and_an_integer_round_once ... ok
+test the_bias_and_split_k_forms_are_exact ... ok
+test the_gemm_is_exact_on_small_integers ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.59s
+
+     Running tests/ptx_block_semantics_gpu.rs (target/debug/deps/ptx_block_semantics_gpu-1c312cf26fbf390c)
+
+running 1 test
+test the_block_semantics_agrees_with_the_gpu_and_the_check_can_fail has been running for over 60 seconds
+test the_block_semantics_agrees_with_the_gpu_and_the_check_can_fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.78s
+
+     Running tests/ptx_builtin_arity.rs (target/debug/deps/ptx_builtin_arity-4819381d23684415)
+
+running 8 tests
+test paths_and_methods_refuse_too_many_arguments ... ok
+test vec_add_unrolls_by_name_only ... ok
+test the_three_argument_store_fails_the_build ... ok
+test the_rows_that_accepted_a_wrong_count_now_refuse_it ... ok
+test the_counts_each_built_in_takes_still_compile ... ok
+test the_host_backend_refuses_store_instead_of_crashing ... ok
+test every_built_in_refuses_too_many_arguments ... ok
+test the_accepted_spellings_write_what_they_name ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/ptx_cache_policy.rs (target/debug/deps/ptx_cache_policy-3e2a5504626faa89)
+
+running 9 tests
+test the_v4_load_takes_the_same_policy ... ok
+test a_policy_nothing_would_honour_is_refused ... ok
+test a_reuse_count_nothing_lowers_is_refused ... ok
+test the_module_declares_the_version_createpolicy_needs ... ok
+test an_l2_priority_below_sm80_is_refused ... ok
+test the_v4_built_ins_leave_lines_at_normal_priority ... ok
+test a_policy_does_not_change_the_value_loaded ... ok
+test every_policy_emits_the_isa_form_for_its_meaning ... ok
+test every_policy_assembles_at_every_supported_arch has been running for over 60 seconds
+test every_policy_assembles_at_every_supported_arch ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 64.01s
+
+     Running tests/ptx_carry_chain.rs (target/debug/deps/ptx_carry_chain-47599fcb05a4e519)
+
+running 2 tests
+test the_inputs_actually_propagate_carries ... ok
+test carry_chains_match_plain_rust_on_the_device ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/ptx_constant_division.rs (target/debug/deps/ptx_constant_division-fc7d1a16d9c3ce37)
+
+running 6 tests
+test a_module_with_no_constant_division_is_unchanged ... ok
+test each_form_is_rewritten_and_the_rest_is_left_alone ... ok
+test the_emitted_gemm_divides_by_no_reducible_constant ... ok
+test the_multiplier_divides_exactly_where_it_exists ... ok
+test the_plain_epilogue_loop_stays_rolled ... ok
+test the_rewritten_divisions_match_the_cpu_on_the_gpu ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/ptx_control_flow.rs (target/debug/deps/ptx_control_flow-0ef5bebb9cef71a7)
+
+running 5 tests
+test a_break_never_silently_compiles ... ok
+test statements_without_a_lowering_are_refused ... ok
+test the_emitted_loop_assembles ... ok
+test ordinary_kernels_still_compile ... ok
+test a_while_loop_emits_a_loop ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/ptx_coq_exact_pv.rs (target/debug/deps/ptx_coq_exact_pv-b1af9696bd48ba81)
+
+running 3 tests
+test the_reader_refuses_what_the_subset_cannot_say ... ok
+test the_committed_coq_term_is_what_the_compiler_writes_today ... ok
+test the_string_coq_prints_back_to_is_the_emitted_file ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/ptx_coq_int8_gemm.rs (target/debug/deps/ptx_coq_int8_gemm-ef79c0eef12e1d6b)
+
+running 4 tests
+test the_string_coq_prints_back_to_is_the_emitted_file ... ok
+test the_committed_coq_term_is_what_the_compiler_writes_today ... ok
+test the_reader_refuses_what_the_subset_cannot_say ... ok
+test coq_prints_back_every_shape_and_tile_the_reader_takes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.71s
+
+     Running tests/ptx_debug_info.rs (target/debug/deps/ptx_debug_info-19659228dd898676)
+
+running 7 tests
+test debug_flags_are_refused_where_they_do_nothing ... ok
+test a_lane_copy_that_is_assigned_leaves_its_vector_alone ... ok
+test the_launcher_refuses_a_launch_that_does_not_fit ... ok
+test cuda_gdb_shows_each_threads_bindings_as_y ... ok
+test cuda_gdb_debugs_a_kernel_a_python_program_launches ... ok
+test the_debug_build_is_the_line_table_build_plus_its_description ... ok
+test every_debug_module_assembles_and_describes_its_code ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.09s
+
+     Running tests/ptx_divergent_collectives.rs (target/debug/deps/ptx_divergent_collectives-e8b702755cb6ca68)
+
+running 2 tests
+test a_collective_some_threads_skip_is_refused ... ok
+test the_same_reductions_where_the_threads_agree_compile_and_are_exact ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running tests/ptx_dynamic_loop_step.rs (target/debug/deps/ptx_dynamic_loop_step-d9858e7b6b331d43)
+
+running 3 tests
+test a_non_positive_literal_step_is_refused ... ok
+test a_literal_step_is_still_a_constant_and_still_vectorises ... ok
+test a_runtime_step_is_emitted_rather_than_silently_becoming_one ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/ptx_e4m3.rs (target/debug/deps/ptx_e4m3-224b975a9a7a2fdf)
+
+running 12 tests
+test an_e4m3_value_is_refused ... ok
+test the_gemm_states_its_launch_and_needs_sm_89 ... ok
+test backends_without_the_conversion_refuse_it ... ok
+test the_cli_reports_an_autotuned_tile_for_f16_only ... ok
+test the_conversions_need_sm_89_and_ptx_8_1 ... ok
+test the_gemm_refuses_what_it_cannot_compute ... ok
+test an_f64_and_a_literal_round_once ... ok
+test a_store_rounds_to_nearest_even_and_saturates ... ok
+test the_v4_forms_move_four_bytes ... ok
+test a_load_widens_every_byte_exactly ... ok
+test a_predicated_load_past_the_edge_reads_zero ... ok
+test the_gemm_is_exact_on_a_ragged_shape ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/ptx_element_reads.rs (target/debug/deps/ptx_element_reads-d95750e6c25b93a3)
+
+running 12 tests
+test register_arithmetic_is_still_hoisted_across_a_barrier ... ok
+test an_element_read_is_the_same_load_as_global_memory_load ... ok
+test memory_is_not_moved_across_a_barrier ... ok
+test every_address_position_still_takes_an_address ... ok
+test reading_an_element_loads_its_value ... ok
+test compound_assignment_to_an_element_reads_modifies_and_writes ... ok
+test element_reads_compose_with_everything_else ... ok
+test a_builtin_given_an_element_address_uses_its_element_type ... ok
+test a_compound_assignment_evaluates_its_index_once ... ok
+test a_subword_element_is_extended_by_its_own_signedness ... ok
+test every_element_width_reads_back_exactly ... ok
+test a_load_after_a_barrier_sees_what_other_warps_wrote ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.51s
+
+     Running tests/ptx_exact_pv.rs (target/debug/deps/ptx_exact_pv-bb3edbbcb746d495)
+
+running 3 tests
+test an_fp32_accumulator_over_the_same_data_disagrees ... ok
+test the_device_kernel_equals_an_exact_integer_reference ... ok
+test the_result_does_not_depend_on_summation_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.25s
+
+     Running tests/ptx_expression_coverage.rs (target/debug/deps/ptx_expression_coverage-4caf16708f60a4e0)
+
+running 11 tests
+test an_undefined_name_is_refused_rather_than_spliced_into_the_ptx ... ok
+test an_aggregate_zero_initialiser_is_refused_by_name ... ok
+test a_string_literal_is_refused_rather_than_left_as_an_empty_operand ... ok
+test a_block_tile_declaration_lowers_and_assembles ... ok
+test a_scalar_zero_initialiser_is_actually_zeroed ... ok
+test the_documented_drift_example_still_compiles ... ok
+test a_struct_field_access_is_refused_rather_than_spliced_as_an_empty_operand ... ok
+test a_boolean_literal_condition_lowers ... ok
+test a_v4_lane_is_still_a_member_access_that_works ... ok
+test the_real_kernels_still_compile ... ok
+test no_emitted_instruction_has_a_missing_operand ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/ptx_f16_accumulate.rs (target/debug/deps/ptx_f16_accumulate-3fbc01d5375c09a1)
+
+running 9 tests
+test blocked_swiglu_asks_for_the_ctas_shared_memory_allows ... ok
+test compensated_blocks_fold_once_a_block_with_their_error_kept ... ok
+test blocks_start_at_k_4096_above_32_rows_where_the_block_sums_fit ... ok
+test from_k_8192_a_tile_with_no_room_for_the_block_sums_runs_on_twice_the_warps ... ok
+test the_default_follows_the_row_count_and_the_knob_overrides_it ... ok
+test blocked_sums_count_every_product_once_on_the_gpu ... ok
+test compensated_blocks_count_every_product_once_and_keep_what_a_fold_rounds_away_on_the_gpu ... ok
+test float32_accumulation_keeps_same_sign_error_at_float32_rounding_on_the_gpu ... ok
+test the_fitted_tile_counts_every_product_once_and_beats_the_chain_on_the_gpu ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.80s
+
+     Running tests/ptx_f16_split_k.rs (target/debug/deps/ptx_f16_split_k-b27b3013414435ea)
+
+running 11 tests
+test a_split_kernel_takes_its_own_measured_tile ... ok
+test a_plain_gemm_is_told_the_rules_split_and_keeps_its_launch ... ok
+test the_rules_tile_yields_only_to_a_measurement_of_its_split ... ok
+test a_measured_split_choice_replaces_the_rules_and_only_a_valid_one ... ok
+test split_k_names_select_the_shape_and_everything_else_is_refused ... ok
+test the_rules_kernel_is_the_pinned_split_or_else_the_plain_kernel ... ok
+test the_tuner_measures_a_split_kernel_with_its_reduction_on_the_gpu ... ok
+test split_k_is_exact_sums_its_slots_in_order_and_repeats_on_the_gpu ... ok
+test compensated_splits_are_the_compensated_kernel_on_each_slot_on_the_gpu ... ok
+test the_split_choice_is_measured_and_then_kept_on_the_gpu ... ok
+test the_rules_kernels_run_as_their_headers_state_on_the_gpu ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.15s
+
+     Running tests/ptx_fixed_exp.rs (target/debug/deps/ptx_fixed_exp-463f3e64ab611ad8)
+
+running 4 tests
+test the_hardware_approximation_really_is_looser_than_the_integer_one ... ok
+test the_integer_exp_compiles_to_no_architecture_defined_instruction ... ok
+test the_hardware_exp_is_implementation_defined ... ok
+test the_device_integer_exp_agrees_with_the_host_bit_for_bit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+
+     Running tests/ptx_float_widths.rs (target/debug/deps/ptx_float_widths-364c2febadfe8060)
+
+running 16 tests
+test f32_only_intrinsics_still_accept_f32_buffers ... ok
+test other_unlowerable_value_types_are_refused ... ok
+test an_f16_value_is_refused_by_name ... ok
+test f32_only_intrinsics_refuse_f16_and_f64_buffers ... ok
+test the_f32_path_is_unchanged ... ok
+test a_float_zero_initialiser_assembles_and_is_zero ... ok
+test an_f64_buffer_is_loaded_at_an_eight_byte_stride ... ok
+test integer_stores_are_unchanged ... ok
+test an_f16_buffer_is_loaded_as_its_exact_value ... ok
+test an_f64_literal_keeps_its_double_precision ... ok
+test zero_drift_takes_integer_literal_initialisers_and_terms ... ok
+test a_type_alias_to_f64_is_honoured ... ok
+test an_f64_value_is_computed_and_stored_as_f64 ... ok
+test an_f64_parameter_arrives_as_eight_bytes ... ok
+test an_indexed_assignment_stores_what_it_names ... ok
+test an_f16_store_rounds_to_nearest_even_and_writes_two_bytes ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s
+
+     Running tests/ptx_int8_gemm_scaled.rs (target/debug/deps/ptx_int8_gemm_scaled-086beeea96b668d4)
+
+running 3 tests
+test the_epilogue_is_not_a_no_op ... ok
+test with_dyadic_scales_the_epilogue_is_bit_exact ... ok
+test the_scaled_epilogue_matches_a_cpu_reference ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/ptx_int8_mma_layout.rs (target/debug/deps/ptx_int8_mma_layout-e7f8608899e0ee4e)
+
+running 2 tests
+test the_int8_mma_fragment_layout_is_what_the_isa_says ... ok
+test the_emitted_int8_gemm_matches_a_cpu_reference ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/ptx_integer_datapath.rs (target/debug/deps/ptx_integer_datapath-35d709858cc17af5)
+
+running 10 tests
+test a_nonexistent_lane_is_refused ... ok
+test vector_loads_emit_one_wide_instruction ... ok
+test sixty_four_bit_elements_use_an_eight_byte_stride ... ok
+test integer_kernels_emit_the_integer_datapath ... ok
+test signedness_follows_the_declared_type ... ok
+test float_element_types_still_compile ... ok
+test sub_word_locals_are_refused ... ok
+test sub_word_buffers_get_their_own_stride_and_extension ... ok
+test every_integer_operator_matches_a_cpu_reference_on_the_gpu ... ok
+test the_sub_word_datapath_matches_a_cpu_reference_on_the_gpu ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/ptx_intrinsics_assemble.rs (target/debug/deps/ptx_intrinsics_assemble-4c8358fcde602d11)
+
+running 5 tests
+test async_copy_is_committed_and_awaited ... ok
+test unlowerable_intrinsics_fail_the_build ... ok
+test short_intrinsic_calls_are_refused_not_guessed ... ok
+test cp_async_honours_its_byte_count_and_rejects_illegal_ones ... ok
+test supported_intrinsics_emit_assemblable_ptx ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/ptx_launch_bounds.rs (target/debug/deps/ptx_launch_bounds-5a2dba6967b78416)
+
+running 5 tests
+test bounds_the_target_cannot_meet_are_refused ... ok
+test a_block_past_the_bound_is_refused_at_launch ... ok
+test the_directives_replace_the_guessed_register_limit ... ok
+test the_limits_are_ptxas_limits ... ok
+test ptxas_sizes_the_attention_kernel_to_its_bounds ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+
+     Running tests/ptx_let_bound_rounding.rs (target/debug/deps/ptx_let_bound_rounding-388d9893ffe4cb6b)
+
+running 3 tests
+test the_device_computes_what_the_ptx_states ... ok
+test a_let_bound_product_is_rounded_before_the_add ... ok
+test the_syntactic_multiply_add_is_still_one_fma ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/ptx_line_info.rs (target/debug/deps/ptx_line_info-5500dfc4ae55d8d9)
+
+running 9 tests
+test an_imported_kernel_names_its_own_file ... ok
+test each_instruction_is_on_its_statements_line ... ok
+test lineinfo_is_refused_where_it_would_do_nothing ... ok
+test minus_o_names_the_output_of_every_backend ... ok
+test ymap_reports_each_lines_ptx_and_sass ... ok
+test the_sass_carries_the_lines_and_is_unchanged ... ok
+test every_instruction_has_a_line ... ok
+test the_line_table_changes_nothing_else ... ok
+test the_sass_is_unchanged_over_the_corpus ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 50.48s
+
+     Running tests/ptx_portability.rs (target/debug/deps/ptx_portability-33cafd4816cf0efe)
+
+running 14 tests
+test fp8_refuses_below_ada_and_still_works_on_it ... ok
+test the_gate_actually_rejects_an_unportable_kernel ... ok
+test an_architecture_specific_target_does_not_travel ... ok
+test the_coprocessor_module_assembles_at_every_supported_target ... ok
+test no_source_file_hardcodes_a_target_above_the_floor ... ok
+test the_llvm_backend_works_from_a_foreign_directory ... ok
+test no_source_file_hardcodes_a_ptx_version_above_the_floor ... ok
+test the_drift_probe_loads_on_every_supported_card ... ok
+test exact_attention_loads_on_every_supported_card ... ok
+test only_the_kernel_that_needs_a_newer_isa_declares_one ... ok
+test every_shipped_kernel_loads_on_every_supported_card ... ok
+test the_coprocessor_backend_declares_the_same_floor_as_the_ptx_backend ... ok
+test no_kernel_declares_an_architecture_specific_target ... ok
+test the_emitter_declares_the_real_driver_floor ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.00s
+
+     Running tests/ptx_rmsnorm_v4.rs (target/debug/deps/ptx_rmsnorm_v4-56b626db69c367d0)
+
+running 3 tests
+test the_row_length_and_epsilon_cannot_be_left_out ... ok
+test one_barrier_outside_a_loop_and_two_inside ... ok
+test every_row_shape_is_normalised_and_a_wrong_launch_traps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+
+     Running tests/ptx_semantics_gpu.rs (target/debug/deps/ptx_semantics_gpu-ae9bfd966d88b50e)
+
+running 1 test
+test the_ptx_semantics_agrees_with_the_gpu_and_the_check_can_fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.82s
+
+     Running tests/ptx_shared_memory.rs (target/debug/deps/ptx_shared_memory-dcd4bcd0d85db10b)
+
+running 7 tests
+test a_runtime_allocation_size_is_refused ... ok
+test an_over_large_allocation_is_refused ... ok
+test a_legal_allocation_is_accepted ... ok
+test hoisting_cannot_cross_a_real_dependency ... ok
+test two_kernels_get_distinct_shared_symbols ... ok
+test the_shared_memory_probe_assembles ... ok
+test the_probe_computes_the_right_answer_on_the_device ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/ptx_smem_swizzle.rs (target/debug/deps/ptx_smem_swizzle-2de90e6081a0f463)
+
+running 4 tests
+test the_swizzle_permutes_each_row_without_conflicts_on_either_side ... ok
+test the_default_layout_is_the_swizzled_one ... ok
+test the_scorer_counts_the_stages_the_emitter_uses ... ok
+test a_swizzled_gemm_computes_what_the_padded_one_does_on_the_gpu ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.88s
+
+     Running tests/ptx_target_features.rs (target/debug/deps/ptx_target_features-bcb3117b2837ca4c)
+
+running 7 tests
+test comments_and_labels_are_not_instructions ... ok
+test every_row_has_a_probe ... ok
+test the_check_finds_every_probe ... ok
+test every_row_is_what_ptxas_enforces ... ok
+test the_pascal_floor_is_shfl_sync ... ok
+test old_targets_refuse_tensor_core_gemms_and_keep_what_they_can_run ... ok
+test a_kernel_that_can_stop_assembles_on_every_old_target ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/ptx_typed_collectives.rs (target/debug/deps/ptx_typed_collectives-4fba2f73b4322d8c)
+
+running 5 tests
+test shfl_sync_idx_is_refused_where_lanes_can_diverge_and_takes_no_float_lane ... ok
+test a_shuffle_refuses_what_it_cannot_move_and_takes_any_integer_offset ... ok
+test collectives_use_the_values_own_type ... ok
+test shfl_sync_idx_reads_the_named_lane_in_every_type_on_the_gpu ... ok
+test every_type_shuffles_and_reduces_exactly_on_the_gpu ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/ptxas_verification.rs (target/debug/deps/ptxas_verification-a88f6cb875fd8550)
+
+running 10 tests
+test nested_loops_preserve_all_memory_accesses_and_effects ... ok
+test validation_covers_legal_launch_domains_and_matching_targets ... ok
+test loop_entry_control_flow_and_header_effects_are_checked ... ok
+test integer_executors_require_defined_carry_and_supported_operands ... ok
+test validator_verdicts_require_a_licensed_architecture ... ok
+test memory_accesses_preserve_width_and_natural_alignment ... ok
+test integer_abstractions_preserve_congruence_and_exact_satisfiability ... ok
+test ptxas_validator_rejects_unmodeled_or_changed_machine_behavior ... ok
+test ptx_directive_and_structural_lines_cannot_hide_executable_effects ... ok
+test fresh_ptxas_artifacts_preserve_the_expected_translation_results has been running for over 60 seconds
+test fresh_ptxas_artifacts_preserve_the_expected_translation_results ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 506.50s
+
+     Running tests/quantization_pass_refuses.rs (target/debug/deps/quantization_pass_refuses-62418b2fed431513)
+
+running 4 tests
+test an_identity_conversion_is_a_no_op_not_a_refusal ... ok
+test every_implemented_pair_emits_real_instructions ... ok
+test tf32_has_no_path_at_all ... ok
+test every_unimplemented_pair_is_refused_by_name ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reference_array_bounds.rs (target/debug/deps/reference_array_bounds-4b273c648554d9c7)
+
+running 5 tests
+test an_unprovable_index_through_a_reference_is_refused ... ok
+test an_element_that_carries_a_reference_still_counts ... ok
+test the_bound_is_the_referenced_arrays_size ... ok
+test a_provable_index_through_a_reference_still_works ... ok
+test under_unsafe_it_is_checked_at_run_time ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/reference_types_are_checked.rs (target/debug/deps/reference_types_are_checked-7e2d075fd9e76068)
+
+running 5 tests
+test negation_keeps_its_operand_type ... ok
+test a_reference_to_the_right_element_type_still_compiles ... ok
+test a_reference_to_the_wrong_element_type_is_refused ... ok
+test a_value_where_a_reference_is_declared_is_refused ... ok
+test a_dereference_yields_what_the_reference_points_at ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.83s
+
+     Running tests/reference_typing.rs (target/debug/deps/reference_typing-02597053e39df387)
+
+running 7 tests
+test dereferencing_a_real_reference_is_still_allowed ... ok
+test a_reference_to_a_known_wrong_type_is_still_a_mismatch ... ok
+test a_shared_borrow_does_not_satisfy_a_mut_reference_annotation ... ok
+test a_mut_borrow_satisfies_a_mut_reference_annotation ... ok
+test dereferencing_an_integer_is_refused_even_in_unsafe ... ok
+test the_cpu_backend_keeps_both_borrow_spellings ... ok
+test a_reference_to_an_untypeable_value_satisfies_a_declared_reference ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/reproducible.rs (target/debug/deps/reproducible-00b4dc11f285a039)
+
+running 19 tests
+test write_bundle ... ignored
+test the_exact_sums_representation_does_not_follow_measured_costs ... ok
+test backends_that_do_not_compile_reproducible_code_refuse_it_by_name ... ok
+test the_llvm_reader_refuses_instructions_that_could_change_a_result ... ok
+test a_cpu_mode_that_changes_float_results_stops_the_function ... ok
+test the_ptx_reader_refuses_instructions_that_could_change_a_result ... ok
+test refusals_name_what_is_not_reproducible_next_to_accepted_twins ... ok
+test only_a_y_stop_is_taken_as_the_runs_result ... ok
+test a_record_with_unusual_file_names_reruns ... ok
+test a_host_record_reruns_with_the_same_bits_on_every_backend ... ok
+test a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes ... ok
+test a_float_not_equal_is_true_for_a_nan_on_the_gpu_as_on_the_cpu ... ok
+test a_function_that_ends_without_return_gives_0_everywhere ... ok
+test a_float_literal_is_its_f64_then_the_operands_type_on_every_backend ... ok
+test a_nan_leaving_reproducible_code_has_one_bit_pattern ... ok
+test the_same_code_without_reproducible_gives_other_bits ... ok
+test every_backend_gives_the_oracles_bits ... ok
+test the_exact_grid_sum_is_the_same_for_every_launch_shape ... ok
+test a_kernel_stops_on_what_would_make_its_result_differ ... ok
+
+test result: ok. 18 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 44.45s
+
+     Running tests/require_is_enforced.rs (target/debug/deps/require_is_enforced-56e4ba8b4d7f1503)
+
+running 8 tests
+test cpu_features_come_from_the_machine_not_the_cached_profile ... ok
+test the_manual_lists_exactly_the_features_the_compiler_answers ... ok
+test the_architecture_section_names_the_module_that_does_the_work ... ok
+test require_on_a_non_kernel_item_is_refused_not_discarded ... ok
+test what_it_cannot_answer_is_refused_rather_than_assumed ... ok
+test an_unsatisfiable_requirement_stops_every_backend ... ok
+test the_condition_is_actually_evaluated ... ok
+test a_satisfiable_requirement_still_compiles ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s
+
+     Running tests/runtime_abi_agreement.rs (target/debug/deps/runtime_abi_agreement-5183eb8a6f3be4ef)
+
+running 2 tests
+test print_int_prints_a_64_bit_value_whole ... ok
+test every_runtime_declaration_agrees_with_its_definition ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
+
+     Running tests/safe_invariant_enforcement.rs (target/debug/deps/safe_invariant_enforcement-0d13c79be4b4b835)
+
+running 24 tests
+test unencodable_operator_is_refused_not_mistranslated ... ok
+test a_reference_inside_a_struct_literal_is_refused ... ok
+test a_reference_in_a_let_initialiser_is_refused ... ok
+test a_reference_at_the_top_of_the_body_is_refused ... ok
+test a_reference_in_a_match_arm_is_refused ... ok
+test a_reference_in_a_nested_loop_is_refused ... ok
+test a_reference_inside_a_branch_is_refused ... ok
+test a_reference_in_an_assignment_value_is_refused ... ok
+test an_invariant_false_on_entry_fails_the_initiation_check ... ok
+test an_unprovable_invariant_on_an_unknown_bound_is_reported_as_such ... ok
+test the_intrinsic_range_is_not_over_claimed ... ok
+test a_false_invariant_on_a_variable_bounded_loop_is_still_rejected ... ok
+test the_entry_state_does_not_leak_into_the_preservation_check ... ok
+test a_loop_with_variable_bounds_can_be_verified ... ok
+test a_bound_from_a_gpu_index_intrinsic_is_known_non_negative ... ok
+test nested_if_cannot_hide_a_false_invariant ... ok
+test body_violations_are_still_caught ... ok
+test with_a_solver_false_invariants_are_caught_and_true_ones_pass ... ok
+test ordinary_loop_bodies_still_verify ... ok
+test unverifiable_invariant_fails_the_build ... ok
+test an_invariant_over_a_body_assigned_variable_can_be_verified ... ok
+test opt_out_downgrades_to_a_warning ... ok
+test a_solver_beside_the_compiler_is_found_from_any_directory ... ok
+test calls_that_hand_out_no_reference_still_verify ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+     Running tests/self_hosted_parses.rs (target/debug/deps/self_hosted_parses-5fcc5d5185285a9c)
+
+running 1 test
+test every_self_hosted_source_parses ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests/shadowplay_builds.rs (target/debug/deps/shadowplay_builds-a93bac042ff68bde)
+
+running 4 tests
+test both_branches_of_the_x11_switch_export_the_same_api ... ok
+test the_gui_calls_survive_to_the_emitted_module ... ok
+test the_headless_build_links_and_refuses_by_name ... ok
+test the_shadowplay_application_compiles_and_links ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.75s
+
+     Running tests/shadowplay_capture.rs (target/debug/deps/shadowplay_capture-dd0ba68e2cb96ecb)
+
+running 27 tests
+test every_parsed_pactl_call_runs_in_the_c_locale ... ok
+test the_gpu_screen_recorder_list_is_read_without_its_abstract_entries ... ok
+test ffmpeg_mixes_the_microphone_in ... ok
+test a_default_source_that_is_a_microphone_is_honoured ... ok
+test the_real_machine_picks_the_headset_microphone_not_the_monitor ... ok
+test wf_recorder_says_the_microphone_is_missing_instead_of_claiming_it ... ok
+test ffmpeg_without_an_audio_server_records_no_audio_and_says_so ... ok
+test an_overlong_device_name_is_dropped_not_truncated ... ok
+test the_parser_agrees_with_the_live_audio_server ... ok
+test with_no_input_on_the_output_device_a_named_microphone_is_used ... ok
+test no_recorder_or_an_overlong_command_builds_nothing ... ok
+test gpu_screen_recorder_merges_the_microphone_into_one_track ... ok
+test voice_recording_uses_ffmpeg_then_parecord ... ok
+test on_a_card_with_several_inputs_the_microphone_wins_over_line_in ... ok
+test a_machine_with_only_monitors_has_no_microphone ... ok
+test the_monitor_field_outranks_the_name ... ok
+test only_real_inputs_are_offered_as_microphones ... ok
+test the_input_queue_option_is_there_only_when_asked_for ... ok
+test a_recorder_is_stopped_when_the_hud_dies_without_cleaning_up ... ok
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v4.3.0
+Svt[info]: SVT [build]  :	Clang 23.1.7	 64 bit
+Svt[info]: LIB Build date: Dec 21 2026 16:12:21
+Svt[info]: -------------------------------------------
+Svt[warn]: Screen-content detection and tools are disabled for RA mode coding at M9 and above; forcing NSC path
+Svt[warn]: Non-RTC M10+ are meant for automation tooling usage. Visual artifacts may occur otherwise.
+Svt[info]: Level of Parallelism: 6
+Svt[info]: Number of PPCS 161
+Svt[info]: [asm level on system : up to avx512icl]
+Svt[info]: [asm level selected : up to avx512icl]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier Main	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 320 / 240 / 15 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 81 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 28.00 
+Svt[info]: SVT [config]: AQ mode / Variance Boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 				: 0 / 0
+Svt[info]: SVT [config]: QP scale compress strength 					: 0
+Svt[info]: -------------------------------------------
+test the_probe_answers_for_the_installed_ffmpeg ... ok
+test the_installed_gpu_screen_recorder_accepts_the_merged_audio_spec ... ok
+test a_recorder_that_dies_on_its_own_turns_its_state_off ... ok
+test ctrl_c_in_the_terminal_reaches_a_recorder_exactly_once ... ok
+test a_voice_recording_is_an_audio_file_of_the_microphone ... ok
+test ffmpeg_gives_svt_av1_a_preset_it_accepts ... ok
+test the_microphone_is_audible_in_an_ffmpeg_recording ... ok
+test ctrl_c_in_the_terminal_leaves_a_playable_voice_recording ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.96s
+
+     Running tests/shared_memory_coherence.rs (target/debug/deps/shared_memory_coherence-dba1a3a4983e0d06)
+
+running 14 tests
+test a_barrier_separates_raw_shared_handle_accesses ... ok
+test a_read_and_write_on_one_line_are_not_a_hazard ... ok
+test an_in_place_update_is_warned_not_refused ... ok
+test separate_shared_allocations_do_not_create_a_false_hazard ... ok
+test a_read_inside_a_stored_value_is_seen ... ok
+test raw_shared_handle_race_is_a_warning_naming_both_lines ... ok
+test branch_dependent_aliases_are_treated_as_may_alias ... ok
+test aliases_keep_the_shared_allocation_identity ... ok
+test a_shadowing_let_ends_with_its_block ... ok
+test a_handle_reassigned_in_a_loop_is_treated_as_may_alias ... ok
+test a_hazard_on_a_typed_buffer_is_still_refused ... ok
+test a_typed_hazard_beside_an_untracked_write_stays_an_error ... ok
+test an_offset_from_a_handle_is_the_same_allocation ... ok
+test the_fused_ntt_kernels_compile_with_a_warning ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.82s
+
+     Running tests/shared_memory_surface.rs (target/debug/deps/shared_memory_surface-bf33358ec82856ed)
+
+running 4 tests
+test the_working_shared_memory_surface_still_compiles ... ok
+test the_tile_parameter_is_refused_by_name ... ok
+test no_backend_accepts_a_shared_memory_tile ... ok
+test the_host_backend_refuses_the_gpu_intrinsics_it_used_to_fake ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/smt_machine_arithmetic.rs (target/debug/deps/smt_machine_arithmetic-7c091ec011f8cd32)
+
+running 17 tests
+test comparisons_refuse_literals_with_different_backend_signedness ... ok
+test a_shadowing_local_cannot_repair_the_tracked_outer_binding ... ok
+test entry_intervals_do_not_assume_signed_division_for_unsigned_literal_expressions ... ok
+test overflow_in_a_condition_cannot_hide_a_reachable_body ... ok
+test postbody_assignment_intervals_do_not_make_preservation_vacuous ... ok
+test compound_division_cannot_assume_a_wider_rhs_than_llvm_uses ... ok
+test narrowing_a_wide_positive_result_cannot_prove_a_positive_i32 ... ok
+test changing_the_induction_variable_cannot_invalidate_the_assumed_lower_bound ... ok
+test invariant_expressions_themselves_must_have_defined_machine_arithmetic ... ok
+test a_negative_dynamic_step_cannot_reuse_an_increasing_loop_range ... ok
+test entry_intervals_do_not_treat_unsigned_intermediates_as_negative_wide_values ... ok
+test unsigned_proofs_follow_the_signed_ones ... ok
+test intermediate_overflow_is_checked_before_division_or_widening ... ok
+test overflowing_addition_cannot_preserve_a_nonnegative_invariant ... ok
+test negative_division_and_remainder_do_not_use_euclidean_smt_semantics ... ok
+test accepted_signed_division_proofs_match_executed_llvm_results ... ok
+test truncating_division_and_signed_remainders_verify_for_every_sign_combination ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/smt_reference_aliases.rs (target/debug/deps/smt_reference_aliases-a8c07e99b70959f3)
+
+running 7 tests
+test references_carried_by_structs_cannot_hide_aliases ... ok
+test saved_references_cannot_hide_mutation_in_loop_bodies ... ok
+test dotted_calls_invalidate_saved_reference_entry_facts ... ok
+test references_carried_by_enums_are_tracked_before_and_inside_loops ... ok
+test writes_through_saved_references_invalidate_loop_entry_facts ... ok
+test calls_before_loop_entry_invalidate_aliased_range_facts ... ok
+test scalar_calls_and_reestablished_ranges_still_verify ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/smt_runtime_loop_bounds.rs (target/debug/deps/smt_runtime_loop_bounds-419c69eb48436562)
+
+running 10 tests
+test generic_ptx_uses_the_signed_i32_loop_guard ... ok
+test the_current_exact_pv_source_emits_checked_ptx ... ok
+test signed_runtime_endpoints_do_not_need_a_nonnegative_assumption ... ok
+test canonical_exact_cpu_gemm_with_runtime_m_n_k_still_substitutes ... ok
+test unsafe_latches_and_nonpositive_steps_are_still_refused ... ok
+test wide_or_overflowing_endpoints_are_still_refused ... ok
+test signed_runtime_loops_execute_like_an_independent_reference ... ok
+test proved_i64_headers_are_converted_before_execution_and_assembly ... ok
+test overlapping_gemm_buffers_execute_the_original_sequential_source ... ok
+test substituted_float_gemm_preserves_empty_signed_source_loops ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running tests/smt_unsigned.rs (target/debug/deps/smt_unsigned-4d99e36f85680b99)
+
+running 6 tests
+test a_negative_literal_beside_an_unsigned_value_is_refused ... ok
+test equal_bits_are_not_equal_values ... ok
+test an_unsigned_counter_can_be_related_to_the_index ... ok
+test unsigned_wraparound_is_never_modelled ... ok
+test a_u32_bound_is_read_as_the_loop_reads_it ... ok
+test an_unsigned_value_is_proved_in_its_own_range ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/softmax_error_bound.rs (target/debug/deps/softmax_error_bound-60333db9cc05330f)
+
+running 10 tests
+test a_zero_multiplier_makes_the_softmax_uniform ... ok
+test the_admitted_domain_beyond_the_exhaustive_sweep_is_below_a_quarter_ulp ... ok
+test the_per_element_bracket_holds_over_the_whole_chain ... ok
+test without_the_max_subtraction_the_denominator_collapses ... ok
+test the_temperature_quantization_moves_a_weight_by_at_most_the_stated_factor ... ok
+test the_proof_and_the_compiler_agree_on_the_temperature_bounds ... ok
+test the_output_bound_holds_on_score_distributions ... ok
+test the_two_readings_of_the_multiplier_disagree_above_two_to_the_thirty_one ... ok
+test the_proof_and_the_emitter_agree_on_every_constant ... ok
+test without_the_saturate_the_bound_is_violated ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/source_surface.rs (target/debug/deps/source_surface-05cf3b672367d82e)
+
+running 6 tests
+test every_source_file_is_either_a_module_or_a_binary ... ok
+test every_lexed_directive_is_matched_by_the_parser ... ok
+test an_unknown_directive_is_still_refused_with_a_line_number ... ok
+test the_ypm_docs_name_the_right_binary_and_the_right_manifest ... ok
+test the_readme_layout_names_only_files_that_exist ... ok
+test every_documented_y_command_over_a_repo_fixture_succeeds ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/struct_field_array_bounds.rs (target/debug/deps/struct_field_array_bounds-e1a9c267af453754)
+
+running 7 tests
+test a_negative_mask_is_refused ... ok
+test a_mask_whose_range_includes_a_negative_value_is_refused ... ok
+test an_unprovable_index_into_a_struct_field_array_is_refused ... ok
+test a_constant_masked_index_is_provably_in_range ... ok
+test a_mask_wider_than_the_array_is_refused_naming_the_bound ... ok
+test the_mask_rule_holds_for_a_local_array_too ... ok
+test a_non_constant_mask_is_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/struct_type_annotation.rs (target/debug/deps/struct_type_annotation-512ea0cc60ba4d3d)
+
+running 3 tests
+test an_undeclared_type_name_is_still_refused ... ok
+test the_unannotated_spelling_agrees ... ok
+test an_annotated_struct_binding_compiles_and_runs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/success_banner_means_success.rs (target/debug/deps/success_banner_means_success-932fe0bd13c2568d)
+
+running 2 tests
+test a_real_success_still_prints_the_banner ... ok
+test a_backend_refusal_does_not_print_the_banner ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/suite_is_machine_independent.rs (target/debug/deps/suite_is_machine_independent-efee4a148a12e856)
+
+running 8 tests
+test the_pinned_profile_is_the_emitters_floor ... ok
+test pinning_decides_the_target_and_copies_leave_the_repo_alone ... ok
+test a_pinned_compile_never_measures_the_device ... ok
+test a_pinned_directory_finds_the_solver_the_repository_finds ... ok
+test no_test_runs_a_compiler_binary_cargo_test_does_not_build ... ok
+test no_verdict_depends_on_this_machines_gpu ... ok
+test no_test_compiles_a_committed_fixture_in_place ... ok
+test the_reader_returns_exact_function_extents ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+
+     Running tests/test_cpu_specializer_performance.rs (target/debug/deps/test_cpu_specializer_performance-afd4cb36398b2b92)
+
+running 2 tests
+test test_cpu_specializer_all_five_regimes_dispatch ... ok
+test test_cpu_specializer_codegen_emission ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_eof_in_string.rs (target/debug/deps/test_eof_in_string-56c5221d0003e9b7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_high_priority_features.rs (target/debug/deps/test_high_priority_features-9ce2d57c97f0e5f0)
+
+running 2 tests
+test test_nd_broadcasting_emission ... ok
+test test_cpu_interpreter_mode_refuses_a_kernel ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_lex.rs (target/debug/deps/test_lex-ae2ac3a5b5bb556f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_lex_str.rs (target/debug/deps/test_lex_str-74c1ac56ee25c78a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_lex_str_main.rs (target/debug/deps/test_lex_str_main-424e5a92626fe1ee)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rust_triton_parity.rs (target/debug/deps/test_rust_triton_parity-e87f7853ae5c220f)
+
+running 3 tests
+test test_rust_c_api_exports ... ok
+test test_rust_autotuner_cache ... ok
+test test_rust_ptx_block_cdiv_and_arange_emission ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tile_shape_diagnostic.rs (target/debug/deps/tile_shape_diagnostic-ef3b8d5126630b1d)
+
+running 3 tests
+test the_rejection_message_names_every_accepted_shape ... ok
+test the_control_a_genuinely_unsupported_shape_is_still_refused ... ok
+test every_advertised_shape_actually_compiles ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/translation_validator_soundness.rs (target/debug/deps/translation_validator_soundness-6742c28552cbdfea)
+
+running 1 test
+test translation_validator_rejects_unsound_proofs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.74s
+
+     Running tests/type_checker_scalar_rules.rs (target/debug/deps/type_checker_scalar_rules-a3f00897af5be18a)
+
+running 5 tests
+test a_declared_return_type_still_works ... ok
+test returning_a_value_from_a_function_with_no_return_type_is_refused ... ok
+test a_numeric_branch_condition_is_refused ... ok
+test a_literal_adopts_the_type_it_is_assigned_to ... ok
+test boolean_conditions_still_work ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/type_size_is_not_guessed.rs (target/debug/deps/type_size_is_not_guessed-ee94b32897d43072)
+
+running 4 tests
+test a_block_tile_size_the_compiler_cannot_evaluate_is_refused ... ok
+test a_named_array_length_is_passed_through_to_the_host ... ok
+test a_literal_block_tile_size_still_compiles ... ok
+test a_computed_size_is_a_parse_error_which_is_why_the_emitter_arms_are_unreachable ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+
+     Running tests/typed_vec.rs (target/debug/deps/typed_vec-00d8daa9e32d1162)
+
+running 8 tests
+test a_freed_vector_is_empty_through_every_handle ... ok
+test what_a_typed_vector_refuses ... ok
+test the_prover_models_a_length_and_an_element ... ok
+test a_store_whose_value_grows_the_vector_lands_in_the_vector ... ok
+test a_typed_vector_holds_its_values ... ok
+test the_invariant_prover_sees_through_a_vector_only ... ok
+test a_store_outside_and_an_empty_pop_stop_the_program ... ok
+test an_index_outside_stops_the_program ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests/unknown_flags_are_rejected.rs (target/debug/deps/unknown_flags_are_rejected-7645c61b9be27337)
+
+running 5 tests
+test the_message_points_at_the_flag_people_actually_want ... ok
+test a_flag_that_does_not_exist_is_an_error_not_a_no_op ... ok
+test no_input_file_is_a_usage_error ... ok
+test the_bare_invocation_still_works ... ok
+test every_real_flag_still_compiles ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/unknown_generic_type_is_refused.rs (target/debug/deps/unknown_generic_type_is_refused-89130bb30e8742b6)
+
+running 4 tests
+test a_plausible_but_undefined_generic_is_refused_too ... ok
+test the_bracket_array_spelling_is_an_inline_array_not_a_pointer ... ok
+test every_generic_the_corpus_actually_uses_still_compiles ... ok
+test an_undefined_generic_type_is_refused_by_name ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+
+     Running tests/v4_binding_refusals.rs (target/debug/deps/v4_binding_refusals-7f7d4a73d1fa340c)
+
+running 3 tests
+test reading_a_vector_lane_still_compiles ... ok
+test a_vector_read_as_a_scalar_is_not_reported_as_an_undefined_name ... ok
+test assigning_to_a_vector_is_refused_rather_than_dropped ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vec_facts.rs (target/debug/deps/vec_facts-5334414ebb331a4e)
+
+running 5 tests
+test what_could_break_a_fact_is_refused ... ok
+test a_min_len_not_proved_is_checked_after_its_let ... ok
+test proved_indexes_lose_their_checks_and_compute_the_same ... ok
+test stores_into_an_elems_vector_are_proved_or_checked ... ok
+test a_call_checks_only_the_facts_it_did_not_prove ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+     Running tests/verification_command.rs (target/debug/deps/verification_command-8f18717e168f3924)
+
+running 1 test
+test verification_command_rejects_incomplete_or_unbound_evidence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+     Running tests/verification_strictness.rs (target/debug/deps/verification_strictness-c181462c17570ab6)
+
+running 11 tests
+test local_python_override_preserves_dependency_free_regressions ... ok
+test verification_policy_child ... ok
+test strict_missing_dependency_fails_the_test_process ... ok
+test local_missing_dependency_reports_a_skip ... ok
+test strict_nonexistent_python_override_fails ... ok
+test explicit_python_without_z3_is_rejected_in_strict_mode ... ok
+test strict_available_dependency_still_runs ... ok
+test strict_ptxas_discovery_tries_a_working_explicit_candidate ... ok
+test strict_mode_requires_the_explicit_one_value ... ok
+test a_spawnable_but_failing_ptxas_does_not_satisfy_the_strict_gate ... ok
+test fixtures_made_at_the_same_moment_get_their_own_directories ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/verification_workflow_regressions.rs (target/debug/deps/verification_workflow_regressions-158243b2f2c84112)
+
+running 1 test
+test regression_audit_rejects_changing_inputs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/ydb.rs (target/debug/deps/ydb-5c8d5f0ec5c8346f)
+
+running 5 tests
+test locals_shows_what_is_in_scope_with_y_types ... ok
+test a_gpu_only_program_still_has_its_gpu_commands ... ok
+test tensor_prints_elements_and_statistics ... ok
+test break_takes_a_y_location ... ok
+test asm_shows_the_code_a_line_became ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+     Running tests/ydb_check.rs (target/debug/deps/ydb_check-130296338902d649)
+
+running 4 tests
+test a_report_it_cannot_read_is_shown_whole ... ok
+test check_needs_a_launch ... ok
+test memcheck_names_the_line_the_threads_and_the_element ... ok
+test racecheck_names_both_lines_of_a_race ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+     Running tests/ydb_verify.rs (target/debug/deps/ydb_verify-1e8f95e35c49d719)
+
+running 10 tests
+test emit_guarantees_refuses_what_it_would_ignore ... ok
+test an_unverified_invariant_is_not_reported_as_proved ... ok
+test a_shadowed_loop_binding_is_unverified_and_says_why ... ok
+test the_table_says_how_each_fact_is_established ... ok
+test the_evidence_tables_match_the_repository ... ok
+test a_substituted_kernel_is_a_fact_about_the_code ... ok
+test a_committed_kernel_is_credited_only_when_its_ptx_is_the_same ... ok
+test a_lowering_is_credited_with_the_proofs_about_it ... ok
+test the_binary_carries_the_table_it_was_built_with ... ok
+test verify_reports_proofs_and_what_they_assume ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests/zero_drift_backend_agreement.rs (target/debug/deps/zero_drift_backend_agreement-999f0a6a43f6d3b9)
+
+running 10 tests
+test a_refusal_names_the_representations_it_tried_and_why_each_lost ... ok
+test the_cpu_host_backend_refuses_zero_drift_rather_than_ignoring_it ... ok
+test the_cpu_host_backend_still_compiles_the_same_program_undirected ... ok
+test a_fixed_point_accumulator_still_scales_through_a_float ... ok
+test the_exact_kernel_assembles ... ok
+test no_backend_accepts_zero_drift_in_silence ... ok
+test an_integer_drift_accumulator_never_touches_a_float ... ok
+test both_backends_refuse_an_assignment_that_is_not_an_accumulation ... ok
+test both_backends_accept_the_running_sum_form ... ok
+test the_two_spellings_of_an_exact_accumulation_emit_the_same_ptx ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/zero_drift_end_to_end.rs (target/debug/deps/zero_drift_end_to_end-904d49e87b4930f9)
+
+running 4 tests
+test adversarial_sequence_really_does_drift_in_f32 ... ok
+test annotation_changes_the_generated_ir ... ok
+test ptx_zero_drift_lowers_and_assembles ... ok
+test zero_drift_accumulation_is_order_independent ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests/zero_drift_f32_conversion.rs (target/debug/deps/zero_drift_f32_conversion-0af98788e1f318e7)
+
+running 4 tests
+test the_conversion_uses_no_double_and_the_overflow_test_only_where_needed ... ok
+test every_term_rounds_to_the_documented_value ... ok
+test opposite_orders_agree_where_f32_does_not ... ok
+test programs_stop_in_the_same_cases ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.97s
+
+     Running tests/zero_drift_grid_sum.rs (target/debug/deps/zero_drift_grid_sum-7157e63dc4543b9c)
+
+running 4 tests
+test a_partial_is_added_in_128_bits_with_only_the_term_test ... ok
+test what_would_make_the_total_depend_on_the_launch_is_refused ... ok
+test every_launch_shape_gives_the_exact_total ... ok
+test programs_stop_in_every_launch_shape_or_in_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.59s
+
+     Running tests/zero_drift_llvm_paths_agree.rs (target/debug/deps/zero_drift_llvm_paths_agree-e92c113aec493ac0)
+
+running 1 test
+test both_llvm_paths_choose_the_same_representation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/zero_drift_runtime_checks.rs (target/debug/deps/zero_drift_runtime_checks-ca15ea1aacb07107)
+
+running 5 tests
+test the_jit_stops_too ... ok
+test a_term_the_format_cannot_hold_stops_the_program ... ok
+test an_accumulator_that_overflows_stops_the_program ... ok
+test the_declared_range_is_tested_after_every_store ... ok
+test the_gpu_traps_where_the_host_stops ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.71s
+
+     Running tests/zero_drift_scatter.rs (target/debug/deps/zero_drift_scatter-133391ca6ee6f196)
+
+running 5 tests
+test hand_overs_in_loops_and_branches_compile ... ok
+test a_hand_over_checks_its_index_and_carries_into_the_high_word ... ok
+test what_would_make_a_total_wrong_or_launch_dependent_is_refused ... ok
+test every_launch_shape_gives_the_exact_totals ... ok
+test programs_stop_in_every_launch_shape_or_in_none has been running for over 60 seconds
+test programs_stop_in_every_launch_shape_or_in_none ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 75.08s
+
+     Running tests/zero_drift_stop_point.rs (target/debug/deps/zero_drift_stop_point-569eeaf4fec8a60b)
+
+running 4 tests
+test a_nested_loop_shares_the_flag_and_the_outer_end_stops ... ok
+test loops_that_can_be_seen_or_may_not_end_stop_at_the_term ... ok
+test a_loop_that_stays_in_its_thread_stops_at_its_end ... ok
+test the_same_inputs_stop_wherever_the_bad_term_is ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.35s
+
+     Running tests/zk_bounds_constraint.rs (target/debug/deps/zk_bounds_constraint-799a28030a5b6658)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_constant_propagation.rs (target/debug/deps/zk_constant_propagation-3831d6c5200bfc89)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_control_flow.rs (target/debug/deps/zk_control_flow-0775dc4eb8532658)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_cpu_msm_baseline.rs (target/debug/deps/zk_cpu_msm_baseline-c7552858dd9276c5)
+
+running 1 test
+test how_many_cores_does_the_arkworks_msm_use ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_cse_cost.rs (target/debug/deps/zk_cse_cost-1df608660b8a581e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_cse_gadget_wires.rs (target/debug/deps/zk_cse_gadget_wires-003561b9149626da)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_dead_branch_range.rs (target/debug/deps/zk_dead_branch_range-f94bc845b43cb257)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_field_context.rs (target/debug/deps/zk_field_context-288f3a8943776da3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_field_microbench.rs (target/debug/deps/zk_field_microbench-bd9dfce3b482f318)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_fuzz_differential.rs (target/debug/deps/zk_fuzz_differential-e403611d11b2c0ae)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_gadget_range_and_parsing.rs (target/debug/deps/zk_gadget_range_and_parsing-cd1d670930a5add5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_gadget_soundness.rs (target/debug/deps/zk_gadget_soundness-1fa595b83e64ed2a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_gpu_field.rs (target/debug/deps/zk_gpu_field-e96a093ea39a3c55)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_gpu_groth16.rs (target/debug/deps/zk_gpu_groth16-a454cb577c4081ff)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_gpu_msm.rs (target/debug/deps/zk_gpu_msm-7565d4c8bce3197f)
+
+running 15 tests
+test what_the_gpu_msm_costs ... ignored
+test what_the_msm_block_size_costs ... ignored
+test what_the_scatter_is_actually_bound_by ... ignored
+test where_binning_spends_its_time ... ignored
+test where_the_gpu_starts_winning ... ignored
+test the_dispatch_thresholds_are_still_true ... ok
+test the_bucket_kernel_is_launched_at_the_tuned_block ... ok
+test the_arkworks_oracle_is_not_vacuous ... ok
+test binning_does_not_depend_on_the_thread_count ... ok
+test the_msm_oracle_is_not_vacuous ... ok
+test the_add_formula_really_is_incomplete ... ok
+test gpu_g1_doubling_agrees_with_arkworks ... ok
+test gpu_g1_addition_agrees_with_arkworks ... ok
+test every_bucket_lands_on_the_curve ... ok
+test gpu_msm_matches_arkworks ... ok
+
+test result: ok. 10 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 5.74s
+
+     Running tests/zk_gpu_ntt.rs (target/debug/deps/zk_gpu_ntt-f13f9bfca6c7c940)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_groth16_end_to_end.rs (target/debug/deps/zk_groth16_end_to_end-51f39fdaaf9f04e8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_groth16_scale.rs (target/debug/deps/zk_groth16_scale-37111eab9bafb248)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_integer_ops.rs (target/debug/deps/zk_integer_ops-64dee670cbb47958)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_lc_accumulator.rs (target/debug/deps/zk_lc_accumulator-c909cfb03304f2e6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_linear_substitution.rs (target/debug/deps/zk_linear_substitution-d3f4c4c117c5de63)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_llvm_differential.rs (target/debug/deps/zk_llvm_differential-9bd3500cebfdc446)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_poseidon_constants.rs (target/debug/deps/zk_poseidon_constants-9e401ab16efc089e)
+
+running 1 test
+test poseidon_constants_are_the_reference_procedure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/zk_poseidon_interop.rs (target/debug/deps/zk_poseidon_interop-0da000cb2262314d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_ptx_witness_refuses.rs (target/debug/deps/zk_ptx_witness_refuses-271c0c4ca6e30f0c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_refuses_empty_circuit.rs (target/debug/deps/zk_refuses_empty_circuit-54da3abfb6beaf23)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_snarkjs_interop.rs (target/debug/deps/zk_snarkjs_interop-a6746f94ffde568b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_solidity_verifier.rs (target/debug/deps/zk_solidity_verifier-be9c10175a829096)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_statement_coverage.rs (target/debug/deps/zk_statement_coverage-e628d37765002313)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_target_claims.rs (target/debug/deps/zk_target_claims-c48bcb0fd5b2a3fb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_while_is_refused.rs (target/debug/deps/zk_while_is_refused-2566ed37cf474cab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zk_wire_compaction.rs (target/debug/deps/zk_wire_compaction-407726a39c8d4a54)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests y
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

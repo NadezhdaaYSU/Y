@@ -1,0 +1,68 @@
+// Bit helpers shared by the two Golay searches (golay_search.ysu and
+// golay_hv.ysu). Y has no hex literals and no unsigned literal above 2^63 - 1,
+// so each 64-bit constant is built from two 32-bit halves; integer arithmetic
+// wraps, which the population count and the mixer rely on.
+
+@reproducible
+fn m55() -> U64 {
+    let h: U64 = 1431655765;
+    return (h << 32) | 1431655765;
+}
+
+@reproducible
+fn m33() -> U64 {
+    let h: U64 = 858993459;
+    return (h << 32) | 858993459;
+}
+
+@reproducible
+fn m0f() -> U64 {
+    let h: U64 = 252645135;
+    return (h << 32) | 252645135;
+}
+
+@reproducible
+fn m01() -> U64 {
+    let h: U64 = 16843009;
+    return (h << 32) | 16843009;
+}
+
+// The number of bits set in x.
+@reproducible
+fn popc(x: U64) -> U64 {
+    let a: U64 = x - ((x >> 1) & m55());
+    let b: U64 = (a & m33()) + ((a >> 2) & m33());
+    let c: U64 = (b + (b >> 4)) & m0f();
+    return (c * m01()) >> 56;
+}
+
+// Bits 0 .. w-1 set, for 0 <= w <= 63.
+@reproducible
+fn low(w: I32) -> U64 {
+    let one: U64 = 1;
+    let sh: U64 = w as U64;
+    return (one << sh) - one;
+}
+
+// The two multipliers of the splitmix64 finaliser,
+// 0xBF58476D1CE4E5B9 and 0x94D049BB133111EB.
+@reproducible
+fn k1() -> U64 {
+    let h: U64 = 3210233709;
+    return (h << 32) | 484763065;
+}
+
+@reproducible
+fn k2() -> U64 {
+    let h: U64 = 2496678331;
+    return (h << 32) | 321982955;
+}
+
+// The splitmix64 finaliser: a fixed mixing of 64 bits, used for checksums.
+@reproducible
+fn mixer(z0: U64) -> U64 {
+    let z: U64 = z0;
+    z = (z ^ (z >> 30)) * k1();
+    z = (z ^ (z >> 27)) * k2();
+    return z ^ (z >> 31);
+}

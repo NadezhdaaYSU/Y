@@ -1,0 +1,38 @@
+start 2026-12-23 22:26:55
+sober 
+# method plain on gpu; lengths 30..34, depth 9
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: exe, gpu-screen-recorder, kwin_wayland, python3, renderD128; games running: sober
+the plain kernel takes no base: raise --chunk above the prefix count
+exit 1
+# method hv on gpu; lengths 4..50, depth 10
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: exe, gpu-screen-recorder, kwin_wayland, python3, renderD128; games running: sober
+   4        32 5c1ff63300000004 known=     32 ok          0.00 s  d=1 threads=4 launches=1
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 threads=16 launches=1
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 threads=64 launches=1
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 threads=256 launches=1
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 threads=1024 launches=1
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 threads=4096 launches=1
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 threads=16384 launches=1
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 threads=65536 launches=1
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 threads=262144 launches=1
+  22         0 0000000000000000 known=      0 ok          0.01 s  d=10 threads=1048576 launches=1
+  24         0 0000000000000000 known=      0 ok          0.02 s  d=10 threads=1048576 launches=1
+  26        64 76b0820000000008 known=     64 ok          0.02 s  d=10 threads=1048576 launches=1
+  28         0 0000000000000000 known=      0 ok          0.13 s  d=10 threads=1048576 launches=1
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=10 threads=1048576 launches=1
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.67 s  d=10 threads=1048576 launches=1
+  34         0 0000000000000000 known=      0 ok          0.13 s  d=10 threads=1048576 launches=1
+  36         0 0000000000000000 known=      0 ok          2.14 s  d=10 threads=1048576 launches=1
+  38         0 0000000000000000 known=      0 ok          0.01 s  d=10 threads=1048576 launches=1
+  40      9728 dbb404e6000004c0 known=   9728 ok         11.98 s  d=10 threads=1048576 launches=1
+  42         0 0000000000000000 known=      0 ok          2.58 s  d=10 threads=1048576 launches=1
+  44         0 0000000000000000 known=      0 ok         58.26 s  d=10 threads=1048576 launches=1
+  46         0 0000000000000000 known=      0 ok          0.62 s  d=10 threads=1048576 launches=1
+  48         0 0000000000000000 known=      0 ok        554.33 s  d=10 threads=1048576 launches=1
+  50         0 0000000000000000 known=      0 ok         35.55 s  d=10 threads=1048576 launches=1
+# GPU after: compute apps: exe, gpu-screen-recorder, kwin_wayland, python3, renderD128; games running: sober
+all as known
+exit 0
+end 2026-12-23 22:38:03

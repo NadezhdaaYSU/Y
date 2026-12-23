@@ -1,0 +1,87 @@
+// The CPU run of golay_elim.ysu, natively through LLVM. Not @reproducible:
+// golay_elim.ysu keeps its rows in local arrays, which @reproducible code
+// does not have; integers still wrap by the one rule of every backend.
+import golay_elim;
+
+fn show(x: U64) -> I32 {
+    let hi: U32 = (x >> 32) as U32;
+    let lo: U32 = (x & 4294967295) as U32;
+    print_int(hi);
+    println(" ");
+    print_int(lo);
+    println(" ");
+    return 0;
+}
+
+// The CPU run's settings. run_golay.py rewrites these six return values for
+// each run; as written, the file runs lengths 4 to 40 with all prefixes.
+fn n_lo() -> I32 {
+    return 4;
+}
+
+fn n_hi() -> I32 {
+    return 40;
+}
+
+fn d_fix() -> I32 {
+    return 12;
+}
+
+fn pre_lo() -> I64 {
+    return 0;
+}
+
+fn pre_hi() -> I64 {
+    return -1;
+}
+
+fn pre_step() -> I64 {
+    return 1;
+}
+
+// The CPU run: lengths n_lo() .. n_hi() (even), prefixes of depth d_fix() (or
+// n/2 - 1 when that is smaller; 2^d prefixes), prefixes pre_lo(), pre_lo() + pre_step(), ...
+// below pre_hi() of each length (pre_hi() -1: all of them), so that processes
+// given pre_lo() = 0 .. J-1 and pre_step() = J share the prefixes evenly.
+// Prints, per length: n, then the packed sum as two 32-bit halves
+// (checksum, count).
+fn main() -> I32 {
+    let nlo: I32 = n_lo();
+    let nhi: I32 = n_hi();
+    let n: I32 = 4;
+    @invariant(n >= 4)
+    while n <= 126 {
+      if n >= nlo && n <= nhi {
+        let d: I32 = d_fix();
+        if d > n / 2 - 1 {
+            d = n / 2 - 1;
+        }
+        let np: I64 = elim_prefixes(d);
+        let lo: I64 = pre_lo();
+        let hi: I64 = pre_hi();
+        if hi < 0 || hi > np {
+            hi = np;
+        }
+        let stride: I64 = pre_step();
+        if stride < 1 {
+            stride = 1;
+        }
+        let total: U64 = 0;
+        let cnt: I64 = 0;
+        if hi > lo {
+            cnt = (hi - lo + stride - 1) / stride;
+        }
+        let t: I64 = 0;
+        @invariant(t >= 0)
+        while t < cnt {
+            total = total + elim_search(lo + t * stride, n, d);
+            t = t + 1;
+        }
+        print_int(n);
+        println(" ");
+        let shown: I32 = show(total);
+      }
+      n = n + 2;
+    }
+    return 0;
+}
