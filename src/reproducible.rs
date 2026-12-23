@@ -987,6 +987,19 @@ impl<'a> Ctx<'a> {
                 self.fits(v, arg, line, &format!("the argument of `{name}`"));
                 V::T(ret)
             }
+            "popcount_u32" | "popcount_u64" => {
+                if !arity(self, 1) {
+                    return V::Bad;
+                }
+                let v = self.check_expr(&args[0]);
+                let t = if name == "popcount_u32" { Ty::Int(IntTy::U32) } else { Ty::Int(IntTy::U64) };
+                if matches!(v, V::IntLit(_)) {
+                    self.err(line, format!("`{name}` of a literal; give it a typed `let` first"));
+                    return V::Bad;
+                }
+                self.fits(v, t, line, &format!("the argument of `{name}`"));
+                V::T(t)
+            }
             "global_thread_id" => {
                 if !self.kernel {
                     self.err(line, "global_thread_id() outside a kernel".into());
@@ -1366,7 +1379,10 @@ pub fn check_llvm(name: &str, text: &str, module_fns: &HashSet<String>) -> Resul
         "ret", "call", "unreachable", "phi", "switch", "freeze", "ptrtoint", "inttoptr",
     ];
     const FLAGS: &[&str] = &["fast", "contract", "reassoc", "afn", "nnan", "ninf", "nsz", "arcp"];
-    const CALLS: &[&str] = &["printf", "exit", "fflush", "llvm.x86.sse.stmxcsr", "print_int", "println", "ystr_new"];
+    // `llvm.ctpop` is a population count, an exact integer result
+    // (`popcount_u32` / `popcount_u64`).
+    const CALLS: &[&str] = &["printf", "exit", "fflush", "llvm.x86.sse.stmxcsr", "print_int", "println", "ystr_new",
+                             "llvm.ctpop.i32", "llvm.ctpop.i64"];
     let bad = |line: &str, why: &str| {
         Err(format!(
             "[LLVM backend] the code emitted for @reproducible function `{name}` holds `{}`: {why}. \

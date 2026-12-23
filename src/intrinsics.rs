@@ -101,6 +101,21 @@ pub fn integer_dot(name: &str) -> bool {
     matches!(name, "dp4a" | "dp2a_lo" | "dp2a_hi")
 }
 
+/// The population counts, Rust's `u32::count_ones` and `u64::count_ones`:
+/// the number of one bits in the argument, as `(argument and result type,
+/// width in bits)`. The result has the argument's type, so `popcount_u64`
+/// gives a `U64` from 0 to 64. PTX has one instruction for each (`popc.b32`,
+/// `popc.b64`), LLVM one intrinsic (`llvm.ctpop`). Like the bit
+/// reinterpretations, the argument must have exactly the named type and may
+/// not be a bare literal.
+pub fn population_count(name: &str) -> Option<(&'static str, u32)> {
+    Some(match name {
+        "popcount_u32" => ("U32", 32),
+        "popcount_u64" => ("U64", 64),
+        _ => return None,
+    })
+}
+
 /// Builtins whose arguments must have exactly these types (the checker's
 /// general rule lets any integer stand for any other), and their result.
 pub fn exact_signature(name: &str) -> Option<(&'static [&'static str], &'static str)> {
@@ -108,6 +123,8 @@ pub fn exact_signature(name: &str) -> Option<(&'static [&'static str], &'static 
         return Some((&["I32", "I32", "I32"], "I32"));
     }
     Some(match name {
+        "popcount_u32" => (&["U32"], "U32"),
+        "popcount_u64" => (&["U64"], "U64"),
         "f64_to_bits" => (&["F64"], "U64"),
         "f64_from_bits" => (&["U64"], "F64"),
         "f32_to_bits" => (&["F32"], "U32"),

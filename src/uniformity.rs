@@ -69,7 +69,7 @@ const WARP_REDUCTIONS: &[&str] = &["warp_reduce_sum", "warp_reduce_max"];
 const PURE_BUILTINS: &[&str] = &[
     "block_cdiv", "mul_wide_u32", "mul_wide_s32", "u64_lo32", "u64_hi32", "add_cc_u32",
     "sub_cc_u32", "mad_lo_cc_u32", "mad_hi_cc_u32", "f64_to_bits", "f64_from_bits", "f32_to_bits",
-    "f32_from_bits", "dp4a", "dp2a_lo", "dp2a_hi",
+    "f32_from_bits", "dp4a", "dp2a_lo", "dp2a_hi", "popcount_u32", "popcount_u64",
 ];
 
 /// How far each variable of one kernel body is the same across threads.
@@ -218,6 +218,7 @@ impl Uniformity {
             Stmt::While { condition, body, span, .. } => {
                 let c = ctx.max(self.of(condition));
                 let why = if c > ctx { format!("inside the `while` on line {}", span.line) } else { ctx_why.to_string() };
+                let (c, why) = self.after_breaks(body, c, why, span.line);
                 self.walk(body, c, &why);
             }
             Stmt::For { loop_var, start, end, step, body, span, .. } => {
@@ -231,6 +232,7 @@ impl Uniformity {
                 } else {
                     format!("the counter of the `for` on line {}, {}", span.line, ctx_why)
                 };
+                let (c, why) = self.after_breaks(body, c, why, span.line);
                 self.raise(loop_var, c, header);
                 self.walk(body, c, &why);
             }
@@ -245,7 +247,8 @@ impl Uniformity {
             }
             Stmt::SafeBlock(b, _) | Stmt::GhostBlock(b, _) => self.walk(b, ctx, ctx_why),
             Stmt::HintBlock { body, .. } | Stmt::ClockDomainBlock { body, .. } => self.walk(body, ctx, ctx_why),
-            // `match` and `break` are refused by the PTX backend.
+            // `match` is refused by the PTX backend; a `break` assigns
+            // nothing (its loop's body is raised by `after_breaks`).
             Stmt::Match { .. }
             | Stmt::Break { .. }
             | Stmt::Expr(_)
@@ -256,57 +259,87 @@ impl Uniformity {
     }
 
     /// The least uniform region inside `block` (run under `ctx`) where some
-    /// threads leave: a `return` under a condition that can differ, or a
-    /// `chisel` block that may branch. A loop whose body holds one runs its
-    /// later iterations without those threads, so the whole body is then that
-    /// divergent. The line is the exit's.
+    /// threads leave: a `return` under a condition that can differ, a
+    /// `break` of the loop whose body `block` is (not of a loop inside it)
+    /// under one, or a `chisel` block that may branch. A loop whose body
+    /// holds one runs its later iterations without those threads, so the
+    /// whole body is then that divergent. The line is the exit's.
     pub fn exit_in(&self, block: &Block, ctx: Uniform) -> Option<(Uniform, usize)> {
         let mut found = None;
-        self.find_exits(block, ctx, &mut found);
+        self.find_exits(block, ctx, 0, false, &mut found);
         found
     }
 
-    fn find_exits(&self, block: &Block, ctx: Uniform, found: &mut Option<(Uniform, usize)>) {
-        for s in &block.stmts {
-            self.find_exits_stmt(s, ctx, found);
+    /// The least uniform `break` of the loop whose body is `block`. Threads
+    /// that take it leave the loop at an iteration of their own and go on
+    /// after it, so whatever the body assigns can then differ between them:
+    /// the body is walked at least that divergent (`ctx` and `why` raised).
+    /// A `return` needs no raising: the threads that take it run nothing
+    /// more.
+    fn after_breaks(&self, block: &Block, ctx: Uniform, why: String, line: usize) -> (Uniform, String) {
+        let mut found = None;
+        self.find_exits(block, ctx, 0, true, &mut found);
+        match found {
+            Some((u, at)) if u > ctx => (
+                u,
+                format!("in the loop on line {}, which threads can leave at different iterations \
+                         (through the `break` on line {})", line, at),
+            ),
+            _ => (ctx, why),
         }
     }
 
-    fn find_exits_stmt(&self, s: &Stmt, ctx: Uniform, found: &mut Option<(Uniform, usize)>) {
+    /// `depth` counts the loops between `block` and the statement: a
+    /// `break` at depth 0 leaves the loop being asked about, one deeper
+    /// leaves only its own loop. `breaks_only` leaves out the other exits.
+    fn find_exits(&self, block: &Block, ctx: Uniform, depth: usize, breaks_only: bool,
+                  found: &mut Option<(Uniform, usize)>) {
+        for s in &block.stmts {
+            self.find_exits_stmt(s, ctx, depth, breaks_only, found);
+        }
+    }
+
+    fn find_exits_stmt(&self, s: &Stmt, ctx: Uniform, depth: usize, breaks_only: bool,
+                       found: &mut Option<(Uniform, usize)>) {
         fn note(found: &mut Option<(Uniform, usize)>, u: Uniform, line: usize) {
             if u > Uniform::Block && found.map_or(true, |(f, _)| u > f) {
                 *found = Some((u, line));
             }
         }
         match s {
-            Stmt::Return(_, span) => note(found, ctx, span.line),
+            Stmt::Return(_, span) if !breaks_only => note(found, ctx, span.line),
+            Stmt::Break { span } if depth == 0 => note(found, ctx, span.line),
             Stmt::Chisel(b, span) => {
-                if chisel_transfers_control(b) {
+                if !breaks_only && chisel_transfers_control(b) {
                     note(found, Uniform::Thread, span.line);
                 }
                 for inner in &b.stmts {
                     if !matches!(inner, Stmt::Expr(Expr::StringLit(..))) {
-                        self.find_exits_stmt(inner, ctx, found);
+                        self.find_exits_stmt(inner, ctx, depth, breaks_only, found);
                     }
                 }
             }
             Stmt::If { condition, then_block, else_block, .. } => {
                 let c = ctx.max(self.of(condition));
-                self.find_exits(then_block, c, found);
+                self.find_exits(then_block, c, depth, breaks_only, found);
                 if let Some(e) = else_block {
-                    self.find_exits(e, c, found);
+                    self.find_exits(e, c, depth, breaks_only, found);
                 }
             }
-            Stmt::While { condition, body, .. } => self.find_exits(body, ctx.max(self.of(condition)), found),
+            Stmt::While { condition, body, .. } => {
+                self.find_exits(body, ctx.max(self.of(condition)), depth + 1, breaks_only, found)
+            }
             Stmt::For { start, end, step, body, .. } => {
                 let mut c = ctx.max(self.of(start)).max(self.of(end));
                 if let Some(st) = step {
                     c = c.max(self.of(st));
                 }
-                self.find_exits(body, c, found);
+                self.find_exits(body, c, depth + 1, breaks_only, found);
             }
-            Stmt::SafeBlock(b, _) | Stmt::GhostBlock(b, _) => self.find_exits(b, ctx, found),
-            Stmt::HintBlock { body, .. } | Stmt::ClockDomainBlock { body, .. } => self.find_exits(body, ctx, found),
+            Stmt::SafeBlock(b, _) | Stmt::GhostBlock(b, _) => self.find_exits(b, ctx, depth, breaks_only, found),
+            Stmt::HintBlock { body, .. } | Stmt::ClockDomainBlock { body, .. } => {
+                self.find_exits(body, ctx, depth, breaks_only, found)
+            }
             _ => {}
         }
     }
@@ -507,6 +540,34 @@ mod tests {
         assert_eq!(u("let s: F32 = warp_reduce_sum(A[0]);\n if s > 0.0 { return; }"), Some(Uniform::Warp));
         assert_eq!(u("for i in 0..N { if A[i] > 0.0 { return; } }"), Some(Uniform::Thread));
         assert_eq!(u("return;"), None);
+    }
+
+    #[test]
+    fn a_break_some_threads_take_makes_what_the_loop_assigns_differ() {
+        // Each thread leaves at its own iteration, then goes on: `k` differs.
+        let src = "let k: I32 = 0;\n let x: I32 = 0;\n \
+                   for i in 0..N { if A[i] > 0.0 { break; } k = k + 1; }\n if k < 3 { x = 1; }";
+        assert_eq!(tier(src, "k"), Uniform::Thread);
+        assert_eq!(tier(src, "x"), Uniform::Thread);
+        // Controls: a break every thread takes together, and a value set
+        // outside the loop, stay the same everywhere.
+        let src = "let k: I32 = 0;\n let m: I32 = 7;\n for i in 0..N { if i > 4 { break; } k = k + 1; }";
+        assert_eq!(tier(src, "k"), Uniform::Block);
+        assert_eq!(tier(src, "m"), Uniform::Block);
+        // A break leaves its own loop only: the outer loop's body is the
+        // inner loop's business, and `j` after the inner loop is the same.
+        let src = "let j: I32 = 0;\n let k: I32 = 0;\n \
+                   for o in 0..N { while k < N { if A[k] > 0.0 { break; } k = k + 1; } j = j + 1; }";
+        assert_eq!(tier(src, "k"), Uniform::Thread);
+        assert_eq!(tier(src, "j"), Uniform::Block);
+        // The loop's own body counts as an exit region; a loop inside does not.
+        let b = body("for i in 0..N { if A[i] > 0.0 { break; } }");
+        assert_eq!(Uniformity::of_body(&b).exit_in(&b, Uniform::Block), None, "the kernel body is not that loop");
+        let Stmt::For { body: inner, .. } = &b.stmts[0] else { panic!() };
+        assert_eq!(Uniformity::of_body(&b).exit_in(inner, Uniform::Block).map(|e| e.0), Some(Uniform::Thread));
+        let b = body("for i in 0..N { for j in 0..N { if A[j] > 0.0 { break; } } }");
+        let Stmt::For { body: outer, .. } = &b.stmts[0] else { panic!() };
+        assert_eq!(Uniformity::of_body(&b).exit_in(outer, Uniform::Block), None);
     }
 
     #[test]

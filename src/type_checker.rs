@@ -306,6 +306,9 @@ pub struct TypeChecker {
     /// follows by its allocation, and a redundant barrier.
     pub warnings: Vec<String>,
     pub in_unsafe: bool,
+    /// How many `while` / `for` bodies enclose the statement being checked:
+    /// a `break` at 0 has no loop to leave.
+    loop_nesting: usize,
     /// The kernel being checked: how far each of its values is the same
     /// across threads (`crate::uniformity`). `None` outside a kernel, where
     /// one thread runs the code and every branch is uniform.
@@ -400,6 +403,7 @@ impl TypeChecker {
             errors: Vec::new(),
             warnings: Vec::new(),
             in_unsafe: false,
+            loop_nesting: 0,
             kernel_uniformity: None,
             allow_transfer_use: 0,
             current_return_type: None,
@@ -2704,6 +2708,17 @@ parameter's @bounds, and on the CPU the rounding mode, are checked when the func
     }
 
     fn check_stmt(&mut self, stmt: &Stmt) {
+        let is_loop = matches!(stmt, Stmt::While { .. } | Stmt::For { .. });
+        if is_loop {
+            self.loop_nesting += 1;
+        }
+        self.check_stmt_in_place(stmt);
+        if is_loop {
+            self.loop_nesting -= 1;
+        }
+    }
+
+    fn check_stmt_in_place(&mut self, stmt: &Stmt) {
             match stmt {
             Stmt::Let {
                 name,
@@ -3353,7 +3368,14 @@ so the stored value is tested and a value outside the range stops the program"
                     self.update_interval(var, None);
                 }
             }
-            Stmt::Break { .. } => {}
+            // The LLVM backend panicked on one outside a loop ("'break'
+            // statement outside of loop", exit 101), the PTX backend refuses
+            // it and `--emit-cpu` printed it for rustc to refuse.
+            Stmt::Break { span } => {
+                if self.loop_nesting == 0 {
+                    self.errors.push(format!("Line {}: `break` outside a loop.", span.line));
+                }
+            }
             Stmt::Match {
                 scrutinee, arms, ..
             } => {
@@ -3789,12 +3811,18 @@ so the stored value is tested and a value outside the range stops the program"
                            else { format!("{} {} arguments", exact_params.len(), from) };
                 self.errors.push(format!("Line {}: `{}` takes {}, got {}.",
                     span.line, name, what, args.len()));
-            } else if crate::intrinsics::bit_reinterpretation(name).is_some()
+            } else if (crate::intrinsics::bit_reinterpretation(name).is_some()
+                       || crate::intrinsics::population_count(name).is_some())
                 && Self::is_literal_only(&args[0])
             {
+                let why = if crate::intrinsics::population_count(name).is_some() {
+                    ", and the count of a negative value depends on its width"
+                } else {
+                    " to reinterpret"
+                };
                 self.errors.push(format!(
                     "Line {}: `{}` of a literal: bind it to a typed `let x: {} = ...;` first. \
-                     A bare literal has no type of its own to reinterpret.", span.line, name, from));
+                     A bare literal has no type of its own{}.", span.line, name, from, why));
             }
         }
         let mut arg_types = Vec::new();
@@ -4391,6 +4419,18 @@ so the stored value is tested and a value outside the range stops the program"
                 let operand_ty = self.check_expr_with_expected(operand, expected_type);
                 self.reject_transfer_escape(&operand_ty, &operand.span(), "in a unary expression");
                 self.interval_unary(op, &operand_ty, &span);
+                // `!` is logical NOT (manual 22). Of a number the backends
+                // disagreed: LLVM flipped bit 0 (`xor 1`) and `--emit-cpu`
+                // printed Rust's `!`, which flips every bit, so `!x` of 6
+                // was 7 on one and -7 on the other.
+                if let (crate::ast::UnaryOp::Not, SemanticType::Primitive(t)) = (op, &operand_ty) {
+                    if Self::is_numeric_primitive(t) {
+                        self.errors.push(format!(
+                            "Line {}: `!` is logical NOT and takes a `Bool`, not `{}`. Y has no \
+                             bitwise NOT: write `x ^ m`, with `m` all ones of `x`'s type.",
+                            span.line, t));
+                    }
+                }
                 if let (crate::ast::UnaryOp::Ref { .. }, Expr::Index { base, .. }) = (op, &**operand) {
                     if self.is_typed_vec_ident(base) {
                         // A vector's elements move when it grows, so an

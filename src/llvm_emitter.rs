@@ -71,6 +71,8 @@ const PRELUDE_DECLARED: &[&str] = &[
     "llvm.sadd.with.overflow.i64",
     "llvm.ssub.with.overflow.i32",
     "llvm.ssub.with.overflow.i64",
+    "llvm.ctpop.i32",
+    "llvm.ctpop.i64",
     "llvm.prefetch.p0",
     "load",
     "malloc",
@@ -2912,6 +2914,12 @@ impl LlvmEmitter {
                 if self.called_functions.iter().any(|f| *f == name) {
                     self.wln(&format!("declare {{ {ty}, i1 }} @{name}({ty}, {ty})"));
                 }
+            }
+        }
+        for ty in ["i32", "i64"] {
+            let name = format!("llvm.ctpop.{ty}");
+            if self.called_functions.iter().any(|f| *f == name) {
+                self.wln(&format!("declare {ty} @{name}({ty})"));
             }
         }
         self.wln("declare { i64, i1 } @llvm.umul.with.overflow.i64(i64, i64)");
@@ -7321,6 +7329,33 @@ representation, and whether that is lossless depends on the expression.",
         acc
     }
 
+    /// `popcount_u32` / `popcount_u64` (`intrinsics::population_count`):
+    /// LLVM's `ctpop`, whose result has the operand's width, so a count of
+    /// 64 bits fits a `U64` with no conversion.
+    fn emit_population_count(&mut self, name: &str, width: u32, args: &[Expr]) -> String {
+        let ty = format!("i{width}");
+        if args.len() != 1 {
+            self.emit_errors.push(format!(
+                "[LLVM host backend] `{}` takes one U{} argument, got {}", name, width, args.len()));
+            return "0".into();
+        }
+        let lowered = self.infer_type(&args[0]);
+        if lowered != ty {
+            self.emit_errors.push(format!(
+                "[LLVM host backend] the operand of `{}` lowers to `{}`, not `{}`; bind it to a \
+                 typed `let` first", name, lowered, ty));
+            return "0".into();
+        }
+        let v = self.emit_expr(&args[0], None, Some(ty.clone()));
+        let intrinsic = format!("llvm.ctpop.{ty}");
+        if !self.called_functions.iter().any(|f| *f == intrinsic) {
+            self.called_functions.push(intrinsic.clone());
+        }
+        let tmp = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = call {} @{}({} {})", tmp, ty, intrinsic, ty, v).unwrap();
+        tmp
+    }
+
     fn emit_signed_piece(&mut self, x: &str, shl: u32, ashr: u32) -> String {
         let mut t = x.to_string();
         if shl > 0 {
@@ -7623,6 +7658,11 @@ representation, and whether that is lossless depends on the expression.",
                 }
                 if crate::intrinsics::integer_dot(&func_name) && !self.fn_llvm_params.contains_key(&func_name) {
                     return self.emit_integer_dot(&func_name, args);
+                }
+                if let Some((_, width)) = crate::intrinsics::population_count(&func_name) {
+                    if !self.fn_llvm_params.contains_key(&func_name) {
+                        return self.emit_population_count(&func_name, width, args);
+                    }
                 }
 
                 if let Some(value) = self.try_emit_runtime_query(&func_name, args) {

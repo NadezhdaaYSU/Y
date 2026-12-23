@@ -1545,6 +1545,9 @@ pub struct PtxEmitter {
     /// (`rmsnorm_v4`) adds one when this is not 0: a warp's next iteration
     /// could overwrite what another warp has not read yet.
     loop_depth: usize,
+    /// The exit label of each loop being emitted, innermost last: where a
+    /// `break` goes. An inlined function starts with none of the caller's.
+    loop_exits: Vec<String>,
     /// The resolved SM target (e.g. "sm_80") for PTX header emission.
     sm_target: String,
     /// Why `sm_target` is `PTX_FLOOR` rather than a probed architecture, when
@@ -1943,6 +1946,7 @@ impl PtxEmitter {
             uniformity: None,
             divergent_regions: Vec::new(),
             loop_depth: 0,
+            loop_exits: Vec::new(),
             threads_left: None,
             sm_target: target,
             target_assumed: decided.assumed,
@@ -2633,7 +2637,7 @@ impl PtxEmitter {
         "block_idx_x", "block_idx_y", "block_idx_z", "block_dim_x", "block_dim_y", "block_dim_z",
         "grid_dim_x", "grid_dim_y", "grid_dim_z", "mul_wide_u32", "mul_wide_s32", "u64_lo32", "u64_hi32",
         "f64_to_bits", "f64_from_bits", "f32_to_bits", "f32_from_bits", "dp4a", "dp2a_lo",
-        "dp2a_hi",
+        "dp2a_hi", "popcount_u32", "popcount_u64",
     ];
 
     /// Loads, arithmetic and `DRIFT_THREAD_LOCAL_CALLS`; anything else may
@@ -5742,7 +5746,7 @@ impl PtxEmitter {
             | "block_arange" => Arity::Exactly(0),
             "ld_global_v4_f32" | "load_v4" | "warp_reduce_sum" | "warp_reduce_max"
             | "u64_lo32" | "u64_hi32" | "shared_alloc_u32" | "f64_to_bits" | "f64_from_bits"
-            | "f32_to_bits" | "f32_from_bits" => Arity::Exactly(1),
+            | "f32_to_bits" | "f32_from_bits" | "popcount_u32" | "popcount_u64" => Arity::Exactly(1),
             "dp4a" | "dp2a_lo" | "dp2a_hi" => Arity::Exactly(3),
             "store" | "mul_wide_u32" | "mul_wide_s32" | "shared_load_v4" | "drift_close" => Arity::Exactly(2),
             "print_int" | "println" => Arity::Exactly(1),
@@ -6751,7 +6755,9 @@ or `shared_alloc_u32` for a shared-memory array.",
         let prev_float = std::mem::replace(&mut self.rp_float, true);
         let prev_lits = std::mem::replace(&mut self.exact_float_lits, true);
         let prev_ret = self.inline_ret.replace((ret.clone(), end.clone()));
+        let prev_exits = std::mem::take(&mut self.loop_exits);
         self.emit_block(&body, hw_profile);
+        self.loop_exits = prev_exits;
         self.inline_ret = prev_ret;
         self.rp_float = prev_float;
         self.exact_float_lits = prev_lits;
@@ -6906,6 +6912,7 @@ or `shared_alloc_u32` for a shared-memory array.",
             self.variables.insert(p.name.clone(), r.clone());
         }
         let prev = std::mem::replace(&mut self.exact_float_lits, true);
+        let prev_exits = std::mem::take(&mut self.loop_exits);
         let mut out = String::new();
         if let Some((Stmt::Return(Some(e), _), lets)) = f.body.stmts.split_last() {
             for s in lets {
@@ -6921,6 +6928,7 @@ or `shared_alloc_u32` for a shared-memory array.",
         } else {
             self.emit_errors.push(format!("Line {}: `{}` does not end with `return ...;`", f.span.line, f.name));
         }
+        self.loop_exits = prev_exits;
         self.exact_float_lits = prev;
         for n in &names {
             self.variables.remove(n);
@@ -8600,7 +8608,11 @@ declare it as a Q format.\n{}",
                 span,
                 ..
             } => {
-                let loop_reg = self.alloc_reg32();
+                // The counter is an I32 (the header is read as one, the test
+                // is `setp.ge.s32`), recorded so `i as I64` and the other
+                // conversions that need a register's type accept it. Its
+                // arithmetic is unchanged: an unrecorded `%r` reads as I32.
+                let loop_reg = self.alloc_ty(ScalarTy::I32);
                 let end_reg = self.alloc_reg32();
                 let exit_pred = self.alloc_pred();
                 let loop_start = self.alloc_label("LOOP_START");
@@ -8690,7 +8702,9 @@ declare it as a Q format.\n{}",
                     span.line,
                 );
                 self.loop_depth += 1;
+                self.loop_exits.push(loop_end.clone());
                 self.emit_block(body, hw_profile);
+                self.loop_exits.pop();
                 self.loop_depth -= 1;
                 self.leave_regions(entered);
                 match &step_reg {
@@ -9140,18 +9154,28 @@ declare it as a Q format.\n{}",
                 .unwrap();
                 writeln!(&mut self.ptx_buffer, "    @{} bra {};", exit_pred, loop_end).unwrap();
                 self.loop_depth += 1;
+                self.loop_exits.push(loop_end.clone());
                 self.emit_block(body, hw_profile);
+                self.loop_exits.pop();
                 self.loop_depth -= 1;
                 self.leave_regions(entered);
                 writeln!(&mut self.ptx_buffer, "    bra {};", loop_start).unwrap();
                 writeln!(&mut self.ptx_buffer, "    {}:", loop_end).unwrap();
             }
-            // `break` needs a stack of enclosing loop-exit labels, which this
-            // emitter does not keep. Refusing costs a line number; emitting
-            // nothing costs a loop that never exits early.
-            Stmt::Break { span } => {
-                self.unsupported_stmt("`break` (this backend keeps no loop-exit label stack)", span);
-            }
+            // A branch to the innermost loop's exit label, past its step and
+            // its test; a `@ZeroDrift` check deferred to the loop's end is
+            // after that label, so it still runs. The threads that take it
+            // leave the loop at an iteration of their own: `Uniformity`
+            // counts what the loop assigns as differing, and
+            // `enter_loop_region` the body's later iterations as divergent.
+            // (Until 2026-12-24 this backend kept no labels and refused it.)
+            Stmt::Break { span } => match self.loop_exits.last() {
+                Some(exit) => {
+                    let exit = exit.clone();
+                    writeln!(&mut self.ptx_buffer, "    bra {};", exit).unwrap();
+                }
+                None => self.unsupported_stmt("`break` outside a loop", span),
+            },
             Stmt::Match { span, .. } => {
                 self.unsupported_stmt("`match`", span);
             }
@@ -9351,11 +9375,30 @@ declare it as a Q format.\n{}",
                         }
                         out
                     }
+                    // Logical NOT. A `Bool` is a 32-bit 0 or 1 here, and a
+                    // branch tests it against 0 (`setp.eq.u32 .., 0`), so
+                    // the result is 1 exactly where the operand is 0. The
+                    // checker refuses `!` of anything but a `Bool`.
+                    UnaryOp::Not => {
+                        if !matches!(self.ty_of(&v), ScalarTy::U32 | ScalarTy::I32) || !v.starts_with('%') {
+                            self.emit_errors.push(format!(
+                                "[PTX] `!` of a value this backend holds as {:?}: it takes a Bool, \
+                                 which is a 32-bit 0 or 1 here.",
+                                self.ty_of(&v)
+                            ));
+                            return "".into();
+                        }
+                        let zero = self.alloc_pred();
+                        let out = self.alloc_ty(ScalarTy::U32);
+                        writeln!(&mut self.ptx_buffer, "    setp.eq.u32 {}, {}, 0;", zero, v).unwrap();
+                        writeln!(&mut self.ptx_buffer, "    selp.u32 {}, 1, 0, {};", out, zero).unwrap();
+                        out
+                    }
                     other => {
                         self.emit_errors.push(format!(
                             "[PTX] the unary operator `{:?}` is not lowered by this backend. \
-                             Only negation is. Emitting nothing for it would bind the \
-                             enclosing name to no register at all.",
+                             Only negation and logical NOT are. Emitting nothing for it would \
+                             bind the enclosing name to no register at all.",
                             other
                         ));
                         "".into()
@@ -10229,6 +10272,10 @@ declare it as a Q format.\n{}",
                             (crate::intrinsics::bit_reinterpretation(fname), args.len())
                         {
                             self.emit_bit_reinterpretation(fname, from, to, &args[0], cache_policy, hw_profile)
+                        } else if let (Some((_, width)), 1) =
+                            (crate::intrinsics::population_count(fname), args.len())
+                        {
+                            self.emit_population_count(fname, width, &args[0], cache_policy, hw_profile)
                         } else if crate::intrinsics::integer_dot(fname) && args.len() == 3 {
                             // One instruction; the operands are 32-bit words
                             // whatever their signedness (the checker asks for I32).
@@ -11204,6 +11251,43 @@ declare it as a Q format.\n{}",
         let out = self.alloc_ty(to_ty);
         writeln!(&mut self.ptx_buffer, "    mov.b{} {}, {};", if to_ty.is_64() { 64 } else { 32 }, out, v).unwrap();
         out
+    }
+
+    /// `popcount_u32` / `popcount_u64` (`intrinsics::population_count`):
+    /// `popc.b32` or `popc.b64`, both of which write a 32-bit count; the
+    /// 64-bit form's count is widened, since the result has the argument's
+    /// type. As for the bit reinterpretations, the operand must already be in
+    /// an integer register of exactly the argument's width: a value this
+    /// backend holds narrower or untyped would be counted at the wrong width.
+    fn emit_population_count(&mut self, fname: &str, width: u32, arg: &Expr,
+                             cache_policy: Option<&CachePolicyAttr>,
+                             hw_profile: &HardwareProfile) -> String {
+        let span = arg.span();
+        let v = self.emit_expr(arg, cache_policy, hw_profile);
+        if v.is_empty() {
+            return "".into();
+        }
+        let have = if v.starts_with('%') && self.reg_ty.contains_key(&v) { Some(self.ty_of(&v)) } else { None };
+        let fits = match (width, have) {
+            (32, Some(ScalarTy::U32 | ScalarTy::I32)) | (64, Some(ScalarTy::U64 | ScalarTy::I64)) => true,
+            _ => false,
+        };
+        if !fits {
+            self.unsupported_expr(&format!(
+                "`{}` of an operand this backend holds as {} (it takes a U{}); bind it to a \
+                 typed `let` first", fname,
+                have.map_or("an untyped value".to_string(), |h| format!("{:?}", h)), width), &span);
+            return "".into();
+        }
+        let count = self.alloc_ty(ScalarTy::U32);
+        writeln!(&mut self.ptx_buffer, "    popc.b{} {}, {};", width, count, v).unwrap();
+        if width == 32 {
+            count
+        } else {
+            let wide = self.alloc_ty(ScalarTy::U64);
+            writeln!(&mut self.ptx_buffer, "    cvt.u64.u32 {}, {};", wide, count).unwrap();
+            wide
+        }
     }
 
     fn unsupported_expr(&mut self, what: &str, span: &Span) {

@@ -114,6 +114,29 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## GPU code gets popcount, `!` and `break` (2026-12-24)
+
+The three things the Golay searches missed in a kernel
+([the Golay record](docs/verification/golay_rebuild_2026-12-23/README.md)):
+- **`popcount_u32` and `popcount_u64`**: the number of one bits, in the
+  argument's type. One instruction on the GPU (`popc`), `llvm.ctpop` on the
+  CPU (`popcnt` here), `count_ones` in the emitted Rust. Checked on 1,024
+  words through the GPU, LLVM at -O0 and -O2, `--jit` and the emitted Rust.
+- **`break` and `!` in kernels.** A `break` some threads take sends them out
+  of the loop at their own iteration, so the divergence check now refuses a
+  barrier or shuffle later in that loop, or under a test of a value the loop
+  counted; after the loop it is fine. Seven functions with loops, nested loops
+  and `!` give the model's answer on 512 words on the GPU, through LLVM and
+  through the emitted Rust.
+- **Found on the way**: `!` of a number gave 7 on one backend and -7 on
+  another (now refused: `!` is logical NOT); a `break` outside a loop crashed
+  the compiler (now refused); a `for` counter in a kernel could not be cast.
+- **Mutants**: 14 of 15 planted bugs caught. The one that is not (an inlined
+  function keeping its caller's loop labels) cannot be reached by a program
+  the checker accepts.
+
+No speed was measured here; the Golay GPU search with the new popcount is next.
+
 ## Golay pairs rebuilt in Y, to length 74 so far (2026-12-23)
 
 The first step of a search for an open question: rebuild what is known about

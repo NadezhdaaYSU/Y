@@ -1239,6 +1239,13 @@ impl CpuEmitter {
             };
             return format!("{}::{}({})", float, dir, arg);
         }
+        // `popcount_u64(x)` is Rust's `u64::count_ones(x)`, widened back to
+        // the argument's type; rustc refuses an operand of any other type.
+        if let (Some((ty, _)), false, [arg]) = (crate::intrinsics::population_count(&fname),
+                                                self.known_fns.contains(&fname), arg_strs.as_slice()) {
+            let rust = if ty == "U32" { "u32" } else { "u64" };
+            return format!("({}::count_ones({}) as {})", rust, arg, rust);
+        }
         // The packed dot products, spelled out with wrapping arithmetic (what
         // PTX's dp4a / dp2a compute).
         if let (true, false, [a, b, c]) = (crate::intrinsics::integer_dot(&fname),

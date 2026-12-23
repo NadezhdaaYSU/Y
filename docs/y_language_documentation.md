@@ -4779,6 +4779,38 @@ halves at their limits, mixed signs, accumulators that make the sum wrap)
 through PTX on a GPU, `--emit-llvm` at -O0 and -O2 and `--emit-cpu`'s Rust,
 against a model of the PTX ISA's definition.
 
+#### Population count
+
+The number of one bits in a word (since 2026-12-24), Rust's `count_ones`:
+
+| Call | Argument | Result |
+| :--- | :--- | :--- |
+| `popcount_u32(x)` | `U32` | `U32`, 0 to 32 |
+| `popcount_u64(x)` | `U64` | `U64`, 0 to 64 |
+
+The result has the argument's type, so a count of a `U64` adds to other
+`U64` values with no cast. On PTX each is one instruction, `popc.b32` or
+`popc.b64` (the 64-bit form's 32-bit count is widened with `cvt.u64.u32`),
+on every target; the LLVM backend (and so `--jit`) calls `llvm.ctpop`, which
+is `popcnt` on an x86-64 that has it; `--emit-cpu` prints Rust's
+`u32::count_ones` / `u64::count_ones`. `@reproducible` code may use both.
+
+```ysu
+let w: U64 = 255;
+let n: U64 = popcount_u64(w);           // 8
+let d: U64 = popcount_u64(w ^ (w >> 1)); // 1, since 255 ^ 127 is 128
+```
+
+The argument must be exactly `U32` or `U64`: a signed, narrower or wider
+integer, a float and a bare literal are refused by name (bind a literal to a
+typed `let` first; the count of `-1` depends on the width it is given).
+`--emit-native` refuses the call by name. `tests/popcount.rs` checks both on
+1,024 words (no bits, every single bit and every single bit cleared, all
+bits, alternating bits and pseudo-random words), with the count also used at
+64 bits (shifted left by 40) and an expression as the operand, through PTX on
+a GPU, `--emit-llvm` at -O0 and -O2, `--jit` and `--emit-cpu`'s Rust, against
+Rust.
+
 ### 20.5 GPU Type Usage Rules
 
 | Context | Allowed Types |
@@ -5010,7 +5042,12 @@ a warp of a one-dimensional block, but the compiler does not know the block's
 shape, so `if thread_idx_x() / 32 == 0 { warp_reduce_sum(v) }` is refused; run
 the reduction in every warp instead. A `chisel` block's own PTX is not checked,
 and a `chisel` block that may branch or return counts as a `return` some
-threads take. `@divergence(uniform)` (§9.16) does not change any of this.
+threads take. A `break` some threads take (since 2026-12-24) sends them out of
+the loop at iterations of their own: the rest of the loop's body runs without
+them, so a shuffle or barrier there is refused, and whatever the loop assigns
+can differ between threads afterwards, so one under a test of such a value is
+refused too; after the loop every thread is back, so a barrier there is not.
+`@divergence(uniform)` (§9.16) does not change any of this.
 
 **A shuffle or reduction works in its value's type.**
 - **What they take.** `shfl_sync_bfly(x, k)`, `warp_reduce_sum(x)` and
@@ -5724,11 +5761,12 @@ the C API's `y_interpret_kernel` refuse it, naming the function or kernel.
 - `F32` and `F64` with `+ - * /`, unary `-`, comparisons and `as`;
 - `Bool`, `&&`, `||`, `!`, `if`, `while`, `for` (counting in `I32` or `I64`,
   with a literal step), `break`, `return`, `@safe` blocks, `let` and
-  assignment (the PTX backend refuses `!` and `break` by name, so a function
-  a kernel calls uses neither: known issues, "Reproducible results");
+  assignment (in a kernel since 2026-12-24: the PTX backend refused `!` and
+  `break` until then);
 - calls of other `@reproducible` functions (not of itself, directly or
-  through others), `print_int`, `println` of a string, and `f32_to_bits`,
-  `f64_to_bits`, `f32_from_bits`, `f64_from_bits`;
+  through others), `print_int`, `println` of a string, `f32_to_bits`,
+  `f64_to_bits`, `f32_from_bits`, `f64_from_bits`, `popcount_u32` and
+  `popcount_u64`;
 - in a kernel: `global_thread_id()`, buffers (`GlobalMemory<T>` parameters,
   each with `@min_len`), and one exact grid sum (`@ZeroDrift` and
   `drift_add_to`, below).
@@ -6078,8 +6116,8 @@ Operators are listed from **highest** (evaluated first) to **lowest** (evaluated
 | Precedence | Operator(s) | Description | Associativity |
 | :---: | :--- | :--- | :---: |
 | 1 (highest) | `()` `[]` `::` `.` | Grouping, indexing, path, field access | Left |
-| 2 | `-` `!` `~` `*` `&` | Unary negation, logical NOT, bitwise NOT, deref, address-of | Right |
-| 3 | `as` | Type cast: **not implemented**, the parser stops at `as` (§20.4) | Left |
+| 2 | `-` `!` `*` `&` | Unary negation, logical NOT (of a `bool` only: Y has no bitwise NOT, so write `x ^ m` with `m` all ones), deref, address-of | Right |
+| 3 | `as` | Type cast (§20.4): `-x as F32` is `(-x) as F32`, `a * b as F32` is `a * (b as F32)` | Left |
 | 4 | `*` `/` `%` | Multiply, divide, modulo | Left |
 | 5 | `+` `-` | Add, subtract | Left |
 | 6 | `<<` `>>` | Bitwise left/right shift | Left |
