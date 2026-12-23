@@ -44,9 +44,10 @@
       [PtxBlock.act] says, and that a launch without these races behaves as if
       each step were one whole step, stays trusted (see [PtxBlock.v]).
     - Nothing about launches nobody ran.  For a kernel at every launch, the one
-      good order has to be shown for every launch; that is not in this file.
+      good order has to be shown for every launch.  [PtxBlockLaunch.v] does
+      that for the int8 GEMMs; it is not in this file.
 
-    Used by: [Int8GemmPtxRuns.v].
+    Used by: [Int8GemmPtxRuns.v], [PtxBlockLaunch.v].
     Gates:  tests/proofs_are_checked.rs *)
 
 From Stdlib Require Import ZArith List String Bool Lia Arith Permutation.

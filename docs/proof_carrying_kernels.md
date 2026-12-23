@@ -8,7 +8,7 @@ failed to find a counterexample.**
 |---|---|
 | Horizon | 4–6 years |
 | First publishable result | ~6 months |
-| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: the int8 tensor-core GEMM's emitted PTX as a Coq term, with a semantics for shared memory, `cp.async`, barriers and `mma` that was checked against the GPU (2026-12-22, under Phase 3), that semantics compared with ten more GPUs, and a proof that one order of a launch decides every order (2026-12-23; the GEMM's theorem for every launch is next). Before it, `exact_pv`'s PTX proved for every launch that meets its contract, with a certificate beside the PTX |
+| Status | Phase 0 done (2026-08-25); work under Phases 1 to 5 since, in the dated entries below. Latest: the int8 tensor-core GEMM's emitted PTX as a Coq term, with a semantics for shared memory, `cp.async`, barriers and `mma` that was checked against the GPU (2026-12-22, under Phase 3), that semantics compared with ten more GPUs, a proof that one order of a launch decides every order, and the GEMM's product proved for every launch that meets its contract (2026-12-23; the certificate beside its PTX is next). Before it, `exact_pv`'s PTX proved for every launch that meets its contract, with a certificate beside the PTX |
 | Drafted | 2026-08-12 |
 | Status line updated | 2026-12-23 (until 2026-12-21 it said "pre-Phase 0", which had been stale since 2026-08-25) |
 
@@ -3398,9 +3398,40 @@ run. `PtxBlock.v` runs one of them. Now it is proved that one is enough. Record:
   others are about a thread on its own. 41 of 54 changes to what an instruction
   computes do not stop it.
 
-What a GPU does with memory is still trusted, not proved. Not done: the product
-for every launch of the GEMM. For that the one good order has to be shown for
-every launch; the step from there to every order is now done.
+What a GPU does with memory is still trusted, not proved. Not done here: the
+product for every launch of the GEMM, which needs the one good order for every
+launch. That is the next entry.
+
+#### Phase 3 progress, 2026-12-23 — the emitted int8 GEMM gives the product on every launch
+
+The entry above needs one good order for every launch. This one gives it, for
+any grid, addresses and inputs at once. Record:
+[int8_gemm_every_launch_2026-12-23](verification/int8_gemm_every_launch_2026-12-23/README.md).
+
+- `proofs/PtxBlockSym.v`, `check`: runs a kernel with unknowns for the inputs,
+  the addresses, the grid, the block, the tile and the K tile, and says yes or
+  no. It is not trusted.
+- `proofs/PtxBlockLaunch.v`, `a_checked_kernel_gives_the_product`: a yes means
+  that on every launch that meets `contract`, in every order, no step faults,
+  the launch ends, C is the matrix product (added to what C held if K is split
+  over blocks), and no other byte changes. It names no kernel and no shape.
+- `proofs/Int8GemmPtxLaunch.v`, `every_launch_gives_the_product`: the check says
+  yes to the PTX the compiler emits for `tests/int8_gemm.ysu`, so all of that
+  holds for it, with the source's sum as `Int8GemmExact.v` writes it.
+- The check says yes to fourteen emitted shapes and tiles, up to
+  4096 x 4096 x 4096, in seconds each. So the next kernel shape needs a run of
+  the check, not a new proof.
+- `tools/ptx_coq/launch_checks.py` asks from outside whether the theorem says
+  what it seems to. Of 6,113 one-step changes to two kernels, 4,103 give a wrong
+  answer when run, and the check accepts none of those. Each of the contract's 25
+  conditions dropped, and nine changes to the theorem's words, stop the proof.
+
+Still trusted: that a GPU does what `PtxBlock.v` says (compared with eleven, not
+proved), that a launch with none of its races behaves as if each step were one
+whole step, the launch itself, and that the sum is what the source means.
+`contract` is the caller's to keep. `python/y_lang/int8_gemm.py` does (it checks
+the shapes and the alignment and makes C itself), but that is read, not proved.
+Not done: the certificate beside the PTX, and ptxas for this kernel.
 
 ### Phase 4 — Bounded error where exactness is impossible · 3–4 years
 

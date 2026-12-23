@@ -11,10 +11,11 @@
     emitted program, read by the grammar [PtxBlock.print_kernel] writes.
 
     What the instructions mean is [PtxBlock.act], checked against the GPU, not
-    proved.  With it, [Int8GemmPtxRuns.v] runs this kernel on a few launches.
-    No theorem yet says what it computes on every launch; the proofs in
-    [Int8GemmExact.v] and [Int8GemmSchedule.v] are about a model a person wrote
-    from the text. *)
+    proved.  With it, [Int8GemmPtxRuns.v] runs this kernel on a few launches,
+    and [Int8GemmPtxLaunch.v] proves what it computes on every launch.  The
+    proofs in [Int8GemmExact.v] and [Int8GemmSchedule.v] are about a model a
+    person wrote from the text; what is used from there is only the formula of
+    the source. *)
 
 From Stdlib Require Import ZArith List String.
 Require Import PtxBlock.

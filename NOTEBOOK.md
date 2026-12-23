@@ -114,6 +114,29 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## The int8 GEMM gives the product on every launch (2026-12-23)
+
+The section below turns one run into every order of one launch. This one is
+about every launch
+([the record](docs/verification/int8_gemm_every_launch_2026-12-23/README.md)):
+- **The theorem** (`proofs/Int8GemmPtxLaunch.v`): take the PTX the compiler
+  emits for `tests/int8_gemm.ysu`, any grid, any addresses, any input bytes, and
+  any order of the threads' steps. If the launch meets a stated contract, no
+  step faults, the launch ends, C is the matrix product, and no other byte
+  changes.
+- **How**: a check in Coq (`proofs/PtxBlockSym.v`) runs the kernel once with
+  unknowns in place of all those numbers. A second proof
+  (`proofs/PtxBlockLaunch.v`) shows that a yes from the check is right. That
+  proof names no kernel and no shape.
+- **So other shapes come cheap.** The check says yes to fourteen shapes and
+  tiles, up to 4096 x 4096 x 4096, in seconds each.
+- **A wrong kernel is not accepted.** 6,113 copies of two kernels with one thing
+  changed: 4,103 give a wrong answer when run, and the check says no to every one
+  of them. It also says no to some that are right; a no claims nothing.
+
+Still trusted: that a GPU does what the semantics says, and the launch itself.
+Next: the certificate beside the PTX, as `exact_pv` has.
+
 ## One order decides every order (2026-12-23)
 
 128 threads can take their steps in more orders than anyone can run. Coq runs
@@ -131,8 +154,7 @@ one. Now it is proved that one is enough
   or fault in both orders. This is where each race rule is used: weaken any of
   them and the proof stops.
 
-Not proved yet: the product on every launch of the GEMM, whatever its size and
-its inputs. Still trusted: that a GPU does what the semantics says.
+Still trusted: that a GPU does what the semantics says.
 
 ## The PTX semantics on eleven GPUs (2026-12-22)
 
@@ -175,8 +197,8 @@ is the first of three steps towards a proof of it:
   deliberate breaks: 102 caught, and the one missed was written to change no
   answer.
 
-Not proved yet: that every order gives this answer, on every launch. That is
-the next step; the certificate comes after it.
+That every order gives this answer, on every launch, was proved the next day
+(the two sections above). The certificate comes after it.
 
 ## exact_pv's PTX, proved for every launch (2026-12-22)
 

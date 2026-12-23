@@ -1,0 +1,32 @@
+name	change	the proof	why not	expected	as it should be
+R.copy_base	a copy's base register may be outside shared memory	not proved	PtxBlockSymRuns.v:340: Not a discriminable equality.	must fail	yes
+R.load_base	an ldmatrix base register may be outside shared memory	not proved	PtxBlockSymRuns.v:641: No primitive equality found.	must fail	yes
+R.copy_align	a copy to an address that is not a multiple of 16	not proved	PtxBlockSymRuns.v:340: Not a discriminable equality.	must fail	yes
+R.load_align	an ldmatrix row at an address that is not a multiple of 16	not proved	PtxBlockSymRuns.v:611: No primitive equality found.	must fail	yes
+R.copy_tiled	a copy before the block has a tile	not proved	PtxBlockSymRuns.v:340: Not a discriminable equality.	must fail	yes
+R.guard	a warp-wide line may have a guard	not proved	PtxBlockSymRuns.v:936: (in proof brun_ok): Attempt to save an incomplete proof (there are remaining open goals).	must fail	yes
+R.same_line	threads at different lines run one warp-wide instruction	not proved	PtxBlockSymRuns.v:912: No primitive equality found.	must fail	yes
+R.wait	wait_group leaves one group too few in flight	not proved	PtxBlockSymRuns.v:368: [Focus] Wrong bullet -: Current bullet - is not finished.	must fail	yes
+R.distinct	a word may be written twice	not proved	PtxBlockSymRuns.v:1324: Unexpected name (no introduction patterns were expected in the branch).	must fail	yes
+R.all_words	a word may be left out	not proved	PtxBlockSymRuns.v:1324: Found no subterm matching "(?z =? ?z0) = true" in the current goal.	must fail	yes
+R.in_tile	a word outside the tile may be written	not proved	PtxBlockSymRuns.v:1324: Unexpected name (no introduction patterns were expected in the branch).	must fail	yes
+R.over_store	a store before the last K tile	not proved	PtxBlockSymRuns.v:195: No primitive equality found.	must fail	yes
+R.over_add	an atomic add before the last K tile	not proved	PtxBlockSymRuns.v:223: No primitive equality found.	must fail	yes
+R.store_split	a store when K is split	not proved	PtxBlockSymRuns.v:218: [Focus] Wrong bullet -: Expecting +.	must fail	yes
+R.add_alone	an atomic add when K is not split	not proved	PtxBlockSymRuns.v:236: In environment k : kernel S : shape E : env m : mode L : launch c : nat HS : shape_facts S HE : envok S E m HL : launch_	must fail	yes
+R.write_guard	a write's guard may say anything	not proved	PtxBlockSymValues.v:1033: Unexpected name (no introduction patterns were expected in the branch).	must fail	yes
+R.sum_order	sums of different numbers of K steps are added up	not proved	PtxBlockSymRuns.v:734: Not a discriminable equality.	must fail	yes
+R.sum_start	a 0 counts as an empty sum at any K tile	not proved	PtxBlockSymRuns.v:729: Not a discriminable equality.	must fail	yes
+R.sum_whole	a K tile may add less than all of itself	not proved	PtxBlockSymRuns.v:1111: In environment S : shape E : env d : nat It : 0 <= ev E VIT x : ?T y : ?T0 The term "S" has type "shape" while it is exp	must fail	yes
+R.no_tile_ends	a block with no tile need not end	not proved	PtxBlockLaunch.v:426: (in proof check_found): Attempt to save an incomplete proof (there are remaining open goals).	must fail	yes
+R.no_k_silent	a block with no K tile may write	not proved	PtxBlockLaunch.v:607: Not a discriminable equality.	must fail	yes
+R.last_tile_ends	a block after its last tile need not end	not proved	PtxBlockLaunch.v:633: In environment k : kernel S : shape rounds, fuel, tl, h : nat st, inv0 : sblock HF : found k S rounds fuel tl h st inv0 	must fail	yes
+R.one_exit	one of the eight ways out is not looked at	not proved	PtxBlockLaunch.v:580: Tactic failure: tauto failed.	must fail	yes
+R.invariant_kept	the K loop need not come back to its invariant	not proved	PtxBlockLaunch.v:525: In environment k : kernel S : shape rounds, fuel, tl, h : nat st, inv0 : sblock HF : found k S rounds fuel tl h st inv0 	must fail	yes
+R.invariant_met	the K loop need not start in its invariant	not proved	PtxBlockLaunch.v:424: Found no subterm matching "?b && ?b0 = true" in the current goal.	must fail	yes
+R.tile_top	the tile loop need not start in its invariant	not proved	PtxBlockLaunch.v:421: Unexpected name (no introduction patterns were expected in the branch).	must fail	yes
+R.wf	the kernel need not be well formed	not proved	PtxBlockLaunch.v:418: Unexpected name (no introduction patterns were expected in the branch).	must fail	yes
+R.zero_is_k_tile	0 is the K tile's number at any K tile	not proved	PtxBlockSymRuns.v:1003: In environment S : shape E : env m : mode HE : envok S E m H : v32_le m (C 0) (LV VIT 0) = true Az : forall r n : Z, m_i	must fail	yes
+R.readers	who read a shared byte is forgotten	not proved	PtxBlockSymRuns.v:1049: Unexpected name (no introduction patterns were expected in the branch).	must fail	yes
+R.writer	who wrote a shared byte is forgotten	not proved	PtxBlockSymRuns.v:1049: Unexpected name (no introduction patterns were expected in the branch).	must fail	yes
+R.next_tile	a guard about the K tile is kept for the next tile	not proved	PtxBlockSymRuns.v:1191: In environment S : shape E, E' : env d : nat Same : forall v : var, tile_free v = true -> ev E' v = ev E v NextT : ev E'	must fail	yes

@@ -2097,7 +2097,7 @@ race as a fault. The semantics is trusted; it was compared with ten GPUs, from
 an A100 to a B300, on 398 cases each
 ([record](verification/ptx_semantics_on_other_gpus_2026-12-22/README.md)).
 
-- On the decode path: no theorem about a kernel; the language the next three
+- On the decode path: no theorem about a kernel; the language the next eight
   files use.
 - Theorems and lemmas: 13. Quoted below: 2.
 
@@ -2123,7 +2123,7 @@ is the same. For every kernel in `PtxBlock.v`'s subset and every launch. A race
 is a fault there, so the one order also finds every race.
 
 - On the decode path: no theorem about a kernel; it turns a run inside Coq into
-  a statement about every order, and the last file below uses it.
+  a statement about every order, and the files below use it.
 - Theorems and lemmas: 176. Quoted below: 3.
 
 ```coq
@@ -2154,6 +2154,127 @@ accesses, of different threads change places), `exec_is_its_program`,
 `warp_is_its_program`, `an_action_is_its_program`, `act_respects`,
 `good_at_every_step`, `good_at_the_start`, `one_good_order_decides`, and small
 lemmas on the way.
+
+### `proofs/PtxBlockSym.v`
+
+A check for a whole kernel at once. `check` runs a kernel with unknowns in place
+of the inputs, the addresses, the grid, the block, the tile and the K tile, and
+answers yes or no. Definitions only. Nothing in it is trusted: the next three
+files prove that a yes is right. A no does not say that a kernel is wrong.
+
+- On the decode path: no theorem about a kernel.
+- Theorems: 0. Quoted below: the last definition.
+
+```coq
+Definition check : bool :=
+  shape_ok && wf_kernel k &&
+  match ob (brun rounds fuel m_start tl s_start) none_written, tile_state with
+  | Some s1, Some st =>
+      sle (mk_mode false true None None None None None) s1 st
+      && match ob (piece rounds fuel m_no_tile tl st) none_written with
+         | Some b => forallb (fun t => negb (slive t)) (sts b)
+         | None => false
+         end
+      && match ob (piece rounds fuel m_enter h st) none_written, loop_state st with
+         | Some s2, Some inv0 => sle m_enter s2 inv0 && loop_ok (sSt S) st inv0 inv0
+         | _, _ => false
+         end
+  | _, _ => false
+  end.
+```
+
+### `proofs/PtxBlockSymValues.v`
+
+What the unknowns stand for in a real launch, and that the check's rules about
+values are true: 32-bit and 64-bit arithmetic with its wraps, comparisons,
+division written as a multiply and a shift, the 16 bytes a copy reads, the word
+a write changes, and when a write's guard holds.
+
+- On the decode path: no theorem about a kernel.
+- Theorems and lemmas: 70. Quoted below: 1.
+
+```coq
+Lemma magic_divides : forall mg d q x, 0 < d -> magic mg d = Some q -> 0 <= x < two32 ->
+  0 < q /\ x * mg / two32 / d = x / q.
+```
+
+Also proved, among others: `sbin_ok`, `smad_ok`, `ssetp_ok`, `sselp_ok`,
+`copy_ok`, `store_word`, `add_word_ok`, `out_word_ok`.
+
+### `proofs/PtxBlockSymRuns.v`
+
+What the check runs with unknowns, the machine of `PtxBlock.v` can do for real,
+without a fault, and ends where the check says: one thread, a warp at `ldmatrix`
+or `mma`, a block through its barriers, the step to the next K tile and to the
+next tile.
+
+- On the decode path: no theorem about a kernel.
+- Theorems and lemmas: 116. Quoted below: 1.
+
+```coq
+Theorem a_tile_once : forall es cs, once_each S es = true ->
+  (forall r n, in_t r n -> act_out S E r n = true -> may (cs (word_no S E r n))) ->
+  exists cs', appl S E c es cs = Some cs'
+    /\ (forall r n, in_t r n -> act_out S E r n = true -> wrote (word_no S E r n) (acc S E r n 0) (cs (word_no S E r n)) (cs' (word_no S E r n)))
+    /\ (forall i, (forall r n, in_t r n -> act_out S E r n = true -> i <> word_no S E r n) -> cs' i = cs i).
+```
+
+Also proved, among others: `sexec_ok`, `sstep_own`, `srun_ok`, `swarp_ok`,
+`brun_ok`, `piece_ok`, `sle_ok`, `kshift_ok`, `tshift_ok`.
+
+### `proofs/PtxBlockLaunch.v`
+
+The theorem for every launch. If the check accepts a kernel for a shape, then on
+every launch that meets `contract`, in every order, no step faults, the launch
+ends, C is the matrix product (added to what C held if K is split over blocks),
+and no other byte changes. It names no kernel: the shape, the tile, the grid
+within the contract, the addresses and the input bytes are all free.
+
+- On the decode path: for a linear layer's own shape, once the check has
+  accepted the kernel compiled for it. No such yes is kept here yet; the
+  certificate beside the PTX is the next step.
+- Theorems and lemmas: 58. Quoted below: 1, and the contract.
+
+```coq
+Record contract (S : shape) (L : launch) (gx gy gz : Z) (pb : buf -> Z) : Prop := {
+  c_grid : l_grid L = (gx, gy, gz);
+  c_gx : 0 < gx; c_gy : 0 < gy; c_gz : 0 < gz;
+  c_tiles : gx * gy <= 4294967295;
+  c_split : gz + sKT S < two32;
+  c_block : l_block L = (Z.of_nat (sTh S), 1, 1);
+  c_args : l_args L = [pb BA; pb BB; pb BC];
+  c_at : 0 <= l_shared_at L; c_at16 : l_shared_at L mod 16 = 0;
+  c_much : sSm S <= l_shared_bytes L; c_fits : l_shared_at L + l_shared_bytes L <= two32;
+  c_low : forall b, 0 <= pb b;
+  c_bytes : forall a v, l_mem L a = Some v -> 0 <= v < 256;
+  c_A : forall i, 0 <= i < sM S * sK S -> exists v, l_mem L (pb BA + i) = Some v;
+  c_B : forall i, 0 <= i < sN S * sK S -> exists v, l_mem L (pb BB + i) = Some v;
+  c_C : forall i, 0 <= i < 4 * (sM S * sN S) -> exists v, l_mem L (pb BC + i) = Some v;
+  c_endA : pb BA + sM S * sK S <= two64; c_endB : pb BB + sN S * sK S <= two64; c_endC : pb BC + 4 * (sM S * sN S) <= two64;
+  c_A16 : pb BA mod 16 = 0; c_B16 : pb BB mod 16 = 0; c_C8 : pb BC mod 8 = 0;
+  c_apartA : pb BA + sM S * sK S <= pb BC \/ pb BC + 4 * (sM S * sN S) <= pb BA;
+  c_apartB : pb BB + sN S * sK S <= pb BC \/ pb BC + 4 * (sM S * sN S) <= pb BB
+}.
+```
+
+```coq
+Theorem a_checked_kernel_gives_the_product : forall k S rounds fuel tl h, check k S rounds fuel tl h = true ->
+  forall L gx gy gz pb, contract S L gx gy gz pb ->
+  exists n, forall j m, run_of k L j (start k L) m ->
+    (j <= n)%nat
+    /\ (forall a w, act k L a m <> Faults w)
+    /\ (exists mE, msteps k L m mE /\ ended mE = true)
+    /\ (ended m = false -> exists a m', act k L a m = Moved m')
+    /\ (ended m = true ->
+         (forall r c, 0 <= r < sM S -> 0 <= c < sN S ->
+            word_at (final_byte L (gmem m)) (pb BC + 4 * (r * sN S + c))
+            = Some (u32 ((if gz =? 1 then 0 else held L (pb BC + 4 * (r * sN S + c))) + product S L pb r c)))
+         /\ (forall a, a < pb BC \/ pb BC + 4 * (sM S * sN S) <= a -> final_byte L (gmem m) a = l_mem L a)).
+```
+
+Also proved, among others: `envok_for`, `launch_facts_for`, `tile_of_id`,
+`id_of_tile`, `kloop`, `tiles_loop`, `a_block_does_its_part`,
+`shares_are_the_product`, `blocks_upto`, `memory_after`.
 
 ### `proofs/Int8GemmPtx.v`
 
@@ -2206,6 +2327,52 @@ Also proved: `the_inputs_span_the_range`,
 `changing_a_line_to_itself_changes_nothing`,
 `a_run_is_an_order_of_the_machine`, `one_order_is_enough`,
 `in_every_order_two_blocks_share_k`, `in_every_order_a_split_launch_adds`.
+
+### `proofs/Int8GemmPtxLaunch.v`
+
+The same for the emitted kernel of `tests/int8_gemm.ysu`, with its own numbers
+and with the source's sum as `Int8GemmExact.v` writes it. Also: launches on every
+grid within the limits meet the contract, 15 launches that each break one
+condition are refused, and the check says no to three kernels with one line
+changed and to seven wrong shapes.
+
+- On the decode path: not this shape, as above.
+- Theorems and lemmas: 18. Quoted below: 3.
+
+```coq
+Theorem every_launch_gives_the_product : forall L gx gy gz a b c, meets L gx gy gz a b c ->
+  exists n, forall j m, run_of int8_gemm L j (start int8_gemm L) m ->
+    (j <= n)%nat
+    /\ (forall t w, act int8_gemm L t m <> Faults w)
+    /\ (exists mE, msteps int8_gemm L m mE /\ ended mE = true)
+    /\ (ended m = false -> exists t m', act int8_gemm L t m = Moved m')
+    /\ (ended m = true ->
+         (forall r n, (r < 64)%nat -> (n < 32)%nat ->
+            word_at (final_byte L (gmem m)) (c_at c r n) = Some (should_be L gz a b c r n))
+         /\ (forall x, x < c \/ c + 8192 <= x -> final_byte L (gmem m) x = l_mem L x)).
+```
+
+```coq
+Theorem some_launches_meet_it : forall gx gy gz c0,
+  0 < gx -> 0 < gy -> 0 < gz -> gx * gy <= 4294967295 -> gz <= 4294967293 -> 0 <= c0 < 256 ->
+  meets (fst (go int8_gemm (gx, gy, gz) 128 c0)) gx gy gz A_AT B_AT C_AT.
+```
+
+```coq
+Theorem the_check_refuses_wrong_kernels :
+  map (fun k => passes k int8_gemm_shape)
+    [ changed is_barrier [];
+      changed is_wait [Ins Always (CpWaitGroup 3)];
+      changed is_split_test [Ins Always (Setp CNe 25 (R 41) (I 2))];
+      changed is_wait [Ins Always (CpWaitGroup 2)] ]
+  = [false; false; false; true].
+```
+
+Also proved: `int8_gemm_passes`, `meets_is_the_contract`,
+`without_a_split_c_is_the_sum_itself` (nothing is lost to 32 bits),
+`product_is_the_source`, `a_launch_too_big_to_run`,
+`each_condition_is_there_for_a_reason`, `the_check_refuses_wrong_shapes`, and
+small lemmas on the way.
 
 ## Still open
 

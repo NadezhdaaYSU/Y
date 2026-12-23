@@ -1,0 +1,37 @@
+name	change	the proof	why not	expected	as it should be
+C.c_grid	dropped: l_grid L = (gx, gy, gz)	not proved	PtxBlockLaunch.v:376: Tactic generated a subgoal identical to the original goal.	must fail	yes
+C.c_gx	dropped: 0 < gx	not proved	PtxBlockLaunch.v:265: Tactic failure: Cannot find witness.	must fail	yes
+C.c_gy	dropped: 0 < gy	not proved	PtxBlockLaunch.v:265: Tactic failure: Cannot find witness.	must fail	yes
+C.c_gz	dropped: 0 < gz	not proved	PtxBlockLaunch.v:295: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_tiles	dropped: gx * gy <= 4294967295	not proved	PtxBlockLaunch.v:265: Tactic failure: Cannot find witness.	must fail	yes
+C.c_split	dropped: gz + sKT S < two32	not proved	PtxBlockLaunch.v:264: Tactic failure: Cannot find witness.	must fail	yes
+C.c_block	dropped: l_block L = (Z.of_nat (sTh S), 1, 1)	not proved	PtxBlockLaunch.v:376: Tactic generated a subgoal identical to the original goal.	must fail	yes
+C.c_args	dropped: l_args L = [pb BA; pb BB; pb BC]	not proved	PtxBlockLaunch.v:372: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_at	dropped: 0 <= l_shared_at L	not proved	PtxBlockLaunch.v:324: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_at16	dropped: l_shared_at L mod 16 = 0	not proved	PtxBlockLaunch.v:380: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_much	dropped: sSm S <= l_shared_bytes L	not proved	PtxBlockLaunch.v:324: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_fits	dropped: l_shared_at L + l_shared_bytes L <= two32	not proved	PtxBlockLaunch.v:324: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_low	dropped: forall b, 0 <= pb b	not proved	PtxBlockLaunch.v:373: Illegal application (Non-functional construction): The expression "c_low S L gx gy gz pb HC" of type "True" cannot be ap	must fail	yes
+C.c_bytes	dropped: forall a v, l_mem L a = Some v -> 0 <= v < 256	not proved	PtxBlockLaunch.v:371: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_A	dropped: forall i, 0 <= i < sM S * sK S -> exists v, l_mem L (pb BA + i) = Some v	not proved	PtxBlockLaunch.v:385: Illegal application (Non-functional construction): The expression "c_A S L gx gy gz pb HC" of type "True" cannot be appl	must fail	yes
+C.c_B	dropped: forall i, 0 <= i < sN S * sK S -> exists v, l_mem L (pb BB + i) = Some v	not proved	PtxBlockLaunch.v:384: Illegal application (Non-functional construction): The expression "c_B S L gx gy gz pb HC" of type "True" cannot be appl	must fail	yes
+C.c_C	dropped: forall i, 0 <= i < 4 * (sM S * sN S) -> exists v, l_mem L (pb BC + i) = Some v	not proved	PtxBlockLaunch.v:388: Illegal application (Non-functional construction): The expression "c_C S L gx gy gz pb HC" of type "True" cannot be appl	must fail	yes
+C.c_endA	dropped: pb BA + sM S * sK S <= two64	not proved	PtxBlockLaunch.v:373: Tactic failure: Cannot find witness.	must fail	yes
+C.c_endB	dropped: pb BB + sN S * sK S <= two64	not proved	PtxBlockLaunch.v:373: Tactic failure: Cannot find witness.	must fail	yes
+C.c_endC	dropped: pb BC + 4 * (sM S * sN S) <= two64	not proved	PtxBlockLaunch.v:373: Tactic failure: Cannot find witness.	must fail	yes
+C.c_A16	dropped: pb BA mod 16 = 0	not proved	PtxBlockLaunch.v:387: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_B16	dropped: pb BB mod 16 = 0	not proved	PtxBlockLaunch.v:387: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_C8	dropped: pb BC mod 8 = 0	not proved	PtxBlockLaunch.v:391: In environment S : shape L : launch gx, gy, gz : Z pb : buf -> Z HS : shape_facts S HC : contract S L gx gy gz pb c : na	must fail	yes
+C.c_apartA	dropped: pb BA + sM S * sK S <= pb BC \/ pb BC + 4 * (sM S * sN S) <= pb BA	not proved	PtxBlockLaunch.v:392: Tactic failure: Cannot find witness.	must fail	yes
+C.c_apartB	dropped: pb BB + sN S * sK S <= pb BC \/ pb BC + 4 * (sM S * sN S) <= pb BB	not proved	PtxBlockLaunch.v:392: Tactic failure: Cannot find witness.	must fail	yes
+W.checked	any kernel, not only one the check accepts	not proved	PtxBlockLaunch.v:948: Cannot infer the type of rounds in environment: k : kernel S : shape	must fail	yes
+W.signed	the bytes of A and B read as unsigned	not proved	PtxBlockLaunch.v:815: In environment k : kernel S : shape rounds, fuel, tl, h : nat st, inv0 : sblock HF : found k S rounds fuel tl h st inv0 	must fail	yes
+W.B_row	B read at row r, not row n	not proved	PtxBlockLaunch.v:815: In environment k : kernel S : shape rounds, fuel, tl, h : nat st, inv0 : sblock HF : found k S rounds fuel tl h st inv0 	must fail	yes
+W.K_short	a sum of K - 1 terms	not proved	PtxBlockLaunch.v:815: In environment k : kernel S : shape rounds, fuel, tl, h : nat st, inv0 : sblock HF : found k S rounds fuel tl h st inv0 	must fail	yes
+W.C_place	C[r][c] looked for at C[r][c + 1]	not proved	PtxBlockLaunch.v:972: In environment k : kernel S : shape rounds, fuel, tl, h : nat H : check k S rounds fuel tl h = true L : launch gx, gy, g	must fail	yes
+W.not_added	what C held is never in the sum	not proved	PtxBlockLaunch.v:972: Found no subterm matching "Some (u32 ((if gz =? 1 then 0 else held L (pb BC + 4 * (r * sN S + c))) + product S L pb r c)	must fail	yes
+W.added	what C held is always in the sum	not proved	PtxBlockLaunch.v:972: Found no subterm matching "Some (u32 ((if gz =? 1 then 0 else held L (pb BC + 4 * (r * sN S + c))) + product S L pb r c)	must fail	yes
+W.C_kept	C's first word has not changed either	not proved	PtxBlockLaunch.v:972: In environment k : kernel S : shape rounds, fuel, tl, h : nat H : check k S rounds fuel tl h = true L : launch gx, gy, g	must fail	yes
+W.steps	one step fewer	not proved	PtxBlockLaunch.v:966: Tactic failure: Cannot find witness.	must fail	yes
+H.comment	a comment changed	proved		must pass	yes
+H.nothing	a comment of the check changed	proved		must pass	yes

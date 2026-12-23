@@ -1,0 +1,7 @@
+shapes: 14 of 14 emitted kernels accepted
+changes, g3: 3337, of which 2124 give a wrong answer or are refused by the machine: 2124 refused by the check, 0 ACCEPTED (must be 0); of the 1213 that are right on these launches the check accepts 643
+changes, c1: 2776, of which 1979 give a wrong answer or are refused by the machine: 1979 refused by the check, 0 ACCEPTED (must be 0); of the 797 that are right on these launches the check accepts 533
+wrong, g3: 19, of which 13 give a wrong answer or are refused by the machine: 13 refused by the check, 0 ACCEPTED (must be 0); of the 6 that are right on these launches the check accepts 3
+wrong, c1: 19, of which 13 give a wrong answer or are refused by the machine: 13 refused by the check, 0 ACCEPTED (must be 0); of the 6 that are right on these launches the check accepts 0
+not as they should be: 0
+1182 s with 26 jobs, one in 1 of the changes

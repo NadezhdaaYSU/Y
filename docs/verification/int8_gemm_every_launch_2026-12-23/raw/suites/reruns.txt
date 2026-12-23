@@ -1,0 +1,42 @@
+     Running tests/generated_files_are_ignored.rs (target/debug/deps/generated_files_are_ignored-42df755eef5374e1)
+
+running 2 tests
+test every_generated_path_is_ignored ... ok
+test no_tracked_file_is_ignored ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/proofs_are_checked.rs (target/debug/deps/proofs_are_checked-63004c9b8d49c937)
+
+running 8 tests
+test assumption_command_count_ignores_comments_and_handles_coq_whitespace ... ok
+test every_proof_has_a_content_control ... ok
+test proof_content_controls_ignore_comments_and_require_whole_names ... ok
+test only_the_capstone_states_a_global_negative ... ok
+test nothing_in_any_proof_is_admitted ... ok
+test every_path_a_proof_or_a_gate_cites_exists ... ok
+test each_proof_still_proves_the_thing_it_exists_for ... ok
+test every_coq_proof_still_checks_and_rests_on_no_axioms has been running for over 60 seconds
+test every_coq_proof_still_checks_and_rests_on_no_axioms ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 237.26s
+
+     Running tests/source_surface.rs (target/debug/deps/source_surface-05cf3b672367d82e)
+
+running 6 tests
+test every_source_file_is_either_a_module_or_a_binary ... ok
+test the_readme_layout_names_only_files_that_exist ... ok
+test every_lexed_directive_is_matched_by_the_parser ... ok
+test the_ypm_docs_name_the_right_binary_and_the_right_manifest ... ok
+test an_unknown_directive_is_still_refused_with_a_line_number ... ok
+test every_documented_y_command_over_a_repo_fixture_succeeds ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+cargo exit 0
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.086s
+
+OK
+python exit 0

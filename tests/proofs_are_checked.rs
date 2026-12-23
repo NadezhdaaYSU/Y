@@ -458,7 +458,7 @@ fn content_controls() -> Vec<(&'static str, &'static [&'static str])> {
             // That text run on whole launches: the product, K split over two
             // blocks, and three one-line changes the semantics must refuse.
             // The runs that end well are carried to every order of those
-            // launches. Single launches; no theorem for every launch.
+            // launches. Single launches; Int8GemmPtxLaunch.v has every launch.
             "Int8GemmPtxRuns.v",
             &[
                 "Print Assumptions the_inputs_span_the_range",
@@ -475,6 +475,72 @@ fn content_controls() -> Vec<(&'static str, &'static [&'static str])> {
                 "Print Assumptions in_every_order_the_product_comes_out",
                 "Print Assumptions in_every_order_two_blocks_share_k",
                 "Print Assumptions in_every_order_a_split_launch_adds",
+            ],
+        ),
+        (
+            // The check that runs a kernel with unknown inputs, addresses,
+            // grid, tile and K tile. Definitions only: a yes from it means
+            // something because of PtxBlockLaunch.v.
+            "PtxBlockSym.v",
+            &["shape_ok", "Print Assumptions check"],
+        ),
+        (
+            // What the check's unknowns stand for in a real launch, and that
+            // its rules about values are true of them, wraps included.
+            "PtxBlockSymValues.v",
+            &[
+                "Print Assumptions sbin_ok",
+                "Print Assumptions smad_ok",
+                "Print Assumptions ssetp_ok",
+                "Print Assumptions magic_divides",
+                "Print Assumptions copy_ok",
+                "Print Assumptions store_word",
+                "Print Assumptions add_word_ok",
+                "Print Assumptions out_word_ok",
+            ],
+        ),
+        (
+            // What the check runs, the machine of PtxBlock.v can do: a thread,
+            // a warp, a block through its barriers, the next K tile and tile.
+            "PtxBlockSymRuns.v",
+            &[
+                "Print Assumptions sexec_ok",
+                "Print Assumptions swarp_ok",
+                "Print Assumptions piece_ok",
+                "Print Assumptions sle_ok",
+                "Print Assumptions kshift_ok",
+                "Print Assumptions tshift_ok",
+                "Print Assumptions a_tile_once",
+            ],
+        ),
+        (
+            // THE theorem: a kernel the check accepts gives the product on
+            // every launch that meets `contract`, in every order.
+            // tools/ptx_coq/launch_checks.py asks from outside whether that
+            // is what it says.
+            "PtxBlockLaunch.v",
+            &[
+                "Print Assumptions envok_for",
+                "Print Assumptions launch_facts_for",
+                "Print Assumptions a_block_does_its_part",
+                "Print Assumptions shares_are_the_product",
+                "Print Assumptions a_checked_kernel_gives_the_product",
+            ],
+        ),
+        (
+            // The same for the kernel in Int8GemmPtx.v, with its numbers and
+            // Int8GemmExact.v's sum. The other entries keep it honest: the
+            // contract is met by some launches, launches outside it are
+            // refused, and the check says no to wrong kernels and shapes.
+            "Int8GemmPtxLaunch.v",
+            &[
+                "Print Assumptions int8_gemm_passes",
+                "Print Assumptions every_launch_gives_the_product",
+                "Print Assumptions without_a_split_c_is_the_sum_itself",
+                "Print Assumptions some_launches_meet_it",
+                "Print Assumptions each_condition_is_there_for_a_reason",
+                "Print Assumptions the_check_refuses_wrong_kernels",
+                "Print Assumptions the_check_refuses_wrong_shapes",
             ],
         ),
         (

@@ -71,7 +71,8 @@
     either.  [cvta.to.global] keeps the address: that is so for an address in
     global memory, the only kind the launch contract allows.
 
-    Used by: [PtxBlockOrders.v], [Int8GemmPtx.v], [Int8GemmPtxRuns.v].
+    Used by: [PtxBlockOrders.v], [PtxBlockSym.v] and the files after it,
+             [Int8GemmPtx.v], [Int8GemmPtxRuns.v], [Int8GemmPtxLaunch.v].
     Gates:  tests/proofs_are_checked.rs, tests/ptx_coq_int8_gemm.rs,
             tests/ptx_block_semantics_gpu.rs *)
 

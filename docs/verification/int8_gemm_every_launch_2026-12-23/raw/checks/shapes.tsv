@@ -1,0 +1,15 @@
+kernel	M N K tile_M tile_N tile_K threads rows stages	check	time
+g1	64 32 128 64 64 64 128 16 4	accepted	1.8 s
+g2	16 8 32 64 64 64 128 16 4	accepted	1.8 s
+g3	48 24 96 64 64 64 128 16 4	accepted	1.8 s
+g4	128 136 160 64 64 64 128 16 4	accepted	1.8 s
+g5	128 128 160 128 128 64 128 32 3	accepted	2.6 s
+g6	64 64 96 64 64 32 128 16 4	accepted	1.0 s
+g7	64 64 256 64 64 128 128 16 2	accepted	1.1 s
+g8	64 128 128 64 128 64 128 16 3	accepted	1.8 s
+g9	32 32 1024 64 64 64 128 16 4	accepted	1.7 s
+h1	4096 4096 4096 128 128 64 128 32 3	accepted	2.6 s
+h2	896 896 896 64 128 64 128 16 3	accepted	1.8 s
+h3	2048 896 3584 128 128 64 128 32 3	accepted	2.6 s
+h4	80 1000 4864 64 64 64 128 16 4	accepted	1.8 s
+c1	80 72 96 64 64 32 128 16 4	accepted	1.1 s

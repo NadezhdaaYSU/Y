@@ -1,0 +1,7 @@
+contract, must fail: 34, not proved 34, proved 0
+contract, must pass: 2, not proved 0, proved 2
+contract, stopped by the 60 s or 4 GB limit (counted as not proved): 0 
+rules, must fail: 31, not proved 31, proved 0
+rules, stopped by the 60 s or 4 GB limit (counted as not proved): 0 
+not as they should be: 0
+77 s with 26 jobs, one in 1 of the changes

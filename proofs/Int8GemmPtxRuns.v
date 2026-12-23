@@ -29,10 +29,10 @@
       ends, and C is the same product.  The runs above are one order each;
       [PtxBlockOrders.every_order_gives_the_answer] carries them to the rest.
 
-    These are single launches with one pair of inputs.  A theorem for every
-    launch is not here.
+    These are single launches with one pair of inputs.  The theorem for every
+    launch is [Int8GemmPtxLaunch.every_launch_gives_the_product].
 
-    Used by: nothing yet.
+    Used by: [Int8GemmPtxLaunch.v].
     Gates:  tests/proofs_are_checked.rs *)
 
 From Stdlib Require Import ZArith List String Bool Lia.

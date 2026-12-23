@@ -1454,7 +1454,8 @@ are checked when the program runs instead.
     K at most 131,040, where a full-range product still fits int32. Anything
     else is refused by name.
   - Every int32 output is the exact sum, at every launch geometry
-    (`proofs/Int8GemmExact.v`, `proofs/Int8GemmSchedule.v`). The scaled form
+    (`proofs/Int8GemmExact.v`, `proofs/Int8GemmSchedule.v`; for the emitted PTX
+    of `tests/int8_gemm.ysu` itself, `proofs/Int8GemmPtxLaunch.v`). The scaled form
     gives `f32(sum) * scale_a[row] * scale_b[col] + bias[col]`, rounded as
     `cvt.rn`, `mul`, then one `fma.rn`.
   - The PTX header names the launch: a block of exactly 128 threads (any

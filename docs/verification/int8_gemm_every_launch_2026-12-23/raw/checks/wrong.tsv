@@ -1,0 +1,39 @@
+kernel	change	check	run
+c1	K + 32	refused	wrong on 1x1x1: not the product
+c1	K - 32	refused	wrong on 1x1x1: a load from global memory that is not there
+c1	M + 16	refused	wrong on 1x1x1: not the product
+c1	M - 16	refused	wrong on 1x1x1: a load from global memory that is not there
+c1	M and N swapped	refused	wrong on 1x1x1: a load from global memory that is not there
+c1	N + 8	refused	wrong on 1x1x1: not the product
+c1	N - 8	refused	wrong on 1x1x1: a store to global memory that is not there
+c1	a K tile half as long	refused	wrong on 1x1x1: an address outside shared memory
+c1	a K tile twice as long	refused	right
+c1	a tile of half the columns	refused	wrong on 1x1x1: an address outside shared memory
+c1	a tile of half the rows	refused	wrong on 1x1x1: an address outside shared memory
+c1	a tile of twice the columns	refused	right
+c1	a tile of twice the rows	refused	right
+c1	half the threads	refused	wrong on 1x1x1: trap
+c1	one stage fewer	refused	wrong on 1x1x1: an address outside shared memory
+c1	one stage more	refused	right
+c1	one tile row at a time	refused	right
+c1	one tile row more at a time	refused	right
+c1	twice the threads	refused	wrong on 1x1x1: trap
+g3	K + 32	refused	wrong on 1x1x1: not the product
+g3	K - 32	refused	wrong on 1x1x1: a load from global memory that is not there
+g3	M + 16	refused	wrong on 1x1x1: not the product
+g3	M - 16	refused	wrong on 1x1x1: a load from global memory that is not there
+g3	M and N swapped	refused	wrong on 1x1x1: a load from global memory that is not there
+g3	N + 8	refused	wrong on 1x1x1: not the product
+g3	N - 8	refused	wrong on 1x1x1: a load from global memory that is not there
+g3	a K tile half as long	refused	wrong on 1x1x1: an address outside shared memory
+g3	a K tile twice as long	refused	right
+g3	a tile of half the columns	refused	wrong on 1x1x1: an address outside shared memory
+g3	a tile of half the rows	refused	wrong on 1x1x1: an address outside shared memory
+g3	a tile of twice the columns	refused	right
+g3	a tile of twice the rows	accepted	right
+g3	half the threads	refused	wrong on 1x1x1: trap
+g3	one stage fewer	refused	wrong on 1x1x1: an address outside shared memory
+g3	one stage more	refused	right
+g3	one tile row at a time	accepted	right
+g3	one tile row more at a time	accepted	right
+g3	twice the threads	refused	wrong on 1x1x1: trap
