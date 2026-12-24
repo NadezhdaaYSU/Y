@@ -1,0 +1,18 @@
+# 2026-12-24 19:04:12 gpu: 420 MHz, 46.74, 8.77 W, 22 %; sober: none, steam: none; niceness-15 processes: 0
+# method aff on gpu; lengths 72..76, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen; budget 65536 units, split 2^6
+     launch: first prefix 0 of depth 20, 1048576 threads, 2^0 V x 2^0 S slices, budget 65536, 23.926 s
+     launch: first prefix 0 of depth 26, 155776 threads, 2^0 V x 2^0 S slices, budget 65536, 7.568 s
+     launch: first prefix 0 of depth 31, 117792 threads, 2^0 V x 2^0 S slices, budget 65536, 3.960 s
+     launch: first prefix 0 of depth 31, 271808 threads, 2^0 V x 2^6 S slices, budget 65536, 1.198 s
+     launch: first prefix 0 of depth 31, 2359296 threads, 2^6 V x 2^12 S slices, budget 65536, 43.407 s
+  72         0 0000000000000000 known=      0 ok         81.00 s  d=20 threads=1048576 launches=6 units=12493371685 split: 152095 at d=26 in 2^0V x 2^0S, 113545 at d=31 in 2^0V x 2^0S, 4226 at d=31 in 2^0V x 2^6S, 12 at d=31 in 2^0V x 2^12S, 9 at d=31 in 2^6V x 2^12S
+     launch: first prefix 0 of depth 20, 1048576 threads, 2^0 V x 2^0 S slices, budget 65536, 44.981 s
+  74         0 0000000000000000 known=      0 ok         45.76 s  d=20 threads=1048576 launches=4 units=557284 split: 126 at d=26 in 2^0V x 2^0S, 126 at d=32 in 2^0V x 2^0S, 2 at d=32 in 2^0V x 2^6S
+     launch: first prefix 0 of depth 20, 1048576 threads, 2^0 V x 2^0 S slices, budget 65536, 91.133 s
+  76         0 0000000000000000 known=      0 ok         93.12 s  d=20 threads=1048576 launches=5 units=2097202 split: 252 at d=26 in 2^0V x 2^0S, 252 at d=32 in 2^0V x 2^0S, 4 at d=33 in 2^0V x 2^0S, 4 at d=33 in 2^6V x 2^0S
+# GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 19:07:53 gpu: 2760 MHz, 58.91, 54.53 W, 100 %; sober: none, steam: none; niceness-15 processes: 0

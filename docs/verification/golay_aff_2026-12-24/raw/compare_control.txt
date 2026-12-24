@@ -1,0 +1,47 @@
+== control: the affine search's sum at 64 changed in its second GPU round (in aff_elim_gpu.txt, sed '/## round 2 aff/,$ s/ee50287300005a00/ee50287300005a01/')
+PROBLEM: n=64: results differ between runs: [(184320, 'ee50287300005a00'), (184320, 'ee50287300005a01')]
+PROBLEM: n=64: sum ['ee50287300005a00', 'ee50287300005a01'] here, ['ee50287300005a00'] in the earlier records
+PROBLEM: aff_gpu_64_parts.txt: parts add up to ee50287300005a00, the whole length gives ['ee50287300005a00', 'ee50287300005a01']
+38 lengths, 15 runs, 278 results, 3 parts, 3 problems
+exit 1
+== control: a count at 52 changed (in aff_elim_cpu.txt, sed '/## round 1 aff/,/## round 1 elim/ s/^  52       512/  52       520/')
+PROBLEM: aff_elim_cpu.txt: n=52 520 pairs, known 512
+PROBLEM: n=52: results differ between runs: [(512, '7b53197300000040'), (520, '7b53197300000040')]
+38 lengths, 15 runs, 278 results, 3 parts, 2 problems
+exit 1
+== control: the last CPU round of the affine search taken away (in aff_elim_cpu.txt, sed '/## round 2 aff/,$d')
+PROBLEM: aff_elim_cpu.txt aff: rounds [1], want [1, 2]
+38 lengths, 14 runs, 244 results, 3 parts, 1 problems
+exit 1
+== control: a run that did not exit 0 (in aff_gpu_72_76.txt, sed 's/^# exit 0/# exit 1/')
+PROBLEM: aff_gpu_72_76.txt round None None: exit 1
+38 lengths, 15 runs, 278 results, 3 parts, 1 problems
+exit 1
+== control: the first run at 82 without its last line (in aff_gpu_82_first.txt, sed '/^all as known/d')
+PROBLEM: aff_gpu_82_first.txt round None None: exit None
+38 lengths, 15 runs, 278 results, 3 parts, 1 problems
+exit 1
+== control: a length taken out of a run (in aff_gpu_72_76.txt, sed '/^  74 /d')
+PROBLEM: aff_gpu_72_76.txt round None None: lengths [72, 76], want [72, 74, 76]
+37 lengths, 15 runs, 277 results, 3 parts, 1 problems
+exit 1
+== control: the sum of a part changed (in aff_gpu_64_parts.txt, sed '0,/ part 300000:700000/ s/ part 300000:700000 count \([0-9]*\) packed \(.\{15\}\)./ part 300000:700000 count \1 packed \2f/')
+PROBLEM: aff_gpu_64_parts.txt: parts add up to ee50287300005a0f, the whole length gives ['ee50287300005a00']
+38 lengths, 15 runs, 278 results, 3 parts, 1 problems
+exit 1
+== control: a part taken away (in aff_gpu_64_parts.txt, sed '/ part 300000:700000/d')
+PROBLEM: aff_gpu_64_parts.txt round None None: lengths [], want [64]
+PROBLEM: aff_gpu_64_parts.txt: parts [(0, 300000), (700000, 1048576)] do not cover 0 .. 2^20 once
+PROBLEM: aff_gpu_64_parts.txt: parts add up to f70bd0d500002d00, the whole length gives ['ee50287300005a00']
+38 lengths, 15 runs, 278 results, 2 parts, 3 problems
+exit 1
+== control: an extra chunk at 100 that did not finish (in sample100.txt, sed '/^extra chunk 0x55555/d')
+PROBLEM: sample100.txt: extra chunks named ['0x0', '0x55555', '0xaaaaa', '0xfffff'], finished ['0x0', '0xaaaaa', '0xfffff']
+38 lengths, 15 runs, 278 results, 3 parts, 1 problems
+exit 1
+== control: a drawn chunk at 100 taken away (in sample100.txt, sed '0,/^chunk [0-9]* aff/ {/^chunk [0-9]* aff/d}')
+PROBLEM: sample100.txt: 8 paired and 55 other chunks, want 8 and 56
+PROBLEM: sample100.txt: a chunk drawn twice
+38 lengths, 15 runs, 278 results, 3 parts, 2 problems
+exit 1
+controls not caught: 0

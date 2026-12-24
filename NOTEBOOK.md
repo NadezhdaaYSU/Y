@@ -114,6 +114,33 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## The affine Golay search (2026-12-24)
+
+A fourth Golay search, written in Y for the CPU and the GPU
+([the record](docs/verification/golay_aff_2026-12-24/README.md)):
+- **Same tree, cheaper rows.** It walks elimination's tree, but keeps the
+  solutions V of the parity rows as an affine set (V0 plus any XOR of f free
+  words), so a row costs f + 1 parities. On the GPU a prefix that passes a
+  work budget runs again deeper, or cut into slices of its V and sign
+  solutions, so no single thread holds up a launch.
+- **Same pairs**: the same packed sums as the earlier records at every even
+  length from 4 to 70 (8 runs each), at 74 and at 82; 72 and 76 ran for the
+  first time, with no pair, as the theorem says.
+- **Faster**, in two interleaved rounds against elimination: on the GPU 14
+  to 31 times at 48, 56 and 64, where elimination lost to the CPU before
+  (64: 16 s against 504 s), and 1.4 to 3.7 times at most other lengths to
+  70; on 30 CPU processes 1.0 to 4.2 times. Length 82 took 698 and 735 s on
+  the GPU, against 3,007 s for elimination there. Elimination's CPU run at
+  82 finished too: no pair, in 6.1 hours.
+- **Length 100**: on 8 sample chunks it was 5.2 to 5.5 times faster than
+  elimination, with the same sums. A sample of 64 chunks gives about 4.7
+  days for the bulk on this GPU, and a line through the times at 66 to 82
+  gives 3.5 days; both are models. Two patterned chunks took about 250 times
+  a typical one and finished; how many such chunks there are is not known.
+
+Next, with the user's say: length 100 in resumable parts, and an independent
+check at middle lengths by another method.
+
 ## The Golay searches on the GPU (2026-12-24)
 
 What popcount and GPU arrays bought the Golay searches

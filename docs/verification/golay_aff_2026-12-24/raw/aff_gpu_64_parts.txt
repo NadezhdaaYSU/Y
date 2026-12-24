@@ -1,0 +1,27 @@
+# 2026-12-24 19:20:09 gpu: 2775 MHz, 56.15, 53.71 W, 100 %; sober: none, steam: none; niceness-15 processes: 0
+# method aff on gpu; lengths 64..64, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen; budget 65536 units, split 2^6
+  64 part 0:300000 count 61440 packed 812df18700001e00      10.79 s  d=20 threads=1048576 launches=6 units=508006430 split: 23915 at d=26 in 2^0V x 2^0S, 469 at d=27 in 2^0V x 2^0S, 467 at d=27 in 2^0V x 2^6S, 2 at d=27 in 2^6V x 2^12S
+# GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+a part of one length: its count is not compared with the known one
+# exit 0
+# 2026-12-24 19:20:20 gpu: 2775 MHz, 61.77, 137.01 W, 100 %; sober: none, steam: none; niceness-15 processes: 0
+# 2026-12-24 19:20:20 gpu: 2775 MHz, 61.77, 137.01 W, 100 %; sober: none, steam: none; niceness-15 processes: 0
+# method aff on gpu; lengths 64..64, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen; budget 65536 units, split 2^6
+  64 part 300000:700000 count 92160 packed f744579e00002d00      11.70 s  d=20 threads=1048576 launches=6 units=760095878 split: 32844 at d=26 in 2^0V x 2^0S, 692 at d=27 in 2^0V x 2^0S, 689 at d=27 in 2^0V x 2^6S, 3 at d=27 in 2^6V x 2^12S
+# GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+a part of one length: its count is not compared with the known one
+# exit 0
+# 2026-12-24 19:20:32 gpu: 2775 MHz, 60.16, 134.29 W, 67 %; sober: none, steam: none; niceness-15 processes: 0
+# 2026-12-24 19:20:32 gpu: 2775 MHz, 60.16, 134.29 W, 67 %; sober: none, steam: none; niceness-15 processes: 0
+# method aff on gpu; lengths 64..64, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen; budget 65536 units, split 2^6
+  64 part 700000:1048576 count 30720 packed 75dddf4e00000f00      10.48 s  d=20 threads=1048576 launches=6 units=284574582 split: 21379 at d=26 in 2^0V x 2^0S, 445 at d=27 in 2^0V x 2^0S, 444 at d=27 in 2^0V x 2^6S, 1 at d=27 in 2^6V x 2^12S
+# GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+a part of one length: its count is not compared with the known one
+# exit 0
+# 2026-12-24 19:20:43 gpu: 2775 MHz, 56.05, 117.17 W, 9 %; sober: none, steam: none; niceness-15 processes: 0

@@ -1,0 +1,164 @@
+## round 1 aff
+# 2026-12-24 18:37:39 gpu: 2775 MHz, 59.12, 151.55 W, 100 %; sober: none, steam: none; niceness-15 processes: 0
+# method aff on cpu; lengths 4..70, depth 16
+   n     pairs packed           known         verdict        time
+   4        32 5c1ff63300000004 known=     32 ok          0.01 s  d=1 prefixes=2 jobs=30
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 prefixes=4 jobs=30
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 prefixes=8 jobs=30
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 prefixes=16 jobs=30
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 prefixes=32 jobs=30
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 prefixes=64 jobs=30
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 prefixes=128 jobs=30
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 prefixes=256 jobs=30
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 prefixes=512 jobs=30
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1024 jobs=30
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=11 prefixes=2048 jobs=30
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=12 prefixes=4096 jobs=30
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=13 prefixes=8192 jobs=30
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=14 prefixes=16384 jobs=30
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.00 s  d=15 prefixes=32768 jobs=30
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  36         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  38         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.02 s  d=16 prefixes=65536 jobs=30
+  42         0 0000000000000000 known=      0 ok          0.01 s  d=16 prefixes=65536 jobs=30
+  44         0 0000000000000000 known=      0 ok          0.01 s  d=16 prefixes=65536 jobs=30
+  46         0 0000000000000000 known=      0 ok          0.02 s  d=16 prefixes=65536 jobs=30
+  48         0 0000000000000000 known=      0 ok          0.28 s  d=16 prefixes=65536 jobs=30
+  50         0 0000000000000000 known=      0 ok          0.09 s  d=16 prefixes=65536 jobs=30
+  52       512 7b53197300000040 known=    512 ok          0.20 s  d=16 prefixes=65536 jobs=30
+  54         0 0000000000000000 known=      0 ok          0.35 s  d=16 prefixes=65536 jobs=30
+  56         0 0000000000000000 known=      0 ok          1.85 s  d=16 prefixes=65536 jobs=30
+  58         0 0000000000000000 known=      0 ok          1.40 s  d=16 prefixes=65536 jobs=30
+  60         0 0000000000000000 known=      0 ok          2.82 s  d=16 prefixes=65536 jobs=30
+  62         0 0000000000000000 known=      0 ok          5.56 s  d=16 prefixes=65536 jobs=30
+  64    184320 ee50287300005a00 known= 184320 ok         31.46 s  d=16 prefixes=65536 jobs=30
+  66         0 0000000000000000 known=      0 ok         22.65 s  d=16 prefixes=65536 jobs=30
+  68         0 0000000000000000 known=      0 ok         46.45 s  d=16 prefixes=65536 jobs=30
+  70         0 0000000000000000 known=      0 ok         65.75 s  d=16 prefixes=65536 jobs=30
+all as known
+# exit 0
+# 2026-12-24 18:40:47 gpu: 210 MHz, 46.32, 5.52 W, 46 %; sober: none, steam: none; niceness-15 processes: 0
+## round 1 elim
+# 2026-12-24 18:40:47 gpu: 270 MHz, 46.29, 5.93 W, 35 %; sober: none, steam: none; niceness-15 processes: 0
+# method elim on cpu; lengths 4..70, depth 16
+   n     pairs packed           known         verdict        time
+   4        32 5c1ff63300000004 known=     32 ok          0.01 s  d=1 prefixes=2 jobs=30
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 prefixes=4 jobs=30
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 prefixes=8 jobs=30
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 prefixes=16 jobs=30
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 prefixes=32 jobs=30
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 prefixes=64 jobs=30
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 prefixes=128 jobs=30
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 prefixes=256 jobs=30
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 prefixes=512 jobs=30
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1024 jobs=30
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=11 prefixes=2048 jobs=30
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=12 prefixes=4096 jobs=30
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=13 prefixes=8192 jobs=30
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=14 prefixes=16384 jobs=30
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.00 s  d=15 prefixes=32768 jobs=30
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  36         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  38         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.02 s  d=16 prefixes=65536 jobs=30
+  42         0 0000000000000000 known=      0 ok          0.01 s  d=16 prefixes=65536 jobs=30
+  44         0 0000000000000000 known=      0 ok          0.03 s  d=16 prefixes=65536 jobs=30
+  46         0 0000000000000000 known=      0 ok          0.06 s  d=16 prefixes=65536 jobs=30
+  48         0 0000000000000000 known=      0 ok          0.36 s  d=16 prefixes=65536 jobs=30
+  50         0 0000000000000000 known=      0 ok          0.25 s  d=16 prefixes=65536 jobs=30
+  52       512 7b53197300000040 known=    512 ok          0.54 s  d=16 prefixes=65536 jobs=30
+  54         0 0000000000000000 known=      0 ok          1.06 s  d=16 prefixes=65536 jobs=30
+  56         0 0000000000000000 known=      0 ok          3.26 s  d=16 prefixes=65536 jobs=30
+  58         0 0000000000000000 known=      0 ok          4.39 s  d=16 prefixes=65536 jobs=30
+  60         0 0000000000000000 known=      0 ok          8.89 s  d=16 prefixes=65536 jobs=30
+  62         0 0000000000000000 known=      0 ok         18.03 s  d=16 prefixes=65536 jobs=30
+  64    184320 ee50287300005a00 known= 184320 ok         56.87 s  d=16 prefixes=65536 jobs=30
+  66         0 0000000000000000 known=      0 ok         76.13 s  d=16 prefixes=65536 jobs=30
+  68         0 0000000000000000 known=      0 ok        158.03 s  d=16 prefixes=65536 jobs=30
+  70         0 0000000000000000 known=      0 ok        268.32 s  d=16 prefixes=65536 jobs=30
+all as known
+# exit 0
+# 2026-12-24 18:50:52 gpu: 2640 MHz, 46.66, 23.53 W, 3 %; sober: none, steam: none; niceness-15 processes: 0
+## round 2 elim
+# 2026-12-24 18:50:52 gpu: 2640 MHz, 46.66, 23.53 W, 3 %; sober: none, steam: none; niceness-15 processes: 0
+# method elim on cpu; lengths 4..70, depth 16
+   n     pairs packed           known         verdict        time
+   4        32 5c1ff63300000004 known=     32 ok          0.01 s  d=1 prefixes=2 jobs=30
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 prefixes=4 jobs=30
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 prefixes=8 jobs=30
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 prefixes=16 jobs=30
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 prefixes=32 jobs=30
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 prefixes=64 jobs=30
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 prefixes=128 jobs=30
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 prefixes=256 jobs=30
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 prefixes=512 jobs=30
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1024 jobs=30
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=11 prefixes=2048 jobs=30
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=12 prefixes=4096 jobs=30
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=13 prefixes=8192 jobs=30
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=14 prefixes=16384 jobs=30
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.00 s  d=15 prefixes=32768 jobs=30
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  36         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  38         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.02 s  d=16 prefixes=65536 jobs=30
+  42         0 0000000000000000 known=      0 ok          0.01 s  d=16 prefixes=65536 jobs=30
+  44         0 0000000000000000 known=      0 ok          0.03 s  d=16 prefixes=65536 jobs=30
+  46         0 0000000000000000 known=      0 ok          0.06 s  d=16 prefixes=65536 jobs=30
+  48         0 0000000000000000 known=      0 ok          0.29 s  d=16 prefixes=65536 jobs=30
+  50         0 0000000000000000 known=      0 ok          0.23 s  d=16 prefixes=65536 jobs=30
+  52       512 7b53197300000040 known=    512 ok          0.51 s  d=16 prefixes=65536 jobs=30
+  54         0 0000000000000000 known=      0 ok          0.99 s  d=16 prefixes=65536 jobs=30
+  56         0 0000000000000000 known=      0 ok          3.11 s  d=16 prefixes=65536 jobs=30
+  58         0 0000000000000000 known=      0 ok          4.16 s  d=16 prefixes=65536 jobs=30
+  60         0 0000000000000000 known=      0 ok          8.51 s  d=16 prefixes=65536 jobs=30
+  62         0 0000000000000000 known=      0 ok         17.39 s  d=16 prefixes=65536 jobs=30
+  64    184320 ee50287300005a00 known= 184320 ok         54.87 s  d=16 prefixes=65536 jobs=30
+  66         0 0000000000000000 known=      0 ok         72.90 s  d=16 prefixes=65536 jobs=30
+  68         0 0000000000000000 known=      0 ok        154.69 s  d=16 prefixes=65536 jobs=30
+  70         0 0000000000000000 known=      0 ok        283.21 s  d=16 prefixes=65536 jobs=30
+all as known
+# exit 0
+# 2026-12-24 19:01:02 gpu: 390 MHz, 46.82, 9.70 W, 51 %; sober: none, steam: none; niceness-15 processes: 0
+## round 2 aff
+# 2026-12-24 19:01:02 gpu: 390 MHz, 46.82, 9.70 W, 51 %; sober: none, steam: none; niceness-15 processes: 0
+# method aff on cpu; lengths 4..70, depth 16
+   n     pairs packed           known         verdict        time
+   4        32 5c1ff63300000004 known=     32 ok          0.01 s  d=1 prefixes=2 jobs=30
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 prefixes=4 jobs=30
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 prefixes=8 jobs=30
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 prefixes=16 jobs=30
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 prefixes=32 jobs=30
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 prefixes=64 jobs=30
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 prefixes=128 jobs=30
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 prefixes=256 jobs=30
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 prefixes=512 jobs=30
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 prefixes=1024 jobs=30
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=11 prefixes=2048 jobs=30
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=12 prefixes=4096 jobs=30
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=13 prefixes=8192 jobs=30
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=14 prefixes=16384 jobs=30
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.00 s  d=15 prefixes=32768 jobs=30
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  36         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  38         0 0000000000000000 known=      0 ok          0.00 s  d=16 prefixes=65536 jobs=30
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.02 s  d=16 prefixes=65536 jobs=30
+  42         0 0000000000000000 known=      0 ok          0.01 s  d=16 prefixes=65536 jobs=30
+  44         0 0000000000000000 known=      0 ok          0.01 s  d=16 prefixes=65536 jobs=30
+  46         0 0000000000000000 known=      0 ok          0.02 s  d=16 prefixes=65536 jobs=30
+  48         0 0000000000000000 known=      0 ok          0.30 s  d=16 prefixes=65536 jobs=30
+  50         0 0000000000000000 known=      0 ok          0.09 s  d=16 prefixes=65536 jobs=30
+  52       512 7b53197300000040 known=    512 ok          0.21 s  d=16 prefixes=65536 jobs=30
+  54         0 0000000000000000 known=      0 ok          0.37 s  d=16 prefixes=65536 jobs=30
+  56         0 0000000000000000 known=      0 ok          1.95 s  d=16 prefixes=65536 jobs=30
+  58         0 0000000000000000 known=      0 ok          1.47 s  d=16 prefixes=65536 jobs=30
+  60         0 0000000000000000 known=      0 ok          2.95 s  d=16 prefixes=65536 jobs=30
+  62         0 0000000000000000 known=      0 ok          5.92 s  d=16 prefixes=65536 jobs=30
+  64    184320 ee50287300005a00 known= 184320 ok         32.88 s  d=16 prefixes=65536 jobs=30
+  66         0 0000000000000000 known=      0 ok         23.67 s  d=16 prefixes=65536 jobs=30
+  68         0 0000000000000000 known=      0 ok         47.63 s  d=16 prefixes=65536 jobs=30
+  70         0 0000000000000000 known=      0 ok         63.99 s  d=16 prefixes=65536 jobs=30
+all as known
+# exit 0
+# 2026-12-24 19:04:12 gpu: 420 MHz, 46.74, 8.77 W, 22 %; sober: none, steam: none; niceness-15 processes: 0

@@ -1,26 +1,33 @@
 //! The Golay pair searches in `tools/golay/` rebuild the known counts, give
 //! the same bits natively and on the GPU, and can fail.
 //!
-//! `tools/golay/` holds three searches for binary Golay pairs, written in Y:
+//! `tools/golay/` holds four searches for binary Golay pairs, written in Y:
 //! `golay_search.ysu` (from both ends inwards), `golay_hv.ysu` (the quad method
 //! of Borwein and Ferguson walked one quad at a time, with no arrays, so a GPU
-//! thread runs it) and `golay_elim.ysu` (the same method with Gaussian
+//! thread runs it), `golay_elim.ysu` (the same method with Gaussian
 //! elimination over GF(2), in two local arrays per call, which a GPU thread
-//! holds since 2026-12-24). This test compiles each with the compiler Cargo
-//! built, for small lengths, and asks:
+//! holds since 2026-12-24) and `golay_aff.ysu` (the same walk keeping the
+//! solutions V as an affine set, its work cut into slices). This test
+//! compiles each with the compiler Cargo built, for small lengths, and asks:
 //!
 //! - is every count OEIS A208924's (and 0 at the lengths with no pair)?
-//! - do `golay_hv` and `golay_elim` give the same packed sums (a count and a
-//!   checksum of which pairs were found), and are those the sums
-//!   `golay_hv_ref.py` computes by a third method in plain Python? The sums are
-//!   written below; python3 recomputes them when it is there.
+//! - do `golay_hv`, `golay_elim` and `golay_aff` give the same packed sums (a
+//!   count and a checksum of which pairs were found), and are those the sums
+//!   `golay_hv_ref.py` computes by another method in plain Python? The sums
+//!   are written below; python3 recomputes them when it is there.
+//! - does `golay_aff` give the same sums however its work is cut into V and
+//!   sign slices, and on the GPU when its prefixes give up and run again
+//!   deeper and in slices?
 //! - does the GPU give the same packed sums? (a CUDA device and numpy)
 //! - does a search with its parity test, its exact sign test or its folding of
-//!   v_0 changed get some count wrong, so that the comparison can fail?
+//!   v_0 changed, or `golay_aff` with its row update, its undo, a slice rule
+//!   or its walk over the V choices changed, get some count wrong, so that
+//!   the comparison can fail?
 //!
 //! The runs at larger lengths are recorded in
-//! `docs/verification/golay_rebuild_2026-12-23/` and, for the GPU,
-//! `docs/verification/golay_gpu_2026-12-24/`.
+//! `docs/verification/golay_rebuild_2026-12-23/`, for the GPU in
+//! `docs/verification/golay_gpu_2026-12-24/`, and for `golay_aff` in
+//! `docs/verification/golay_aff_2026-12-24/`.
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::process::Command;
@@ -96,8 +103,20 @@ fn run_native(
     tag: &str,
     files: &[&str],
     runner: &str,
+    lengths: (i64, i64, i64),
+    edit: Option<(&str, &str, &str)>,
+) -> BTreeMap<u32, u64> {
+    run_native_with(tag, files, runner, lengths, edit, &[])
+}
+
+/// `run_native` with more of the runner's settings (`fn name() -> T`) set.
+fn run_native_with(
+    tag: &str,
+    files: &[&str],
+    runner: &str,
     (n_lo, n_hi, d): (i64, i64, i64),
     edit: Option<(&str, &str, &str)>,
+    settings: &[(&str, i64)],
 ) -> BTreeMap<u32, u64> {
     let dir = pinned::pinned_scratch(tag, "8.9");
     for f in files {
@@ -112,6 +131,9 @@ fn run_native(
             text = set_return(&text, "n_lo", n_lo);
             text = set_return(&text, "n_hi", n_hi);
             text = set_return(&text, "d_fix", d);
+            for (name, value) in settings {
+                text = set_return(&text, name, *value);
+            }
         }
         std::fs::write(dir.join(f), text).expect("write");
     }
@@ -141,6 +163,7 @@ fn run_native(
 const PLAIN: [&str; 3] = ["golay_bits.ysu", "golay_search.ysu", "golay_cpu.ysu"];
 const HV: [&str; 3] = ["golay_bits.ysu", "golay_hv.ysu", "golay_hv_cpu.ysu"];
 const ELIM: [&str; 4] = ["golay_bits.ysu", "golay_hv.ysu", "golay_elim.ysu", "golay_elim_cpu.ysu"];
+const AFF: [&str; 5] = ["golay_bits.ysu", "golay_hv.ysu", "golay_elim.ysu", "golay_aff.ysu", "golay_aff_cpu.ysu"];
 
 fn counts_wrong(sums: &BTreeMap<u32, u64>, bits: u32, factor: u64) -> Vec<u32> {
     sums.iter().filter(|(n, v)| factor * (*v & ((1u64 << bits) - 1)) != known(**n)).map(|(n, _)| *n).collect()
@@ -167,6 +190,33 @@ fn the_three_searches_rebuild_the_known_counts_with_the_same_bits() {
     // Past the quad walk's lengths here: 38 .. 44, with 9728 pairs at 40.
     for n in [38, 40, 42, 44] {
         assert_eq!(elim[&n], expected(&QUAD_SUMS, n), "elimination, length {n}");
+    }
+}
+
+/// The affine search natively: the elimination's sums at 4 .. 44, and the
+/// same sums with each prefix cut into 2^kv V slices times 2^ks sign slices
+/// (every pair must fall in exactly one slice). Lengths 16, 20, 26 and 32
+/// have complete H with free V choices and V with free signs, so both kinds
+/// of slice take part.
+#[test]
+fn the_affine_search_gives_the_same_sums_in_any_slices() {
+    if !verification::clang_host() {
+        return;
+    }
+    let elim = run_native("golay_aff_elim", &ELIM, "golay_elim_cpu.ysu", (4, 44, 12), None);
+    let aff = run_native("golay_aff", &AFF, "golay_aff_cpu.ysu", (4, 44, 12), None);
+    assert_eq!(aff, elim, "the affine search and the elimination differ");
+    assert!(counts_wrong(&aff, 32, 8).is_empty(), "affine search counts: {aff:x?}");
+    for (n, v) in &aff {
+        assert_eq!(*v, expected(&QUAD_SUMS, *n), "affine search, length {n}");
+    }
+    for (kv, ks) in [(0, 3), (2, 0), (2, 3), (5, 5)] {
+        let sliced = run_native_with(&format!("golay_aff_{kv}_{ks}"), &AFF, "golay_aff_cpu.ysu", (4, 32, 8), None,
+                                     &[("kv_fix", kv), ("ks_fix", ks)]);
+        assert_eq!(sliced.len(), 15);
+        for (n, v) in &sliced {
+            assert_eq!(*v, expected(&QUAD_SUMS, *n), "2^{kv} V x 2^{ks} sign slices, length {n}");
+        }
     }
 }
 
@@ -230,10 +280,16 @@ fn cuda_device() -> bool {
 /// The GPU's packed sums, from `run_golay.py METHOD gpu`, with Cargo's compiler
 /// and a pinned profile.
 fn run_gpu(method: &str, n_hi: u32, d: u32) -> BTreeMap<u32, u64> {
+    run_gpu_with(method, n_hi, d, &[]).0
+}
+
+/// `run_gpu` with more options; also gives the output.
+fn run_gpu_with(method: &str, n_hi: u32, d: u32, options: &[&str]) -> (BTreeMap<u32, u64>, String) {
     let dir = pinned::pinned_scratch("golay_gpu", "8.0");
     let out = Command::new("python3")
         .arg(golay_dir().join("run_golay.py"))
         .args([method, "gpu", "4", &n_hi.to_string(), &d.to_string()])
+        .args(options)
         .env("Y_BIN", env!("CARGO_BIN_EXE_Y"))
         .env("Y_GOLAY_PROFILE", dir.join(".ysu_hw_profile"))
         .env("TMPDIR", &dir)
@@ -250,7 +306,7 @@ fn run_gpu(method: &str, n_hi: u32, d: u32) -> BTreeMap<u32, u64> {
         })
         .collect();
     let _ = std::fs::remove_dir_all(&dir);
-    sums
+    (sums, text)
 }
 
 #[test]
@@ -289,6 +345,52 @@ fn the_gpu_gives_the_same_bits() {
         .collect();
     assert_eq!(firsts, ["0", "16", "32", "48"], "{text}");
     assert!(text.contains(&format!("{:016x}", expected(&QUAD_SUMS, 20))), "{text}");
+    let _ = std::fs::remove_dir_all(&dir);
+    // The affine search: with the default budget, and with a budget so small
+    // that prefixes give up and run again deeper and in V and sign slices.
+    let aff = run_gpu("aff", 32, 8);
+    assert_eq!(aff.len(), 15);
+    for (n, v) in &aff {
+        assert_eq!(*v, expected(&QUAD_SUMS, *n), "affine search on the GPU, length {n}");
+    }
+    let (small, text) = run_gpu_with("aff", 32, 8, &["--budget", "400", "--split", "2"]);
+    assert_eq!(small.len(), 15);
+    for (n, v) in &small {
+        assert_eq!(*v, expected(&QUAD_SUMS, *n), "affine search on the GPU, budget 400, length {n}");
+    }
+    let sliced = |vs: bool| {
+        text.lines().any(|l| {
+            l.split("split: ").nth(1).is_some_and(|r| {
+                r.split(", ").any(|p| {
+                    let w: Vec<&str> = p.split_whitespace().collect();
+                    // "C at d=D in 2^aV x 2^bS"
+                    w.len() == 7 && if vs { w[4] != "2^0V" } else { w[6] != "2^0S" }
+                })
+            })
+        })
+    };
+    assert!(sliced(true) && sliced(false), "budget 400 must cut some prefix into V slices and some into sign slices:\n{text}");
+    assert!(text.lines().any(|l| l.contains(" at d=") && !l.contains(" at d=8 ")), "and run some deeper:\n{text}");
+    // Parts of a length add like prefixes.
+    let dir = pinned::pinned_scratch("golay_gpu_parts", "8.0");
+    let mut total = (0u64, 0u64);
+    for part in ["0:100", "100:256"] {
+        let out = Command::new("python3")
+            .arg(golay_dir().join("run_golay.py"))
+            .args(["aff", "gpu", "20", "20", "8", "--prefixes", part])
+            .env("Y_BIN", env!("CARGO_BIN_EXE_Y"))
+            .env("Y_GOLAY_PROFILE", dir.join(".ysu_hw_profile"))
+            .env("TMPDIR", &dir)
+            .output()
+            .expect("python3");
+        let text = String::from_utf8_lossy(&out.stdout).to_string();
+        assert!(out.status.success(), "run_golay.py --prefixes {part}:\n{text}");
+        let line = text.lines().find(|l| l.contains(" part ")).unwrap_or_else(|| panic!("no part line:\n{text}"));
+        let w: Vec<&str> = line.split_whitespace().collect();
+        let packed = u64::from_str_radix(w[6], 16).expect("packed");
+        total = (total.0 + (packed & 0xffff_ffff), (total.1 + (packed >> 32)) & 0xffff_ffff);
+    }
+    assert_eq!((total.1 << 32) | total.0, expected(&QUAD_SUMS, 20), "two parts of length 20");
     let _ = std::fs::remove_dir_all(&dir);
     let plain = run_gpu("plain", 20, 5);
     assert_eq!(plain.len(), 9);
@@ -333,5 +435,39 @@ fn a_changed_test_in_a_search_gets_counts_wrong() {
                             Some(("golay_hv.ysu", "if (ends & 3) == 0 {", "if (ends & 1) == 0 {")));
     for (n, v) in &weaker {
         assert_eq!(*v, expected(&QUAD_SUMS, *n), "a weaker parity test changed the result at {n}");
+    }
+    // The affine search, run in 2^2 V x 2^3 sign slices so that the slices'
+    // rules are used too.
+    let aff_cases: [(&str, &str, &str); 5] = [
+        // A row false at V0 that does not move V0.
+        ("aff_v0", "nv[63] = v0 ^ p;", "nv[63] = v0;"),
+        // Taking the walk back without putting P back in its slot.
+        ("aff_undo", "        nv[i0 & 63] = p;\n", "        // (P not put back)\n"),
+        // A V slice that also takes the V of the next slice.
+        ("aff_vslice", "if g >= 0 && (sv >> skv) == 0 {", "if g >= 0 && (sv >> skv) <= 1 {"),
+        // A sign slice that also takes the signs of the next one.
+        ("aff_sslice", "        if (spat >> ks) != 0 {\n            mine = 0;", "        if (spat >> ks) > 1 {\n            mine = 0;"),
+        // The Gray code over the V choices starting at choice 0, not at kv.
+        ("aff_gray", "let ix: I32 = kv + (bit as I32);", "let ix: I32 = bit as I32;"),
+    ];
+    let mut missed = Vec::new();
+    for (tag, from, to) in aff_cases {
+        let sums = run_native_with(tag, &AFF, "golay_aff_cpu.ysu", (4, 26, 6), Some(("golay_aff.ysu", from, to)),
+                                   &[("kv_fix", 2), ("ks_fix", 3)]);
+        if counts_wrong(&sums, 32, 8).is_empty() {
+            missed.push(format!("{tag}: {sums:x?}"));
+        }
+    }
+    assert!(missed.is_empty(), "changed affine searches that still got every count right:\n{}", missed.join("\n"));
+    // Taking the walk back without moving the last free word home changes
+    // nothing in this walk: every row is added just after a new unit word is
+    // put on top, and every undo is followed by dropping the top word, which
+    // is the word that line moves. aff_undo keeps the line so that it undoes
+    // aff_add in general; here it must give the same sums without it.
+    let moved = run_native_with("aff_undo_move", &AFF, "golay_aff_cpu.ysu", (4, 26, 6),
+                                Some(("golay_aff.ysu", "        nv[(f1 - 1) & 63] = nv[i0 & 63];\n", "        // (not moved back)\n")),
+                                &[("kv_fix", 2), ("ks_fix", 3)]);
+    for (n, v) in &moved {
+        assert_eq!(*v, expected(&QUAD_SUMS, *n), "the undo without its move back changed the result at {n}");
     }
 }

@@ -1,0 +1,172 @@
+## round 1 aff
+# 2026-12-24 18:14:21 gpu: 210 MHz, 46.50, 3.71 W, 3 %; sober: none, steam: none; niceness-15 processes: 0
+# method aff on gpu; lengths 4..70, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen; budget 65536 units, split 2^6
+   4        32 5c1ff63300000004 known=     32 ok          0.01 s  d=1 threads=2 launches=1 units=6 split: none
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 threads=4 launches=1 units=0 split: none
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 threads=8 launches=1 units=30 split: none
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 threads=16 launches=1 units=20 split: none
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 threads=32 launches=1 units=26 split: none
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 threads=64 launches=1 units=0 split: none
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 threads=128 launches=1 units=436 split: none
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 threads=256 launches=1 units=52 split: none
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 threads=512 launches=1 units=646 split: none
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 threads=1024 launches=1 units=0 split: none
+  24         0 0000000000000000 known=      0 ok          0.01 s  d=11 threads=2048 launches=1 units=11124 split: none
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=12 threads=4096 launches=1 units=210 split: none
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=13 threads=8192 launches=1 units=510 split: none
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=14 threads=16384 launches=1 units=0 split: none
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.07 s  d=15 threads=32768 launches=1 units=93436 split: none
+  34         0 0000000000000000 known=      0 ok          0.01 s  d=16 threads=65536 launches=1 units=686 split: none
+  36         0 0000000000000000 known=      0 ok          0.02 s  d=17 threads=131072 launches=1 units=11506 split: none
+  38         0 0000000000000000 known=      0 ok          0.02 s  d=18 threads=262144 launches=1 units=0 split: none
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.31 s  d=19 threads=524288 launches=2 units=1051720 split: 6 at d=19 in 2^0V x 2^6S
+  42         0 0000000000000000 known=      0 ok          0.01 s  d=20 threads=1048576 launches=1 units=2640 split: none
+  44         0 0000000000000000 known=      0 ok          0.03 s  d=20 threads=1048576 launches=1 units=8204 split: none
+  46         0 0000000000000000 known=      0 ok          0.01 s  d=20 threads=1048576 launches=1 units=0 split: none
+  48         0 0000000000000000 known=      0 ok          0.47 s  d=20 threads=1048576 launches=2 units=14534671 split: 8 at d=20 in 2^0V x 2^6S
+  50         0 0000000000000000 known=      0 ok          0.03 s  d=20 threads=1048576 launches=1 units=9244 split: none
+  52       512 7b53197300000040 known=    512 ok          0.85 s  d=20 threads=1048576 launches=3 units=1139116 split: 2 at d=21 in 2^0V x 2^0S, 2 at d=21 in 2^0V x 2^6S
+  54         0 0000000000000000 known=      0 ok          0.05 s  d=20 threads=1048576 launches=1 units=0 split: none
+  56         0 0000000000000000 known=      0 ok          3.23 s  d=20 threads=1048576 launches=6 units=224590454 split: 630 at d=23 in 2^0V x 2^0S, 84 at d=23 in 2^0V x 2^6S, 1 at d=23 in 2^6V x 2^6S, 5 at d=23 in 2^6V x 2^12S
+  58         0 0000000000000000 known=      0 ok          0.17 s  d=20 threads=1048576 launches=1 units=37024 split: none
+  60         0 0000000000000000 known=      0 ok          1.02 s  d=20 threads=1048576 launches=3 units=265614 split: 248 at d=25 in 2^0V x 2^0S, 8 at d=25 in 2^6V x 2^0S
+  62         0 0000000000000000 known=      0 ok          0.67 s  d=20 threads=1048576 launches=1 units=0 split: none
+  64    184320 ee50287300005a00 known= 184320 ok         16.30 s  d=20 threads=1048576 launches=6 units=1552676890 split: 78138 at d=26 in 2^0V x 2^0S, 1606 at d=27 in 2^0V x 2^0S, 1600 at d=27 in 2^0V x 2^6S, 6 at d=27 in 2^6V x 2^12S
+  66         0 0000000000000000 known=      0 ok          3.29 s  d=20 threads=1048576 launches=4 units=139422 split: 126 at d=26 in 2^0V x 2^0S, 6 at d=28 in 2^0V x 2^0S, 2 at d=28 in 2^0V x 2^6S
+  68         0 0000000000000000 known=      0 ok         12.26 s  d=20 threads=1048576 launches=6 units=24453014 split: 2455 at d=26 in 2^0V x 2^0S, 284 at d=29 in 2^0V x 2^0S, 40 at d=29 in 2^0V x 2^6S, 1 at d=29 in 2^6V x 2^0S, 3 at d=29 in 2^6V x 2^6S
+  70         0 0000000000000000 known=      0 ok         10.70 s  d=20 threads=1048576 launches=1 units=0 split: none
+# GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 18:15:11 gpu: 2760 MHz, 59.34, 151.51 W, 100 %; sober: none, steam: none; niceness-15 processes: 0
+## round 1 elim
+# 2026-12-24 18:15:11 gpu: 2760 MHz, 59.34, 151.51 W, 100 %; sober: none, steam: none; niceness-15 processes: 0
+# method elim on gpu; lengths 4..70, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen
+   4        32 5c1ff63300000004 known=     32 ok          0.00 s  d=1 threads=2 launches=1
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 threads=4 launches=1
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 threads=8 launches=1
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 threads=16 launches=1
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 threads=32 launches=1
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 threads=64 launches=1
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 threads=128 launches=1
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 threads=256 launches=1
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 threads=512 launches=1
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 threads=1024 launches=1
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=11 threads=2048 launches=1
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=12 threads=4096 launches=1
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=13 threads=8192 launches=1
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=14 threads=16384 launches=1
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.05 s  d=15 threads=32768 launches=1
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=16 threads=65536 launches=1
+  36         0 0000000000000000 known=      0 ok          0.01 s  d=17 threads=131072 launches=1
+  38         0 0000000000000000 known=      0 ok          0.00 s  d=18 threads=262144 launches=1
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.53 s  d=19 threads=524288 launches=1
+  42         0 0000000000000000 known=      0 ok          0.01 s  d=20 threads=1048576 launches=1
+  44         0 0000000000000000 known=      0 ok          0.02 s  d=20 threads=1048576 launches=1
+  46         0 0000000000000000 known=      0 ok          0.01 s  d=20 threads=1048576 launches=1
+  48         0 0000000000000000 known=      0 ok          7.06 s  d=20 threads=1048576 launches=1
+  50         0 0000000000000000 known=      0 ok          0.03 s  d=20 threads=1048576 launches=1
+  52       512 7b53197300000040 known=    512 ok          0.85 s  d=20 threads=1048576 launches=1
+  54         0 0000000000000000 known=      0 ok          0.11 s  d=20 threads=1048576 launches=1
+  56         0 0000000000000000 known=      0 ok         45.86 s  d=20 threads=1048576 launches=1
+  58         0 0000000000000000 known=      0 ok          0.48 s  d=20 threads=1048576 launches=1
+  60         0 0000000000000000 known=      0 ok          1.40 s  d=20 threads=1048576 launches=1
+  62         0 0000000000000000 known=      0 ok          2.05 s  d=20 threads=1048576 launches=1
+  64    184320 ee50287300005a00 known= 184320 ok        504.33 s  d=20 threads=1048576 launches=1
+  66         0 0000000000000000 known=      0 ok          9.21 s  d=20 threads=1048576 launches=1
+  68         0 0000000000000000 known=      0 ok         32.06 s  d=20 threads=1048576 launches=1
+  70         0 0000000000000000 known=      0 ok         39.93 s  d=20 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 18:25:56 gpu: 2775 MHz, 58.91, 91.00 W, 77 %; sober: none, steam: none; niceness-15 processes: 0
+## round 2 elim
+# 2026-12-24 18:25:56 gpu: 2775 MHz, 58.91, 91.00 W, 77 %; sober: none, steam: none; niceness-15 processes: 0
+# method elim on gpu; lengths 4..70, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen
+   4        32 5c1ff63300000004 known=     32 ok          0.00 s  d=1 threads=2 launches=1
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 threads=4 launches=1
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 threads=8 launches=1
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 threads=16 launches=1
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 threads=32 launches=1
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 threads=64 launches=1
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 threads=128 launches=1
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 threads=256 launches=1
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 threads=512 launches=1
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 threads=1024 launches=1
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=11 threads=2048 launches=1
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=12 threads=4096 launches=1
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=13 threads=8192 launches=1
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=14 threads=16384 launches=1
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.05 s  d=15 threads=32768 launches=1
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=16 threads=65536 launches=1
+  36         0 0000000000000000 known=      0 ok          0.01 s  d=17 threads=131072 launches=1
+  38         0 0000000000000000 known=      0 ok          0.00 s  d=18 threads=262144 launches=1
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.54 s  d=19 threads=524288 launches=1
+  42         0 0000000000000000 known=      0 ok          0.01 s  d=20 threads=1048576 launches=1
+  44         0 0000000000000000 known=      0 ok          0.02 s  d=20 threads=1048576 launches=1
+  46         0 0000000000000000 known=      0 ok          0.01 s  d=20 threads=1048576 launches=1
+  48         0 0000000000000000 known=      0 ok          7.18 s  d=20 threads=1048576 launches=1
+  50         0 0000000000000000 known=      0 ok          0.03 s  d=20 threads=1048576 launches=1
+  52       512 7b53197300000040 known=    512 ok          0.87 s  d=20 threads=1048576 launches=1
+  54         0 0000000000000000 known=      0 ok          0.11 s  d=20 threads=1048576 launches=1
+  56         0 0000000000000000 known=      0 ok         46.78 s  d=20 threads=1048576 launches=1
+  58         0 0000000000000000 known=      0 ok          0.50 s  d=20 threads=1048576 launches=1
+  60         0 0000000000000000 known=      0 ok          1.47 s  d=20 threads=1048576 launches=1
+  62         0 0000000000000000 known=      0 ok          2.16 s  d=20 threads=1048576 launches=1
+  64    184320 ee50287300005a00 known= 184320 ok        513.14 s  d=20 threads=1048576 launches=1
+  66         0 0000000000000000 known=      0 ok          9.19 s  d=20 threads=1048576 launches=1
+  68         0 0000000000000000 known=      0 ok         31.81 s  d=20 threads=1048576 launches=1
+  70         0 0000000000000000 known=      0 ok         39.06 s  d=20 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 18:36:49 gpu: 2775 MHz, 57.97, 98.69 W, 100 %; sober: none, steam: none; niceness-15 processes: 0
+## round 2 aff
+# 2026-12-24 18:36:49 gpu: 2775 MHz, 57.97, 98.69 W, 100 %; sober: none, steam: none; niceness-15 processes: 0
+# method aff on gpu; lengths 4..70, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen; budget 65536 units, split 2^6
+   4        32 5c1ff63300000004 known=     32 ok          0.00 s  d=1 threads=2 launches=1 units=6 split: none
+   6         0 0000000000000000 known=      0 ok          0.00 s  d=2 threads=4 launches=1 units=0 split: none
+   8       192 a7d6554f00000018 known=    192 ok          0.00 s  d=3 threads=8 launches=1 units=30 split: none
+  10       128 2ad6874700000010 known=    128 ok          0.00 s  d=4 threads=16 launches=1 units=20 split: none
+  12         0 0000000000000000 known=      0 ok          0.00 s  d=5 threads=32 launches=1 units=26 split: none
+  14         0 0000000000000000 known=      0 ok          0.00 s  d=6 threads=64 launches=1 units=0 split: none
+  16      1536 70ef8f8d000000c0 known=   1536 ok          0.00 s  d=7 threads=128 launches=1 units=436 split: none
+  18         0 0000000000000000 known=      0 ok          0.00 s  d=8 threads=256 launches=1 units=52 split: none
+  20      1088 04aaf75900000088 known=   1088 ok          0.00 s  d=9 threads=512 launches=1 units=646 split: none
+  22         0 0000000000000000 known=      0 ok          0.00 s  d=10 threads=1024 launches=1 units=0 split: none
+  24         0 0000000000000000 known=      0 ok          0.00 s  d=11 threads=2048 launches=1 units=11124 split: none
+  26        64 76b0820000000008 known=     64 ok          0.00 s  d=12 threads=4096 launches=1 units=210 split: none
+  28         0 0000000000000000 known=      0 ok          0.00 s  d=13 threads=8192 launches=1 units=510 split: none
+  30         0 0000000000000000 known=      0 ok          0.00 s  d=14 threads=16384 launches=1 units=0 split: none
+  32     15360 7b2cbd3c00000780 known=  15360 ok          0.05 s  d=15 threads=32768 launches=1 units=93436 split: none
+  34         0 0000000000000000 known=      0 ok          0.00 s  d=16 threads=65536 launches=1 units=686 split: none
+  36         0 0000000000000000 known=      0 ok          0.01 s  d=17 threads=131072 launches=1 units=11506 split: none
+  38         0 0000000000000000 known=      0 ok          0.00 s  d=18 threads=262144 launches=1 units=0 split: none
+  40      9728 dbb404e6000004c0 known=   9728 ok          0.29 s  d=19 threads=524288 launches=2 units=1051720 split: 6 at d=19 in 2^0V x 2^6S
+  42         0 0000000000000000 known=      0 ok          0.02 s  d=20 threads=1048576 launches=1 units=2640 split: none
+  44         0 0000000000000000 known=      0 ok          0.03 s  d=20 threads=1048576 launches=1 units=8204 split: none
+  46         0 0000000000000000 known=      0 ok          0.01 s  d=20 threads=1048576 launches=1 units=0 split: none
+  48         0 0000000000000000 known=      0 ok          0.47 s  d=20 threads=1048576 launches=2 units=14534671 split: 8 at d=20 in 2^0V x 2^6S
+  50         0 0000000000000000 known=      0 ok          0.03 s  d=20 threads=1048576 launches=1 units=9244 split: none
+  52       512 7b53197300000040 known=    512 ok          0.85 s  d=20 threads=1048576 launches=3 units=1139116 split: 2 at d=21 in 2^0V x 2^0S, 2 at d=21 in 2^0V x 2^6S
+  54         0 0000000000000000 known=      0 ok          0.05 s  d=20 threads=1048576 launches=1 units=0 split: none
+  56         0 0000000000000000 known=      0 ok          3.21 s  d=20 threads=1048576 launches=6 units=224590454 split: 630 at d=23 in 2^0V x 2^0S, 84 at d=23 in 2^0V x 2^6S, 1 at d=23 in 2^6V x 2^6S, 5 at d=23 in 2^6V x 2^12S
+  58         0 0000000000000000 known=      0 ok          0.17 s  d=20 threads=1048576 launches=1 units=37024 split: none
+  60         0 0000000000000000 known=      0 ok          1.02 s  d=20 threads=1048576 launches=3 units=265614 split: 248 at d=25 in 2^0V x 2^0S, 8 at d=25 in 2^6V x 2^0S
+  62         0 0000000000000000 known=      0 ok          0.66 s  d=20 threads=1048576 launches=1 units=0 split: none
+  64    184320 ee50287300005a00 known= 184320 ok         16.22 s  d=20 threads=1048576 launches=6 units=1552676890 split: 78138 at d=26 in 2^0V x 2^0S, 1606 at d=27 in 2^0V x 2^0S, 1600 at d=27 in 2^0V x 2^6S, 6 at d=27 in 2^6V x 2^12S
+  66         0 0000000000000000 known=      0 ok          3.27 s  d=20 threads=1048576 launches=4 units=139422 split: 126 at d=26 in 2^0V x 2^0S, 6 at d=28 in 2^0V x 2^0S, 2 at d=28 in 2^0V x 2^6S
+  68         0 0000000000000000 known=      0 ok         12.23 s  d=20 threads=1048576 launches=6 units=24453014 split: 2455 at d=26 in 2^0V x 2^0S, 284 at d=29 in 2^0V x 2^0S, 40 at d=29 in 2^0V x 2^6S, 1 at d=29 in 2^6V x 2^0S, 3 at d=29 in 2^6V x 2^6S
+  70         0 0000000000000000 known=      0 ok         10.64 s  d=20 threads=1048576 launches=1 units=0 split: none
+# GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 18:37:39 gpu: 2775 MHz, 59.12, 151.55 W, 100 %; sober: none, steam: none; niceness-15 processes: 0

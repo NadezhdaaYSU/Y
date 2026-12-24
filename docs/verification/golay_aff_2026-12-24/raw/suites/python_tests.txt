@@ -1,0 +1,39 @@
+(5617 lines of torch's recompile log are left out)
+....................................<repo>/venv/lib/python3.14/site-packages/torch/jit/_script.py:359: DeprecationWarning: `torch.jit.script_method` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+USDT:2026-12-24 20:05:17 357693:357693 SyncActivityProfilerHandler.cpp:52] profiler_start
+<repo>/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py:321: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+W1224 20:05:23.014000 357693 torch/_inductor/utils.py:1953] [0/0] Not enough SMs to use max_autotune_gemm mode
+USDT:2026-12-24 20:06:40 357693:357693 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-24 20:07:01 357693:357693 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-24 20:08:11 357693:357693 SyncActivityProfilerHandler.cpp:59] profiler_stop
+..<repo>/tools/exact_decode_check.py:53: ResourceWarning: unclosed file <_io.TextIOWrapper name='<repo>/proofs/ExactDecodeConstants.v' mode='r' encoding='UTF-8'>
+  text = open(path).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........USDT:2026-12-24 20:13:17 357693:357693 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-24 20:13:17 357693:357693 SyncActivityProfilerHandler.cpp:59] profiler_stop
+........Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 75.51it/s]
+Loading weights:   0%|          | 0/20 [00:00<?, ?it/s]Loading weights: 100%|██████████| 20/20 [00:00<00:00, 20971.52it/s]
+    (15 linear layers + 5 norms converted to exact form)
+Loading weights:   0%|          | 0/20 [00:00<?, ?it/s]Loading weights: 100%|██████████| 20/20 [00:00<00:00, 23001.39it/s]
+.Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 269.25it/s]
+Loading weights:   0%|          | 0/26 [00:00<?, ?it/s]Loading weights: 100%|██████████| 26/26 [00:00<00:00, 23604.31it/s]
+    (15 linear layers + 5 norms converted to exact form)
+Loading weights:   0%|          | 0/26 [00:00<?, ?it/s]Loading weights: 100%|██████████| 26/26 [00:00<00:00, 19571.41it/s]
+Loading weights:   0%|          | 0/26 [00:00<?, ?it/s]Loading weights: 100%|██████████| 26/26 [00:00<00:00, 36133.83it/s]
+.[transformers] Calling `crop` with a positive value is deprecated and will be removed in version 5.18. Please use a negative integer to remove that number of tokens from the cache instead.
+......................USDT:2026-12-24 20:15:56 357693:357693 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-24 20:16:08 357693:357693 SyncActivityProfilerHandler.cpp:59] profiler_stop
+....USDT:2026-12-24 20:19:02 357693:357693 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-24 20:19:21 357693:357693 SyncActivityProfilerHandler.cpp:59] profiler_stop
+..<repo>/venv/lib/python3.14/site-packages/triton/compiler/code_generator.py:629: DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.
+  init_node = ast.AnnAssign(target=st_target, value=default_value, annotation=annotation)
+..........................<repo>/venv/lib/python3.14/site-packages/triton/compiler/code_generator.py:629: DeprecationWarning: AnnAssign.__init__ missing 1 required positional argument: 'simple'. This will become an error in Python 3.15.
+  init_node = ast.AnnAssign(target=st_target, value=default_value, annotation=annotation)
+.................................................................................
+----------------------------------------------------------------------
+Ran 268 tests in 1354.527s
+
+OK

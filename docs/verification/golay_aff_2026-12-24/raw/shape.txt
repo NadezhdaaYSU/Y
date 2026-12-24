@@ -1,0 +1,27 @@
+# ptxas: Build cuda_13.5.r13.5/compiler.39514324_0
+## elimination: golay_elim_gpu.ysu
+emit-ptx exit 0
+.version 7.8
+.target sm_89
+PTX lines: 3918
+popc instructions: 15
+Y arrays declared (.local __y_arr_K): 4
+ld.local / st.local: 14 / 27
+index checks that can stop (calls of __y_stop_array_index): 22
+Compiling entry function 'golay_elim' for 'sm_89'
+Function properties for golay_elim
+    2080 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 77 registers, used 0 barriers, 2080 bytes cumulative stack size, 384 bytes cmem[0], 8 bytes cmem[2]
+## affine search (new): golay_aff_gpu.ysu
+emit-ptx exit 0
+.version 7.8
+.target sm_89
+PTX lines: 6574
+popc instructions: 22
+Y arrays declared (.local __y_arr_K): 7
+ld.local / st.local: 40 / 65
+index checks that can stop (calls of __y_stop_array_index): 77
+Compiling entry function 'golay_aff' for 'sm_89'
+Function properties for golay_aff
+    3136 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 88 registers, used 0 barriers, 3136 bytes cumulative stack size, 416 bytes cmem[0], 8 bytes cmem[2]

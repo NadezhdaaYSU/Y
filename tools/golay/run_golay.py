@@ -4,8 +4,10 @@
 
 METHOD is `plain` (golay_search.ysu, from both ends inwards, lengths up to
 100), `hv` (golay_hv.ysu, the quad method of Borwein and Ferguson walked one
-quad at a time, lengths up to 126) or `elim` (golay_elim.ysu, the same method
-with Gaussian elimination, lengths up to 126). WHERE is `cpu` (native, through
+quad at a time, lengths up to 126), `elim` (golay_elim.ysu, the same method
+with Gaussian elimination, lengths up to 126) or `aff` (golay_aff.ysu, the
+same walk keeping the solutions V as an affine set, and on the GPU splitting
+heavy prefixes into slices; lengths up to 126). WHERE is `cpu` (native, through
 LLVM) or `gpu` (one thread per prefix). Lengths N_LO .. N_HI (even), prefixes of depth D (cut to what the
 length allows). Options:
 
@@ -15,6 +17,18 @@ length allows). Options:
                   gpu: also print each launch that took T seconds or more
                   (its first prefix, its thread count, its time); a launch
                   ends when its slowest thread does
+    --budget B    aff on the gpu: a thread gives up after B units (8 per V
+                  solution, 1 per sign word tested; default 2^16, below 2^30)
+                  and its prefix is run again deeper or in more slices
+    --split K     aff on the gpu: a prefix that gave up runs again as its
+                  2^K children (K levels deeper), down to subtrees of 16
+                  complete H, then with 2^K times as many V slices or S
+                  slices each time (default 6), at most --chunk slices in
+                  all; past that, with 16 times the budget each time
+    --prefixes A:B
+                  aff on the gpu, one length: only prefixes A .. B-1 of
+                  depth D; the line then gives the packed sum of that part
+                  (parts add like prefixes; the known count is not asked)
 
 Prints one line per length: n, the number of ordered Golay pairs, the packed
 sum in hex, the known count where there is one, and the time; and a GPU line
@@ -68,6 +82,11 @@ METHODS = {
                  cpu="golay_elim_cpu.ysu", gpu="golay_elim_gpu.ysu", kernel="golay_elim", bits=32,
                  factor=8, nmax=126, depth=lambda n, d: min(d, n // 2 - 1),
                  prefixes=lambda dd: 2 ** dd, base_arg=True, stride=True),
+    "aff": dict(files=("golay_bits.ysu", "golay_hv.ysu", "golay_elim.ysu", "golay_aff.ysu", "golay_aff_cpu.ysu",
+                       "golay_aff_gpu.ysu"),
+                cpu="golay_aff_cpu.ysu", gpu="golay_aff_gpu.ysu", kernel="golay_aff", bits=32,
+                factor=8, nmax=126, depth=lambda n, d: min(d, n // 2 - 1),
+                prefixes=lambda dd: 2 ** dd, base_arg=True, stride=True),
 }
 
 
@@ -312,6 +331,175 @@ class Cuda:
             self.lib.cuMemFree_v2(dptr)
         return host
 
+    def run_aff(self, cnt, pre_list, scalars):
+        """The aff kernel: cnt threads, outputs Out and Work (cnt U64 words each),
+        input Pre (the prefix list, or one unused word), then the scalars."""
+        import numpy as np
+        self.lib.cuMemcpyHtoD_v2.argtypes = [ctypes.c_uint64, ctypes.c_void_p, ctypes.c_size_t]
+        pre = np.ascontiguousarray(pre_list if len(pre_list) else np.zeros(1), dtype=np.int64)
+        ptrs = [ctypes.c_uint64() for _ in range(3)]
+        sizes = [8 * cnt, 8 * cnt, 8 * len(pre)]
+        try:
+            for ptr, size in zip(ptrs, sizes):
+                self.ok(self.lib.cuMemAlloc_v2(ctypes.byref(ptr), size), "cuMemAlloc")
+            for ptr, size in zip(ptrs[:2], sizes[:2]):
+                self.ok(self.lib.cuMemsetD8_v2(ptr, 0, size), "cuMemsetD8")
+            self.ok(self.lib.cuMemcpyHtoD_v2(ptrs[2], pre.ctypes.data, sizes[2]), "cuMemcpyHtoD")
+            vals = ptrs + list(scalars)
+            params = (ctypes.c_void_p * len(vals))(*[ctypes.cast(ctypes.pointer(v), ctypes.c_void_p) for v in vals])
+            self.ok(self.lib.cuLaunchKernel(self.fn, (cnt + 255) // 256, 1, 1, 256, 1, 1, 0, None, params, None),
+                    "cuLaunchKernel")
+            self.ok(self.lib.cuCtxSynchronize(), "the launch (cuCtxSynchronize)")
+            out = np.zeros(cnt, dtype=np.uint64)
+            work = np.zeros(cnt, dtype=np.uint64)
+            self.ok(self.lib.cuMemcpyDtoH_v2(out.ctypes.data, ptrs[0], sizes[0]), "cuMemcpyDtoH")
+            self.ok(self.lib.cuMemcpyDtoH_v2(work.ctypes.data, ptrs[1], sizes[1]), "cuMemcpyDtoH")
+        finally:
+            for ptr in ptrs:
+                if ptr.value:
+                    self.lib.cuMemFree_v2(ptr)
+        return out, work
+
+
+GAVE_UP = 1 << 63
+REFUSED = 1 << 62
+UNITS = (1 << 31) - 1
+V_WEIGHT = 8  # golay_aff.ysu's v_weight(): a V unit against a sign word
+
+
+def aff_length(cuda, meth, n, d, chunk, launch_times, budget, split, part=None):
+    """One length (or prefixes part[0] .. part[1]-1 of it) on the GPU: every
+    prefix once (one slice, the budget). A prefix with a slice that gave up is
+    run again, its earlier slices thrown away: first as its children (see
+    redo), then with 2^split times as many V slices or S slices, whichever
+    cost its slices that gave up more, and when that would pass 2^kmax
+    slices, with 16 times the budget instead, until none gives up. Returns
+    the Sum, the seconds, and a note of the launches, units and splits."""
+    import numpy as np
+
+    # One prefix's slices go in one launch, so at most --chunk of them.
+    kmax = min(30, chunk.bit_length() - 1)
+    dd = meth["depth"](n, d)
+    npre = meth["prefixes"](dd)
+    s = Sum(meth["bits"])
+    t0 = time.perf_counter()
+    launches = 0
+    units = 0
+
+    def launch(cnt, pre_list, base, depth, kvb, ksb, bud):
+        nonlocal launches
+        scalars = [ctypes.c_int32(cnt), ctypes.c_int32(len(pre_list)), ctypes.c_int32(n), ctypes.c_int32(depth),
+                   ctypes.c_int64(base), ctypes.c_int32(kvb), ctypes.c_int32(ksb), ctypes.c_uint64(bud)]
+        t1 = time.perf_counter()
+        out, work = cuda.run_aff(cnt, pre_list, scalars)
+        t1 = time.perf_counter() - t1
+        launches += 1
+        first = pre_list[0] if len(pre_list) else base
+        if launch_times is not None and t1 >= launch_times:
+            print(f"     launch: first prefix {first} of depth {depth}, {cnt} threads, 2^{kvb} V x 2^{ksb} S slices, "
+                  f"budget {bud}, {t1:.3f} s", flush=True)
+        if (work & np.uint64(REFUSED)).any():
+            raise SystemExit(f"aff_search refused its arguments at length {n}")
+        return out, work
+
+    def add(out, work):
+        nonlocal units
+        low_mask = np.uint64((1 << s.bits) - 1)
+        s.count += int((out & low_mask).sum(dtype=np.uint64))
+        s.check = (s.check + int((out >> np.uint64(s.bits)).sum(dtype=np.uint64))) & ((1 << (64 - s.bits)) - 1)
+        units += int((work & np.uint64(UNITS)).sum(dtype=np.uint64))
+        units += int(((work >> np.uint64(31)) & np.uint64(UNITS)).sum(dtype=np.uint64))
+
+    def more(kvb, ksb, bud, work_rows):
+        """The next try for a prefix whose slices (rows) gave up: 2^split times
+        as many V slices or S slices, whichever cost them more (a V weighs
+        V_WEIGHT sign words); when that would pass 2^kmax slices, the same
+        slices with 16 times the budget."""
+        gave = (work_rows & np.uint64(GAVE_UP)) != 0
+        vu = int(((work_rows[gave] >> np.uint64(31)) & np.uint64(UNITS)).max())
+        su = int((work_rows[gave] & np.uint64(UNITS)).max())
+        nk = (kvb + split, ksb) if V_WEIGHT * vu >= su else (kvb, ksb + split)
+        if nk[0] + nk[1] <= kmax and max(nk) <= 30:
+            return (nk[0], nk[1], bud)
+        if 16 * bud >= 1 << 30:
+            raise SystemExit(f"length {n}: a prefix still over the budget with 2^{kvb} V x 2^{ksb} S slices and "
+                             f"budget {bud} (the most V and S units in one of its slices that gave up: {vu}, {su})")
+        return (kvb, ksb, 16 * bud)
+
+    # A prefix that gives up is first replaced by its 2^split children
+    # (deeper prefixes, one slice each), down to subtrees of 2^4 complete
+    # H; only below that is it cut into slices, each of which walks its
+    # whole subtree again.
+    deepest = max(dd, n // 2 - 1 - 4)
+
+    def redo(pre, depth, kvb, ksb, bud, work_rows):
+        if (kvb, ksb) == (0, 0) and depth < deepest:
+            nd = min(depth + split, deepest)
+            return [((pre | (c << depth), nd), (0, 0, bud)) for c in range(1 << (nd - depth))]
+        return [((pre, depth), more(kvb, ksb, bud, work_rows))]
+
+    again = {}
+    base, top = (0, npre) if part is None else part
+    if not 0 <= base < top <= npre:
+        raise SystemExit(f"--prefixes must lie in 0:{npre} at length {n}, depth {dd}")
+    while base < top:
+        cnt = min(chunk, top - base)
+        out, work = launch(cnt, [], base, dd, 0, 0, budget)
+        gave = (work & np.uint64(GAVE_UP)) != 0
+        add(out[~gave], work[~gave])
+        for i in np.nonzero(gave)[0]:
+            again.update(redo(base + int(i), dd, 0, 0, budget, work[i:i + 1]))
+        base += cnt
+    finals = {}
+    while again:
+        groups = {}
+        for (pre, depth), kk in again.items():
+            groups.setdefault((depth, kk), []).append(pre)
+        again = {}
+        for (depth, (kvb, ksb, bud)), pres in sorted(groups.items()):
+            per = 1 << (kvb + ksb)
+            items = max(1, chunk // per)
+            pres.sort()
+            for i in range(0, len(pres), items):
+                part = np.array(pres[i:i + items], dtype=np.int64)
+                out, work = launch(len(part) * per, part, 0, depth, kvb, ksb, bud)
+                rows = work.reshape(len(part), per)
+                gave = ((rows & np.uint64(GAVE_UP)) != 0).any(axis=1)
+                keep = np.repeat(~gave, per)
+                add(out[keep], work[keep])
+                for p, g, r in zip(part, gave, rows):
+                    if g:
+                        again.update(redo(int(p), depth, kvb, ksb, bud, r))
+                    else:
+                        key = (depth, kvb, ksb, bud)
+                        finals[key] = finals.get(key, 0) + 1
+    splits = ", ".join(f"{c} at d={dp} in 2^{kv}V x 2^{ks}S" + (f" budget {bd}" if bd != budget else "")
+                       for (dp, kv, ks, bd), c in sorted(finals.items())) or "none"
+    extra = f"  d={dd} threads={npre} launches={launches} units={units} split: {splits}"
+    return s, time.perf_counter() - t0, extra
+
+
+def run_gpu_aff(meth, n_lo, n_hi, d, chunk, launch_times, budget, split, part=None):
+    """aff_length for each length, with the kernel compiled once."""
+    folder = fresh_folder(meth)
+    try:
+        compile_y(folder, [meth["gpu"], "--emit-ptx", "-o", "kernel.ptx"])
+        ptx = (folder / "kernel.ptx").read_text()
+    finally:
+        shutil.rmtree(folder)
+    cuda = Cuda(ptx, meth["kernel"])
+    print(f"# GPU: {cuda.name}; {gpu_neighbours()}; budget {budget} units, split 2^{split}", flush=True)
+    ok = True
+    for n in range(n_lo, n_hi + 1, 2):
+        s, secs, extra = aff_length(cuda, meth, n, d, chunk, launch_times, budget, split, part)
+        if part is None:
+            ok &= report(meth, n, s, secs, extra)
+        else:
+            print(f"{n:4d} part {part[0]}:{part[1]} count {meth['factor'] * s.count} packed {s.packed():016x} "
+                  f"{secs:10.2f} s{extra}", flush=True)
+    print(f"# GPU after: {gpu_neighbours()}", flush=True)
+    return ok
+
 
 def run_gpu(meth, n_lo, n_hi, d, chunk, launch_times=None):
     import numpy as np
@@ -358,17 +546,25 @@ def run_gpu(meth, n_lo, n_hi, d, chunk, launch_times=None):
 
 def main():
     args = sys.argv[1:]
-    opts = {"--jobs": 1, "--chunk": 1 << 22, "--launch-times": None}
+    opts = {"--jobs": 1, "--chunk": 1 << 22, "--launch-times": None, "--budget": 1 << 16, "--split": 6, "--prefixes": None}
     for key in list(opts):
         if key in args:
             i = args.index(key)
-            opts[key] = float(args[i + 1]) if key == "--launch-times" else int(args[i + 1])
+            if key == "--launch-times":
+                opts[key] = float(args[i + 1])
+            elif key == "--prefixes":
+                a, b = args[i + 1].split(":")
+                opts[key] = (int(a), int(b))
+            else:
+                opts[key] = int(args[i + 1])
             del args[i:i + 2]
     if len(args) != 5 or args[0] not in METHODS or args[1] not in ("cpu", "gpu"):
         raise SystemExit(__doc__)
     method, where = args[0], args[1]
     n_lo, n_hi, d = (int(x) for x in args[2:5])
     meth = METHODS[method]
+    if opts["--prefixes"] is not None and (method, where) != ("aff", "gpu"):
+        raise SystemExit("--prefixes is for aff on the gpu")
     if where == "gpu" and meth["gpu"] is None:
         raise SystemExit(f"method {method} runs natively only (its rows are in local arrays)")
     if not (4 <= n_lo <= n_hi <= meth["nmax"] and n_lo % 2 == 0 and d >= 1):
@@ -377,9 +573,19 @@ def main():
     print("   n     pairs packed           known         verdict        time", flush=True)
     if where == "cpu":
         ok = run_cpu(meth, n_lo, n_hi, d, opts["--jobs"])
+    elif method == "aff":
+        if not 1 <= opts["--budget"] < (1 << 30) or not 1 <= opts["--split"] <= 30:
+            raise SystemExit("--budget must be 1 to 2^30 - 1 and --split 1 to 30")
+        if opts["--prefixes"] is not None and n_lo != n_hi:
+            raise SystemExit("--prefixes takes one length")
+        ok = run_gpu_aff(meth, n_lo, n_hi, d, opts["--chunk"], opts["--launch-times"], opts["--budget"], opts["--split"],
+                         opts["--prefixes"])
     else:
         ok = run_gpu(meth, n_lo, n_hi, d, opts["--chunk"], opts["--launch-times"])
-    print("all as known" if ok else "SOME COUNT DIFFERS FROM THE KNOWN ONE", flush=True)
+    if opts["--prefixes"] is not None:
+        print("a part of one length: its count is not compared with the known one", flush=True)
+    else:
+        print("all as known" if ok else "SOME COUNT DIFFERS FROM THE KNOWN ONE", flush=True)
     sys.exit(0 if ok else 1)
 
 

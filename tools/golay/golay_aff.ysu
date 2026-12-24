@@ -1,0 +1,454 @@
+// Binary Golay pairs of even length n by quads, as golay_elim.ysu, with the
+// solutions V of the parity rows kept as an affine set instead of the rows.
+// Read golay_hv.ysu (quads, H, V, S, the symmetry) and golay_elim.ysu (the
+// rows, the walk over H) first; this file uses their functions and gives the
+// same packed sums.
+//
+// Why: at length 100 a complete H has about 45 long rows in its 49 unknowns
+// v_1 .. v_49, so only about 4 are free, and most H fail after about 4.5 short
+// rows. golay_elim.ysu reduces each short row against all the rows there
+// (about 243 steps per H at 100). Here the solutions of the rows so far are
+// kept as x = V0 ^ (any XOR of N_0 .. N_{f-1}), f of them free, and a row
+// (bits 1.. its unknowns, bit 0 its constant) is a condition on the f choices:
+// its parities against N_0 .. N_{f-1} and V0, f + 1 popcounts. When none of
+// the parities against the N_i is 1 the row is either always true or never;
+// otherwise the highest N_i it meets, P, is used to remove one choice: V0 gets
+// P when the row is false at V0, every other N_i the row meets gets P, and P's
+// slot gets the last one (aff_add). A row never contradicts this set unless it
+// contradicts the rows (the same solutions), so the walk is the same walk.
+//
+// Depth J adds the unknown v_J (a new free choice, the unit word of bit J)
+// and then long row J, which holds v_J exactly when h_J = 1. Taking the walk
+// back undoes the row from two words kept per depth: P with the row's value
+// at V0 in its bit 0 (P's own bit 0 is always 0), and the set of choices it
+// met (aff_undo). At a complete H the short rows are applied to a copy, and
+// each solution V of the whole system (2^g for g free choices) goes to the
+// signs, as in golay_elim.ysu.
+//
+// Splitting heavy work: a few prefixes hold most of the work (at 56, four of
+// 1,024 held 64% of the sign tests; at 100 one H has g = 25 free V choices;
+// at 64 some V have over 2^20 sign words). A work item is a prefix and a
+// slice s of 2^(kvb + ksb), read as sv = s mod 2^kvb and ss = s >> kvb. At
+// each complete H with g free V choices the slice takes the V whose lowest
+// kv = min(kvb, g) choice bits equal sv's, and no V at all when sv has a bit
+// set at kv or above; for each such V with gs free signs it takes the S whose
+// lowest ks = min(ksb, gs) free sign bits equal ss's, and none when ss has a
+// bit set at ks or above. So every (H, V, S) is in exactly one slice, the
+// one with sv = its V choice bits below kv and ss = its free sign bits below
+// ks, and the slices of a prefix sum to its sum. Each walks the whole
+// subtree of H below the prefix.
+//
+// A work budget makes an item give up instead of running long: each V
+// solution it takes counts one V unit, each sign word it tests one S unit,
+// and an item whose 8 x V units + S units pass the budget stops and says so
+// (the host then runs it again deeper or in more V or S slices). A V costs
+// about ten sign words (it builds n - 2 sign rows, each reduced against the
+// rows before it), hence the 8. The units are counted, not timed, so the
+// result does not depend on the machine.
+//
+// aff_search returns 1 when the item finished (acc[0] its packed sum, acc[1]
+// its V units, acc[2] its S units), 0 when it gave up (acc[0] partial, to be
+// thrown away), and -1 for arguments outside 4 <= n <= 126 (n even),
+// 1 <= d <= n/2 - 1, 0 <= pre < 2^d, 0 <= kvb, ksb <= 30, kvb + ksb <= 40,
+// 0 <= s < 2^(kvb + ksb).
+
+import golay_elim;
+
+// The parity of the bits of x.
+@reproducible
+fn par(x: U64) -> U64 {
+    let one: U64 = 1;
+    return popc(x) & one;
+}
+
+// The number of trailing zero bits of x, x not 0.
+@reproducible
+fn tzc(x: U64) -> U64 {
+    let zero: U64 = 0;
+    let one: U64 = 1;
+    return popc((x & (zero - x)) - one);
+}
+
+// Adds `row` to the affine set (V0 in nv[63], the free words in nv[0 .. f-1]).
+// Returns the new f, or -1 when the row is never true on the set (nv is then
+// unchanged). When lv >= 0 it keeps the undo record of depth lv in up and ua.
+@reproducible
+@unsafe
+fn aff_add(nv: &mut [U64; 64], f: I32, row: U64, up: &mut [U64; 64], ua: &mut [U64; 64], lv: I32) -> I32 {
+    let one: U64 = 1;
+    let ru: U64 = (row >> one) << one;
+    let v0: U64 = nv[63];
+    let b: U64 = (row & one) ^ par(ru & v0);
+    let a: U64 = 0;
+    let i0: I32 = -1;
+    @invariant(i >= 0)
+    for i in 0..f {
+        let ii: I32 = i & 63;
+        if par(ru & nv[ii]) != 0 {
+            let si: U64 = i as U64;
+            a = a | (one << si);
+            i0 = i;
+        }
+    }
+    let out: I32 = f;
+    if i0 < 0 {
+        if b != 0 {
+            out = -1;
+        } else {
+            if lv >= 0 {
+                up[lv & 63] = 0;
+                ua[lv & 63] = 0;
+            }
+        }
+    } else {
+        let p: U64 = nv[i0 & 63];
+        if b != 0 {
+            nv[63] = v0 ^ p;
+        }
+        let s0: U64 = i0 as U64;
+        let rest: U64 = a ^ (one << s0);
+        @invariant(i >= 0)
+        for i in 0..f {
+            let si: U64 = i as U64;
+            if ((rest >> si) & one) != 0 {
+                let ii: I32 = i & 63;
+                nv[ii] = nv[ii] ^ p;
+            }
+        }
+        nv[i0 & 63] = nv[(f - 1) & 63];
+        if lv >= 0 {
+            up[lv & 63] = p | b;
+            ua[lv & 63] = a;
+        }
+        out = f - 1;
+    }
+    return out;
+}
+
+// Undoes the row of depth lv: f_after is what aff_add returned; returns the f
+// it was given.
+@reproducible
+@unsafe
+fn aff_undo(nv: &mut [U64; 64], f_after: I32, up: &[U64; 64], ua: &[U64; 64], lv: I32) -> I32 {
+    let one: U64 = 1;
+    let a: U64 = ua[lv & 63];
+    let f1: I32 = f_after;
+    if a != 0 {
+        f1 = f_after + 1;
+        let i0: I32 = -1;
+        @invariant(i >= 0)
+        for i in 0..f1 {
+            let si: U64 = i as U64;
+            if ((a >> si) & one) != 0 {
+                i0 = i;
+            }
+        }
+        let pb: U64 = up[lv & 63];
+        let p: U64 = (pb >> one) << one;
+        nv[(f1 - 1) & 63] = nv[i0 & 63];
+        nv[i0 & 63] = p;
+        let s0: U64 = i0 as U64;
+        let rest: U64 = a ^ (one << s0);
+        @invariant(i >= 0)
+        for i in 0..f1 {
+            let si: U64 = i as U64;
+            if ((rest >> si) & one) != 0 {
+                let ii: I32 = i & 63;
+                nv[ii] = nv[ii] ^ p;
+            }
+        }
+        if (pb & one) != 0 {
+            nv[63] = nv[63] ^ p;
+        }
+    }
+    return f1;
+}
+
+// What a V unit weighs against a sign word in the budget (run_golay.py's
+// V_WEIGHT must be the same).
+@reproducible
+fn v_weight() -> U64 {
+    let w: U64 = 8;
+    return w;
+}
+
+// Over budget: budget 0 means none.
+@reproducible
+fn over(units: U64, budget: U64) -> I32 {
+    let zero: U64 = 0;
+    let out: I32 = 0;
+    if budget != zero {
+        if units > budget {
+            out = 1;
+        }
+    }
+    return out;
+}
+
+// The signs of one V, in sign slice spat of 2^sbits (see the header): adds
+// to acc[0] the sum of hv_value over its pairs and to acc[2] one unit per
+// sign word tested. Returns 0 when it went over the budget, else 1.
+@reproducible
+@unsafe
+fn signs_slice(hw: U64, hr: U64, vw: U64, vr: U64, m: I32, n: I32, sbits: I32, spat: U64, budget: U64, acc: &mut [U64; 4]) -> I32 {
+    let rows: [U64; 64] = {};
+    let piv: [U64; 64] = {};
+    let one: U64 = 1;
+    let cnt: I32 = 0;
+    let j: I32 = 1;
+    let last: I32 = n - 1;
+    @invariant(j >= 1)
+    while j < last && cnt >= 0 {
+        let mask: U64 = 0;
+        let half: U64 = 0;
+        if j < m {
+            let sh: U64 = (m - 1 - j) as U64;
+            let msk: U64 = low(j + 1);
+            let dh: U64 = (hw ^ (hr >> sh)) & msk;
+            let dv: U64 = (vw ^ (vr >> sh)) & msk;
+            let z: U64 = dh & (dv ^ msk);
+            mask = z;
+            half = popc(z) >> 2;
+        } else {
+            let k: I32 = n - 1 - j;
+            let sk: U64 = k as U64;
+            let e: U64 = straight(hw, vw, m, k);
+            let z: U64 = crossed(hw, hr, vw, vr, m, j);
+            mask = e ^ (e << sk) ^ z;
+            half = (popc(e) + (popc(z) >> 1)) >> 1;
+        }
+        cnt = add_row(&mut rows, &mut piv, cnt, fold0(mask, half, 0));
+        j = j + 1;
+    }
+    let ok: I32 = 1;
+    if cnt >= 0 {
+        let pivots: U64 = 0;
+        @invariant(c >= 0)
+        for c in 0..cnt {
+            pivots = pivots | piv[c & 63];
+        }
+        let free_bits: U64 = (low(m) ^ one) ^ pivots;
+        let gs: U64 = popc(free_bits);
+        let ks: U64 = sbits as U64;
+        if gs < ks {
+            ks = gs;
+        }
+        let mine: I32 = 1;
+        if (spat >> ks) != 0 {
+            mine = 0;
+        }
+        if mine == 1 {
+            // The lowest ks free bits take the slice's bits; the rest are walked.
+            let fixed: U64 = 0;
+            let walk: U64 = free_bits;
+            let t: U64 = 0;
+            @invariant(t >= 0)
+            while t < ks {
+                let lowest: U64 = walk & (0 - walk);
+                if ((spat >> t) & one) != 0 {
+                    fixed = fixed | lowest;
+                }
+                walk = walk ^ lowest;
+                t = t + 1;
+            }
+            let sub: U64 = 0;
+            let going: I32 = 1;
+            let steps: I64 = 0;
+            @invariant(steps >= 0)
+            while steps < 9223372036854775807 && going == 1 {
+                steps = steps + 1;
+                let sw: U64 = back_substitute(&rows, &piv, cnt, fixed | sub, 0);
+                if exact_all(hw, hr, vw, vr, sw, reverse_bits(sw, m), m, n) == 1 {
+                    acc[0] = acc[0] + hv_value(hw, vw, sw);
+                }
+                acc[2] = acc[2] + one;
+                if over(acc[1] * v_weight() + acc[2], budget) == 1 {
+                    ok = 0;
+                    going = 0;
+                }
+                sub = (sub - walk) & walk;
+                if sub == 0 {
+                    going = 0;
+                }
+            }
+        }
+    }
+    return ok;
+}
+
+// A complete H with the long rows' set in nv (f free): applies the short rows
+// to a copy in tv and walks the slice's share of the V and S. Returns 0 when
+// it went over the budget, else 1.
+@reproducible
+@unsafe
+fn aff_leaf(nv: &[U64; 64], f: I32, tv: &mut [U64; 64], up: &mut [U64; 64], ua: &mut [U64; 64], hw: U64, hr: U64, m: I32, n: I32, kvb: I32, ksb: I32, s: U64, budget: U64, acc: &mut [U64; 4]) -> I32 {
+    let one: U64 = 1;
+    tv[63] = nv[63];
+    @invariant(i >= 0)
+    for i in 0..f {
+        let ii: I32 = i & 63;
+        tv[ii] = nv[ii];
+    }
+    let g: I32 = f;
+    let t: I32 = 0;
+    let tmax: I32 = m - 1;
+    @invariant(t >= 0)
+    while t < tmax && g >= 0 {
+        g = aff_add(tv, g, short_row(hw, hr, m, n, m + t), up, ua, -1);
+        t = t + 1;
+    }
+    let ok: I32 = 1;
+    let skb: U64 = kvb as U64;
+    let sv: U64 = s & low(kvb);
+    let ss: U64 = s >> skb;
+    let kv: I32 = kvb;
+    if g < kv {
+        kv = g;
+    }
+    let skv: U64 = kv as U64;
+    if g >= 0 && (sv >> skv) == 0 {
+        // The first V of the slice: choices 0 .. kv-1 from sv, the rest 0.
+        let vw: U64 = tv[63] | one;
+        @invariant(i >= 0)
+        for i in 0..kv {
+            let si: U64 = i as U64;
+            if ((sv >> si) & one) != 0 {
+                vw = vw ^ tv[i & 63];
+            }
+        }
+        // Then a Gray code over choices kv .. g-1.
+        let rest: U64 = (g - kv) as U64;
+        let count: U64 = one << rest;
+        let q: U64 = 0;
+        @invariant(q >= 0)
+        while q < count && ok == 1 {
+            if q != 0 {
+                let bit: U64 = tzc(q);
+                let ix: I32 = kv + (bit as I32);
+                vw = vw ^ tv[ix & 63];
+            }
+            acc[1] = acc[1] + one;
+            if over(acc[1] * v_weight() + acc[2], budget) == 1 {
+                ok = 0;
+            } else {
+                ok = signs_slice(hw, hr, vw, reverse_bits(vw, m), m, n, ksb, ss, budget, acc);
+            }
+            q = q + 1;
+        }
+    }
+    return ok;
+}
+
+// The item (prefix pre of depth d, slice s of 2^(kvb + ksb)) of length n;
+// see the header.
+@reproducible
+@unsafe
+fn aff_search(pre: I64, n: I32, d: I32, kvb: I32, ksb: I32, s: I64, budget: U64, acc: &mut [U64; 4]) -> I32 {
+    let m: I32 = n / 2;
+    let one: U64 = 1;
+    let valid: I32 = 1;
+    if n < 4 || n > 126 || n % 2 != 0 || d < 1 || d > m - 1 {
+        valid = 0;
+    }
+    if pre < 0 || kvb < 0 || kvb > 30 || ksb < 0 || ksb > 30 || kvb + ksb > 40 || s < 0 {
+        valid = 0;
+    }
+    if valid == 1 {
+        if pre >= elim_prefixes(d) {
+            valid = 0;
+        }
+        if s >= elim_prefixes(kvb + ksb) {
+            valid = 0;
+        }
+    }
+    acc[0] = 0;
+    acc[1] = 0;
+    acc[2] = 0;
+    let result: I32 = -1;
+    let nv: [U64; 64] = {};
+    let up: [U64; 64] = {};
+    let ua: [U64; 64] = {};
+    let tv: [U64; 64] = {};
+    let f: I32 = 0;
+    let hw: U64 = 0;
+    let hr: U64 = 0;
+    let su: U64 = 0;
+    if valid == 1 {
+        su = s as U64;
+        result = 1;
+        let rest: I64 = pre;
+        let lev: I32 = 0;
+        @invariant(lev >= 0)
+        while lev < d && result == 1 {
+            let hj: U64 = (rest % 2) as U64;
+            rest = rest / 2;
+            lev = lev + 1;
+            let lk: U64 = lev as U64;
+            hw = hw | (hj << lk);
+            hr = (hr << one) | hj;
+            nv[f & 63] = one << lk;
+            let nf: I32 = aff_add(&mut nv, f + 1, long_row(hw, hr, lev), &mut up, &mut ua, -1);
+            if nf < 0 {
+                // A prefix the long rows refuse has no pair below it.
+                result = 2;
+            } else {
+                f = nf;
+            }
+        }
+        if result == 2 {
+            result = 1;
+        } else {
+            // Depth-first below the prefix, as in elim_search: h_0 .. h_dep set,
+            // dep = d + up_n; `next` is the next value to try for h_{dep+1}.
+            let up_n: I32 = 0;
+            let next: U64 = 0;
+            let going: I32 = 1;
+            let steps: I64 = 0;
+            @invariant(steps >= 0)
+            while steps < 9223372036854775807 && going == 1 {
+                steps = steps + 1;
+                let dep: I32 = d + up_n;
+                if dep == m - 1 {
+                    if aff_leaf(&nv, f, &mut tv, &mut up, &mut ua, hw, hr, m, n, kvb, ksb, su, budget, acc) == 0 {
+                        result = 0;
+                        going = 0;
+                    }
+                    next = 2;
+                }
+                if going == 1 {
+                    if next < 2 {
+                        let jj: I32 = dep + 1;
+                        let sj: U64 = jj as U64;
+                        hw = hw | (next << sj);
+                        hr = (hr << one) | next;
+                        nv[f & 63] = one << sj;
+                        let nf: I32 = aff_add(&mut nv, f + 1, long_row(hw, hr, jj), &mut up, &mut ua, jj);
+                        if nf >= 0 {
+                            f = nf;
+                            up_n = up_n + 1;
+                            next = 0;
+                        } else {
+                            hw = hw ^ (next << sj);
+                            hr = hr >> one;
+                            next = next + 1;
+                        }
+                    } else {
+                        if up_n == 0 {
+                            going = 0;
+                        } else {
+                            // Undo depth dep: its row, then its unknown v_dep.
+                            let sd: U64 = dep as U64;
+                            let b: U64 = (hw >> sd) & one;
+                            hw = hw ^ (b << sd);
+                            hr = hr >> one;
+                            f = aff_undo(&mut nv, f, &up, &ua, dep) - 1;
+                            up_n = up_n - 1;
+                            next = b + 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return result;
+}

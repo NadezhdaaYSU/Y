@@ -1,0 +1,77 @@
+   Compiling syn v2.0.119
+   Compiling generic-array v0.14.7
+   Compiling num-traits v0.2.19
+   Compiling ppv-lite86 v0.2.21
+   Compiling rayon v1.12.0
+   Compiling rand_chacha v0.3.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling rand v0.8.7
+   Compiling digest v0.10.7
+   Compiling num-integer v0.1.46
+   Compiling sha2 v0.10.9
+   Compiling blake2 v0.10.6
+   Compiling num-bigint v0.4.8
+   Compiling Y-compiler v1.0.0 (<repo>)
+   Compiling ark-std v0.5.0
+   Compiling zeroize_derive v1.5.0
+   Compiling ark-serialize-derive v0.5.0
+   Compiling ark-ff-macros v0.5.0
+   Compiling ark-ff-asm v0.5.0
+   Compiling educe v0.6.0
+   Compiling ark-crypto-primitives-macros v0.5.0
+   Compiling ark-serialize v0.5.0
+   Compiling zeroize v1.9.0
+   Compiling merlin v3.0.0
+   Compiling ark-ff v0.5.0
+   Compiling ark-poly v0.5.0
+   Compiling ark-relations v0.5.1
+   Compiling ark-snark v0.5.1
+   Compiling ark-ec v0.5.0
+   Compiling ark-crypto-primitives v0.5.0
+   Compiling ark-bn254 v0.5.0
+   Compiling ark-groth16 v0.5.0
+   Compiling y-gpu v0.1.0 (<repo>/crates/y-gpu)
+warning: unused import: `Variable`
+  --> crates/y-gpu/tests/prove.rs:14:21
+   |
+14 |     SynthesisError, Variable,
+   |                     ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `y-gpu` (test "prove") generated 1 warning (run `cargo fix --test "prove" -p y-gpu` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.83s
+     Running unittests src/lib.rs (target/debug/deps/y_gpu-559d04b900a2e05f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prove.rs (target/debug/deps/prove-55a8a9b55c2c9c44)
+
+running 4 tests
+test a_wrong_assignment_length_is_an_error_not_a_panic ... ok
+test a_tampered_statement_is_rejected ... ok
+test gpu_proof_matches_arkworks_sparse ... ok
+test gpu_proof_matches_arkworks_dense ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+     Running tests/ptx_is_not_stale.rs (target/debug/deps/ptx_is_not_stale-72417592e2106425)
+
+running 4 tests
+test every_embedded_kernel_declares_the_entry_it_is_filed_under ... ok
+test every_embedded_kernel_still_has_a_source ... ok
+test every_embedded_kernel_is_the_file_it_names ... ok
+test embedded_ptx_assembles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+   Doc-tests y_gpu
+
+running 1 test
+test crates/y-gpu/src/groth16.rs - groth16 (line 10) ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

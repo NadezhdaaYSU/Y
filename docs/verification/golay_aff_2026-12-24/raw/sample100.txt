@@ -1,0 +1,78 @@
+# 2026-12-24 19:20:43 gpu: 2775 MHz, 56.05, 117.17 W, 9 %; sober: none, steam: none; niceness-15 processes: 0
+# 2026-12-24 19:20:43 GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3, renderD128; games running: none seen
+# length 100, depth 40: 1048576 chunks of 1048576 prefixes; 64 drawn with seed 1; first 8 paired with elim; budget 65536, split 6
+# extra chunks: 0x0,0x55555,0xaaaaa,0xfffff
+chunk 281782 elim 2.125 2.093 s, aff 0.396 0.393 s, min ratio 5.32, packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 132344 elim 2.092 2.091 s, aff 0.397 0.396 s, min ratio 5.29, packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 534918 elim 2.101 2.092 s, aff 0.400 0.401 s, min ratio 5.23, packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 247293 elim 2.064 2.053 s, aff 0.375 0.373 s, min ratio 5.51, packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 1039002 elim 2.050 2.054 s, aff 0.375 0.375 s, min ratio 5.47, packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 942651 elim 2.069 2.062 s, aff 0.381 0.382 s, min ratio 5.42, packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 990370 elim 2.082 2.086 s, aff 0.387 0.386 s, min ratio 5.40, packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 796110 elim 2.088 2.096 s, aff 0.389 0.390 s, min ratio 5.37, packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 440307 aff 0.372 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 196837 aff 0.401 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 1023109 aff 0.385 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 59448 aff 0.401 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 817488 aff 0.392 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 907578 aff 0.380 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 4416 aff 0.404 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 934044 aff 0.397 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 558535 aff 0.393 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 479749 aff 0.396 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 214385 aff 0.393 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=256 split: none
+chunk 665698 aff 0.402 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 64151 aff 0.385 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 46812 aff 0.389 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 53363 aff 0.395 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 19304 aff 0.403 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 799443 aff 0.391 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 454241 aff 0.387 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 885242 aff 0.385 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 60902 aff 0.383 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 464921 aff 0.402 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 918316 aff 0.397 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 1039793 aff 0.371 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 488813 aff 0.376 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 724986 aff 0.377 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 484162 aff 0.393 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 458817 aff 0.400 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 963858 aff 0.390 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 607716 aff 0.394 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 45067 aff 0.399 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 872792 aff 0.393 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 209715 aff 0.391 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=256 split: none
+chunk 389873 aff 0.378 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 621575 aff 0.395 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 253524 aff 0.386 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 697712 aff 0.396 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 885222 aff 0.391 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 398143 aff 0.385 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 636209 aff 0.391 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 595925 aff 0.386 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 1047238 aff 0.370 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 824922 aff 0.397 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 72405 aff 0.395 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 1007108 aff 0.386 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 509062 aff 0.393 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 847853 aff 0.365 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 868879 aff 0.392 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=288 split: none
+chunk 362822 aff 0.398 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 769914 aff 0.364 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 785809 aff 0.378 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 181335 aff 0.392 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 920569 aff 0.381 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+chunk 226348 aff 0.394 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 343300 aff 0.395 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 824715 aff 0.392 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32 split: none
+chunk 777042 aff 0.381 s packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=0 split: none
+# aff per chunk: mean 0.389 s, sd 0.010 s, min 0.364, max 0.404; pairs in the sample 0
+# elim / aff on the paired chunks (minimum of two each): 5.32, 5.29, 5.23, 5.51, 5.47, 5.42, 5.40, 5.37
+# estimate of a whole run (a model): 407735 s = 4.72 days (standard error 0.01 days from the spread; heavy chunks missed by the sample are not in it)
+extra chunk 0x0 aff 99.948 s count 0 packed 0000000000000000  d=40 threads=1099511627776 launches=9 units=2080432702 split: 30 at d=45 in 2^0V x 2^0S, 1 at d=45 in 2^0V x 2^12S, 1 at d=45 in 2^12V x 2^6S budget 16777216
+extra chunk 0x55555 aff 69.291 s count 0 packed 0000000000000000  d=40 threads=1099511627776 launches=7 units=2013282638 split: 31 at d=45 in 2^0V x 2^0S, 1 at d=45 in 2^12V x 2^6S budget 16777216
+extra chunk 0xaaaaa aff 0.388 s count 0 packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=16719 split: none
+extra chunk 0xfffff aff 0.347 s count 0 packed 0000000000000000  d=40 threads=1099511627776 launches=1 units=32892 split: none
+# 2026-12-24 19:24:36 GPU after: compute apps: kwin_wayland, python3, renderD128; games running: none seen
+# exit 0
+# 2026-12-24 19:24:36 gpu: 2775 MHz, 61.88, 108.92 W, 100 %; sober: none, steam: none; niceness-15 processes: 0

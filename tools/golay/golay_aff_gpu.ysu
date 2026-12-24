@@ -1,0 +1,49 @@
+// The GPU run of golay_aff.ysu: with k = kvb + ksb, thread i takes item
+// i >> k, slice i mod 2^k. Item t is prefix base + t, or Pre[t] when
+// nlist > 0 (a list of prefixes the host sends again in more slices). Out[i]
+// is the slice's packed sum; Work[i] its S units in bits 0 .. 30 and its V
+// units in bits 31 .. 61 (each at most 2^31 - 1: the host keeps the budget
+// below 2^30), bit 63 set when it went over the budget (its sum is then to be
+// thrown away) and bit 62 when aff_search refused its arguments.
+import golay_aff;
+
+@reproducible
+kernel golay_aff(@min_len(np) Out: GlobalMemory<U64>, @min_len(np) Work: GlobalMemory<U64>, @min_len(nlist) Pre: GlobalMemory<I64>, np: I32, nlist: I32, n: I32, d: I32, base: I64, kvb: I32, ksb: I32, budget: U64) {
+    let i = global_thread_id();
+    if i < np {
+        let one: U64 = 1;
+        let iu: U64 = i as U64;
+        let ku: U64 = (kvb + ksb) as U64;
+        let item: U64 = iu >> ku;
+        let sl: U64 = iu ^ (item << ku);
+        let pre: I64 = base + (item as I64);
+        if nlist > 0 {
+            let it: I32 = item as I32;
+            if it >= 0 && it < nlist {
+                pre = Pre[it];
+            } else {
+                pre = -1;
+            }
+        }
+        let acc: [U64; 4] = {};
+        let r: I32 = aff_search(pre, n, d, kvb, ksb, sl as I64, budget, &mut acc);
+        let flag: U64 = 0;
+        if r == 0 {
+            flag = one << 63;
+        }
+        if r < 0 {
+            flag = one << 62;
+        }
+        let cap: U64 = (one << 31) - one;
+        let vu: U64 = acc[1];
+        let su: U64 = acc[2];
+        if vu > cap {
+            vu = cap;
+        }
+        if su > cap {
+            su = cap;
+        }
+        Out[i] = acc[0];
+        Work[i] = (vu << 31) | su | flag;
+    }
+}

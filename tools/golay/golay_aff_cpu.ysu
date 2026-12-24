@@ -1,0 +1,128 @@
+// The CPU run of golay_aff.ysu, natively through LLVM: each prefix in all
+// its 2^(kv_fix() + ks_fix()) slices (one slice as written), no budget.
+// Integers wrap by the one rule of every backend.
+import golay_aff;
+
+fn show(x: U64) -> I32 {
+    let hi: U32 = (x >> 32) as U32;
+    let lo: U32 = (x & 4294967295) as U32;
+    print_int(hi);
+    println(" ");
+    print_int(lo);
+    println(" ");
+    return 0;
+}
+
+// The CPU run's settings. run_golay.py rewrites these six return values for
+// each run; as written, the file runs lengths 4 to 40 with all prefixes.
+fn n_lo() -> I32 {
+    return 4;
+}
+
+fn n_hi() -> I32 {
+    return 40;
+}
+
+fn d_fix() -> I32 {
+    return 12;
+}
+
+fn pre_lo() -> I64 {
+    return 0;
+}
+
+fn pre_hi() -> I64 {
+    return -1;
+}
+
+fn pre_step() -> I64 {
+    return 1;
+}
+
+// Slice bits for V and for S (0 and 0: each prefix as one item). The sum is
+// the same for any; a test changes them to see that.
+fn kv_fix() -> I32 {
+    return 0;
+}
+
+fn ks_fix() -> I32 {
+    return 0;
+}
+
+// Adds to res[0] the packed sum of one prefix over all its slices. Returns 1,
+// or 0 when aff_search refused an item.
+@unsafe
+fn prefix_sum(pre: I64, n: I32, d: I32, kvb: I32, ksb: I32, res: &mut [U64; 4]) -> I32 {
+    let acc: [U64; 4] = {};
+    let slices: I64 = elim_prefixes(kvb + ksb);
+    let refused: I32 = 0;
+    let s: I64 = 0;
+    @invariant(s >= 0)
+    while s < slices && refused == 0 {
+        let r: I32 = aff_search(pre, n, d, kvb, ksb, s, 0, &mut acc);
+        if r != 1 {
+            refused = 1;
+        }
+        res[0] = res[0] + acc[0];
+        s = s + 1;
+    }
+    return 1 - refused;
+}
+
+// The CPU run: lengths n_lo() .. n_hi() (even), prefixes of depth d_fix() (or
+// n/2 - 1 when that is smaller; 2^d prefixes), prefixes pre_lo(), pre_lo() + pre_step(), ...
+// below pre_hi() of each length (pre_hi() -1: all of them), so that processes
+// given pre_lo() = 0 .. J-1 and pre_step() = J share the prefixes evenly.
+// Prints, per length: n, then the packed sum as two 32-bit halves
+// (checksum, count). @unsafe: its loops pass the accumulator array to
+// aff_search, which the invariant checker does not model, so array indices
+// here are checked when the program runs.
+@unsafe
+fn main() -> I32 {
+    let nlo: I32 = n_lo();
+    let nhi: I32 = n_hi();
+    let n: I32 = 4;
+    @invariant(n >= 4)
+    while n <= 126 {
+      if n >= nlo && n <= nhi {
+        let d: I32 = d_fix();
+        if d > n / 2 - 1 {
+            d = n / 2 - 1;
+        }
+        let np: I64 = elim_prefixes(d);
+        let lo: I64 = pre_lo();
+        let hi: I64 = pre_hi();
+        if hi < 0 || hi > np {
+            hi = np;
+        }
+        let stride: I64 = pre_step();
+        if stride < 1 {
+            stride = 1;
+        }
+        let total: U64 = 0;
+        let cnt: I64 = 0;
+        if hi > lo {
+            cnt = (hi - lo + stride - 1) / stride;
+        }
+        let kvb: I32 = kv_fix();
+        let ksb: I32 = ks_fix();
+        let res: [U64; 4] = {};
+        let t: I64 = 0;
+        @invariant(t >= 0)
+        while t < cnt {
+            if prefix_sum(lo + t * stride, n, d, kvb, ksb, &mut res) != 1 {
+                // Only an argument outside the search's range gives this here.
+                println("aff_search refused its arguments");
+                return 1;
+            }
+            t = t + 1;
+        }
+        total = res[0];
+        print_int(n);
+        println(" ");
+        let shown: I32 = show(total);
+      }
+      n = n + 2;
+    }
+    return 0;
+}
