@@ -1,0 +1,33 @@
+# 2026-12-24 23:19:36 gpu: 2760 MHz, 68.16, 165.11 W, 73 %; sober: none, steam: none; load 10.44
+cos seed 1: 1511325696 calls, 1747 not decided, 127 of them wrong without the slow path, 0 wrong with it
+cos seed 2: 1476788224 calls, 1669 not decided, 106 of them wrong without the slow path, 0 wrong with it
+cos seed 3: 1545207808 calls, 1783 not decided, 122 of them wrong without the slow path, 0 wrong with it
+cos seed 4: 1433796608 calls, 1569 not decided, 97 of them wrong without the slow path, 0 wrong with it
+cos seed 5: 1485897728 calls, 1682 not decided, 103 of them wrong without the slow path, 0 wrong with it
+cos seed 6: 1492516864 calls, 1736 not decided, 122 of them wrong without the slow path, 0 wrong with it
+exp seed 1: 1456799744 calls, 3951 not decided, 328 of them wrong without the slow path, 0 wrong with it
+exp seed 2: 1366163456 calls, 3760 not decided, 356 of them wrong without the slow path, 0 wrong with it
+exp seed 3: 1443823616 calls, 3910 not decided, 341 of them wrong without the slow path, 0 wrong with it
+exp seed 4: 1390542848 calls, 3818 not decided, 334 of them wrong without the slow path, 0 wrong with it
+exp seed 5: 1411252224 calls, 3810 not decided, 357 of them wrong without the slow path, 0 wrong with it
+exp seed 6: 1368260608 calls, 3705 not decided, 320 of them wrong without the slow path, 0 wrong with it
+log seed 1: 1259077632 calls, 4020 not decided, 1077 of them wrong without the slow path, 0 wrong with it
+log seed 2: 1341980672 calls, 4385 not decided, 1166 of them wrong without the slow path, 0 wrong with it
+log seed 3: 1319305216 calls, 4324 not decided, 1139 of them wrong without the slow path, 0 wrong with it
+log seed 4: 1251147776 calls, 3841 not decided, 1040 of them wrong without the slow path, 0 wrong with it
+log seed 5: 1256390656 calls, 4017 not decided, 1012 of them wrong without the slow path, 0 wrong with it
+log seed 6: 1336410112 calls, 4075 not decided, 1021 of them wrong without the slow path, 0 wrong with it
+pow seed 1: 606339072 calls, 2059 not decided, 121 of them wrong without the slow path, 0 wrong with it
+pow seed 2: 587071488 calls, 1971 not decided, 107 of them wrong without the slow path, 0 wrong with it
+pow seed 3: 571146240 calls, 1962 not decided, 96 of them wrong without the slow path, 0 wrong with it
+pow seed 4: 600965120 calls, 2196 not decided, 105 of them wrong without the slow path, 0 wrong with it
+pow seed 5: 592314368 calls, 2075 not decided, 97 of them wrong without the slow path, 0 wrong with it
+pow seed 6: 614793216 calls, 2140 not decided, 92 of them wrong without the slow path, 0 wrong with it
+sin seed 1: 1392640000 calls, 1557 not decided, 55 of them wrong without the slow path, 0 wrong with it
+sin seed 2: 1420165120 calls, 1571 not decided, 51 of them wrong without the slow path, 0 wrong with it
+sin seed 3: 1392115712 calls, 1674 not decided, 56 of them wrong without the slow path, 0 wrong with it
+sin seed 4: 1488125952 calls, 1684 not decided, 55 of them wrong without the slow path, 0 wrong with it
+sin seed 5: 1501298688 calls, 1698 not decided, 78 of them wrong without the slow path, 0 wrong with it
+sin seed 6: 1403322368 calls, 1642 not decided, 61 of them wrong without the slow path, 0 wrong with it
+# 2026-12-24 23:20:31 gpu: 2760 MHz, 69.20, 161.26 W, 100 %; sober: none, steam: none; load 22.98
+given: 52 calls, 52 not decided, 52 of them wrong without the slow path, 0 wrong with it

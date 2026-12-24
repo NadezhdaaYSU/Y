@@ -805,10 +805,10 @@ fn every_misuse_is_refused_by_name_next_to_an_accepted_twin() {
     let main = "fn main() -> I32 {\n    return 0;\n}\n";
     let cases: [(&str, String, String, &str); 9] = [
         (
-            "sin of an F64",
-            "fn f(a: F64) -> F64 {\n    return sin(a);\n}\n".into(),
-            "fn f(a: F64) -> F64 {\n    return hi(sin(interval(a, a)));\n}\n".into(),
-            "Y has these functions only on intervals",
+            "tan of an F64",
+            "fn f(a: F64) -> F64 {\n    return tan(a);\n}\n".into(),
+            "fn f(a: F64) -> F64 {\n    return hi(tan(interval(a, a)));\n}\n".into(),
+            "Y has `tan` only on intervals",
         ),
         (
             "atan, still refused",

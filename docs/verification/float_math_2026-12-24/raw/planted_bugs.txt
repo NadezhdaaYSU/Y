@@ -1,0 +1,239 @@
+# One change each, in a copy of the sources, then tests/float_math.rs, print_floats.rs,
+# reproducible.rs, print_builtins.rs, numeric_casts.rs, interval_functions.rs and
+# python/tests/test_float_math_tables.py. `-` and `+` are the changed lines.
+
+1. F64: the 128-bit path always decides, the slow path is never asked (src/stdlib/math.ysu)
+   - if fr - (__y_top() - eb) <= eb + eb { return __y_undecided(); }
+   + if eb == 1 { return __y_undecided(); }
+   caught by a_rounding_that_320_bits_do_not_decide_stops_the_program, every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+2. F32: the fast path always decides (src/stdlib/math.ysu)
+   - if fr - (__y_top() - eb) <= eb + eb { return __y_undecided(); }
+   + if eb == 1 { return __y_undecided(); }
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+3. the slow path never decides (the program must stop, not guess) (src/stdlib/math.ysu)
+   - if above != below { __y_math_undecided(); }
+   + if above >= below { __y_math_undecided(); }
+   caught by the test program: the library stopped it with its message
+4. the slow path's two ends may round to neighbours (src/stdlib/math.ysu)
+   - if above != below { __y_math_undecided(); }
+   + if above > below + 1 { __y_math_undecided(); }
+   caught by a_rounding_that_320_bits_do_not_decide_stops_the_program
+5. slow exp and pow: a borrowed ln 2 is not taken off k (src/stdlib/math.ysu)
+   - return k - 1;
+   + return k;
+   caught by a_rounding_that_320_bits_do_not_decide_stops_the_program
+6. slow log below 1: the series of ln(1 + u) for ln(1 - u) (src/stdlib/math.ysu)
+   - neg = 1;
+   + neg = 0;
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+7. slow sin and cos: 5 terms of the series instead of 33 (src/stdlib/math.ysu)
+   - for j in 0..33 {
+   + for j in 0..5 {
+   - let i: U64 = 2 * ((33 - j) as U64) + odd;
+   + let i: U64 = 2 * ((5 - j) as U64) + odd;
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+8. F64 subnormal results: the bits shifted out of the high word are lost (src/stdlib/math.ysu)
+   - l = __y_shrl(h, l, s);
+   + l = 0;
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+9. exp of a negative F64: k is one too high (src/stdlib/math.ysu)
+   - k = -1 - k;
+   + k = 0 - k;
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+10. exp of |x| from 2^-54 to 2^-52 is 1 (src/stdlib/math.ysu)
+   - if e < -54 { return 4607182418800017408; }
+   + if e < -52 { return 4607182418800017408; }
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+11. F32 log for x in [1/2, 1): the sign of e is dropped from the high product (src/stdlib/math.ysu)
+   - if e < 0 { n1 = n1 - __y_ln2_117l(); }
+   + if e < -1 { n1 = n1 - __y_ln2_117l(); }
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+12. sin of a negative F64 has the sign of the positive one (src/stdlib/math.ysu)
+   - if off == 0 { sign = sign ^ ((x >> 63) << 63); }
+   + if off == 9 { sign = sign ^ ((x >> 63) << 63); }
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+13. large arguments of sin and cos: the top word of 2/pi is the wrong one (src/stdlib/math.ysu)
+   - b3 = __y_two_over_pi(i - 2);
+   + b3 = __y_two_over_pi(i - 1);
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+14. F32 sin and cos from 2^65 up: the top word of 2/pi is the wrong one (src/stdlib/math.ysu)
+   - b2 = b0;
+   + b2 = b1;
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+15. pow(-1, inf) is not 1 (src/stdlib/math.ysu)
+   - if ax == one { return one; }
+   + if ax == inf { return one; }
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+16. pow of a negative number to an odd power is positive (src/stdlib/math.ysu)
+   - return 2 - ((m >> s) & 1);
+   + return 2;
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+17. pow's exact and halfway cases are not looked for (src/stdlib/math.ysu)
+   - let exact: U64 = __y_pow_exact(ax, y, sign, p);
+   + let exact: U64 = __y_undecided();
+   caught by the test program: the library stopped it with its message
+18. pow's halfway cases round up instead of to even (src/stdlib/math.ysu)
+   - if rest == half { m = m + (m & 1); }
+   + if rest == half { m = m + 1; }
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+19. F32 cos: the constant term is off by 2^-31 (src/stdlib/math.ysu)
+   - q = __y_pick(sg, __y_w(1686629713, 280256794), __y_w(2147483648, 0)) - (mul_hi_u64(u, q) >> 2);
+   + q = __y_pick(sg, __y_w(1686629713, 280256794), __y_w(2147483649, 0)) - (mul_hi_u64(u, q) >> 2);
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu, python:test_the_constants_are_the_ones_the_bounds_are_proved_for
+20. one digit at the end of one constant of the F64 sine (src/stdlib/math.ysu)
+   - __y_w(352813896, 2128403115)
+   + __y_w(352813896, 2128403116)
+   caught by python:test_the_constants_are_the_ones_the_bounds_are_proved_for
+21. printing: rounding up at the 17th digit changes the first (src/stdlib/math.ysu)
+   - d[i] = d[i] + 1;
+   + d[i & 15] = d[i & 15] + 1;
+   caught by the_text_is_rust_s_on_every_host_backend, the_text_is_rust_s_on_the_gpu
+22. printing F64: the ends of an odd number's interval count as inside (src/stdlib/math.ysu)
+   - let even: U64 = one - (m & 1);
+   + let even: U64 = one;
+   caught by the_text_is_rust_s_on_every_host_backend, the_text_is_rust_s_on_the_gpu
+23. printing F32: the ends of an even number's interval count as outside (src/stdlib/math.ysu)
+   - let even: U64 = one - (m & 1);
+   + let even: U64 = one - one;
+   caught by the_text_is_rust_s_on_every_host_backend, the_text_is_rust_s_on_the_gpu
+24. printing F64 powers of two: the upper half of the interval is as short as the lower (src/stdlib/math.ysu)
+   - full << 2, be - 1077, one + one, even)
+   + full << 2, be - 1077, one, even)
+   caught by the_text_is_rust_s_on_every_host_backend, the_text_is_rust_s_on_the_gpu
+25. printing: digits exactly between two texts go down (src/stdlib/math.ysu)
+   - (below == 0 || __y_big_side(&a, &a, 1, &s, n) != 0)
+   + (below == 0 || __y_big_side(&a, &a, 1, &s, n) == 2)
+   caught by the_text_is_rust_s_on_every_host_backend, the_text_is_rust_s_on_the_gpu
+26. printing: an interval that ends at a power of ten does not hold it (src/stdlib/math.ysu)
+   - if high + even >= 2 {
+   + if high >= 2 {
+   NOT CAUGHT
+27. -0 prints without its sign (src/stdlib/math.ysu)
+   - if sign == 1 { word = (word << 8) | 45; }
+   + if sign == 1 && ax != 0 { word = (word << 8) | 45; }
+   caught by the_text_is_rust_s_on_every_host_backend, the_text_is_rust_s_on_the_gpu
+28. NaN prints with its sign bit (src/stdlib/math.ysu)
+   - t[0] = 5136718;
+   + t[0] = (5136718 << (sign << 3)) | (45 * sign);
+   - return 3;
+   + return 3 + sign;
+   caught by the_text_is_rust_s_on_every_host_backend, the_text_is_rust_s_on_the_gpu
+29. an F32 prints as the F64 of the same value (src/stdlib/math.ysu)
+   - __y_text32(&mut t, x);
+   + __y_text64(&mut t, __y_widen(x));
+   caught by reproducible_code_prints_on_the_host_only, the_text_is_rust_s_on_every_host_backend, the_text_is_rust_s_on_the_gpu
+30. print_f64 takes an F32 (src/float_math.rs)
+   - Arg::Float(g) if *g == t => return None,
+   + Arg::Float(_) => return None,
+   caught by wrong_arguments_are_refused_by_name
+31. fma and pow take an F32 and an F64 together (src/float_math.rs)
+   - Some((j, first)) if first != *t => {
+   + Some((j, first)) if first != *t && name.is_empty() => {
+   caught by refusals_name_what_is_not_reproducible_next_to_accepted_twins, the_backends_refuse_what_they_do_not_compute, wrong_calls_are_refused_by_name
+32. PTX: fma is a product and a sum, each rounded (src/ptx_emitter/float_math.rs)
+   + if name == "fma" { writeln!(&mut self.ptx_buffer, "    mul.rn.{0} {out}, {1}, {2};\n    add.rn.{0} {out}, {out}, {3};{mark}", st.arith(), vals[0], vals[1], vals[2]).unwrap(); return out; }
+   caught by every_result_is_rounded_once_on_the_gpu, the_gpu_code_rounds_once_and_keeps_subnormals
+33. PTX: sqrt of an F32 is sqrt.approx (src/ptx_emitter/float_math.rs)
+   - writeln!(&mut self.ptx_buffer, "    {name}.rn.{} {out}, {};{mark}", st.arith(), vals.join(", ")).unwrap();
+   + writeln!(&mut self.ptx_buffer, "    {name}.{}.{} {out}, {};{mark}", if name == "sqrt" && t == Fw::F32 { "approx" } else { "rn" }, st.arith(), vals.join(", ")).unwrap();
+   caught by every_result_is_rounded_once_on_the_gpu, the_gpu_code_rounds_once_and_keeps_subnormals
+34. PTX: F32 sqrt and fma flush subnormal numbers to 0 (src/ptx_emitter/float_math.rs)
+   - writeln!(&mut self.ptx_buffer, "    {name}.rn.{} {out}, {};{mark}", st.arith(), vals.join(", ")).unwrap();
+   + writeln!(&mut self.ptx_buffer, "    {name}.rn.{}{} {out}, {};{mark}", if t == Fw::F32 { "ftz." } else { "" }, st.arith(), vals.join(", ")).unwrap();
+   caught by every_result_is_rounded_once_on_the_gpu, the_gpu_code_rounds_once_and_keeps_subnormals
+35. LLVM: fma is llvm.fmuladd, which may round twice (src/llvm_emitter/float_math.rs)
+   - let intrinsic = format!("llvm.{name}.{}", if t == Fw::F32 { "f32" } else { "f64" });
+   + let intrinsic = format!("llvm.{}.{}", if name == "fma" { "fmuladd" } else { name }, if t == Fw::F32 { "f32" } else { "f64" });
+   - ("llvm.fma.f32", "declare float @llvm.fma.f32(float, float, float)"),
+   + ("llvm.fmuladd.f32", "declare float @llvm.fmuladd.f32(float, float, float)"),
+   - ("llvm.fma.f64", "declare double @llvm.fma.f64(double, double, double)"),
+   + ("llvm.fmuladd.f64", "declare double @llvm.fmuladd.f64(double, double, double)"),
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_natively, wrong_calls_are_refused_by_name
+36. --emit-cpu: fma is a product and a sum (src/cpu_emitter.rs)
+   - "fma" => format!("{ty}::mul_add({})", vals.join(", ")),
+   + "fma" => format!("({} * {} + {})", vals[0], vals[1], vals[2]),
+   caught by every_result_is_rounded_once_in_the_printed_rust
+37. --emit-cpu: an F32 prints as an F64 (src/cpu_emitter.rs)
+   - format!("y_print_float::<{ty}>({v})")
+   + format!("y_print_float::<f64>(({v}) as f64)")
+   caught by the_text_is_rust_s_on_every_host_backend
+38. @reproducible code in a kernel may print floats (src/reproducible.rs)
+   - if self.kernel || !self.may_print {
+   + if (self.kernel || !self.may_print) && !name.starts_with("print_f") {
+   caught by reproducible_code_prints_on_the_host_only
+39. the PTX read-back takes an fma the program did not write (src/reproducible.rs)
+   - "fma" => asked_fma && parts.len() == 3 && parts[1] == "rn",
+   + "fma" => parts.len() == 3 && parts[1] == "rn",
+   caught by the_ptx_reader_refuses_instructions_that_could_change_a_result
+40. the LLVM read-back takes a marked llvm.fmuladd (src/reproducible.rs)
+   - let asked_fma = matches!(callee.as_str(), "llvm.fma.f32" | "llvm.fma.f64")
+   + let asked_fma = callee.starts_with("llvm.fm")
+   caught by the_llvm_reader_refuses_instructions_that_could_change_a_result
+41. the PTX read-back takes a print anywhere (src/reproducible.rs)
+   - || (c.trim() == "__y_print_text" && what.starts_with("function `__y_print_f"))
+   + || c.trim() == "__y_print_text"
+   caught by the_ptx_reader_refuses_instructions_that_could_change_a_result
+42. PTX: `let i: I32 = thread_idx_x();` leaves i without a type (src/ptx_emitter.rs)
+   - if r.starts_with('%') && self.ty_of(&r) == *t {
+   + if r.is_empty() && self.ty_of(&r) == *t {
+   caught by texts_of_many_threads_come_out_whole
+43. exp of a value all threads share counts as different (src/uniformity.rs)
+   - "sqrt", "fma", "exp", "log", "sin", "cos", "pow",
+   + "sqrt", "fma", "log", "sin", "cos", "pow",
+   caught by a_result_is_as_shared_as_its_arguments
+44. --emit-cpu: an F32 literal next to the middle of two F32 values is rounded once, not as on the other backends (src/cpu_emitter.rs)
+   - if text.parse::<f32>().is_ok_and(|once| once.to_bits() == (*val as f32).to_bits()) {
+   + if text.parse::<f32>().is_ok() {
+   caught by the_text_is_rust_s_on_every_host_backend
+45. F64 results from 2^-1075 up to 2^-1074 are 0 (src/stdlib/math.ysu)
+   - if e < -54 { return sign; }
+   + if e < -52 { return sign; }
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+46. F32 subnormal results get the exponent of the smallest normal number (src/stdlib/math.ysu)
+   - e = 0;
+   + e = 1;
+   caught by every_result_is_rounded_once_in_the_jit, every_result_is_rounded_once_in_the_printed_rust, every_result_is_rounded_once_natively, every_result_is_rounded_once_on_the_gpu
+47. arithmetic on literals after a typed argument is taken (src/float_math.rs)
+   + Arg::LiteralArithmetic if ty.is_some() => {}
+   caught by wrong_calls_are_refused_by_name
+48. PTX: a kernel that calls the program's own popcount_u32 gets the built-in (src/ptx_emitter.rs)
+   - if self.iv_user_fns.contains(c) && !inlined && !plain.iter().any(|(n, _)| n == c) {
+   + if self.iv_user_fns.contains(c) && !inlined && plain.iter().any(|(n, _)| n == c) {
+   caught by a_kernel_calls_the_program_s_own_function_or_refuses
+49. PTX: a built-in comes before a @reproducible function of its name (src/ptx_emitter.rs)
+   - Expr::Ident(fname, _) if self.reproducible_fns.contains_key(fname.as_str()) => {
+   + Expr::Ident(fname, _) if self.reproducible_fns.contains_key(fname.as_str()) && crate::intrinsics::exact_signature(fname).is_none() => {
+   caught by a_kernel_calls_the_program_s_own_function_or_refuses
+50. LLVM: a program's own `fmaf` is called for fma on a CPU without FMA (src/llvm_emitter/float_math.rs)
+   - if name == "fma" && self.fn_llvm_params.contains_key(libm) {
+   + if name == "fmaf" && self.fn_llvm_params.contains_key(libm) {
+   caught by the_backends_refuse_what_they_do_not_compute
+51. LLVM: a float's text is not flushed (src/llvm_emitter/float_math.rs)
+   - "  {a} = call i32 (ptr, ...) @printf(ptr {fmt}, ptr {p})\n  {b} = call i32 @fflush(ptr null)"
+   + "  {a} = call i32 (ptr, ...) @printf(ptr {fmt}, ptr {p})\n  {b} = add i32 0, 0"
+   caught by a_program_s_own_function_of_the_name_is_called, a_program_s_own_print_f64_is_called, reproducible_code_prints_on_the_host_only, the_text_is_rust_s_on_every_host_backend
+52. LLVM: a program's function with a library function's name is not refused (src/llvm_emitter/float_math.rs)
+   - if self.fn_llvm_params.contains_key(&f.name) {
+   + if f.name.is_empty() {
+   caught by the_backends_refuse_what_they_do_not_compute
+53. the literal in `1.0 + x * x` is an F32 whatever x is (src/type_checker.rs)
+   - self.float_operand_type(right).map(|t| SemanticType::Primitive(t.name().into()))
+   + self.float_operand_type(right).filter(|_| false).map(|t| SemanticType::Primitive(t.name().into()))
+   caught by a_deeply_nested_call_compiles_at_once, a_literal_beside_a_buffer_s_element_has_its_type, a_literal_beside_arithmetic_has_its_type_natively
+54. the literal in `1.0 + x * x` is an F64 whatever x is (src/type_checker/intervals.rs)
+   - Arg::Float(t) => Some(t),
+   + Arg::Float(_) => Some(Fw::F64),
+   caught by a_literal_beside_a_buffer_s_element_has_its_type, a_literal_beside_arithmetic_has_its_type_natively
+55. `exp(-0.3 * A[i])` of a kernel's buffer is an F32's exp to the checker (src/type_checker/intervals.rs)
+   - None if self.float_operand_type(a).is_none() && self.reads_untyped_element(a) => Arg::Unknown,
+   caught by a_literal_beside_a_buffer_s_element_has_its_type
+56. `exp(0.1 + A[i] * x)` has no type to the checker, though x has (src/type_checker/intervals.rs)
+   - None if self.float_operand_type(a).is_none() && self.reads_untyped_element(a) => Arg::Unknown,
+   + None if self.reads_untyped_element(a) => Arg::Unknown,
+   caught by a_literal_beside_a_buffer_s_element_has_its_type
+57. a call's first argument is typed twice, so a nested call takes twice as long a level (src/type_checker.rs)
+   - "shfl_sync_bfly" | "shfl_sync_bfly_b32" | "shfl_sync_idx" => {
+   + _ => {
+   caught by a_deeply_nested_call_compiles_at_once
+
+57 planted, 56 caught

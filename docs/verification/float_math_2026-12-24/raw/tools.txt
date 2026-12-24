@@ -1,0 +1,10 @@
+clang version 23.1.7
+gcc (GCC) 16.2.1 20261122
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Cuda compilation tools, release 13.5, V13.5.79
+MPFR 4.2.2
+ldd (GNU libc) 2.44
+7.3.10-1-cachyos
+AMD Ryzen 9 9950X 16-Core Processor
+NVIDIA GeForce RTX 4070 Ti SUPER, 620.85.02
+ccf1fd794c6c67a6c1566a5fb1a107822fe447fcc05771c7ebc6d61a0860e699  src/stdlib/math.ysu without its comment lines

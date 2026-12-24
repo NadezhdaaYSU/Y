@@ -1,7 +1,8 @@
-//! A launcher that runs one kernel of a PTX file as one thread, in a process
-//! of its own. A Y stop on the GPU ends with `trap`, and a trap poisons the
-//! CUDA context of the process that launched it, so each GPU run must be a
-//! child process and not a launch inside the test.
+//! A launcher that runs one kernel of a PTX file as one thread (or as one
+//! block of as many threads as a third argument says), in a process of its
+//! own. A Y stop on the GPU ends with `trap`, and a trap poisons the CUDA
+//! context of the process that launched it, so each GPU run must be a child
+//! process and not a launch inside the test.
 //!
 //! The launcher prints nothing of its own on standard output, so that holds
 //! only what the kernel printed. Its exit status: 0 when the launch ended,
@@ -18,7 +19,8 @@ pub const LAUNCHER_C: &str = r#"
 #include <stdlib.h>
 typedef int R;
 int main(int argc, char **argv) {
-    if (argc != 3) return 2;
+    if (argc != 3 && argc != 4) return 2;
+    unsigned threads = argc == 4 ? strtoul(argv[3], 0, 10) : 1;
     void *h = dlopen("libcuda.so.1", RTLD_NOW);
     if (!h) return 5;
     R (*init)(unsigned) = (R (*)(unsigned))dlsym(h, "cuInit");
@@ -41,7 +43,7 @@ int main(int argc, char **argv) {
     R r = load(&m, text);
     if (r) { fprintf(stderr, "load %d\n", r); return 4; }
     if ((r = getf(&f, m, argv[2]))) { fprintf(stderr, "function %d\n", r); return 4; }
-    if ((r = launch(f, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0))) { fprintf(stderr, "launch %d\n", r); return 4; }
+    if ((r = launch(f, 1, 1, 1, threads, 1, 1, 0, 0, 0, 0))) { fprintf(stderr, "launch %d\n", r); return 4; }
     r = sync();
     fflush(stdout);
     if (r == 710) { fprintf(stderr, "CUDA_ERROR_ASSERT\n"); return 3; }

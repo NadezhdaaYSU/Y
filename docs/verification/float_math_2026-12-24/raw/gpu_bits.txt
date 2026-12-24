@@ -1,0 +1,19 @@
+# 2026-12-24 23:18:09 gpu: 2760 MHz, 69.04, 162.32 W, 100 %; sober: none, steam: none; load 31.63
+exp: all 2^32 F32 arguments on the GPU, sum bfce31e136a7d48f
+log: all 2^32 F32 arguments on the GPU, sum e2c492aaaa9201c3
+sin: all 2^32 F32 arguments on the GPU, sum efe3e74fd09fa7e9
+cos: all 2^32 F32 arguments on the GPU, sum 76627a95bde809a5
+sqrt: all 2^32 F32 arguments on the GPU, sum 419133015c708c98
+GPU: NVIDIA GeForce RTX 4070 Ti SUPER
+exp: 4194304 calls, 0 differ between the CPU and the GPU
+log: 4194304 calls, 0 differ between the CPU and the GPU
+sin: 4194304 calls, 0 differ between the CPU and the GPU
+cos: 4194304 calls, 0 differ between the CPU and the GPU
+pow: 4194304 calls, 0 differ between the CPU and the GPU
+sqrt: 4194304 calls, 0 differ between the CPU and the GPU, 0 differ from MPFR
+fma: 4194304 calls, 0 differ between the CPU and the GPU, 0 differ from MPFR
+powf: 4194304 calls, 0 differ between the CPU and the GPU, 0 differ from MPFR
+fmaf: 4194304 calls, 0 differ between the CPU and the GPU, 0 differ from MPFR
+text of F64: 4000000 values, 0 differ between the CPU and the GPU
+text of F32: 4000000 values, 0 differ between the CPU and the GPU
+# 2026-12-24 23:18:23 gpu: 2760 MHz, 69.09, 172.51 W, 100 %; sober: none, steam: none; load 26.69

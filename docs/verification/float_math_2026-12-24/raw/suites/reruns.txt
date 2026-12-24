@@ -1,0 +1,36 @@
+# 2026-12-25 after the suites: the three failures run again alone, on the same build (Sober and Steam running, the Golay search active)
+# tests/ptx_f16_split_k.rs the_split_choice_is_measured_and_then_kept_on_the_gpu, five times
+run 1: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 19.52s
+run 2: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 19.40s
+run 3: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 19.40s
+run 4: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 19.46s
+run 5: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 19.45s
+# tests/rado_results.rs, this commit alone (recheck.py as #257 has it)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/tools/discover/../../bin/cdcl'
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/tools/discover/../../bin/rado_search'
+test class_certificates_with_two_colours_check_and_changed_ones_do_not ... FAILED
+test four_colour_lower_bounds ... ok
+test one_k_at_a_time_and_no_smaller_g ... FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.73s
+# python3: 3.14.10 pool start method forkserver
+# tests/rado_results.rs with recheck.py handing that folder to its workers (pool initializer; a separate commit, not this one), in another worktree of this commit
+test class_certificates_with_two_colours_check_and_changed_ones_do_not ... ok
+test four_colour_lower_bounds ... ok
+test one_k_at_a_time_and_no_smaller_g ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.30s
+# with that fix, recheck.py --jobs 8 on cdcl, lrat_check and rado_search built by this commit's compiler
+certificates: 197 of 197 pass, BAD lines 0
+pairs: 863 of 863 pass, BAD lines 0; 3 long pairs left out, as without --all
+# 2026-12-25 21:49:33 after the suites, on the final files
+     Running tests/float_math.rs (target/debug/deps/float_math-f440014b501bf012)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.15s
+     Running tests/generated_files_are_ignored.rs (target/debug/deps/generated_files_are_ignored-42df755eef5374e1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/proofs_are_checked.rs (target/debug/deps/proofs_are_checked-63004c9b8d49c937)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 329.93s
+     Running tests/source_surface.rs (target/debug/deps/source_surface-05cf3b672367d82e)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+Ran 8 tests in 1.246s
+
+OK
+# end 2026-12-25 21:55:13

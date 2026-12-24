@@ -309,6 +309,9 @@ pub struct TypeChecker {
     /// follows by its allocation, and a redundant barrier.
     pub warnings: Vec<String>,
     pub in_unsafe: bool,
+    /// Whether this checks the compiler's own `stdlib/math.ysu`, which alone
+    /// may call `crate::float_math::UNDECIDED`.
+    pub math_library: bool,
     /// How many `while` / `for` bodies enclose the statement being checked:
     /// a `break` at 0 has no loop to leave.
     loop_nesting: usize,
@@ -406,6 +409,7 @@ impl TypeChecker {
             errors: Vec::new(),
             warnings: Vec::new(),
             in_unsafe: false,
+            math_library: false,
             loop_nesting: 0,
             kernel_uniformity: None,
             allow_transfer_use: 0,
@@ -2926,9 +2930,14 @@ so the stored value is tested and a value outside the range stops the program"
                         && !self.types_are_compatible(&inferred_type, &resolved)
                         && inferred_type != SemanticType::TransferObligation
                     {
+                        let hint = init.as_ref().map_or_else(String::new, |e| self.float_let_hint(e, &resolved));
                         self.errors.push(format!(
-                            "Line {}: Type mismatch in let assignment.",
-                            span.line
+                            "Line {}: Type mismatch in let assignment: `{}` is declared `{}` and its value is `{}`{}.",
+                            span.line,
+                            crate::lexical_scope::source_name(name),
+                            Self::semantic_type_name(&resolved),
+                            Self::semantic_type_name(&inferred_type),
+                            hint
                         ));
                     }
                     // The backend stores the annotated type after conversion.
@@ -3629,19 +3638,20 @@ so the stored value is tested and a value outside the range stops the program"
                     _ => return None,
                 };
                 self.functions.get(&name).map(|s| s.result.clone())
-                    .or_else(|| self.interval_call_type(&name))
+                    .or_else(|| self.interval_call_type(&name, args))
                     .or_else(|| crate::intrinsics::scalar_return_type(&name).map(|t| SemanticType::Primitive(t.into())))
-                    .or_else(|| {
-                        let first = args.first().and_then(|arg| self.known_expr_type(arg))?;
+                    .or_else(|| match name.as_str() {
                         // A shuffle returns its source's type
                         // (`intrinsics::scalar_return_type` leaves it out).
-                        match (name.as_str(), first) {
-                            (
-                                "shfl_sync_bfly" | "shfl_sync_bfly_b32" | "shfl_sync_idx",
-                                ty @ SemanticType::Primitive(_),
-                            ) => Some(ty),
-                            _ => None,
+                        // Only then is the argument typed again: for every
+                        // call, nested ones would take twice as long a level.
+                        "shfl_sync_bfly" | "shfl_sync_bfly_b32" | "shfl_sync_idx" => {
+                            match args.first().and_then(|arg| self.known_expr_type(arg))? {
+                                ty @ SemanticType::Primitive(_) => Some(ty),
+                                _ => None,
+                            }
                         }
+                        _ => None,
                     })
             }
             _ => None,
@@ -3774,7 +3784,10 @@ so the stored value is tested and a value outside the range stops the program"
     /// about IR.
     fn print_builtin_takes(name: &str) -> Option<&'static str> {
         match name {
-            "print" | "println" => Some("one string (a literal, a `String` or a `&String`; `print_int` prints an integer)"),
+            "print" | "println" => Some(
+                "one string (a literal, a `String` or a `&String`; `print_int` prints an integer, `print_f32` and \
+                 `print_f64` a float)",
+            ),
             "print_int" => Some(
                 "one integer that a signed 64-bit print shows as it is: a signed integer, an unsigned one of at \
                  most 32 bits (a `U64` of 2^63 or more would print negative), or an `F32` or `F64`, whose fraction \
@@ -3812,7 +3825,23 @@ so the stored value is tested and a value outside the range stops the program"
             self.errors.push(format!("Line {}: `{}` is a variable, not callable.", span.line, name));
         }
         let signature = self.functions.get(name).cloned();
+        // The built-ins of the math library's own; `@reproducible`'s rules,
+        // which its functions pass too, type their arguments.
+        if self.math_library && crate::float_math::is_library_builtin(name) {
+            for a in args {
+                self.check_expr(a);
+            }
+            return SemanticType::Void;
+        }
         if signature.is_none() {
+            if let Some(t) = self.check_float_print(name, args, span) {
+                return t;
+            }
+            // `sqrt(x)` is the interval function or the float one, by its
+            // argument.
+            if let Some(t) = self.check_float_call(name, args, span) {
+                return t;
+            }
             if let Some(t) = self.check_interval_call(name, args, span) {
                 return t;
             }
@@ -3837,7 +3866,8 @@ so the stored value is tested and a value outside the range stops the program"
         let typed_vec_get = name.strip_prefix("Vec_get_").filter(|t|
             Self::is_numeric_primitive(t) || self.structs.contains_key(*t) || self.enums.contains_key(*t));
         if signature.is_none() && !crate::intrinsics::is_known_function(name) && typed_vec_get.is_none() {
-            self.errors.push(format!("Line {}: Unknown function `{}`.", span.line, name));
+            let hint = if name == "print_float" { " (`print_f32` and `print_f64` print a float)" } else { "" };
+            self.errors.push(format!("Line {}: Unknown function `{}`{}.", span.line, name, hint));
         }
         // `f64_to_bits` and friends, and the packed integer dot products, take
         // exactly their operand types: reinterpreting an F32 as 64 bits, or an
@@ -3857,11 +3887,14 @@ so the stored value is tested and a value outside the range stops the program"
                 self.errors.push(format!("Line {}: `{}` takes {}, got {}.",
                     span.line, name, what, args.len()));
             } else if (crate::intrinsics::bit_reinterpretation(name).is_some()
-                       || crate::intrinsics::population_count(name).is_some())
-                && Self::is_literal_only(&args[0])
+                       || crate::intrinsics::population_count(name).is_some()
+                       || crate::intrinsics::word_op(name).is_some())
+                && args.iter().any(Self::is_literal_only)
             {
-                let why = if crate::intrinsics::population_count(name).is_some() {
+                let why = if crate::intrinsics::population_count(name).is_some() || name == "clz_u64" {
                     ", and the count of a negative value depends on its width"
+                } else if crate::intrinsics::word_op(name).is_some() {
+                    ""
                 } else {
                     " to reinterpret"
                 };
@@ -4453,7 +4486,10 @@ so the stored value is tested and a value outside the range stops the program"
             }
             Expr::BinaryOp { left, op, right, span } => {
                 let compares = matches!(op, BinaryOp::Eq | BinaryOp::NotEq | BinaryOp::Lt | BinaryOp::Le | BinaryOp::Gt | BinaryOp::Ge);
-                let rhs_hint = self.known_expr_type(right);
+                // `1.0 + x * x`: the literal is of `x`'s type.
+                let rhs_hint = self.known_expr_type(right).or_else(|| {
+                    self.float_operand_type(right).map(|t| SemanticType::Primitive(t.name().into()))
+                });
                 let numeric_context = expected_type.filter(|t| matches!(t, SemanticType::Primitive(p) if Self::is_numeric_primitive(p)));
                 let operand_expected = if compares { rhs_hint.as_ref().or(numeric_context) } else { expected_type.or(rhs_hint.as_ref()) };
                 let lhs = self.check_expr_with_expected(left, operand_expected);

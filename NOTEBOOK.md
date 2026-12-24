@@ -144,6 +144,40 @@ numbers, guesses the formula, and proves it with Y's solver and checker.
 
 Measured on a 4-core cloud machine; no GPU was used.
 
+## Float functions and float printing (2026-12-25)
+
+The first of eight language gaps on a list, closed: a program could not take
+the square root of an `F64`, nor print a float
+([the record](docs/verification/float_math_2026-12-24/README.md); manual 8.5
+and 8.6):
+- **`sqrt`, `fma`, `exp`, `log`, `sin`, `cos`, `pow`** on `F32` and `F64`, each
+  result the exact one rounded once. Only one number is right, so the CPU and
+  the GPU give the same bits, and `@reproducible` code may call them. The
+  interval functions of the same names stay.
+- **How**: `sqrt` and `fma` are machine instructions; the other five are Y
+  code that uses integers only (`src/stdlib/math.ysu`): 128 bits with a
+  derived error bound, 320 bits for about 1 call in 300,000, and a stop, never
+  a guess, if that does not decide.
+- **Checked**: every `F32` argument of the functions of one argument, on the
+  CPU and the GPU, and 1.04 billion `F64` calls against MPFR: nothing wrong.
+  `tests/float_math.rs` runs 8,429 results from mpmath on every backend, 52 of
+  them on arguments that 128 bits alone round wrongly.
+- **Cost**: 8 to 47 ns a call on one CPU core, 2.4 to 21 times glibc's time
+  (glibc rounds up to 1.7% of the arguments wrongly). On an RTX 4070 Ti SUPER
+  the `F32` ones take 8 to 20 times CUDA's time, and the `F64` ones 0.41 to
+  0.79 times: that GPU has few `F64` units, and these use integers.
+- **`print_f64` and `print_f32`** print the shortest digits that read back,
+  exactly Rust's text, on the CPU and in kernels.
+- **Found on the way**: a kernel that called the program's own plain
+  `popcount_u32` got the built-in, a wrong answer with no message; such a call
+  is refused now. And `sqrt(1.0 + x * x)` of an `F64` was refused, because the
+  checker took the 1.0 for an `F32`; it takes `x`'s type now.
+
+Not proved by a proof assistant: the error bounds and the code's rounding.
+
+Next, with the user's say: generic functions, function values, vectors of
+structs and a hash map.
+
 ## The int8 GEMM on every shape: what is proved (2026-12-24)
 
 Asked for one theorem covering every shape the compiler emits the int8 GEMM

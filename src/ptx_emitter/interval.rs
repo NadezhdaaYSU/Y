@@ -23,6 +23,7 @@
 //! `cvt.rni.f64.f64`, the nearest integer, which is exact.
 use super::{PtxEmitter, ScalarTy};
 use crate::ast::{BinaryOp, Expr, Item, KernelDecl, Program, Stmt, Type, UnaryOp};
+use crate::float_math::Meaning;
 use crate::interval::ops::{self, Builder, Cmp, Iv, Op, Rel};
 use crate::interval::{builtin_signature, elementary, literal_bounds, INTERVAL, NAI_BITS, TRIBOOL};
 use crate::sentinel::HardwareProfile;
@@ -197,10 +198,11 @@ impl PtxEmitter {
         P { e: self }
     }
 
-    /// The interval built-in a call names, if it is one.
-    fn iv_builtin<'a>(&self, func: &'a Expr) -> Option<(&'a str, &'static str)> {
+    /// The interval built-in a call names, if it is one (`sqrt` of a number
+    /// is the float function, `crate::float_math`).
+    fn iv_builtin<'a>(&self, func: &'a Expr, args: &[Expr]) -> Option<(&'a str, &'static str)> {
         let Expr::Ident(name, _) = func else { return None };
-        if self.iv_user_fns.contains(name) {
+        if self.iv_user_fns.contains(name) || self.float_meaning(name, args).is_some_and(|m| m != Ok(Meaning::Interval)) {
             return None;
         }
         builtin_signature(name).map(|(_, r)| (name.as_str(), r))
@@ -218,7 +220,7 @@ impl PtxEmitter {
                     None
                 }
             }
-            Expr::Call { func, .. } => self.iv_builtin(func).and_then(|(_, r)| Kind::of_name(r)),
+            Expr::Call { func, args, .. } => self.iv_builtin(func, args).and_then(|(_, r)| Kind::of_name(r)),
             Expr::BinaryOp { left, op, right, .. } => {
                 let has = self.iv_kind(left) == Some(Kind::Interval) || self.iv_kind(right) == Some(Kind::Interval);
                 match op {
@@ -291,7 +293,7 @@ impl PtxEmitter {
         match expr {
             Expr::Ident(name, _) if self.iv_vars.contains_key(name) => self.iv_vars[name].clone(),
             Expr::Call { func, args, .. } => {
-                let Some((name, _)) = self.iv_builtin(func) else {
+                let Some((name, _)) = self.iv_builtin(func, args) else {
                     self.iv_refuse(line, "this call does not give an Interval in a kernel");
                     return self.iv_nai();
                 };
@@ -503,7 +505,7 @@ impl PtxEmitter {
                 let (a, b) = if swap { (y, x) } else { (x, y) };
                 ops::compare(&mut self.iv_ops(), &a, &b, rel)
             }
-            Expr::Call { func, args, .. } => match self.iv_builtin(func).map(|(n, _)| n.to_string()).as_deref() {
+            Expr::Call { func, args, .. } => match self.iv_builtin(func, args).map(|(n, _)| n.to_string()).as_deref() {
                 Some("contains") => {
                     let x = self.iv_value(&args[0], hw);
                     let (l, h) = match literal_bounds(&args[1]) {
@@ -555,7 +557,7 @@ impl PtxEmitter {
             return Some(String::new());
         }
         let Expr::Call { func, args, .. } = expr else { return None };
-        let (name, _) = self.iv_builtin(func)?;
+        let (name, _) = self.iv_builtin(func, args)?;
         let name = name.to_string();
         Some(match name.as_str() {
             "lo" | "hi" => {

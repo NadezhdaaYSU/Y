@@ -1,0 +1,40 @@
+| F64 | against MPFR | slow path alone, against MPFR | calls timed for the rate | not decided | 1 in | wrong without the slow path |
+|---|---|---|---|---|---|---|
+| `exp` | 398.6 million | 70.8 million | 8.44 billion | 22,954 | 367,554 | 2,036 |
+| `log` | 152.0 million | 22.3 million | 7.76 billion | 24,662 | 314,828 | 6,455 |
+| `sin` | 164.9 million | 50.8 million | 8.60 billion | 9,826 | 874,991 | 356 |
+| `cos` | 246.5 million | 55.5 million | 8.95 billion | 10,186 | 878,218 | 677 |
+| `pow` | 81.0 million | 18.8 million | 3.57 billion | 12,403 | 288,045 | 618 |
+
+F32 pow: 6,070.5 million; text of F64: 522.2 million; rate: 37.3 billion calls
+
+| CPU, ns per call | Y | C library | it rounds wrongly | MPFR |
+|---|---|---|---|---|
+| `exp` | 20.5 | 1.1 | 0.08% | 530 |
+| `expf` | 7.8 | 1.1 | 0.06% | 415 |
+| `log` | 22.9 | 1.5 | 0.05% | 741 |
+| `logf` | 11.5 | 1.1 | 0.40% | 661 |
+| `sin` | 14.5 | 6.0 | 0.19% | 686 |
+| `sinf` | 8.4 | 1.2 | 1.70% | 588 |
+| `cos` | 14.0 | 5.9 | 0.12% | 471 |
+| `cosf` | 8.4 | 1.3 | 1.05% | 428 |
+| `pow` | 44.5 | 4.9 | 0.08% | 1,508 |
+| `powf` | 46.5 | 2.2 | 0.06% | 1,317 |
+
+| GPU, ps per call | Y | CUDA | Y takes | CUDA rounds wrongly |
+|---|---|---|---|---|
+| `exp` | 38.4 | 50.5 | 0.76 x | 6.51% |
+| `expf` | 18.8 | 1.2 | 15.32 x | 30.08% |
+| `log` | 56.7 | 100.3 | 0.57 x | 0.17% |
+| `logf` | 41.5 | 2.1 | 19.59 x | 7.07% |
+| `sin` | 47.8 | 62.1 | 0.77 x | 11.41% |
+| `sinf` | 23.5 | 2.7 | 8.60 x | 15.01% |
+| `cos` | 48.1 | 60.7 | 0.79 x | 13.13% |
+| `cosf` | 23.0 | 2.8 | 8.16 x | 17.29% |
+| `pow` | 119.3 | 288.0 | 0.41 x | 15.77% |
+| `powf` | 98.2 | 6.0 | 16.26 x | 5.68% |
+| `sqrt` | 28.8 | 25.4 | 1.13 x | 0.00% |
+| `sqrtf` | 1.8 | 1.4 | 1.33 x | 0.00% |
+| `none` | 3.4 | 1.2 | 2.83 x | - |
+| `nonef` | 1.1 | 0.8 | 1.31 x | - |
+0 problems

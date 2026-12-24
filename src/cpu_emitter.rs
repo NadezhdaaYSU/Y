@@ -9,6 +9,8 @@
 
 
 use crate::ast::*;
+use crate::float_math::{Arg, Meaning};
+use crate::reproducible::Fw;
 use std::fmt::Write;
 
 /// Names the emitted prelude defines, plus the intrinsics with real lowerings.
@@ -62,7 +64,24 @@ pub struct CpuEmitter {
     /// An integer `/`, `%`, `<<` or `>>` was written with a stop in front of
     /// it, so the blob ends with [`Y_STOP`].
     needs_int_stops: bool,
+    /// The functions of Y's math library called so far (`crate::float_math`).
+    float_library: Vec<String>,
+    /// `print_f32` or `print_f64` is called, so the blob ends with
+    /// [`Y_PRINT_FLOAT`].
+    needs_float_print: bool,
+    /// Writing the library: its arrays are lowered, which a program's are not.
+    in_library: bool,
+    /// The element type of each array of the library function being written.
+    library_arrays: std::collections::HashMap<String, &'static str>,
 }
+
+/// The text of a float, with no newline, flushed as `print_int`'s is.
+const Y_PRINT_FLOAT: &str = r#"
+fn y_print_float<T: std::fmt::Display>(v: T) {
+    print!("{v}");
+    let _ = std::io::Write::flush(&mut std::io::stdout());
+}
+"#;
 
 /// How an integer `/`, `%`, `<<` or `>>` stops the program: the line the
 /// LLVM backend prints (`int_rules`), on standard output, then exit status 1.
@@ -271,6 +290,10 @@ impl CpuEmitter {
             struct_fields: std::collections::HashMap::new(),
             local_structs: std::collections::HashMap::new(),
             needs_int_stops: false,
+            float_library: Vec::new(),
+            needs_float_print: false,
+            in_library: false,
+            library_arrays: std::collections::HashMap::new(),
             host_buffer: buffer,
             indent_level: 0,
             emit_errors: Vec::new(),
@@ -362,6 +385,10 @@ impl CpuEmitter {
                 Item::Func(f) => self.emit_func(f),
                 _ => {} // Import, StaticAssert — handled elsewhere
             }
+        }
+        self.emit_float_library();
+        if self.needs_float_print {
+            self.host_buffer.push_str(Y_PRINT_FLOAT);
         }
         if self.needs_y_within {
             self.host_buffer.push_str(Y_WITHIN);
@@ -780,6 +807,16 @@ impl CpuEmitter {
                         span,
                     );
                 }
+                Stmt::Let { name, ty: Some(Type::Array { element, size, .. }), init: Some(Expr::ZeroInit(_)), .. }
+                    if self.in_library =>
+                {
+                    let (Some(t), Expr::IntLit(n, _)) = (scalar_of(element), &**size) else {
+                        unreachable!("the library's arrays hold integers and have literal lengths")
+                    };
+                    self.indent();
+                    writeln!(&mut self.host_buffer, "let mut {name}: [{t}; {n}] = [0; {n}];").unwrap();
+                    self.library_arrays.insert(name.clone(), t);
+                }
                 Stmt::Let { name, ty, init, span, .. } => {
                     let declared = ty.as_ref().and_then(scalar_of);
                     self.indent();
@@ -1145,6 +1182,10 @@ impl CpuEmitter {
                 _ => None,
             },
             Expr::BoolLit(..) => Some("bool"),
+            Expr::Index { base, .. } if self.in_library => match &**base {
+                Expr::Ident(n, _) => self.library_arrays.get(n).copied(),
+                _ => None,
+            },
             Expr::BinaryOp { op, left, right, .. } => match op {
                 BinaryOp::Eq | BinaryOp::NotEq | BinaryOp::Lt | BinaryOp::Gt | BinaryOp::Le | BinaryOp::Ge
                 | BinaryOp::And | BinaryOp::Or => Some("bool"),
@@ -1163,10 +1204,12 @@ impl CpuEmitter {
             },
             Expr::UnaryOp { op: UnaryOp::Neg | UnaryOp::Not, operand, .. } => self.rust_type_of(operand),
             Expr::Cast { ty: Type::Primitive(n, _) | Type::Ident(n, _), .. } => rust_scalar(n),
-            Expr::Call { func, .. } => match &**func {
-                Expr::Ident(name, _) if !self.fn_sigs.contains_key(name) => {
-                    crate::intrinsics::exact_signature(name).and_then(|(_, to)| rust_scalar(to))
-                }
+            Expr::Call { func, args, .. } => match &**func {
+                Expr::Ident(name, _) if !self.fn_sigs.contains_key(name) => match self.float_meaning(name, args) {
+                    Some(Ok(Meaning::Float(t))) => rust_scalar(t.name()),
+                    Some(_) => None,
+                    None => crate::intrinsics::exact_signature(name).and_then(|(_, to)| rust_scalar(to)),
+                },
                 Expr::Ident(name, _) => self.fn_sigs.get(name).and_then(|(_, ret)| *ret),
                 _ => None,
             },
@@ -1197,7 +1240,164 @@ impl CpuEmitter {
         }
     }
 
+    /// What a call of `name` with `args` computes, if it is one of the float
+    /// functions (`crate::float_math`) and not the program's own.
+    fn float_meaning(&self, name: &str, args: &[Expr]) -> Option<Result<Meaning, String>> {
+        if crate::float_math::arity(name).is_none() || self.known_fns.contains(name) {
+            return None;
+        }
+        Some(crate::float_math::meaning(name, &self.float_args(args)))
+    }
+
+    fn float_args(&self, args: &[Expr]) -> Vec<Arg> {
+        args.iter()
+            .map(|a| {
+                crate::float_math::arg_type(a, &|e| match self.rust_type_of(e) {
+                    Some("f32") => Arg::Float(Fw::F32),
+                    Some("f64") => Arg::Float(Fw::F64),
+                    Some(t) => Arg::Other(format!("a value this backend holds as `{t}`")),
+                    None => Arg::Unknown,
+                })
+            })
+            .collect()
+    }
+
+    /// `print_f32(x)` or `print_f64(x)`: Rust's `{}` is the text the other
+    /// backends' library writes.
+    fn emit_float_print(&mut self, name: &str, args: &[Expr], line: usize) -> String {
+        let kinds = self.float_args(args);
+        let why = match kinds.as_slice() {
+            [Arg::Unknown] => {
+                Some(format!("the type of `{name}`'s argument is not known here; bind it to a typed `let` first"))
+            }
+            k => crate::float_math::print_refusal(name, k),
+        };
+        let (Some(t), None) = (crate::float_math::print_type(name), &why) else {
+            self.emit_errors.push(format!("[CPU host backend] line {line}: {}", why.unwrap_or_default()));
+            return "()".into();
+        };
+        let ty = rust_scalar(t.name()).expect("F32 and F64 have Rust types");
+        let text = self.emit_expr(&args[0]);
+        let v = self.convert(&args[0], text, ty);
+        self.needs_float_print = true;
+        format!("y_print_float::<{ty}>({v})")
+    }
+
+    /// `sqrt` is Rust's, `fma` its `mul_add` (each one rounding); the others
+    /// are the integer-only functions of Y's math library, printed as Rust
+    /// after the program's own, on the bits of the arguments.
+    fn emit_float_call(&mut self, name: &str, args: &[Expr], line: usize) -> String {
+        let t = match self.float_meaning(name, args) {
+            Some(Ok(Meaning::Float(t))) => t,
+            Some(Err(why)) => {
+                self.emit_errors.push(format!("[CPU host backend] line {line}: {why}"));
+                return "0.0".into();
+            }
+            _ => {
+                self.emit_errors.push(format!(
+                    "[CPU host backend] line {line}: the type of `{name}`'s argument is not known here; bind it to \
+                     a typed `let` first"
+                ));
+                return "0.0".into();
+            }
+        };
+        let ty = rust_scalar(t.name()).expect("F32 and F64 have Rust types");
+        let vals: Vec<String> = args
+            .iter()
+            .map(|a| {
+                let text = self.emit_expr(a);
+                self.convert(a, text, ty)
+            })
+            .collect();
+        match name {
+            "sqrt" => format!("{ty}::sqrt({})", vals[0]),
+            "fma" => format!("{ty}::mul_add({})", vals.join(", ")),
+            _ => {
+                let f = crate::float_math::symbol(name, t);
+                if !self.float_library.contains(&f) {
+                    self.float_library.push(f.clone());
+                }
+                let words: Vec<String> = vals.iter().map(|v| format!("{ty}::to_bits({v})")).collect();
+                format!("{ty}::from_bits({f}({}))", words.join(", "))
+            }
+        }
+    }
+
+    /// The library functions the blob's calls reach.
+    fn emit_float_library(&mut self) {
+        if self.float_library.is_empty() {
+            return;
+        }
+        let functions = match crate::float_math::closure(&self.float_library) {
+            Ok(f) => f,
+            Err(e) => {
+                self.emit_errors.push(format!("[CPU host backend] {e}"));
+                return;
+            }
+        };
+        if let Some(f) = functions.iter().find(|f| self.known_fns.contains(&f.name)) {
+            self.emit_errors.push(format!(
+                "[CPU host backend] this program defines a function named `{}`, a name of the compiler's own (they \
+                 start with `__y_`); rename it",
+                f.name
+            ));
+            return;
+        }
+        // Inside the library a name is the library's or a built-in's, never
+        // the program's; nothing is printed after it that asks these tables.
+        self.known_fns = PRELUDE_FNS.iter().map(|s| s.to_string()).collect();
+        self.fn_sigs.clear();
+        self.unsafe_fns.clear();
+        for f in &functions {
+            self.known_fns.insert(f.name.clone());
+            self.fn_sigs.insert(
+                f.name.clone(),
+                (f.params.iter().map(|p| scalar_of(&p.ty)).collect(), f.ret_ty.as_ref().and_then(scalar_of)),
+            );
+        }
+        self.in_library = true;
+        for f in functions {
+            self.library_arrays = f
+                .params
+                .iter()
+                .filter_map(|p| match &p.ty {
+                    Type::Reference { inner, .. } => match &**inner {
+                        Type::Array { element, .. } => scalar_of(element).map(|t| (p.name.clone(), t)),
+                        _ => None,
+                    },
+                    _ => None,
+                })
+                .collect();
+            self.emit_func(&FuncDecl { is_safe: true, ..f });
+        }
+        self.in_library = false;
+    }
+
     fn emit_call(&mut self, func: &Expr, args: &[Expr]) -> String {
+        if let Expr::Ident(name, span) = func {
+            if !self.known_fns.contains(name) {
+                if crate::float_math::arity(name).is_some() {
+                    return self.emit_float_call(name, args, span.line);
+                }
+                if crate::float_math::print_type(name).is_some() {
+                    return self.emit_float_print(name, args, span.line);
+                }
+                if self.in_library && name == crate::float_math::UNDECIDED {
+                    return format!("y_stop({:?})", crate::float_math::UNDECIDED_MESSAGE);
+                }
+                if let Some(n) = crate::intrinsics::word_op(name) {
+                    if args.len() == n {
+                        let v: Vec<String> = args.iter().map(|a| self.emit_expr(a)).collect();
+                        // rustc refuses an operand of any type but `u64`.
+                        return if name == "clz_u64" {
+                            format!("(u64::leading_zeros({}) as u64)", v[0])
+                        } else {
+                            format!("(((<u128 as From<u64>>::from({}) * <u128 as From<u64>>::from({})) >> 64) as u64)", v[0], v[1])
+                        };
+                    }
+                }
+            }
+        }
         let fname = self.emit_expr(func);
         // `print_int` takes an `I64` (`c_src/runtime.c`), so each argument
         // is converted to one, as the LLVM backend's call converts it.
@@ -1282,8 +1482,9 @@ impl CpuEmitter {
             self.emit_errors.push(format!(
                 "[CPU host backend] `{}(...)` has no CPU lowering - it would be \
                  emitted verbatim into Rust that does not compile. This backend \
-                 targets host code; GPU intrinsics belong to --emit-ptx.",
-                fname
+                 targets host code; GPU intrinsics belong to --emit-ptx.{}",
+                fname,
+                crate::float_math::old_name_hint(&fname)
             ));
         }
 
@@ -1304,7 +1505,19 @@ impl CpuEmitter {
             Expr::IntLit(val, _) => val.to_string(),
             // `{:?}` rather than `{}` so `1.0` does not print as `1` and get
             // re-typed as an integer by rustc.
-            Expr::FloatLit(val, ..) => format!("{:?}", val),
+            Expr::FloatLit(val, ..) => {
+                // Y reads a literal as its nearest F64 and, for an F32, rounds
+                // that. rustc rounds the text to an `f32` once, which differs
+                // when the F64 is just the middle of two F32 values: there the
+                // F64 is written with all its digits, so both roundings agree.
+                let text = format!("{val:?}");
+                if text.parse::<f32>().is_ok_and(|once| once.to_bits() == (*val as f32).to_bits()) {
+                    return text;
+                }
+                let all = format!("{val:.1074}");
+                let all = all.trim_end_matches('0');
+                format!("{all}{}", if all.ends_with('.') { "0" } else { "" })
+            }
             Expr::BoolLit(val, _) => val.to_string(),
             Expr::StringLit(val, _) => format!("{:?}", val),
             Expr::CharLit(val, _) => format!("{:?}", val),
@@ -1372,6 +1585,12 @@ impl CpuEmitter {
             }
             Expr::Call { func, args, .. } => self.emit_call(func, args),
             Expr::GenericCall { func, args, .. } => self.emit_call(func, args),
+            // Rust checks the index; a negative one is huge as a `usize`.
+            Expr::Index { base, index, .. } if self.in_library => {
+                let base_expr = self.emit_expr(base);
+                let index_expr = self.emit_expr(index);
+                format!("{base_expr}[({index_expr}) as usize]")
+            }
             Expr::Index { base, index, span } => {
                 let base_expr = self.emit_expr(base);
                 let index_expr = self.emit_expr(index);

@@ -1,0 +1,20 @@
+// The float functions as they are called in a program, for the C harnesses.
+fn y_exp(x: F64) -> F64 { return exp(x); }
+fn y_log(x: F64) -> F64 { return log(x); }
+fn y_sin(x: F64) -> F64 { return sin(x); }
+fn y_cos(x: F64) -> F64 { return cos(x); }
+fn y_pow(x: F64, y: F64) -> F64 { return pow(x, y); }
+fn y_expf(x: F32) -> F32 { return exp(x); }
+fn y_logf(x: F32) -> F32 { return log(x); }
+fn y_sinf(x: F32) -> F32 { return sin(x); }
+fn y_cosf(x: F32) -> F32 { return cos(x); }
+fn y_powf(x: F32, y: F32) -> F32 { return pow(x, y); }
+// @reproducible, so that a NaN has one bit pattern.
+@reproducible
+fn y_sqrt(x: F64) -> F64 { return sqrt(x); }
+@reproducible
+fn y_sqrtf(x: F32) -> F32 { return sqrt(x); }
+@reproducible
+fn y_fma(x: F64, y: F64, z: F64) -> F64 { return fma(x, y, z); }
+@reproducible
+fn y_fmaf(x: F32, y: F32, z: F32) -> F32 { return fma(x, y, z); }

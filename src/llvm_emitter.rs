@@ -28,6 +28,7 @@ use std::fmt::Write;
 
 mod fixed;
 use fixed::QFormat;
+mod float_math;
 mod interval;
 use interval::Kind as IvKind;
 
@@ -73,6 +74,11 @@ const PRELUDE_DECLARED: &[&str] = &[
     "llvm.ssub.with.overflow.i64",
     "llvm.ctpop.i32",
     "llvm.ctpop.i64",
+    "llvm.sqrt.f32",
+    "llvm.sqrt.f64",
+    "llvm.fma.f32",
+    "llvm.fma.f64",
+    "llvm.ctlz.i64",
     "llvm.prefetch.p0",
     "load",
     "malloc",
@@ -406,6 +412,10 @@ pub struct LlvmEmitter {
     /// The @reproducible functions emitted as a checking entry and an
     /// unchecked body `NAME.rp` (`emit_function`), by symbol.
     rp_split: std::collections::HashSet<String>,
+    /// The functions of `stdlib/math.ysu` called so far, by name.
+    float_library: Vec<String>,
+    /// While that library's functions are emitted.
+    in_float_library: bool,
     /// Stack of labels to jump to for break statements
     loop_exit_stack: Vec<String>,
     /// Set when a kernel was replaced by the packed AVX-512 GEMM, so the
@@ -1172,6 +1182,8 @@ impl LlvmEmitter {
             needs_reproducible: false,
             reproducible_fns: std::collections::HashSet::new(),
             rp_split: std::collections::HashSet::new(),
+            float_library: Vec::new(),
+            in_float_library: false,
             loop_exit_stack: Vec::new(),
             needs_gemm_module: false,
             needs_exact_gemm_module: None,
@@ -2759,24 +2771,7 @@ impl LlvmEmitter {
         for item in &prog.items {
             match item {
                 Item::Func(f) => {
-                    let ret_ty = f
-                        .ret_ty
-                        .as_ref()
-                        .map(|t| self.emit_type(t))
-                        .unwrap_or_else(|| if self.aot_entry_status && f.name == "main" {
-                            "i32".into()
-                        } else {
-                            "void".into()
-                        });
-                    let param_tys: Vec<String> =
-                        f.params.iter().map(|p| ast_type_to_string(&p.ty)).collect();
-                    self.functions.insert(f.name.clone(), (param_tys, ret_ty));
-                    if let Some(ret) = &f.ret_ty {
-                        self.fn_ast_returns
-                            .insert(f.name.clone(), ast_type_to_string(ret));
-                    }
-                    let llvm = self.definition_param_types(&f.params);
-                    self.fn_llvm_params.insert(f.name.clone(), llvm);
+                    self.register_signature(f);
                     if f.params.iter().any(|p| p.bounds.is_some() || p.vec_facts.is_some()) {
                         self.vf_param_decls.insert(f.name.clone(), f.params.clone());
                     }
@@ -2836,6 +2831,7 @@ impl LlvmEmitter {
                 _ => {}
             }
         }
+        self.emit_float_library();
 
         std::mem::swap(&mut self.output, &mut func_output);
 
@@ -2927,6 +2923,7 @@ impl LlvmEmitter {
                 self.wln(&format!("declare {ty} @{name}({ty})"));
             }
         }
+        self.declare_float_intrinsics();
         self.wln("declare { i64, i1 } @llvm.umul.with.overflow.i64(i64, i64)");
         self.wln("declare { i64, i1 } @llvm.uadd.with.overflow.i64(i64, i64)");
         for ty in ["i8", "i16", "i32", "i64"] {
@@ -3020,8 +3017,9 @@ impl LlvmEmitter {
                         "[LLVM host backend] `{}(...)` has no host lowering - it would be \
                          declared as an external symbol that does not exist, and the link \
                          would fail. This backend targets host code; GPU intrinsics belong \
-                         to --emit-ptx.",
-                        fname
+                         to --emit-ptx.{}",
+                        fname,
+                        crate::float_math::old_name_hint(fname)
                     ));
                 }
                 auto_declared.insert(fname.clone());
@@ -3250,6 +3248,24 @@ impl LlvmEmitter {
     }
 
     // ── Functions ───────────────────────────────────────────
+
+    /// Records `f`'s signature for the calls of it.
+    fn register_signature(&mut self, f: &FuncDecl) {
+        let ret_ty = f.ret_ty.as_ref().map(|t| self.emit_type(t)).unwrap_or_else(|| {
+            if self.aot_entry_status && f.name == "main" {
+                "i32".into()
+            } else {
+                "void".into()
+            }
+        });
+        let param_tys: Vec<String> = f.params.iter().map(|p| ast_type_to_string(&p.ty)).collect();
+        self.functions.insert(f.name.clone(), (param_tys, ret_ty));
+        if let Some(ret) = &f.ret_ty {
+            self.fn_ast_returns.insert(f.name.clone(), ast_type_to_string(ret));
+        }
+        let llvm = self.definition_param_types(&f.params);
+        self.fn_llvm_params.insert(f.name.clone(), llvm);
+    }
 
     /// Local facts belong to one function (including a kernel). Leaving any
     /// of these maps populated makes an unrelated binding with the same name
@@ -4616,7 +4632,8 @@ impl LlvmEmitter {
 
         self.emit_param_fact_checks(f, &func_name, !linkage.is_empty());
         self.emit_error_bound_entry(source);
-        if self.in_reproducible && crate::reproducible::uses_floats(source) && !split {
+        // The math library has no float instruction, so MXCSR is nothing to it.
+        if self.in_reproducible && crate::reproducible::uses_floats(source) && !split && !self.in_float_library {
             // The rounding the backends agree on is to nearest, with
             // subnormal numbers kept: MXCSR is read on entry.
             self.needs_reproducible = true;
@@ -7713,6 +7730,26 @@ representation, and whether that is lossless depends on the expression.",
                         return self.emit_population_count(&func_name, width, args);
                     }
                 }
+                if !self.fn_llvm_params.contains_key(&func_name) {
+                    if func_name == crate::float_math::UNDECIDED {
+                        writeln!(&mut self.output, "  call void @{func_name}()").unwrap();
+                        return "0".into();
+                    }
+                    if let ([text], true) = (args.as_slice(), func_name == crate::float_math::PUTS) {
+                        self.emit_library_puts(text);
+                        return "%_void".to_string();
+                    }
+                    if crate::float_math::print_type(&func_name).is_some() {
+                        self.emit_float_print(&func_name, args, span.line);
+                        return "%_void".to_string();
+                    }
+                    if crate::float_math::arity(&func_name).is_some() {
+                        return self.emit_float_call(&func_name, args, span.line);
+                    }
+                    if crate::intrinsics::word_op(&func_name).is_some() {
+                        return self.emit_word_op(&func_name, args);
+                    }
+                }
 
                 if let Some(value) = self.try_emit_runtime_query(&func_name, args) {
                     return value;
@@ -9551,11 +9588,16 @@ representation, and whether that is lossless depends on the expression.",
                 }
                 "Unknown".into()
             }
-            Expr::Call { func, .. } => {
+            Expr::Call { func, args, .. } => {
                 if let Some(t) = self.vec_call_type(func, true) {
                     return t;
                 }
                 let func_name = self.emit_call_target(func);
+                match self.float_meaning(&func_name, args) {
+                    Some(Ok(crate::float_math::Meaning::Float(t))) => return t.name().into(),
+                    Some(_) => return "Unknown".into(),
+                    None => {}
+                }
                 if let Some(layout) = self.enum_variant_layouts.get(&func_name) {
                     return layout.enum_name.clone();
                 }
@@ -9663,11 +9705,17 @@ representation, and whether that is lossless depends on the expression.",
                     .cloned()
                     .unwrap_or_else(|| "i32".into())
             }
-            Expr::Call { func, .. } => {
+            Expr::Call { func, args, .. } => {
                 if let Some(t) = self.vec_call_type(func, false) {
                     return t;
                 }
                 let func_name = self.emit_call_target(func);
+                // A call this backend refuses types as a `double`: no module
+                // is emitted.
+                if let Some(m) = self.float_meaning(&func_name, args) {
+                    let f32 = m == Ok(crate::float_math::Meaning::Float(crate::reproducible::Fw::F32));
+                    return if f32 { "float" } else { "double" }.into();
+                }
                 // Fix 2: enum constructor calls return the enum struct type
                 if self.fn_llvm_params.contains_key(&func_name) {
                     return self
@@ -9711,7 +9759,7 @@ representation, and whether that is lossless depends on the expression.",
                             .clone()
                             .unwrap_or_else(|| "double".into())
                     }
-                    "println" | "print" | "print_int" | "File_write" => "void".into(),
+                    "println" | "print" | "print_int" | "print_f32" | "print_f64" | "File_write" => "void".into(),
                     "String_new" | "File_read_to_string" => "ptr".into(),
                     _ => {
                         if func_name.starts_with("Vec_get_") {

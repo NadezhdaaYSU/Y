@@ -9,6 +9,9 @@ use crate::llvm_emitter::{LIBC_SYMBOLS, RUNTIME_SYMBOLS};
 
 pub fn is_known_function(name: &str) -> bool {
     scalar_return_type(name).is_some()
+        // Its result has its arguments' type (`crate::float_math`).
+        || crate::float_math::arity(name).is_some()
+        || crate::float_math::print_type(name).is_some()
         || RUNTIME_SYMBOLS.contains(&name)
         || LIBC_SYMBOLS.contains(&name)
         || matches!(
@@ -116,6 +119,19 @@ pub fn population_count(name: &str) -> Option<(&'static str, u32)> {
     })
 }
 
+/// The two built-ins on 64-bit words that hold what no `U64` operator gives,
+/// with how many arguments each takes: `mul_hi_u64(a, b)`, the high 64 bits
+/// of the 128-bit product (`a * b` is the low 64), and `clz_u64(x)`, how
+/// many zeros stand above the highest one bit (64 for 0). Arguments and
+/// result are `U64`; the arguments follow the rule of `population_count`.
+pub fn word_op(name: &str) -> Option<usize> {
+    match name {
+        "mul_hi_u64" => Some(2),
+        "clz_u64" => Some(1),
+        _ => None,
+    }
+}
+
 /// Builtins whose arguments must have exactly these types (the checker's
 /// general rule lets any integer stand for any other), and their result.
 pub fn exact_signature(name: &str) -> Option<(&'static [&'static str], &'static str)> {
@@ -124,7 +140,8 @@ pub fn exact_signature(name: &str) -> Option<(&'static [&'static str], &'static 
     }
     Some(match name {
         "popcount_u32" => (&["U32"], "U32"),
-        "popcount_u64" => (&["U64"], "U64"),
+        "popcount_u64" | "clz_u64" => (&["U64"], "U64"),
+        "mul_hi_u64" => (&["U64", "U64"], "U64"),
         "f64_to_bits" => (&["F64"], "U64"),
         "f64_from_bits" => (&["U64"], "F64"),
         "f32_to_bits" => (&["F32"], "U32"),

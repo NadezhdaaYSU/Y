@@ -1,0 +1,32 @@
+# 2026-12-24 23:12:10 gpu: 2760 MHz, 69.07, 169.14 W, 100 %; sober: none, steam: none; load 24.36
+cos seed 1: 9384960 checked, 0 wrong
+cos seed 2: 8980480 checked, 0 wrong
+cos seed 3: 9356288 checked, 0 wrong
+cos seed 4: 9256960 checked, 0 wrong
+cos seed 5: 9330688 checked, 0 wrong
+cos seed 6: 9153536 checked, 0 wrong
+exp seed 1: 12057600 checked, 0 wrong
+exp seed 2: 11837440 checked, 0 wrong
+exp seed 3: 11582464 checked, 0 wrong
+exp seed 4: 11755520 checked, 0 wrong
+exp seed 5: 11665408 checked, 0 wrong
+exp seed 6: 11941888 checked, 0 wrong
+log seed 1: 3764224 checked, 0 wrong
+log seed 2: 3686400 checked, 0 wrong
+log seed 3: 3695616 checked, 0 wrong
+log seed 4: 3709952 checked, 0 wrong
+log seed 5: 3604480 checked, 0 wrong
+log seed 6: 3885056 checked, 0 wrong
+pow seed 1: 3104768 checked, 0 wrong
+pow seed 2: 3164160 checked, 0 wrong
+pow seed 3: 3079168 checked, 0 wrong
+pow seed 4: 3229696 checked, 0 wrong
+pow seed 5: 3126272 checked, 0 wrong
+pow seed 6: 3074048 checked, 0 wrong
+sin seed 1: 8547328 checked, 0 wrong
+sin seed 2: 8810496 checked, 0 wrong
+sin seed 3: 8174592 checked, 0 wrong
+sin seed 4: 8493056 checked, 0 wrong
+sin seed 5: 8374272 checked, 0 wrong
+sin seed 6: 8357888 checked, 0 wrong
+# 2026-12-24 23:13:05 gpu: 2760 MHz, 69.47, 170.95 W, 100 %; sober: none, steam: none; load 30.50

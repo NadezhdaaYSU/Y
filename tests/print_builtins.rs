@@ -41,7 +41,8 @@ fn source(tag: &str, body: &str) -> PathBuf {
 
 #[test]
 fn wrong_arguments_are_refused() {
-    let string = "takes one string (a literal, a `String` or a `&String`; `print_int` prints an integer)";
+    let string = "takes one string (a literal, a `String` or a `&String`; `print_int` prints an integer, `print_f32` and \
+                  `print_f64` a float)";
     let integer = "takes one integer that a signed 64-bit print shows as it is";
     for (tag, body, name, takes, got) in [
         ("ln_i64", "    let x: I64 = 5;\n    println(x);", "println", string, ", not `I64`."),

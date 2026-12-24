@@ -1,0 +1,12 @@
+# 2026-12-24 23:21:59 gpu: 690 MHz, 57.70, 31.25 W, 8 %; sober: none, steam: none; load 6.45
+exp   Y   20.51 ns  C library   1.10 ns  MPFR    529.8 ns per call; the C library rounds 6356 of 8388608 wrongly
+log   Y   22.85 ns  C library   1.51 ns  MPFR    740.9 ns per call; the C library rounds 4284 of 8388608 wrongly
+sin   Y   14.49 ns  C library   5.99 ns  MPFR    686.1 ns per call; the C library rounds 16078 of 8388608 wrongly
+cos   Y   13.99 ns  C library   5.92 ns  MPFR    470.8 ns per call; the C library rounds 9784 of 8388608 wrongly
+pow   Y   44.45 ns  C library   4.90 ns  MPFR   1507.9 ns per call; the C library rounds 6979 of 8388608 wrongly
+expf  Y    7.77 ns  C library   1.11 ns  MPFR    414.6 ns per call; the C library rounds 5238 of 8388608 wrongly
+logf  Y   11.46 ns  C library   1.10 ns  MPFR    660.6 ns per call; the C library rounds 33374 of 8388608 wrongly
+sinf  Y    8.40 ns  C library   1.21 ns  MPFR    587.9 ns per call; the C library rounds 142610 of 8388608 wrongly
+cosf  Y    8.41 ns  C library   1.29 ns  MPFR    428.1 ns per call; the C library rounds 87806 of 8388608 wrongly
+powf  Y   46.48 ns  C library   2.22 ns  MPFR   1316.8 ns per call; the C library rounds 5390 of 8388608 wrongly
+# 2026-12-24 23:22:03 gpu: 300 MHz, 55.64, 10.97 W, 36 %; sober: none, steam: none; load 6.01

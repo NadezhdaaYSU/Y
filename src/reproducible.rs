@@ -19,8 +19,11 @@
 //! - `Bool`, `&&`, `||`, `!`, `if`, `while`, `for`, `break`, `return`,
 //!   `@safe` blocks, typed and untyped `let`s, assignment;
 //! - calls of other `@reproducible` functions (never itself, directly or
-//!   through others), `print_int`, `println` of a string, and the four
-//!   bit-reinterpretation built-ins;
+//!   through others), `print_int`, `print_f32`, `print_f64`, `println` of a
+//!   string, the four bit-reinterpretation built-ins, the population counts,
+//!   `mul_hi_u64`, `clz_u64`, and the float functions whose every result is
+//!   the exact one rounded once (`crate::float_math`): `sqrt`, `fma`, `exp`,
+//!   `log`, `sin`, `cos` and `pow`;
 //! - in a kernel: `global_thread_id()`, buffers (`GlobalMemory<T>`
 //!   parameters, each with `@min_len(n)`), `@ZeroDrift` accumulators and
 //!   `drift_add_to`.
@@ -270,7 +273,7 @@ fn calls_in_expr(e: &Expr, f: &mut impl FnMut(&str, &Span)) {
     }
 }
 
-fn calls_in_block(b: &Block, f: &mut impl FnMut(&str, &Span)) {
+pub(crate) fn calls_in_block(b: &Block, f: &mut impl FnMut(&str, &Span)) {
     for s in &b.stmts {
         match s {
             Stmt::Let { init: Some(e), .. } | Stmt::Expr(e) | Stmt::Return(Some(e), _) => calls_in_expr(e, f),
@@ -354,9 +357,10 @@ fn refusal_reason(name: &str) -> &'static str {
         | "barrier_sync" | "membar" | "shared_alloc_u32" | "shared_load_v4" => {
             "it exchanges values between threads, so a result depends on the launch shape"
         }
-        "exp" | "log" | "sin" | "cos" | "tan" | "tanh" | "pow" | "exp2" | "log2" | "sqrt" | "rsqrt" | "erf" => {
-            "each backend computes it with its own library or approximate instruction"
+        "tan" | "tanh" | "exp2" | "log2" | "rsqrt" | "erf" => {
+            "Y has no version of it that gives the same bits everywhere; it has sqrt, fma, exp, log, sin, cos and pow"
         }
+        "sqrtf" | "math_sqrt" => "write `sqrt`, which takes an F32 or an F64 and gives the same bits everywhere",
         "min" | "max" | "abs" => "write it with `if`, so every backend compares the same way",
         "print" | "printf" | "read_file" | "write_file" | "read" | "exit" => {
             "it reads or writes outside the program, which the run record does not capture"
@@ -1094,6 +1098,45 @@ impl<'a> Ctx<'a> {
         }
     }
 
+    /// The argument `a`, whose value is `v`, of a float function; `None` for
+    /// one already refused.
+    fn float_arg(a: &Expr, v: V) -> Option<crate::float_math::Arg> {
+        use crate::float_math::{literal_arg, Arg};
+        Some(match (literal_arg(a), v) {
+            (Some(l), _) => l,
+            (None, V::Bad) => return None,
+            (None, V::T(Ty::Float(t))) => Arg::Float(t),
+            (None, V::T(t)) => Arg::Other(format!("`{}`", t.name())),
+            (None, _) => Arg::Other("something that is not a number".into()),
+        })
+    }
+
+    /// `sqrt`, `fma`, `exp`, `log`, `sin`, `cos` and `pow`
+    /// (`crate::float_math`): correctly rounded on every backend, so the
+    /// same bits. Intervals are not `@reproducible` types.
+    fn check_float_call(&mut self, name: &str, args: &[Expr], line: usize) -> V {
+        use crate::float_math::{meaning, Meaning};
+        let mut kinds = Vec::new();
+        for a in args {
+            let v = self.check_expr(a);
+            match Self::float_arg(a, v) {
+                Some(k) => kinds.push(k),
+                None => return V::Bad,
+            }
+        }
+        match meaning(name, &kinds) {
+            Ok(Meaning::Float(t)) => V::T(Ty::Float(t)),
+            Ok(_) => {
+                self.err(line, format!("`{name}` of a literal; give it a typed `let` first"));
+                V::Bad
+            }
+            Err(why) => {
+                self.err(line, why.replace(", an F64 or an Interval, got", " or an F64, got"));
+                V::Bad
+            }
+        }
+    }
+
     /// A call; `statement` when its value is not used.
     fn check_call(&mut self, e: &Expr, statement: bool) -> V {
         let Expr::Call { func, args, span } = e else { unreachable!() };
@@ -1138,7 +1181,7 @@ impl<'a> Ctx<'a> {
             };
         }
         match name.as_str() {
-            "print_int" | "println" => {
+            "print_int" | "println" | "print_f32" | "print_f64" => {
                 if self.kernel || !self.may_print {
                     self.err(line, format!(
                         "`{name}` in code a kernel runs: GPU threads print in an order that changes from run to run"
@@ -1149,12 +1192,17 @@ impl<'a> Ctx<'a> {
                     return V::Bad;
                 }
                 let v = self.check_expr(&args[0]);
-                if name == "println" {
+                if crate::float_math::print_type(name).is_some() {
+                    let arg = Self::float_arg(&args[0], v);
+                    if let Some(why) = arg.and_then(|a| crate::float_math::print_refusal(name, &[a])) {
+                        self.err(line, why);
+                    }
+                } else if name == "println" {
                     if v != V::Str {
                         self.err(line, "`println` takes a string literal".into());
                     }
                 } else if !matches!(v, V::T(Ty::Int(_)) | V::IntLit(_) | V::Bad) {
-                    self.err(line, "`print_int` takes an integer (print a float's bits with f64_to_bits)".into());
+                    self.err(line, "`print_int` takes an integer (`print_f32` and `print_f64` print a float)".into());
                 }
                 V::Void
             }
@@ -1189,6 +1237,36 @@ impl<'a> Ctx<'a> {
                 self.fits(v, t, line, &format!("the argument of `{name}`"));
                 V::T(t)
             }
+            // The checker lets only the math library call these two.
+            crate::float_math::UNDECIDED => {
+                if !statement || !arity(self, 0) {
+                    return V::Bad;
+                }
+                V::Void
+            }
+            crate::float_math::PUTS => {
+                if !statement || !arity(self, 1) {
+                    return V::Bad;
+                }
+                self.check_array_arg(&args[0], IntTy::U64, crate::float_math::TEXT_WORDS, false, "text", name, line);
+                V::Void
+            }
+            "mul_hi_u64" | "clz_u64" => {
+                if !arity(self, crate::intrinsics::word_op(name).unwrap_or(0)) {
+                    return V::Bad;
+                }
+                let t = Ty::Int(IntTy::U64);
+                for a in args {
+                    let v = self.check_expr(a);
+                    if matches!(v, V::IntLit(_)) {
+                        self.err(line, format!("`{name}` of a literal; give it a typed `let` first"));
+                        return V::Bad;
+                    }
+                    self.fits(v, t, line, &format!("an argument of `{name}`"));
+                }
+                V::T(t)
+            }
+            _ if crate::float_math::arity(name).is_some() => self.check_float_call(name, args, line),
             "global_thread_id" => {
                 if !self.kernel {
                     self.err(line, "global_thread_id() outside a kernel".into());
@@ -1580,7 +1658,9 @@ pub fn check_llvm(name: &str, text: &str, module_fns: &HashSet<String>) -> Resul
     // (`popcount_u32` / `popcount_u64`); `llvm.memset` sets a local array to
     // zero (`let a: [U64; 64] = {};`).
     const CALLS: &[&str] = &["printf", "exit", "fflush", "llvm.x86.sse.stmxcsr", "print_int", "println", "ystr_new",
-                             "llvm.ctpop.i32", "llvm.ctpop.i64", "llvm.memset.p0.i64"];
+                             "llvm.ctpop.i32", "llvm.ctpop.i64", "llvm.memset.p0.i64",
+                             // `clz_u64`, and `sqrt`, which IEEE 754 rounds correctly.
+                             "llvm.ctlz.i64", "llvm.sqrt.f32", "llvm.sqrt.f64"];
     let bad = |line: &str, why: &str| {
         Err(format!(
             "[LLVM backend] the code emitted for @reproducible function `{name}` holds `{}`: {why}. \
@@ -1623,7 +1703,12 @@ pub fn check_llvm(name: &str, text: &str, module_fns: &HashSet<String>) -> Resul
                 return bad(line, "a call through a pointer");
             };
             let callee: String = rhs[at + 2..].chars().take_while(|c| *c != '(').collect();
-            let ok = callee.starts_with("__y_")
+            // `fma` rounds correctly too, where the program wrote it;
+            // `llvm.fmuladd`, which may round twice, is refused.
+            let asked_fma = matches!(callee.as_str(), "llvm.fma.f32" | "llvm.fma.f64")
+                && raw.trim_end().ends_with(crate::float_math::FMA_MARK);
+            let ok = asked_fma
+                || callee.starts_with("__y_")
                 || callee.starts_with("llvm.dbg.")
                 || callee.starts_with("llvm.lifetime.")
                 || CALLS.contains(&callee.as_str())
@@ -1662,12 +1747,14 @@ pub fn calls_any(k: &KernelDecl, fns: &HashMap<String, FuncDecl>) -> bool {
 /// function inlined into a kernel, read back: each instruction is one whose
 /// result the PTX ISA defines exactly on every GPU. Integer, memory and
 /// control instructions; float `add`, `sub`, `mul` and `div` only with
-/// `.rn` (one rounding to nearest, which `ptxas` does not fuse); `neg`,
-/// comparisons, `selp`, `mov` and conversions rounding to nearest or toward
+/// `.rn` (one rounding to nearest, which `ptxas` does not fuse), and
+/// `sqrt.rn`; `fma.rn` where the program called `fma` (it carries a mark);
+/// `neg`, comparisons, `selp`, `mov` and conversions rounding to nearest or toward
 /// zero. A thread's own local memory (its arrays) is accepted: a load gives
-/// what that thread stored last. Refused: `.approx`, `.ftz`, `.sat`, `fma`
-/// and float `mad`, the special functions, float atomics, shared memory, calls of
-/// anything but Y's stops, `trap` (a stop with no message), and special
+/// what that thread stored last. Refused: `.approx`, `.ftz`, `.sat`, an `fma`
+/// the program did not write, float `mad`, the special functions, float
+/// atomics, shared memory, calls of anything but Y's stops and its math
+/// library (read back too), `trap` (a stop with no message), and special
 /// registers that change from run to run (`%clock`, `%globaltimer`,
 /// `%smid`, `%laneid` and the like). The
 /// exact grid sum of `drift_add_to` needs 64-bit integer atomics, `shfl`,
@@ -1701,6 +1788,7 @@ pub fn check_ptx(what: &str, text: &str) -> Result<(), String> {
             Some(rest) => rest.split_once(' ').map_or("", |(_, i)| i).trim(),
             None => line,
         };
+        let asked_fma = ins.ends_with(crate::float_math::FMA_MARK);
         let ins = ins.split("//").next().unwrap_or(ins).trim().trim_end_matches(';');
         let (op, operands) = ins.split_once(char::is_whitespace).unwrap_or((ins, ""));
         if let Some(s) = SPECIAL.iter().find(|s| operands.contains(*s)) {
@@ -1712,7 +1800,8 @@ pub fn check_ptx(what: &str, text: &str) -> Result<(), String> {
             return bad(line, &format!("`.{q}`, which changes the result from what IEEE rounding gives"));
         }
         let ok = match parts[0] {
-            "add" | "sub" | "mul" | "div" if float => parts.len() == 3 && parts[1] == "rn",
+            "add" | "sub" | "mul" | "div" | "sqrt" if float => parts.len() == 3 && parts[1] == "rn",
+            "fma" => asked_fma && parts.len() == 3 && parts[1] == "rn",
             "add" | "sub" | "mul" | "div" | "addc" | "rem" | "mad" | "min" | "max" | "abs" | "clz" | "popc" | "bfe"
             | "bfi" | "brev" => !float,
             // No `trap`: every check of a `@reproducible` kernel is a Y stop
@@ -1731,10 +1820,18 @@ pub fn check_ptx(what: &str, text: &str) -> Result<(), String> {
             "membar" => op == "membar.gl",
             "bar" => op == "bar.sync",
             "shfl" => op == "shfl.sync.bfly.b32",
-            "call" => {
-                let callee = operands.trim_start();
-                !callee.starts_with('(') && callee.split(',').next().is_some_and(|c| c.trim().starts_with("__y_stop"))
-            }
+            // A stop, or a function of Y's math library, whose own body is
+            // read back too. Its print functions print, and nothing else of
+            // `@reproducible` code in a kernel does.
+            "call" => match operands.trim_start().split_once("),") {
+                Some((ret, rest)) if ret.starts_with('(') => rest.split(',').next().is_some_and(|c| {
+                    crate::ptx_emitter::float_math::is_module_function(c.trim()) && !c.trim().starts_with("__y_print_")
+                }),
+                _ => operands.split(',').next().is_some_and(|c| {
+                    c.trim().starts_with("__y_stop")
+                        || (c.trim() == "__y_print_text" && what.starts_with("function `__y_print_f"))
+                }),
+            },
             _ => false,
         };
         if !ok {

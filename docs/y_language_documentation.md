@@ -852,7 +852,9 @@ fn main() -> I64 {
 * **`exit(code: i32)`**: Aborts execution.
 * **`println(s: ptr)`**: Prints a string to stdout with a trailing newline.
 * **`print_int(val: i64)`**: Prints an integer.
-* `print`, `println` and `print_int` flush stdout after each call.
+* **`print_f64(x: F64)`** and **`print_f32(x: F32)`**: Print a float (§8.6).
+* `print`, `println`, `print_int`, `print_f64` and `print_f32` flush stdout
+  after each call.
 * In a PTX kernel `print_int(x)` (an integer, printed as an `I64`) and
   `println("text")` (a literal) print through the driver's `vprintf`, once
   for each thread that runs them, since 2026-12-15; the text is printed as
@@ -864,6 +866,132 @@ fn main() -> I64 {
   strings the runtime makes (`let s: String = "x";` in a loop) are still
   never freed; past 917,504 of them the program stops with `Y: out of
   memory: more than 917504 strings made`, where it used to hang.
+
+### 8.5 Float Functions
+
+`sqrt`, `fma`, `exp`, `log`, `sin`, `cos` and `pow` take `F32` or `F64`
+values (since 2026-12-25). Every result is **correctly rounded**: it is the
+exact real result rounded once, to nearest, ties to even. The error is
+therefore at most half a unit in the last place (0.5 ulp), and since only one
+number is the right answer, every backend, CPU and GPU gives the same bits.
+
+| Call | Result |
+| :--- | :--- |
+| `sqrt(x)` | the square root |
+| `fma(a, b, c)` | `a * b + c`, rounded once |
+| `exp(x)` | e to the power `x` |
+| `log(x)` | the natural logarithm |
+| `sin(x)`, `cos(x)` | `x` in radians, however large |
+| `pow(x, y)` | `x` to the power `y` |
+
+```ysu
+let x: F64 = 2.0;
+let r: F64 = sqrt(x);           // 1.4142135623730951
+let h: F64 = pow(x, 0.5) - r;   // 0
+let t: F32 = 0.5;
+let s: F32 = sin(t);            // an F32, rounded once to F32
+```
+
+**Arguments.** They have one type, and the result has it too. A literal
+beside a typed argument takes that type (`pow(x, 0.5)`), and so does one
+beside arithmetic (`sqrt(1.0 + x * x)`, and `exp(-0.5 * A[i])` of a kernel's
+buffer, whose element type decides). Refused by name: an
+`F64` and an `F32` in one call (convert one with `as`), an integer literal
+(`pow(x, 2)`: write `2.0`), an integer, `F16`, `BF16` or `E4M3` value (use
+`as`), and arithmetic on literals alone (`pow(x, 1.0 / 3.0)`: bind it to a
+typed `let`). With an `Interval` argument the call is the interval function
+of §20.8. So is `exp(2.0)`, whose only argument is a bare literal, as it
+always was; for a number, write `let two: F64 = 2.0;` and `exp(two)`. A
+program that defines a function with one of these names calls its own (in a
+kernel it must be `@reproducible`, like every function a kernel calls).
+The older `math_sqrt`, for an `F32`, runs in the JIT only, and `sqrtf`
+nowhere; the other backends refuse them with a hint to write `sqrt`.
+
+**Special values** follow C's Annex F. Subnormal numbers are kept, as
+arguments and as results. A NaN argument gives NaN, except where `pow` below
+says 1.
+
+| Function | Value |
+| :--- | :--- |
+| `sqrt` | of `-0.0` is `-0.0`; of a number below 0 is NaN |
+| `exp` | of `-inf` is 0; above 709.78 (`F64`) or 88.72 (`F32`) it is `inf` |
+| `log` | of 0 or `-0.0` is `-inf`; of a number below 0 is NaN |
+| `sin`, `cos` | of an infinity is NaN; `sin(-0.0)` is `-0.0` |
+| `pow` | `pow(x, 0.0)` and `pow(1.0, y)` are 1, even for a NaN; a number below 0 to a power that is not whole is NaN; `pow(-1.0, inf)` is 1 |
+
+**How each backend computes them, and the error bound.**
+
+| | LLVM, `--jit` | PTX | `--emit-cpu` | Error |
+| :--- | :--- | :--- | :--- | :--- |
+| `sqrt` | `llvm.sqrt` (`sqrtsd`, `sqrtss`) | `sqrt.rn` | Rust's `sqrt` | 0.5 ulp |
+| `fma` | `llvm.fma`: `vfmadd`, or the C library's `fma` on a CPU without it | `fma.rn` | Rust's `mul_add` | 0.5 ulp |
+| `exp`, `log`, `sin`, `cos`, `pow` | Y functions that use integers only | the same functions | the same functions | 0.5 ulp |
+
+The Y functions are in `src/stdlib/math.ysu`, and the compiler adds those a
+program calls. Integer arithmetic is the same on every backend, so nothing in
+them depends on a rounding mode, a flush-to-zero flag or a C library. They
+always give the same NaN (`0x7FF8000000000000`, `0x7FC00000`); the bits of a
+NaN from `sqrt` or `fma` are the machine's, as they are for `+`, outside
+`@reproducible` code. `--emit-native` and `--target=r1cs` refuse all seven by
+name, and the invariant prover does not model them.
+
+Each of the five first computes the value with an error below a known bound
+(for `F64` about 2^-71 of it, more for `sin` and `cos` near a multiple of pi).
+If the value lies farther than that from the middle of two floats, rounding it
+is right. If not (about 1 call in 300,000 on random `F64` arguments), it is
+computed again with 320 bits after the point. If that did not decide either,
+the program would stop with `Y: exp, log, sin, cos or pow could not decide how
+to round a result; please report the program`, and not guess; no argument is
+known that does this. `pow`, whose result can lie exactly in the middle of two
+floats, looks for those cases first.
+
+What this rests on: `tools/float_math/constants.py` derives the bounds from
+the constants with exact fractions, but no proof assistant has checked them,
+nor the code against them. The results were compared with reference values:
+`sqrt`, `exp`, `log`, `sin` and `cos` of every one of the 2^32 `F32` values,
+and 7.1 billion made-up calls of the others, with no difference (the
+reference is MPFR 4.2.2, or for `F32` the C library's `F64` function where
+that leaves no doubt how to round; record
+`docs/verification/float_math_2026-12-24/`). `tests/float_math.rs` runs 8,429
+reference results from mpmath through every backend, the hardest known
+arguments among them.
+
+**Speed.** On one core of a Ryzen 9 9950X a call takes 8 to 47 ns, 2.4 to 21
+times as long as glibc's, whose results are not always the nearest float; on an
+RTX 4070 Ti SUPER the `F32` functions take 8 to 20 times as long as CUDA's (0.02
+to 0.1 ns a call over the whole GPU), and the `F64` ones 0.41 to 0.79 times as
+long, because that GPU has few `F64` units and these functions use integers.
+`sqrt` and `fma` are single instructions. The record has every number.
+
+### 8.6 Printing Floats
+
+`print_f64(x)` and `print_f32(x)` (since 2026-12-25) print the shortest
+decimal digits that read back as the same number, the text Rust's `{}`
+prints. It is the same text on every backend, with no newline after it.
+
+| Value | Text |
+| :--- | :--- |
+| 0.1, as an `F32` or an `F64` | `0.1` |
+| `0.1 + 0.2` in `F64` | `0.30000000000000004` |
+| 1.0 and -0.0 | `1` and `-0` |
+| 2^-1074, the least `F64` above 0 | `0.` , 323 zeros and `5` |
+| the infinities, any NaN | `inf`, `-inf`, `NaN` |
+
+There is no exponent form: 10^300 prints as 301 digits. The argument must
+have the type in the name, since the digits depend on it (the `F32` nearest
+0.1 is `0.10000000149011612` as an `F64`): `print_f64` of an `F32` is refused
+with a hint to use `print_f32`, and an integer, a narrower float and an
+`Interval` are refused by name too. A float literal is taken as the type the
+call prints.
+
+In a PTX kernel each call is one `vprintf`, once for each thread that runs it,
+so the texts of two threads never mix, but their order changes from run to
+run. The driver holds 1 MiB of a launch's printing; when a launch prints
+more, the oldest text is lost. `@reproducible` code may print floats on the
+host and not in code a kernel runs (§20.12). `--emit-native` and
+`--target=r1cs` refuse both calls by name. `tests/print_floats.rs` compares
+3,000 `F64` and 3,000 `F32` values (on the GPU 1,200 of each) with Rust's own
+text.
 
 ---
 
@@ -4811,6 +4939,21 @@ bits, alternating bits and pseudo-random words), with the count also used at
 a GPU, `--emit-llvm` at -O0 and -O2, `--jit` and `--emit-cpu`'s Rust, against
 Rust.
 
+#### High product and leading zeros
+
+Two more built-ins on 64-bit words (since 2026-12-25), which the float
+functions of §8.5 are written with:
+
+| Call | Result, a `U64` |
+| :--- | :--- |
+| `mul_hi_u64(a, b)` | the high 64 bits of the 128-bit product `a * b` |
+| `clz_u64(x)` | how many zero bits stand above the highest one bit; 64 for 0 |
+
+The arguments must be exactly `U64`; other types and bare literals are
+refused by name. PTX has `mul.hi.u64` and `clz.b64` for them, the LLVM backend
+one `mul` and `llvm.ctlz`. `@reproducible` code may use both;
+`--emit-native` refuses them by name.
+
 ### 20.5 GPU Type Usage Rules
 
 | Context | Allowed Types |
@@ -4849,9 +4992,10 @@ host backends (LLVM, the CPU JIT, `--emit-cpu`'s Rust):
 | `a * b + c` in one expression (F32, F64) | one `fma.rn`: rounded once | multiply, then add: rounded twice |
 
 Everything else in F32/F64 arithmetic - `+`, `-`, `*`, F64 `/` (`div.rn.f64`
-on PTX), comparisons and `as` (§20.4) - is the same IEEE operation on every
-backend. Code that must give the same bits on a CPU and a GPU binds every
-product with `let` before adding it, and divides in F64 (a correctly rounded
+on PTX), comparisons, `as` (§20.4) and the float functions of §8.5 - is the
+same operation, rounded once, on every backend. Code that must give the same
+bits on a CPU and a GPU binds every product with `let` before adding it (or
+writes `fma(a, b, c)`, which every backend rounds once), and divides in F64 (a correctly rounded
 F64 quotient of two F32 values, rounded back to F32 with `as`, is the
 correctly rounded F32 quotient: 53 >= 2 x 24 + 2). `tests/exact_decode_attention.ysu`
 is written that way and matches PyTorch's CPU arithmetic bit for bit.
@@ -5156,15 +5300,18 @@ not take it (`print_int(x)`, `f64_to_bits(x)`). `sin`, `cos`, `tan`, `log`
 and `exp` are Y's own (below). The other C library functions (`atan`, `exp2`,
 `log10`, `sinh`, `erf`, ...) are refused on an interval by name: the C library
 does not round them correctly, so no end of their result could be rounded
-outward exactly. `sin(v)` of an `F64` is refused with a hint to write
-`sin(interval(v, v))`.
+outward exactly. `sin(v)` of an `F64` is the float function of §8.5, whose
+result is the nearest `F64` and not an enclosure (until 2026-12-25 it was
+refused). `tan` exists only on intervals: `tan(v)` of an `F64` is refused with
+a hint to write `tan(interval(v, v))`.
 
 **Functions: `sin`, `cos`, `tan`, `log`, `exp` and `pi()`.** Each takes an
 `Interval` and gives an `Interval` that holds the function's value at every
 real in the operand; `pi()` is `[the F64 below pi, the F64 above pi]`. `log`
-is the natural logarithm. The result is not the tightest interval (that would
-need correctly rounded functions), but close to it: the most any result was
-wider than the tightest, on one side, is in "How it is checked" below.
+is the natural logarithm. The result is not the tightest interval, but close
+to it: the most any result was wider than the tightest, on one side, is in
+"How it is checked" below. (The interval functions do not use the correctly
+rounded ones of §8.5.)
 
 | Function | Operand | Result |
 |---|---|---|
@@ -5787,16 +5934,20 @@ the C API's `y_interpret_kernel` refuse it, naming the function or kernel.
   Each index is checked when the program runs, and one outside the array
   stops it (since 2026-12-24; arrays were refused until then);
 - calls of other `@reproducible` functions (not of itself, directly or
-  through others), `print_int`, `println` of a string, `f32_to_bits`,
-  `f64_to_bits`, `f32_from_bits`, `f64_from_bits`, `popcount_u32` and
-  `popcount_u64`;
+  through others), `print_int`, `print_f64`, `print_f32`, `println` of a
+  string, `f32_to_bits`, `f64_to_bits`, `f32_from_bits`, `f64_from_bits`,
+  `popcount_u32`, `popcount_u64`, `mul_hi_u64` and `clz_u64`;
+- the float functions of §8.5, `sqrt`, `fma`, `exp`, `log`, `sin`, `cos` and
+  `pow`, on `F32` and `F64` (since 2026-12-25): each result is the exact one
+  rounded once, so there is only one it can be;
 - in a kernel: `global_thread_id()`, buffers (`GlobalMemory<T>` parameters,
   each with `@min_len`), and one exact grid sum (`@ZeroDrift` and
   `drift_add_to`, below).
 
-Refused, each with its reason: the math library (`sqrt`, `exp`, `sin`, ...:
-each backend computes it with its own library or an approximate
-instruction), `min`, `max` and `abs` (write them with `if`, so every backend
+Refused, each with its reason: the rest of the math library (`tan`, `tanh`,
+`exp2`, `log2`, `erf`, ...: Y has no version of them that gives the same bits
+everywhere; `math_sqrt` and `sqrtf`: write `sqrt`), `min`, `max` and `abs`
+(write them with `if`, so every backend
 compares alike), atomics and the other `drift_` calls (the threads' order
 changes from run to run), shuffles, barriers and shared memory (a result
 would depend on the launch shape), the block and grid built-ins
@@ -5886,11 +6037,12 @@ was not zero when the kernel started``). In other kernels these stay a
 **The emitted code is read back.** After it emits a `@reproducible`
 function or kernel, the compiler reads the LLVM function or the PTX back
 and refuses the program if it holds an instruction whose result could
-differ between machines: a fast-math flag, `fma`, `frem`, a call of
-anything but Y's own helpers, inline assembly, an atomic (LLVM); `.approx`,
-`.ftz`, `.sat`, `.full`, `fma`, float `mad`, `sqrt` and the other special
-functions, float atomics, shared or local memory, a `trap`, a call of
-anything but Y's stops, or a special register that changes from run to run
+differ between machines: a fast-math flag, an `fma` the program did not
+write, `fmuladd`, `frem`, a call of anything but Y's own helpers, inline
+assembly, an atomic (LLVM); `.approx`, `.ftz`, `.sat`, `.full`, an `fma` the
+program did not write, float `mad`, `sin`, `cos`, `lg2`, `ex2` and `rcp`,
+float atomics, shared memory, a `trap`, a call of anything but Y's stops and
+the functions of §8.5, or a special register that changes from run to run
 (`%clock`, `%globaltimer`, `%smid`, `%laneid`, ...) (PTX). Such a refusal
 says it is a fault of the compiler, not of the program.
 

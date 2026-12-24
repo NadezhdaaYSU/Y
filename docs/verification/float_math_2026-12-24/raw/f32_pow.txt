@@ -1,0 +1,32 @@
+# 2026-12-24 23:14:00 gpu: 2760 MHz, 69.44, 169.14 W, 100 %; sober: none, steam: none; load 33.41
+powf seed 1: 204988416 checked, 21487358 by MPFR, 0 wrong
+powf seed 2: 203055104 checked, 21285212 by MPFR, 0 wrong
+powf seed 3: 201252864 checked, 21094971 by MPFR, 0 wrong
+powf seed 4: 198139904 checked, 20768985 by MPFR, 0 wrong
+powf seed 5: 206913536 checked, 21682716 by MPFR, 0 wrong
+powf seed 6: 202559488 checked, 21231445 by MPFR, 0 wrong
+powf seed 7: 204140544 checked, 21398926 by MPFR, 0 wrong
+powf seed 8: 199487488 checked, 20906489 by MPFR, 0 wrong
+powf seed 9: 199016448 checked, 20859333 by MPFR, 0 wrong
+powf seed 10: 202477568 checked, 21221794 by MPFR, 0 wrong
+powf seed 11: 206061568 checked, 21593146 by MPFR, 0 wrong
+powf seed 12: 200130560 checked, 20982693 by MPFR, 0 wrong
+powf seed 13: 207024128 checked, 21699025 by MPFR, 0 wrong
+powf seed 14: 199348224 checked, 20897859 by MPFR, 0 wrong
+powf seed 15: 203780096 checked, 21362058 by MPFR, 0 wrong
+powf seed 16: 209035264 checked, 21912545 by MPFR, 0 wrong
+powf seed 17: 200339456 checked, 20999678 by MPFR, 0 wrong
+powf seed 18: 205045760 checked, 21488385 by MPFR, 0 wrong
+powf seed 19: 201846784 checked, 21156550 by MPFR, 0 wrong
+powf seed 20: 204697600 checked, 21457936 by MPFR, 0 wrong
+powf seed 21: 197619712 checked, 20715698 by MPFR, 0 wrong
+powf seed 22: 203501568 checked, 21324361 by MPFR, 0 wrong
+powf seed 23: 197947392 checked, 20752561 by MPFR, 0 wrong
+powf seed 24: 206491648 checked, 21642712 by MPFR, 0 wrong
+powf seed 25: 198533120 checked, 20820278 by MPFR, 0 wrong
+powf seed 26: 205479936 checked, 21538534 by MPFR, 0 wrong
+powf seed 27: 195846144 checked, 20525568 by MPFR, 0 wrong
+powf seed 28: 198012928 checked, 20755636 by MPFR, 0 wrong
+powf seed 29: 208117760 checked, 21818965 by MPFR, 0 wrong
+powf seed 30: 199614464 checked, 20914064 by MPFR, 0 wrong
+# 2026-12-24 23:14:55 gpu: 2760 MHz, 69.47, 165.21 W, 100 %; sober: none, steam: none; load 35.68

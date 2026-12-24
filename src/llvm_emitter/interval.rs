@@ -43,6 +43,7 @@
 //! (which `mid`'s plain operations assume) is set.
 use super::LlvmEmitter;
 use crate::ast::{BinaryOp, Expr, UnaryOp};
+use crate::float_math::Meaning;
 use crate::interval::ops::{self, Builder, Cmp, Iv, Op, Rel};
 use crate::interval::{builtin_signature, literal_bounds, INTERVAL, TRIBOOL};
 use crate::interval::elementary;
@@ -476,10 +477,11 @@ impl LlvmEmitter {
         self.fn_llvm_params.contains_key(name)
     }
 
-    /// The interval built-in a call names, if it is one here.
-    fn iv_builtin<'a>(&self, func: &'a Expr) -> Option<(String, &'static str)> {
+    /// The interval built-in a call names, if it is one here (`sqrt` of a
+    /// number is the float function, `crate::float_math`).
+    fn iv_builtin(&self, func: &Expr, args: &[Expr]) -> Option<(String, &'static str)> {
         let name = self.emit_call_target(func);
-        if self.iv_user_fn(&name) {
+        if self.iv_user_fn(&name) || self.float_meaning(&name, args).is_some_and(|m| m != Ok(Meaning::Interval)) {
             return None;
         }
         builtin_signature(&name).map(|(_, r)| (name, r))
@@ -489,12 +491,12 @@ impl LlvmEmitter {
     pub(super) fn iv_kind(&self, expr: &Expr) -> Option<Kind> {
         match expr {
             Expr::Ident(name, _) => self.locals_ast_type.get(name).and_then(|n| Kind::of_name(n)),
-            Expr::Call { func, .. } => {
+            Expr::Call { func, args, .. } => {
                 let name = self.emit_call_target(func);
                 if self.iv_user_fn(&name) {
                     return self.fn_ast_returns.get(&name).and_then(|n| Kind::of_name(n));
                 }
-                builtin_signature(&name).and_then(|(_, r)| Kind::of_name(r))
+                self.iv_builtin(func, args).and_then(|(_, r)| Kind::of_name(r))
             }
             Expr::BinaryOp { left, op, right, .. } => {
                 let has = self.iv_kind(left) == Some(Kind::Interval) || self.iv_kind(right) == Some(Kind::Interval);
@@ -517,8 +519,8 @@ impl LlvmEmitter {
         if let Some(k) = self.iv_kind(expr) {
             return Some(k.llvm().into());
         }
-        if let Expr::Call { func, .. } = expr {
-            return match self.iv_builtin(func)?.1 {
+        if let Expr::Call { func, args, .. } = expr {
+            return match self.iv_builtin(func, args)?.1 {
                 "F64" => Some("double".into()),
                 "bool" => Some("i1".into()),
                 _ => None,
@@ -532,8 +534,8 @@ impl LlvmEmitter {
         if let Some(k) = self.iv_kind(expr) {
             return Some(if k == Kind::Interval { INTERVAL } else { TRIBOOL }.into());
         }
-        if let Expr::Call { func, .. } = expr {
-            return self.iv_builtin(func).map(|(_, r)| r.to_string());
+        if let Expr::Call { func, args, .. } = expr {
+            return self.iv_builtin(func, args).map(|(_, r)| r.to_string());
         }
         None
     }
@@ -552,7 +554,7 @@ impl LlvmEmitter {
             None => {}
         }
         let Expr::Call { func, args, span } = expr else { return None };
-        let (name, _) = self.iv_builtin(func)?;
+        let (name, _) = self.iv_builtin(func, args)?;
         let line = span.line;
         Some(match name.as_str() {
             "lo" | "hi" => {

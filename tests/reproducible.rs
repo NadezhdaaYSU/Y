@@ -679,11 +679,25 @@ const REFUSALS: &[Refusal] = &[
         "@reproducible\nfn f(x: F32) -> F32 {\n    let a: F32 = 0.1;\n    return x * a;\n}\nfn main() {}\n",
     ),
     typed(
-        "sqrt",
-        "@reproducible\nfn f(x: F64) -> F64 { return sqrt(x); }\nfn main() {}\n",
-        "Line 2: argument 1 of `sqrt` must be a Interval, got `F64`",
-        "`sqrt` is refused: each backend computes it with its own library or approximate instruction",
-        "@reproducible\nfn f(x: F64) -> F64 { return x * x; }\nfn main() {}\n",
+        "tan",
+        "@reproducible\nfn f(x: F64) -> F64 { return tan(x); }\nfn main() {}\n",
+        "Line 2: argument 1 of `tan` must be a Interval, got `F64`",
+        "`tan` is refused: Y has no version of it that gives the same bits everywhere; it has sqrt, fma, exp, log, sin, cos and pow",
+        "@reproducible\nfn f(x: F64) -> F64 { return sin(x) / cos(x); }\nfn main() {}\n",
+    ),
+    r(
+        "sqrtf",
+        H,
+        "@reproducible\nfn f(x: F32) -> F32 { return sqrtf(x); }\nfn main() {}\n",
+        "`sqrtf` is refused: write `sqrt`, which takes an F32 or an F64 and gives the same bits everywhere",
+        "@reproducible\nfn f(x: F32) -> F32 { return sqrt(x); }\nfn main() {}\n",
+    ),
+    r(
+        "pow_of_two_types",
+        H,
+        "@reproducible\nfn f(x: F64, y: F32) -> F64 { return pow(x, y); }\nfn main() {}\n",
+        "the arguments of `pow` have one type: argument 1 is F64 and argument 2 is F32; convert one with `as`",
+        "@reproducible\nfn f(x: F64, y: F32) -> F64 { return pow(x, y as F64); }\nfn main() {}\n",
     ),
     typed(
         "min",
@@ -1862,8 +1876,20 @@ fn the_ptx_reader_refuses_instructions_that_could_change_a_result() {
     let mut inserts = vec![
         "fma.rn.f32 %f1, %f2, %f3, %f4;",
         "mad.rn.f32 %f1, %f2, %f3, %f4;",
-        "sqrt.rn.f32 %f1, %f2;",
+        "sqrt.approx.f32 %f1, %f2;",
+        "sqrt.rn.ftz.f32 %f1, %f2;",
+        // `fma` only where the program wrote it, and then with one rounding
+        // and subnormal numbers.
+        "fma.rn.f32 %f1, %f2, %f3, %f4; // fma",
+        "fma.rz.f64 %fd1, %fd2, %fd3, %fd4; // [Y fma]",
+        "fma.rn.ftz.f32 %f1, %f2, %f3, %f4; // [Y fma]",
         "ex2.approx.f32 %f1, %f2;",
+        // The library's print functions, and printing in another way.
+        "call (__y_cr), __y_print_f64, (__y_c0);",
+        "call (__y_cr), __y_print_f32, (__y_c0);",
+        "call __y_print_text, (__y_a0);",
+        "call (__y_vr), vprintf, (__y_v0, __y_v1);",
+        "call (__y_cr), exp, (__y_c0);",
         "mov.u32 %r1, %clock;",
         "mov.u64 %rd1, %globaltimer;",
         "mov.u32 %r1, %smid;",
@@ -1912,13 +1938,28 @@ fn the_ptx_reader_refuses_instructions_that_could_change_a_result() {
             }
         }
     }
-    // A thread's own local loads and stores pass.
-    for ins in ["ld.local.u64 %rd1, [%rd2];", "st.local.u32 [%rd2+4], 0;", "ld.local.u32 %r1, [%rd2];"] {
+    // A thread's own local loads and stores pass, and the float functions:
+    // `sqrt` and an `fma` the program wrote, and calls of the math library.
+    for ins in [
+        "ld.local.u64 %rd1, [%rd2];",
+        "st.local.u32 [%rd2+4], 0;",
+        "ld.local.u32 %r1, [%rd2];",
+        "sqrt.rn.f32 %f1, %f2;",
+        "sqrt.rn.f64 %fd1, %fd2;",
+        "fma.rn.f32 %f1, %f2, %f3, %f4; // [Y fma]",
+        "fma.rn.f64 %fd1, %fd2, %fd3, %fd4; // [Y fma]",
+        "call (__y_cr), __y_exp_f64, (__y_c0);",
+        "call (__y_cr), __y_pow_f32, (__y_c0, __y_c1);",
+        "mul.hi.u64 %rd1, %rd2, %rd3;",
+        "clz.b64 %r1, %rd2;",
+    ] {
         let m = format!("{}\n    {ins}{}", &body[..anchor], &body[anchor..]);
         if let Err(e) = y::reproducible::check_ptx("kernel `values`", &m) {
             bad.push(format!("{ins} was refused: {e}"));
         }
     }
+    // The library's own print function prints.
+    y::reproducible::check_ptx("function `__y_print_f64`, inlined", "    call __y_print_text, (__y_a0);\n").unwrap();
     assert!(bad.is_empty(), "{}", bad.join("\n"));
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1958,6 +1999,8 @@ fn the_llvm_reader_refuses_instructions_that_could_change_a_result() {
         let anchor = body.find("\n  ret ").expect("a ret");
         for ins in [
             format!("  %m1 = call {ty} @llvm.fma.f{}({ty} 1.0, {ty} 1.0, {ty} 1.0)", if ty == "float" { 32 } else { 64 }),
+            format!("  %m1 = call {ty} @llvm.fmuladd.f{}({ty} 1.0, {ty} 1.0, {ty} 1.0) ; [Y fma]", if ty == "float" { 32 } else { 64 }),
+            format!("  %m1 = call {ty} @llvm.exp.f{}({ty} 1.0)", if ty == "float" { 32 } else { 64 }),
             format!("  %m1 = call {ty} @sqrt({ty} 1.0)"),
             // Only a function of the module has a body named `NAME.rp`.
             format!("  %m1 = call {ty} @sqrt.rp({ty} 1.0)"),
@@ -1968,6 +2011,18 @@ fn the_llvm_reader_refuses_instructions_that_could_change_a_result() {
             format!("  %m1 = call {ty} %fp({ty} 1.0)"),
         ] {
             mutants.push(format!("{}\n{ins}{}", &body[..anchor], &body[anchor..]));
+        }
+        // The program's own `sqrt` and `fma`, and the math library, pass.
+        let f = if ty == "float" { 32 } else { 64 };
+        for ins in [
+            format!("  %m1 = call {ty} @llvm.sqrt.f{f}({ty} 1.0)"),
+            format!("  %m1 = call {ty} @llvm.fma.f{f}({ty} 1.0, {ty} 1.0, {ty} 1.0) ; [Y fma]"),
+            "  %m1 = call i64 @__y_exp_f64(i64 0)".into(),
+        ] {
+            let m = format!("{}\n{ins}{}", &body[..anchor], &body[anchor..]);
+            if let Err(e) = y::reproducible::check_llvm(name, &m, &fns) {
+                bad.push(format!("{ins} was refused: {e}"));
+            }
         }
         for m in mutants {
             let changed: Vec<&str> = m.lines().filter(|l| !body.contains(l)).collect();

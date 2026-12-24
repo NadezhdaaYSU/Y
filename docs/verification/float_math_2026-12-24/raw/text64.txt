@@ -1,0 +1,32 @@
+# 2026-12-24 23:14:55 gpu: 2760 MHz, 69.47, 165.21 W, 100 %; sober: none, steam: none; load 35.68
+text 64 55 1: 17901000 values, 0 wrong, longest text 327
+text 64 55 2: 17104000 values, 0 wrong, longest text 327
+text 64 55 3: 17664000 values, 0 wrong, longest text 327
+text 64 55 4: 17563000 values, 0 wrong, longest text 327
+text 64 55 5: 16929000 values, 0 wrong, longest text 327
+text 64 55 6: 17812000 values, 0 wrong, longest text 327
+text 64 55 7: 17624000 values, 0 wrong, longest text 327
+text 64 55 8: 17659000 values, 0 wrong, longest text 327
+text 64 55 9: 17131000 values, 0 wrong, longest text 327
+text 64 55 10: 17770000 values, 0 wrong, longest text 327
+text 64 55 11: 17108000 values, 0 wrong, longest text 327
+text 64 55 12: 17837000 values, 0 wrong, longest text 327
+text 64 55 13: 18044000 values, 0 wrong, longest text 327
+text 64 55 14: 17125000 values, 0 wrong, longest text 327
+text 64 55 15: 17606000 values, 0 wrong, longest text 327
+text 64 55 16: 17871000 values, 0 wrong, longest text 327
+text 64 55 17: 17495000 values, 0 wrong, longest text 327
+text 64 55 18: 17342000 values, 0 wrong, longest text 327
+text 64 55 19: 17482000 values, 0 wrong, longest text 327
+text 64 55 20: 17516000 values, 0 wrong, longest text 327
+text 64 55 21: 17273000 values, 0 wrong, longest text 327
+text 64 55 22: 16942000 values, 0 wrong, longest text 327
+text 64 55 23: 17628000 values, 0 wrong, longest text 327
+text 64 55 24: 17162000 values, 0 wrong, longest text 327
+text 64 55 25: 17197000 values, 0 wrong, longest text 327
+text 64 55 26: 16847000 values, 0 wrong, longest text 327
+text 64 55 27: 17019000 values, 0 wrong, longest text 327
+text 64 55 28: 16943000 values, 0 wrong, longest text 327
+text 64 55 29: 17531000 values, 0 wrong, longest text 327
+text 64 55 30: 17089000 values, 0 wrong, longest text 327
+# 2026-12-24 23:15:50 gpu: 2760 MHz, 69.09, 168.76 W, 100 %; sober: none, steam: none; load 35.40

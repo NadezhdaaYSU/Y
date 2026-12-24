@@ -1,0 +1,64 @@
+== control: one wrong F64 result (in f64.txt, sed '/^cos seed 3/ s/ 0 wrong/ 1 wrong/')
+PROBLEM f64.txt: cos seed 3: 41678848 checked, 1 wrong
+1 problems
+exit 1
+== control: a process of the slow path taken away (in f64_slow_path.txt, sed '/^pow seed 2/d')
+PROBLEM f64_slow_path.txt: 29 results, not 30
+PROBLEM f64_slow_path.txt: not every function and seed
+2 problems
+exit 1
+== control: a digit of one F32 sum changed (in f32_all.txt, sed '/^log slice 7:/ s/sum [0-9a-f]/sum f/')
+PROBLEM the sums over all F32 arguments differ: CPU {'cos': 8530515427747957157, 'exp': 13821039149801002127, 'log': 12881582095890252227, 'sin': 17285914124766652393, 'sqrt': 4724613565027224728}, GPU {'exp': 13821039149801002127, 'log': 16340346609710793155, 'sin': 17285914124766652393, 'cos': 8530515427747957157, 'sqrt': 4724613565027224728}
+1 problems
+exit 1
+== control: one F32 argument fewer (in f32_all.txt, sed '/^sqrt slice 0:/ s/: [0-9]* checked/: 143165575 checked/')
+PROBLEM f32_all.txt: sqrt: 4294967295 arguments, not 2^32
+1 problems
+exit 1
+== control: a process that failed (in f32_pow.txt, sed '$ i # a command failed')
+PROBLEM f32_pow.txt: # a command failed
+1 problems
+exit 1
+== control: one hard argument that the fast path rounds right (in rate.txt, sed '/^given/ s/52 of them/51 of them/')
+PROBLEM rate.txt: the 52 arguments of oracle.py: 52 calls, 52 not decided, 51 wrong
+1 problems
+exit 1
+== control: one result wrong after the slow path (in rate.txt, sed '/^sin seed 1/ s/ 0 wrong with it/ 1 wrong with it/')
+PROBLEM rate.txt: sin seed 1: 1 wrong with the slow path
+1 problems
+exit 1
+== control: the last digit of one GPU sum changed (in gpu_bits.txt, sed '/^exp: all/ s/.$/0/; /^exp: all/ s/f0$/f1/')
+PROBLEM the sums over all F32 arguments differ: CPU {'cos': 8530515427747957157, 'exp': 13821039149801002127, 'log': 16340346609710793155, 'sin': 17285914124766652393, 'sqrt': 4724613565027224728}, GPU {'exp': 13821039149801002112, 'log': 16340346609710793155, 'sin': 17285914124766652393, 'cos': 8530515427747957157, 'sqrt': 4724613565027224728}
+1 problems
+exit 1
+== control: one fma that MPFR rounds differently (in gpu_bits.txt, sed '/^fma:/ s/, 0 differ from MPFR/, 1 differ from MPFR/')
+PROBLEM gpu_bits.txt: fma: 4194304 calls, 0 differ between the CPU and the GPU, 1 differ from MPFR
+1 problems
+exit 1
+== control: one kind of text missing from the GPU (in gpu_bits.txt, sed '/^text of F32/d')
+PROBLEM gpu_bits.txt: not both texts
+1 problems
+exit 1
+== control: a run that never printed the longest text (in text64.txt, sed '/^text 64 [0-9]* 9:/ s/longest text 327/longest text 326/')
+PROBLEM text64.txt: seed 9: 0 wrong, longest 326
+1 problems
+exit 1
+== control: a slice of the F32 texts taken away (in text32.txt, sed '/^text 32 0 16777216/d')
+PROBLEM text32.txt: 255 results, not 256
+PROBLEM text32.txt: 4278190080 values, not all 2^32
+2 problems
+exit 1
+== control: two square roots with different sums (in speed_gpu.txt, sed '/^sqrtf/ s/the same sum/other bits/')
+PROBLEM speed_gpu.txt: sqrtf: the two programs do not compute the same
+1 problems
+exit 1
+== control: a function missing from the CPU times (in speed_cpu.txt, sed '/^powf/d')
+PROBLEM speed_cpu.txt: 9 results, not 10
+PROBLEM speed_cpu.txt: not every function
+2 problems
+exit 1
+== control: a kernel with spills (in shape.txt, sed '/^k_pow / s/ 0 bytes of spills/ 8 bytes of spills/')
+PROBLEM shape.txt: not 59 kernels without spills
+1 problems
+exit 1
+controls not caught: 0

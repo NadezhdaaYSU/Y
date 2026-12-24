@@ -1,0 +1,2009 @@
+// exp, log, sin, cos and pow on F64 and F32, correctly rounded: each result
+// is the exact real value rounded once, to nearest with ties to even. The
+// compiler adds the functions a program's calls need (src/float_math.rs).
+//
+// Every function here takes and returns the BITS of its floats and computes
+// with integers only. Integer arithmetic is the same on every backend, so
+// the CPU and the GPU give the same bits, whatever the rounding mode or the
+// flush-to-zero flags are.
+//
+// How a result gets its last bit right. A fast path computes the value as a
+// 128-bit fixed-point number whose error is below a bound that
+// tools/float_math/constants.py derives from the constants below. When the
+// value is farther than that bound from every point halfway between two
+// floats, rounding it is rounding the exact value. Otherwise (about 1 call
+// in 300,000 on random F64 arguments) a slow path computes 320 bits after
+// the point and asks again. No argument is known that 320 bits leave
+// undecided, and by chance alone none is expected; if one existed the
+// program would stop and say so (__y_math_undecided), not guess. pow, the
+// only one of the five with exact halfway cases, finds those first
+// (__y_pow_exact). The F32 exp, log, sin and cos have a fast path only,
+// which decides for every one of their 2^32 arguments: all were run and
+// compared with the exact value rounded
+// (docs/verification/float_math_2026-12-24).
+//
+// The lines between `// BEGIN name` and `// END name` are written by
+// tools/float_math/constants.py; do not edit them by hand.
+//
+// Conventions: a pair (h, l) is the number h * 2^64 + l. Y has no literal
+// above 2^63 - 1, so a word is written as its two halves, __y_w(high, low).
+// A name ending in _f64, _f32 or _slow is a function of its own in GPU code;
+// the others are copied into their callers there.
+
+// ------------------------------------------------------------------- words
+@reproducible
+@unsafe
+fn __y_w(h: U64, l: U64) -> U64 {
+    return (h << 32) | l;
+}
+
+// 2^63: the sign bit of an F64.
+@reproducible
+@unsafe
+fn __y_top() -> U64 {
+    return __y_w(2147483648, 0);
+}
+
+@reproducible
+@unsafe
+fn __y_ones() -> U64 {
+    return __y_w(4294967295, 4294967295);
+}
+
+// The answer of a fast path that cannot decide: no result has these bits.
+@reproducible
+@unsafe
+fn __y_undecided() -> U64 {
+    return __y_ones();
+}
+
+// The quiet NaN every NaN result is.
+@reproducible
+@unsafe
+fn __y_nan64() -> U64 {
+    return 9221120237041090560;
+}
+
+@reproducible
+@unsafe
+fn __y_inf64() -> U64 {
+    return 9218868437227405312;
+}
+
+// The high word of (a1, a0) + (b1, b0); the low word is a0 + b0.
+@reproducible
+@unsafe
+fn __y_addh(a1: U64, a0: U64, b1: U64, b0: U64) -> U64 {
+    let s: U64 = a0 + b0;
+    let mut h: U64 = a1 + b1;
+    if s < a0 { h = h + 1; }
+    return h;
+}
+
+// The high word of (a1, a0) - (b1, b0); the low word is a0 - b0.
+@reproducible
+@unsafe
+fn __y_subh(a1: U64, a0: U64, b1: U64, b0: U64) -> U64 {
+    let mut h: U64 = a1 - b1;
+    if a0 < b0 { h = h - 1; }
+    return h;
+}
+
+// The top 128 bits of the 256-bit product (a1, a0) * (b1, b0), without the
+// carries out of the low half: less than 3 too low, never too high.
+@reproducible
+@unsafe
+fn __y_mulh(a1: U64, a0: U64, b1: U64, b0: U64) -> U64 {
+    let p: U64 = a1 * b1;
+    let s: U64 = p + mul_hi_u64(a1, b0);
+    let t: U64 = s + mul_hi_u64(a0, b1);
+    let mut h: U64 = mul_hi_u64(a1, b1);
+    if s < p { h = h + 1; }
+    if t < s { h = h + 1; }
+    return h;
+}
+
+@reproducible
+@unsafe
+fn __y_mull(a1: U64, a0: U64, b1: U64, b0: U64) -> U64 {
+    return a1 * b1 + mul_hi_u64(a1, b0) + mul_hi_u64(a0, b1);
+}
+
+// The top 128 bits of the 192-bit product a * (b1, b0), rounded down.
+@reproducible
+@unsafe
+fn __y_mul1h(a: U64, b1: U64, b0: U64) -> U64 {
+    let p: U64 = a * b1;
+    let s: U64 = p + mul_hi_u64(a, b0);
+    let mut h: U64 = mul_hi_u64(a, b1);
+    if s < p { h = h + 1; }
+    return h;
+}
+
+@reproducible
+@unsafe
+fn __y_mul1l(a: U64, b1: U64, b0: U64) -> U64 {
+    return a * b1 + mul_hi_u64(a, b0);
+}
+
+// The high word of (h, l) << n and the low word of (h, l) >> n, for n from
+// 0 to 63 (only the low six bits of n are read).
+@reproducible
+@unsafe
+fn __y_shlh(h: U64, l: U64, n: U64) -> U64 {
+    let s: U64 = n & 63;
+    return (h << s) | ((l >> 1) >> (s ^ 63));
+}
+
+@reproducible
+@unsafe
+fn __y_shrl(h: U64, l: U64, n: U64) -> U64 {
+    let s: U64 = n & 63;
+    return (l >> s) | ((h << 1) << (s ^ 63));
+}
+
+// ---------------------------------------------------------------- rounding
+// sign | the F64 nearest to (v1, v0) / 2^127 * 2^k, for v1 with its top bit
+// set. The true value is within eb / 2^116 of (v1, v0) / 2^127: when a
+// halfway point is that near, the answer is __y_undecided().
+@reproducible
+@unsafe
+fn __y_round64(sign: U64, k: I64, v1: U64, v0: U64, eb: U64) -> U64 {
+    if k > 1023 { return sign | __y_inf64(); }
+    let mut e: I64 = k + 1022;
+    let mut h: U64 = v1;
+    let mut l: U64 = v0;
+    if e < 0 {
+        // Subnormal: fewer bits. Below 2^-1076 the nearest is 0.
+        if e < -54 { return sign; }
+        let s: U64 = (0 - e) as U64;
+        l = __y_shrl(h, l, s);
+        h = h >> (s & 63);
+        e = 0;
+    }
+    let fr: U64 = (h << 53) | (l >> 11);
+    if fr - (__y_top() - eb) <= eb + eb { return __y_undecided(); }
+    let b: U64 = e as U64;
+    return sign | ((b << 52) + (h >> 11) + (fr >> 63));
+}
+
+// The same for F32, whose bits are the low half of the answer; eb is in
+// units of 2^-87.
+@reproducible
+@unsafe
+fn __y_round32(sign: U64, k: I64, v1: U64, v0: U64, eb: U64) -> U64 {
+    if k > 127 { return sign | 2139095040; }
+    let mut e: I64 = k + 126;
+    let mut h: U64 = v1;
+    let mut l: U64 = v0;
+    if e < 0 {
+        if e < -25 { return sign; }
+        let s: U64 = (0 - e) as U64;
+        l = __y_shrl(h, l, s);
+        h = h >> (s & 63);
+        e = 0;
+    }
+    let fr: U64 = (h << 24) | (l >> 40);
+    if fr - (__y_top() - eb) <= eb + eb { return __y_undecided(); }
+    let b: U64 = e as U64;
+    return sign | ((b << 23) + (h >> 40) + (fr >> 63));
+}
+
+// BEGIN scalars
+// log2(e) * 2^127, rounded down: high word, low word
+@reproducible
+@unsafe
+fn __y_log2e1() -> U64 {
+    return __y_w(3098164009, 1545072827);
+}
+@reproducible
+@unsafe
+fn __y_log2e0() -> U64 {
+    return __y_w(3196583632, 1763524232);
+}
+// ln(2) * 2^117, rounded down
+@reproducible
+@unsafe
+fn __y_ln2_117h() -> U64 {
+    return __y_w(1453634, 4277811695);
+}
+@reproducible
+@unsafe
+fn __y_ln2_117l() -> U64 {
+    return __y_w(897137782, 1929412190);
+}
+// Bounds on the error of the fast paths, in units of 2^-116 (F64) and 2^-87
+// (F32) of a value scaled to [1, 2):
+// 2^-71.48
+@reproducible
+@unsafe
+fn __y_eb_exp() -> U64 {
+    return __y_w(5875, 144944900);
+}
+// 2^-71.93
+@reproducible
+@unsafe
+fn __y_eb_log() -> U64 {
+    return __y_w(4298, 1861045224);
+}
+// 2^-72.75
+@reproducible
+@unsafe
+fn __y_eb_trig() -> U64 {
+    return __y_w(2433, 1596376022);
+}
+// 2^-71.13
+@reproducible
+@unsafe
+fn __y_eb_pow() -> U64 {
+    return __y_w(7487, 2986140809);
+}
+// 2^-71.13
+@reproducible
+@unsafe
+fn __y_eb_pow32() -> U64 {
+    return __y_w(0, 59904);
+}
+// 2^-59.94
+@reproducible
+@unsafe
+fn __y_eb_exp32() -> U64 {
+    return __y_w(0, 139813818);
+}
+// 2^-59.34
+@reproducible
+@unsafe
+fn __y_eb_log32() -> U64 {
+    return __y_w(0, 212372573);
+}
+// 2^-59.22
+@reproducible
+@unsafe
+fn __y_eb_trig32() -> U64 {
+    return __y_w(0, 231178464);
+}
+// END scalars
+
+// --------------------------------------------------------------------- exp
+// 2^(k + (f1, f0) / 2^128), rounded to F64 (p = 53) or F32 (p = 24), with
+// `sign` in front; __y_undecided() when a halfway point is within eb. With
+// f = (f1, f0) / 2^128 it is 2^k (1 + f Q(f)), Q a polynomial that is never
+// above (2^f - 1) / f, so that 1 + f Q(f) stays below 2.
+@reproducible
+@unsafe
+fn __y_exp2_round(sign: U64, k: I64, f1: U64, f0: U64, eb: U64, p: I64) -> U64 {
+    // BEGIN exp2
+    // exp2: degree 13, words scaled by 2^[127, 127, 127, 127, 73, 76, 79, 83, 87, 90, 94, 99, 103, 107]; the polynomial
+    // is within 2^-73.5 of exp2, its evaluation within 2^-71.9 of the polynomial
+    let mut q: U64 = __y_w(3546022003, 2477723283);
+    q = __y_w(3029662099, 634894127) + (mul_hi_u64(f1, q) >> 4);
+    q = __y_w(3813464075, 1845174774) + (mul_hi_u64(f1, q) >> 4);
+    q = __y_w(2049226067, 426759368) + (mul_hi_u64(f1, q) >> 5);
+    q = __y_w(2033487649, 105571944) + (mul_hi_u64(f1, q) >> 4);
+    q = __y_w(3667038459, 1563557586) + (mul_hi_u64(f1, q) >> 3);
+    q = __y_w(2975863158, 2841800569) + (mul_hi_u64(f1, q) >> 4);
+    q = __y_w(2146631444, 2315970093) + (mul_hi_u64(f1, q) >> 4);
+    q = __y_w(2709817724, 1075809654) + (mul_hi_u64(f1, q) >> 3);
+    q = __y_w(2932080444, 1393681825) + (mul_hi_u64(f1, q) >> 3);
+    let mut t1: U64 = mul_hi_u64(f1, q);
+    let mut t0: U64 = ((f1 * q) >> 10) | (t1 << 54);
+    t1 = t1 >> 10;
+    let mut q1: U64 = __y_addh(__y_w(20654774, 4221888560), __y_w(3508805688, 2599505642), t1, t0);
+    let mut q0: U64 = __y_w(3508805688, 2599505642) + t0;
+    t1 = __y_mulh(f1, f0, q1, q0);
+    t0 = __y_mull(f1, f0, q1, q0);
+    q1 = __y_addh(__y_w(119194165, 3240636379), __y_w(1559458070, 3004046024), t1, t0);
+    q0 = __y_w(1559458070, 3004046024) + t0;
+    t1 = __y_mulh(f1, f0, q1, q0);
+    t0 = __y_mull(f1, f0, q1, q0);
+    q1 = __y_addh(__y_w(515882495, 2193985192), __y_w(2355460150, 1883602879), t1, t0);
+    q0 = __y_w(2355460150, 1883602879) + t0;
+    t1 = __y_mulh(f1, f0, q1, q0);
+    t0 = __y_mull(f1, f0, q1, q0);
+    q1 = __y_addh(__y_w(1488522235, 3907501269), __y_w(3838205265, 3443502292), t1, t0);
+    q0 = __y_w(3838205265, 3443502292) + t0;
+    // END exp2
+    let v1: U64 = __y_mulh(f1, f0, q1, q0) | __y_top();
+    let v0: U64 = __y_mull(f1, f0, q1, q0);
+    if p == 24 { return __y_round32(sign, k, v1, v0, eb); }
+    return __y_round64(sign, k, v1, v0, eb);
+}
+
+// e^x = 2^(x log2 e).
+@reproducible
+@unsafe
+fn __y_exp_f64(x: U64) -> U64 {
+    let ax: U64 = (x << 1) >> 1;
+    let neg: U64 = x >> 63;
+    let e: I64 = ((ax >> 52) as I64) - 1023;
+    if e > 9 {
+        if ax > __y_inf64() { return __y_nan64(); }
+        if neg == 1 { return 0; }
+        return __y_inf64();
+    }
+    // |x| < 2^-54: nearer to 1 than to either neighbour of 1.
+    if e < -54 { return 4607182418800017408; }
+    // |x| = a / 2^63 * 2^e; u = |x| log2 e * 2^117.
+    let a: U64 = (ax << 11) | __y_top();
+    let t1: U64 = __y_mul1h(a, __y_log2e1(), __y_log2e0());
+    let t0: U64 = __y_mul1l(a, __y_log2e1(), __y_log2e0());
+    let d: U64 = (9 - e) as U64;
+    let u1: U64 = t1 >> (d & 63);
+    let u0: U64 = __y_shrl(t1, t0, d);
+    let mut k: I64 = (u1 >> 53) as I64;
+    let mut f1: U64 = (u1 << 11) | (u0 >> 53);
+    let mut f0: U64 = u0 << 11;
+    if neg == 1 {
+        // -(k + f) = (-1 - k) + (1 - f), and 1 - f is f with every bit
+        // flipped, to within 2^-128
+        k = -1 - k;
+        f1 = f1 ^ __y_ones();
+        f0 = f0 ^ __y_ones();
+    }
+    let r: U64 = __y_exp2_round(0, k, f1, f0, __y_eb_exp(), 53);
+    if r != __y_undecided() { return r; }
+    return __y_exp_slow(x, k);
+}
+
+// --------------------------------------------------------------------- log
+// BEGIN log_tables
+// 1024 c for cell j, c near 1 / (1 + j/16); 1/2 in the last
+@reproducible
+@unsafe
+fn __y_log_c(j: U64) -> U64 {
+    if j == 0 { return 1024; }
+    if j == 1 { return 964; }
+    if j == 2 { return 910; }
+    if j == 3 { return 862; }
+    if j == 4 { return 819; }
+    if j == 5 { return 780; }
+    if j == 6 { return 745; }
+    if j == 7 { return 712; }
+    if j == 8 { return 683; }
+    if j == 9 { return 655; }
+    if j == 10 { return 630; }
+    if j == 11 { return 607; }
+    if j == 12 { return 585; }
+    if j == 13 { return 565; }
+    if j == 14 { return 546; }
+    if j == 15 { return 529; }
+    return 512;
+}
+// -ln c * 2^117, rounded down (0 in the last cell): high word
+@reproducible
+@unsafe
+fn __y_log_t1(j: U64) -> U64 {
+    if j == 0 { return __y_w(0, 0); }
+    if j == 1 { return __y_w(126627, 469789575); }
+    if j == 2 { return __y_w(247520, 4257614095); }
+    if j == 3 { return __y_w(361164, 1076634909); }
+    if j == 4 { return __y_w(468478, 31936827); }
+    if j == 5 { return __y_w(570798, 1708555705); }
+    if j == 6 { return __y_w(667078, 84668297); }
+    if j == 7 { return __y_w(762092, 996359640); }
+    if j == 8 { return __y_w(849298, 911898448); }
+    if j == 9 { return __y_w(937084, 886367709); }
+    if j == 10 { return __y_w(1018695, 3218615849); }
+    if j == 11 { return __y_w(1096690, 4246986048); }
+    if j == 12 { return __y_w(1174111, 1852894082); }
+    if j == 13 { return __y_w(1247063, 877596179); }
+    if j == 14 { return __y_w(1318799, 4165410145); }
+    if j == 15 { return __y_w(1385134, 121152471); }
+    return __y_w(0, 0);
+}
+// the low word
+@reproducible
+@unsafe
+fn __y_log_t0(j: U64) -> U64 {
+    if j == 0 { return __y_w(0, 0); }
+    if j == 1 { return __y_w(3137781979, 303195377); }
+    if j == 2 { return __y_w(1749968742, 2882456747); }
+    if j == 3 { return __y_w(1965477600, 4252977793); }
+    if j == 4 { return __y_w(370838638, 1817110353); }
+    if j == 5 { return __y_w(2900326993, 1746037336); }
+    if j == 6 { return __y_w(3145490621, 1588871184); }
+    if j == 7 { return __y_w(2962529734, 187368858); }
+    if j == 8 { return __y_w(2537191881, 3700016631); }
+    if j == 9 { return __y_w(4112942788, 1387606517); }
+    if j == 10 { return __y_w(79648831, 958231508); }
+    if j == 11 { return __y_w(3893024444, 3610385364); }
+    if j == 12 { return __y_w(3908923404, 2742206374); }
+    if j == 13 { return __y_w(2097859678, 108447296); }
+    if j == 14 { return __y_w(259380009, 2750353505); }
+    if j == 15 { return __y_w(3457166488, 3945598276); }
+    return __y_w(0, 0);
+}
+// END log_tables
+
+// BEGIN log2_tables
+// -log2 c * 2^116, rounded down (0 in the last cell): high word
+@reproducible
+@unsafe
+fn __y_log2_t1(j: U64) -> U64 {
+    if j == 0 { return __y_w(0, 0); }
+    if j == 1 { return __y_w(91342, 650143509); }
+    if j == 2 { return __y_w(178548, 2806049885); }
+    if j == 3 { return __y_w(260524, 4023081219); }
+    if j == 4 { return __y_w(337935, 1928640623); }
+    if j == 5 { return __y_w(411744, 38352718); }
+    if j == 6 { return __y_w(481195, 324112223); }
+    if j == 7 { return __y_w(549733, 1468410571); }
+    if j == 8 { return __y_w(612639, 685362749); }
+    if j == 9 { return __y_w(675963, 1583619964); }
+    if j == 10 { return __y_w(734833, 2804233714); }
+    if j == 11 { return __y_w(791095, 1397948469); }
+    if j == 12 { return __y_w(846942, 1588165094); }
+    if j == 13 { return __y_w(899565, 4081429773); }
+    if j == 14 { return __y_w(951313, 378828247); }
+    if j == 15 { return __y_w(999162, 4280927577); }
+    return __y_w(0, 0);
+}
+// the low word
+@reproducible
+@unsafe
+fn __y_log2_t0(j: U64) -> U64 {
+    if j == 0 { return __y_w(0, 0); }
+    if j == 1 { return __y_w(1799611433, 631847130); }
+    if j == 2 { return __y_w(2795739856, 1031323001); }
+    if j == 3 { return __y_w(2608279258, 149213042); }
+    if j == 4 { return __y_w(1916920939, 3154860026); }
+    if j == 5 { return __y_w(3755755183, 1461293849); }
+    if j == 6 { return __y_w(2018600783, 754095648); }
+    if j == 7 { return __y_w(2095814779, 1122220851); }
+    if j == 8 { return __y_w(2174263817, 3324742090); }
+    if j == 9 { return __y_w(2835458778, 408418766); }
+    if j == 10 { return __y_w(2571568911, 3299509304); }
+    if j == 11 { return __y_w(1424323672, 3611546350); }
+    if j == 12 { return __y_w(1709327870, 913910366); }
+    if j == 13 { return __y_w(3627085428, 4011936222); }
+    if j == 14 { return __y_w(3963348252, 3702243509); }
+    if j == 15 { return __y_w(2810030253, 1688052254); }
+    return __y_w(0, 0);
+}
+// END log2_tables
+
+// ln of (m / 2^52) * 2^e for m from 2^52 to 2^53 - 1. m is in cell j of 17
+// around j/16; c = __y_log_c(j) / 1024 is near 2^52/m, and
+//   ln x = e ln 2 - ln c + ln(1 + z),  z = m c / 2^52 - 1 exactly, |z| < 1/32
+// (in the last cell c = 1/2 and e counts one more, so that a cell with c = 1
+// or 1/2 lies on each side of x = 1 and nothing cancels there).
+@reproducible
+@unsafe
+fn __y_log_f64(x: U64) -> U64 {
+    let mut e: I64 = (x >> 52) as I64;
+    let mut m: U64 = (x << 12) >> 12;
+    if e == 0 || e > 2046 {
+        if (x << 1) == 0 { return __y_top() | __y_inf64(); }
+        if x == __y_inf64() { return x; }
+        if e != 0 { return __y_nan64(); }
+        // subnormal
+        let s: U64 = clz_u64(m) - 11;
+        m = m << (s & 63);
+        e = 1 - (s as I64);
+    }
+    m = m | 4503599627370496;
+    e = e - 1023;
+    let j: U64 = (((m >> 47) & 31) + 1) >> 1;
+    if j == 16 { e = e + 1; }
+    // z = zz / 2^62; u = 32 |z| = w / 2^64
+    let zz: U64 = m * __y_log_c(j) - 4611686018427387904;
+    let neg: U64 = zz >> 63;
+    let sz: U64 = 0 - neg;
+    let sg: U64 = neg - 1;
+    let w: U64 = ((zz ^ sz) - sz) << 7;
+    // ln(1 + z) / z = q, to (q1, q0) / 2^127
+    // BEGIN log
+    // log: degree 11, words scaled by 2^[127, 127, 75, 80, 86, 91, 96, 101, 107, 112, 117, 122]; the polynomial
+    // is within 2^-74.2 of log, its evaluation within 2^-73.9 of the polynomial
+    let mut q: U64 = __y_w(2870513301, 962552014);
+    q = __y_w(3131368213, 1672144733) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(3435965920, 2563414644) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(3817740182, 2516561408) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2147483650, 20331305) + ((mul_hi_u64(w, q) >> 6) ^ sg);
+    q = __y_w(2454267028, 1909584190) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2863311530, 2861340547) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(3435973836, 3433851289) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2147483648, 82) + ((mul_hi_u64(w, q) >> 6) ^ sg);
+    q = __y_w(2863311530, 2863311620) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    let mut t1: U64 = mul_hi_u64(w, q);
+    let mut t0: U64 = ((w * q) >> 12) | (t1 << 52);
+    t1 = t1 >> 12;
+    t1 = t1 ^ sg;
+    t0 = t0 ^ sg;
+    let mut q1: U64 = __y_addh(__y_w(33554431, 4294967295), __y_w(4294929750, 3009419552), t1, t0);
+    let mut q0: U64 = __y_w(4294929750, 3009419552) + t0;
+    t1 = __y_mul1h(w, q1, q0);
+    t0 = __y_mul1l(w, q1, q0);
+    t1 = t1 ^ sg;
+    t0 = t0 ^ sg;
+    q1 = __y_addh(__y_w(2147483647, 4294967295), __y_w(4293673458, 3530295117), t1, t0);
+    q0 = __y_w(4293673458, 3530295117) + t0;
+    // END log
+    if e == 0 && (j == 0 || j == 16) {
+        // Around 1 the result is z q itself.
+        if w == 0 { return 0; }
+        let sh: U64 = clz_u64(w);
+        let a: U64 = w << (sh & 63);
+        let p1: U64 = __y_mul1h(a, q1, q0);
+        let p0: U64 = __y_mul1l(a, q1, q0);
+        let n: U64 = clz_u64(p1);
+        let k: I64 = -5 - ((sh + n) as I64);
+        let r: U64 = __y_round64(neg << 63, k, __y_shlh(p1, p0, n), p0 << (n & 63), __y_eb_log());
+        if r != __y_undecided() { return r; }
+        return __y_log_slow(x);
+    }
+    // The sum, in two's complement with 117 bits after the point.
+    let w1: U64 = __y_mul1h(w, q1, q0);
+    let w0: U64 = __y_mul1l(w, q1, q0);
+    let l1: U64 = (w1 >> 15) ^ sz;
+    let l0: U64 = ((w1 << 49) | (w0 >> 15)) ^ sz;
+    let eu: U64 = e as U64;
+    let mut n1: U64 = eu * __y_ln2_117h() + mul_hi_u64(eu, __y_ln2_117l());
+    if e < 0 { n1 = n1 - __y_ln2_117l(); }
+    let n0: U64 = eu * __y_ln2_117l();
+    let c0: U64 = __y_log_t0(j);
+    let s1: U64 = __y_addh(n1, n0, __y_log_t1(j), c0);
+    let s0: U64 = n0 + c0;
+    let r1: U64 = __y_addh(s1, s0, l1, l0);
+    let r0: U64 = s0 + l0;
+    let sr: U64 = 0 - (r1 >> 63);
+    let v1: U64 = r1 ^ sr;
+    let v0: U64 = r0 ^ sr;
+    let nv: U64 = clz_u64(v1);
+    let kv: I64 = 10 - (nv as I64);
+    let rv: U64 = __y_round64(sr & __y_top(), kv, __y_shlh(v1, v0, nv), v0 << (nv & 63), __y_eb_log());
+    if rv != __y_undecided() { return rv; }
+    return __y_log_slow(x);
+}
+
+// ------------------------------------------------------------- sin and cos
+// a where sg is all ones, b where it is 0.
+@reproducible
+@unsafe
+fn __y_pick(sg: U64, a: U64, b: U64) -> U64 {
+    return b ^ ((a ^ b) & sg);
+}
+
+// BEGIN two_over_pi
+// bits 64 j + 1 to 64 j + 64 after the point of 2/pi, for j < 22
+@reproducible
+@unsafe
+fn __y_two_over_pi(j: U64) -> U64 {
+    if j == 0 { return __y_w(2734261102, 1313084713); }
+    if j == 1 { return __y_w(4230436817, 4113882560); }
+    if j == 2 { return __y_w(3680671129, 1011060801); }
+    if j == 3 { return __y_w(4266746795, 3736847713); }
+    if j == 4 { return __y_w(3072618042, 1112396512); }
+    if j == 5 { return __y_w(105459434, 164729372); }
+    if j == 6 { return __y_w(4263373596, 2972297022); }
+    if j == 7 { return __y_w(3900847605, 784024708); }
+    if j == 8 { return __y_w(3919343654, 3026157121); }
+    if j == 9 { return __y_w(965858873, 2203269620); }
+    if j == 10 { return __y_w(2625920907, 3187222587); }
+    if j == 11 { return __y_w(536385535, 3724908559); }
+    if j == 12 { return __y_w(4012839307, 1510632735); }
+    if j == 13 { return __y_w(1832287951, 667617719); }
+    if j == 14 { return __y_w(1330003814, 2657085997); }
+    if j == 15 { return __y_w(1965537991, 3957715323); }
+    if j == 16 { return __y_w(1023883767, 2320667370); }
+    if j == 17 { return __y_w(1811636145, 529358088); }
+    if j == 18 { return __y_w(1443049542, 4235946923); }
+    if j == 19 { return __y_w(4040145952, 2599695901); }
+    if j == 20 { return __y_w(2850263393, 1592138504); }
+    return __y_w(1704559967, 346056768);
+}
+// END two_over_pi
+
+// sin (off = 0) or cos (off = 1) of x. |x| 2/pi = 4 n + quadrant + f, from
+// the 192 bits of 2/pi that matter for x's exponent, so for every x to
+// 2^-126. With g = f or 1 - f, at most 1/2, and h = 2 g, the answer is
+// + or - sin(h pi/4) or cos(h pi/4).
+@reproducible
+@unsafe
+fn __y_sincos(x: U64, off: U64) -> U64 {
+    let ax: U64 = (x << 1) >> 1;
+    let be: U64 = ax >> 52;
+    if be < 996 {
+        // |x| < 2^-27: sin x is nearest to x, cos x to 1.
+        if off == 0 { return x; }
+        return 4607182418800017408;
+    }
+    if be > 2046 { return __y_nan64(); }
+    let a: U64 = (ax << 11) | __y_top();
+    let n: U64 = be - 960;
+    let i: U64 = n >> 6;
+    let mut b3: U64 = 0;
+    let mut b2: U64 = 0;
+    let mut b1: U64 = __y_two_over_pi(0);
+    let mut b0: U64 = __y_two_over_pi(1);
+    if i == 1 {
+        b2 = b1;
+        b1 = b0;
+        b0 = __y_two_over_pi(2);
+    }
+    if i > 1 {
+        b3 = __y_two_over_pi(i - 2);
+        b2 = __y_two_over_pi(i - 1);
+        b1 = __y_two_over_pi(i);
+        b0 = __y_two_over_pi(i + 1);
+    }
+    let w2: U64 = __y_shlh(b3, b2, n);
+    let w1: U64 = __y_shlh(b2, b1, n);
+    let w0: U64 = __y_shlh(b1, b0, n);
+    // The low 192 bits of a w: 2 bits of quadrant, then f.
+    let p0: U64 = a * w0;
+    let c1: U64 = mul_hi_u64(a, w0);
+    let p1: U64 = a * w1 + c1;
+    let mut p2: U64 = a * w2 + mul_hi_u64(a, w1);
+    if p1 < c1 { p2 = p2 + 1; }
+    let r: U64 = (p2 >> 61) & 1;
+    let rs: U64 = 0 - r;
+    let h2: U64 = ((p2 << 3) | (p1 >> 61)) ^ rs;
+    let h1: U64 = ((p1 << 3) | (p0 >> 61)) ^ rs;
+    let h0: U64 = (p0 << 3) ^ rs;
+    let quadrant: U64 = (p2 >> 62) + off;
+    let mut sign: U64 = (quadrant >> 1) << 63;
+    if off == 0 { sign = sign ^ ((x >> 63) << 63); }
+    // all ones to compute a sine, 0 for a cosine
+    let sg: U64 = ((quadrant ^ r) & 1) - 1;
+    let u1: U64 = __y_mulh(h2, h1, h2, h1);
+    let u0: U64 = __y_mull(h2, h1, h2, h1);
+    // sin(h pi/4) / h or cos(h pi/4), to (q1, q0) / 2^127
+    // BEGIN trig
+    // sin, cos: degree 8, words scaled by 2^[127, 127, 127, 75, 82, 89, 97, 105, 113]; the polynomial
+    // is within 2^-79.2 of sin, its evaluation within 2^-74.9 of the polynomial
+    // is within 2^-75.5 of cos, its evaluation within 2^-74.2 of the polynomial
+    let mut q: U64 = __y_pick(sg, __y_w(111010349, 3670815785), __y_w(2400531709, 601097874));
+    q = __y_pick(sg, __y_w(192762868, 2375339880), __y_w(3681465981, 335903058)) - (mul_hi_u64(u1, q) >> 8);
+    q = __y_pick(sg, __y_w(256352652, 1617199946), __y_w(4243178148, 156709835)) - (mul_hi_u64(u1, q) >> 8);
+    q = __y_pick(sg, __y_w(253246078, 3839859174), __y_w(3546872143, 2386547703)) - (mul_hi_u64(u1, q) >> 8);
+    q = __y_pick(sg, __y_w(352813896, 2128403115), __y_w(4042949444, 2362724309)) - (mul_hi_u64(u1, q) >> 7);
+    q = __y_pick(sg, __y_w(321727694, 1656586650), __y_w(2867454961, 3858721728)) - (mul_hi_u64(u1, q) >> 7);
+    let mut t1: U64 = mul_hi_u64(u1, q);
+    let mut t0: U64 = ((u1 * q) >> 12) | (t1 << 52);
+    t1 = t1 >> 12;
+    let mut q1: U64 = __y_subh(__y_pick(sg, __y_w(5348081, 2648091527), __y_w(34046945, 57366645)), __y_pick(sg, __y_w(1118517444, 3645476111), __y_w(3462133210, 3479243427)), t1, t0);
+    let mut q0: U64 = __y_pick(sg, __y_w(1118517444, 3645476111), __y_w(3462133210, 3479243427)) - t0;
+    t1 = __y_mulh(u1, u0, q1, q0);
+    t0 = __y_mull(u1, u0, q1, q0);
+    q1 = __y_subh(__y_pick(sg, __y_w(173399667, 316615007), __y_w(662337939, 2089532596)), __y_pick(sg, __y_w(1436450008, 3668673559), __y_w(2413737117, 3949769198)), t1, t0);
+    q0 = __y_pick(sg, __y_w(1436450008, 3668673559), __y_w(2413737117, 3949769198)) - t0;
+    t1 = __y_mulh(u1, u0, q1, q0);
+    t0 = __y_mull(u1, u0, q1, q0);
+    q1 = __y_subh(__y_pick(sg, __y_w(1686629713, 280256794), __y_w(2147483647, 4294967295)), __y_pick(sg, __y_w(1650642779, 3934630363), __y_w(4294361336, 2133405926)), t1, t0);
+    q0 = __y_pick(sg, __y_w(1650642779, 3934630363), __y_w(4294361336, 2133405926)) - t0;
+    // END trig
+    if sg == 0 {
+        let nc: U64 = clz_u64(q1);
+        let rc: U64 = __y_round64(sign, 0 - (nc as I64), __y_shlh(q1, q0, nc), q0 << (nc & 63), __y_eb_trig());
+        if rc != __y_undecided() { return rc; }
+        return __y_sincos_slow(x, off);
+    }
+    let sh: U64 = clz_u64(h2);
+    if sh > 63 { return __y_sincos_slow(x, off); }
+    // h is good to 2^-125, so to 2^(sh - 124) of itself.
+    let one: U64 = 1;
+    let eb: U64 = __y_eb_trig() + ((one << sh) >> 6);
+    let g1: U64 = __y_shlh(h2, h1, sh);
+    let g0: U64 = __y_shlh(h1, h0, sh);
+    let v1: U64 = __y_mulh(g1, g0, q1, q0);
+    let v0: U64 = __y_mull(g1, g0, q1, q0);
+    let ns: U64 = clz_u64(v1);
+    let k: I64 = 0 - ((sh + ns) as I64);
+    let rv: U64 = __y_round64(sign, k, __y_shlh(v1, v0, ns), v0 << (ns & 63), eb);
+    if rv != __y_undecided() { return rv; }
+    return __y_sincos_slow(x, off);
+}
+
+@reproducible
+@unsafe
+fn __y_sin_f64(x: U64) -> U64 {
+    return __y_sincos(x, 0);
+}
+
+@reproducible
+@unsafe
+fn __y_cos_f64(x: U64) -> U64 {
+    return __y_sincos(x, 1);
+}
+
+// ------------------------------------------------------------- slow paths
+// Numbers of 384 bits, the lowest word first: 320 bits after the point (words
+// 0 to 9) and 64 before it, modulo 2^64. Below, "a unit" is 2^-320.
+
+// r = a b, 0 to 2 units too low. r must not be a or b.
+@reproducible
+@unsafe
+fn __y_mp_mul(r: &mut [U32; 12], a: &[U32; 12], b: &[U32; 12]) -> U64 {
+    let low: U64 = 4294967295;
+    let t: [U32; 14] = {};
+    let mut carry: U64 = 0;
+    // Column c sums a[i] b[c - i], of weight 2^(32 c - 640). Columns 0 to 7,
+    // left out, are worth less than 2^-28 units together.
+    for c in 8..22 {
+        let mut i: I32 = 0;
+        if c > 11 { i = c - 11; }
+        let mut lo: U64 = carry;
+        let mut hi: U64 = 0;
+        while i < 12 && i <= c {
+            let p: U64 = (a[i] as U64) * (b[c - i] as U64);
+            lo = lo + (p & low);
+            hi = hi + (p >> 32);
+            i = i + 1;
+        }
+        t[c - 8] = lo as U32;
+        carry = (lo >> 32) + hi;
+    }
+    for i in 0..12 { r[i] = t[i + 2]; }
+    return carry;
+}
+
+// r = r / d rounded down, for 0 < d < 2^32.
+@reproducible
+@unsafe
+fn __y_mp_div(r: &mut [U32; 12], d: U64) -> U64 {
+    let mut rem: U64 = 0;
+    for j in 0..12 {
+        let i: I32 = 11 - j;
+        let v: U64 = (rem << 32) | (r[i] as U64);
+        let q: U64 = v / d;
+        r[i] = q as U32;
+        rem = v - q * d;
+    }
+    return rem;
+}
+
+// r = r d, for d < 2^32.
+@reproducible
+@unsafe
+fn __y_mp_scale(r: &mut [U32; 12], d: U64) -> U64 {
+    let mut c: U64 = 0;
+    for i in 0..12 {
+        c = c + (r[i] as U64) * d;
+        r[i] = c as U32;
+        c = c >> 32;
+    }
+    return c;
+}
+
+// r = r + b.
+@reproducible
+@unsafe
+fn __y_mp_add(r: &mut [U32; 12], b: &[U32; 12]) -> U64 {
+    let mut c: U64 = 0;
+    for i in 0..12 {
+        c = c + (r[i] as U64) + (b[i] as U64);
+        r[i] = c as U32;
+        c = c >> 32;
+    }
+    return c;
+}
+
+// r = r - b; the answer is 0 when r was below b (and r is then 2^64 too
+// large), else 1.
+@reproducible
+@unsafe
+fn __y_mp_sub(r: &mut [U32; 12], b: &[U32; 12]) -> U64 {
+    let mut c: U64 = 1;
+    for i in 0..12 {
+        c = c + (r[i] as U64) + (4294967295 - (b[i] as U64));
+        r[i] = c as U32;
+        c = c >> 32;
+    }
+    return c;
+}
+
+// r = b - r, with the same answer.
+@reproducible
+@unsafe
+fn __y_mp_from(r: &mut [U32; 12], b: &[U32; 12]) -> U64 {
+    let mut c: U64 = 1;
+    for i in 0..12 {
+        c = c + (b[i] as U64) + (4294967295 - (r[i] as U64));
+        r[i] = c as U32;
+        c = c >> 32;
+    }
+    return c;
+}
+
+@reproducible
+@unsafe
+fn __y_mp_copy(r: &mut [U32; 12], a: &[U32; 12]) -> U64 {
+    for i in 0..12 { r[i] = a[i]; }
+    return 0;
+}
+
+// r = the whole number n < 2^32.
+@reproducible
+@unsafe
+fn __y_mp_whole(r: &mut [U32; 12], n: U64) -> U64 {
+    for i in 0..12 { r[i] = 0; }
+    r[10] = n as U32;
+    return 0;
+}
+
+// r = r + w units * 2^s, for 0 <= s <= 320.
+@reproducible
+@unsafe
+fn __y_mp_put(r: &mut [U32; 12], w: U64, s: I64) -> U64 {
+    let first: I32 = (s >> 5) as I32;
+    let o: U64 = (s & 31) as U64;
+    let lo: U64 = w << o;
+    let hi: U64 = (w >> 1) >> (o ^ 63);
+    let mut c: U64 = 0;
+    for i in 0..12 {
+        c = c + (r[i] as U64);
+        if i == first { c = c + (lo & 4294967295); }
+        if i == first + 1 { c = c + (lo >> 32); }
+        if i == first + 2 { c = c + hi; }
+        r[i] = c as U32;
+        c = c >> 32;
+    }
+    return c;
+}
+
+// The 64 bits of a from bit s up, for s >= 0; bits above the top are 0.
+@reproducible
+@unsafe
+fn __y_mp_bits(a: &[U32; 12], s: I64) -> U64 {
+    let first: I32 = (s >> 5) as I32;
+    let o: U64 = (s & 31) as U64;
+    let mut w0: U64 = 0;
+    let mut w1: U64 = 0;
+    let mut w2: U64 = 0;
+    if first < 12 { w0 = a[first] as U64; }
+    if first < 11 { w1 = a[first + 1] as U64; }
+    if first < 10 { w2 = a[first + 2] as U64; }
+    return (((w1 << 32) | w0) >> o) | ((w2 << 1) << (o ^ 63));
+}
+
+// r = r * 2^n, for n from -384 to 63; bits shifted out are lost.
+@reproducible
+@unsafe
+fn __y_mp_shift(r: &mut [U32; 12], n: I64) -> U64 {
+    let t: [U32; 12] = {};
+    for i in 0..12 { t[i] = r[i]; }
+    for i in 0..12 {
+        let from: I64 = 32 * (i as I64) - n;
+        let mut w: U64 = 0;
+        if from >= 0 { w = __y_mp_bits(&t, from); }
+        if from < 0 && from > -32 {
+            let up: U64 = (0 - from) as U64;
+            w = (t[0] as U64) << (up & 63);
+        }
+        r[i] = w as U32;
+    }
+    return 0;
+}
+
+// BEGIN mp_constants
+// r = ln 2, rounded down
+@reproducible
+@unsafe
+fn __y_mp_ln2(r: &mut [U32; 12]) -> U64 {
+    r[0] = 1844161688;
+    r[1] = 3887625760;
+    r[2] = 2343238187;
+    r[3] = 2316113755;
+    r[4] = 1922610733;
+    r[5] = 1089684262;
+    r[6] = 66254511;
+    r[7] = 3387143064;
+    r[8] = 3520035243;
+    r[9] = 2977044471;
+    r[10] = 0;
+    r[11] = 0;
+    return 0;
+}
+// r = pi/2, rounded down
+@reproducible
+@unsafe
+fn __y_mp_half_pi(r: &mut [U32; 12]) -> U64 {
+    r[0] = 476580283;
+    r[1] = 2727612659;
+    r[2] = 1982281284;
+    r[3] = 68648268;
+    r[4] = 349149416;
+    r[5] = 1376033809;
+    r[6] = 28850594;
+    r[7] = 2307704087;
+    r[8] = 1121027177;
+    r[9] = 2451551556;
+    r[10] = 1;
+    r[11] = 0;
+    return 0;
+}
+// END mp_constants
+
+// The bit of a's highest 1, or -1 when a is 0.
+@reproducible
+@unsafe
+fn __y_mp_last(a: &[U32; 12]) -> I64 {
+    let mut at: I64 = -1;
+    for i in 0..12 {
+        if a[i] != 0 { at = 32 * (i as I64) + 63 - (clz_u64(a[i] as U64) as I64); }
+    }
+    return at;
+}
+
+// sign | a * 2^k rounded to nearest, for p = 53 (F64) or 24 (F32); a point
+// halfway between two floats goes up.
+@reproducible
+@unsafe
+fn __y_mp_round_up(a: &[U32; 12], k: I64, sign: U64, p: I64) -> U64 {
+    let mut emin: I64 = -1022;
+    let mut inf: U64 = __y_inf64();
+    if p == 24 {
+        emin = -126;
+        inf = 2139095040;
+    }
+    let last: I64 = __y_mp_last(a);
+    if last < 0 { return sign; }
+    let e: I64 = last + k - 320;
+    if e > 1 - emin { return sign | inf; }
+    // The lowest bit that is kept; the one below it decides.
+    let mut keep: I64 = last - p + 1;
+    if e < emin { keep = keep + emin - e; }
+    if keep > last + 1 { return sign; }
+    let m: U64 = __y_mp_bits(a, keep) + (__y_mp_bits(a, keep - 1) & 1);
+    if e < emin { return sign | m; }
+    let b: U64 = (e - emin) as U64;
+    let s: U64 = (p - 1) as U64;
+    return sign | ((b << (s & 63)) + m);
+}
+
+// sign | a * 2^k rounded to nearest, a being within 2^(32 el) units of the
+// true value: the nearest float to both ends must be the same one.
+@reproducible
+@unsafe
+fn __y_mp_round(a: &[U32; 12], k: I64, sign: U64, p: I64, el: I64) -> U64 {
+    let one: U64 = 1;
+    let e: [U32; 12] = {};
+    __y_mp_put(&mut e, one, 32 * el);
+    let t: [U32; 12] = {};
+    __y_mp_copy(&mut t, a);
+    __y_mp_add(&mut t, &e);
+    let above: U64 = __y_mp_round_up(&t, k, sign, p);
+    __y_mp_copy(&mut t, a);
+    __y_mp_sub(&mut t, &e);
+    let below: U64 = __y_mp_round_up(&t, k, sign, p);
+    if above != below { __y_math_undecided(); }
+    return above;
+}
+
+// r = e^r, for 0 <= r < 1: 28 terms at r / 2^8, squared 8 times.
+@reproducible
+@unsafe
+fn __y_mp_exp(r: &mut [U32; 12]) -> U64 {
+    let t: [U32; 12] = {};
+    let q: [U32; 12] = {};
+    __y_mp_shift(r, -8);
+    __y_mp_whole(&mut q, 1);
+    for j in 0..28 {
+        __y_mp_mul(&mut t, &q, r);
+        __y_mp_div(&mut t, (28 - j) as U64);
+        t[10] = t[10] + 1;
+        __y_mp_copy(&mut q, &t);
+    }
+    for j in 0..8 {
+        __y_mp_mul(&mut t, &q, &q);
+        __y_mp_copy(&mut q, &t);
+    }
+    __y_mp_copy(r, &q);
+    return 0;
+}
+
+// For t = v (neg = 0) or -v (neg = 1) and k near t / ln 2, puts t - k ln 2
+// in v, at least 0, and returns the k that belongs to it.
+@reproducible
+@unsafe
+fn __y_mp_reduce(v: &mut [U32; 12], neg: U64, k: I64) -> I64 {
+    let ln2: [U32; 12] = {};
+    let n: [U32; 12] = {};
+    __y_mp_ln2(&mut ln2);
+    __y_mp_copy(&mut n, &ln2);
+    let mut ok: U64 = 0;
+    if neg == 0 {
+        __y_mp_scale(&mut n, k as U64);
+        ok = __y_mp_sub(v, &n);
+    } else {
+        __y_mp_scale(&mut n, (0 - k) as U64);
+        ok = __y_mp_from(v, &n);
+    }
+    if ok == 1 { return k; }
+    __y_mp_add(v, &ln2);
+    return k - 1;
+}
+
+// e^x for |x| from 2^-54 to 1024; k is the fast path's floor(x log2 e).
+@reproducible
+@unsafe
+fn __y_exp_slow(x: U64, k: I64) -> U64 {
+    let v: [U32; 12] = {};
+    let be: I64 = ((x << 1) >> 53) as I64;
+    let m: U64 = ((x << 12) >> 12) | 4503599627370496;
+    __y_mp_put(&mut v, m, be - 1023 + 268);
+    let n: I64 = __y_mp_reduce(&mut v, x >> 63, k);
+    __y_mp_exp(&mut v);
+    return __y_mp_round(&v, n, 0, 53, 1);
+}
+
+// r = |ln(m / 2^52 * 2^e)| for m from 2^52 to 2^53 - 1; returns 1 when the
+// logarithm is negative. The cells are __y_log_f64's: with y0 the F64 path's
+// -ln c (any number near it would do) and u = m e^-y0 / 2^52 - 1, computed
+// here to 320 bits, ln = e ln 2 + y0 + ln(1 + u) and |u| < 1/31.
+@reproducible
+@unsafe
+fn __y_mp_log(r: &mut [U32; 12], m: U64, e: I64) -> U64 {
+    let one: [U32; 12] = {};
+    let ln2: [U32; 12] = {};
+    let u: [U32; 12] = {};
+    let t: [U32; 12] = {};
+    let q: [U32; 12] = {};
+    __y_mp_whole(&mut one, 1);
+    __y_mp_ln2(&mut ln2);
+    let j: U64 = (((m >> 47) & 31) + 1) >> 1;
+    let mut n: I64 = e;
+    let mut neg: U64 = 0;
+    __y_mp_whole(r, 0);
+    if j == 0 {
+        __y_mp_put(&mut u, m, 268);
+    }
+    if j == 16 {
+        n = n + 1;
+        __y_mp_put(&mut u, m, 267);
+    }
+    if j > 0 && j < 16 {
+        __y_mp_put(r, __y_log_t0(j), 203);
+        __y_mp_put(r, __y_log_t1(j), 267);
+        // e^(ln 2 - y0) = 2 e^-y0
+        __y_mp_copy(&mut q, r);
+        __y_mp_from(&mut q, &ln2);
+        __y_mp_exp(&mut q);
+        __y_mp_put(&mut t, m, 267);
+        __y_mp_mul(&mut u, &t, &q);
+    }
+    if u[10] == 1 {
+        u[10] = 0;
+    } else {
+        neg = 1;
+        __y_mp_from(&mut u, &one);
+    }
+    // ln(1 + u) = u q, q = 1 - u (1/2 - u (1/3 - ...)), 66 terms
+    __y_mp_whole(&mut q, 0);
+    for i in 0..66 {
+        __y_mp_mul(&mut t, &q, &u);
+        __y_mp_whole(&mut q, 1);
+        __y_mp_div(&mut q, (66 - i) as U64);
+        if neg == 1 { __y_mp_add(&mut q, &t); } else { __y_mp_sub(&mut q, &t); }
+    }
+    __y_mp_mul(&mut t, &q, &u);
+    if neg == 1 { __y_mp_sub(r, &t); } else { __y_mp_add(r, &t); }
+    if n < 0 {
+        __y_mp_scale(&mut ln2, (0 - n) as U64);
+        __y_mp_sub(r, &ln2);
+    } else {
+        __y_mp_scale(&mut ln2, n as U64);
+        __y_mp_add(r, &ln2);
+    }
+    if (r[11] >> 31) == 0 { return 0; }
+    __y_mp_whole(&mut t, 0);
+    __y_mp_from(r, &t);
+    return 1;
+}
+
+// ln x for a positive finite x other than 1.
+@reproducible
+@unsafe
+fn __y_log_slow(x: U64) -> U64 {
+    let mut be: I64 = (x >> 52) as I64;
+    let mut m: U64 = (x << 12) >> 12;
+    if be == 0 {
+        let s: U64 = clz_u64(m) - 11;
+        m = m << (s & 63);
+        be = 1 - (s as I64);
+    }
+    let r: [U32; 12] = {};
+    let neg: U64 = __y_mp_log(&mut r, m | 4503599627370496, be - 1023);
+    return __y_mp_round(&r, 0, neg << 63, 53, 1);
+}
+
+// sin (off = 0) or cos (off = 1) for |x| >= 2^-27: as __y_sincos, with 382
+// bits after the point instead of 190.
+@reproducible
+@unsafe
+fn __y_sincos_slow(x: U64, off: U64) -> U64 {
+    let m: U64 = ((x << 12) >> 12) | 4503599627370496;
+    // The window of 2/pi starts at bit n - 128.
+    let n: U64 = ((x << 1) >> 53) - 949;
+    let first: U64 = n >> 6;
+    let p: [U32; 12] = {};
+    let mut c: U64 = 0;
+    for j in 0..6 {
+        let i: U64 = first + ((5 - j) as U64);
+        let mut b1: U64 = 0;
+        let mut b0: U64 = 0;
+        if i >= 2 { b1 = __y_two_over_pi(i - 2); }
+        if i >= 1 { b0 = __y_two_over_pi(i - 1); }
+        let w: U64 = __y_shlh(b1, b0, n);
+        let lo: U64 = w * m + c;
+        let mut hi: U64 = mul_hi_u64(w, m);
+        if lo < c { hi = hi + 1; }
+        c = hi;
+        p[2 * j] = lo as U32;
+        p[2 * j + 1] = (lo >> 32) as U32;
+    }
+    let mut quadrant: U64 = ((p[11] >> 30) as U64) + off;
+    p[11] = (p[11] << 2) >> 2;
+    // f = p / 2^382, in units: p / 2^62
+    __y_mp_shift(&mut p, -62);
+    let mut sign: U64 = (quadrant >> 1) << 63;
+    if off == 0 { sign = sign ^ ((x >> 63) << 63); }
+    let one: [U32; 12] = {};
+    __y_mp_whole(&mut one, 1);
+    if (p[9] >> 31) == 1 {
+        __y_mp_from(&mut p, &one);
+        quadrant = quadrant + 1;
+    }
+    let half_pi: [U32; 12] = {};
+    let t: [U32; 12] = {};
+    let u: [U32; 12] = {};
+    let q: [U32; 12] = {};
+    __y_mp_half_pi(&mut half_pi);
+    __y_mp_mul(&mut t, &p, &half_pi);
+    __y_mp_mul(&mut u, &t, &t);
+    // cos t = 1 - u/(1*2) (1 - u/(3*4) (...)), sin t = t (1 - u/(2*3) (...))
+    let odd: U64 = 1 - (quadrant & 1);
+    __y_mp_whole(&mut q, 1);
+    for j in 0..33 {
+        let i: U64 = 2 * ((33 - j) as U64) + odd;
+        __y_mp_mul(&mut p, &q, &u);
+        __y_mp_div(&mut p, i * (i - 1));
+        __y_mp_from(&mut p, &one);
+        __y_mp_copy(&mut q, &p);
+    }
+    if odd == 1 {
+        __y_mp_mul(&mut p, &q, &t);
+    }
+    return __y_mp_round(&p, 0, sign, 53, 1);
+}
+
+// --------------------------------------------------------------------- pow
+// 0 when the positive F64 with bits `ay` is not a whole number, 1 when it is
+// odd, 2 when it is even (infinity counts as even).
+@reproducible
+@unsafe
+fn __y_whole_kind(ay: U64) -> U64 {
+    let be: U64 = ay >> 52;
+    if be < 1023 { return 0; }
+    if be > 1075 { return 2; }
+    let m: U64 = ((ay << 12) >> 12) | 4503599627370496;
+    // m = ... units bit at s = 1075 - be
+    let s: U64 = (1075 - be) & 63;
+    if ((m >> s) << s) != m { return 0; }
+    return 2 - ((m >> s) & 1);
+}
+
+// The bits of a positive finite F64 as a 53-bit number with its top bit
+// set (part 0) and the exponent e of m / 2^52 * 2^e (part 1).
+@reproducible
+@unsafe
+fn __y_split(ax: U64, part: U64) -> U64 {
+    let mut be: U64 = ax >> 52;
+    let mut m: U64 = (ax << 12) >> 12;
+    if be == 0 {
+        let s: U64 = clz_u64(m) - 11;
+        m = m << (s & 63);
+        be = 1 - s;
+    }
+    if part == 0 { return m | 4503599627370496; }
+    return be - 1023;
+}
+
+// |x|^y with `sign` in front, x not 0, 1, infinite or NaN and y neither 0,
+// infinite nor NaN; p = 53 for F64 bits, 24 for F32 bits.
+@reproducible
+@unsafe
+fn __y_pow_finite(ax: U64, y: U64, sign: U64, p: I64) -> U64 {
+    let mut one: U64 = 4607182418800017408;
+    let mut inf: U64 = __y_inf64();
+    let mut eb: U64 = __y_eb_pow();
+    if p == 24 {
+        one = 1065353216;
+        inf = 2139095040;
+        eb = __y_eb_pow32();
+    }
+    // log2 |x|, as in __y_log_f64 but closer: |y log2 x| goes up to 1100.
+    let m: U64 = __y_split(ax, 0);
+    let mut e: I64 = __y_split(ax, 1) as I64;
+    let j: U64 = (((m >> 47) & 31) + 1) >> 1;
+    if j == 16 { e = e + 1; }
+    let zz: U64 = m * __y_log_c(j) - 4611686018427387904;
+    let neg: U64 = zz >> 63;
+    let sz: U64 = 0 - neg;
+    let sg: U64 = neg - 1;
+    let w: U64 = ((zz ^ sz) - sz) << 7;
+    // log2(1 + z) / z = q, to (q1, q0) / 2^127
+    // BEGIN log2
+    // log2: degree 13, words scaled by 2^[127, 127, 127, 127, 85, 91, 96, 101, 106, 111, 116, 122, 127, 132]; the polynomial
+    // is within 2^-85.3 of log2, its evaluation within 2^-84.0 of the polynomial
+    let mut q: U64 = __y_w(3551367857, 3757233955);
+    q = __y_w(3824441037, 111012221) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(4130871091, 3299475952) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2253202586, 2597902201) + ((mul_hi_u64(w, q) >> 6) ^ sg);
+    q = __y_w(2478531212, 1007608460) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2753923568, 4030769894) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(3098164009, 1538103371) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(3540758867, 3599063859) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(4130885345, 3491754003) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2478531207, 2095052326) + ((mul_hi_u64(w, q) >> 6) ^ sg);
+    let mut t1: U64 = mul_hi_u64(w, q);
+    let mut t0: U64 = ((w * q) >> 22) | (t1 << 42);
+    t1 = t1 >> 22;
+    t1 = t1 ^ sg;
+    t0 = t0 ^ sg;
+    let mut q1: U64 = __y_addh(__y_w(23637, 496283147), __y_w(4166900437, 2113013155), t1, t0);
+    let mut q0: U64 = __y_w(4166900437, 2113013155) + t0;
+    t1 = __y_mul1h(w, q1, q0);
+    t0 = __y_mul1l(w, q1, q0);
+    t1 = t1 ^ sg;
+    t0 = t0 ^ sg;
+    q1 = __y_addh(__y_w(1008516, 3994878462), __y_w(3125758310, 4162347620), t1, t0);
+    q0 = __y_w(3125758310, 4162347620) + t0;
+    t1 = __y_mul1h(w, q1, q0);
+    t0 = __y_mul1l(w, q1, q0);
+    t1 = t1 ^ sg;
+    t0 = t0 ^ sg;
+    q1 = __y_addh(__y_w(48408812, 2775605186), __y_w(4009369606, 3578167680), t1, t0);
+    q0 = __y_w(4009369606, 3578167680) + t0;
+    t1 = __y_mul1h(w, q1, q0);
+    t0 = __y_mul1l(w, q1, q0);
+    t1 = t1 ^ sg;
+    t0 = t0 ^ sg;
+    q1 = __y_addh(__y_w(3098164009, 1545072827), __y_w(3196584027, 2374427130), t1, t0);
+    q0 = __y_w(3196584027, 2374427130) + t0;
+    // END log2
+    // |log2 x| = (l1, l0) / 2^127 * 2^le
+    let mut l1: U64 = 0;
+    let mut l0: U64 = 0;
+    let mut le: I64 = 0;
+    let mut tneg: U64 = y >> 63;
+    if e == 0 && (j == 0 || j == 16) {
+        let sh: U64 = clz_u64(w);
+        let a: U64 = w << (sh & 63);
+        let p1: U64 = __y_mul1h(a, q1, q0);
+        let p0: U64 = __y_mul1l(a, q1, q0);
+        let n: U64 = clz_u64(p1);
+        l1 = __y_shlh(p1, p0, n);
+        l0 = p0 << (n & 63);
+        le = -5 - ((sh + n) as I64);
+        tneg = tneg ^ neg;
+    } else {
+        let w1: U64 = __y_mul1h(w, q1, q0);
+        let w0: U64 = __y_mul1l(w, q1, q0);
+        // log2 x is above -1075: 116 bits after the point leave it a sign.
+        let z1: U64 = (w1 >> 16) ^ sz;
+        let z0: U64 = ((w1 << 48) | (w0 >> 16)) ^ sz;
+        let c0: U64 = __y_log2_t0(j);
+        let s1: U64 = ((e as U64) << 52) + __y_log2_t1(j);
+        let r1: U64 = __y_addh(s1, c0, z1, z0);
+        let r0: U64 = c0 + z0;
+        let sr: U64 = 0 - (r1 >> 63);
+        let v1: U64 = r1 ^ sr;
+        let v0: U64 = r0 ^ sr;
+        let nv: U64 = clz_u64(v1);
+        l1 = __y_shlh(v1, v0, nv);
+        l0 = v0 << (nv & 63);
+        le = 11 - (nv as I64);
+        tneg = tneg ^ (r1 >> 63);
+    }
+    // t = |y log2 x| = (t1, t0) / 2^127 * 2^te
+    let ay: U64 = (y << 1) >> 1;
+    let b: U64 = __y_split(ay, 0) << 11;
+    let mut te: I64 = le + (__y_split(ay, 1) as I64) + 1;
+    let mut t1: U64 = __y_mul1h(b, l1, l0);
+    let mut t0: U64 = __y_mul1l(b, l1, l0);
+    if (t1 >> 63) == 0 {
+        t1 = (t1 << 1) | (t0 >> 63);
+        t0 = t0 << 1;
+        te = te - 1;
+    }
+    if te > 10 {
+        // 2^2048 or more, or 2^-2048 or less
+        if tneg == 1 { return sign; }
+        return sign | inf;
+    }
+    if te < -54 { return sign | one; }
+    let mut k: I64 = 0 - (tneg as I64);
+    if te > -54 {
+        let d: U64 = (10 - te) as U64;
+        let u1: U64 = t1 >> (d & 63);
+        let u0: U64 = __y_shrl(t1, t0, d);
+        let flip: U64 = 0 - tneg;
+        k = ((u1 >> 53) ^ flip) as I64;
+        let f1: U64 = ((u1 << 11) | (u0 >> 53)) ^ flip;
+        let f0: U64 = (u0 << 11) ^ flip;
+        let r: U64 = __y_exp2_round(sign, k, f1, f0, eb, p);
+        if r != __y_undecided() { return r; }
+    }
+    return __y_pow_slow(ax, y, sign, k, p);
+}
+
+// x^y with IEEE 754's special cases.
+@reproducible
+@unsafe
+fn __y_pow_f64(x: U64, y: U64) -> U64 {
+    let one: U64 = 4607182418800017408;
+    let inf: U64 = __y_inf64();
+    let ax: U64 = (x << 1) >> 1;
+    let ay: U64 = (y << 1) >> 1;
+    if ay == 0 || x == one { return one; }
+    if ax > inf || ay > inf { return __y_nan64(); }
+    let xneg: U64 = x >> 63;
+    let yneg: U64 = y >> 63;
+    if ay == inf {
+        if ax == one { return one; }
+        if ax > one && yneg == 0 { return inf; }
+        if ax < one && yneg == 1 { return inf; }
+        return 0;
+    }
+    let kind: U64 = __y_whole_kind(ay);
+    let mut sign: U64 = 0;
+    if xneg == 1 && kind == 1 { sign = __y_top(); }
+    if ax == 0 {
+        if yneg == 1 { return sign | inf; }
+        return sign;
+    }
+    if ax == inf {
+        if yneg == 1 { return sign; }
+        return sign | inf;
+    }
+    if xneg == 1 && kind == 0 { return __y_nan64(); }
+    if ax == one { return sign | one; }
+    return __y_pow_finite(ax, y, sign, 53);
+}
+
+// The F64 with the value of an F32, as bits.
+@reproducible
+@unsafe
+fn __y_widen(x: U32) -> U64 {
+    let w: U64 = x as U64;
+    let sign: U64 = (w >> 31) << 63;
+    let mut be: U64 = (w >> 23) & 255;
+    let mut m: U64 = w & 8388607;
+    if be == 255 { return sign | __y_inf64() | (m << 29); }
+    if be == 0 {
+        if m == 0 { return sign; }
+        let s: U64 = clz_u64(m) - 40;
+        m = (m << (s & 63)) & 8388607;
+        be = 1 - s;
+    }
+    return sign | ((be + 896) << 52) | (m << 29);
+}
+
+@reproducible
+@unsafe
+fn __y_pow_f32(x: U32, y: U32) -> U32 {
+    let one: U64 = 4607182418800017408;
+    let inf: U64 = __y_inf64();
+    let xw: U64 = __y_widen(x);
+    let yw: U64 = __y_widen(y);
+    let ax: U64 = (xw << 1) >> 1;
+    let ay: U64 = (yw << 1) >> 1;
+    if ay == 0 || xw == one { return 1065353216; }
+    if ax > inf || ay > inf { return 2143289344; }
+    let xneg: U64 = xw >> 63;
+    let yneg: U64 = yw >> 63;
+    if ay == inf {
+        if ax == one { return 1065353216; }
+        if ax > one && yneg == 0 { return 2139095040; }
+        if ax < one && yneg == 1 { return 2139095040; }
+        return 0;
+    }
+    let kind: U64 = __y_whole_kind(ay);
+    let mut sign: U64 = 0;
+    if xneg == 1 && kind == 1 { sign = 2147483648; }
+    if ax == 0 {
+        if yneg == 1 { return (sign | 2139095040) as U32; }
+        return sign as U32;
+    }
+    if ax == inf {
+        if yneg == 1 { return sign as U32; }
+        return (sign | 2139095040) as U32;
+    }
+    if xneg == 1 && kind == 0 { return 2143289344; }
+    if ax == one { return (sign | 1065353216) as U32; }
+    return __y_pow_finite(ax, yw, sign, 24) as U32;
+}
+
+// The whole part of the square root of m.
+@reproducible
+@unsafe
+fn __y_isqrt(m: U64) -> U64 {
+    let mut r: U64 = 0;
+    for i in 0..32 {
+        let bit: U64 = (31 - i) as U64;
+        let one: U64 = 1;
+        let t: U64 = r | (one << (bit & 63));
+        if t <= m / t { r = t; }
+    }
+    return r;
+}
+
+// sign | w * 2^n rounded to nearest, ties to even, for 0 < w < 2^54.
+@reproducible
+@unsafe
+fn __y_round_exact(w: U64, n: I64, sign: U64, p: I64) -> U64 {
+    let mut emin: I64 = -1022;
+    let mut inf: U64 = __y_inf64();
+    if p == 24 {
+        emin = -126;
+        inf = 2139095040;
+    }
+    let last: I64 = 63 - (clz_u64(w) as I64);
+    let e: I64 = last + n;
+    if e > 1 - emin { return sign | inf; }
+    let mut keep: I64 = last - p + 1;
+    if e < emin { keep = keep + emin - e; }
+    if keep > last + 1 { return sign; }
+    let mut m: U64 = 0;
+    if keep <= 0 {
+        let up: U64 = (0 - keep) as U64;
+        m = w << (up & 63);
+    } else {
+        let one: U64 = 1;
+        let down: U64 = keep as U64;
+        m = w >> (down & 63);
+        let rest: U64 = w - (m << (down & 63));
+        let half: U64 = one << ((down - 1) & 63);
+        if rest > half { m = m + 1; }
+        if rest == half { m = m + (m & 1); }
+    }
+    if e < emin { return sign | m; }
+    let b: U64 = (e - emin) as U64;
+    let s: U64 = (p - 1) as U64;
+    return sign | ((b << (s & 63)) + m);
+}
+
+// |x|^y when it has at most p + 1 bits, so that it may be a float or exactly
+// halfway between two; else __y_undecided(). With x = m 2^a and y = n 2^b,
+// m and n odd: a power of 2 is one when a y is whole. For m > 1, x^y has
+// finitely many bits only for y > 0, and then for b < 0 only when x is a
+// perfect 2^-b-th power; the odd part of the answer is a power of the odd
+// part of that root, and 3^34 has 54 bits, so y's odd part is at most 34.
+@reproducible
+@unsafe
+fn __y_pow_exact(ax: U64, y: U64, sign: U64, p: I64) -> U64 {
+    let ay: U64 = (y << 1) >> 1;
+    let mut m: U64 = __y_split(ax, 0);
+    let mut a: I64 = (__y_split(ax, 1) as I64) - 52;
+    let mut n: U64 = __y_split(ay, 0);
+    let mut b: I64 = (__y_split(ay, 1) as I64) - 52;
+    let zm: U64 = 63 - clz_u64(m & (0 - m));
+    let zn: U64 = 63 - clz_u64(n & (0 - n));
+    m = m >> (zm & 63);
+    a = a + (zm as I64);
+    n = n >> (zn & 63);
+    b = b + (zn as I64);
+    if m == 1 {
+        // |a y| is below 2048 here
+        while b < 0 {
+            if (a & 1) != 0 { return __y_undecided(); }
+            a = a >> 1;
+            b = b + 1;
+        }
+        let sh: U64 = b as U64;
+        let mut t: I64 = (a * (n as I64)) << (sh & 63);
+        if (y >> 63) == 1 { t = 0 - t; }
+        return __y_round_exact(1, t, sign, p);
+    }
+    if (y >> 63) == 1 { return __y_undecided(); }
+    while b < 0 {
+        let r: U64 = __y_isqrt(m);
+        if (a & 1) != 0 || r * r != m { return __y_undecided(); }
+        m = r;
+        a = a >> 1;
+        b = b + 1;
+    }
+    if b > 5 || n > 34 { return __y_undecided(); }
+    let sb: U64 = b as U64;
+    let c: U64 = n << (sb & 63);
+    if c > 34 { return __y_undecided(); }
+    let mut w: U64 = 1;
+    let mut i: U64 = 0;
+    let room: U64 = (p + 1) as U64;
+    while i < c {
+        if mul_hi_u64(w, m) != 0 { return __y_undecided(); }
+        w = w * m;
+        if (w >> (room & 63)) != 0 { return __y_undecided(); }
+        i = i + 1;
+    }
+    return __y_round_exact(w, a * (c as I64), sign, p);
+}
+
+// |x|^y to 320 bits: e^(y ln |x|); k is near y log2 |x|.
+@reproducible
+@unsafe
+fn __y_pow_slow(ax: U64, y: U64, sign: U64, k: I64, p: I64) -> U64 {
+    let exact: U64 = __y_pow_exact(ax, y, sign, p);
+    if exact != __y_undecided() { return exact; }
+    let r: [U32; 12] = {};
+    let t: [U32; 12] = {};
+    let neg: U64 = __y_mp_log(&mut r, __y_split(ax, 0), __y_split(ax, 1) as I64);
+    let ay: U64 = (y << 1) >> 1;
+    let m: U64 = __y_split(ay, 0);
+    __y_mp_copy(&mut t, &r);
+    __y_mp_scale(&mut r, m & 4294967295);
+    __y_mp_scale(&mut t, m >> 32);
+    __y_mp_shift(&mut t, 32);
+    __y_mp_add(&mut r, &t);
+    __y_mp_shift(&mut r, (__y_split(ay, 1) as I64) - 52);
+    let n: I64 = __y_mp_reduce(&mut r, neg ^ (y >> 63), k);
+    __y_mp_exp(&mut r);
+    // ln's error of some units, times y (below 2^63), stays below 2^96 units
+    return __y_mp_round(&r, n, sign, p, 3);
+}
+
+// --------------------------------------------------------------------- F32
+// The same methods with 64-bit polynomials, close enough for every argument.
+@reproducible
+@unsafe
+fn __y_decided32(r: U64) -> U32 {
+    if r == __y_undecided() { __y_math_undecided(); }
+    return r as U32;
+}
+
+@reproducible
+@unsafe
+fn __y_exp_f32(x: U32) -> U32 {
+    let ax: U64 = ((x << 1) >> 1) as U64;
+    let neg: U64 = (x >> 31) as U64;
+    let e: I64 = ((ax >> 23) as I64) - 127;
+    if e > 7 {
+        if ax > 2139095040 { return 2143289344; }
+        if neg == 1 { return 0; }
+        return 2139095040;
+    }
+    if e < -25 { return 1065353216; }
+    let a: U64 = (ax << 40) | __y_top();
+    let t1: U64 = __y_mul1h(a, __y_log2e1(), __y_log2e0());
+    let t0: U64 = __y_mul1l(a, __y_log2e1(), __y_log2e0());
+    let d: U64 = (9 - e) as U64;
+    let u1: U64 = t1 >> (d & 63);
+    let u0: U64 = __y_shrl(t1, t0, d);
+    let flip: U64 = 0 - neg;
+    let k: I64 = ((u1 >> 53) ^ flip) as I64;
+    let f: U64 = ((u1 << 11) | (u0 >> 53)) ^ flip;
+    // BEGIN exp2_32
+    // exp2: degree 11, words scaled by 2^[63, 65, 67, 70, 73, 76, 79, 83, 87, 90, 95, 98]; the polynomial
+    // is within 2^-60.7 of exp2, its evaluation within 2^-62.3 of the polynomial
+    let mut q: U64 = __y_w(2615041567, 2500687219);
+    q = __y_w(3850806530, 998243366) + (mul_hi_u64(f, q) >> 3);
+    q = __y_w(2045511949, 1404187043) + (mul_hi_u64(f, q) >> 5);
+    q = __y_w(3665576240, 2865828375) + (mul_hi_u64(f, q) >> 3);
+    q = __y_w(2975921515, 2347183390) + (mul_hi_u64(f, q) >> 4);
+    q = __y_w(2146629896, 1892349968) + (mul_hi_u64(f, q) >> 4);
+    q = __y_w(2709817778, 837227953) + (mul_hi_u64(f, q) >> 3);
+    q = __y_w(2932080443, 578933190) + (mul_hi_u64(f, q) >> 3);
+    q = __y_w(2643811197, 3597231580) + (mul_hi_u64(f, q) >> 3);
+    q = __y_w(1907106652, 310129074) + (mul_hi_u64(f, q) >> 3);
+    q = __y_w(2063529982, 186008517) + (mul_hi_u64(f, q) >> 2);
+    q = __y_w(1488522235, 3907501265) + (mul_hi_u64(f, q) >> 2);
+    // END exp2_32
+    let v: U64 = mul_hi_u64(f, q) | __y_top();
+    return __y_decided32(__y_round32(0, k, v, 0, __y_eb_exp32()));
+}
+
+@reproducible
+@unsafe
+fn __y_log_f32(x: U32) -> U32 {
+    let mut e: I64 = (x >> 23) as I64;
+    let mut m: U64 = (x & 8388607) as U64;
+    if e == 0 || e > 254 {
+        if (x << 1) == 0 { return 4286578688; }
+        if x == 2139095040 { return x; }
+        if e != 0 { return 2143289344; }
+        let s: U64 = clz_u64(m) - 40;
+        m = m << (s & 63);
+        e = 1 - (s as I64);
+    }
+    m = (m | 8388608) << 29;
+    e = e - 127;
+    let j: U64 = (((m >> 47) & 31) + 1) >> 1;
+    if j == 16 { e = e + 1; }
+    let zz: U64 = m * __y_log_c(j) - 4611686018427387904;
+    let neg: U64 = zz >> 63;
+    let sz: U64 = 0 - neg;
+    let sg: U64 = neg - 1;
+    let w: U64 = ((zz ^ sz) - sz) << 7;
+    // BEGIN log_32
+    // log: degree 9, words scaled by 2^[63, 69, 75, 80, 86, 91, 96, 101, 107, 112]; the polynomial
+    // is within 2^-62.0 of log, its evaluation within 2^-62.0 of the polynomial
+    let mut q: U64 = __y_w(3442973862, 4239715392);
+    q = __y_w(3825384966, 2178272968) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2147480655, 4163182054) + ((mul_hi_u64(w, q) >> 6) ^ sg);
+    q = __y_w(2454263762, 1405884536) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2863311531, 3051174695) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(3435973837, 4031242357) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2147483647, 4294693662) + ((mul_hi_u64(w, q) >> 6) ^ sg);
+    q = __y_w(2863311530, 2863013028) + ((mul_hi_u64(w, q) >> 5) ^ sg);
+    q = __y_w(2147483648, 3) + ((mul_hi_u64(w, q) >> 6) ^ sg);
+    q = __y_w(2147483648, 1) + ((mul_hi_u64(w, q) >> 6) ^ sg);
+    // END log_32
+    if e == 0 && (j == 0 || j == 16) {
+        if w == 0 { return 0; }
+        let sh: U64 = clz_u64(w);
+        let p1: U64 = mul_hi_u64(w << (sh & 63), q);
+        let n: U64 = clz_u64(p1);
+        let k: I64 = -5 - ((sh + n) as I64);
+        return __y_decided32(__y_round32(neg << 31, k, p1 << (n & 63), 0, __y_eb_log32()));
+    }
+    let w1: U64 = mul_hi_u64(w, q);
+    let l1: U64 = (w1 >> 15) ^ sz;
+    let l0: U64 = (w1 << 49) ^ sz;
+    let eu: U64 = e as U64;
+    let mut n1: U64 = eu * __y_ln2_117h() + mul_hi_u64(eu, __y_ln2_117l());
+    if e < 0 { n1 = n1 - __y_ln2_117l(); }
+    let n0: U64 = eu * __y_ln2_117l();
+    let c0: U64 = __y_log_t0(j);
+    let s1: U64 = __y_addh(n1, n0, __y_log_t1(j), c0);
+    let s0: U64 = n0 + c0;
+    let r1: U64 = __y_addh(s1, s0, l1, l0);
+    let r0: U64 = s0 + l0;
+    let neg_sum: U64 = r1 >> 63;
+    let sr: U64 = 0 - neg_sum;
+    let v1: U64 = r1 ^ sr;
+    let v0: U64 = r0 ^ sr;
+    let nv: U64 = clz_u64(v1);
+    let kv: I64 = 10 - (nv as I64);
+    return __y_decided32(__y_round32(neg_sum << 31, kv, __y_shlh(v1, v0, nv), v0 << (nv & 63), __y_eb_log32()));
+}
+
+// As __y_sincos, from 128 bits of 2/pi: an F32 has 24 bits and is never
+// within 2^-33 of a multiple of pi/2 (relative to pi/2).
+@reproducible
+@unsafe
+fn __y_sincos32(x: U32, off: U64) -> U32 {
+    let ax: U64 = ((x << 1) >> 1) as U64;
+    let be: U64 = ax >> 23;
+    if be < 115 {
+        // |x| < 2^-12
+        if off == 0 { return x; }
+        return 1065353216;
+    }
+    if be > 254 { return 2143289344; }
+    let m: U64 = (ax & 8388607) | 8388608;
+    let n: U64 = be - 88;
+    let i: U64 = n >> 6;
+    let mut b2: U64 = 0;
+    let mut b1: U64 = __y_two_over_pi(0);
+    let mut b0: U64 = __y_two_over_pi(1);
+    if i == 1 {
+        b2 = b1;
+        b1 = b0;
+        b0 = __y_two_over_pi(2);
+    }
+    if i == 2 {
+        b2 = b0;
+        b1 = __y_two_over_pi(2);
+        b0 = __y_two_over_pi(3);
+    }
+    let w1: U64 = __y_shlh(b2, b1, n);
+    let w0: U64 = __y_shlh(b1, b0, n);
+    let p0: U64 = m * w0;
+    let p1: U64 = m * w1 + mul_hi_u64(m, w0);
+    let r: U64 = (p1 >> 61) & 1;
+    let rs: U64 = 0 - r;
+    let h1: U64 = ((p1 << 3) | (p0 >> 61)) ^ rs;
+    let h0: U64 = (p0 << 3) ^ rs;
+    let quadrant: U64 = (p1 >> 62) + off;
+    let mut sign: U64 = ((quadrant >> 1) & 1) << 31;
+    if off == 0 { sign = sign ^ (((x >> 31) as U64) << 31); }
+    let sg: U64 = ((quadrant ^ r) & 1) - 1;
+    let u: U64 = mul_hi_u64(h1, h1);
+    // BEGIN trig_32
+    // sin, cos: degree 7, words scaled by 2^[63, 65, 69, 75, 82, 89, 97, 105]; the polynomial
+    // is within 2^-64.1 of sin, its evaluation within 2^-62.4 of the polynomial
+    // is within 2^-63.8 of cos, its evaluation within 2^-62.4 of the polynomial
+    let mut q: U64 = __y_pick(sg, __y_w(191028282, 3933445256), __y_w(3643956490, 2445038311));
+    q = __y_pick(sg, __y_w(256341641, 1996509591), __y_w(4242940042, 98239386)) - (mul_hi_u64(u, q) >> 8);
+    q = __y_pick(sg, __y_w(253246042, 2140679140), __y_w(3546871356, 2204171628)) - (mul_hi_u64(u, q) >> 8);
+    q = __y_pick(sg, __y_w(352813896, 1555923804), __y_w(4042949441, 2867897674)) - (mul_hi_u64(u, q) >> 7);
+    q = __y_pick(sg, __y_w(321727694, 1655448136), __y_w(2867454961, 3834101468)) - (mul_hi_u64(u, q) >> 7);
+    q = __y_pick(sg, __y_w(342277223, 1974130977), __y_w(2179004480, 3671417242)) - (mul_hi_u64(u, q) >> 6);
+    q = __y_pick(sg, __y_w(693598668, 1266460023), __y_w(2649351757, 4063162947)) - (mul_hi_u64(u, q) >> 4);
+    q = __y_pick(sg, __y_w(1686629713, 280256794), __y_w(2147483648, 0)) - (mul_hi_u64(u, q) >> 2);
+    // END trig_32
+    // The cosine is q; the sine is h q.
+    let mut v: U64 = q;
+    let mut k: I64 = 0;
+    if sg != 0 {
+        let sh: U64 = clz_u64(h1);
+        v = mul_hi_u64(__y_shlh(h1, h0, sh), q);
+        k = 0 - (sh as I64);
+    }
+    let nv: U64 = clz_u64(v);
+    k = k - (nv as I64);
+    return __y_decided32(__y_round32(sign, k, v << (nv & 63), 0, __y_eb_trig32()));
+}
+
+@reproducible
+@unsafe
+fn __y_sin_f32(x: U32) -> U32 {
+    return __y_sincos32(x, 0);
+}
+
+@reproducible
+@unsafe
+fn __y_cos_f32(x: U32) -> U32 {
+    return __y_sincos32(x, 1);
+}
+
+// ---------------------------------------------------------------- printing
+// print_f64 and print_f32: the shortest decimal digits that read back as the
+// same float, the ones nearest it when there are several, laid out as Rust's
+// `{}` lays them out (no exponent). The digits come from exact arithmetic on
+// whole numbers of up to 1280 bits, lowest word first, n words in use
+// (Steele and White's and Dragon4's method, as in Rust's flt2dec).
+
+// a = a d, for d < 2^32.
+@reproducible
+@unsafe
+fn __y_big_scale(a: &mut [U32; 40], n: I32, d: U64) -> U64 {
+    let mut c: U64 = 0;
+    let mut i: I32 = 0;
+    while i < n && i < 40 {
+        c = c + (a[i] as U64) * d;
+        a[i] = c as U32;
+        c = c >> 32;
+        i = i + 1;
+    }
+    return c;
+}
+
+// a = a 10^p.
+@reproducible
+@unsafe
+fn __y_big_tens(a: &mut [U32; 40], n: I32, p: I64) -> U64 {
+    let mut left: I64 = p;
+    while left >= 9 {
+        __y_big_scale(a, n, 1000000000);
+        left = left - 9;
+    }
+    while left > 0 {
+        __y_big_scale(a, n, 10);
+        left = left - 1;
+    }
+    return 0;
+}
+
+// a = w 2^s, a being 0.
+@reproducible
+@unsafe
+fn __y_big_set(a: &mut [U32; 40], w: U64, s: I64) -> U64 {
+    let at: I32 = (s >> 5) as I32;
+    let o: U64 = (s & 31) as U64;
+    let lo: U64 = w << o;
+    a[at] = lo as U32;
+    a[at + 1] = (lo >> 32) as U32;
+    a[at + 2] = ((w >> 1) >> (o ^ 63)) as U32;
+    return 0;
+}
+
+// The sign of a + b c - s: 0, 1, or 2 for below, equal, above; c is 0, 1 or 2.
+@reproducible
+@unsafe
+fn __y_big_side(a: &[U32; 40], b: &[U32; 40], c: U64, s: &[U32; 40], n: I32) -> U64 {
+    let mut side: U64 = 1;
+    let mut carry: U64 = 0;
+    let mut i: I32 = 0;
+    while i < n && i < 40 {
+        carry = carry + (a[i] as U64) + (b[i] as U64) * c;
+        let w: U64 = carry & 4294967295;
+        let v: U64 = s[i] as U64;
+        if w < v { side = 0; }
+        if w > v { side = 2; }
+        carry = carry >> 32;
+        i = i + 1;
+    }
+    if carry != 0 { return 2; }
+    return side;
+}
+
+// a = a - s, for a >= s.
+@reproducible
+@unsafe
+fn __y_big_take(a: &mut [U32; 40], s: &[U32; 40], n: I32) -> U64 {
+    let mut c: U64 = 1;
+    let mut i: I32 = 0;
+    while i < n && i < 40 {
+        c = c + (a[i] as U64) + (4294967295 - (s[i] as U64));
+        a[i] = c as U32;
+        c = c >> 32;
+        i = i + 1;
+    }
+    return c;
+}
+
+// The shortest digits of m 2^e among the numbers from (m - 1) 2^e to
+// (m + up) 2^e, the ends included when `even` is 1: into d, highest first.
+// Returns their number + 256 (k + 512), for the value 0.d1 d2 ... * 10^k.
+@reproducible
+@unsafe
+fn __y_shortest(d: &mut [U32; 20], m: U64, e: I64, up: U64, even: U64) -> U64 {
+    let a: [U32; 40] = {};
+    let b: [U32; 40] = {};
+    let s: [U32; 40] = {};
+    // 10^(k-1) < (m + up) 2^e <= 10^(k+1): 1292913986 / 2^32 is log10(2),
+    // rounded down.
+    let bits: I64 = 64 - (clz_u64(m + up - 1) as I64);
+    let mut k: I64 = ((bits + e) * 1292913986) >> 32;
+    let mut most: I64 = 64;
+    if e >= 0 {
+        most = most + e;
+        __y_big_set(&mut a, m, e);
+        __y_big_set(&mut b, 1, e);
+        __y_big_set(&mut s, 1, 0);
+    } else {
+        most = most - e;
+        __y_big_set(&mut a, m, 0);
+        __y_big_set(&mut b, 1, 0);
+        __y_big_set(&mut s, 1, 0 - e);
+    }
+    let mut n: I32 = ((most >> 5) as I32) + 2;
+    if n > 40 { n = 40; }
+    if k >= 0 {
+        __y_big_tens(&mut s, n, k);
+    } else {
+        __y_big_tens(&mut a, n, 0 - k);
+        __y_big_tens(&mut b, n, 0 - k);
+    }
+    // The value is a / s now, the ends (a - b) / s and (a + up b) / s.
+    let high: U64 = __y_big_side(&a, &b, up, &s, n);
+    if high + even >= 2 {
+        k = k + 1;
+    } else {
+        __y_big_scale(&mut a, n, 10);
+        __y_big_scale(&mut b, n, 10);
+    }
+    let mut count: I32 = 0;
+    let mut below: U64 = 0;
+    let mut above: U64 = 0;
+    while below + above == 0 && count < 19 {
+        if count > 0 {
+            __y_big_scale(&mut a, n, 10);
+            __y_big_scale(&mut b, n, 10);
+        }
+        let mut digit: U32 = 0;
+        while __y_big_side(&a, &a, 0, &s, n) != 0 {
+            __y_big_take(&mut a, &s, n);
+            digit = digit + 1;
+        }
+        d[count] = digit;
+        count = count + 1;
+        // a / s is what is left: stop when the digits so far, or the next
+        // number up, are inside the interval.
+        if __y_big_side(&a, &a, 0, &b, n) < 1 + even { below = 1; }
+        if __y_big_side(&a, &b, up, &s, n) + even >= 2 { above = 1; }
+    }
+    if above == 1 && (below == 0 || __y_big_side(&a, &a, 1, &s, n) != 0) {
+        // the next number up
+        let mut i: I32 = count - 1;
+        while i > 0 && d[i] == 9 {
+            d[i] = 0;
+            i = i - 1;
+        }
+        if d[i] == 9 {
+            d[0] = 1;
+            d[count] = 0;
+            count = count + 1;
+            k = k + 1;
+        } else {
+            d[i] = d[i] + 1;
+        }
+    }
+    return (count as U64) + (((k + 512) as U64) << 8);
+}
+
+// Character c at place `at` of a text of 8 characters a word.
+@reproducible
+@unsafe
+fn __y_put(t: &mut [U64; 48], at: U64, c: U64) -> U64 {
+    let i: I32 = (at >> 3) as I32;
+    t[i] = t[i] | (c << ((at & 7) << 3));
+    return at + 1;
+}
+
+// The text of (sign) m 2^e, as __y_shortest reads it; returns its length.
+@reproducible
+@unsafe
+fn __y_text(t: &mut [U64; 48], sign: U64, m: U64, e: I64, up: U64, even: U64) -> U64 {
+    let d: [U32; 20] = {};
+    let r: U64 = __y_shortest(&mut d, m, e, up, even);
+    let count: I64 = (r & 255) as I64;
+    let k: I64 = ((r >> 8) as I64) - 512;
+    let mut at: U64 = 0;
+    if sign == 1 { at = __y_put(t, at, 45); }
+    // Place 0 is the digit just before the point.
+    let mut place: I64 = k - 1;
+    if place < 0 { place = 0; }
+    let mut last: I64 = k - count;
+    if last > 0 { last = 0; }
+    while place >= last {
+        if place == -1 { at = __y_put(t, at, 46); }
+        let i: I64 = k - 1 - place;
+        let mut digit: U64 = 0;
+        if i >= 0 && i < count { digit = d[i] as U64; }
+        at = __y_put(t, at, 48 + digit);
+        place = place - 1;
+    }
+    return at;
+}
+
+// The text of an F64: as Rust's `{}`.
+@reproducible
+@unsafe
+fn __y_text64(t: &mut [U64; 48], x: U64) -> U64 {
+    let sign: U64 = x >> 63;
+    let ax: U64 = (x << 1) >> 1;
+    let be: I64 = (ax >> 52) as I64;
+    let m: U64 = (x << 12) >> 12;
+    if ax > __y_inf64() {
+        t[0] = 5136718;
+        return 3;
+    }
+    if be == 2047 || ax == 0 {
+        let mut word: U64 = 48;
+        let mut n: U64 = 1;
+        if ax != 0 {
+            word = 6712937;
+            n = 3;
+        }
+        if sign == 1 { word = (word << 8) | 45; }
+        t[0] = word;
+        return sign + n;
+    }
+    let one: U64 = 1;
+    if be == 0 { return __y_text(t, sign, m << 1, -1075, one, one); }
+    let full: U64 = m | 4503599627370496;
+    let even: U64 = one - (m & 1);
+    // Below a power of two the floats lie twice as close.
+    if m == 0 { return __y_text(t, sign, full << 2, be - 1077, one + one, even); }
+    return __y_text(t, sign, full << 1, be - 1076, one, even);
+}
+
+@reproducible
+@unsafe
+fn __y_text32(t: &mut [U64; 48], x: U32) -> U64 {
+    let w: U64 = x as U64;
+    let sign: U64 = w >> 31;
+    let ax: U64 = w & 2147483647;
+    let be: I64 = (ax >> 23) as I64;
+    let m: U64 = w & 8388607;
+    // NaN, the infinities and the zeros read as the F64 of the same value
+    if be == 255 || ax == 0 { return __y_text64(t, __y_widen(x)); }
+    let one: U64 = 1;
+    if be == 0 { return __y_text(t, sign, m << 1, -150, one, one); }
+    let full: U64 = m | 8388608;
+    let even: U64 = one - (m & 1);
+    if m == 0 { return __y_text(t, sign, full << 2, be - 152, one + one, even); }
+    return __y_text(t, sign, full << 1, be - 151, one, even);
+}
+
+@reproducible
+@unsafe
+fn __y_print_f64(x: U64) -> U64 {
+    let t: [U64; 48] = {};
+    __y_text64(&mut t, x);
+    __y_math_puts(&t);
+    return 0;
+}
+
+@reproducible
+@unsafe
+fn __y_print_f32(x: U32) -> U64 {
+    let t: [U64; 48] = {};
+    __y_text32(&mut t, x);
+    __y_math_puts(&t);
+    return 0;
+}

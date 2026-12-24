@@ -20,6 +20,7 @@ use crate::zk_emitter::*;
 
 /// `@tile` FP32 GEMM on CUDA cores (`emit_f32_simt_gemm_kernel`).
 mod f32_simt_gemm;
+pub(crate) mod float_math;
 mod int8_staged_gemm;
 mod interval;
 
@@ -1468,6 +1469,8 @@ pub struct PtxEmitter {
     /// The program's `@reproducible` functions, by name: a call from a
     /// kernel is inlined (`emit_reproducible_call`).
     reproducible_fns: std::collections::HashMap<String, FuncDecl>,
+    /// The `.func`s of `stdlib/math.ysu` declared so far, by name.
+    float_library: Vec<String>,
     /// While a `@reproducible` kernel or an inlined `@reproducible` function
     /// is emitted: each float operation is one instruction rounding to
     /// nearest (`.rn`, never fused), and a NaN that leaves as bits is the
@@ -1985,6 +1988,7 @@ impl PtxEmitter {
             f16_block_inner: None,
             tile_gemm_ctas_per_sm: None,
             pending_module_items: Vec::new(),
+            float_library: Vec::new(),
             runtime_helpers: Vec::new(),
             module_strings: Vec::new(),
             shared_arrays: Vec::new(),
@@ -2659,7 +2663,8 @@ impl PtxEmitter {
         "block_idx_x", "block_idx_y", "block_idx_z", "block_dim_x", "block_dim_y", "block_dim_z",
         "grid_dim_x", "grid_dim_y", "grid_dim_z", "mul_wide_u32", "mul_wide_s32", "u64_lo32", "u64_hi32",
         "f64_to_bits", "f64_from_bits", "f32_to_bits", "f32_from_bits", "dp4a", "dp2a_lo",
-        "dp2a_hi", "popcount_u32", "popcount_u64",
+        "dp2a_hi", "popcount_u32", "popcount_u64", "mul_hi_u64", "clz_u64",
+        "sqrt", "fma", "exp", "log", "sin", "cos", "pow",
     ];
 
     /// Loads, arithmetic and `DRIFT_THREAD_LOCAL_CALLS`; anything else may
@@ -4529,6 +4534,15 @@ impl PtxEmitter {
             .unwrap();
             f
         };
+        // One 64-bit argument, printed with the format `fmt`.
+        let print_one = |fmt: &str| {
+            format!(
+                ".func {name}(.param .b64 __y_value)\n{{\n\t.reg .b64 %rd<4>;\n\t.local .align 8 .b8 __y_va[8];\n\
+                 \tld.param.b64 %rd3, [__y_value];\n\tst.local.b64 [__y_va], %rd3;\n\
+                 \tmov.u64 %rd1, {fmt};\n\tcvta.global.u64 %rd1, %rd1;\n\tmov.u64 %rd2, __y_va;\n\tcvta.local.u64 %rd2, %rd2;\n\
+                 {vprintf}\tret;\n}}"
+            )
+        };
         match name {
             "vprintf" => (
                 ".extern .func (.param .b32 __y_vprintf_rv) vprintf (.param .b64 __y_vprintf_fmt, .param .b64 __y_vprintf_args);".into(),
@@ -4541,6 +4555,7 @@ impl PtxEmitter {
                 &[],
             ),
             "__y_fmt_int" => string("%lld"),
+            "__y_fmt_text" => string("%s"),
             "__y_fmt_div_zero" => string("Y: line %d: division by zero\n"),
             "__y_fmt_div_overflow" => string("Y: line %d: %lld %c -1 does not fit in %d bits\n"),
             "__y_fmt_shift" => string("Y: line %d: shift amount %lld is outside 0 to %d\n"),
@@ -4564,18 +4579,15 @@ impl PtxEmitter {
             "__y_fmt_drift_acc" => string("Y: line %d: drift_add_to's accumulator was not zero when the kernel started\n"),
             "__y_msg_drift" => string("a @ZeroDrift value outside its range"),
             "__y_msg_drift_acc" => string("an accumulator that did not start at zero"),
+            "__y_fmt_rounding" => string(crate::float_math::UNDECIDED_MESSAGE),
+            "__y_msg_rounding" => string("a float function's rounding is not decided"),
             "__y_file" => string("Y program"),
             "__y_func" => string("kernel"),
             // print_int(v): vprintf("%lld", &v).
-            "__y_print_int" => (
-                format!(
-                    ".func __y_print_int(.param .b64 __y_value)\n{{\n\t.reg .b64 %rd<4>;\n\t.local .align 8 .b8 __y_va[8];\n\
-                     \tld.param.b64 %rd3, [__y_value];\n\tst.local.b64 [__y_va], %rd3;\n\
-                     \tmov.u64 %rd1, __y_fmt_int;\n\tcvta.global.u64 %rd1, %rd1;\n\tmov.u64 %rd2, __y_va;\n\tcvta.local.u64 %rd2, %rd2;\n\
-                     {vprintf}\tret;\n}}"
-                ),
-                &["vprintf", "__y_fmt_int"],
-            ),
+            "__y_print_int" => (print_one("__y_fmt_int"), &["vprintf", "__y_fmt_int"]),
+            // The text at a generic address, up to a zero byte:
+            // vprintf("%s", &p).
+            "__y_print_text" => (print_one("__y_fmt_text"), &["vprintf", "__y_fmt_text"]),
             // println(s): vprintf(s, 0), `s` a format holding the text and a
             // newline, each `%` written `%%`.
             "__y_print_str" => (
@@ -4650,6 +4662,10 @@ impl PtxEmitter {
             "__y_stop_overlap" => (
                 stop(&[("__y_l", 32, 0), ("__y_a", 64, 8), ("__y_b", 64, 16)], 24, "__y_fmt_overlap", "__y_msg_overlap"),
                 &["__y_stop", "__y_fmt_overlap", "__y_msg_overlap"],
+            ),
+            "__y_stop_rounding" => (
+                stop(&[("__y_l", 32, 0)], 8, "__y_fmt_rounding", "__y_msg_rounding"),
+                &["__y_stop", "__y_fmt_rounding", "__y_msg_rounding"],
             ),
             // The `@ZeroDrift` checks of a `@reproducible` kernel.
             "__y_stop_drift" => (
@@ -5779,9 +5795,11 @@ impl PtxEmitter {
             | "block_arange" => Arity::Exactly(0),
             "ld_global_v4_f32" | "load_v4" | "warp_reduce_sum" | "warp_reduce_max"
             | "u64_lo32" | "u64_hi32" | "shared_alloc_u32" | "f64_to_bits" | "f64_from_bits"
-            | "f32_to_bits" | "f32_from_bits" | "popcount_u32" | "popcount_u64" => Arity::Exactly(1),
+            | "f32_to_bits" | "f32_from_bits" | "popcount_u32" | "popcount_u64" | "clz_u64" => Arity::Exactly(1),
             "dp4a" | "dp2a_lo" | "dp2a_hi" => Arity::Exactly(3),
-            "store" | "mul_wide_u32" | "mul_wide_s32" | "shared_load_v4" | "drift_close" => Arity::Exactly(2),
+            "store" | "mul_wide_u32" | "mul_wide_s32" | "mul_hi_u64" | "shared_load_v4" | "drift_close" => {
+                Arity::Exactly(2)
+            }
             "print_int" | "println" => Arity::Exactly(1),
             "atomic_add" | "atomic_max" | "drift_add_to" | "drift_add_at" | "drift_finish" | "drift_convert"
             | "swiglu_v4" | "swiglu_fast" | "vec_add_unrolled4" => {
@@ -6521,9 +6539,32 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
                 if rp_refused && (k.reproducible.is_some() || crate::reproducible::calls_any(k, &self.reproducible_fns)) {
                     continue;
                 }
+                // A call is the program's own function before it is a
+                // built-in, as on the host. A kernel cannot call a plain
+                // function, and the built-in of its name used to be emitted
+                // in its place (`fn popcount_u32`).
+                let mut plain: Vec<(String, usize)> = Vec::new();
+                crate::reproducible::calls_in_block(&k.body, &mut |c, span| {
+                    let inlined = self.reproducible_fns.contains_key(c) || self.error_bound_fns.contains_key(c);
+                    if self.iv_user_fns.contains(c) && !inlined && !plain.iter().any(|(n, _)| n == c) {
+                        plain.push((c.to_string(), span.line));
+                    }
+                });
+                if !plain.is_empty() {
+                    for (name, line) in plain {
+                        self.emit_errors.push(format!(
+                            "[PTX] Line {line}: kernel `{}` calls `{name}`, a function of this program that is \
+                             neither `@reproducible` nor `@error_bound`: a kernel can call only those (they are \
+                             inlined), and a built-in of the same name is not used in its place.",
+                            k.name
+                        ));
+                    }
+                    continue;
+                }
                 self.emit_kernel(k, hw_profile);
             }
         }
+        self.emit_float_library(hw_profile);
         // This loop matches `Item::Kernel` and NOTHING else, so a source with no
         // `kernel` in it produced a three-line module - `.version`, `.target`,
         // `.address_size` and not one instruction - which the compiler wrote to
@@ -7252,6 +7293,53 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
         }
     }
 
+    /// Before a kernel's body, or a `.func`'s: what the last one left.
+    fn reset_body_state(&mut self) {
+        self.variables.clear();
+        self.reg_ty.clear();
+        self.vec_vars.clear();
+        self.iv_vars.clear();
+        self.tri_vars.clear();
+        self.iv_active = false;
+        self.assigned_names.clear();
+        self.lane_lets.clear();
+        self.ident_refs.clear();
+        self.ptr_elem.clear();
+        self.float_lit.clear();
+        self.element_value_regs.clear();
+        self.type_aliases.clear();
+        self.zero_drift.clear();
+        self.drift_range.clear();
+        self.drift_grid = DriftGrid::Absent;
+        self.drift_grid_hi.clear();
+        self.drift_grid_done = false;
+        self.drift_scatter_format = None;
+        self.drift_defer = None;
+        self.reg_u32_count = 0;
+        self.reg_f32_count = 0;
+        self.reg_f64_count = 0;
+        self.reg_u64_count = 0;
+        self.reg_pred_count = 0;
+        self.reg_b16_count = 0;
+        self.label_count = 0;
+        self.tile_gemm_ctas_per_sm = None;
+    }
+
+    /// The register files of the body just emitted, with the counts it used.
+    fn write_register_declarations(&mut self) {
+        writeln!(&mut self.ptx_buffer, "    .reg .b32 %r<{}>;", self.reg_u32_count.max(1)).unwrap();
+        writeln!(&mut self.ptx_buffer, "    .reg .f32 %f<{}>;", self.reg_f32_count.max(1)).unwrap();
+        writeln!(&mut self.ptx_buffer, "    .reg .b64 %rd<{}>;", self.reg_u64_count.max(1)).unwrap();
+        writeln!(&mut self.ptx_buffer, "    .reg .pred %p<{}>;", self.reg_pred_count.max(1)).unwrap();
+        if self.reg_f64_count > 0 {
+            writeln!(&mut self.ptx_buffer, "    .reg .f64 %fd<{}>;", self.reg_f64_count).unwrap();
+        }
+        if self.reg_b16_count > 0 {
+            writeln!(&mut self.ptx_buffer, "    .reg .b16 %h<{}>;", self.reg_b16_count).unwrap();
+        }
+        writeln!(&mut self.ptx_buffer).unwrap();
+    }
+
     fn emit_kernel(&mut self, kernel: &KernelDecl, hw_profile: &HardwareProfile) {
         // `variables` maps a NAME to its register for the whole kernel, so a
         // `let` in a nested block took over the name of the binding it shadows
@@ -7272,15 +7360,8 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
         self.rp_buffers.clear();
         self.inline_ret = None;
         self.reject_unsupported_element_types(kernel);
-        // Clear variables mapping for fresh compilation unit
-        self.variables.clear();
-        self.reg_ty.clear();
-        self.vec_vars.clear();
-        self.iv_vars.clear();
-        self.tri_vars.clear();
+        self.reset_body_state();
         self.iv_active = interval::kernel_uses_intervals(kernel, &self.iv_user_fns);
-        self.assigned_names.clear();
-        self.lane_lets.clear();
         crate::ast::for_each_stmt_in(&kernel.body.stmts, &mut |st| match st {
             Stmt::Assign { target: Expr::Ident(n, _), .. } | Stmt::CompoundAssign { target: Expr::Ident(n, _), .. } => {
                 self.assigned_names.insert(n.clone());
@@ -7295,7 +7376,6 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
         // Every reference to every name, wherever it is nested: the AST's
         // `Debug` text spells each one `Ident("name", ..)`. Only consulted
         // for a name some lane binding names (`copy_if_lane_assigned`).
-        self.ident_refs.clear();
         if !self.lane_lets.is_empty() {
             let text = format!("{:?}", kernel.body);
             for (v, _) in &self.lane_lets {
@@ -7305,28 +7385,7 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
                 }
             }
         }
-        self.ptr_elem.clear();
-        self.float_lit.clear();
-        self.element_value_regs.clear();
-        self.type_aliases.clear();
-        self.zero_drift.clear();
-        self.drift_range.clear();
-        self.drift_grid = DriftGrid::Absent;
-        self.drift_grid_hi.clear();
-        self.drift_grid_done = false;
-        self.drift_scatter_format = None;
-        self.drift_defer = None;
         self.record_pointer_element_types(kernel);
-
-        // Reset register counters
-        self.reg_u32_count = 0;
-        self.reg_f32_count = 0;
-        self.reg_f64_count = 0;
-        self.reg_u64_count = 0;
-        self.reg_pred_count = 0;
-        self.reg_b16_count = 0;
-        self.label_count = 0;
-        self.tile_gemm_ctas_per_sm = None;
 
         // Create a temporary buffer for parameter loading and kernel body
         let body_buffer = String::new();
@@ -7670,18 +7729,7 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
             writeln!(&mut self.ptx_buffer, "{{").unwrap();
         }
 
-        // Declare registers with exact counts used
-        writeln!(&mut self.ptx_buffer, "    .reg .b32 %r<{}>;", self.reg_u32_count.max(1)).unwrap();
-        writeln!(&mut self.ptx_buffer, "    .reg .f32 %f<{}>;", self.reg_f32_count.max(1)).unwrap();
-        writeln!(&mut self.ptx_buffer, "    .reg .b64 %rd<{}>;", self.reg_u64_count.max(1)).unwrap();
-        writeln!(&mut self.ptx_buffer, "    .reg .pred %p<{}>;", self.reg_pred_count.max(1)).unwrap();
-        if self.reg_f64_count > 0 {
-            writeln!(&mut self.ptx_buffer, "    .reg .f64 %fd<{}>;", self.reg_f64_count).unwrap();
-        }
-        if self.reg_b16_count > 0 {
-            writeln!(&mut self.ptx_buffer, "    .reg .b16 %h<{}>;", self.reg_b16_count).unwrap();
-        }
-        writeln!(&mut self.ptx_buffer).unwrap();
+        self.write_register_declarations();
 
         // Append the body code
         self.ptx_buffer.push_str(&body_code);
@@ -8745,7 +8793,17 @@ declare it as a Q format.\n{}",
                         // arm dropped `ty` entirely and the binding simply
                         // aliased whatever register the initialiser produced.
                         let reg = match &declared {
-                            DeclaredValue::Scalar(t) => self.emit_convert(&val_str, *t),
+                            DeclaredValue::Scalar(t) => {
+                                let r = self.emit_convert(&val_str, *t);
+                                // `let i: I32 = thread_idx_x();`: that register
+                                // has no recorded type (`ty_of` guesses I32),
+                                // and the `let` says what it is, so `i as F64`
+                                // is known now.
+                                if r.starts_with('%') && self.ty_of(&r) == *t {
+                                    self.reg_ty.entry(r.clone()).or_insert(*t);
+                                }
+                                r
+                            }
                             DeclaredValue::Inferred | DeclaredValue::AsProduced => val_str,
                             DeclaredValue::Unknown(t) => {
                                 self.emit_errors.push(format!(
@@ -9699,10 +9757,11 @@ declare it as a Q format.\n{}",
             }
             Expr::Call { func, args, span: call_span } => {
                 // A whole local array given to a built-in: only an inlined
-                // function takes one (as `&a` or `&mut a`). Refused by name,
-                // before a built-in reads the name as a buffer it is not.
+                // function takes one (as `&a` or `&mut a`), and the math
+                // library's print. Refused by name, before a built-in reads
+                // the name as a buffer it is not.
                 if let Expr::Ident(fname, _) = &**func {
-                    if !self.reproducible_fns.contains_key(fname.as_str()) {
+                    if !self.reproducible_fns.contains_key(fname.as_str()) && fname != crate::float_math::PUTS {
                         let named = args.iter().find_map(|a| {
                             let a = match a {
                                 Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. } => &**operand,
@@ -9726,11 +9785,32 @@ declare it as a Q format.\n{}",
                 match &**func {
                     Expr::Ident(fname, _) if self.reproducible_fns.contains_key(fname.as_str()) => {
                         let f = self.reproducible_fns[fname.as_str()].clone();
+                        if float_math::is_module_function(fname) && !self.iv_user_fns.contains(fname) {
+                            return self.emit_library_inner_call(&f, args, call_span, hw_profile);
+                        }
                         self.emit_reproducible_call(&f, args, call_span, hw_profile)
                     }
                     Expr::Ident(fname, _) if self.error_bound_fns.contains_key(fname.as_str()) => {
                         let f = self.error_bound_fns[fname.as_str()].clone();
                         self.emit_error_bound_call(&f, args, call_span, cache_policy, hw_profile)
+                    }
+                    // Only the math library may call it (the checker).
+                    Expr::Ident(fname, _) if fname == crate::float_math::UNDECIDED => {
+                        self.emit_runtime_call("__y_stop_rounding", &[(32, "0".into())]);
+                        "".into()
+                    }
+                    Expr::Ident(fname, _) if fname == crate::float_math::PUTS => {
+                        self.emit_library_puts(args.first(), call_span);
+                        "".into()
+                    }
+                    Expr::Ident(fname, _)
+                        if crate::float_math::print_type(fname).is_some() && !self.iv_user_fns.contains(fname) =>
+                    {
+                        self.emit_float_print(fname, args, call_span, cache_policy, hw_profile);
+                        "".into()
+                    }
+                    Expr::Ident(fname, _) if self.float_meaning(fname, args).is_some() => {
+                        self.emit_float_call(fname, args, call_span, cache_policy, hw_profile)
                     }
                     Expr::Ident(fname, _) => {
                         // Arity gate, before any lowering runs, in BOTH
@@ -10565,6 +10645,8 @@ declare it as a Q format.\n{}",
                             (crate::intrinsics::population_count(fname), args.len())
                         {
                             self.emit_population_count(fname, width, &args[0], cache_policy, hw_profile)
+                        } else if crate::intrinsics::word_op(fname).is_some() {
+                            self.emit_word_op(fname, args, cache_policy, hw_profile)
                         } else if crate::intrinsics::integer_dot(fname) && args.len() == 3 {
                             // One instruction; the operands are 32-bit words
                             // whatever their signedness (the checker asks for I32).
@@ -11088,11 +11170,15 @@ declare it as a Q format.\n{}",
                             // called from a kernel lands here too - this backend
                             // cannot lower one, and saying so at the call site
                             // is better than a malformed instruction.
+                            let hint = crate::float_math::old_name_hint(fname).trim_end_matches('.');
                             self.unsupported_intrinsic(
                                 fname,
-                                "no PTX lowering exists for this name - check the \
-                                 spelling, and note that user-defined functions \
-                                 cannot be called from a kernel in this backend",
+                                &format!(
+                                    "no PTX lowering exists for this name - check the \
+                                     spelling, and note that a kernel can call only the \
+                                     program's `@reproducible` and `@error_bound` functions{}{hint}",
+                                    if hint.is_empty() { "" } else { "." }
+                                ),
                             );
                             "".into()
                         }

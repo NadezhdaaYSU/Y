@@ -1,0 +1,26 @@
+GPU: NVIDIA GeForce RTX 4070 Ti SUPER
+# 1470 MHz, 55.75, 10.31 W, 26 %; running: no game
+# 2760 MHz, 64.15, 41.67 W, 100 %; running: no game
+# 2760 MHz, 62.17, 78.40 W, 100 %; running: no game
+# 2760 MHz, 63.37, 104.21 W, 78 %; running: no game
+# 2760 MHz, 62.95, 146.74 W, 100 %; running: no game
+# 2760 MHz, 71.63, 150.28 W, 100 %; running: no game
+# 2760 MHz, 66.50, 149.49 W, 100 %; running: no game
+# 2760 MHz, 71.20, 151.14 W, 100 %; running: no game
+# 2760 MHz, 70.62, 148.62 W, 91 %; running: no game
+# 2760 MHz, 67.81, 149.94 W, 100 %; running: no game
+# 2760 MHz, 68.61, 148.46 W, 100 %; running: no game
+none   Y      3.40 ps  CUDA      1.20 ps per call,  0.354 times as fast; the same sum
+nonef  Y      1.10 ps  CUDA      0.84 ps per call,  0.763 times as fast; the same sum
+exp    Y     38.35 ps  CUDA     50.55 ps per call,  1.318 times as fast; other bits; CUDA rounds 272876 of 4194304 wrongly
+expf   Y     18.84 ps  CUDA      1.23 ps per call,  0.065 times as fast; other bits; CUDA rounds 1261639 of 4194304 wrongly
+log    Y     56.71 ps  CUDA    100.33 ps per call,  1.769 times as fast; other bits; CUDA rounds 7106 of 4194304 wrongly
+logf   Y     41.54 ps  CUDA      2.12 ps per call,  0.051 times as fast; other bits; CUDA rounds 296730 of 4194304 wrongly
+sin    Y     47.80 ps  CUDA     62.07 ps per call,  1.298 times as fast; other bits; CUDA rounds 478763 of 4194304 wrongly
+sinf   Y     23.49 ps  CUDA      2.73 ps per call,  0.116 times as fast; other bits; CUDA rounds 629610 of 4194304 wrongly
+cos    Y     48.10 ps  CUDA     60.68 ps per call,  1.261 times as fast; other bits; CUDA rounds 550772 of 4194304 wrongly
+cosf   Y     23.01 ps  CUDA      2.82 ps per call,  0.123 times as fast; other bits; CUDA rounds 725257 of 4194304 wrongly
+pow    Y    119.33 ps  CUDA    287.96 ps per call,  2.413 times as fast; other bits; CUDA rounds 661635 of 4194304 wrongly
+powf   Y     98.21 ps  CUDA      6.04 ps per call,  0.062 times as fast; other bits; CUDA rounds 238311 of 4194304 wrongly
+sqrt   Y     28.77 ps  CUDA     25.41 ps per call,  0.883 times as fast; the same sum; CUDA rounds 0 of 4194304 wrongly
+sqrtf  Y      1.79 ps  CUDA      1.35 ps per call,  0.750 times as fast; the same sum; CUDA rounds 0 of 4194304 wrongly

@@ -264,8 +264,9 @@ What they do not do yet:
 - **Scalars and small integer arrays.** Local arrays hold `I32`, `U32`,
   `I64` or `U64`, start as `{}` and have a literal length from 1 to 4096
   (since 2026-12-24); no other arrays, no fixed-point (`Q`) or vector
-  types, no math library (`sqrt`, `exp`, ...), and no `min`, `max` or `abs`
-  (write them with `if`). A kernel writes each buffer only at its own
+  types, and no `min`, `max` or `abs` (write them with `if`). Of the math
+  library only `sqrt`, `fma`, `exp`, `log`, `sin`, `cos` and `pow` on `F32`
+  and `F64` (since 2026-12-25). A kernel writes each buffer only at its own
   `global_thread_id()` and may add one exact grid sum; shared memory,
   shuffles, barriers and atomics are refused.
 - **Two kinds of machine.** x86-64 CPUs (the LLVM backend reads MXCSR) and
@@ -301,6 +302,44 @@ What they do not do yet:
   correct program can see: the readers refuse nothing while the emitters
   are right, and their own tests give them broken code. Of 108 deliberate
   breaks, 102 were caught; the record explains the other six.
+
+### Float functions and printing
+
+`sqrt`, `fma`, `exp`, `log`, `sin`, `cos` and `pow` on `F32` and `F64`, and
+`print_f64` and `print_f32`, arrived on 2026-12-25 (manual 8.5 and 8.6,
+record `docs/verification/float_math_2026-12-24/`). What is still open:
+
+- **Seven functions.** `tan` is only for an `Interval`; `atan`, `exp2`,
+  `log2`, `log10`, `sinh`, `tanh`, `erf` and the rest have no version for
+  floats. `F16`, `BF16` and `E4M3` values need `as` first. There are no
+  versions for `v4` vectors.
+- **The error bounds are not checked by a proof assistant.** That a fast
+  path's result is right whenever it decides rests on bounds derived with
+  exact fractions (`tools/float_math/constants.py`, which a test runs), on
+  paper analysis of the rounding in the code, and on tests. `tests/float_math.rs`
+  and the record hold the tests.
+- **A call could stop the program.** When 320 bits do not decide how to round,
+  the program stops and says so. No argument that does this is known, and
+  none is proved not to exist (for `F32`, all 2^32 arguments of the functions
+  of one argument were run, and none does).
+- **They cost more than functions that may round wrongly.** On one core of a
+  Ryzen 9 9950X `exp` takes 21 ns against glibc's 1.1, `sin` 14 against 6 and
+  `pow` 45 against 5; the `F32` ones 8 to 47 ns against 1.1 to 2.2. On an RTX
+  4070 Ti SUPER the `F32` ones take 8 to 20 times as long as CUDA's, while the
+  `F64` ones take 0.41 to 0.79 times as long; on a GPU with full-rate `F64`
+  units CUDA's should win there too (not measured). There is no faster, less
+  exact version to choose. `pow` of an `F32` runs the `F64` path.
+- **On an x86-64 CPU without FMA instructions** (a `--portable` build on an
+  old CPU) `fma` is the C library's function, right but slow, and it trusts
+  that library.
+- **Printing has one form**, the shortest text that reads back: no choice of
+  digits, width or exponent. In a kernel, a launch keeps its last 1 MiB of
+  text.
+- **Literals.** A float literal has no exponent form (`1e300` is a syntax
+  error; write the digits). It is read as the nearest `F64`; as an `F32` that
+  value is rounded again, so one within an `F64` rounding of the middle of two
+  `F32` values can become the other neighbour (`1.0000000596046448` is 1),
+  the same on every backend.
 
 ### Checked by name only
 
@@ -1037,6 +1076,12 @@ The wheel builds and installs outside the repository since e94e29a
 | `&mut y` with `y: I32` was accepted for `p: &mut I64`: the callee wrote 8 bytes over 4, which at `-O0` overwrote the variable beside `y` and at `-O2` dropped the store. Found 2026-12-25 | Behind a reference two different scalar types are not compatible ("argument 1 mismatch"). `tests/reference_scalars_keep_their_width.rs` (3 tests; 2 fail without the change, the third holds what must keep compiling). |
 | In a loop, a variable changed only through `&mut i` kept its range from before the loop, so an index by it was "proved" and wrote past the array with no check in `@unsafe` code; and `i = 100` passed for a `@bounds(0, 3)` variable in strict code, because dropping the range dropped the declared bounds with it. Found 2026-12-25 | A body or condition that takes a reference forgets every range the reference can reach; the declared bounds stay on the symbol and a value of known range is compared with them. A value of unknown range (`acc += 3`) still passes in a loop, so there the declared range is not proved; no index proof rests on it. `tests/loops_forget_what_a_reference_changes.rs` (3 tests, all fail without the change). |
 | A fact the checker proved was keyed by line and column with no file, so an expression of an imported file at the line and column of one in the main file shared its entry: an `@unsafe` library's index lost its run-time check, and a strict program's `@bounds` check compared with the other file's range and let `v[4]` of a 4-element array be written. Found 2026-12-25 | An imported file's tokens carry the file's number in the high bits of the column (`lexer::mark_file`), masked wherever a column is shown. `tests/imported_positions_are_their_own.rs` (3 tests, all fail without the change). |
+| No float function took a float: `sqrt`, `exp`, `log`, `sin`, `cos` and `pow` accepted only an `Interval`, `fma` did not exist, and `math_sqrt` and `sqrtf` refused an `F64` ("Type mismatch"), so a program could not take the square root of an `F64` | `sqrt`, `fma`, `exp`, `log`, `sin`, `cos` and `pow` on `F32` and `F64` in every backend that has floats (LLVM, `--jit`, PTX, `--emit-cpu`), each result the exact one rounded once, so the CPU and the GPU give the same bits; allowed in `@reproducible` code, whose read-back accepts `fma` only where the program wrote it. `sqrt` and `fma` are the machine's instructions; the other five are Y functions that use integers only (`src/stdlib/math.ysu`): a 128-bit path with a derived error bound, 320 bits where that does not decide (about 1 call in 300,000), and a stop where that does not either. Wrong calls are refused by name, with a line (an `F32` beside an `F64`, an integer literal, an `F16`, arithmetic on literals alone); `--emit-native` and `--target=r1cs` refuse all of them. Manual 8.5; `tests/float_math.rs` (8,429 results from mpmath, in three native builds, the JIT, the printed Rust and the GPU; 52 of the arguments are ones the 128-bit path alone rounds wrongly; the stop itself, natively and on the GPU), `python/tests/test_float_math_tables.py` (the constants and the bounds), record `docs/verification/float_math_2026-12-24/` (every `F32` argument on the CPU and the GPU, 1.04 billion `F64` calls against MPFR). Of 57 planted bugs 56 fail a test; the other changes no text that can be printed |
+| No program could print a float (`print_float` was unknown, and only `print_int`, `print` and `println` existed) | `print_f64` and `print_f32` print the shortest digits that read back as the same number, exactly the text of Rust's `{}`, in every backend that prints, a kernel included (one `vprintf` a call); an argument of another type is refused with a hint. Manual 8.6; `tests/print_floats.rs` (3,000 values of each type against Rust natively, through `--emit-cpu` and, 1,200 of each, on the GPU; the texts of 1,000 threads come out whole), the record (all 2^32 `F32` values and 522 million `F64` values against Rust) |
+| **Wrong answer:** a kernel that calls a function of the program named like a built-in got the built-in: with `fn popcount_u32(x: U32) -> U32 { return x + 1000; }` a kernel's `popcount_u32(3)` was 2, where the host backends gave 1003 (a `@reproducible` function of the name was called, as it should be) | A kernel can call only `@reproducible` and `@error_bound` functions; a call of any other function of the program is refused by name and line, whatever its name. `tests/float_math.rs` (`a_kernel_calls_the_program_s_own_function_or_refuses`: five names refused, and the same functions marked `@reproducible` give their own results on the GPU) |
+| `--emit-cpu` rounded some `F32` literals differently from every other backend: `let x: F32 = 1.0000000596046448;` was 1.0000001 in the printed Rust, which rounds the text once, and 1 elsewhere, where the literal is its nearest `F64` and that is rounded to `F32` | Where the two differ the printed Rust holds all the digits of the `F64`. `tests/print_floats.rs` (two such literals) |
+| A literal in front of longer arithmetic was an `F32` unless something said otherwise: with `x` an `F64`, `let v = 1.0 + x * x;` and `(1.0 + x * x) as F64` were refused ("expected F32, got F64"), while `1.0 + x` was accepted | The literal takes the type of the first float the arithmetic beside it names. In a float function or print of a kernel's buffer element (`exp(-0.5 * A[i])`), whose type only the backend knows, the backend decides. `tests/float_math.rs` (seven expressions in both types, natively and on the GPU, give the bits of the same expression with every literal bound to a typed `let`; a wrong element type and a wrong result type stay refused) |
+| In a kernel, `let i: I32 = thread_idx_x();` left `i` without a recorded type, so `i as F64` was refused | The `let`'s type is recorded, with the same instructions. `tests/print_floats.rs` (`texts_of_many_threads_come_out_whole` casts such an `i`) |
 | GPU code had no arrays: the PTX backend had no local storage and refused every array `let` by name, and `@reproducible` code refused arrays on every backend, so a search that keeps a small table per thread (`tools/golay/golay_elim.ysu`, Gaussian elimination over GF(2) in two `[U64; 64]`) ran on the CPU only | A kernel, or a `@reproducible` function inlined into one, holds arrays of `I32`, `U32`, `I64` or `U64` of a literal length from 1 to 4096 in the thread's own `.local` memory, every element zeroed where the `let` runs; `@reproducible` functions take `&[T; N]` and `&mut [T; N]` parameters (inlined, they name the caller's array); every index is checked and one outside the array stops the program (`Y: line L: index I of `a` is outside 0 to N-1`, CUDA_ERROR_ASSERT), as the host stops; the PTX read-back of `@reproducible` code accepts local loads and stores, the LLVM one the `memset` that zeroes an array. Other element types and lengths, other starts, an array used as a value or assigned whole, a store through `&`, and an array or its element given to a memory built-in are refused by name. Manual 20.6 and 20.12; `tests/gpu_local_arrays.rs` (eight `@reproducible` functions and a kernel's own array against a Rust model on 512 words, on the GPU, one in a `@reproducible` kernel, and through `--emit-llvm` at -O0 and -O2; the emitted code that zeroes an array run by a small interpreter at nine sizes, each byte written once and none outside; an index outside its array stops on the GPU and the host; 17 refusals, each beside a control), `tests/ptx_expression_coverage.rs` (`an_aggregate_zero_initialiser_is_refused_by_name`: an `[I32; 5]` is zeroed word by word, an `[F32; 5]` and a struct are refused), `tests/reproducible.rs` (local loads and stores pass the read-back, shared ones do not). Of 19 planted bugs 17 fail these tests; one emits the same code (a signed index widened to `U64` is sign-extended either way, by Y's rule) and one no program reaches (a scalar `let` hiding an array of its name: the compiler renames a shadowing name first) |
 | A `break` outside a loop crashed the compiler: the checker let it through and the LLVM backend panicked ("'break' statement outside of loop", exit 101, no output); the PTX backend refused it and `--emit-cpu` printed it for rustc to refuse | The checker refuses it by line ("`break` outside a loop."). Found 2026-12-24 checking that an inlined function's `break` cannot reach its caller's loop. `tests/ptx_break_and_not.rs` `a_break_outside_a_loop_is_refused` (three programs, three backends, exit 1 and no panic, with a control). |
 | `!` of a number gave different answers on different backends: the LLVM backend flipped bit 0 (`xor 1`), `--emit-cpu` printed Rust's `!`, which flips every bit, so `!x` of 6 was 7 natively and -7 in the emitted Rust; the checker accepted it though the manual (22) calls `!` logical NOT | The checker refuses `!` of an integer or a float by name ("`!` is logical NOT and takes a `Bool`"); Y has no bitwise NOT (write `x ^ m`). Found 2026-12-24 while lowering `!` in PTX. `tests/ptx_break_and_not.rs` `not_of_a_number_is_refused_on_every_backend` (LLVM, PTX and `--emit-cpu`, with a control). |
