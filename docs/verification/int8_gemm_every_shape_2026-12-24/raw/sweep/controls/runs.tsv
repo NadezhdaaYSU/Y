@@ -1,0 +1,28 @@
+M	N	K	grid	bytes	C after the launch
+16	8	64	1x1x1	min	right
+16	8	64	1x1x1	max	right
+16	8	64	1x1x1	signs	right
+16	8	64	1x1x1	random	right
+16	8	64	1x1x2	max	right
+16	8	64	2x1x1	signs	right
+16	8	64	2x2x3	random	right
+48	24	96	1x1x1	min	right
+48	24	96	1x1x1	max	right
+48	24	96	1x1x1	signs	right
+48	24	96	1x1x1	random	right
+48	24	96	1x1x2	max	right
+48	24	96	2x1x1	signs	right
+48	24	96	1x1x3	random	right
+48	24	96	2x2x3	min	right
+control	s0	unsigned			6 of 7 runs caught it
+control	s1	unsigned			6 of 8 runs caught it
+control	s0	B row r			7 of 7 runs caught it
+control	s1	B row r			8 of 8 runs caught it
+control	s0	K - 1 terms			7 of 7 runs caught it
+control	s1	K - 1 terms			8 of 8 runs caught it
+control	s0	old C never added			2 of 7 runs caught it
+control	s1	old C never added			3 of 8 runs caught it
+control	s0	old C always added			5 of 7 runs caught it
+control	s1	old C always added			5 of 8 runs caught it
+control	s0	C transposed			5 of 7 runs caught it
+control	s1	C transposed			6 of 8 runs caught it

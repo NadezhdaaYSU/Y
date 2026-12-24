@@ -1,0 +1,2 @@
+set refusals: 9 shapes, 2 emitted by Y, 2 accepted by the check, 7 refused by Y; 0 runs, 0 right
+problems: 0

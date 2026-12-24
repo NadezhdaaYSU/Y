@@ -1,0 +1,4 @@
+M	N	K	tile/stages	Y	check	note
+16	8	64	64x64x64/4	emitted by Y	accepted 2.09 s	
+48	24	96	64x64x64/4	emitted by Y	accepted 2.21 s	
+80	72	160	64x64x64/4	emitted by Y	accepted 2.20 s	

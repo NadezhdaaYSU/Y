@@ -100,8 +100,11 @@ fn compile_all_proofs() -> Vec<(String, bool, String)> {
         let mut still: Vec<String> = Vec::new();
         let mut progressed = false;
         for name in pending.drain(..) {
-            let out = Command::new("coqc")
-                .args(["-Q", ".", ""])
+            // `sh -c` to raise the stack first: the printed text of a large
+            // emitted kernel (Int8GemmAt_1040_1032_4128.v) overflows coqc's
+            // default 8 MB stack while it parses the string literal.
+            let out = Command::new("sh")
+                .args(["-c", "ulimit -s unlimited 2>/dev/null || ulimit -s 1048576 2>/dev/null; exec coqc -Q . \"\" \"$0\""])
                 .arg(&name)
                 .current_dir(&dir)
                 .output()
@@ -542,6 +545,76 @@ fn content_controls() -> Vec<(&'static str, &'static [&'static str])> {
                 "Print Assumptions the_check_refuses_wrong_kernels",
                 "Print Assumptions the_check_refuses_wrong_shapes",
             ],
+        ),
+        (
+            // The shapes the compiler emits the int8 GEMM for (its refusals
+            // and tile rule, read from the Rust), what holds for ALL of them
+            // (the shape half of the check says yes except in the top 128
+            // rows of 2^32, which the last entry shows is not empty, and no
+            // 32-bit wrap can be seen without a split), and the launch
+            // theorem with the user's M, N and K. Not that the check accepts
+            // every emitted kernel: that needs a model of the generator.
+            "Int8GemmShapes.v",
+            &[
+                "Print Assumptions supported_shapes_pass_the_shape_test",
+                "Print Assumptions the_top_rows_are_outside_it",
+                "Print Assumptions no_wrap_without_a_split",
+                "Print Assumptions a_supported_kernel_the_check_accepts_is_right",
+            ],
+        ),
+        (
+            // Nine emitted kernels, all three tiles, the check run by Coq:
+            // a family theorem, each kernel on every launch.
+            "Int8GemmShapesFamily.v",
+            &[
+                "Print Assumptions the_check_accepts_the_family",
+                "Print Assumptions every_kernel_of_the_family_is_right",
+            ],
+        ),
+        (
+            // GENERATED (tests/int8_gemm_shapes.rs): Y's PTX for 16 x 8 x 32, printed back.
+            "Int8GemmAt_16_8_32.v",
+            &["Print Assumptions at_16_8_32_is_well_formed", "Print Assumptions at_16_8_32_prints_back"],
+        ),
+        (
+            // GENERATED (tests/int8_gemm_shapes.rs): Y's PTX for 80 x 72 x 96, printed back.
+            "Int8GemmAt_80_72_96.v",
+            &["Print Assumptions at_80_72_96_is_well_formed", "Print Assumptions at_80_72_96_prints_back"],
+        ),
+        (
+            // GENERATED (tests/int8_gemm_shapes.rs): Y's PTX for 1088 x 72 x 96, printed back.
+            "Int8GemmAt_1088_72_96.v",
+            &["Print Assumptions at_1088_72_96_is_well_formed", "Print Assumptions at_1088_72_96_prints_back"],
+        ),
+        (
+            // GENERATED (tests/int8_gemm_shapes.rs): Y's PTX for 528 x 1032 x 96, printed back.
+            "Int8GemmAt_528_1032_96.v",
+            &["Print Assumptions at_528_1032_96_is_well_formed", "Print Assumptions at_528_1032_96_prints_back"],
+        ),
+        (
+            // GENERATED (tests/int8_gemm_shapes.rs): Y's PTX for 1040 x 1032 x 4128, printed back.
+            "Int8GemmAt_1040_1032_4128.v",
+            &["Print Assumptions at_1040_1032_4128_is_well_formed", "Print Assumptions at_1040_1032_4128_prints_back"],
+        ),
+        (
+            // GENERATED (tests/int8_gemm_shapes.rs): Y's PTX for 4112 x 136 x 160, printed back.
+            "Int8GemmAt_4112_136_160.v",
+            &["Print Assumptions at_4112_136_160_is_well_formed", "Print Assumptions at_4112_136_160_prints_back"],
+        ),
+        (
+            // GENERATED (tests/int8_gemm_shapes.rs): Y's PTX for 64 x 128 x 131040, printed back.
+            "Int8GemmAt_64_128_131040.v",
+            &["Print Assumptions at_64_128_131040_is_well_formed", "Print Assumptions at_64_128_131040_prints_back"],
+        ),
+        (
+            // GENERATED (tests/int8_gemm_shapes.rs): Y's PTX for 32 x 4096 x 11008, printed back.
+            "Int8GemmAt_32_4096_11008.v",
+            &["Print Assumptions at_32_4096_11008_is_well_formed", "Print Assumptions at_32_4096_11008_prints_back"],
+        ),
+        (
+            // GENERATED (tests/int8_gemm_shapes.rs): Y's PTX for 2048 x 4096 x 4096, printed back.
+            "Int8GemmAt_2048_4096_4096.v",
+            &["Print Assumptions at_2048_4096_4096_is_well_formed", "Print Assumptions at_2048_4096_4096_prints_back"],
         ),
         (
             // The int8 GEMM's VALUE, as against `Int8GemmSchedule.v`'s
