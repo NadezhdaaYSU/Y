@@ -114,6 +114,34 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## Arrays in GPU code (2026-12-24)
+
+A kernel had no arrays: the PTX backend had nowhere to keep one, and
+`@reproducible` code refused them on every backend. So the Golay search that
+keeps a small table per thread (Gaussian elimination over GF(2) in two
+`[U64; 64]`) ran on the CPU only. Now:
+- **`let a: [U64; 64] = {};` in a kernel**, or in a `@reproducible` function a
+  kernel calls, is the thread's own array in local memory. Elements are I32,
+  U32, I64 or U64; the length is a literal from 1 to 4096; every element is
+  zero where the `let` runs, each time it runs. `@reproducible` functions take
+  `&[T; N]` and `&mut [T; N]`, which name the caller's array.
+- **Every index is checked.** One outside the array stops the program on the
+  GPU, with the line, the index and the array's name, as the CPU stops.
+- **Checked against a model**: eight functions (a sort with `break`, Gaussian
+  elimination through `&mut` parameters, signed sums, arrays declared in a
+  loop, a callee's array with its caller's name, four sizes, three index types)
+  and a kernel's own array, on 512 words: 5,120 results on the GPU and 4,096
+  through LLVM at each of -O0 and -O2, all equal. The code that zeroes an array
+  is also run on its own, by a small interpreter, at nine sizes: it writes each
+  byte once and nothing outside.
+- **Mutants**: 17 of 19 planted bugs caught. Of the other two, one emits the
+  same code as before, and one guards a case no program reaches.
+
+The Golay elimination search, with its functions marked `@reproducible`, now
+compiles for the GPU and gives the CPU's counts and checksums at the lengths
+tried; running it as part of the Golay tools is the next commit. No speed was
+measured here.
+
 ## GPU code gets popcount, `!` and `break` (2026-12-24)
 
 The three things the Golay searches missed in a kernel

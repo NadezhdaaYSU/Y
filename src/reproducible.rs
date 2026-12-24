@@ -385,6 +385,51 @@ struct Local {
     drift: bool,
     /// May not be assigned (a thread index, a `@min_len` parameter).
     fixed: bool,
+    /// An array of `ty`s: a local `[T; N]` or a `&[T; N]` / `&mut [T; N]`
+    /// parameter.
+    arr: Option<Arr>,
+}
+
+/// A local array or an array parameter: `len` elements.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Arr {
+    len: u64,
+    /// Its elements may be stored to: a local array, or a `&mut` parameter.
+    mutable: bool,
+    /// A parameter (passed on by its name), not a local (passed as `&a` or
+    /// `&mut a`).
+    param: bool,
+}
+
+/// The longest array @reproducible code declares, in elements.
+pub const MAX_ARRAY_LEN: u64 = 4096;
+
+/// `[T; N]`: `None` when `t` is not an array type, else its element type
+/// and length, or why @reproducible code does not hold it. The element is
+/// an I32, U32, I64 or U64, and the length an integer literal from 1 to
+/// `MAX_ARRAY_LEN`.
+pub fn array_type(t: &Type) -> Option<Result<(IntTy, u64), String>> {
+    let Type::Array { element, size, .. } = t else { return None };
+    let elem = match Ty::of(element) {
+        Some(Ty::Int(i)) if i.bits == 32 || i.bits == 64 => i,
+        _ => return Some(Err("a local array of GPU or @reproducible code holds I32, U32, I64 or U64".into())),
+    };
+    match &**size {
+        Expr::IntLit(n, _) if *n >= 1 && (*n as u64) <= MAX_ARRAY_LEN => Some(Ok((elem, *n as u64))),
+        _ => Some(Err(format!(
+            "a local array of GPU or @reproducible code has a length that is an integer literal from 1 to {MAX_ARRAY_LEN}"
+        ))),
+    }
+}
+
+/// A `&[T; N]` or `&mut [T; N]` parameter type: its element, length and
+/// whether it is `&mut`, or why @reproducible code does not take it.
+pub fn array_param_type(t: &Type) -> Option<Result<(IntTy, u64, bool), String>> {
+    let Type::Reference { mutable, inner, .. } = t else { return None };
+    match array_type(inner)? {
+        Ok((e, n)) => Some(Ok((e, n, *mutable))),
+        Err(why) => Some(Err(why)),
+    }
 }
 
 struct Ctx<'a> {
@@ -499,6 +544,34 @@ impl<'a> Ctx<'a> {
                 if bounds.is_some() && zero_drift.is_none() {
                     self.err(line, "`@bounds` on a `let` is not part of @reproducible".into());
                 }
+                // `let a: [T; N] = {};`, every element zero.
+                if let Some(arr) = ty.as_ref().and_then(array_type) {
+                    let (elem, len) = match arr {
+                        Ok(a) => a,
+                        Err(why) => {
+                            self.err(line, format!("`{name}`: {why}"));
+                            return;
+                        }
+                    };
+                    if zero_drift.is_some() {
+                        self.err(line, format!("`@ZeroDrift` on the array `{name}`"));
+                        return;
+                    }
+                    if !matches!(init, Some(Expr::ZeroInit(_))) {
+                        self.err(line, format!(
+                            "the array `{name}` starts as `{{}}`, every element zero; no other start is part of @reproducible"
+                        ));
+                        return;
+                    }
+                    self.bind(name, Local {
+                        ty: Ty::Int(elem),
+                        tid: false,
+                        drift: false,
+                        fixed: false,
+                        arr: Some(Arr { len, mutable: true, param: false }),
+                    });
+                    return;
+                }
                 let declared = match ty {
                     Some(t) => match Ty::of(t) {
                         Some(t) => Some(t),
@@ -524,7 +597,7 @@ impl<'a> Ctx<'a> {
                     };
                     let v = self.check_expr(init);
                     self.fits(v, t, line, &format!("the start of `{name}`"));
-                    self.bind(name, Local { ty: t, tid: false, drift: true, fixed: false });
+                    self.bind(name, Local { ty: t, tid: false, drift: true, fixed: false, arr: None });
                     return;
                 }
                 // `let i: I32 = global_thread_id();` is a thread index.
@@ -543,7 +616,7 @@ impl<'a> Ctx<'a> {
                 };
                 // A thread index is an I32: `fits` above refuses any other
                 // declared type for global_thread_id()'s I32.
-                self.bind(name, Local { ty: t, tid: is_tid, drift: false, fixed: is_tid });
+                self.bind(name, Local { ty: t, tid: is_tid, drift: false, fixed: is_tid, arr: None });
             }
             Stmt::Assign { target, value, .. } => self.check_assign(target, None, value, line),
             Stmt::CompoundAssign { target, op, value, .. } => self.check_assign(target, Some(op), value, line),
@@ -613,7 +686,7 @@ impl<'a> Ctx<'a> {
                     self.err(line, format!("the loop counts in {}; @reproducible loops count in I32 or I64", t.name()));
                 }
                 self.scopes.push(HashMap::new());
-                self.bind(loop_var, Local { ty: Ty::Int(t), tid: false, drift: false, fixed: true });
+                self.bind(loop_var, Local { ty: Ty::Int(t), tid: false, drift: false, fixed: true, arr: None });
                 self.check_block(body);
                 self.scopes.pop();
             }
@@ -643,6 +716,10 @@ impl<'a> Ctx<'a> {
                     }
                     return;
                 };
+                if l.arr.is_some() {
+                    self.err(line, format!("the array `{n}` is assigned as a whole; store to its elements, `{n}[i] = v`"));
+                    return;
+                }
                 if l.fixed {
                     self.err(line, format!("`{n}` is assigned; a thread index, a loop variable and a `@min_len` parameter never change"));
                     return;
@@ -668,9 +745,35 @@ impl<'a> Ctx<'a> {
             }
             Expr::Index { base, index, .. } => {
                 let Expr::Ident(b, _) = &**base else {
-                    self.err(line, "a store to something other than a buffer parameter".into());
+                    self.err(line, "a store to something other than a buffer parameter or an array".into());
                     return;
                 };
+                if let Some(l) = self.lookup(b).cloned() {
+                    let Some(a) = l.arr else {
+                        self.err(line, format!("`{b}[...]` is stored to, and `{b}` is not an array or a buffer"));
+                        return;
+                    };
+                    if !a.mutable {
+                        self.err(line, format!("`{b}` is a `&` array; its elements are stored to through `&mut` only"));
+                        return;
+                    }
+                    self.check_array_index(index, line);
+                    let v = self.check_expr(value);
+                    if let Some(op) = op {
+                        let r = self.binary(V::T(l.ty), op, v, line);
+                        if let V::T(t) = r {
+                            if t != l.ty {
+                                self.err(line, format!("`{b}[...] {}= ...` computes a {} and `{b}` holds {}", op_text(op), t.name(), l.ty.name()));
+                            }
+                        }
+                    } else {
+                        self.fits(v, l.ty, line, &format!("the value stored to `{b}`"));
+                    }
+                    return;
+                }
+                if self.refused.contains(b) {
+                    return;
+                }
                 let Some(elem) = self.buffers.get(b).copied() else {
                     self.err(line, format!("`{b}` is not a buffer parameter; @reproducible stores only to buffers"));
                     return;
@@ -711,6 +814,71 @@ impl<'a> Ctx<'a> {
         }
     }
 
+    /// An index into a local array: an integer. Each backend checks at run
+    /// time that it lies in 0 to the length - 1 and stops the program if not.
+    fn check_array_index(&mut self, index: &Expr, line: usize) {
+        let v = self.check_expr(index);
+        if !matches!(v, V::T(Ty::Int(_)) | V::IntLit(_) | V::Bad) {
+            self.err(line, "an index that is not an integer".into());
+        }
+    }
+
+    /// The argument for an array parameter `pname` of `fname`: `&a` (or
+    /// `&mut a` for a `&mut` parameter) of a local array `a`, or an array
+    /// parameter passed on by its name, with the same element type and
+    /// length; a `&mut` parameter takes only what may be stored to.
+    #[allow(clippy::too_many_arguments)]
+    fn check_array_arg(&mut self, a: &Expr, elem: IntTy, len: u64, mutable: bool, pname: &str, fname: &str, line: usize) {
+        let what = format!("the argument for `{pname}` of `{fname}`");
+        let want = format!("{}[{}; {len}]", if mutable { "&mut " } else { "&" }, elem.name());
+        let (src, written_ref) = match a {
+            Expr::UnaryOp { op: UnaryOp::Ref { mutable: m }, operand, .. } => match &**operand {
+                Expr::Ident(n, _) => (n, Some(*m)),
+                _ => {
+                    self.err(line, format!("{what} is a reference to something other than an array's name"));
+                    return;
+                }
+            },
+            Expr::Ident(n, _) => (n, None),
+            _ => {
+                self.err(line, format!("{what} is a {want}: `&a` or `&mut a` of a local array, or an array parameter"));
+                return;
+            }
+        };
+        let Some(l) = self.lookup(src).cloned() else {
+            if !self.refused.contains(src) {
+                self.err(line, format!("{what}: `{src}` is not a local or a parameter"));
+            }
+            return;
+        };
+        let Some(arr) = l.arr else {
+            self.err(line, format!("{what} is a {want}, and `{src}` is not an array"));
+            return;
+        };
+        if l.ty != Ty::Int(elem) || arr.len != len {
+            self.err(line, format!("{what} is a {want}, and `{src}` holds {} {}", arr.len, l.ty.name()));
+            return;
+        }
+        match (arr.param, written_ref) {
+            (false, None) => {
+                self.err(line, format!("{what}: pass the array `{src}` as `{}{src}`", if mutable { "&mut " } else { "&" }));
+                return;
+            }
+            (true, Some(_)) => {
+                self.err(line, format!("{what}: `{src}` is already a reference; pass it on as `{src}`"));
+                return;
+            }
+            (false, Some(m)) if m != mutable => {
+                self.err(line, format!("{what} is a {want}; write `{}{src}`", if mutable { "&mut " } else { "&" }));
+                return;
+            }
+            _ => {}
+        }
+        if mutable && !arr.mutable {
+            self.err(line, format!("{what} is a {want}, and `{src}` is a `&` array, whose elements are not stored to"));
+        }
+    }
+
     fn check_expr(&mut self, e: &Expr) -> V {
         let line = e.span().line;
         match e {
@@ -719,6 +887,12 @@ impl<'a> Ctx<'a> {
             Expr::BoolLit(..) => V::T(Ty::Bool),
             Expr::StringLit(..) => V::Str,
             Expr::Ident(n, _) => match self.lookup(n) {
+                Some(l) if l.arr.is_some() => {
+                    self.err(line, format!(
+                        "the array `{n}` is used as a value; read its elements, `{n}[i]`, or pass it to a function with `&{n}` or `&mut {n}`"
+                    ));
+                    V::Bad
+                }
                 Some(l) => V::T(l.ty),
                 None => {
                     if self.refused.contains(n) {
@@ -754,7 +928,7 @@ impl<'a> Ctx<'a> {
                         V::T(Ty::Bool)
                     }
                     UnaryOp::Ref { .. } | UnaryOp::Deref => {
-                        self.err(line, "references are not part of @reproducible".into());
+                        self.err(line, "a reference other than an array passed to a function (`f(&a)` or `f(&mut a)`) is not part of @reproducible".into());
                         V::Bad
                     }
                 }
@@ -788,11 +962,22 @@ impl<'a> Ctx<'a> {
             }
             Expr::Index { base, index, .. } => {
                 let Expr::Ident(b, _) = &**base else {
-                    self.err(line, "an index into something other than a buffer parameter".into());
+                    self.err(line, "an index into something other than a buffer parameter or an array".into());
                     return V::Bad;
                 };
+                if let Some(l) = self.lookup(b).cloned() {
+                    if l.arr.is_none() {
+                        self.err(line, format!("`{b}[...]`: `{b}` is not an array or a buffer"));
+                        return V::Bad;
+                    }
+                    self.check_array_index(index, line);
+                    return V::T(l.ty);
+                }
+                if self.refused.contains(b) {
+                    return V::Bad;
+                }
                 let Some(elem) = self.buffers.get(b).copied() else {
-                    self.err(line, format!("`{b}[...]`: arrays and vectors are not part of @reproducible (a kernel's buffers are)"));
+                    self.err(line, format!("`{b}[...]`: `{b}` is not a local array or a buffer (vectors are not part of @reproducible)"));
                     return V::Bad;
                 };
                 let (written, drift) = match &self.facts {
@@ -931,6 +1116,10 @@ impl<'a> Ctx<'a> {
                 return V::Bad;
             }
             for (a, p) in args.iter().zip(&f.params) {
+                if let Some(Ok((e, len, mutable))) = array_param_type(&p.ty) {
+                    self.check_array_arg(a, e, len, mutable, &p.name, name, line);
+                    continue;
+                }
                 let v = self.check_expr(a);
                 if let Some(t) = Ty::of(&p.ty) {
                     self.fits(v, t, line, &format!("the argument for `{}` of `{name}`", p.name));
@@ -1170,9 +1359,17 @@ pub fn check(prog: &Program) -> Vec<String> {
             c.err(line, "@tile, @ptx_emit, @hdl_emit and @ghost are not part of @reproducible".into());
         }
         for p in &f.params {
-            match Ty::of(&p.ty) {
-                Some(t) => c.bind(&p.name, Local { ty: t, tid: false, drift: false, fixed: false }),
-                None => c.err(p.span.line, format!("parameter `{}` has a type @reproducible does not accept (integers, F32, F64 and Bool)", p.name)),
+            match (Ty::of(&p.ty), array_param_type(&p.ty)) {
+                (Some(t), _) => c.bind(&p.name, Local { ty: t, tid: false, drift: false, fixed: false, arr: None }),
+                (None, Some(Ok((e, len, mutable)))) => c.bind(
+                    &p.name,
+                    Local { ty: Ty::Int(e), tid: false, drift: false, fixed: false, arr: Some(Arr { len, mutable, param: true }) },
+                ),
+                (None, Some(Err(why))) => c.err(p.span.line, format!("parameter `{}`: {why}", p.name)),
+                (None, None) => c.err(p.span.line, format!(
+                    "parameter `{}` has a type @reproducible does not accept (integers, F32, F64, Bool, and `&[T; N]` or `&mut [T; N]` arrays of integers)",
+                    p.name
+                )),
             }
             if p.bounds.is_some() || p.vec_facts.is_some() {
                 c.err(p.span.line, format!("facts on parameter `{}` are not part of @reproducible", p.name));
@@ -1264,7 +1461,7 @@ pub fn check(prog: &Program) -> Vec<String> {
         for p in &k.params {
             if let Some(t) = Ty::of(&p.ty) {
                 let fixed = min_len_params.contains(&p.name);
-                c.bind(&p.name, Local { ty: t, tid: false, drift: false, fixed });
+                c.bind(&p.name, Local { ty: t, tid: false, drift: false, fixed, arr: None });
             }
         }
         c.check_block(&k.body);
@@ -1380,9 +1577,10 @@ pub fn check_llvm(name: &str, text: &str, module_fns: &HashSet<String>) -> Resul
     ];
     const FLAGS: &[&str] = &["fast", "contract", "reassoc", "afn", "nnan", "ninf", "nsz", "arcp"];
     // `llvm.ctpop` is a population count, an exact integer result
-    // (`popcount_u32` / `popcount_u64`).
+    // (`popcount_u32` / `popcount_u64`); `llvm.memset` sets a local array to
+    // zero (`let a: [U64; 64] = {};`).
     const CALLS: &[&str] = &["printf", "exit", "fflush", "llvm.x86.sse.stmxcsr", "print_int", "println", "ystr_new",
-                             "llvm.ctpop.i32", "llvm.ctpop.i64"];
+                             "llvm.ctpop.i32", "llvm.ctpop.i64", "llvm.memset.p0.i64"];
     let bad = |line: &str, why: &str| {
         Err(format!(
             "[LLVM backend] the code emitted for @reproducible function `{name}` holds `{}`: {why}. \
@@ -1466,8 +1664,9 @@ pub fn calls_any(k: &KernelDecl, fns: &HashMap<String, FuncDecl>) -> bool {
 /// control instructions; float `add`, `sub`, `mul` and `div` only with
 /// `.rn` (one rounding to nearest, which `ptxas` does not fuse); `neg`,
 /// comparisons, `selp`, `mov` and conversions rounding to nearest or toward
-/// zero. Refused: `.approx`, `.ftz`, `.sat`, `fma` and float `mad`, the
-/// special functions, float atomics, shared and local memory, calls of
+/// zero. A thread's own local memory (its arrays) is accepted: a load gives
+/// what that thread stored last. Refused: `.approx`, `.ftz`, `.sat`, `fma`
+/// and float `mad`, the special functions, float atomics, shared memory, calls of
 /// anything but Y's stops, `trap` (a stop with no message), and special
 /// registers that change from run to run (`%clock`, `%globaltimer`,
 /// `%smid`, `%laneid` and the like). The
@@ -1524,9 +1723,9 @@ pub fn check_ptx(what: &str, text: &str) -> Result<(), String> {
             "cvt" => parts.iter().skip(1).all(|p| {
                 matches!(*p, "rn" | "rzi" | "f32" | "f64" | "s32" | "u32" | "s64" | "u64" | "s16" | "u16" | "s8" | "u8")
             }),
-            "ld" => matches!(parts.get(1), Some(&"param") | Some(&"global"))
+            "ld" => matches!(parts.get(1), Some(&"param") | Some(&"global") | Some(&"local"))
                 || (parts.get(1) == Some(&"volatile") && parts.get(2) == Some(&"global")),
-            "st" => matches!(parts.get(1), Some(&"param") | Some(&"global"))
+            "st" => matches!(parts.get(1), Some(&"param") | Some(&"global") | Some(&"local"))
                 || (parts.get(1) == Some(&"volatile") && parts.get(2) == Some(&"global")),
             "atom" | "red" => !float && parts.get(1) == Some(&"global") && parts.get(2) == Some(&"add"),
             "membar" => op == "membar.gl",

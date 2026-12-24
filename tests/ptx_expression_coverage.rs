@@ -292,26 +292,30 @@ fn a_scalar_zero_initialiser_is_actually_zeroed() {
     );
 }
 
-/// The refusal that keeps the other two honest. This backend has no local
-/// aggregate storage - a `let` binds ONE register - so zeroing "the array"
-/// would zero a single scalar and call it the array.
+/// The refusal that keeps the other two honest: an aggregate this backend
+/// has no local storage for is refused by name, rather than zeroing a single
+/// scalar and calling it the aggregate. Since 2026-12-24 an array of I32,
+/// U32, I64 or U64 is a thread's own `.local` storage
+/// (tests/gpu_local_arrays.rs), so it is the control here.
 #[test]
 fn an_aggregate_zero_initialiser_is_refused_by_name() {
-    let r = emit_ptx(
-        "aggzero",
-        "kernel k(A: GlobalMemory<F32>) {\n    let arr: [I32; 5] = {};\n}\n",
-    );
-    assert!(
-        !r.ok,
-        "an array local has no storage in this backend and must be refused. \
-         Output:\n{}",
-        r.output
-    );
-    assert!(
-        r.output.contains("aggregate") || r.output.contains("no local array"),
-        "the refusal must say why, not merely fail. Output:\n{}",
-        r.output
-    );
+    for (tag, src, why) in [
+        ("aggzero_f32", "kernel k(A: GlobalMemory<F32>) {\n    let arr: [F32; 5] = {};\n}\n",
+         "a local array of GPU or @reproducible code holds I32, U32, I64 or U64"),
+        ("aggzero_struct", "struct P {\n    x: I32,\n    y: I32,\n}\nkernel k(A: GlobalMemory<F32>) {\n    let p: P = {};\n}\n",
+         "zero-initialises a struct or other aggregate"),
+    ] {
+        let r = emit_ptx(tag, src);
+        assert!(!r.ok, "{tag}: this backend has no storage for it and must refuse. Output:\n{}", r.output);
+        assert!(r.output.contains(why), "{tag}: the refusal must say why, not merely fail. Output:\n{}", r.output);
+    }
+    // The control: every word of an I32 array is zeroed in local memory.
+    let r = emit_ptx("aggzero_ok", "kernel k(A: GlobalMemory<F32>) {\n    let arr: [I32; 5] = {};\n}\n");
+    assert!(r.ok, "`let arr: [I32; 5] = {{}}` must lower. Output:\n{}", r.output);
+    let ptx = r.ptx.expect("a .ptx should have been written");
+    assert!(ptx.contains(".local .align 8 .b8 __y_arr_0[20];"), "no 20-byte local array:\n{ptx}");
+    let zeros = ptx.lines().filter(|l| l.trim().starts_with("st.local.u32 [") && l.trim().ends_with("], 0;")).count();
+    assert_eq!(zeros, 5, "5 words to zero, {zeros} stores of 0:\n{ptx}");
 }
 
 /// `Expr::MemberAccess` was the last arm in `emit_expr` still falling through

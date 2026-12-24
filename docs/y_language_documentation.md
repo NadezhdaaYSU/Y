@@ -460,7 +460,7 @@ Y divides data types into two main categories: primitive scalar types and hardwa
 * **Integers**: `I8` through `I64` (signed), `U8` through `U64` (unsigned) (e.g., standard sizing from 8-bit to 64-bit).
 * **Fixed-Point**: `QFixed` types represent values using fixed fractional scaling. For example, `Q32.32` reserves 32 bits for the integer part and 32 bits for the fraction.
 * **References**: `&T` represents an immutable reference; `&mut T` represents a mutable reference.
-* **Arrays**: Array declarations use syntax like `[T; Size]` (e.g. `[I32; 1024]`). A local array is zero-initialised with `= {}` and written element by element (`v[0] = 4;`); there is no array literal. Arrays are **values**: `let w = v;` and `w = v;` copy, and an array argument is copied into the callee, so a callee writing `a[0]` does not change its caller's array. In the default LLVM backend a local array or parameter must have a literal length and scalar elements (integers, floats, `bool`, `char`); an array of arrays, structs or strings is refused by name, and so is a function returning an array - it would return the address of the callee's own stack storage, so return a struct with an array field instead. **Until September 2026 a local array in that backend had no storage at all**: `v[0] = 4; v[2] = 6; return v[0] + v[2];` exited 0, reading a zero-initialised element segfaulted, and passing an array to a function emitted IR clang rejects - all under "Compilation Successful!". **Until October 2026 an element reached through a pointer was indexed in 8-byte slots whatever its type** - through a `GlobalMemory<T>` parameter or a reference like `a: &mut [I16; 4]` - so a kernel called from host code with an `[I32; 4]` wrote past it; an element is indexed at its own width now, and one whose width is unknown (`GlobalMemory<bool>`, a `Q` format, a `String`) is refused by name. The PTX backend has no local arrays and `--emit-native` has no arrays; both refuse them by name.
+* **Arrays**: Array declarations use syntax like `[T; Size]` (e.g. `[I32; 1024]`). A local array is zero-initialised with `= {}` and written element by element (`v[0] = 4;`); there is no array literal. Arrays are **values**: `let w = v;` and `w = v;` copy, and an array argument is copied into the callee, so a callee writing `a[0]` does not change its caller's array. In the default LLVM backend a local array or parameter must have a literal length and scalar elements (integers, floats, `bool`, `char`); an array of arrays, structs or strings is refused by name, and so is a function returning an array - it would return the address of the callee's own stack storage, so return a struct with an array field instead. **Until September 2026 a local array in that backend had no storage at all**: `v[0] = 4; v[2] = 6; return v[0] + v[2];` exited 0, reading a zero-initialised element segfaulted, and passing an array to a function emitted IR clang rejects - all under "Compilation Successful!". **Until October 2026 an element reached through a pointer was indexed in 8-byte slots whatever its type** - through a `GlobalMemory<T>` parameter or a reference like `a: &mut [I16; 4]` - so a kernel called from host code with an `[I32; 4]` wrote past it; an element is indexed at its own width now, and one whose width is unknown (`GlobalMemory<bool>`, a `Q` format, a `String`) is refused by name. The PTX backend holds a thread's own arrays of `I32`, `U32`, `I64` or `U64` of 1 to 4096 elements, and `@reproducible` functions take them as `&[T; N]` and `&mut [T; N]` (§20.6, since 2026-12-24); it refuses other arrays by name. `--emit-native` has no arrays and refuses them by name.
 
 ### 5.2 Hardware Memory Spaces
 To optimize data transfers, variables and buffers must reside in designated hardware memory spaces:
@@ -5004,6 +5004,23 @@ follows the element type of the buffer it points into. Until 2026-09-27
 `A[i]` was an address in every position, so `let v: F32 = A[1];` converted
 the ADDRESS of `A[1]` to a float under a clean compile.
 
+**A thread's own arrays.** `let a: [U64; 64] = {};` in a kernel, or in a
+`@reproducible` function a kernel calls, is an array in that thread's local
+memory (`.local`): elements of `I32`, `U32`, `I64` or `U64`, a literal length
+from 1 to 4096, and every element zero where the `let` runs (each time it
+runs, as on the host). `a[i]` loads element `i`, `a[i] = v` stores it, and
+`a[i] += v` (and `-=`, `*=`, ...) does both. Every index is checked: one
+outside 0 to N - 1 (compared after extending it to 64 bits by its own
+signedness, so a negative index fails too) stops the kernel with
+`Y: line L: index I of `a` is outside 0 to N-1` and CUDA_ERROR_ASSERT. A
+`@reproducible` function takes `&[T; N]` and `&mut [T; N]` parameters;
+inlined, the parameter names the caller's array. A value read from an array
+counts as one the threads may not share (20.7). Refused by name: other
+element types and lengths, other starts than `{}`, an array used as a value
+or assigned whole, and an array or its element given to a memory built-in
+(`store`, `GlobalMemory::load`, `atomic_add`, ...). Until 2026-12-24 the
+backend had no local storage and refused every array `let`.
+
 **Memory does not move across `barrier_sync()`.** The backend hides barrier
 latency by moving arithmetic that reads only registers from after a barrier to
 before it. An element read, an element store and a `GlobalMemory::load` are not
@@ -5763,6 +5780,12 @@ the C API's `y_interpret_kernel` refuse it, naming the function or kernel.
   with a literal step), `break`, `return`, `@safe` blocks, `let` and
   assignment (in a kernel since 2026-12-24: the PTX backend refused `!` and
   `break` until then);
+- local arrays of `I32`, `U32`, `I64` or `U64`: `let a: [T; N] = {};` with
+  a literal `N` from 1 to 4096, every element zero where the `let` runs,
+  read as `a[i]` and written as `a[i] = v`; a function takes `&[T; N]` and
+  `&mut [T; N]` parameters, given `&a` or `&mut a`, or passed on by name.
+  Each index is checked when the program runs, and one outside the array
+  stops it (since 2026-12-24; arrays were refused until then);
 - calls of other `@reproducible` functions (not of itself, directly or
   through others), `print_int`, `println` of a string, `f32_to_bits`,
   `f64_to_bits`, `f32_from_bits`, `f64_from_bits`, `popcount_u32` and
@@ -5779,8 +5802,8 @@ changes from run to run), shuffles, barriers and shared memory (a result
 would depend on the launch shape), the block and grid built-ins
 (`thread_idx_x`, `block_idx_x`, `block_dim_x`, ...), printing in code a
 kernel runs (threads print in an order that changes), fixed-point and
-vector types, local arrays, strings other than `println`'s, `chisel`
-blocks, and recursion.
+vector types, other arrays (of floats or `Bool`, longer, or starting other
+than `{}`), strings other than `println`'s, `chisel` blocks, and recursion.
 
 **Floats.** Each operation rounds once, to nearest, in its operands' type.
 A float literal beside a float operand takes that operand's type: the

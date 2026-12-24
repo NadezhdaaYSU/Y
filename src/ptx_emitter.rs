@@ -497,12 +497,27 @@ enum DriftGrid {
     Convert((usize, usize)),
 }
 
+/// A thread's own array in local memory: a `let a: [T; N] = {};`, or an
+/// array parameter of an inlined function, bound to its caller's array.
+#[derive(Clone, Debug)]
+struct LocalArray {
+    /// The `.local` variable holding it.
+    sym: String,
+    elem: ScalarTy,
+    len: u64,
+    /// Its elements may be stored to: a local, or a `&mut` parameter.
+    mutable: bool,
+    /// Its name in the source, for the index check's message.
+    source: String,
+}
+
 enum ZeroInitKind {
     /// A scalar register to set to zero.
     Scalar(ScalarTy),
     /// A `BlockTile` declaration: nothing to emit, nothing to bind.
     TileDeclaration,
-    /// An array or struct - this backend has no local aggregate storage.
+    /// A struct or other aggregate - this backend has no local storage for
+    /// one (arrays are lowered before this is asked).
     Unrepresentable,
 }
 
@@ -1548,6 +1563,11 @@ pub struct PtxEmitter {
     /// The exit label of each loop being emitted, innermost last: where a
     /// `break` goes. An inlined function starts with none of the caller's.
     loop_exits: Vec<String>,
+    /// Each thread's own arrays (`let a: [U64; 64] = {};`) and the array
+    /// parameters of inlined functions, by name.
+    local_arrays: std::collections::HashMap<String, LocalArray>,
+    /// How many `.local` arrays this module declares, for their names.
+    local_array_count: usize,
     /// The resolved SM target (e.g. "sm_80") for PTX header emission.
     sm_target: String,
     /// Why `sm_target` is `PTX_FLOOR` rather than a probed architecture, when
@@ -1947,6 +1967,8 @@ impl PtxEmitter {
             divergent_regions: Vec::new(),
             loop_depth: 0,
             loop_exits: Vec::new(),
+            local_arrays: std::collections::HashMap::new(),
+            local_array_count: 0,
             threads_left: None,
             sm_target: target,
             target_assumed: decided.assumed,
@@ -4532,6 +4554,7 @@ impl PtxEmitter {
             "__y_fmt_min_len" => string("Y: line %d: the @min_len of `%s` is %lld, outside 0 to 281474976710656\n"),
             "__y_fmt_overlap" => string("Y: line %d: buffers `%s` and `%s` share memory; a @reproducible kernel takes buffers that do not\n"),
             "__y_msg_index" => string("an index outside its buffer"),
+            "__y_msg_array_index" => string("an index outside its array"),
             "__y_msg_launch" => string("a launch a @reproducible kernel does not take"),
             "__y_msg_min_len" => string("a @min_len outside 0 to 2^48"),
             "__y_msg_overlap" => string("buffers that share memory"),
@@ -4605,6 +4628,16 @@ impl PtxEmitter {
                     "__y_msg_index",
                 ),
                 &["__y_stop", "__y_fmt_index", "__y_msg_index"],
+            ),
+            // An index into a thread's own array, in any kernel.
+            "__y_stop_array_index" => (
+                stop(
+                    &[("__y_l", 32, 0), ("__y_i", 64, 8), ("__y_n", 64, 16), ("__y_m", 64, 24)],
+                    32,
+                    "__y_fmt_index",
+                    "__y_msg_array_index",
+                ),
+                &["__y_stop", "__y_fmt_index", "__y_msg_array_index"],
             ),
             "__y_stop_launch" => (
                 stop(&[("__y_l", 32, 0)], 8, "__y_fmt_launch", "__y_msg_launch"),
@@ -5886,6 +5919,97 @@ impl PtxEmitter {
     /// kernel. It is what `python/tests/test_gpu_architect_features.py` uses to
     /// declare a tile, which is why that documented test command has been
     /// failing.
+    /// The local array `e` names, if it is one.
+    fn local_array_of(&self, e: &Expr) -> Option<LocalArray> {
+        match e {
+            Expr::Ident(n, _) => self.local_arrays.get(n).cloned(),
+            _ => None,
+        }
+    }
+
+    /// The register type of a 32- or 64-bit integer element.
+    fn int_scalar(t: crate::int_rules::IntTy) -> ScalarTy {
+        match (t.bits, t.signed) {
+            (32, true) => ScalarTy::I32,
+            (32, false) => ScalarTy::U32,
+            (64, true) => ScalarTy::I64,
+            (64, false) => ScalarTy::U64,
+            _ => unreachable!("reproducible::array_type accepts 32- and 64-bit elements only"),
+        }
+    }
+
+    /// `let name: [elem; len] = {};`: a `.local` array of this thread's,
+    /// every element set to zero here, each time the `let` runs (as on the
+    /// host, where a `let` in a loop starts over at zero on every pass).
+    fn emit_local_array_let(&mut self, name: &str, elem: ScalarTy, len: u64) {
+        let sym = format!("__y_arr_{}", self.local_array_count);
+        self.local_array_count += 1;
+        let source = crate::lexical_scope::source_name(name).to_string();
+        let bytes = len * elem.bytes() as u64;
+        let (word, wty) = if bytes % 8 == 0 { (8u64, "u64") } else { (4u64, "u32") };
+        let words = bytes / word;
+        let b = &mut self.ptx_buffer;
+        writeln!(b, "    // local array `{source}`: {len} x {}, every element zero", elem.name()).unwrap();
+        writeln!(b, "    .local .align 8 .b8 {sym}[{bytes}];").unwrap();
+        let at = self.alloc_ty(ScalarTy::U64);
+        writeln!(&mut self.ptx_buffer, "    mov.u64 {at}, {sym};").unwrap();
+        if words <= 16 {
+            for w in 0..words {
+                writeln!(&mut self.ptx_buffer, "    st.local.{wty} [{at}+{}], 0;", w * word).unwrap();
+            }
+        } else {
+            let end = self.alloc_ty(ScalarTy::U64);
+            let more = self.alloc_pred();
+            let top = self.alloc_label("Y_arr_zero");
+            writeln!(&mut self.ptx_buffer, "    add.u64 {end}, {at}, {bytes};").unwrap();
+            writeln!(&mut self.ptx_buffer, "{top}:").unwrap();
+            writeln!(&mut self.ptx_buffer, "    st.local.{wty} [{at}], 0;").unwrap();
+            writeln!(&mut self.ptx_buffer, "    add.u64 {at}, {at}, {word};").unwrap();
+            writeln!(&mut self.ptx_buffer, "    setp.lt.u64 {more}, {at}, {end};").unwrap();
+            writeln!(&mut self.ptx_buffer, "    @{more} bra {top};").unwrap();
+        }
+        // An array `let` hides a scalar of the same name.
+        self.variables.remove(name);
+        self.local_arrays.insert(name.to_string(), LocalArray { sym, elem, len, mutable: true, source });
+    }
+
+    /// The local address of `arr[index]`: the index, extended to 64 bits by
+    /// its own signedness, is checked to lie in 0 to the length - 1 (compared
+    /// unsigned, so a negative index fails too), or the program stops naming
+    /// the line, the index and the array, as the host does.
+    fn emit_local_array_address(&mut self, arr: &LocalArray, index: &Expr, span: &Span, hw_profile: &HardwareProfile) -> String {
+        let idx = self.emit_expr(index, None, hw_profile);
+        if idx.is_empty() {
+            return "".into();
+        }
+        if self.ty_of(&idx).is_float() {
+            self.unsupported_expr("a float index", span);
+            return "".into();
+        }
+        let mut i64 = self.emit_convert(&idx, ScalarTy::I64);
+        if !i64.starts_with('%') {
+            let r = self.alloc_ty(ScalarTy::I64);
+            writeln!(&mut self.ptx_buffer, "    mov.u64 {r}, {i64};").unwrap();
+            i64 = r;
+        }
+        let out = self.alloc_pred();
+        let ok = self.alloc_label("Y_arr_index_ok");
+        writeln!(&mut self.ptx_buffer, "    setp.ge.u64 {out}, {i64}, {};\n    @!{out} bra {ok};", arr.len).unwrap();
+        let name = self.module_string(&arr.source);
+        let name_at = self.module_string_address(&name);
+        self.emit_runtime_call(
+            "__y_stop_array_index",
+            &[(32, span.line.to_string()), (64, i64.clone()), (64, name_at), (64, (arr.len - 1).to_string())],
+        );
+        writeln!(&mut self.ptx_buffer, "{ok}:").unwrap();
+        let offset = self.alloc_ty(ScalarTy::U64);
+        writeln!(&mut self.ptx_buffer, "    shl.b64 {offset}, {i64}, {};", arr.elem.log2_bytes()).unwrap();
+        let addr = self.alloc_ty(ScalarTy::U64);
+        writeln!(&mut self.ptx_buffer, "    mov.u64 {addr}, {};", arr.sym).unwrap();
+        writeln!(&mut self.ptx_buffer, "    add.u64 {addr}, {addr}, {offset};").unwrap();
+        addr
+    }
+
     fn emit_zero_init_let(
         &mut self,
         name: &str,
@@ -5925,14 +6049,16 @@ impl PtxEmitter {
                 .unwrap();
             }
             ZeroInitKind::Unrepresentable => {
-                // An array or struct local. This backend has no local aggregate
-                // storage at all - a `let` binds ONE register - so there is
-                // nothing to zero. Refused by name rather than zeroing a single
-                // scalar and calling it the array.
+                // A struct or other aggregate local. An array never gets here
+                // (the `let` arm lowers or refuses it first); for anything
+                // else this backend has no local storage - a `let` binds ONE
+                // register - so there is nothing to zero. Refused by name
+                // rather than zeroing a single scalar and calling it the
+                // aggregate.
                 self.emit_errors.push(format!(
-                    "[PTX] line {}: `let {} = {{}}` zero-initialises an aggregate, and this \
-backend has no local array or struct storage - a `let` binds one register. Use a global buffer, \
-or `shared_alloc_u32` for a shared-memory array.",
+                    "[PTX] line {}: `let {} = {{}}` zero-initialises a struct or other aggregate, and \
+this backend has no local storage for one - a `let` binds one register (its local arrays hold I32, \
+U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory array.",
                     span.line, name
                 ));
             }
@@ -6700,7 +6826,45 @@ or `shared_alloc_u32` for a shared-memory array.",
             return "".into();
         }
         let mut regs = Vec::new();
+        // An array parameter names the caller's array: `&a` / `&mut a` of a
+        // local array, or an array parameter of the caller passed on.
+        let mut arrays = Vec::new();
         for (a, p) in args.iter().zip(&f.params) {
+            if let Some(ap) = crate::reproducible::array_param_type(&p.ty) {
+                let Ok((elem, len, mutable)) = ap else {
+                    self.unsupported_expr(&format!("parameter `{}` of `{}`, an array this backend does not hold", p.name, f.name), span);
+                    return "".into();
+                };
+                let src = match a {
+                    Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. } => &**operand,
+                    other => other,
+                };
+                let Some(arr) = self.local_array_of(src) else {
+                    self.unsupported_expr(
+                        &format!("the argument for the array parameter `{}` of `{}`, which is not a local array", p.name, f.name),
+                        span,
+                    );
+                    return "".into();
+                };
+                if arr.elem != Self::int_scalar(elem) || arr.len != len || (mutable && !arr.mutable) {
+                    self.unsupported_expr(
+                        &format!(
+                            "the argument for the array parameter `{}` of `{}`: `{}` is {} x {}{}",
+                            p.name,
+                            f.name,
+                            arr.source,
+                            arr.len,
+                            arr.elem.name(),
+                            if arr.mutable { "" } else { ", not stored to" }
+                        ),
+                        span,
+                    );
+                    return "".into();
+                }
+                let source = crate::lexical_scope::source_name(&p.name).to_string();
+                arrays.push((p.name.clone(), LocalArray { mutable, source, ..arr }));
+                continue;
+            }
             let Some(t) = Self::rp_scalar(&p.ty) else {
                 self.unsupported_expr(&format!("parameter `{}` of `{}`, of a type a kernel does not hold", p.name, f.name), span);
                 return "".into();
@@ -6712,7 +6876,7 @@ or `shared_alloc_u32` for a shared-memory array.",
             let v = self.emit_convert(&v, t);
             let r = self.alloc_ty(t);
             writeln!(&mut self.ptx_buffer, "    mov.{} {}, {};", t.reg_mem(), r, v).unwrap();
-            regs.push(r);
+            regs.push((p.name.clone(), r));
         }
         let ret = match &f.ret_ty {
             None => None,
@@ -6747,10 +6911,21 @@ or `shared_alloc_u32` for a shared-memory array.",
         names.dedup();
         let saved: Vec<_> = names
             .iter()
-            .map(|n| (n.clone(), self.variables.remove(n), self.zero_drift.remove(n), self.vec_vars.remove(n)))
+            .map(|n| {
+                (
+                    n.clone(),
+                    self.variables.remove(n),
+                    self.zero_drift.remove(n),
+                    self.vec_vars.remove(n),
+                    self.local_arrays.remove(n),
+                )
+            })
             .collect();
-        for (p, r) in f.params.iter().zip(&regs) {
-            self.variables.insert(p.name.clone(), r.clone());
+        for (p, r) in regs {
+            self.variables.insert(p, r);
+        }
+        for (p, a) in arrays {
+            self.local_arrays.insert(p, a);
         }
         let prev_float = std::mem::replace(&mut self.rp_float, true);
         let prev_lits = std::mem::replace(&mut self.exact_float_lits, true);
@@ -6763,8 +6938,12 @@ or `shared_alloc_u32` for a shared-memory array.",
         self.exact_float_lits = prev_lits;
         for n in &names {
             self.variables.remove(n);
+            self.local_arrays.remove(n);
         }
-        for (n, var, drift, vec) in saved {
+        for (n, var, drift, vec, arr) in saved {
+            if let Some(a) = arr {
+                self.local_arrays.insert(n.clone(), a);
+            }
             if let Some(v) = var {
                 self.variables.insert(n.clone(), v);
             }
@@ -7688,6 +7867,24 @@ or `shared_alloc_u32` for a shared-memory array.",
         cache_policy: Option<&CachePolicyAttr>,
         hw_profile: &HardwareProfile,
     ) -> String {
+        // A local array's element is read with `a[i]` and written with
+        // `a[i] = v`; no memory built-in takes its address.
+        let arr = match e {
+            Expr::Index { base, .. } => self.local_array_of(base),
+            Expr::Ident(..) => self.local_array_of(e),
+            _ => None,
+        };
+        if let Some(arr) = arr {
+            self.unsupported_expr(
+                &format!(
+                    "the local array `{}` given to a memory built-in: a kernel reads and \
+                     writes its elements with `a[i]` and `a[i] = v` only",
+                    arr.source
+                ),
+                &e.span(),
+            );
+            return "".into();
+        }
         match e {
             Expr::Index { base, index, span } => {
                 self.emit_index_address(base, index, span, cache_policy, hw_profile)
@@ -8489,6 +8686,29 @@ declare it as a Q format.\n{}",
                         return;
                     }
                 }
+                // `let a: [T; N] = {};`: an array in this thread's local memory.
+                if let Some(arr) = ty.as_ref().and_then(crate::reproducible::array_type) {
+                    match (arr, init) {
+                        (Ok((elem, len)), Some(Expr::ZeroInit(_))) => {
+                            self.emit_local_array_let(name, Self::int_scalar(elem), len);
+                        }
+                        (Ok(_), _) => self.emit_errors.push(format!(
+                            "[PTX] line {}: the local array `{}` starts as `{{}}`, every element zero; this \
+                             backend lowers no other start",
+                            span.line,
+                            crate::lexical_scope::source_name(name)
+                        )),
+                        (Err(why), _) => self.emit_errors.push(format!(
+                            "[PTX] line {}: `let {}`: {}",
+                            span.line,
+                            crate::lexical_scope::source_name(name),
+                            why
+                        )),
+                    }
+                    return;
+                }
+                // A scalar `let` hides an array of the same name.
+                self.local_arrays.remove(name);
                 // Resolved once, and refused before anything is emitted when
                 // the annotation can never be a value here (F16, a Q format
                 // outside @ZeroDrift, ...). See `declared_value`.
@@ -8781,7 +9001,9 @@ declare it as a Q format.\n{}",
                 // nothing.
                 let mut hidden = None;
                 let target = match target {
-                    Expr::Index { base, index, span: ispan } if self.elem_ty_of(base).is_some() => {
+                    Expr::Index { base, index, span: ispan }
+                        if self.elem_ty_of(base).is_some() || self.local_array_of(base).is_some() =>
+                    {
                         let idx = self.emit_expr(index, None, hw_profile);
                         if idx.is_empty() {
                             return;
@@ -8897,6 +9119,27 @@ declare it as a Q format.\n{}",
                         let ty = self.ty_of(&tgt_reg);
                         let src = self.emit_convert(&val_reg, ty);
                         writeln!(&mut self.ptx_buffer, "    mov.{} {}, {};", ty.reg_mem(), tgt_reg, src).unwrap();
+                    }
+                } else if let Some((arr, index, ispan)) = match target {
+                    Expr::Index { base, index, span: ispan } => self.local_array_of(base).map(|a| (a, index, ispan)),
+                    _ => None,
+                } {
+                    // An element of a thread's own array.
+                    if !arr.mutable {
+                        self.unsupported_stmt(
+                            &format!(
+                                "storing to an element of `{}`, a `&` array parameter: only a `&mut` \
+                                 array's elements are stored to",
+                                arr.source
+                            ),
+                            span,
+                        );
+                    } else if !val_reg.is_empty() {
+                        let addr = self.emit_local_array_address(&arr, index, ispan, hw_profile);
+                        if !addr.is_empty() {
+                            let v = self.emit_convert(&val_reg, arr.elem);
+                            writeln!(&mut self.ptx_buffer, "    st.local.{} [{}], {};", arr.elem.mem(), addr, v).unwrap();
+                        }
                     }
                 } else if let Some(elem) = match target {
                     Expr::Index { base, .. } => self.elem_ty_of(base),
@@ -9284,6 +9527,17 @@ declare it as a Q format.\n{}",
                 if let Some(reg) = self.variables.get(name) {
                     return reg.clone();
                 }
+                if self.local_arrays.contains_key(name) {
+                    self.unsupported_expr(
+                        &format!(
+                            "the local array `{}` used as a value: a kernel reads and writes its \
+                             elements (`a[i]`) and passes it to an inlined function as `&a` or `&mut a`",
+                            crate::lexical_scope::source_name(name)
+                        ),
+                        span,
+                    );
+                    return "".into();
+                }
                 // An unbound name used to return ITSELF, which the caller
                 // splices into instruction text as if it were a register:
                 // `let z: u32 = ZeroInit;` emitted `mov.u32 %r0, ZeroInit;`
@@ -9416,6 +9670,16 @@ declare it as a Q format.\n{}",
             //
             // The load is `GlobalMemory::load(A[i])`'s, shared rather than
             // restated, so the two spellings emit the same instructions.
+            Expr::Index { base, index, span } if self.local_array_of(base).is_some() => {
+                let arr = self.local_array_of(base).expect("checked by the guard");
+                let addr = self.emit_local_array_address(&arr, index, span, hw_profile);
+                if addr.is_empty() {
+                    return "".into();
+                }
+                let dst = self.alloc_ty(arr.elem);
+                writeln!(&mut self.ptx_buffer, "    ld.local.{} {}, [{}];", arr.elem.mem(), dst, addr).unwrap();
+                dst
+            }
             Expr::Index { base, span, .. } => {
                 if self.elem_ty_of(base).is_none() {
                     // Not reachable from a program the type checker accepts
@@ -9434,6 +9698,31 @@ declare it as a Q format.\n{}",
                 v
             }
             Expr::Call { func, args, span: call_span } => {
+                // A whole local array given to a built-in: only an inlined
+                // function takes one (as `&a` or `&mut a`). Refused by name,
+                // before a built-in reads the name as a buffer it is not.
+                if let Expr::Ident(fname, _) = &**func {
+                    if !self.reproducible_fns.contains_key(fname.as_str()) {
+                        let named = args.iter().find_map(|a| {
+                            let a = match a {
+                                Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. } => &**operand,
+                                other => other,
+                            };
+                            self.local_array_of(a).map(|arr| arr.source)
+                        });
+                        if let Some(n) = named {
+                            self.unsupported_expr(
+                                &format!(
+                                    "the local array `{n}` given to `{fname}`: a kernel reads and writes its \
+                                     elements with `a[i]` and `a[i] = v`, and passes it whole only to an \
+                                     inlined @reproducible function"
+                                ),
+                                call_span,
+                            );
+                            return "".into();
+                        }
+                    }
+                }
                 match &**func {
                     Expr::Ident(fname, _) if self.reproducible_fns.contains_key(fname.as_str()) => {
                         let f = self.reproducible_fns[fname.as_str()].clone();

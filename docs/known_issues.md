@@ -55,9 +55,10 @@ Every backend follows one rule for integer arithmetic and its stops since
   showed no cost (9.982 ms before, 9.954 ms after).
 - The random programs of the differential have integer locals of the eight
   types, every integer operator, casts, comparisons, `&&`, `||`, `if`,
-  counted `while` loops, `break` (host programs only: the PTX backend
-  refuses `break` by name), `print_int` and `println`; no arrays,
-  functions, floats or structs, and one GPU thread.
+  counted `while` loops, `break` (in host programs only: the generator
+  dates from when the PTX backend refused `break`, which it lowers since
+  2026-12-24), `print_int` and `println`; no arrays, functions, floats or
+  structs, and one GPU thread.
 - The committed `tests/*.ptx` of five NTT kernels (`bn254_ntt_stage`,
   `bn254_ntt4_stage`, `bn254_ntt4_fused_high2` to `4`) and of
   `ptx_integer_ops` are an earlier compiler's output, without the checks
@@ -255,9 +256,11 @@ What they do not do yet:
 `@reproducible` and run records arrived on 2026-12-19 (manual 20.12, record
 `solver/check/reproducible_2026-12-16/`). What they do not do yet:
 
-- **Scalar code only.** No local arrays, fixed-point (`Q`) or vector types,
-  no math library (`sqrt`, `exp`, ...), and no `min`, `max` or `abs` (write
-  them with `if`). A kernel writes each buffer only at its own
+- **Scalars and small integer arrays.** Local arrays hold `I32`, `U32`,
+  `I64` or `U64`, start as `{}` and have a literal length from 1 to 4096
+  (since 2026-12-24); no other arrays, no fixed-point (`Q`) or vector
+  types, no math library (`sqrt`, `exp`, ...), and no `min`, `max` or `abs`
+  (write them with `if`). A kernel writes each buffer only at its own
   `global_thread_id()` and may add one exact grid sum; shared memory,
   shuffles, barriers and atomics are refused.
 - **Two kinds of machine.** x86-64 CPUs (the LLVM backend reads MXCSR) and
@@ -1020,6 +1023,7 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| GPU code had no arrays: the PTX backend had no local storage and refused every array `let` by name, and `@reproducible` code refused arrays on every backend, so a search that keeps a small table per thread (`tools/golay/golay_elim.ysu`, Gaussian elimination over GF(2) in two `[U64; 64]`) ran on the CPU only | A kernel, or a `@reproducible` function inlined into one, holds arrays of `I32`, `U32`, `I64` or `U64` of a literal length from 1 to 4096 in the thread's own `.local` memory, every element zeroed where the `let` runs; `@reproducible` functions take `&[T; N]` and `&mut [T; N]` parameters (inlined, they name the caller's array); every index is checked and one outside the array stops the program (`Y: line L: index I of `a` is outside 0 to N-1`, CUDA_ERROR_ASSERT), as the host stops; the PTX read-back of `@reproducible` code accepts local loads and stores, the LLVM one the `memset` that zeroes an array. Other element types and lengths, other starts, an array used as a value or assigned whole, a store through `&`, and an array or its element given to a memory built-in are refused by name. Manual 20.6 and 20.12; `tests/gpu_local_arrays.rs` (eight `@reproducible` functions and a kernel's own array against a Rust model on 512 words, on the GPU, one in a `@reproducible` kernel, and through `--emit-llvm` at -O0 and -O2; the emitted code that zeroes an array run by a small interpreter at nine sizes, each byte written once and none outside; an index outside its array stops on the GPU and the host; 17 refusals, each beside a control), `tests/ptx_expression_coverage.rs` (`an_aggregate_zero_initialiser_is_refused_by_name`: an `[I32; 5]` is zeroed word by word, an `[F32; 5]` and a struct are refused), `tests/reproducible.rs` (local loads and stores pass the read-back, shared ones do not). Of 19 planted bugs 17 fail these tests; one emits the same code (a signed index widened to `U64` is sign-extended either way, by Y's rule) and one no program reaches (a scalar `let` hiding an array of its name: the compiler renames a shadowing name first) |
 | A `break` outside a loop crashed the compiler: the checker let it through and the LLVM backend panicked ("'break' statement outside of loop", exit 101, no output); the PTX backend refused it and `--emit-cpu` printed it for rustc to refuse | The checker refuses it by line ("`break` outside a loop."). Found 2026-12-24 checking that an inlined function's `break` cannot reach its caller's loop. `tests/ptx_break_and_not.rs` `a_break_outside_a_loop_is_refused` (three programs, three backends, exit 1 and no panic, with a control). |
 | `!` of a number gave different answers on different backends: the LLVM backend flipped bit 0 (`xor 1`), `--emit-cpu` printed Rust's `!`, which flips every bit, so `!x` of 6 was 7 natively and -7 in the emitted Rust; the checker accepted it though the manual (22) calls `!` logical NOT | The checker refuses `!` of an integer or a float by name ("`!` is logical NOT and takes a `Bool`"); Y has no bitwise NOT (write `x ^ m`). Found 2026-12-24 while lowering `!` in PTX. `tests/ptx_break_and_not.rs` `not_of_a_number_is_refused_on_every_backend` (LLVM, PTX and `--emit-cpu`, with a control). |
 | GPU code had no `!`, no `break` and no population count: the PTX backend refused `!` and `break` by name though manual 20.12 listed both for `@reproducible` code, and a popcount written as the usual bit trick was inlined as about 94 PTX lines with a 64-bit multiply (Golay record `docs/verification/golay_rebuild_2026-12-23/`) | Since 2026-12-24: `break` branches to the innermost loop's exit label, and the threads that take it count as leaving the loop at iterations of their own (`src/uniformity.rs`: what the loop assigns can differ afterwards, and its later iterations are divergent, so a barrier or shuffle there is refused); `!b` is `setp.eq.u32` and `selp`; `popcount_u32` / `popcount_u64` are built-ins on every backend that lowers built-ins (`popc.b32` / `popc.b64`, `llvm.ctpop`, Rust's `count_ones`; `--emit-native` refuses them by name). A `for` counter in a kernel is now recorded as `I32`, so `i as I64` is no longer refused. `tests/popcount.rs`, `tests/ptx_break_and_not.rs`, the unit tests in `src/uniformity.rs`; manual 20.4 and 20.12. |

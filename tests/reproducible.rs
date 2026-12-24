@@ -1838,6 +1838,8 @@ fn a_kernel_record_reruns_with_the_same_bits_at_other_block_sizes() {
 
 /// The emitted PTX of a @reproducible kernel passes the reader; each
 /// instruction that could make a result differ, put in its place, is refused.
+/// A thread's own local memory (its arrays, since 2026-12-24) is accepted:
+/// a load gives what that thread stored last.
 #[test]
 fn the_ptx_reader_refuses_instructions_that_could_change_a_result() {
     let dir = scratch("read_ptx");
@@ -1854,7 +1856,7 @@ fn the_ptx_reader_refuses_instructions_that_could_change_a_result() {
         ("div.rn.f32", "div.full.f32"),
         ("add.rn.f32", "add.rn.ftz.f32"),
         ("mul.rn.f64", "fma.rn.f64"),
-        ("ld.param", "ld.local"),
+        ("ld.param", "ld.shared"),
         ("st.global", "st.shared"),
     ];
     let mut inserts = vec![
@@ -1908,6 +1910,13 @@ fn the_ptx_reader_refuses_instructions_that_could_change_a_result() {
                     bad.push(format!("{ins}: the refusal does not name .ftz: {e}"));
                 }
             }
+        }
+    }
+    // A thread's own local loads and stores pass.
+    for ins in ["ld.local.u64 %rd1, [%rd2];", "st.local.u32 [%rd2+4], 0;", "ld.local.u32 %r1, [%rd2];"] {
+        let m = format!("{}\n    {ins}{}", &body[..anchor], &body[anchor..]);
+        if let Err(e) = y::reproducible::check_ptx("kernel `values`", &m) {
+            bad.push(format!("{ins} was refused: {e}"));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
