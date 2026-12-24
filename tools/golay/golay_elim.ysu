@@ -18,10 +18,11 @@
 // whole system (2^f of them for f free unknowns) goes to the signs: the shift
 // conditions modulo 4 are rows over GF(2) in s_1 .. s_{m-1} (Borwein and
 // Ferguson's second reduction), solved the same way, and each solution S is
-// tested exactly at every shift. The rows sit in local arrays, which Y's PTX
-// backend and @reproducible code do not have, so this search runs natively
-// only (golay_elim_cpu.ysu); golay_hv.ysu is the one the GPU runs, and the two
-// must give the same packed sums.
+// tested exactly at every shift. The rows sit in local arrays, two [U64; 64]
+// per call; since 2026-12-24 a GPU thread holds such arrays too, so every
+// function here is @reproducible and the search runs natively
+// (golay_elim_cpu.ysu) and on the GPU (golay_elim_gpu.ysu). It and
+// golay_hv.ysu must give the same packed sums.
 //
 // signs_elim, v_solutions and elim_search are @unsafe: their loops pass the
 // row arrays to calls, which Y's invariant checker does not model (it refuses
@@ -40,6 +41,7 @@
 import golay_hv;
 
 // A row with the constant c, after folding v_0 = 1 (or s_0's 0) into it.
+@reproducible
 fn fold0(mask: U64, c: U64, zero_is_one: I32) -> U64 {
     let one: U64 = 1;
     let cc: U64 = c & one;
@@ -52,6 +54,7 @@ fn fold0(mask: U64, c: U64, zero_is_one: I32) -> U64 {
 }
 
 // The parity row of shift J < m in V, with h_0 .. h_J set and hr reversed at depth J.
+@reproducible
 fn long_row(hw: U64, hr: U64, j: I32) -> U64 {
     let msk: U64 = low(j + 1);
     let dh: U64 = (hw ^ hr) & msk;
@@ -59,6 +62,7 @@ fn long_row(hw: U64, hr: U64, j: I32) -> U64 {
 }
 
 // The parity row of shift J >= m in V, with all of H set and hr reversed over m bits.
+@reproducible
 fn short_row(hw: U64, hr: U64, m: I32, n: I32, j: I32) -> U64 {
     let k: I32 = n - 1 - j;
     let sk: U64 = k as U64;
@@ -72,6 +76,7 @@ fn short_row(hw: U64, hr: U64, m: I32, n: I32, j: I32) -> U64 {
 
 // Reduces `row0` against rows 0 .. cnt-1 and keeps it as row cnt when it still
 // has an unknown. Returns the new number of rows, or -1 when it reduced to 0 = 1.
+@reproducible
 fn add_row(rows: &mut [U64; 64], piv: &mut [U64; 64], cnt: I32, row0: U64) -> I32 {
     let one: U64 = 1;
     let zero: U64 = 0;
@@ -100,6 +105,7 @@ fn add_row(rows: &mut [U64; 64], piv: &mut [U64; 64], cnt: I32, row0: U64) -> I3
 
 // The solution of rows 0 .. cnt-1 whose free unknowns are `free_bits`, with
 // bit 0 set to `bit0`.
+@reproducible
 fn back_substitute(rows: &[U64; 64], piv: &[U64; 64], cnt: I32, free_bits: U64, bit0: U64) -> U64 {
     let one: U64 = 1;
     let x: U64 = free_bits | bit0;
@@ -115,6 +121,7 @@ fn back_substitute(rows: &[U64; 64], piv: &[U64; 64], cnt: I32, free_bits: U64, 
 }
 
 // x with bits 0 .. m-1 in the reverse order.
+@reproducible
 fn reverse_bits(x: U64, m: I32) -> U64 {
     let one: U64 = 1;
     let y: U64 = 0;
@@ -129,6 +136,7 @@ fn reverse_bits(x: U64, m: I32) -> U64 {
 
 // 1 when (H, V, S) meets every shift exactly; all words complete, hr, vr, sr
 // reversed over m bits.
+@reproducible
 fn exact_all(hw: U64, hr: U64, vw: U64, vr: U64, sw: U64, sr: U64, m: I32, n: I32) -> I32 {
     let ok: I32 = 1;
     let j: I32 = 1;
@@ -148,6 +156,7 @@ fn exact_all(hw: U64, hr: U64, vw: U64, vr: U64, sw: U64, sr: U64, m: I32, n: I3
 
 // The sum of hv_value over the S with s_0 = +1 that make (H, V, S) a Golay
 // pair, for one V that meets every parity row; hr, vr reversed over m bits.
+@reproducible
 @unsafe
 fn signs_elim(hw: U64, hr: U64, vw: U64, vr: U64, m: I32, n: I32) -> U64 {
     let rows: [U64; 64] = {};
@@ -210,6 +219,7 @@ fn signs_elim(hw: U64, hr: U64, vw: U64, vr: U64, m: I32, n: I32) -> U64 {
 }
 
 // The sum over the solutions V (v_0 = 1) of rows 0 .. cnt-1 of the signs' sum.
+@reproducible
 @unsafe
 fn v_solutions(rows: &[U64; 64], piv: &[U64; 64], cnt: I32, hw: U64, hr: U64, m: I32, n: I32) -> U64 {
     let one: U64 = 1;
@@ -236,6 +246,7 @@ fn v_solutions(rows: &[U64; 64], piv: &[U64; 64], cnt: I32, hw: U64, hr: U64, m:
     return total;
 }
 
+@reproducible
 fn elim_prefixes(d: I32) -> I64 {
     let p: I64 = 1;
     let j: I32 = 0;
@@ -251,6 +262,7 @@ fn elim_prefixes(d: I32) -> I64 {
 // s_0 = +1) below prefix `pre` of depth d. 0 for a prefix whose rows are
 // inconsistent, and for arguments outside 4 <= n <= 126, n even,
 // 1 <= d <= n/2 - 1, 0 <= pre < 2^d.
+@reproducible
 @unsafe
 fn elim_search(pre: I64, n: I32, d: I32) -> U64 {
     let total: U64 = 0;

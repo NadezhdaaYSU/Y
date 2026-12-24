@@ -1,0 +1,69 @@
+## round 1 cpu
+# 2026-12-24 02:36:28 gpu: 2790 MHz, 49.34, 51.94 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+# method elim on cpu; lengths 48..64, depth 16
+   n     pairs packed           known         verdict        time
+  48         0 0000000000000000 known=      0 ok          0.33 s  d=16 prefixes=65536 jobs=30
+  50         0 0000000000000000 known=      0 ok          0.23 s  d=16 prefixes=65536 jobs=30
+  52       512 7b53197300000040 known=    512 ok          0.50 s  d=16 prefixes=65536 jobs=30
+  54         0 0000000000000000 known=      0 ok          0.99 s  d=16 prefixes=65536 jobs=30
+  56         0 0000000000000000 known=      0 ok          3.04 s  d=16 prefixes=65536 jobs=30
+  58         0 0000000000000000 known=      0 ok          4.10 s  d=16 prefixes=65536 jobs=30
+  60         0 0000000000000000 known=      0 ok          8.37 s  d=16 prefixes=65536 jobs=30
+  62         0 0000000000000000 known=      0 ok         17.73 s  d=16 prefixes=65536 jobs=30
+  64    184320 ee50287300005a00 known= 184320 ok         45.10 s  d=16 prefixes=65536 jobs=30
+all as known
+# exit 0
+# 2026-12-24 02:37:57 gpu: 210 MHz, 45.54, 9.18 W, 0 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+## round 1 gpu
+# 2026-12-24 02:37:57 gpu: 210 MHz, 45.54, 9.18 W, 0 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+# method elim on gpu; lengths 48..64, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  48         0 0000000000000000 known=      0 ok          7.18 s  d=20 threads=1048576 launches=1
+  50         0 0000000000000000 known=      0 ok          0.03 s  d=20 threads=1048576 launches=1
+  52       512 7b53197300000040 known=    512 ok          0.85 s  d=20 threads=1048576 launches=1
+  54         0 0000000000000000 known=      0 ok          0.11 s  d=20 threads=1048576 launches=1
+  56         0 0000000000000000 known=      0 ok         45.76 s  d=20 threads=1048576 launches=1
+  58         0 0000000000000000 known=      0 ok          0.48 s  d=20 threads=1048576 launches=1
+  60         0 0000000000000000 known=      0 ok          1.41 s  d=20 threads=1048576 launches=1
+  62         0 0000000000000000 known=      0 ok          2.07 s  d=20 threads=1048576 launches=1
+  64    184320 ee50287300005a00 known= 184320 ok        504.13 s  d=20 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 02:47:19 gpu: 2790 MHz, 46.05, 51.69 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 31
+## round 2 gpu
+# 2026-12-24 02:47:19 gpu: 2790 MHz, 46.05, 51.69 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 31
+# method elim on gpu; lengths 48..64, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  48         0 0000000000000000 known=      0 ok          7.04 s  d=20 threads=1048576 launches=1
+  50         0 0000000000000000 known=      0 ok          0.03 s  d=20 threads=1048576 launches=1
+  52       512 7b53197300000040 known=    512 ok          0.85 s  d=20 threads=1048576 launches=1
+  54         0 0000000000000000 known=      0 ok          0.12 s  d=20 threads=1048576 launches=1
+  56         0 0000000000000000 known=      0 ok         45.75 s  d=20 threads=1048576 launches=1
+  58         0 0000000000000000 known=      0 ok          0.48 s  d=20 threads=1048576 launches=1
+  60         0 0000000000000000 known=      0 ok          1.41 s  d=20 threads=1048576 launches=1
+  62         0 0000000000000000 known=      0 ok          2.06 s  d=20 threads=1048576 launches=1
+  64    184320 ee50287300005a00 known= 184320 ok        503.59 s  d=20 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 02:56:41 gpu: 2790 MHz, 46.18, 51.66 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 31
+## round 2 cpu
+# 2026-12-24 02:56:41 gpu: 2790 MHz, 45.91, 51.66 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 31
+# method elim on cpu; lengths 48..64, depth 16
+   n     pairs packed           known         verdict        time
+  48         0 0000000000000000 known=      0 ok          0.52 s  d=16 prefixes=65536 jobs=30
+  50         0 0000000000000000 known=      0 ok          0.31 s  d=16 prefixes=65536 jobs=30
+  52       512 7b53197300000040 known=    512 ok          0.53 s  d=16 prefixes=65536 jobs=30
+  54         0 0000000000000000 known=      0 ok          1.00 s  d=16 prefixes=65536 jobs=30
+  56         0 0000000000000000 known=      0 ok          3.10 s  d=16 prefixes=65536 jobs=30
+  58         0 0000000000000000 known=      0 ok          4.19 s  d=16 prefixes=65536 jobs=30
+  60         0 0000000000000000 known=      0 ok          8.50 s  d=16 prefixes=65536 jobs=30
+  62         0 0000000000000000 known=      0 ok         17.86 s  d=16 prefixes=65536 jobs=30
+  64    184320 ee50287300005a00 known= 184320 ok         52.67 s  d=16 prefixes=65536 jobs=30
+all as known
+# exit 0
+# 2026-12-24 02:58:21 gpu: 210 MHz, 43.38, 9.27 W, 1 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 31
+# done 2026-12-24 02:58:21

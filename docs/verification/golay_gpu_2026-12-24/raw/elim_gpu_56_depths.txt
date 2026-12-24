@@ -1,0 +1,10 @@
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  56         0 0000000000000000 known=      0 ok         49.01 s  d=14 threads=16384 launches=1
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  56         0 0000000000000000 known=      0 ok         47.15 s  d=16 threads=65536 launches=1
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  56         0 0000000000000000 known=      0 ok         46.39 s  d=18 threads=262144 launches=1
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  56         0 0000000000000000 known=      0 ok         46.02 s  d=20 threads=1048576 launches=1
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  56         0 0000000000000000 known=      0 ok         45.94 s  d=22 threads=4194304 launches=1

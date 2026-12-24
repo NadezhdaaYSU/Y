@@ -1,0 +1,42 @@
+# 2026-12-24 03:10:57 gpu: 210 MHz, 44.12, 9.21 W; sober: none, steam: none; niceness-15 processes: 31
+# method elim on gpu; lengths 56..56, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+     launch: first prefix 0, 1024 threads, 45.945 s
+     launch: first prefix 7168, 1024 threads, 18.898 s
+     launch: first prefix 21504, 1024 threads, 0.555 s
+     launch: first prefix 25600, 1024 threads, 0.674 s
+     launch: first prefix 31744, 1024 threads, 0.655 s
+     launch: first prefix 104448, 1024 threads, 0.676 s
+     launch: first prefix 122880, 1024 threads, 0.676 s
+     launch: first prefix 184320, 1024 threads, 0.554 s
+     launch: first prefix 349184, 1024 threads, 30.300 s
+     launch: first prefix 400384, 1024 threads, 0.678 s
+     launch: first prefix 418816, 1024 threads, 23.456 s
+     launch: first prefix 497664, 1024 threads, 0.680 s
+     launch: first prefix 512000, 1024 threads, 0.556 s
+     launch: first prefix 516096, 1024 threads, 0.681 s
+     launch: first prefix 531456, 1024 threads, 0.685 s
+     launch: first prefix 535552, 1024 threads, 0.535 s
+     launch: first prefix 545792, 1024 threads, 0.727 s
+     launch: first prefix 549888, 1024 threads, 0.864 s
+     launch: first prefix 555008, 1024 threads, 12.700 s
+     launch: first prefix 628736, 1024 threads, 0.798 s
+     launch: first prefix 647168, 1024 threads, 0.867 s
+     launch: first prefix 698368, 1024 threads, 0.757 s
+     launch: first prefix 708608, 1024 threads, 0.732 s
+     launch: first prefix 863232, 1024 threads, 0.545 s
+     launch: first prefix 873472, 1024 threads, 0.733 s
+     launch: first prefix 924672, 1024 threads, 0.698 s
+     launch: first prefix 943104, 1024 threads, 0.885 s
+     launch: first prefix 1015808, 1024 threads, 0.759 s
+     launch: first prefix 1021952, 1024 threads, 0.707 s
+     launch: first prefix 1026048, 1024 threads, 0.572 s
+     launch: first prefix 1036288, 1024 threads, 0.750 s
+     launch: first prefix 1040384, 1024 threads, 28.533 s
+     launch: first prefix 1047552, 1024 threads, 0.634 s
+  56         0 0000000000000000 known=      0 ok        219.92 s  d=20 threads=1048576 launches=1024
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 03:14:37 gpu: 2760 MHz, 58.27, 54.38 W; sober: none, steam: none; niceness-15 processes: 31

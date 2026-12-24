@@ -1,0 +1,46 @@
+# ptxas: Build cuda_13.5.r13.5/compiler.39514324_0
+## quad walk, variant A (the bit trick of ab47d5e): golay_hv_gpu.ysu
+emit-ptx exit 0
+.version 7.8
+.target sm_89
+PTX lines: 3077
+64-bit multiplies (mul.lo.[su]64): 22
+popc instructions: 0
+Y arrays declared (.local __y_arr_K): 0
+other .local declarations (argument buffers of the stop messages): 4
+ld.local / st.local (arrays and those buffers): 0 / 11
+index checks that can stop (calls of __y_stop_array_index): 0
+Compiling entry function 'golay_hv' for 'sm_89'
+Function properties for golay_hv
+    32 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 55 registers, used 0 barriers, 32 bytes cumulative stack size, 384 bytes cmem[0], 8 bytes cmem[2]
+## quad walk, variant B (popcount_u64): golay_hv_gpu.ysu
+emit-ptx exit 0
+.version 7.8
+.target sm_89
+PTX lines: 2197
+64-bit multiplies (mul.lo.[su]64): 12
+popc instructions: 10
+Y arrays declared (.local __y_arr_K): 0
+other .local declarations (argument buffers of the stop messages): 4
+ld.local / st.local (arrays and those buffers): 0 / 11
+index checks that can stop (calls of __y_stop_array_index): 0
+Compiling entry function 'golay_hv' for 'sm_89'
+Function properties for golay_hv
+    32 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 51 registers, used 0 barriers, 32 bytes cumulative stack size, 384 bytes cmem[0], 8 bytes cmem[2]
+## elimination (new on the GPU): golay_elim_gpu.ysu
+emit-ptx exit 0
+.version 7.8
+.target sm_89
+PTX lines: 3918
+64-bit multiplies (mul.lo.[su]64): 12
+popc instructions: 15
+Y arrays declared (.local __y_arr_K): 4
+other .local declarations (argument buffers of the stop messages): 5
+ld.local / st.local (arrays and those buffers): 14 / 27
+index checks that can stop (calls of __y_stop_array_index): 22
+Compiling entry function 'golay_elim' for 'sm_89'
+Function properties for golay_elim
+    2080 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+Used 77 registers, used 0 barriers, 2080 bytes cumulative stack size, 384 bytes cmem[0], 8 bytes cmem[2]

@@ -5,12 +5,16 @@
 METHOD is `plain` (golay_search.ysu, from both ends inwards, lengths up to
 100), `hv` (golay_hv.ysu, the quad method of Borwein and Ferguson walked one
 quad at a time, lengths up to 126) or `elim` (golay_elim.ysu, the same method
-with Gaussian elimination, native only, lengths up to 126). WHERE is `cpu` (native, through LLVM) or `gpu` (one thread per
-prefix). Lengths N_LO .. N_HI (even), prefixes of depth D (cut to what the
+with Gaussian elimination, lengths up to 126). WHERE is `cpu` (native, through
+LLVM) or `gpu` (one thread per prefix). Lengths N_LO .. N_HI (even), prefixes of depth D (cut to what the
 length allows). Options:
 
     --jobs J      cpu: split the prefixes of each length over J processes
     --chunk C     gpu: at most C threads per launch (default 2^22)
+    --launch-times T
+                  gpu: also print each launch that took T seconds or more
+                  (its first prefix, its thread count, its time); a launch
+                  ends when its slowest thread does
 
 Prints one line per length: n, the number of ordered Golay pairs, the packed
 sum in hex, the known count where there is one, and the time; and a GPU line
@@ -60,10 +64,10 @@ METHODS = {
                cpu="golay_hv_cpu.ysu", gpu="golay_hv_gpu.ysu", kernel="golay_hv", bits=32,
                factor=8, nmax=126, depth=lambda n, d: min(d, n // 2 - 1),
                prefixes=lambda dd: 4 ** dd, base_arg=True, stride=True),
-    "elim": dict(files=("golay_bits.ysu", "golay_hv.ysu", "golay_elim.ysu", "golay_elim_cpu.ysu"),
-                 cpu="golay_elim_cpu.ysu", gpu=None, kernel=None, bits=32,
+    "elim": dict(files=("golay_bits.ysu", "golay_hv.ysu", "golay_elim.ysu", "golay_elim_cpu.ysu", "golay_elim_gpu.ysu"),
+                 cpu="golay_elim_cpu.ysu", gpu="golay_elim_gpu.ysu", kernel="golay_elim", bits=32,
                  factor=8, nmax=126, depth=lambda n, d: min(d, n // 2 - 1),
-                 prefixes=lambda dd: 2 ** dd, base_arg=False, stride=True),
+                 prefixes=lambda dd: 2 ** dd, base_arg=True, stride=True),
 }
 
 
@@ -309,7 +313,7 @@ class Cuda:
         return host
 
 
-def run_gpu(meth, n_lo, n_hi, d, chunk):
+def run_gpu(meth, n_lo, n_hi, d, chunk, launch_times=None):
     import numpy as np
 
     folder = fresh_folder(meth)
@@ -335,7 +339,11 @@ def run_gpu(meth, n_lo, n_hi, d, chunk):
             scalars = [ctypes.c_int32(cnt), ctypes.c_int32(n), ctypes.c_int32(dd)]
             if meth["base_arg"]:
                 scalars.append(ctypes.c_int64(base))
+            t1 = time.perf_counter()
             vals = cuda.run(cnt, scalars)
+            t1 = time.perf_counter() - t1
+            if launch_times is not None and t1 >= launch_times:
+                print(f"     launch: first prefix {base}, {cnt} threads, {t1:.3f} s", flush=True)
             low_mask = np.uint64((1 << s.bits) - 1)
             # numpy adds uint64 modulo 2^64: exact for the counts (far below
             # 2^64), and the checksum is only wanted modulo 2^(64 - bits).
@@ -350,11 +358,11 @@ def run_gpu(meth, n_lo, n_hi, d, chunk):
 
 def main():
     args = sys.argv[1:]
-    opts = {"--jobs": 1, "--chunk": 1 << 22}
+    opts = {"--jobs": 1, "--chunk": 1 << 22, "--launch-times": None}
     for key in list(opts):
         if key in args:
             i = args.index(key)
-            opts[key] = int(args[i + 1])
+            opts[key] = float(args[i + 1]) if key == "--launch-times" else int(args[i + 1])
             del args[i:i + 2]
     if len(args) != 5 or args[0] not in METHODS or args[1] not in ("cpu", "gpu"):
         raise SystemExit(__doc__)
@@ -370,7 +378,7 @@ def main():
     if where == "cpu":
         ok = run_cpu(meth, n_lo, n_hi, d, opts["--jobs"])
     else:
-        ok = run_gpu(meth, n_lo, n_hi, d, opts["--chunk"])
+        ok = run_gpu(meth, n_lo, n_hi, d, opts["--chunk"], opts["--launch-times"])
     print("all as known" if ok else "SOME COUNT DIFFERS FROM THE KNOWN ONE", flush=True)
     sys.exit(0 if ok else 1)
 

@@ -114,6 +114,33 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## The Golay searches on the GPU (2026-12-24)
+
+What popcount and GPU arrays bought the Golay searches
+([the record](docs/verification/golay_gpu_2026-12-24/README.md)):
+- **Elimination runs on the GPU now**, with the same packed sums as the CPU
+  at every even length from 4 to 70 and at 74. At 82 it found no
+  pair, as known, in 50 minutes.
+- **Length 80, counted in full** on 30 CPU processes in 3.9 hours: 102,912
+  ordered pairs, the number in OEIS A208924. Borwein and Ferguson's search at
+  80 was restricted and their total came from theory, so this checks a number
+  not counted directly before, as far as we found. Not new mathematics.
+- **The GPU wins at some lengths and loses at others.** Against 30 CPU
+  processes it was 5.9 to 9.0 times faster at 50, 54, 58, 60 and 62, and
+  slower at 48, 52, 56 and 64 (64: 504 s against 45 s). At 56 six of 1,024
+  launches held 160 of the 220 seconds: a few prefixes hold the work, and a
+  launch lasts as long as its slowest thread. Splitting that work is next.
+- **Popcount** made the quad walk on the GPU 1.3 to 1.5 times faster than the
+  bit trick it replaced.
+
+Next: length 100. A line through the GPU's times at 58 to 82 (each step of
+2 multiplies the time by 2.07; the line through the first five, drawn before
+82 ran, missed it by 3%) gives about 25 days on this GPU, against about 200
+days from the CPU line of the earlier record.
+That is a model, not a measurement, and 100 may have heavy prefixes like 56.
+Splitting those, more symmetry, and timing a sample of prefixes at 100 come
+first.
+
 ## Arrays in GPU code (2026-12-24)
 
 A kernel had no arrays: the PTX backend had nowhere to keep one, and

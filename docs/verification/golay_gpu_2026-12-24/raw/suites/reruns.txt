@@ -1,0 +1,53 @@
+# The tests that read the record's files, run again in the same worktree after
+# the README's suites section, raw/suites/ and a first SHA256 were written
+# (cargo test --test <name>, then python3 -m unittest).
+Prş 24 Ara 2026 05:17:52 +03
+== cargo test --test golay_searches
+running 4 tests
+test a_changed_test_in_a_search_gets_counts_wrong ... ok
+test the_gpu_gives_the_same_bits ... ok
+test the_three_searches_rebuild_the_known_counts_with_the_same_bits ... ok
+test the_python_references_compute_the_same_sums ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.54s
+== cargo test --test gpu_local_arrays
+running 5 tests
+test the_zeroing_writes_each_byte_of_an_array_once ... ok
+test what_arrays_cannot_do_is_refused_by_name ... ok
+test arrays_on_the_gpu_match_the_model ... ok
+test an_index_outside_its_array_stops_on_the_gpu_and_on_the_host ... ok
+test arrays_through_llvm_match_the_model ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.63s
+== cargo test --test source_surface
+running 6 tests
+test every_source_file_is_either_a_module_or_a_binary ... ok
+test every_lexed_directive_is_matched_by_the_parser ... ok
+test the_readme_layout_names_only_files_that_exist ... ok
+test an_unknown_directive_is_still_refused_with_a_line_number ... ok
+test the_ypm_docs_name_the_right_binary_and_the_right_manifest ... ok
+test every_documented_y_command_over_a_repo_fixture_succeeds ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+== cargo test --test generated_files_are_ignored
+running 2 tests
+test every_generated_path_is_ignored ... ok
+test no_tracked_file_is_ignored ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+== cargo test --test proofs_are_checked
+running 8 tests
+test assumption_command_count_ignores_comments_and_handles_coq_whitespace ... ok
+test proof_content_controls_ignore_comments_and_require_whole_names ... ok
+test every_proof_has_a_content_control ... ok
+test only_the_capstone_states_a_global_negative ... ok
+test nothing_in_any_proof_is_admitted ... ok
+test every_path_a_proof_or_a_gate_cites_exists ... ok
+test each_proof_still_proves_the_thing_it_exists_for ... ok
+test every_coq_proof_still_checks_and_rests_on_no_axioms has been running for over 60 seconds
+test every_coq_proof_still_checks_and_rests_on_no_axioms ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 311.48s
+== python/tests test_proof_inventory.py, test_exact_norm_sqrt.py
+Ran 4 tests in 0.160s
+
+OK
+Ran 4 tests in 0.650s
+
+OK
+Prş 24 Ara 2026 05:23:34 +03

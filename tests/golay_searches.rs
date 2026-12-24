@@ -5,8 +5,9 @@
 //! `golay_search.ysu` (from both ends inwards), `golay_hv.ysu` (the quad method
 //! of Borwein and Ferguson walked one quad at a time, with no arrays, so a GPU
 //! thread runs it) and `golay_elim.ysu` (the same method with Gaussian
-//! elimination over GF(2), native only). This test compiles each with the
-//! compiler Cargo built, for small lengths, and asks:
+//! elimination over GF(2), in two local arrays per call, which a GPU thread
+//! holds since 2026-12-24). This test compiles each with the compiler Cargo
+//! built, for small lengths, and asks:
 //!
 //! - is every count OEIS A208924's (and 0 at the lengths with no pair)?
 //! - do `golay_hv` and `golay_elim` give the same packed sums (a count and a
@@ -18,7 +19,8 @@
 //!   v_0 changed get some count wrong, so that the comparison can fail?
 //!
 //! The runs at larger lengths are recorded in
-//! `docs/verification/golay_rebuild_2026-12-23/`.
+//! `docs/verification/golay_rebuild_2026-12-23/` and, for the GPU,
+//! `docs/verification/golay_gpu_2026-12-24/`.
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::process::Command;
@@ -261,6 +263,33 @@ fn the_gpu_gives_the_same_bits() {
     for (n, v) in &hv {
         assert_eq!(*v, expected(&QUAD_SUMS, *n), "quad walk on the GPU, length {n}");
     }
+    let elim = run_gpu("elim", 32, 8);
+    assert_eq!(elim.len(), 15);
+    for (n, v) in &elim {
+        assert_eq!(*v, expected(&QUAD_SUMS, *n), "elimination on the GPU, length {n}");
+    }
+    // --launch-times 0 prints every launch: the 2^6 prefixes of length 20 in
+    // launches of 16 threads are four, from prefixes 0, 16, 32 and 48, and the
+    // sum is the same as in one launch.
+    let dir = pinned::pinned_scratch("golay_gpu_launches", "8.0");
+    let out = Command::new("python3")
+        .arg(golay_dir().join("run_golay.py"))
+        .args(["elim", "gpu", "20", "20", "6", "--chunk", "16", "--launch-times", "0"])
+        .env("Y_BIN", env!("CARGO_BIN_EXE_Y"))
+        .env("Y_GOLAY_PROFILE", dir.join(".ysu_hw_profile"))
+        .env("TMPDIR", &dir)
+        .output()
+        .expect("python3");
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(out.status.success() && text.contains("launches=4"), "run_golay.py --launch-times:\n{text}");
+    let firsts: Vec<&str> = text
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("launch: first prefix "))
+        .map(|r| r.split(',').next().unwrap_or(""))
+        .collect();
+    assert_eq!(firsts, ["0", "16", "32", "48"], "{text}");
+    assert!(text.contains(&format!("{:016x}", expected(&QUAD_SUMS, 20))), "{text}");
+    let _ = std::fs::remove_dir_all(&dir);
     let plain = run_gpu("plain", 20, 5);
     assert_eq!(plain.len(), 9);
     for (n, v) in &plain {

@@ -1,0 +1,13 @@
+// The GPU run of golay_elim.ysu: one thread per prefix, prefixes base .. base+np-1.
+// Each thread keeps its rows in its own local memory (two [U64; 64] a call).
+import golay_elim;
+
+// Out[i] is the packed sum below prefix base + i.
+@reproducible
+kernel golay_elim(@min_len(np) Out: GlobalMemory<U64>, np: I32, n: I32, d: I32, base: I64) {
+    let i = global_thread_id();
+    if i < np {
+        let pre: I64 = base + (i as I64);
+        Out[i] = elim_search(pre, n, d);
+    }
+}

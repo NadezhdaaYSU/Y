@@ -1,0 +1,27 @@
+== control: a GPU sum at 64 changed in one round (in elim_cpu_gpu.txt, sed '/## round 1 gpu/,/## round 2/ s/ee50287300005a00/ee50287300005a01/')
+PROBLEM: n=64: results differ between runs: [(184320, 'ee50287300005a00'), (184320, 'ee50287300005a01')]
+PROBLEM: n=64: sum ['ee50287300005a00', 'ee50287300005a01'] here, ['ee50287300005a00'] in the earlier record
+37 lengths, 22 runs, 106 results, 2 problems
+exit 1
+== control: the count at 80 changed (in elim_cpu_80.txt, sed 's/^  80    102912/  80    102920/')
+PROBLEM: elim_cpu_80.txt: n=80 102920 pairs, known 102912
+37 lengths, 22 runs, 106 results, 1 problems
+exit 1
+== control: the last round of the quad walk taken away (in hv_gpu_ab.txt, sed '/## round 3 variant B/,$d')
+PROBLEM: hv_gpu_ab.txt B: rounds [1, 2], want [1, 2, 3]
+37 lengths, 21 runs, 103 results, 1 problems
+exit 1
+== control: a run that did not exit 0 (in elim_gpu_74.txt, sed 's/^# exit 0/# exit 1/')
+PROBLEM: elim_gpu_74.txt round None None: exit 1
+37 lengths, 22 runs, 106 results, 1 problems
+exit 1
+== control: the sum at 40 changed, so it differs from the other runs and the earlier record (in elim_gpu_4_46.txt, sed 's/dbb404e6000004c0/dbb404e6000004c1/')
+PROBLEM: n=40: results differ between runs: [(9728, 'dbb404e6000004c0'), (9728, 'dbb404e6000004c1')]
+PROBLEM: n=40: sum ['dbb404e6000004c0', 'dbb404e6000004c1'] here, ['dbb404e6000004c0'] in the earlier record
+37 lengths, 22 runs, 106 results, 2 problems
+exit 1
+== control: a length taken out of a run (in elim_gpu_66_70.txt, sed '/^  68 /d')
+PROBLEM: elim_gpu_66_70.txt round None None: lengths [66, 70], want [66, 68, 70]
+36 lengths, 22 runs, 105 results, 1 problems
+exit 1
+controls not caught: 0

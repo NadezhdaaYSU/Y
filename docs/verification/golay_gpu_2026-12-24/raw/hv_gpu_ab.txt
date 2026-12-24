@@ -1,0 +1,72 @@
+## round 1 variant A
+# 2026-12-24 02:31:41 gpu: 2790 MHz, 48.83, 55.02 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+# method hv on gpu; lengths 40..44, depth 10
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  40      9728 dbb404e6000004c0 known=   9728 ok          8.36 s  d=10 threads=1048576 launches=1
+  42         0 0000000000000000 known=      0 ok          1.92 s  d=10 threads=1048576 launches=1
+  44         0 0000000000000000 known=      0 ok         44.59 s  d=10 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 02:32:36 gpu: 2775 MHz, 56.66, 53.82 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+## round 1 variant B
+# 2026-12-24 02:32:36 gpu: 2775 MHz, 56.66, 53.36 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+# method hv on gpu; lengths 40..44, depth 10
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  40      9728 dbb404e6000004c0 known=   9728 ok          5.68 s  d=10 threads=1048576 launches=1
+  42         0 0000000000000000 known=      0 ok          1.44 s  d=10 threads=1048576 launches=1
+  44         0 0000000000000000 known=      0 ok         29.57 s  d=10 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 02:33:13 gpu: 2775 MHz, 61.15, 56.81 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+## round 2 variant B
+# 2026-12-24 02:33:13 gpu: 2775 MHz, 60.89, 56.81 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+# method hv on gpu; lengths 40..44, depth 10
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  40      9728 dbb404e6000004c0 known=   9728 ok          5.83 s  d=10 threads=1048576 launches=1
+  42         0 0000000000000000 known=      0 ok          1.44 s  d=10 threads=1048576 launches=1
+  44         0 0000000000000000 known=      0 ok         29.27 s  d=10 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 02:33:50 gpu: 2775 MHz, 56.26, 53.22 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+## round 2 variant A
+# 2026-12-24 02:33:50 gpu: 2775 MHz, 56.26, 53.22 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+# method hv on gpu; lengths 40..44, depth 10
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  40      9728 dbb404e6000004c0 known=   9728 ok          8.07 s  d=10 threads=1048576 launches=1
+  42         0 0000000000000000 known=      0 ok          1.92 s  d=10 threads=1048576 launches=1
+  44         0 0000000000000000 known=      0 ok         52.35 s  d=10 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 02:34:53 gpu: 2775 MHz, 51.50, 52.30 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+## round 3 variant A
+# 2026-12-24 02:34:53 gpu: 2775 MHz, 51.50, 52.10 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+# method hv on gpu; lengths 40..44, depth 10
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  40      9728 dbb404e6000004c0 known=   9728 ok          7.46 s  d=10 threads=1048576 launches=1
+  42         0 0000000000000000 known=      0 ok          1.92 s  d=10 threads=1048576 launches=1
+  44         0 0000000000000000 known=      0 ok         47.46 s  d=10 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 02:35:50 gpu: 2790 MHz, 50.09, 51.86 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+## round 3 variant B
+# 2026-12-24 02:35:50 gpu: 2790 MHz, 49.79, 51.86 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2
+# method hv on gpu; lengths 40..44, depth 10
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  40      9728 dbb404e6000004c0 known=   9728 ok          5.66 s  d=10 threads=1048576 launches=1
+  42         0 0000000000000000 known=      0 ok          1.43 s  d=10 threads=1048576 launches=1
+  44         0 0000000000000000 known=      0 ok         29.92 s  d=10 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 02:36:28 gpu: 2790 MHz, 49.34, 52.22 W, 100 %; compute apps: kwin_wayland ; sober: none, steam: none; niceness-15 processes: 2

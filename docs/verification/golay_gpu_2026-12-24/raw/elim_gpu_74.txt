@@ -1,0 +1,9 @@
+# 2026-12-24 03:14:37 gpu: 2760 MHz, 57.95, 54.38 W; sober: none, steam: none; niceness-15 processes: 31
+# method elim on gpu; lengths 74..74, depth 20
+   n     pairs packed           known         verdict        time
+# GPU: NVIDIA GeForce RTX 4070 Ti SUPER; compute apps: kwin_wayland, python3; games running: none seen
+  74         0 0000000000000000 known=      0 ok        165.50 s  d=20 threads=1048576 launches=1
+# GPU after: compute apps: kwin_wayland, python3; games running: none seen
+all as known
+# exit 0
+# 2026-12-24 03:17:23 gpu: 2760 MHz, 59.31, 57.89 W; sober: none, steam: none; niceness-15 processes: 31
