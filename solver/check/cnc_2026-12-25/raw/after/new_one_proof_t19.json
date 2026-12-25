@@ -1,0 +1,21 @@
+{
+ "formula": "p19_348.cnf",
+ "formula_sha256": "c81d8f4066c05e118c599393691349fd594279fc3168149f608053017da646f5",
+ "cubes": 400,
+ "cubes_sha256": "8052af521e1f1f99318770ed3c056490ad2083af3a32314e51c779008a152ac7",
+ "setting": 2,
+ "jobs": 4,
+ "split_seconds": 0.64,
+ "pieces_done": 401,
+ "solve_seconds": 22.26,
+ "longest_piece": 0.58,
+ "check_seconds": 1.92,
+ "proof_bytes": 261957963,
+ "stitch_seconds": 2.64,
+ "one_proof_bytes": 357573740,
+ "one_proof_sha256": "b6824dd469df0dd8fb5070a0ea42465b544aa91ecad634a2f7b3b3807f155b8c",
+ "answer": "UNSATISFIABLE",
+ "checked": "one proof",
+ "reason": null,
+ "wall_seconds": 11.08
+}

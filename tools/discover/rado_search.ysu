@@ -1,0 +1,928 @@
+// The discovery engine's search for Rado-type numbers, in Y: colourings of an
+// interval with no solution of a(x1 + ... + xk) + c = b y in one colour, found
+// by the incremental SAT solver solver/incsat.ysu. Nothing here is trusted:
+// discover.py proves or checks again every value that this program finds.
+//
+//     rado_search data A B K R C0 C1 M CAP LIMIT OUT
+//     rado_search interval A B K G U R LIMIT OUT
+//     rado_search cells A B K R Q N LIMIT OUT
+//
+// data: for each c from C0 to C1 a line `c inf m COLOURS`, a colouring of
+// Z/m (m <= M, one digit per residue) with no solution mod m in one colour;
+// or `c N`, the least N such that every r-colouring of 1..N has such a
+// solution; or `c cap` when 1..CAP still has a colouring without one.
+// interval: the same for a(u1 + ... + uk) + G = b u0 on 0..U. The first line is
+// `unsat n` when 0..n-1 has no colouring (n least, n <= U + 1) or `sat`; then
+// `col COLOURS`, the longest colouring found (of 0..n-2, or of 0..U); after
+// unsat, lines `set v ... `, value sets of solutions that together leave 0..n-1
+// no colouring with 0 in colour 0.
+// cells: a colouring of the reals [0, N/Q) by cells of width 1/Q with no
+// solution of a(s1 + ... + sk) + 1 = b s0 in one colour: `sat` and `col`, or
+// `unsat n`.
+// `limit` stands in place of an answer that LIMIT conflicts did not find.
+// Exit 0, 2 for wrong usage.
+//
+// How: values are added one at a time to one solver, so it stops at the least
+// N by itself and never meets an interval longer than that. After each new
+// value the solver gives a colouring; the solutions that lie in one colour of
+// it (found from the k-fold sums of that colour, as bit sets) become
+// clauses, and it goes on until a colouring has none.
+//
+// Values are numbered from 0 (value lo + i is i). A solution is a sum S of k
+// numbers and a number y with S in y's range [s_lo(y), s_hi(y)]: for whole
+// numbers a S = b y + d, one S or none; for cells every S for which some
+// reals in the cells solve the equation.
+//
+// P: 0 kind (0 whole numbers, 1 cells), 1 a, 2 b, 3 k, 4 d or Q, 5 colours.
+import incsat;
+
+// floor(x / y) for y > 0
+fn floor_div(x: I64, @bounds(1, 1073741824) y: I64) -> I64 {
+    let q: I64 = x / y;
+    if x % y < 0 {
+        return q - 1;
+    }
+    return q;
+}
+
+fn s_lo(P: &Vec<I64>, y: I64) -> I64 {
+    let a: I64 = P[1];
+    let b: I64 = P[2];
+    if P[0] == 0 {
+        let x: I64 = b * y + P[4];
+        if x < 0 || x % a != 0 {
+            return 1;
+        }
+        return x / a;
+    }
+    // a(S + k) + Q > b y
+    let s: I64 = floor_div(b * y - P[4], a) + 1 - P[3];
+    if s < 0 {
+        return 0;
+    }
+    return s;
+}
+
+fn s_hi(P: &Vec<I64>, y: I64) -> I64 {
+    let a: I64 = P[1];
+    let b: I64 = P[2];
+    if P[0] == 0 {
+        let x: I64 = b * y + P[4];
+        if x < 0 || x % a != 0 {
+            return 0;
+        }
+        return x / a;
+    }
+    // a S + Q < b (y + 1)
+    return floor_div(b * (y + 1) - P[4] - 1, a);
+}
+
+// The k-fold sums of a colour class are kept from one check to the next, in
+// `sums`: row i of class c, w words from ((k + 1) c + i) w, has bit s set when
+// s is a sum of i numbers of the class. Bit c of held[v] says that number v is
+// in class c's rows; it may have left the class since.
+fn has(sums: &Vec<U64>, at: I64, s: I64) -> bool {
+    return ((sums[at + (s >> 6)] >> (s & 63)) & 1) == 1;
+}
+
+// Number v joins the class whose rows start at `base`: row i gains row i - 1
+// (v already in it) moved up by v.
+fn join(sums: &mut Vec<U64>, base: I64, k: I64, w: I64, v: I64) {
+    let ws: I64 = v >> 6;
+    let bs: I64 = v & 63;
+    let mut i: I64 = 1;
+    @invariant(true)
+    while i <= k && ws < w {
+        let to: I64 = base + i * w;
+        let from: I64 = to - w - ws;
+        let mut x: I64 = ws;
+        if bs == 0 {
+            @invariant(true)
+            while x < w {
+                sums[to + x] = sums[to + x] | sums[from + x];
+                x = x + 1;
+            }
+        } else {
+            let mut low: U64 = 0;
+            @invariant(true)
+            while x < w {
+                let cur: U64 = sums[from + x];
+                sums[to + x] = sums[to + x] | (cur << bs) | (low >> (64 - bs));
+                low = cur;
+                x = x + 1;
+            }
+        }
+        i = i + 1;
+    }
+}
+
+// The rows at `base` for the numbers of cls alone.
+fn fold(cls: &Vec<I64>, sums: &mut Vec<U64>, base: I64, k: I64, w: I64) {
+    let end: I64 = base + (k + 1) * w;
+    let mut z: I64 = base;
+    @invariant(true)
+    while z < end {
+        sums[z] = 0;
+        z = z + 1;
+    }
+    sums[base] = 1;
+    z = 0;
+    @invariant(z >= 0)
+    while z < cls.len() {
+        join(sums, base, k, w, cls[z]);
+        z = z + 1;
+    }
+}
+
+// The distinct ones of k numbers of cls with sum s, and y, into t; `up` 1
+// takes the smallest numbers first, 0 the largest, and each as often as it can.
+fn split(cls: &Vec<I64>, k: I64, w: I64, sums: &Vec<U64>, base: I64, s0: I64, y: I64, up: I64, t: &mut Vec<I64>) {
+    t.clear();
+    t.push(y);
+    let mut s: I64 = s0;
+    let mut last: I64 = 0 - 1;
+    let mut i: I64 = k - 1;
+    @invariant(true)
+    while i >= 0 {
+        let row: I64 = base + i * w;
+        let mut ok: I64 = 0;
+        if last >= 0 && s >= last {
+            if has(sums, row, s - last) {
+                ok = 1;
+            }
+        }
+        if ok == 0 {
+            let mut j: I64 = 0;
+            @invariant(j >= 0)
+            while j < cls.len() && ok == 0 {
+                let mut v: I64 = cls[j];
+                if up == 0 {
+                    v = cls[cls.len() - 1 - j];
+                }
+                if s >= v {
+                    if has(sums, row, s - v) {
+                        ok = 1;
+                        last = v;
+                    }
+                }
+                j = j + 1;
+            }
+            let mut q: I64 = 0;
+            let mut old: I64 = 0;
+            @invariant(q >= 0)
+            while q < t.len() {
+                if t[q] == last {
+                    old = 1;
+                }
+                q = q + 1;
+            }
+            if old == 0 {
+                t.push(last);
+            }
+        }
+        s = s - last;
+        i = i - 1;
+    }
+}
+
+// Solutions with all numbers in cls (rising), from the rows at `base`, for at
+// most `most` numbers y, two each, appended to found: a count of distinct
+// values, then the values. With most 0 it only looks for one. Returns for how many y.
+fn solutions(P: &Vec<I64>, cls: &Vec<I64>, most: I64, sums: &Vec<U64>, base: I64, w: I64, t: &mut Vec<I64>, found: &mut Vec<I64>) -> I64 {
+    let k: I64 = P[3];
+    let mut n: I64 = 0;
+    let mut j: I64 = 0;
+    @invariant(j >= 0)
+    while j < cls.len() && n <= most {
+        let y: I64 = cls[j];
+        let hi: I64 = s_hi(P, y);
+        let mut s: I64 = s_lo(P, y);
+        @invariant(true)
+        while s <= hi {
+            if has(sums, base + k * w, s) {
+                hit_at(cls, k, w, sums, base, s, y, most, t, found);
+                n = n + 1;
+                s = hi;
+            }
+            s = s + 1;
+        }
+        j = j + 1;
+    }
+    return n;
+}
+
+fn hit_at(cls: &Vec<I64>, k: I64, w: I64, sums: &Vec<U64>, base: I64, s: I64, y: I64, most: I64, t: &mut Vec<I64>, found: &mut Vec<I64>) {
+    let mut up: I64 = 0;
+    @invariant(up >= 0)
+    while up < 2 && most > 0 {
+        split(cls, k, w, sums, base, s, y, up, t);
+        found.push(t.len());
+        let mut q: I64 = 0;
+        @invariant(q >= 0)
+        while q < t.len() {
+            found.push(t[q]);
+            q = q + 1;
+        }
+        up = up + 1;
+    }
+}
+
+// Solutions whose summands take two values x and y, x once or twice, and whose
+// largest number is v, appended to found as `solutions` writes them (whole
+// numbers only). Given to the solver as v comes, before any colouring asks
+// for them.
+fn seeds(P: &Vec<I64>, @bounds(0, 1000000) v: I64, found: &mut Vec<I64>) {
+    @bounds(1, 1000)
+    let a: I64 = P[1];
+    @bounds(1, 1000)
+    let b: I64 = P[2];
+    @bounds(1, 1000)
+    let k: I64 = P[3];
+    @bounds(-4000000, 4000000)
+    let d: I64 = P[4];
+    let mut m: I64 = 1;
+    @invariant(m >= 1 && m <= 3)
+    while m <= 2 && m < k {
+        let e: I64 = k - m;
+        // y = v is the number on the right
+        let z: I64 = b * v + d;
+        if z >= 0 && z % a == 0 {
+            let s: I64 = z / a;
+            let mut x: I64 = 0;
+            @invariant(x >= 0 && x <= 1000001)
+            while x <= 1000000 && x <= v {
+                let rest: I64 = s - m * x;
+                if rest >= 0 && rest % e == 0 && rest / e <= v {
+                    push3(x, rest / e, v, found);
+                }
+                x = x + 1;
+            }
+        }
+        // v among the summands, m times and then k - m times
+        let mut x: I64 = 0;
+        @invariant(x >= 0 && x <= 1000001)
+        while x <= 1000000 && x <= v {
+            let u: I64 = a * (m * v + e * x) - d;
+            if u >= 0 && u % b == 0 && u / b <= v {
+                push3(v, x, u / b, found);
+            }
+            let w: I64 = a * (m * x + e * v) - d;
+            if w >= 0 && w % b == 0 && w / b <= v {
+                push3(x, v, w / b, found);
+            }
+            x = x + 1;
+        }
+        m = m + 1;
+    }
+}
+
+// The set {x, y, z} as `solutions` writes one.
+fn push3(x: I64, y: I64, z: I64, found: &mut Vec<I64>) {
+    let at: I64 = found.len();
+    found.push(1);
+    found.push(x);
+    if y != x {
+        found.push(y);
+        found[at] = found[at] + 1;
+    }
+    if z != x && z != y {
+        found.push(z);
+        found[at] = found[at] + 1;
+    }
+}
+
+// The largest sum that numbers below n can need.
+fn top_sum(P: &Vec<I64>, n: I64) -> I64 {
+    let mut s: I64 = 0;
+    if P[0] == 0 {
+        s = (P[2] * n + P[4]) / P[1];
+    } else {
+        s = s_hi(P, n);
+    }
+    if s < 0 {
+        return 0;
+    }
+    return s;
+}
+
+// The least n such that 0..n-1 has no colouring (n <= nmax), or 0 when 0..nmax-1
+// has one, or -1 when `limit` conflicts did not decide. col: the last
+// colouring found. sets: the solutions used, as `solutions` writes them.
+fn least(P: &Vec<I64>, nmax: I64, limit: I64, most: I64, col: &mut Vec<I32>, sets: &mut Vec<I64>, stat: &mut Vec<I64>) -> I64 {
+    @bounds(1, 10)
+    let r: I64 = P[5];
+    @bounds(0, 1073741823)
+    let nvb: I64 = nmax * r;
+    @elems(0, 2 * nvb + 1)
+    let mut lits: Vec<I32> = Vec::new();
+    let mut cs: Vec<I64> = Vec::new();
+    let mut clen: Vec<I32> = Vec::new();
+    let mut dead: Vec<I32> = Vec::new();
+    let mut lbd: Vec<I32> = Vec::new();
+    let mut lrn: Vec<I64> = Vec::new();
+    @min_len(6 * nvb + 6)
+    let mut wh: Vec<I32> = Vec::filled(6 * nvb + 6, 0);
+    let mut wd: Vec<I64> = Vec::new();
+    @min_len(2 * nvb + 2)
+    let mut lv: Vec<I32> = Vec::filled(2 * nvb + 2, 0);
+    @min_len(nvb + 1)
+    let mut level: Vec<I32> = Vec::filled(nvb + 1, 0);
+    @min_len(nvb + 1)
+    let mut reason: Vec<I32> = Vec::filled(nvb + 1, 0 - 1);
+    @elems(0, 2 * nvb + 1)
+    let mut trail: Vec<I32> = Vec::new();
+    @min_len(nvb + 1)
+    let mut tpos: Vec<I64> = Vec::filled(nvb + 1, 0);
+    let mut lim: Vec<I64> = Vec::new();
+    @min_len(16)
+    let mut g: Vec<I64> = Vec::filled(16, 0);
+    g[13] = 1000;
+    @min_len(nvb + 1)
+    let mut act: Vec<F64> = Vec::filled(nvb + 1, 0.0);
+    @min_len(5)
+    let mut fg: Vec<F64> = Vec::filled(5, 1.0);
+    inc_scale(&mut fg);
+    let mut heap: Vec<I32> = Vec::new();
+    let mut pos: Vec<I32> = Vec::filled(nvb + 1, 0 - 1);
+    @min_len(nvb + 1)
+    let mut phase: Vec<I32> = Vec::filled(nvb + 1, 1);
+    @min_len(nvb + 1)
+    let mut seen: Vec<I32> = Vec::filled(nvb + 1, 0);
+    @elems(0, 2 * nvb + 1)
+    let mut cl: Vec<I32> = Vec::new();
+    @elems(0, 2 * nvb + 1)
+    let mut none: Vec<I32> = Vec::new();
+    let mut fail: Vec<I32> = Vec::new();
+
+    col.clear();
+    let mut cur: Vec<I32> = Vec::new();
+    let mut cls: Vec<I64> = Vec::new();
+    let mut sums: Vec<U64> = Vec::new();
+    let mut held: Vec<I32> = Vec::new();
+    let k: I64 = P[3];
+    // the rows have room for the sums that numbers below `room` need
+    let mut room: I64 = 0;
+    let mut w: I64 = 0;
+    let mut t: Vec<I64> = Vec::new();
+    let mut found: Vec<I64> = Vec::new();
+    let mut ans: I64 = 0 - 2;
+    let mut n: I64 = 0;
+    // the first number known to differ from 0, once there is one
+    let mut second: I64 = 0;
+    // variable i r + q + 1: number i has colour q
+    @invariant(true)
+    while ans == 0 - 2 {
+        if n == nmax {
+            ans = 0;
+        } else {
+            // number n: a colour, and not two
+            cl.clear();
+            let mut q: I64 = 0;
+            @invariant(q >= 0)
+            while q < r {
+                cl.push((2 * (n * r + q + 1)) as I32);
+                inc_var(n * r + q + 1, &act, &mut heap, &mut pos, nvb);
+                q = q + 1;
+            }
+            let c0: I64 = inc_add(&mut cl, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut wh, &mut wd, &mut lv, &mut level,
+                                  &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &act, &mut heap, &mut pos, &mut phase, nvb);
+            q = 0;
+            @invariant(q >= 0)
+            while q < r {
+                let mut p: I64 = 0;
+                @invariant(p >= 0)
+                while p < q {
+                    cl.clear();
+                    cl.push((2 * (n * r + q + 1) + 1) as I32);
+                    cl.push((2 * (n * r + p + 1) + 1) as I32);
+                    let c1: I64 = inc_add(&mut cl, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut wh, &mut wd, &mut lv, &mut level,
+                                          &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &act, &mut heap, &mut pos, &mut phase, nvb);
+                    p = p + 1;
+                }
+                q = q + 1;
+            }
+            if n == 0 {
+                cl.clear();
+                cl.push(2);
+                let c2: I64 = inc_add(&mut cl, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut wh, &mut wd, &mut lv, &mut level,
+                                      &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &act, &mut heap, &mut pos, &mut phase, nvb);
+            }
+            n = n + 1;
+            found.clear();
+            if P[0] == 0 {
+                seeds(P, n - 1, &mut found);
+            }
+            let mut again: I64 = 1;
+            @invariant(true)
+            while again == 1 {
+                // the solutions found, each as one clause for each colour
+                let mut i: I64 = 0;
+                @invariant(true)
+                while i < found.len() {
+                    let len: I64 = found[i];
+                    let mut c: I64 = 0;
+                    @invariant(c >= 0)
+                    while c < r {
+                        cl.clear();
+                        let mut j: I64 = 1;
+                        @invariant(true)
+                        while j <= len {
+                            cl.push((2 * (found[i + j] * r + c + 1) + 1) as I32);
+                            j = j + 1;
+                        }
+                        let c3: I64 = inc_add(&mut cl, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut wh, &mut wd, &mut lv, &mut level,
+                                              &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &act, &mut heap, &mut pos, &mut phase, nvb);
+                        c = c + 1;
+                    }
+                    if len == 2 && second == 0 && r > 1 {
+                        if found[i + 1] == 0 || found[i + 2] == 0 {
+                            // this number differs from 0, which has colour 0;
+                            // colours 1 to r - 1 can still trade names, so it
+                            // may as well have colour 1
+                            second = found[i + 1] + found[i + 2];
+                            cl.clear();
+                            cl.push((2 * (second * r + 2)) as I32);
+                            let c4: I64 = inc_add(&mut cl, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut wh, &mut wd, &mut lv, &mut level,
+                                                  &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &act, &mut heap, &mut pos, &mut phase, nvb);
+                        }
+                    }
+                    stat[0] = stat[0] + 1;
+                    let mut j: I64 = 0;
+                    @invariant(true)
+                    while j <= len {
+                        sets.push(found[i + j]);
+                        j = j + 1;
+                    }
+                    i = i + len + 1;
+                }
+                again = 0;
+                if limit > 0 {
+                    g[11] = limit - g[2];
+                }
+                let mut res: I64 = 0 - 1;
+                if limit == 0 || g[11] > 0 {
+                    res = inc_solve(&none, &mut fail, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut lrn, &mut wh, &mut wd,
+                                    &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &mut act, &mut fg,
+                                    &mut heap, &mut pos, &mut phase, &mut seen, nvb);
+                }
+                if res == 0 {
+                    ans = n;
+                }
+                if res < 0 {
+                    ans = 0 - 1;
+                }
+                if res == 1 {
+                    cur.clear();
+                    i = 0;
+                    @invariant(i >= 0)
+                    while i < n {
+                        let mut c: I64 = 0;
+                        @invariant(true)
+                        while c < r - 1 && lv[2 * (i * r + c + 1)] != 1 {
+                            c = c + 1;
+                        }
+                        cur.push(c as I32);
+                        i = i + 1;
+                    }
+                    if n > room {
+                        room = n + n / 4 + 64;
+                        w = (top_sum(P, room) >> 6) + 1;
+                        sums.clear();
+                        held.clear();
+                        let size: I64 = r * (k + 1) * w;
+                        @invariant(true)
+                        while sums.len() < size {
+                            sums.push(0);
+                        }
+                        i = 0;
+                        @invariant(i >= 0)
+                        while i < r {
+                            sums[i * (k + 1) * w] = 1;
+                            i = i + 1;
+                        }
+                        i = 0;
+                        @invariant(i >= 0)
+                        while i < room {
+                            held.push(0);
+                            i = i + 1;
+                        }
+                    }
+                    found.clear();
+                    let mut c: I64 = 0;
+                    @invariant(c >= 0)
+                    while c < r {
+                        // col's classes hold no solution, so this one holds
+                        // none unless some number is new in it
+                        cls.clear();
+                        let mut new: I64 = 0;
+                        let mut gone: I64 = 0;
+                        i = 0;
+                        @invariant(i >= 0)
+                        while i < n {
+                            if (cur[i] as I64) == c {
+                                cls.push(i);
+                                if i >= col.len() {
+                                    new = 1;
+                                } else {
+                                    if (col[i] as I64) != c {
+                                        new = 1;
+                                    }
+                                }
+                            } else {
+                                if ((held[i] >> c) & 1) == 1 {
+                                    gone = 1;
+                                }
+                            }
+                            i = i + 1;
+                        }
+                        if new == 1 {
+                            let base: I64 = c * (k + 1) * w;
+                            i = 0;
+                            @invariant(i >= 0)
+                            while i < cls.len() {
+                                if ((held[cls[i]] >> c) & 1) == 0 {
+                                    join(&mut sums, base, k, w, cls[i]);
+                                    held[cls[i]] = held[cls[i]] | (1 << c);
+                                }
+                                i = i + 1;
+                            }
+                            // rows that still hold numbers gone from the class
+                            // have every sum it has and more: no solution in
+                            // them, none in the class
+                            let mut m: I64 = 1;
+                            if gone == 1 {
+                                m = solutions(P, &cls, 0, &sums, base, w, &mut t, &mut found);
+                                if m > 0 {
+                                    fold(&cls, &mut sums, base, k, w);
+                                    stat[4] = stat[4] + 1;
+                                    i = 0;
+                                    @invariant(i >= 0)
+                                    while i < n {
+                                        if ((held[i] >> c) & 1) == 1 && (cur[i] as I64) != c {
+                                            held[i] = held[i] ^ (1 << c);
+                                        }
+                                        i = i + 1;
+                                    }
+                                }
+                            }
+                            if m > 0 {
+                                m = solutions(P, &cls, most, &sums, base, w, &mut t, &mut found);
+                            }
+                        }
+                        c = c + 1;
+                    }
+                    if found.len() > 0 {
+                        again = 1;
+                    }
+                    if again == 0 {
+                        col.clear();
+                        i = 0;
+                        @invariant(i >= 0)
+                        while i < n {
+                            col.push(cur[i]);
+                            i = i + 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    stat[1] = stat[1] + g[2];
+    stat[2] = stat[2] + g[15];
+    stat[3] = stat[3] + g[4];
+    lits.free();
+    cs.free();
+    clen.free();
+    dead.free();
+    lbd.free();
+    lrn.free();
+    wd.free();
+    trail.free();
+    lim.free();
+    heap.free();
+    pos.free();
+    cl.free();
+    none.free();
+    fail.free();
+    cur.free();
+    cls.free();
+    sums.free();
+    held.free();
+    t.free();
+    found.free();
+    return ans;
+}
+
+// Whether the residues of the bit set s hold no solution of
+// a(x1 + ... + xk) + c = b y mod m.
+fn free_mod(s: I64, a: I64, b: I64, k: I64, c: I64, @bounds(1, 30) m: I64) -> bool {
+    let full: I64 = (1 << m) - 1;
+    let mut sums: I64 = 1;
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < k {
+        let mut next: I64 = 0;
+        let mut x: I64 = 0;
+        @invariant(x >= 0)
+        while x < m {
+            if ((s >> x) & 1) == 1 {
+                next = next | (sums << x) | (sums >> (m - x));
+            }
+            x = x + 1;
+        }
+        sums = next & full;
+        i = i + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < m {
+        if ((sums >> i) & 1) == 1 {
+            let mut y: I64 = 0;
+            @invariant(y >= 0)
+            while y < m {
+                if ((s >> y) & 1) == 1 && (a * i + c - b * y) % m == 0 {
+                    return false;
+                }
+                y = y + 1;
+            }
+        }
+        i = i + 1;
+    }
+    return true;
+}
+
+// The least m <= mmax with an r-colouring of Z/m (0 in colour 0) with no
+// solution mod m in one colour, the colouring in col; 0 if there is none.
+fn residue(a: I64, b: I64, k: I64, c: I64, r: I64, mmax: I64, col: &mut Vec<I32>) -> I64 {
+    let mut m: I64 = 2;
+    @invariant(m >= 2)
+    while m <= mmax && m <= 16 {
+        let size: I64 = 1 << m;
+        let mut good: Vec<I32> = Vec::new();
+        let mut s: I64 = 0;
+        @invariant(s >= 0)
+        while s < size {
+            if free_mod(s, a, b, k, c, m) {
+                good.push(1);
+            } else {
+                good.push(0);
+            }
+            s = s + 1;
+        }
+        // depth first: each residue in turn the first colour that leaves its
+        // class good, back when none does
+        let mut has_c: Vec<I64> = Vec::filled(r, 0);
+        col.clear();
+        let mut next: I64 = 0;
+        let mut go: I64 = 1;
+        @invariant(true)
+        while go == 1 {
+            let x: I64 = col.len();
+            if x == m {
+                go = 0;
+            } else {
+                let mut q: I64 = next;
+                let mut hit: I64 = 0;
+                @invariant(true)
+                while q < r && hit == 0 && (x > 0 || q == 0) {
+                    if good[has_c[q] | (1 << x)] == 1 {
+                        hit = 1;
+                    } else {
+                        q = q + 1;
+                    }
+                }
+                if hit == 1 {
+                    has_c[q] = has_c[q] | (1 << x);
+                    col.push(q as I32);
+                    next = 0;
+                } else {
+                    if x == 0 {
+                        go = 0 - 1;
+                    } else {
+                        let p: I64 = col.pop() as I64;
+                        has_c[p] = has_c[p] ^ (1 << (x - 1));
+                        next = p + 1;
+                    }
+                }
+            }
+        }
+        good.free();
+        has_c.free();
+        if go == 0 {
+            return m;
+        }
+        m = m + 1;
+    }
+    return 0;
+}
+
+// Argument i as a number, or -2^40 if it is none.
+fn arg_num(i: I64) -> I64 {
+    let s: Vec<U8> = arg(i);
+    let mut j: I64 = 0;
+    let mut sign: I64 = 1;
+    if s.len() > 1 {
+        if s[0] == 45 {
+            sign = 0 - 1;
+            j = 1;
+        }
+    }
+    let mut x: I64 = 0;
+    if s.len() == 0 {
+        return 0 - 1099511627776;
+    }
+    @invariant(true)
+    while j < s.len() {
+        if s[j] < 48 || s[j] > 57 || x > 1000000000 {
+            return 0 - 1099511627776;
+        }
+        x = x * 10 + ((s[j] as I64) - 48);
+        j = j + 1;
+    }
+    return sign * x;
+}
+
+// The first n colours of col as digits, and a line end.
+fn put_col(out: &mut Vec<U8>, col: &Vec<I32>) {
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < col.len() {
+        out.push((48 + (col[i] as I64)) as U32);
+        i = i + 1;
+    }
+    out.push(10);
+}
+
+fn usage() -> I32 {
+    println("usage: rado_search data A B K R C0 C1 M CAP LIMIT OUT | interval A B K G U R LIMIT OUT | cells A B K R Q N LIMIT OUT");
+    return 2;
+}
+
+fn main() -> I32 {
+    if args_len() < 1 {
+        return usage();
+    }
+    let what: Vec<U8> = arg(0);
+    let mut mode: I64 = 0;
+    if what.len() == 4 && args_len() == 11 {
+        mode = 1;
+    }
+    if what.len() == 8 && args_len() == 9 {
+        mode = 2;
+    }
+    if what.len() == 5 && args_len() == 9 {
+        mode = 3;
+    }
+    if mode == 0 {
+        return usage();
+    }
+    let mut num: Vec<I64> = Vec::new();
+    let mut i: I64 = 1;
+    let last: I64 = args_len() - 1;
+    @invariant(i >= 1)
+    while i < last {
+        let x: I64 = arg_num(i);
+        if x < 0 - 1000000000000 {
+            return usage();
+        }
+        num.push(x);
+        i = i + 1;
+    }
+    let mut r: I64 = num[3];
+    if mode == 2 {
+        r = num[5];
+    }
+    // digits write the colours, and every size stays far below 2^31
+    if num[0] < 1 || num[0] > 1000 || num[1] < 1 || num[1] > 1000 || num[2] < 1 || num[2] > 1000 || r < 1 || r > 10 {
+        return usage();
+    }
+    let oname: Vec<U8> = arg(last);
+    let mut out: Vec<U8> = Vec::new();
+    write_file(&oname, &out);
+    let mut P: Vec<I64> = Vec::filled(6, 0);
+    P[1] = num[0];
+    P[2] = num[1];
+    P[3] = num[2];
+    P[5] = r;
+    let mut col: Vec<I32> = Vec::new();
+    let mut sets: Vec<I64> = Vec::new();
+    let mut stat: Vec<I64> = Vec::filled(5, 0);
+    let most: I64 = 20;
+    if mode == 1 {
+        let cap: I64 = num[7];
+        if cap < 1 || cap > 1000000 {
+            return usage();
+        }
+        let mut c: I64 = num[4];
+        @invariant(true)
+        while c <= num[5] {
+            put_int(&mut out, c);
+            out.push(32);
+            let m: I64 = residue(num[0], num[1], num[2], c, r, num[6], &mut col);
+            if m > 0 {
+                out.push(105);
+                out.push(110);
+                out.push(102);
+                out.push(32);
+                put_int(&mut out, m);
+                out.push(32);
+                put_col(&mut out, &col);
+            } else {
+                // values 1..: a S = b y + b - c - a k for x = 1 + S's parts
+                P[4] = num[1] - c - num[0] * num[2];
+                sets.clear();
+                let n: I64 = least(&P, cap, num[8], most, &mut col, &mut sets, &mut stat);
+                if n > 0 {
+                    put_int(&mut out, n);
+                }
+                if n == 0 {
+                    out.push(99);
+                    out.push(97);
+                    out.push(112);
+                }
+                if n < 0 {
+                    put_limit(&mut out);
+                }
+                out.push(10);
+            }
+            append_file(&oname, &out);
+            out.clear();
+            c = c + 1;
+        }
+    } else {
+        let mut nmax: I64 = 0;
+        if mode == 2 {
+            P[4] = 0 - num[3];
+            nmax = num[4] + 1;
+        } else {
+            P[0] = 1;
+            P[4] = num[4];
+            nmax = num[5];
+        }
+        if nmax < 1 || nmax > 1000000 {
+            return usage();
+        }
+        let n: I64 = least(&P, nmax, num[6], most, &mut col, &mut sets, &mut stat);
+        if n < 0 {
+            put_limit(&mut out);
+        } else {
+            if n > 0 {
+                out.push(117);
+                out.push(110);
+            }
+            out.push(115);
+            out.push(97);
+            out.push(116);
+            if n > 0 {
+                out.push(32);
+                put_int(&mut out, n);
+            }
+        }
+        out.push(10);
+        out.push(99);
+        out.push(111);
+        out.push(108);
+        out.push(32);
+        put_col(&mut out, &col);
+        if mode == 2 && n > 0 {
+            i = 0;
+            @invariant(true)
+            while i < sets.len() {
+                out.push(115);
+                out.push(101);
+                out.push(116);
+                let len: I64 = sets[i];
+                let mut j: I64 = 1;
+                @invariant(true)
+                while j <= len {
+                    out.push(32);
+                    put_int(&mut out, sets[i + j]);
+                    j = j + 1;
+                }
+                out.push(10);
+                i = i + len + 1;
+            }
+        }
+        append_file(&oname, &out);
+    }
+    print("c solution sets ");
+    print_int(stat[0]);
+    print(" calls ");
+    print_int(stat[2]);
+    print(" conflicts ");
+    print_int(stat[1]);
+    print(" propagations ");
+    print_int(stat[3]);
+    print(" sums afresh ");
+    print_int(stat[4]);
+    println("");
+    return 0;
+}
+
+fn put_limit(out: &mut Vec<U8>) {
+    out.push(108);
+    out.push(105);
+    out.push(109);
+    out.push(105);
+    out.push(116);
+}

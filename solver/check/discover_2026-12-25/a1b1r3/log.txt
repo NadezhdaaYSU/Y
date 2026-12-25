@@ -1,0 +1,39 @@
+discover a=1 b=1 r=3 k=[2, 7] cmax=5 M=6  [Fri Dec 25 06:40:58 2026]
+  k=2: infinite for c in []; data {0: 14, 1: 27, 2: 40, 3: 53, 4: 66, 5: 79}; guess g=1 U=13
+    upper True (lrat_check True, rup True, minimal True); lower True q=1; PROVED for all c > -1 with 1 | (a*k-b+c)
+  k=3: infinite for c in [1, 3, 5]; data {0: 43, 2: 85, 4: 127}; guess g=2 U=42
+    upper True (lrat_check True, rup True, minimal True); lower True q=1; PROVED for all c > -2 with 2 | (a*k-b+c)
+  k=4: infinite for c in [1, 2, 4, 5]; data {0: 94, 3: 187}; guess g=3 U=93
+    upper True (lrat_check True, rup True, minimal True); lower True q=1; PROVED for all c > -3 with 3 | (a*k-b+c)
+  k=5: infinite for c in [1, 3, 5]; data {0: 173, 2: 259, 4: 345}; guess g=2 U=86
+    upper True (lrat_check True, rup True, minimal True); lower True q=1; PROVED for all c > -4 with 2 | (a*k-b+c)
+  k=6: infinite for c in []; data {0: 286, 1: 343, 2: 400, 3: 457, 4: 514, 5: 571}; guess g=1 U=57
+    upper True (lrat_check True, rup True, minimal True); lower True q=1; PROVED for all c > -5 with 1 | (a*k-b+c)
+  k=7: infinite for c in [1, 2, 3, 4, 5]; data {0: 439}; guess g=6 U=438
+    upper True (lrat_check True, rup True, minimal True); lower True q=1; PROVED for all c > -6 with 6 | (a*k-b+c)
+per-k proved: [2, 3, 4, 5, 6, 7]; not proved: []
+U/g = 1*k^2 + 3*k^1 + 3; held-out k = 7: predicted 73, proved 73, agrees
+class 0 mod 6: certified for k >= 6 (setting 0)
+class 1 mod 6 setting 0: no certificate
+class 1 mod 6 setting 1: no certificate
+class 1 mod 6 setting 2: no certificate
+class 1 mod 6 setting 3: no certificate
+class 1 mod 6 setting 4: no certificate
+class 1 mod 6 setting 5: no certificate
+class 1 mod 6 setting 6: no certificate
+class 1 mod 6: certified for k >= 7 (setting 7)
+class 2 mod 6: certified for k >= 8 (setting 0)
+class 3 mod 6 setting 0: no certificate
+class 3 mod 6: certified for k >= 3 (setting 1)
+class 4 mod 6 setting 0: no certificate
+class 4 mod 6 setting 1: no certificate
+class 4 mod 6 setting 2: no certificate
+class 4 mod 6 setting 3: no certificate
+class 4 mod 6 setting 4: no certificate
+class 4 mod 6 setting 5: no certificate
+class 4 mod 6: certified for k >= 4 (setting 6)
+class 5 mod 6 setting 0: no certificate
+class 5 mod 6: certified for k >= 5 (setting 1)
+step 4, everything read again from OUT: all checks pass
+PROVED: R = 1 + (k - 1 + c)(k^2 + 3k + 3) for every k >= 2 and every c > 1 - k with g(k) | (k - 1 + c), g(k) as in the table
+done in 911.3 s

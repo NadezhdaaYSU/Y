@@ -2,10 +2,19 @@
 // way Lean's bv_decide is (an untrusted fast solver writes a proof of
 // unsatisfiability; a small checker decides whether to believe it).
 //
-//     lrat_check FORMULA.cnf PROOF.lrat
+//     lrat_check FORMULA.cnf PROOF.lrat [CUBES K]
 //
 // prints `s VERIFIED` and exits 0 only if every line of the proof checks and
 // one of them adds the empty clause; otherwise `s NOT VERIFIED`, exit 1.
+//
+// CUBES (lines `a l1 l2 ... 0`, each a set of literals) splits the formula
+// into pieces. With K >= 1 the proof is checked against the formula and the
+// literals of cube K, each a clause of its own, their ids after the
+// formula's. With K = 0 it is checked against the formula and, for each
+// cube, the clause of its literals negated. Let `c piece K of N` and
+// `s VERIFIED` come out for every K from 0 to N. Then the formula has no
+// model: by piece 0 a model would hold all literals of some cube (or it
+// would satisfy that piece's formula), and by that cube's piece it cannot.
 //
 // Each added clause is checked by unit propagation on the hints (RUP), or as
 // a RAT clause on its first literal: then every live clause holding the
@@ -327,9 +336,60 @@ fn compact(lits: &mut Vec<I32>, start: &mut Vec<I64>, g: &mut Vec<I64>) {
     g[4] = 0;
 }
 
+// Adds the clauses of piece k of the cubes in b after the formula's: k >= 1,
+// each literal of cube k; k = 0, each cube's literals negated. The number of
+// cubes; -1 if one is malformed or there is no cube k.
+fn add_piece(b: &Vec<U8>, k: I64, nv: I64, lits: &mut Vec<I32>, start: &mut Vec<I64>, g: &mut Vec<I64>) -> I64 {
+    let mut st: Vec<I64> = Vec::new();
+    st.push(0);
+    st.push(0);
+    let mut count: I64 = 0;
+    let mut lem: Vec<I32> = Vec::new();
+    let mut more: I64 = skip(b, &mut st, 0);
+    @invariant(true)
+    while more == 1 {
+        if (b[st[0]] as I64) != 97 {
+            return 0 - 1;
+        }
+        st[0] = st[0] + 1;
+        count = count + 1;
+        lem.clear();
+        let mut x: I64 = next_int(b, &mut st);
+        @invariant(true)
+        while x != 0 && st[1] == 0 {
+            let l: I64 = enc(x);
+            if l == 0 || x > nv || x < 0 - nv {
+                return 0 - 1;
+            }
+            if k == 0 {
+                lem.push((l ^ 1) as I32);
+            }
+            if k == count {
+                lem.clear();
+                lem.push(l as I32);
+                g[1] = g[1] + 1;
+                add_clause(g[1], &lem, lits, start, g);
+            }
+            x = next_int(b, &mut st);
+        }
+        if st[1] != 0 {
+            return 0 - 1;
+        }
+        if k == 0 {
+            g[1] = g[1] + 1;
+            add_clause(g[1], &lem, lits, start, g);
+        }
+        more = skip(b, &mut st, 0);
+    }
+    if k > count {
+        return 0 - 1;
+    }
+    return count;
+}
+
 fn main() -> I32 {
-    if args_len() != 2 {
-        println("usage: lrat_check FORMULA.cnf PROOF.lrat");
+    if args_len() != 2 && args_len() != 4 {
+        println("usage: lrat_check FORMULA.cnf PROOF.lrat [CUBES K]");
         return 2;
     }
     let cnf_name: Vec<U8> = arg(0);
@@ -411,6 +471,26 @@ fn main() -> I32 {
         return 1;
     }
     g[1] = nc;
+
+    // One piece of a split formula.
+    let mut piece: I64 = 0;
+    let mut pieces: I64 = 0 - 1;
+    if args_len() == 4 {
+        let ks: Vec<U8> = arg(3);
+        st[0] = 0;
+        st[1] = 0;
+        piece = next_int(&ks, &mut st);
+        let cube_name: Vec<U8> = arg(2);
+        let cubes: Vec<U8> = read_file(&cube_name);
+        if st[1] == 0 && st[0] == ks.len() && piece >= 0 {
+            pieces = add_piece(&cubes, piece, nv, &mut lits, &mut start, &mut g);
+        }
+        if pieces < 0 {
+            println("c malformed cubes, or no such cube");
+            println("s NOT VERIFIED");
+            return 1;
+        }
+    }
 
     // The proof.
     st[0] = 0;
@@ -525,6 +605,13 @@ fn main() -> I32 {
     print(", deletions of absent clauses ");
     print_int(g[6]);
     println("");
+    if pieces >= 0 {
+        print("c piece ");
+        print_int(piece);
+        print(" of ");
+        print_int(pieces);
+        println("");
+    }
     println("s VERIFIED");
     return 0;
 }

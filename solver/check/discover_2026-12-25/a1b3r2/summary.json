@@ -1,0 +1,86 @@
+{
+ "family": "1(x1+..+xk) + c = 3y, 2 colours",
+ "U_over_g": "1/9*k^1 + 1/3",
+ "held_out_k": 16,
+ "held_out_agrees": true,
+ "per_k_proved": {
+  "3": {
+   "g": 6,
+   "U_over_g": "2/3",
+   "seconds": 0.2
+  },
+  "4": {
+   "g": 9,
+   "U_over_g": "7/9",
+   "seconds": 0.6
+  },
+  "5": {
+   "g": 18,
+   "U_over_g": "8/9",
+   "seconds": 0.2
+  },
+  "6": {
+   "g": 3,
+   "U_over_g": "1",
+   "seconds": 0.9
+  },
+  "7": {
+   "g": 18,
+   "U_over_g": "10/9",
+   "seconds": 1.1
+  },
+  "8": {
+   "g": 9,
+   "U_over_g": "11/9",
+   "seconds": 1.9
+  },
+  "9": {
+   "g": 6,
+   "U_over_g": "4/3",
+   "seconds": 1.5
+  },
+  "10": {
+   "g": 9,
+   "U_over_g": "13/9",
+   "seconds": 4.2
+  },
+  "11": {
+   "g": 18,
+   "U_over_g": "14/9",
+   "seconds": 3.3
+  },
+  "12": {
+   "g": 6,
+   "U_over_g": "5/3",
+   "seconds": 13.6
+  },
+  "13": {
+   "g": 18,
+   "U_over_g": "16/9",
+   "seconds": 8.7
+  },
+  "14": {
+   "g": 9,
+   "U_over_g": "17/9",
+   "seconds": 25.3
+  },
+  "15": {
+   "g": 6,
+   "U_over_g": "2",
+   "seconds": 24.3
+  },
+  "16": {
+   "g": 9,
+   "U_over_g": "19/9",
+   "seconds": 51.1
+  }
+ },
+ "not_proved": [],
+ "class_certificates": {},
+ "classes_without_certificate": [],
+ "all_k": false,
+ "first_gap_below_10000": null,
+ "step4_failures": [],
+ "seconds": 137.2,
+ "theorem": "PROVED for k = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] only; CONJECTURED for all k: U/g = 1/9*k^1 + 1/3"
+}

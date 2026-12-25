@@ -1,0 +1,1 @@
+{"F": "p20_390.cnf", "sha256": "5db36d5b26da28e1", "solver": "cadical", "cubes": 1000, "solved": 1000, "verdict": "UNSAT, every proof checked", "solve_cpu": 85.0, "max_cube": 1.59, "check_cpu": 10.3, "proof_MB": 945.1, "wall": 24.0}

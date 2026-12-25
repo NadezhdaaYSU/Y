@@ -1,0 +1,19 @@
+vdw: w(2; 3, t), t = 3..16, held out 3  [Fri Dec 25 10:01:52 2026]
+  t = 3: w = 9  (colourings at [8], refutations at [9]; 0.0 s)
+  t = 4: w = 18  (colourings at [17], refutations at [18]; 0.0 s)
+  t = 5: w = 22  (colourings at [21], refutations at [22]; 0.0 s)
+  t = 6: w = 32  (colourings at [31], refutations at [32]; 0.0 s)
+  t = 7: w = 46  (colourings at [45], refutations at [46]; 0.0 s)
+  t = 8: w = 58  (colourings at [57], refutations at [58]; 0.1 s)
+  t = 9: w = 77  (colourings at [76], refutations at [77]; 0.5 s)
+  t = 10: w = 97  (colourings at [96], refutations at [97]; 2.7 s)
+  t = 11: w = 114  (colourings at [113], refutations at [114]; 20.2 s)
+vdw: w(2; 3, t), t = 3..14, held out 3 (resumed)  [Fri Dec 25 10:03:30 2026]
+resumed: t = [3, 4, 5, 6, 7, 8, 9, 10, 11] taken from OUT/results.json (step 4 checks them again)
+  t = 12: w = 135  (colourings at [134], refutations at [135]; 137.9 s)
+  t = 13: w = 160  (colourings at [159], refutations at [160]; 386.8 s)
+  t = 14: w = 186  (colourings at [185], refutations at [186]; 963.6 s)
+step 4, everything read again from the files: all checks pass
+  w(t): no quasi-polynomial (degree <= 2, period <= 4) fits; power law w(t) ~ 1.08 t^1.933, error on the held-out t (percent): {12: -2.4, 13: -3.9, 14: -4.6}
+against the published values (Ahmed, Kullmann, Snevily, arXiv:1102.5433): agrees at every t
+done in 1490.0 s

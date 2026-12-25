@@ -1,0 +1,3 @@
+old cdcl setting 0: old cdcl                  182.276s 1925764 conflicts 51110163 props, 94.7 us/conflict 3.57 us/prop
+bin/cdcl setting 0: bin/cdcl                     65.345s 1935508 conflicts 51486788 props, 33.8 us/conflict 1.27 us/prop
+bin/cdcl setting 2: bin/cdcl                     28.438s 1244283 conflicts 32768869 props, 22.9 us/conflict 0.87 us/prop

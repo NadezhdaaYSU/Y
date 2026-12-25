@@ -1,0 +1,18 @@
+{
+ "formula": "p22_464.cnf",
+ "formula_sha256": "fdeb4ecbef6a96f435bd539b9e7a749179a3ef47cfdfefce4783332a60de3723",
+ "cubes": 2500,
+ "cubes_sha256": "fc229576f73f2ad070af48c21498ff8789a460fd4d30ddf3d0e920b5753b590d",
+ "setting": 2,
+ "jobs": 4,
+ "split_seconds": 7.58,
+ "pieces_done": 2501,
+ "solve_seconds": 640.48,
+ "longest_piece": 8.5,
+ "check_seconds": 54.06,
+ "proof_bytes": 6596532235,
+ "answer": "UNSATISFIABLE",
+ "checked": "piece by piece",
+ "reason": null,
+ "wall_seconds": 181.37
+}

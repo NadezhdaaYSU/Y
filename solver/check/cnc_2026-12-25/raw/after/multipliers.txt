@@ -1,0 +1,10 @@
+m32_0.cnf new cdcl (portable)                    2.795s 66416 conflicts 13391795 props, 42.1 us/conflict 0.21 us/prop
+m32_1.cnf new cdcl (portable)                    2.355s 57574 conflicts 11853861 props, 40.9 us/conflict 0.20 us/prop
+m32_2.cnf new cdcl (portable)                    2.795s 58995 conflicts 11662565 props, 47.4 us/conflict 0.24 us/prop
+m33_0.cnf new cdcl (portable)                    8.015s 123574 conflicts 25442499 props, 64.9 us/conflict 0.32 us/prop
+m33_1.cnf new cdcl (portable)                    6.877s 124678 conflicts 24602156 props, 55.2 us/conflict 0.28 us/prop
+m33_2.cnf new cdcl (portable)                    6.890s 115711 conflicts 23626853 props, 59.5 us/conflict 0.29 us/prop
+m34_0.cnf new cdcl (portable)                    7.704s 121850 conflicts 25208376 props, 63.2 us/conflict 0.31 us/prop
+m34_1.cnf new cdcl (portable)                    6.844s 126774 conflicts 24388134 props, 54.0 us/conflict 0.28 us/prop
+m34_2.cnf new cdcl (portable)                    6.302s 118413 conflicts 22986904 props, 53.2 us/conflict 0.27 us/prop
+TOTAL new cdcl (portable) 50.58 s 913985 conflicts

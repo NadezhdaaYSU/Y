@@ -1,0 +1,18 @@
+{
+ "formula": "p21_406.cnf",
+ "formula_sha256": "b531678890ec2b9be9c9b45beafab66625a4439acd3083d7dce47b8c8a3663f3",
+ "cubes": 1500,
+ "cubes_sha256": "80fe8e1746235c1611ce9bd4490312eb3560dce5279009f76df44ea27235c0d8",
+ "setting": 2,
+ "jobs": 4,
+ "split_seconds": 2.91,
+ "pieces_done": 1501,
+ "solve_seconds": 211.28,
+ "longest_piece": 2.99,
+ "check_seconds": 21.85,
+ "proof_bytes": 2338028228,
+ "answer": "UNSATISFIABLE",
+ "checked": "piece by piece",
+ "reason": null,
+ "wall_seconds": 61.28
+}

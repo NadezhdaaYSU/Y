@@ -1,0 +1,174 @@
+discover a=1 b=2 r=3 k=[4, 16] cmax=8 M=12  [Fri Dec 25 08:10:06 2026]
+  k=4: infinite for c in [1, 3, 5, 7]; data {0: 14, 2: 17, 4: 25, 6: 33, 8: 41}; guess g=2 U=8
+    upper True (lrat_check True, rup True, minimal True); lower True q=2; PROVED for all c > -2 with 4 | (a*k-b+c)
+  k=5: no single U; data {0: 22, 3: 35, 6: 53, 9: 66, 12: 87, 15: 99, 18: 118, 21: 130, 24: 151, 27: 164, 30: 182}; eventually quasi-linear: None
+  k=6: infinite for c in [1, 3, 5, 7]; data {0: 29, 2: 43, 4: 57, 6: 71, 8: 85}; guess g=2 U=14
+    upper True (lrat_check True, rup True, minimal True); lower True q=2; PROVED for all c > -4 with 4 | (a*k-b+c)
+  k=7: no single U; data {0: 52, 1: 56, 2: 72, 3: 72, 4: 88, 5: 92, 6: 107, 7: 108, 8: 123, 9: 127, 10: 143, 11: 143, 12: 159, 13: 163, 14: 178, 15: 179, 16: 194, 17: 198, 18: 214, 19: 214, 20: 230, 21: 234, 22: 249, 23: 250, 24: 265, 25: 269, 26: 285, 27: 285, 28: 301, 29: 305, 30: 320, 31: 321, 32: 336}; eventually quasi-linear: {'period': 8, 'from_c': 0, 'step': 71, 'slope': '71/8', 'checked_pairs': 25}
+    subclass 8 | t: 4 points fit g=8 U=71
+  k=7: infinite for c in []; data {0: 52, 1: 56, 2: 72, 3: 72, 4: 88, 5: 92, 6: 107, 7: 108, 8: 123, 9: 127, 10: 143, 11: 143, 12: 159, 13: 163, 14: 178, 15: 179, 16: 194, 17: 198, 18: 214, 19: 214, 20: 230, 21: 234, 22: 249, 23: 250, 24: 265, 25: 269, 26: 285, 27: 285, 28: 301, 29: 305, 30: 320, 31: 321, 32: 336}; guess g=8 U=71
+    upper True (lrat_check True, rup True, minimal True); lower True q=8; PROVED for all c > -5 with 8 | (a*k-b+c)
+  k=8: infinite for c in [1, 2, 3, 4, 5, 7, 8]; data {0: 67, 6: 133}; guess g=6 U=66
+    upper True (lrat_check True, rup True, minimal True); lower True q=2; PROVED for all c > -6 with 6 | (a*k-b+c)
+  k=9: no single U; data {0: 108, 1: 108, 2: 132, 3: 137, 4: 161, 5: 162, 6: 186, 7: 191, 8: 215, 9: 215, 10: 239, 11: 244, 12: 268, 13: 269, 14: 293, 15: 298, 16: 322, 17: 322, 18: 346, 19: 351, 20: 375, 21: 376, 22: 400, 23: 405, 24: 429, 25: 429, 26: 453, 27: 458, 28: 482, 29: 483, 30: 507, 31: 512, 32: 536}; eventually quasi-linear: {'period': 8, 'from_c': 0, 'step': 107, 'slope': '107/8', 'checked_pairs': 25}
+    subclass 8 | t: 4 points fit g=8 U=107
+  k=9: infinite for c in []; data {0: 108, 1: 108, 2: 132, 3: 137, 4: 161, 5: 162, 6: 186, 7: 191, 8: 215, 9: 215, 10: 239, 11: 244, 12: 268, 13: 269, 14: 293, 15: 298, 16: 322, 17: 322, 18: 346, 19: 351, 20: 375, 21: 376, 22: 400, 23: 405, 24: 429, 25: 429, 26: 453, 27: 458, 28: 482, 29: 483, 30: 507, 31: 512, 32: 536}; guess g=8 U=107
+    upper True (lrat_check True, rup True, minimal True); lower True q=8; PROVED for all c > -7 with 8 | (a*k-b+c)
+  k=10: infinite for c in [1, 3, 5, 7]; data {0: 129, 2: 161, 4: 193, 6: 225, 8: 257}; guess g=2 U=32
+    upper True (lrat_check True, rup True, minimal True); lower True q=2; PROVED for all c > -8 with 4 | (a*k-b+c)
+  k=11: no single U; data {0: 187, 3: 228, 6: 303, 9: 344, 12: 413, 15: 454, 18: 529, 21: 570, 24: 640, 27: 681, 30: 756}; eventually quasi-linear: None
+  k=12: infinite for c in [1, 3, 5, 7]; data {0: 221, 2: 265, 4: 309, 6: 353, 8: 397}; guess g=2 U=44
+    upper True (lrat_check True, rup True, minimal True); lower True q=2; PROVED for all c > -10 with 4 | (a*k-b+c)
+  k=13: no single U; data {0: 305, 1: 306, 2: 353, 3: 360, 4: 407, 5: 407, 6: 454, 7: 461, 8: 508, 9: 509, 10: 556, 11: 563, 12: 610, 13: 610, 14: 657, 15: 664, 16: 711, 17: 712, 18: 759, 19: 766, 20: 813, 21: 813, 22: 860, 23: 867, 24: 914, 25: 915, 26: 962, 27: 969, 28: 1016, 29: 1016, 30: 1063, 31: 1070, 32: 1117}; eventually quasi-linear: {'period': 8, 'from_c': 0, 'step': 203, 'slope': '203/8', 'checked_pairs': 25}
+    subclass 8 | t: 4 points fit g=8 U=203
+  k=13: infinite for c in []; data {0: 305, 1: 306, 2: 353, 3: 360, 4: 407, 5: 407, 6: 454, 7: 461, 8: 508, 9: 509, 10: 556, 11: 563, 12: 610, 13: 610, 14: 657, 15: 664, 16: 711, 17: 712, 18: 759, 19: 766, 20: 813, 21: 813, 22: 860, 23: 867, 24: 914, 25: 915, 26: 962, 27: 969, 28: 1016, 29: 1016, 30: 1063, 31: 1070, 32: 1117}; guess g=8 U=203
+    upper True (lrat_check True, rup True, minimal True); lower True q=8; PROVED for all c > -11 with 8 | (a*k-b+c)
+  k=14: infinite for c in [1, 2, 3, 4, 5, 7, 8]; data {0: 349, 6: 523}; guess g=6 U=174
+    upper True (lrat_check True, rup True, minimal True); lower True q=2; PROVED for all c > -12 with 6 | (a*k-b+c)
+  k=15: no single U; data {0: 457, 1: 465, 2: 527, 3: 527, 4: 589, 5: 597, 6: 658, 7: 659, 8: 720, 9: 728, 10: 790, 11: 790, 12: 852, 13: 860, 14: 921, 15: 922, 16: 983, 17: 991, 18: 1053, 19: 1053, 20: 1115, 21: 1123, 22: 1184, 23: 1185, 24: 1246, 25: 1254, 26: 1316, 27: 1316, 28: 1378, 29: 1386, 30: 1447, 31: 1448, 32: 1509}; eventually quasi-linear: {'period': 8, 'from_c': 0, 'step': 263, 'slope': '263/8', 'checked_pairs': 25}
+    subclass 8 | t: 4 points fit g=8 U=263
+  k=15: infinite for c in []; data {0: 457, 1: 465, 2: 527, 3: 527, 4: 589, 5: 597, 6: 658, 7: 659, 8: 720, 9: 728, 10: 790, 11: 790, 12: 852, 13: 860, 14: 921, 15: 922, 16: 983, 17: 991, 18: 1053, 19: 1053, 20: 1115, 21: 1123, 22: 1184, 23: 1185, 24: 1246, 25: 1254, 26: 1316, 27: 1316, 28: 1378, 29: 1386, 30: 1447, 31: 1448, 32: 1509}; guess g=8 U=263
+    upper True (lrat_check True, rup True, minimal True); lower True q=8; PROVED for all c > -13 with 8 | (a*k-b+c)
+  k=16: infinite for c in [1, 3, 5, 7]; data {0: 519, 2: 593, 4: 667, 6: 741, 8: 815}; guess g=2 U=74
+    upper True (lrat_check True, rup True, minimal True); lower True q=2; PROVED for all c > -14 with 4 | (a*k-b+c)
+per-k proved: [4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16]; not proved: [5, 11]
+U/g = 1/8*k^2 + 1/4*k^1 + 1; held-out k = 16: predicted 37, proved 37, agrees
+class 5 mod 12: g not determined by the per-k proofs ([]), skipped
+class 11 mod 12: g not determined by the per-k proofs ([]), skipped
+class 0 mod 12: certified for k >= 12 (setting 0)
+class 1 mod 12 setting 0: no certificate
+class 1 mod 12 setting 1: no certificate
+class 1 mod 12 setting 2: no certificate
+class 1 mod 12 setting 3: no certificate
+class 1 mod 12 setting 4: no certificate
+class 1 mod 12 setting 5: no certificate
+class 1 mod 12 setting 6: no certificate
+class 1 mod 12 setting 7: no certificate
+class 1 mod 12 setting 8: no certificate
+class 1 mod 12 setting 9: no certificate
+class 1 mod 12 setting 10: no certificate
+class 2 mod 12: certified for k >= 14 (setting 0)
+class 3 mod 12 setting 0: no certificate
+class 3 mod 12 setting 1: no certificate
+class 3 mod 12 setting 2: no certificate
+class 3 mod 12 setting 3: no certificate
+class 3 mod 12 setting 4: no certificate
+class 3 mod 12 setting 5: no certificate
+class 3 mod 12 setting 6: no certificate
+class 3 mod 12 setting 7: no certificate
+class 3 mod 12 setting 8: no certificate
+class 3 mod 12 setting 9: no certificate
+class 3 mod 12 setting 10: no certificate
+class 4 mod 12: certified for k >= 4 (setting 0)
+class 6 mod 12: certified for k >= 18 (setting 0)
+class 7 mod 12 setting 0: no certificate
+class 7 mod 12 setting 1: no certificate
+class 7 mod 12 setting 2: no certificate
+class 7 mod 12 setting 3: no certificate
+class 7 mod 12 setting 4: no certificate
+class 7 mod 12 setting 5: no certificate
+class 7 mod 12 setting 6: no certificate
+class 7 mod 12 setting 7: no certificate
+class 7 mod 12 setting 8: no certificate
+class 7 mod 12 setting 9: no certificate
+class 7 mod 12 setting 10: no certificate
+class 8 mod 12 setting 0: no certificate
+class 8 mod 12 setting 1: no certificate
+class 8 mod 12 setting 2: no certificate
+class 8 mod 12 setting 3: no certificate
+class 8 mod 12 setting 4: no certificate
+class 8 mod 12 setting 5: no certificate
+class 8 mod 12 setting 6: no certificate
+class 8 mod 12 setting 7: no certificate
+class 8 mod 12 setting 8: no certificate
+class 8 mod 12 setting 9: no certificate
+class 8 mod 12 setting 10: no certificate
+class 9 mod 12 setting 0: no certificate
+class 9 mod 12 setting 1: no certificate
+class 9 mod 12 setting 2: no certificate
+class 9 mod 12 setting 3: no certificate
+class 9 mod 12 setting 4: no certificate
+class 9 mod 12 setting 5: no certificate
+class 9 mod 12 setting 6: no certificate
+class 9 mod 12 setting 7: no certificate
+class 9 mod 12 setting 8: no certificate
+class 9 mod 12 setting 9: no certificate
+class 9 mod 12 setting 10: no certificate
+class 10 mod 12: certified for k >= 10 (setting 0)
+step 4, everything read again from OUT: all checks pass
+PROVED for k = [4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16] only; CONJECTURED for all k: U/g = 1/8*k^2 + 1/4*k^1 + 1
+done in 724.4 s
+discover a=1 b=2 r=3 k=[4, 16] cmax=8 M=12 (resumed)  [Fri Dec 25 08:25:14 2026]
+resumed: k = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] taken from OUT/perk_results.json (step 4 checks them again)
+per-k proved: [4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16]; not proved: [5, 11]
+U/g = 1/8*k^2 + 1/4*k^1 + 1; held-out k = 16: predicted 37, proved 37, agrees
+class 5 mod 12: g not determined by the per-k proofs ([]), skipped
+class 11 mod 12: g not determined by the per-k proofs ([]), skipped
+class 0 mod 12: certified for k >= 12 (setting 0, from an earlier run)
+class 1 mod 12 setting 0: no certificate (earlier run)
+class 1 mod 12 setting 1: no certificate (earlier run)
+class 1 mod 12 setting 2: no certificate (earlier run)
+class 1 mod 12 setting 3: no certificate (earlier run)
+class 1 mod 12 setting 4: no certificate (earlier run)
+class 1 mod 12 setting 5: no certificate (earlier run)
+class 1 mod 12 setting 6: no certificate (earlier run)
+class 1 mod 12 setting 7: no certificate (earlier run)
+class 1 mod 12 setting 8: no certificate (earlier run)
+class 1 mod 12 setting 9: no certificate (earlier run)
+class 1 mod 12 setting 10: no certificate (earlier run)
+class 1 mod 12: certified for k >= 13 (setting 11)
+class 2 mod 12: certified for k >= 14 (setting 0, from an earlier run)
+class 3 mod 12 setting 0: no certificate (earlier run)
+class 3 mod 12 setting 1: no certificate (earlier run)
+class 3 mod 12 setting 2: no certificate (earlier run)
+class 3 mod 12 setting 3: no certificate (earlier run)
+class 3 mod 12 setting 4: no certificate (earlier run)
+class 3 mod 12 setting 5: no certificate (earlier run)
+class 3 mod 12 setting 6: no certificate (earlier run)
+class 3 mod 12 setting 7: no certificate (earlier run)
+class 3 mod 12 setting 8: no certificate (earlier run)
+class 3 mod 12 setting 9: no certificate (earlier run)
+class 3 mod 12 setting 10: no certificate (earlier run)
+class 3 mod 12: certified for k >= 15 (setting 11)
+class 4 mod 12: certified for k >= 4 (setting 0, from an earlier run)
+class 6 mod 12: certified for k >= 18 (setting 0, from an earlier run)
+class 7 mod 12 setting 0: no certificate (earlier run)
+class 7 mod 12 setting 1: no certificate (earlier run)
+class 7 mod 12 setting 2: no certificate (earlier run)
+class 7 mod 12 setting 3: no certificate (earlier run)
+class 7 mod 12 setting 4: no certificate (earlier run)
+class 7 mod 12 setting 5: no certificate (earlier run)
+class 7 mod 12 setting 6: no certificate (earlier run)
+class 7 mod 12 setting 7: no certificate (earlier run)
+class 7 mod 12 setting 8: no certificate (earlier run)
+class 7 mod 12 setting 9: no certificate (earlier run)
+class 7 mod 12 setting 10: no certificate (earlier run)
+class 7 mod 12: certified for k >= 7 (setting 11)
+class 8 mod 12 setting 0: no certificate (earlier run)
+class 8 mod 12 setting 1: no certificate (earlier run)
+class 8 mod 12 setting 2: no certificate (earlier run)
+class 8 mod 12 setting 3: no certificate (earlier run)
+class 8 mod 12 setting 4: no certificate (earlier run)
+class 8 mod 12 setting 5: no certificate (earlier run)
+class 8 mod 12 setting 6: no certificate (earlier run)
+class 8 mod 12 setting 7: no certificate (earlier run)
+class 8 mod 12 setting 8: no certificate (earlier run)
+class 8 mod 12 setting 9: no certificate (earlier run)
+class 8 mod 12 setting 10: no certificate (earlier run)
+class 8 mod 12 setting 11: no certificate
+class 9 mod 12 setting 0: no certificate (earlier run)
+class 9 mod 12 setting 1: no certificate (earlier run)
+class 9 mod 12 setting 2: no certificate (earlier run)
+class 9 mod 12 setting 3: no certificate (earlier run)
+class 9 mod 12 setting 4: no certificate (earlier run)
+class 9 mod 12 setting 5: no certificate (earlier run)
+class 9 mod 12 setting 6: no certificate (earlier run)
+class 9 mod 12 setting 7: no certificate (earlier run)
+class 9 mod 12 setting 8: no certificate (earlier run)
+class 9 mod 12 setting 9: no certificate (earlier run)
+class 9 mod 12 setting 10: no certificate (earlier run)
+class 9 mod 12: certified for k >= 9 (setting 11)
+class 10 mod 12: certified for k >= 10 (setting 0, from an earlier run)
+step 4, everything read again from OUT: all checks pass
+PROVED for k = [4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16] only; CONJECTURED for all k: U/g = 1/8*k^2 + 1/4*k^1 + 1
+done in 47.9 s

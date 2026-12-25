@@ -1,0 +1,131 @@
+{
+ "family": "1(x1+..+xk) + c = 2y, 3 colours",
+ "U_over_g": "1/8*k^2 + 1/4*k^1 + 1",
+ "held_out_k": 16,
+ "held_out_agrees": true,
+ "per_k_proved": {
+  "4": {
+   "g": 4,
+   "U_over_g": "4",
+   "seconds": 0.1
+  },
+  "6": {
+   "g": 4,
+   "U_over_g": "7",
+   "seconds": 0.3
+  },
+  "7": {
+   "g": 8,
+   "U_over_g": "71/8",
+   "seconds": 17.2
+  },
+  "8": {
+   "g": 6,
+   "U_over_g": "11",
+   "seconds": 0.5
+  },
+  "9": {
+   "g": 8,
+   "U_over_g": "107/8",
+   "seconds": 36.0
+  },
+  "10": {
+   "g": 4,
+   "U_over_g": "16",
+   "seconds": 1.9
+  },
+  "12": {
+   "g": 4,
+   "U_over_g": "22",
+   "seconds": 7.5
+  },
+  "13": {
+   "g": 8,
+   "U_over_g": "203/8",
+   "seconds": 133.3
+  },
+  "14": {
+   "g": 6,
+   "U_over_g": "29",
+   "seconds": 4.8
+  },
+  "15": {
+   "g": 8,
+   "U_over_g": "263/8",
+   "seconds": 246.7
+  },
+  "16": {
+   "g": 4,
+   "U_over_g": "37",
+   "seconds": 27.8
+  }
+ },
+ "not_proved": [
+  5,
+  11
+ ],
+ "class_certificates": {
+  "0": {
+   "g": 4,
+   "k_from": 12,
+   "file": "OUT/allk/c0s0/class0.json",
+   "setting": 0
+  },
+  "1": {
+   "g": 8,
+   "k_from": 13,
+   "file": "OUT/allk/c1s11/class1.json",
+   "setting": 11
+  },
+  "2": {
+   "g": 6,
+   "k_from": 14,
+   "file": "OUT/allk/c2s0/class2.json",
+   "setting": 0
+  },
+  "3": {
+   "g": 8,
+   "k_from": 15,
+   "file": "OUT/allk/c3s11/class3.json",
+   "setting": 11
+  },
+  "4": {
+   "g": 4,
+   "k_from": 4,
+   "file": "OUT/allk/c4s0/class4.json",
+   "setting": 0
+  },
+  "6": {
+   "g": 4,
+   "k_from": 18,
+   "file": "OUT/allk/c6s0/class6.json",
+   "setting": 0
+  },
+  "7": {
+   "g": 8,
+   "k_from": 7,
+   "file": "OUT/allk/c7s11/class7.json",
+   "setting": 11
+  },
+  "9": {
+   "g": 8,
+   "k_from": 9,
+   "file": "OUT/allk/c9s11/class9.json",
+   "setting": 11
+  },
+  "10": {
+   "g": 4,
+   "k_from": 10,
+   "file": "OUT/allk/c10s0/class10.json",
+   "setting": 0
+  }
+ },
+ "classes_without_certificate": [
+  8
+ ],
+ "all_k": false,
+ "first_gap_below_10000": 17,
+ "step4_failures": [],
+ "seconds": 47.9,
+ "theorem": "PROVED for k = [4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16] only; CONJECTURED for all k: U/g = 1/8*k^2 + 1/4*k^1 + 1"
+}

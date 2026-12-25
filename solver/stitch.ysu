@@ -1,0 +1,596 @@
+// A proof stitcher in Y: one LRAT proof of a formula from the proofs of its
+// pieces (cube.ysu makes the cubes, cdcl.ysu the proofs).
+//
+//     stitch FORMULA.cnf CUBES PROOFS OUT.lrat
+//
+// reads PROOFS.0, PROOFS.1, ..., PROOFS.N: the proof of piece K, for K >= 1
+// against the formula and cube K's literals, for K = 0 against the formula
+// and the clauses that forbid each cube. Writes a proof against the formula
+// alone, for `lrat_check FORMULA.cnf OUT.lrat`. Not trusted: a mistake here
+// gives a proof that does not check. Exit 0; 1 when a file is malformed or a
+// step does not follow, 2 for wrong usage.
+//
+// A clause L derived from the formula and the cube c = l1 & ... & lk becomes
+// L | -l1 | ... | -lk, which follows from the formula alone: with that
+// clause false every literal of c is true, so each hint finds the literals
+// it found before, or fewer. Its hints are replayed under that assignment,
+// to leave out the cube's own literals and the clauses it satisfies (a
+// checker may refuse a hint that is neither unit nor a conflict). The last
+// clause of piece K, the empty one, becomes the clause forbidding cube K,
+// and piece 0's proof goes on from those. A clause that becomes a tautology
+// is not written: under any later assignment it is true and left out.
+// Deletions of the formula's clauses and of the cubes' are not passed on:
+// the next piece needs them.
+//
+// Literals: DIMACS x is 2|x| + (x < 0).
+
+fn put_int(out: &mut Vec<U8>, x0: I64) {
+    let mut x: I64 = x0;
+    if x < 0 {
+        out.push(45);
+        x = 0 - x;
+    }
+    let first: I64 = out.len();
+    out.push(48 + x % 10);
+    x = x / 10;
+    @invariant(true)
+    while x > 0 {
+        out.push(48 + x % 10);
+        x = x / 10;
+    }
+    let mut i: I64 = first;
+    let mut j: I64 = out.len() - 1;
+    @invariant(true)
+    while i < j {
+        let t: U8 = out[i];
+        out[i] = out[j];
+        out[j] = t;
+        i = i + 1;
+        j = j - 1;
+    }
+}
+
+fn is_space(c: I64) -> bool {
+    return c == 32 || c == 9 || c == 10 || c == 13;
+}
+
+// The integers of a DIMACS file after its header into nums; nv in the first
+// place, the clause count in the second. 0 if it is malformed.
+fn read_cnf(b: &Vec<U8>, nums: &mut Vec<I64>) -> I64 {
+    let n: I64 = b.len();
+    let mut p: I64 = 0;
+    let mut header: I64 = 0;
+    let mut zeros: I64 = 0;
+    let mut open: I64 = 0;
+    @invariant(true)
+    while p < n {
+        let c: I64 = b[p] as I64;
+        if is_space(c) {
+            p = p + 1;
+        } else {
+            if c == 99 || (c == 112 && header == 0) {
+                if c == 112 {
+                    header = 1;
+                    @invariant(true)
+                    while p < n && ((b[p] as I64) < 48 || (b[p] as I64) > 57) && (b[p] as I64) != 10 {
+                        p = p + 1;
+                    }
+                } else {
+                    @invariant(true)
+                    while p < n && (b[p] as I64) != 10 {
+                        p = p + 1;
+                    }
+                }
+            } else {
+                let mut neg: I64 = 0;
+                if c == 45 {
+                    neg = 1;
+                    p = p + 1;
+                }
+                let mut v: I64 = 0;
+                let mut digits: I64 = 0;
+                @invariant(true)
+                while p < n && (b[p] as I64) >= 48 && (b[p] as I64) <= 57 && v < 100000000000 {
+                    v = v * 10 + ((b[p] as I64) - 48);
+                    digits = digits + 1;
+                    p = p + 1;
+                }
+                if digits == 0 || header == 0 || (p < n && !is_space(b[p] as I64)) {
+                    return 0;
+                }
+                if nums.len() < 2 {
+                    if neg == 1 {
+                        return 0;
+                    }
+                } else {
+                    if v > nums[0] {
+                        return 0;
+                    }
+                    open = 1;
+                    if v == 0 {
+                        zeros = zeros + 1;
+                        open = 0;
+                    }
+                }
+                if neg == 1 {
+                    v = 0 - v;
+                }
+                nums.push(v);
+            }
+        }
+    }
+    if nums.len() < 2 || open == 1 {
+        return 0;
+    }
+    if zeros != nums[1] || nums[0] >= 1073741824 {
+        return 0;
+    }
+    return 1;
+}
+
+
+// Moves p[0] past blanks.
+fn blanks(b: &Vec<U8>, p: &mut Vec<I64>) {
+    let mut i: I64 = p[0];
+    let mut go: I64 = 1;
+    @invariant(true)
+    while go == 1 {
+        go = 0;
+        if i < b.len() {
+            if is_space(b[i] as I64) {
+                i = i + 1;
+                go = 1;
+            }
+        }
+    }
+    p[0] = i;
+}
+
+// The integer at p[0], blanks before it skipped; p[1] becomes 1 if there is
+// none.
+fn next(b: &Vec<U8>, p: &mut Vec<I64>) -> I64 {
+    blanks(b, p);
+    let n: I64 = b.len();
+    let mut i: I64 = p[0];
+    let mut neg: I64 = 0;
+    if i < n && b[i] == 45 {
+        neg = 1;
+        i = i + 1;
+    }
+    let from: I64 = i;
+    let mut v: I64 = 0;
+    @invariant(true)
+    while i < n && b[i] >= 48 && b[i] <= 57 && v < 100000000000000000 {
+        v = v * 10 + ((b[i] as I64) - 48);
+        i = i + 1;
+    }
+    if i == from || (i < n && !is_space(b[i] as I64)) {
+        p[1] = 1;
+    }
+    p[0] = i;
+    if neg == 1 {
+        return 0 - v;
+    }
+    return v;
+}
+
+fn enc(x: I64) -> I64 {
+    if x < 0 {
+        return 2 * (0 - x) + 1;
+    }
+    return 2 * x;
+}
+
+fn fail(piece: I64, line: I64, why: I64) -> I32 {
+    print("c piece ");
+    print_int(piece);
+    print(", line ");
+    print_int(line);
+    if why == 1 {
+        println(": malformed, or a literal or hint out of range");
+    }
+    if why == 2 {
+        println(": a RAT step, which this does not handle");
+    }
+    if why == 3 {
+        println(": a hint is not unit");
+    }
+    if why == 4 {
+        println(": the hints end without a conflict");
+    }
+    if why == 5 {
+        println(": the proof ends without the empty clause");
+    }
+    if why == 6 {
+        println(": a hint names a clause that is not there");
+    }
+    return 1;
+}
+
+fn main() -> I32 {
+    if args_len() != 4 {
+        println("usage: stitch FORMULA.cnf CUBES PROOFS OUT.lrat");
+        return 2;
+    }
+    let name: Vec<U8> = arg(0);
+    let mut b: Vec<U8> = read_file(&name);
+    let mut nums: Vec<I64> = Vec::new();
+    if read_cnf(&b, &mut nums) == 0 {
+        println("c a malformed formula");
+        return 1;
+    }
+    b.free();
+    let nv: I64 = nums[0];
+    let nc: I64 = nums[1];
+    // Clause c (its id, from 1): st[c] to st[c + 1] in lits. First the
+    // formula's; then, for piece 0, the cubes' (their id after the
+    // formula's); lemmas are kept apart (ll, ls, lg).
+    let mut lits: Vec<I64> = Vec::new();
+    let mut st: Vec<I64> = Vec::new();
+    st.push(0);
+    st.push(0);
+    let mut k: I64 = 2;
+    @invariant(true)
+    while k < nums.len() {
+        if nums[k] == 0 {
+            st.push(lits.len());
+        } else {
+            lits.push(enc(nums[k]));
+        }
+        k = k + 1;
+    }
+    nums.free();
+
+    // The cubes: their literals at cu[cs[i]..cs[i + 1]].
+    let cname: Vec<U8> = arg(1);
+    let cb: Vec<U8> = read_file(&cname);
+    let mut cu: Vec<I64> = Vec::new();
+    let mut cs: Vec<I64> = Vec::new();
+    cs.push(0);
+    let mut p: Vec<I64> = Vec::filled(2, 0);
+    let mut more: I64 = 1;
+    @invariant(true)
+    while more == 1 {
+        blanks(&cb, &mut p);
+        if p[0] >= cb.len() {
+            more = 0;
+        } else {
+            if cb[p[0]] != 97 {
+                p[1] = 1;
+            }
+            p[0] = p[0] + 1;
+            let mut x: I64 = next(&cb, &mut p);
+            @invariant(true)
+            while x != 0 && p[1] == 0 {
+                if x > nv || x < 0 - nv {
+                    p[1] = 1;
+                } else {
+                    cu.push(enc(x));
+                    x = next(&cb, &mut p);
+                }
+            }
+            if p[1] == 1 {
+                println("c malformed cubes");
+                return 1;
+            }
+            cs.push(cu.len());
+        }
+    }
+    let ncubes: I64 = cs.len() - 1;
+
+    let oname: Vec<U8> = arg(3);
+    let mut out: Vec<U8> = Vec::new();
+    write_file(&oname, &out);
+    // fin[i]: the id of the clause forbidding cube i + 1
+    let mut fin: Vec<I64> = Vec::new();
+    // is[l] == t: l is false at step t
+    let mut is: Vec<I64> = Vec::filled(2 * nv + 2, 0);
+    let mut t: I64 = 0;
+    let mut gid: I64 = nc;
+    // the piece's lemmas: number j (its id less `own`) has the literals
+    // ll[ls[j]..le[j]] and the id lg[j] in the output (0: a tautology, -1:
+    // no such lemma)
+    let mut ll: Vec<I64> = Vec::new();
+    let mut ls: Vec<I64> = Vec::new();
+    let mut le: Vec<I64> = Vec::new();
+    let mut lg: Vec<I64> = Vec::new();
+    let mut w: Vec<I64> = Vec::new();
+    let mut hs: Vec<I64> = Vec::new();
+    let mut steps: I64 = 0;
+    let mut ended: I64 = 0;
+    let mut round: I64 = 0;
+    @invariant(true)
+    while round <= ncubes && ended == 0 {
+        // pieces 1 to N, then 0
+        let mut piece: I64 = round + 1;
+        if round == ncubes {
+            piece = 0;
+        }
+        round = round + 1;
+        let mut own: I64 = nc + ncubes + 1;
+        let mut c0: I64 = 0;
+        let mut c1: I64 = 0;
+        if piece > 0 {
+            c0 = cs[piece - 1];
+            c1 = cs[piece];
+            own = nc + (c1 - c0) + 1;
+        }
+        let mut pname: Vec<U8> = arg(2);
+        pname.push(46);
+        put_int(&mut pname, piece);
+        let mut pb: Vec<U8> = read_file(&pname);
+        p[0] = 0;
+        p[1] = 0;
+        ll.clear();
+        ls.clear();
+        le.clear();
+        lg.clear();
+        let mut line: I64 = 0;
+        let mut empty: I64 = 0;
+        @invariant(true)
+        while empty == 0 {
+            line = line + 1;
+            blanks(&pb, &mut p);
+            if p[0] >= pb.len() {
+                return fail(piece, line, 5);
+            }
+            let id: I64 = next(&pb, &mut p);
+            if p[1] == 1 {
+                return fail(piece, line, 1);
+            }
+            blanks(&pb, &mut p);
+            if p[0] < pb.len() && pb[p[0]] == 100 {
+                // deletions: only of this piece's lemmas
+                p[0] = p[0] + 1;
+                let mut any: I64 = 0;
+                let mut x: I64 = next(&pb, &mut p);
+                @invariant(true)
+                while x != 0 && p[1] == 0 {
+                    let j: I64 = x - own;
+                    if j >= 0 && j < lg.len() {
+                        if lg[j] > 0 {
+                            if any == 0 {
+                                put_int(&mut out, gid);
+                                out.push(32);
+                                out.push(100);
+                                any = 1;
+                            }
+                            out.push(32);
+                            put_int(&mut out, lg[j]);
+                        }
+                        lg[j] = 0 - 1;
+                    }
+                    x = next(&pb, &mut p);
+                }
+                if p[1] == 1 {
+                    return fail(piece, line, 1);
+                }
+                if any == 1 {
+                    out.push(32);
+                    out.push(48);
+                    out.push(10);
+                }
+            } else {
+                // a lemma: its literals, then those of the cube negated
+                t = t + 1;
+                w.clear();
+                let mut taut: I64 = 0;
+                let mut own_lits: I64 = 0;
+                let mut x: I64 = next(&pb, &mut p);
+                @invariant(true)
+                while x != 0 && p[1] == 0 {
+                    if x > nv || x < 0 - nv {
+                        p[1] = 1;
+                    } else {
+                        let l: I64 = enc(x);
+                        own_lits = own_lits + 1;
+                        if is[l ^ 1] == t {
+                            taut = 1;
+                        }
+                        if is[l] != t {
+                            is[l] = t;
+                            w.push(l);
+                        }
+                        x = next(&pb, &mut p);
+                    }
+                }
+                if p[1] == 1 || id < own {
+                    return fail(piece, line, 1);
+                }
+                let mut i: I64 = c0;
+                @invariant(true)
+                while i < c1 {
+                    let l: I64 = cu[i] ^ 1;
+                    if is[l ^ 1] == t {
+                        taut = 1;
+                    }
+                    if is[l] != t {
+                        is[l] = t;
+                        w.push(l);
+                    }
+                    i = i + 1;
+                }
+                // the hints, replayed
+                hs.clear();
+                let mut done: I64 = taut;
+                x = next(&pb, &mut p);
+                @invariant(true)
+                while x != 0 && p[1] == 0 {
+                    if x < 0 {
+                        return fail(piece, line, 2);
+                    }
+                    if done == 0 && (x <= nc || x >= own || piece == 0) {
+                        let mut from: I64 = 0;
+                        let mut to: I64 = 0;
+                        let mut gh: I64 = x;
+                        let mut lemma: I64 = 0;
+                        if x <= nc {
+                            from = st[x];
+                            to = st[x + 1];
+                        } else {
+                            if x < own {
+                                from = cs[x - nc - 1];
+                                to = cs[x - nc];
+                                gh = fin[x - nc - 1];
+                                lemma = 2;
+                            } else {
+                                lemma = 1;
+                                let j: I64 = x - own;
+                                if j >= lg.len() {
+                                    return fail(piece, line, 6);
+                                }
+                                if lg[j] < 0 {
+                                    return fail(piece, line, 6);
+                                }
+                                from = ls[j];
+                                to = le[j];
+                                gh = lg[j];
+                            }
+                        }
+                        let mut sat: I64 = 0;
+                        let mut u: I64 = 0;
+                        let mut two: I64 = 0;
+                        i = from;
+                        @invariant(true)
+                        while i < to {
+                            let mut l: I64 = 0;
+                            if lemma == 0 {
+                                l = lits[i];
+                            }
+                            if lemma == 1 {
+                                l = ll[i];
+                            }
+                            if lemma == 2 {
+                                l = cu[i] ^ 1;
+                            }
+                            if is[l ^ 1] == t {
+                                sat = 1;
+                            } else {
+                                if is[l] != t && u != l {
+                                    if u != 0 {
+                                        two = 1;
+                                    }
+                                    u = l;
+                                }
+                            }
+                            i = i + 1;
+                        }
+                        if sat == 0 {
+                            if two == 1 || gh == 0 {
+                                return fail(piece, line, 3);
+                            }
+                            hs.push(gh);
+                            if u == 0 {
+                                done = 1;
+                            } else {
+                                is[u ^ 1] = t;
+                            }
+                        }
+                    }
+                    x = next(&pb, &mut p);
+                }
+                if p[1] == 1 {
+                    return fail(piece, line, 1);
+                }
+                if done == 0 {
+                    return fail(piece, line, 4);
+                }
+                let at: I64 = id - own;
+                if at < lg.len() || at > lg.len() + 100000000 {
+                    return fail(piece, line, 1);
+                }
+                @invariant(true)
+                while lg.len() < at {
+                    lg.push(0 - 1);
+                    ls.push(0);
+                    le.push(0);
+                }
+                ls.push(ll.len());
+                i = 0;
+                @invariant(i >= 0)
+                while i < w.len() {
+                    ll.push(w[i]);
+                    i = i + 1;
+                }
+                le.push(ll.len());
+                if taut == 1 {
+                    lg.push(0);
+                } else {
+                    steps = steps + 1;
+                    gid = gid + 1;
+                    lg.push(gid);
+                    put_int(&mut out, gid);
+                    out.push(32);
+                    i = 0;
+                    @invariant(i >= 0)
+                    while i < w.len() {
+                        if (w[i] & 1) == 1 {
+                            put_int(&mut out, 0 - (w[i] >> 1));
+                        } else {
+                            put_int(&mut out, w[i] >> 1);
+                        }
+                        out.push(32);
+                        i = i + 1;
+                    }
+                    out.push(48);
+                    out.push(32);
+                    i = 0;
+                    @invariant(i >= 0)
+                    while i < hs.len() {
+                        put_int(&mut out, hs[i]);
+                        out.push(32);
+                        i = i + 1;
+                    }
+                    out.push(48);
+                    out.push(10);
+                }
+                if own_lits == 0 {
+                    empty = 1;
+                    if taut == 1 {
+                        println("c a cube holds a literal and its negation");
+                        return 1;
+                    }
+                    if w.len() == 0 {
+                        ended = 1;
+                    }
+                }
+            }
+            if out.len() > 1048576 {
+                append_file(&oname, &out);
+                out.clear();
+            }
+        }
+        fin.push(gid);
+        pb.free();
+        pname.free();
+        // what this piece alone needed is not needed again
+        let mut any: I64 = 0;
+        let mut j: I64 = 0;
+        @invariant(j >= 0)
+        while j < lg.len() && ended == 0 {
+            if lg[j] > 0 && lg[j] != gid {
+                if any == 0 {
+                    put_int(&mut out, gid);
+                    out.push(32);
+                    out.push(100);
+                    any = 1;
+                }
+                out.push(32);
+                put_int(&mut out, lg[j]);
+            }
+            j = j + 1;
+        }
+        if any == 1 {
+            out.push(32);
+            out.push(48);
+            out.push(10);
+        }
+    }
+    append_file(&oname, &out);
+    print("c pieces ");
+    print_int(ncubes + 1);
+    print(", steps ");
+    print_int(steps);
+    println("");
+    return 0;
+}

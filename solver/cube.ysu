@@ -1,0 +1,597 @@
+// A cuber in Y: splits a CNF formula into cubes, the pieces of a
+// cube-and-conquer run.
+//
+//     cube FORMULA.cnf CUBES LEAVES [TRIES]
+//
+// writes CUBES, one line `a l1 l2 ... 0` per cube (the iCNF form): the
+// leaves of a binary tree whose every node splits on one variable, so each
+// assignment lies in exactly one cube. Leaves open after LEAVES are reached
+// come first, the least constrained first (the ones likely to take longest);
+// leaves already refuted by unit propagation come last and need their proofs
+// like the others. Exit 0; 1 for a malformed formula, 2 for wrong usage.
+//
+// Not trusted: whoever uses the cubes checks a proof that they cover
+// everything (cnc.py does).
+//
+// The tree grows best first: the leaf with the fewest assigned variables is
+// split next. Which variable: each of the TRIES (60) unassigned variables
+// that constrain most (each clause of n free literals counting 2^-n) is set
+// both ways and propagated. A side that fails fixes the variable the other
+// way. Otherwise a side is worth its new two-literal clauses, plus 2^-n for
+// each clause it shortens to n literals, and a variable its sides' product
+// plus their sum.
+//
+// Literals: DIMACS x is 2|x| + (x < 0). lv[l]: 1 true, -1 false, 0 neither.
+// free[c]: the literals of c not false; sat[c]: its true ones. Both count
+// what `assign` has worked through (trail[..g[0]]).
+// g: 0 the trail's part worked through, 1 a conflict.
+
+fn put_int(out: &mut Vec<U8>, x0: I64) {
+    let mut x: I64 = x0;
+    if x < 0 {
+        out.push(45);
+        x = 0 - x;
+    }
+    let first: I64 = out.len();
+    out.push(48 + x % 10);
+    x = x / 10;
+    @invariant(true)
+    while x > 0 {
+        out.push(48 + x % 10);
+        x = x / 10;
+    }
+    let mut i: I64 = first;
+    let mut j: I64 = out.len() - 1;
+    @invariant(true)
+    while i < j {
+        let t: U8 = out[i];
+        out[i] = out[j];
+        out[j] = t;
+        i = i + 1;
+        j = j - 1;
+    }
+}
+
+fn is_space(c: I64) -> bool {
+    return c == 32 || c == 9 || c == 10 || c == 13;
+}
+
+// The integers of a DIMACS file after its header into nums; nv in the first
+// place, the clause count in the second. 0 if it is malformed.
+fn read_cnf(b: &Vec<U8>, nums: &mut Vec<I64>) -> I64 {
+    let n: I64 = b.len();
+    let mut p: I64 = 0;
+    let mut header: I64 = 0;
+    let mut zeros: I64 = 0;
+    let mut open: I64 = 0;
+    @invariant(true)
+    while p < n {
+        let c: I64 = b[p] as I64;
+        if is_space(c) {
+            p = p + 1;
+        } else {
+            if c == 99 || (c == 112 && header == 0) {
+                if c == 112 {
+                    header = 1;
+                    @invariant(true)
+                    while p < n && ((b[p] as I64) < 48 || (b[p] as I64) > 57) && (b[p] as I64) != 10 {
+                        p = p + 1;
+                    }
+                } else {
+                    @invariant(true)
+                    while p < n && (b[p] as I64) != 10 {
+                        p = p + 1;
+                    }
+                }
+            } else {
+                let mut neg: I64 = 0;
+                if c == 45 {
+                    neg = 1;
+                    p = p + 1;
+                }
+                let mut v: I64 = 0;
+                let mut digits: I64 = 0;
+                @invariant(true)
+                while p < n && (b[p] as I64) >= 48 && (b[p] as I64) <= 57 && v < 100000000000 {
+                    v = v * 10 + ((b[p] as I64) - 48);
+                    digits = digits + 1;
+                    p = p + 1;
+                }
+                if digits == 0 || header == 0 || (p < n && !is_space(b[p] as I64)) {
+                    return 0;
+                }
+                if nums.len() < 2 {
+                    if neg == 1 {
+                        return 0;
+                    }
+                } else {
+                    if v > nums[0] {
+                        return 0;
+                    }
+                    open = 1;
+                    if v == 0 {
+                        zeros = zeros + 1;
+                        open = 0;
+                    }
+                }
+                if neg == 1 {
+                    v = 0 - v;
+                }
+                nums.push(v);
+            }
+        }
+    }
+    if nums.len() < 2 || open == 1 {
+        return 0;
+    }
+    if zeros != nums[1] || nums[0] >= 1073741824 {
+        return 0;
+    }
+    return 1;
+}
+
+fn set(l: I64, lv: &mut Vec<I32>, trail: &mut Vec<I64>) {
+    lv[l] = 1;
+    lv[l ^ 1] = 0 - 1;
+    trail.push(l);
+}
+
+// Works through the trail from g[0]; g[1] becomes 1 at a conflict (the
+// literal at which it shows is worked through to the end, so that `undo`
+// can count back). The worth of what it did.
+fn assign(lits: &Vec<I64>, cs: &Vec<I64>, os: &Vec<I64>, oc: &Vec<I64>, lv: &mut Vec<I32>, trail: &mut Vec<I64>,
+          free: &mut Vec<I64>, sat: &mut Vec<I64>, pw: &Vec<F64>, g: &mut Vec<I64>) -> F64 {
+    let mut gain: F64 = 0.0;
+    @invariant(true)
+    while g[0] < trail.len() && g[1] == 0 {
+        let l: I64 = trail[g[0]];
+        g[0] = g[0] + 1;
+        let mut i: I64 = os[l];
+        @invariant(true)
+        while i < os[l + 1] {
+            let c: I64 = oc[i];
+            sat[c] = sat[c] + 1;
+            i = i + 1;
+        }
+        let m: I64 = l ^ 1;
+        i = os[m];
+        @invariant(true)
+        while i < os[m + 1] {
+            let c: I64 = oc[i];
+            i = i + 1;
+            let f: I64 = free[c] - 1;
+            free[c] = f;
+            if sat[c] == 0 {
+                if f >= 2 {
+                    if f < 60 {
+                        gain = gain + pw[f];
+                    }
+                } else {
+                    // at most one literal left: the one not false
+                    let mut u: I64 = 0;
+                    let mut k: I64 = cs[c];
+                    @invariant(true)
+                    while k < cs[c + 1] {
+                        if lv[lits[k]] != 0 - 1 {
+                            u = lits[k];
+                        }
+                        k = k + 1;
+                    }
+                    if u == 0 {
+                        g[1] = 1;
+                    } else {
+                        if lv[u] == 0 {
+                            set(u, lv, trail);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return gain;
+}
+
+// Takes back everything after the first `to` literals of the trail.
+fn undo(to: I64, os: &Vec<I64>, oc: &Vec<I64>, lv: &mut Vec<I32>, trail: &mut Vec<I64>, free: &mut Vec<I64>,
+        sat: &mut Vec<I64>, g: &mut Vec<I64>) {
+    @invariant(true)
+    while trail.len() > to {
+        let l: I64 = trail.pop();
+        lv[l] = 0;
+        lv[l ^ 1] = 0;
+        if trail.len() < g[0] {
+            g[0] = trail.len();
+            let mut i: I64 = os[l];
+            @invariant(true)
+            while i < os[l + 1] {
+                sat[oc[i]] = sat[oc[i]] - 1;
+                i = i + 1;
+            }
+            i = os[l ^ 1];
+            @invariant(true)
+            while i < os[(l ^ 1) + 1] {
+                free[oc[i]] = free[oc[i]] + 1;
+                i = i + 1;
+            }
+        }
+    }
+    g[1] = 0;
+}
+
+// A number of at least 1 from an argument; 0 if it is none.
+fn count_arg(a: &Vec<U8>) -> I64 {
+    let mut v: I64 = 0;
+    let mut i: I64 = 0;
+    @invariant(true)
+    while i < a.len() {
+        let c: I64 = a[i] as I64;
+        if c < 48 || c > 57 || v > 100000000 {
+            return 0;
+        }
+        v = v * 10 + (c - 48);
+        i = i + 1;
+    }
+    return v;
+}
+
+fn main() -> I32 {
+    let mut leaves: I64 = 0;
+    let mut tries: I64 = 60;
+    if args_len() == 3 || args_len() == 4 {
+        let a: Vec<U8> = arg(2);
+        leaves = count_arg(&a);
+        if args_len() == 4 {
+            let t: Vec<U8> = arg(3);
+            tries = count_arg(&t);
+        }
+    }
+    if leaves < 1 || tries < 1 {
+        println("usage: cube FORMULA.cnf CUBES LEAVES [TRIES]: LEAVES and TRIES at least 1");
+        return 2;
+    }
+    let name: Vec<U8> = arg(0);
+    let b: Vec<U8> = read_file(&name);
+    let mut nums: Vec<I64> = Vec::new();
+    if read_cnf(&b, &mut nums) == 0 {
+        println("c a malformed formula");
+        return 1;
+    }
+    let nv: I64 = nums[0];
+    let nc: I64 = nums[1];
+
+    // The clauses (repeated literals dropped, tautologies kept out) and the
+    // clauses of each literal, os[l] to os[l + 1] in oc.
+    let mut lits: Vec<I64> = Vec::new();
+    let mut cs: Vec<I64> = Vec::new();
+    let nv1: I64 = nv + 1;
+    let nl: I64 = 2 * nv + 2;
+    let mut mark: Vec<I64> = Vec::filled(nl, 0 - 1);
+    let mut os: Vec<I64> = Vec::filled(nl + 2, 0);
+    let mut lv: Vec<I32> = Vec::filled(nl, 0);
+    let mut trail: Vec<I64> = Vec::new();
+    let mut free: Vec<I64> = Vec::new();
+    let mut sat: Vec<I64> = Vec::new();
+    let mut g: Vec<I64> = Vec::filled(2, 0);
+    let mut k: I64 = 2;
+    cs.push(0);
+    @invariant(true)
+    while k < nums.len() {
+        let from: I64 = lits.len();
+        let id: I64 = cs.len();
+        let mut taut: I64 = 0;
+        @invariant(true)
+        while nums[k] != 0 {
+            let x: I64 = nums[k];
+            let mut l: I64 = 2 * x;
+            if x < 0 {
+                l = 2 * (0 - x) + 1;
+            }
+            if mark[l] != id {
+                if mark[l ^ 1] == id {
+                    taut = 1;
+                }
+                mark[l] = id;
+                lits.push(l);
+            }
+            k = k + 1;
+        }
+        k = k + 1;
+        if taut == 1 {
+            @invariant(true)
+            while lits.len() > from {
+                let x: I64 = lits.pop();
+            }
+        } else {
+            let n: I64 = lits.len() - from;
+            if n == 0 {
+                g[1] = 1;
+            }
+            if n == 1 && lv[lits[from]] == 0 {
+                set(lits[from], &mut lv, &mut trail);
+            } else {
+                if n == 1 && lv[lits[from]] == 0 - 1 {
+                    g[1] = 1;
+                }
+            }
+            free.push(n);
+            sat.push(0);
+            cs.push(lits.len());
+        }
+    }
+    let m: I64 = free.len();
+    let mut i: I64 = 0;
+    @invariant(true)
+    while i < lits.len() {
+        os[lits[i] + 2] = os[lits[i] + 2] + 1;
+        i = i + 1;
+    }
+    i = 1;
+    @invariant(i >= 1)
+    while i < os.len() {
+        os[i] = os[i] + os[i - 1];
+        i = i + 1;
+    }
+    let mut oc: Vec<I64> = Vec::filled(lits.len() + 1, 0);
+    i = 0;
+    @invariant(true)
+    while i < m {
+        let mut j: I64 = cs[i];
+        @invariant(true)
+        while j < cs[i + 1] {
+            let l: I64 = lits[j];
+            oc[os[l + 1]] = i;
+            os[l + 1] = os[l + 1] + 1;
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    let mut pw: Vec<F64> = Vec::filled(61, 1.0);
+    i = 1;
+    @invariant(i >= 1)
+    while i < 61 {
+        pw[i] = pw[i - 1] / 2.0;
+        i = i + 1;
+    }
+    // a new two-literal clause is worth as much as four of three literals
+    // would be at 2^-2 each
+    let wtwo: F64 = pw[2];
+    pw[2] = 1.0;
+
+    // The tree's nodes: node n's literals are nd[ns[n]..ns[n] + nn[n]], each
+    // 2l, or 2l + 1 when l is not a choice but followed from a failed try.
+    // key[n]: its assigned variables; -1 once split, -2 when refuted.
+    let mut nd: Vec<I64> = Vec::new();
+    let mut ns: Vec<I64> = Vec::new();
+    let mut nn: Vec<I64> = Vec::new();
+    let mut key: Vec<I64> = Vec::new();
+    let z0: F64 = assign(&lits, &cs, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &pw, &mut g);
+    ns.push(0);
+    nn.push(0);
+    let mut open: I64 = 1;
+    let mut closed: I64 = 0;
+    if g[1] == 1 {
+        key.push(0 - 2);
+        open = 0;
+        closed = 1;
+    } else {
+        key.push(trail.len());
+    }
+    let base: I64 = trail.len();
+    let mut path: Vec<I64> = Vec::new();
+    let mut score: Vec<F64> = Vec::filled(nv + 1, 0.0);
+    let mut stuck: I64 = 0;
+    @invariant(true)
+    while open > 0 && open < leaves && stuck == 0 {
+        // the open leaf with the fewest assigned variables
+        let mut at: I64 = 0 - 1;
+        i = 0;
+        @invariant(i >= 0)
+        while i < key.len() {
+            if key[i] >= 0 {
+                if at < 0 {
+                    at = i;
+                } else {
+                    if key[i] < key[at] {
+                        at = i;
+                    }
+                }
+            }
+            i = i + 1;
+        }
+        undo(base, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &mut g);
+        path.clear();
+        i = 0;
+        @invariant(i >= 0)
+        while i < nn[at] {
+            let e: I64 = nd[ns[at] + i];
+            path.push(e);
+            if lv[e >> 1] == 0 {
+                set(e >> 1, &mut lv, &mut trail);
+                let z: F64 = assign(&lits, &cs, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &pw, &mut g);
+            }
+            i = i + 1;
+        }
+        // look ahead, again while tries fail (three rounds at most)
+        let mut best: I64 = 0;
+        let mut dead: I64 = g[1];
+        let mut round: I64 = 0;
+        @invariant(round >= 0)
+        while round < 3 && dead == 0 && best == 0 {
+            round = round + 1;
+            i = 0;
+            @invariant(i >= 0)
+            while i < nv1 {
+                score[i] = 0.0 - 1.0;
+                if i > 0 && lv[2 * i] == 0 {
+                    score[i] = 0.0;
+                }
+                i = i + 1;
+            }
+            let mut c: I64 = 0;
+            @invariant(c >= 0)
+            while c < m {
+                if sat[c] == 0 {
+                    let mut w: F64 = 0.0;
+                    if free[c] < 60 {
+                        w = pw[free[c]];
+                    }
+                    if free[c] == 2 {
+                        w = wtwo;
+                    }
+                    let mut j: I64 = cs[c];
+                    @invariant(true)
+                    while j < cs[c + 1] {
+                        if lv[lits[j]] == 0 {
+                            score[lits[j] >> 1] = score[lits[j] >> 1] + w;
+                        }
+                        j = j + 1;
+                    }
+                }
+                c = c + 1;
+            }
+            let mut failed: I64 = 0;
+            let mut bs: F64 = 0.0 - 1.0;
+            let mut t: I64 = 0;
+            let mut more: I64 = 1;
+            @invariant(t >= 0)
+            while t < tries && dead == 0 && more == 1 {
+                t = t + 1;
+                let mut v: I64 = 0;
+                i = 1;
+                @invariant(i >= 1)
+                while i < nv1 {
+                    if score[i] >= 0.0 && (v == 0 || score[i] > score[v]) {
+                        v = i;
+                    }
+                    i = i + 1;
+                }
+                if v == 0 {
+                    more = 0;
+                } else {
+                    score[v] = 0.0 - 1.0;
+                    if lv[2 * v] == 0 {
+                        let mark0: I64 = trail.len();
+                        set(2 * v, &mut lv, &mut trail);
+                        let ga: F64 = assign(&lits, &cs, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &pw, &mut g);
+                        let fa: I64 = g[1];
+                        undo(mark0, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &mut g);
+                        set(2 * v + 1, &mut lv, &mut trail);
+                        let gb: F64 = assign(&lits, &cs, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &pw, &mut g);
+                        let fb: I64 = g[1];
+                        undo(mark0, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &mut g);
+                        if fa == 1 || fb == 1 {
+                            // the variable is fixed here (both: a refuted leaf)
+                            failed = 1;
+                            let l: I64 = 2 * v + fa;
+                            path.push(2 * l + 1);
+                            set(l, &mut lv, &mut trail);
+                            let z: F64 = assign(&lits, &cs, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &pw, &mut g);
+                            dead = g[1];
+                        } else {
+                            let s: F64 = ga * gb + ga + gb;
+                            if s > bs {
+                                bs = s;
+                                best = v;
+                            }
+                        }
+                    }
+                }
+            }
+            if failed == 1 && round < 3 {
+                best = 0;
+            }
+            if best > 0 && lv[2 * best] != 0 {
+                best = 0;
+            }
+        }
+        if dead == 1 {
+            key[at] = 0 - 2;
+            open = open - 1;
+            closed = closed + 1;
+        } else {
+            if best == 0 {
+                // nothing left to split: every variable is assigned here
+                // (a model of the formula) or fixed by the tries
+                stuck = 1;
+            } else {
+                key[at] = 0 - 1;
+                open = open - 1;
+                let mark1: I64 = trail.len();
+                let mut side: I64 = 0;
+                @invariant(side >= 0)
+                while side < 2 {
+                    set(2 * best + side, &mut lv, &mut trail);
+                    let z: F64 = assign(&lits, &cs, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &pw, &mut g);
+                    ns.push(nd.len());
+                    i = 0;
+                    @invariant(i >= 0)
+                    while i < path.len() {
+                        nd.push(path[i]);
+                        i = i + 1;
+                    }
+                    nd.push(2 * (2 * best + side));
+                    nn.push(path.len() + 1);
+                    if g[1] == 1 {
+                        key.push(0 - 2);
+                        closed = closed + 1;
+                    } else {
+                        key.push(trail.len());
+                        open = open + 1;
+                    }
+                    undo(mark1, &os, &oc, &mut lv, &mut trail, &mut free, &mut sat, &mut g);
+                    side = side + 1;
+                }
+            }
+        }
+    }
+
+    // The leaves: open ones by their assigned variables, then refuted ones.
+    let mut out: Vec<U8> = Vec::new();
+    let mut deepest: I64 = 0;
+    let last: I64 = nv + 2;
+    let mut want: I64 = 0;
+    @invariant(want >= 0)
+    while want < last {
+        i = 0;
+        @invariant(i >= 0)
+        while i < key.len() {
+            if key[i] == want || (want == nv1 && key[i] == 0 - 2) {
+                out.push(97);
+                let mut depth: I64 = 0;
+                let mut j: I64 = 0;
+                @invariant(j >= 0)
+                while j < nn[i] {
+                    let e: I64 = nd[ns[i] + j];
+                    if (e & 1) == 0 {
+                        out.push(32);
+                        if ((e >> 1) & 1) == 1 {
+                            put_int(&mut out, 0 - (e >> 2));
+                        } else {
+                            put_int(&mut out, e >> 2);
+                        }
+                        depth = depth + 1;
+                    }
+                    j = j + 1;
+                }
+                if depth > deepest {
+                    deepest = depth;
+                }
+                out.push(32);
+                out.push(48);
+                out.push(10);
+            }
+            i = i + 1;
+        }
+        want = want + 1;
+    }
+    let cname: Vec<U8> = arg(1);
+    write_file(&cname, &out);
+    print("c cubes ");
+    print_int(open + closed);
+    print(" (");
+    print_int(closed);
+    print(" refuted already), deepest ");
+    print_int(deepest);
+    println("");
+    return 0;
+}

@@ -1,0 +1,1 @@
+{"F": "p22_464.cnf", "sha256": "fdeb4ecbef6a96f4", "solver": "cadical", "cubes": 2500, "solved": 2500, "verdict": "UNSAT, every proof checked", "solve_cpu": 901.1, "max_cube": 10.05, "check_cpu": 75.7, "proof_MB": 9319.3, "wall": 244.8}

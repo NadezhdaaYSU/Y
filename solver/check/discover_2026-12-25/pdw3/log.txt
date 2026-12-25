@@ -1,0 +1,51 @@
+vdw: pdw(2; 3, t), t = 3..18, held out 3  [Fri Dec 25 06:15:30 2026]
+  t = 3: (p, q) = (6, 9)  (colourings at [5, 8], refutations at [7, 10]; 0.0 s)
+  t = 4: (p, q) = (15, 16)  (colourings at [14, 15], refutations at [16, 17]; 0.0 s)
+  t = 5: (p, q) = (16, 21)  (colourings at [15, 20], refutations at [17, 22]; 0.0 s)
+  t = 6: (p, q) = (30, 31)  (colourings at [29, 30], refutations at [31, 32]; 0.0 s)
+  t = 7: (p, q) = (41, 44)  (colourings at [40, 43], refutations at [42, 45]; 0.0 s)
+  t = 8: (p, q) = (52, 57)  (colourings at [51, 56], refutations at [53, 58]; 0.1 s)
+  t = 9: (p, q) = (62, 77)  (colourings at [61, 76], refutations at [63, 78]; 0.1 s)
+  t = 10: (p, q) = (93, 94)  (colourings at [92, 93], refutations at [94, 95]; 0.1 s)
+  t = 11: (p, q) = (110, 113)  (colourings at [109, 112], refutations at [111, 114]; 0.2 s)
+  t = 12: (p, q) = (126, 135)  (colourings at [125, 134], refutations at [127, 136]; 0.4 s)
+  t = 13: (p, q) = (142, 155)  (colourings at [141, 154], refutations at [143, 156]; 0.8 s)
+  t = 14: (p, q) = (174, 183)  (colourings at [173, 182], refutations at [175, 184]; 1.8 s)
+  t = 15: (p, q) = (200, 205)  (colourings at [199, 204], refutations at [201, 206]; 4.3 s)
+  t = 16: (p, q) = (232, 237)  (colourings at [231, 236], refutations at [233, 238]; 11.2 s)
+  t = 17: (p, q) = (256, 279)  (colourings at [255, 278], refutations at [257, 280]; 54.3 s)
+  t = 18: (p, q) = (299, 312)  (colourings at [298, 311], refutations at [300, 313]; 169.3 s)
+step 4, everything read again from the files: all checks pass
+  p(t): no quasi-polynomial (degree <= 2, period <= 4) fits; power law p(t) ~ 0.6262 t^2.133, error on the held-out t (percent): {16: -0.1, 17: 3.1, 18: -0.3}
+  q(t): no quasi-polynomial (degree <= 2, period <= 4) fits; power law q(t) ~ 0.9577 t^1.982, error on the held-out t (percent): {16: -1.5, 17: -5.6, 18: -5.5}
+against the published table (Ahmed, Kullmann, Snevily 2014): agrees at every t
+done in 252.4 s
+vdw: pdw(2; 3, t), t = 3..21, held out 3 (resumed)  [Fri Dec 25 07:00:38 2026]
+resumed: t = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] taken from OUT/results.json (step 4 checks them again)
+vdw: pdw(2; 3, t), t = 3..21, held out 3 (resumed)  [Fri Dec 25 07:06:28 2026]
+resumed: t = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] taken from OUT/results.json (step 4 checks them again)
+  t = 19: (p, q) = (338, 347)  (colourings at [337, 346], refutations at [339, 348]; 255.6 s)
+  t = 20: (p, q) = (380, 389)  (colourings at [379, 388], refutations at [381, 390]; 1069.7 s)
+vdw: pdw(2; 3, t), t = 3..21, held out 3 (resumed)  [Fri Dec 25 07:52:18 2026]
+resumed: t = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] taken from OUT/results.json (step 4 checks them again)
+  t = 21: (p, q) = (400, 405)  (colourings at [399, 404], refutations at [401, 406]; 859.0 s)
+step 4, everything read again from the files: all checks pass
+  p(t): no quasi-polynomial (degree <= 2, period <= 4) fits; power law p(t) ~ 0.6302 t^2.129, error on the held-out t (percent): {19: -1.4, 20: -2.2, 21: 3.1}
+  q(t): no quasi-polynomial (degree <= 2, period <= 4) fits; power law q(t) ~ 0.9268 t^2.001, error on the held-out t (percent): {19: -3.4, 20: -4.5, 21: 1.1}
+against the published table (Ahmed, Kullmann, Snevily 2014): agrees at every t
+done in 867.2 s
+vdw: pdw(2; 3, t), t = 3..21, held out 3 (resumed)  [Fri Dec 25 08:13:10 2026]
+resumed: t = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] taken from OUT/results.json (step 4 checks them again)
+step 4, everything read again from the files: all checks pass
+  p(t): no quasi-polynomial (degree <= 2, period <= 4) fits; power law p(t) ~ 0.6302 t^2.129, error on the held-out t (percent): {19: -1.4, 20: -2.2, 21: 3.1}
+  q(t): no quasi-polynomial (degree <= 2, period <= 4) fits; power law q(t) ~ 0.9268 t^2.001, error on the held-out t (percent): {19: -3.4, 20: -4.5, 21: 1.1}
+against the published table (Ahmed, Kullmann, Snevily 2014): agrees at every t
+done in 9.9 s
+vdw: pdw(2; 3, t), t = 3..22, held out 3 (resumed)  [Fri Dec 25 10:37:28 2026]
+resumed: t = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] taken from OUT/results.json (step 4 checks them again)
+  t = 22: (p, q) = (444, 463)  (colourings at [443, 462], refutations at [445, 464]; 1432.3 s)
+step 4, everything read again from the files: all checks pass
+  p(t): no quasi-polynomial (degree <= 2, period <= 4) fits; power law p(t) ~ 0.6279 t^2.131, error on the held-out t (percent): {20: -2.0, 21: 3.3, 22: 2.8}
+  q(t): no quasi-polynomial (degree <= 2, period <= 4) fits; power law q(t) ~ 0.9187 t^2.005, error on the held-out t (percent): {20: -4.0, 21: 1.7, 22: -2.3}
+against the published table (Ahmed, Kullmann, Snevily 2014): agrees at every t
+done in 1441.1 s
