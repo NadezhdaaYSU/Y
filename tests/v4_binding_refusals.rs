@@ -47,11 +47,7 @@ struct Run {
 /// carries an atomic counter as well.
 fn compile(fixture: &str) -> Run {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut bin = std::env::current_exe().unwrap();
-    bin.pop();
-    if bin.ends_with("deps") {
-        bin.pop();
-    }
+    let bin = std::path::Path::new(env!("CARGO_BIN_EXE_Y")).parent().unwrap().to_path_buf();
     static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let dir = std::env::temp_dir().join(format!(
         "y_v4_refusal_{}_{}_{}",

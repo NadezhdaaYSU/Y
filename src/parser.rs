@@ -140,7 +140,7 @@ impl Parser {
     fn parse_loop_bound_expr(&mut self) -> Result<Expr, String> {
         let saved = self.no_struct_literal;
         self.no_struct_literal = true;
-        let r = self.parse_primary_expr();
+        let r = self.parse_expr();
         self.no_struct_literal = saved;
         r
     }
@@ -233,7 +233,7 @@ impl Parser {
                     && matches!(self.tokens[index - 1].kind, TokenKind::Minus);
                 if !may_be_signed_min {
                     return Err(format!(
-                        "Line {}, column {}: {}", token.line, token.col, message
+                        "Line {}, column {}: {}", token.line, crate::lexer::shown_col(token.col), message
                     ));
                 }
             }
@@ -2414,7 +2414,7 @@ impl Parser {
         match &tok.kind {
             // Literals
             TokenKind::InvalidNumber(message) => Err(format!(
-                "Line {}, column {}: {}", tok.line, tok.col, message
+                "Line {}, column {}: {}", tok.line, crate::lexer::shown_col(tok.col), message
             )),
             TokenKind::IntLit(v) => {
                 self.advance();

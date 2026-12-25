@@ -227,6 +227,30 @@ pub struct Token {
     pub lexeme: String,
 }
 
+/// The columns of an imported file's tokens carry the number of the file
+/// above this bit.
+///
+/// The type checker hands its facts (which index is proved, which needs a
+/// check, how long an array is) to the backends by the position of the
+/// expression, and the items of every imported file end up in one program. So
+/// `v[i]` at line 9, column 5 of a library and `w[k]` at line 9, column 5 of
+/// the file that imports it were one entry: the library's index, which needs
+/// its check at run time, was taken for the other file's, which is proved,
+/// and the check was left out.
+pub const FILE_COL_BIT: u32 = 24;
+
+/// A token's or a span's column as the file has it, for people to read.
+pub fn shown_col(col: usize) -> usize {
+    col & ((1 << FILE_COL_BIT) - 1)
+}
+
+/// Mark `tokens` as those of imported file number `file`, counted from 1.
+pub fn mark_file(tokens: &mut [Token], file: usize) {
+    for t in tokens {
+        t.col |= file << FILE_COL_BIT;
+    }
+}
+
 impl Token {
     pub fn new(kind: TokenKind, line: usize, col: usize, lexeme: impl Into<String>) -> Self {
         Self {

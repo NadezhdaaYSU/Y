@@ -2204,7 +2204,7 @@ impl ZkEmitter {
                     c.c.to_string(&var_map)
                 ).unwrap();
                 if let Some(ref span) = c.span {
-                    writeln!(&mut out, "    Source Location: line {}, col {}", span.line, span.col).unwrap();
+                    writeln!(&mut out, "    Source Location: line {}, col {}", span.line, crate::lexer::shown_col(span.col)).unwrap();
                 }
                 writeln!(&mut out, "").unwrap();
             }

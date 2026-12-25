@@ -2112,10 +2112,10 @@ fn main() -> I32 {
 
 ### Example 7: Custom Memory Vector Allocation
 
-**Status: this example does not compile** (checked 2026-09-28, verbatim, with
-`--emit-llvm`): the parser refuses the loop header `for i in 0..v.size` on line
-24 of the listing: a range bound cannot be a field access (`Expected '{' to
-begin block but found Dot`). It is kept as a sketch of the intended surface.
+**Status: this example does not compile** (checked 2026-12-25, verbatim, with
+`--emit-llvm`): the parser refuses the `@unsafe { ... }` block inside `main` on
+line 45 of the listing (`Expected expression, found AtUnsafe`); `@unsafe` goes
+before a `fn`. It is kept as a sketch of the intended surface.
 
 ```ysu
 struct FloatVector {

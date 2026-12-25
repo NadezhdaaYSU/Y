@@ -296,11 +296,7 @@ fn the_emitted_int8_gemm_matches_a_cpu_reference() {
 /// committed path back.
 fn int8_gemm_ptx() -> String {
     use std::process::Command;
-    let mut bin = std::env::current_exe().unwrap();
-    bin.pop();
-    if bin.ends_with("deps") {
-        bin.pop();
-    }
+    let bin = std::path::Path::new(env!("CARGO_BIN_EXE_Y")).parent().unwrap().to_path_buf();
     let dir = pinned::pinned_scratch("int8_mma", pinned::SM_PINNED);
     let src = pinned::copy_fixture(&dir, "tests/int8_gemm.ysu");
     let out = Command::new(bin.join("Y"))

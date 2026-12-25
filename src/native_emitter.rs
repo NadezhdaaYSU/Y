@@ -456,7 +456,7 @@ impl NativeEmitter {
     fn unsupported(&mut self, what: &str, span: &Span) {
         self.emit_errors.push(format!(
             "[Native x86-64 Backend] {} (line {}, col {}) cannot be encoded.",
-            what, span.line, span.col
+            what, span.line, crate::lexer::shown_col(span.col)
         ));
     }
 

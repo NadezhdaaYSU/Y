@@ -355,6 +355,17 @@ pub(crate) fn may_assign(stmts: &[Stmt], name: &str, mut_refs: bool) -> bool {
     hit
 }
 
+/// Whether `stmts` take the address of `name`, or of anything in it.
+pub(crate) fn takes_address(stmts: &[Stmt], name: &str) -> bool {
+    let mut hit = false;
+    walk_stmts(stmts, &mut |n| {
+        if let Node::E(Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. }) = n {
+            hit |= TypeChecker::root_ident(operand).as_deref() == Some(name);
+        }
+    });
+    hit
+}
+
 fn type_range(ty: &SmtInt) -> (i128, i128) {
     if ty.signed {
         (-(1i128 << (ty.bits - 1)), (1i128 << (ty.bits - 1)) - 1)

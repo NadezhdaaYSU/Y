@@ -1380,7 +1380,9 @@ fn main() {
                         match fs::read_to_string(&target_file) {
                             Ok(content) => {
                                 let mut sub_lexer = Lexer::new(&content);
-                                let sub_tokens = sub_lexer.tokenize();
+                                let mut sub_tokens = sub_lexer.tokenize();
+                                // `imported_files` holds the file compiled too.
+                                y::lexer::mark_file(&mut sub_tokens, imported_files.len());
                                 let mut sub_parser = Parser::new(sub_tokens);
                                 match sub_parser.parse_program() {
                                     Ok(mut sub_prog) => {

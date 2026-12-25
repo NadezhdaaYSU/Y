@@ -42,11 +42,7 @@ fn compile(src: &str) -> (bool, String) {
     std::fs::create_dir_all(&dir).unwrap();
     let f = dir.join("probe.ysu");
     std::fs::write(&f, src).unwrap();
-    let mut bin = std::env::current_exe().unwrap();
-    bin.pop();
-    if bin.ends_with("deps") {
-        bin.pop();
-    }
+    let bin = std::path::Path::new(env!("CARGO_BIN_EXE_Y")).parent().unwrap().to_path_buf();
     // A PINNED profile in the scratch directory, which is the working
     // directory: `current_dir(repo)` compiled for this machine's card.
     pinned::pin(&dir, pinned::SM_PINNED);

@@ -823,7 +823,7 @@ impl DebugInfo {
         };
         let id = md.push(format!(
             "distinct !DILexicalBlock(scope: !{}, file: !{}, line: {}, column: {})",
-            parent, file, s.line, s.col
+            parent, file, s.line, crate::lexer::shown_col(s.col)
         ));
         blocks.insert(k, id);
         id
@@ -864,7 +864,7 @@ fn location(
     scope: usize,
 ) -> usize {
     *locs.entry((line, col, scope)).or_insert_with(|| {
-        md.push(format!("!DILocation(line: {}, column: {}, scope: !{})", line, col, scope))
+        md.push(format!("!DILocation(line: {}, column: {}, scope: !{})", line, crate::lexer::shown_col(col), scope))
     })
 }
 

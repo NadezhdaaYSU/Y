@@ -292,6 +292,9 @@ pub struct LlvmEmitter {
     locals: BTreeMap<String, String>,
     /// Map local variables to their AST type
     locals_ast_type: BTreeMap<String, String>,
+    /// Stack slots of the function being emitted that its body asked for
+    /// (`entry_alloca`), written into its entry block when the body is done.
+    entry_allocas: String,
     /// Track what struct type a pointer local variable points to
     pointee_types: BTreeMap<String, String>,
     /// Element LLVM type behind a `GlobalMemory<T>` / `SharedMemory<T>` binding.
@@ -1129,6 +1132,7 @@ impl LlvmEmitter {
             host_avx512: false,
             locals: BTreeMap::new(),
             locals_ast_type: BTreeMap::new(),
+            entry_allocas: String::new(),
             pointee_types: BTreeMap::new(),
             mem_elem_types: BTreeMap::new(),
             mem_storage_types: BTreeMap::new(),
@@ -2230,7 +2234,8 @@ impl LlvmEmitter {
         }
         if ty == "i32" { return Some(tag.to_string()); }
         let storage = self.fresh_tmp();
-        writeln!(&mut self.output, "  {storage} = alloca {ty}, align 8\n  store {ty} zeroinitializer, ptr {storage}, align 8").unwrap();
+        self.entry_alloca(&storage, &ty, ", align 8");
+        writeln!(&mut self.output, "  store {ty} zeroinitializer, ptr {storage}, align 8").unwrap();
         let tag_pointer = self.fresh_tmp();
         writeln!(&mut self.output, "  {tag_pointer} = getelementptr {ty}, ptr {storage}, i32 0, i32 0\n  store i32 {tag}, ptr {tag_pointer}").unwrap();
         for (index, (arg, (field_ty, _))) in args.iter().zip(&layout.fields).enumerate() {
@@ -4656,6 +4661,7 @@ impl LlvmEmitter {
 
         self.wln("}");
         self.wln("");
+        self.flush_entry_allocas(iv_entry);
         self.iv_finish_function(iv_entry, f.span.line);
         self.in_ptx_emit = prev_ptx;
         if self.in_reproducible {
@@ -5023,6 +5029,27 @@ Add @bounds(min, max) to state the accumulator's real range, or declare it as a 
         self.dbg_var(&p.name, &p.span, Some(&p.ty), None, &ty, true);
     }
 
+    /// A stack slot `name` of type `ty` for a temporary of the body, in the
+    /// ENTRY block, wherever in the body it is used. An `alloca` runs each
+    /// time control reaches it and its memory is freed when the function
+    /// returns, so one written where a loop's body needs it takes new stack in
+    /// every iteration: `t = s` on a 328-byte struct ended the program with a
+    /// SIGSEGV after about 25,000 iterations, at -O2 too (LLVM promotes only
+    /// the entry block's slots). `emit_alloca_for_block` does the same for
+    /// `let`s.
+    fn entry_alloca(&mut self, name: &str, ty: &str, align: &str) {
+        writeln!(&mut self.entry_allocas, "  {} = alloca {}{}", name, ty, align).unwrap();
+    }
+
+    /// Write the body's slots at `at`, a point of the entry block before the
+    /// first use of any.
+    fn flush_entry_allocas(&mut self, at: usize) {
+        let slots = std::mem::take(&mut self.entry_allocas);
+        if !slots.is_empty() {
+            self.output.insert_str(at, &slots);
+        }
+    }
+
     /// `sizeof(ty)` in bytes, by the `getelementptr ty, ptr null, 1` idiom.
     fn emit_sizeof(&mut self, ty: &str) -> String {
         let end = self.fresh_tmp();
@@ -5109,6 +5136,7 @@ Add @bounds(min, max) to state the accumulator's real range, or declare it as a 
             // are independent or that its span arithmetic cannot overflow.
             let fast_ir = self.output.split_off(fast_start);
             self.emit_alloca_for_block(&k.body);
+            let slots_at = self.output.len();
             let scalar = self.fresh_label("gemm.scalar");
             let fast = self.fresh_label("gemm.fast");
             let done = self.fresh_label("gemm.return");
@@ -5176,11 +5204,13 @@ nest as written"
             self.wln("  ret void");
             self.wln("}");
             self.wln("");
+            self.flush_entry_allocas(slots_at);
             return;
         }
 
         self.emit_alloca_for_block(&k.body);
 
+        let slots_at = self.output.len();
         self.emit_block_body(&k.body, "void");
         if !self.block_terminated {
             // As in `emit_func`: the implicit return belongs to the last statement.
@@ -5193,6 +5223,7 @@ nest as written"
         }
         self.wln("}");
         self.wln("");
+        self.flush_entry_allocas(slots_at);
     }
 
     /// Select a packed GEMM only when the live buffer ranges are disjoint.
@@ -6073,8 +6104,7 @@ nest as written"
 
                             let src_ptr = if is_aggregate_type && is_registered_type {
                                 let tmp_ptr = self.fresh_tmp();
-                                writeln!(&mut self.output, "  {} = alloca {}", tmp_ptr, dst_ty)
-                                    .unwrap();
+                                self.entry_alloca(&tmp_ptr, &dst_ty, "");
                                 writeln!(
                                     &mut self.output,
                                     "  store {} {}, ptr {}",
@@ -6220,8 +6250,7 @@ representation, and whether that is lossless depends on the expression.",
 
                         let src_ptr = if is_aggregate_type && is_registered_type {
                             let tmp_ptr = self.fresh_tmp();
-                            writeln!(&mut self.output, "  {} = alloca {}", tmp_ptr, dst_ty)
-                                .unwrap();
+                            self.entry_alloca(&tmp_ptr, &dst_ty, "");
                             writeln!(
                                 &mut self.output,
                                 "  store {} {}, ptr {}",
@@ -6589,7 +6618,7 @@ representation, and whether that is lossless depends on the expression.",
                          host code only. Use `--emit-ptx` with a `kernel`, or drop \
                          `@ptx_emit` and write host assembly.",
                         span.line,
-                        span.col,
+                        crate::lexer::shown_col(span.col),
                         Self::host_triple().0
                     ));
                 } else {
@@ -6707,19 +6736,22 @@ representation, and whether that is lossless depends on the expression.",
                             self.locals.insert(name.clone(), scrut_ty.clone());
                             self.locals_ast_type.insert(name.clone(), scrut_ast.clone());
                             if scrut_ty.starts_with('%') { self.pointee_types.insert(name.clone(), scrut_ty.clone()); }
-                            writeln!(&mut self.output, "  %{name} = alloca {scrut_ty}\n  store {scrut_ty} {scrut_val}, ptr %{name}").unwrap();
+                            self.entry_alloca(&format!("%{name}"), &scrut_ty, "");
+                            writeln!(&mut self.output, "  store {scrut_ty} {scrut_val}, ptr %{name}").unwrap();
                         }
                         MatchPattern::EnumVariant { bindings, .. } => {
                             if let Some(layout) = payload_layout {
                                 let storage = self.fresh_tmp();
-                                writeln!(&mut self.output, "  {storage} = alloca {scrut_ty}, align 8\n  store {scrut_ty} {scrut_val}, ptr {storage}, align 8").unwrap();
+                                self.entry_alloca(&storage, &scrut_ty, ", align 8");
+                                writeln!(&mut self.output, "  store {scrut_ty} {scrut_val}, ptr {storage}, align 8").unwrap();
                                 for (index, (binding, (field_ty, ast_ty))) in bindings.iter().zip(&layout.fields).enumerate() {
                                     let pointer = self.fresh_tmp();
                                     writeln!(&mut self.output, "  {pointer} = getelementptr {scrut_ty}, ptr {storage}, i32 0, i32 1, i32 {index}").unwrap();
                                     let value = self.emit_load(&pointer, field_ty);
                                     self.locals.insert(binding.clone(), field_ty.clone());
                                     self.locals_ast_type.insert(binding.clone(), ast_ty.clone());
-                                    writeln!(&mut self.output, "  %{binding} = alloca {field_ty}\n  store {field_ty} {value}, ptr %{binding}").unwrap();
+                                    self.entry_alloca(&format!("%{binding}"), field_ty, "");
+                                    writeln!(&mut self.output, "  store {field_ty} {value}, ptr %{binding}").unwrap();
                                 }
                             }
                         }
@@ -7604,6 +7636,23 @@ representation, and whether that is lossless depends on the expression.",
                     }
                     UnaryOp::Deref => {
                         let inner_ty = self.infer_type(operand);
+                        // The value of `*p` for a reference to an array or to
+                        // a vector. The type kept for `p` has no array length
+                        // (`ast_type_to_string`), so this loaded ONE element:
+                        // `*p = *q` over `[I32; 2]` copied 3 and left 4 out,
+                        // `let w: Vec<I32> = *v;` and `(*v).len()` gave 0 for
+                        // a vector of one, and `(*p)[1]` was IR clang refuses.
+                        // `p[1]` and `v.len()` go through the reference.
+                        let whole = self.infer_ast_type(expr);
+                        if whole.starts_with('[') || whole == "Vec" || whole.starts_with("Vec<") {
+                            self.emit_errors.push(format!(
+                                "[LLVM host backend] line {}: `*` reads a whole {} through a reference, which this \
+                                 backend cannot do; leave the `*` out to use one element or a method (`p[i]`, \
+                                 `v.len()`), and copy the elements in a loop for a copy",
+                                expr.span().line,
+                                if whole.starts_with('[') { "array" } else { "vector" }
+                            ));
+                        }
                         let load_ty = if inner_ty == "ptr" {
                             self.pointee_llvm_type(expr)
                         } else {
@@ -7817,7 +7866,7 @@ representation, and whether that is lossless depends on the expression.",
                             new_arg_strs.push(format!("{} {}", llvm_param_ty, tmp));
                         } else if llvm_param_ty == "ptr" && arg_ty.starts_with('%') {
                             let tmp = self.fresh_tmp();
-                            writeln!(&mut self.output, "  {} = alloca {}", tmp, arg_ty).unwrap();
+                            self.entry_alloca(&tmp, &arg_ty, "");
                             writeln!(
                                 &mut self.output,
                                 "  store {} {}, ptr {}",
@@ -7999,7 +8048,7 @@ representation, and whether that is lossless depends on the expression.",
                         arg_strs.push(format!("{} {}", llvm_param_ty, tmp));
                     } else if llvm_param_ty == "ptr" && arg_ty.starts_with('%') {
                         let tmp = self.fresh_tmp();
-                        writeln!(&mut self.output, "  {} = alloca {}", tmp, arg_ty).unwrap();
+                        self.entry_alloca(&tmp, &arg_ty, "");
                         writeln!(
                             &mut self.output,
                             "  store {} {}, ptr {}",
@@ -8165,7 +8214,7 @@ representation, and whether that is lossless depends on the expression.",
 
                 let target_ptr = target.unwrap_or_else(|| {
                     let tmp = self.fresh_tmp();
-                    writeln!(&mut self.output, "  {} = alloca {}", tmp, ty).unwrap();
+                    self.entry_alloca(&tmp, &ty, "");
                     tmp
                 });
 
@@ -8240,7 +8289,11 @@ representation, and whether that is lossless depends on the expression.",
                         // array-typed field); `insertvalue` wants the value.
                         val = self.emit_load(&val, &val_ty);
                     }
-                    let coerced = self.emit_coerce(&val, &val_ty, &field_ty);
+                    // A narrower value widens by its own signedness, as in a
+                    // `let`: `S { a: u }` with `u: U16 = 65535` and `a: I64`
+                    // stored -1.
+                    let unsigned = self.expr_is_unsigned(fexpr);
+                    let coerced = self.emit_coerce_from(&val, &val_ty, &field_ty, unsigned);
                     let new_val = self.fresh_tmp();
                     writeln!(
                         &mut self.output,
@@ -8271,7 +8324,7 @@ representation, and whether that is lossless depends on the expression.",
                 let own = self.own_call(&func_name);
                 if ret_ty.starts_with('%') {
                     let sret_alloc = self.fresh_tmp();
-                    writeln!(&mut self.output, "  {} = alloca {}", sret_alloc, ret_ty).unwrap();
+                    self.entry_alloca(&sret_alloc, &ret_ty, "");
                     let mut sret_arg_strs = vec![format!("ptr {}", sret_alloc)];
                     sret_arg_strs.extend(arg_strs);
                     writeln!(
@@ -9231,7 +9284,8 @@ representation, and whether that is lossless depends on the expression.",
         let val = if val_ty == elem_ty {
             val
         } else {
-            self.emit_coerce(&val, &val_ty, &elem_ty)
+            let unsigned = self.expr_is_unsigned(val_expr);
+            self.emit_coerce_from(&val, &val_ty, &elem_ty, unsigned)
         };
         let p = self.fresh_tmp();
         writeln!(

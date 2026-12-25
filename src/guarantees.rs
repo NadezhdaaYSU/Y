@@ -155,7 +155,7 @@ impl Guarantees {
                 json_string(&f.item),
                 json_string(&file_of(&f.item)),
                 f.line,
-                f.col,
+                crate::lexer::shown_col(f.col),
                 f.end_line,
                 json_string(f.kind),
                 json_string(f.status.name()),

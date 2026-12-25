@@ -60,11 +60,7 @@ const N: usize = 96;
 const K: usize = 1024;
 
 fn compile_kernel() -> String {
-    let mut bin = std::env::current_exe().unwrap();
-    bin.pop();
-    if bin.ends_with("deps") {
-        bin.pop();
-    }
+    let bin = std::path::Path::new(env!("CARGO_BIN_EXE_Y")).parent().unwrap().to_path_buf();
     // In a scratch directory, against a PINNED profile. This once compiled the
     // fixture IN PLACE with the repository as working directory - rewriting
     // the committed `tests/int8_gemm.ptx` for this machine's card - and then

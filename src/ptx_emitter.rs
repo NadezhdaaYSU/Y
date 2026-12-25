@@ -2160,7 +2160,7 @@ impl PtxEmitter {
     /// followed, so a statement that emits no instruction leaves no trace.
     fn loc_write(&mut self, line: usize, col: usize) {
         let Some(li) = self.line_info.as_mut() else { return };
-        let text = format!("    .loc {} {} {}\n", li.file, line, col);
+        let text = format!("    .loc {} {} {}\n", li.file, line, crate::lexer::shown_col(col));
         if let Some(last) = &li.last {
             if *last == text {
                 return;
@@ -6164,7 +6164,7 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
                      binds `{}` more than once (a `let` in a nested block shadows another), \
                      so the block's text cannot say which binding it means. Give the \
                      bindings different names.",
-                    span.line, span.col, name, name
+                    span.line, crate::lexer::shown_col(span.col), name, name
                 ));
                 out.push('%');
                 out.push_str(&name);
@@ -6175,7 +6175,7 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
                     "[PTX] `chisel` block (line {}, col {}) refers to `%{}`, which is a \
                      4-wide vector: it names four registers, not one. Read the lane you \
                      want into a scalar `let` first and name that.",
-                    span.line, span.col, name
+                    span.line, crate::lexer::shown_col(span.col), name
                 ));
                 out.push('%');
                 out.push_str(&name);
@@ -6190,7 +6190,7 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
                      neither a variable in scope nor a PTX special register. `ptxas` \
                      would answer `Unknown symbol '%{}'`. Declare it with a `let` before \
                      the block (see §16.2), or check the spelling.",
-                    span.line, span.col, name, name
+                    span.line, crate::lexer::shown_col(span.col), name, name
                 ));
                 out.push('%');
                 out.push_str(&name);
@@ -6203,7 +6203,7 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
     fn unsupported_stmt(&mut self, what: &str, span: &Span) {
         self.emit_errors.push(format!(
             "[PTX] {} (line {}, col {}) cannot be lowered by this backend.",
-            what, span.line, span.col
+            what, span.line, crate::lexer::shown_col(span.col)
         ));
     }
 
@@ -11582,7 +11582,7 @@ declare it as a Q format.\n{}",
     fn unsupported_expr(&mut self, what: &str, span: &Span) {
         self.emit_errors.push(format!(
             "[PTX] {} (line {}, col {}) cannot be lowered by this backend.",
-            what, span.line, span.col
+            what, span.line, crate::lexer::shown_col(span.col)
         ));
     }
 
@@ -20275,7 +20275,7 @@ declare it as a Q format.\n{}",
         writeln!(&mut entry, "    .reg .b64 %rd<{}>;", self.reg_u64_count.max(1)).unwrap();
         writeln!(&mut entry, "    .reg .pred %p<{}>;", self.reg_pred_count.max(1)).unwrap();
         if let Some(li) = &self.line_info {
-            writeln!(&mut entry, "    .loc {} {} {}", li.file, kernel.span.line, kernel.span.col).unwrap();
+            writeln!(&mut entry, "    .loc {} {} {}", li.file, kernel.span.line, crate::lexer::shown_col(kernel.span.col)).unwrap();
         }
         entry.push_str(&body);
         writeln!(&mut entry, "}}").unwrap();
@@ -20525,7 +20525,7 @@ declare it as a Q format.\n{}",
         // Generated from the kernel's declaration, so its code is the
         // kernel's line.
         if let Some(li) = &self.line_info {
-            writeln!(&mut entry, "    .loc {} {} {}", li.file, kernel.span.line, kernel.span.col).unwrap();
+            writeln!(&mut entry, "    .loc {} {} {}", li.file, kernel.span.line, crate::lexer::shown_col(kernel.span.col)).unwrap();
         }
         entry.push_str(&body);
         writeln!(&mut entry, "}}").unwrap();
