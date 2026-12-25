@@ -3,7 +3,7 @@
 
 R(a,b,k,c,r) = least N such that every r-colouring of [1,N] has a monochromatic solution (inf if none).
 For one family (a, b, r) and each k the engine:
- 1. DATA     exact R for small c by lazy SAT (search only; not a proof);
+ 1. DATA     exact R for small c by lazy SAT (rado_search.ysu; search only, not a proof);
  2. INFINITE for each c, a colouring of Z/m (m <= MMAX) with no monochromatic solution mod m: then R = inf (proof:
              the residue colouring itself, re-checked by brute force mod m);
  3. GUESS    g = gcd of t = a*k - b + c over the finite c, and U = g*(R-1)/t if that is one integer for all of them;
@@ -18,144 +18,96 @@ For one family (a, b, r) and each k the engine:
  6. RESULT   if 4 and 5 hold: R = 1 + (a*k - b + c)*U/g for all c > b-ak with g | t  (PROVED for this k, all such c);
  7. ACROSS k fit U/g as a polynomial in k from the proved values, test it on held-out k (refuted or conjectured).
 Usage: rado.py a b r k_lo k_hi [--cmax C] [--out DIR]   (discover.py runs this and the steps after it)
-Search uses python-sat (pip install python-sat); every proof is Y's cdcl + lrat_check + rup.py; Y_SOLVER_BIN names the
-folder of cdcl and lrat_check (default: bin/ at the repository's top).
+The search is rado_search.ysu; every proof is Y's cdcl + lrat_check + rup.py; Y_SOLVER_BIN names the folder of
+rado_search, cdcl and lrat_check (default: bin/ at the repository's top). The same search in Python with python-sat is
+rado_pysat.py, for a comparison (SEARCH below; discover.py --search).
 """
-import sys, os, json, time, math, subprocess, itertools
+import sys, os, json, time, math, subprocess, tempfile
 from fractions import Fraction
-from pysat.solvers import Cadical195
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 YBIN = os.environ.get('Y_SOLVER_BIN', os.path.join(HERE, '..', '..', 'bin'))
 
-# ---------- lazy SAT over a set of integer values ----------
-def k_fold(vals, k, full):
-    reach = [1]
-    for _ in range(k):
-        y = 0
-        for v in vals: y |= reach[-1] << v
-        reach.append(y & full)
-    return reach
+# ---------- the search: rado_search.ysu, or the Python one beside it ----------
+SEARCH = 'y'                                        # 'y', 'python' (rado_pysat.py) or 'both' (every answer compared)
+CONFLICTS = dict(data=3000000, interval=15000000, cells=6000000)      # when Y's search gives up, for each value
 
-def decompose(reach, vals, k, s, prefer_rev):
-    """k values from vals summing to s (reach[i] = i-fold sums)."""
-    out, last = [], None
-    order = vals[::-1] if prefer_rev else vals
-    for i in range(k, 0, -1):
-        if last is None or s < last or not reach[i - 1] >> (s - last) & 1:
-            last = next(v for v in order if s >= v and reach[i - 1] >> (s - v) & 1)
-        out.append(last); s -= last
-    return out
+def y_search(*args):
+    """the lines rado_search writes for these arguments"""
+    with tempfile.TemporaryDirectory() as d:
+        r = subprocess.run([f'{YBIN}/rado_search', *map(str, args), f'{d}/out'], capture_output=True, text=True)
+        if r.returncode != 0: sys.exit(f'rado_search {" ".join(map(str, args))}: exit {r.returncode}: {r.stdout.strip()} {r.stderr.strip()}')
+        return open(f'{d}/out').read().split('\n')[:-1]
 
-def violations(cls, a, b, k, c, lo, hi, per=60):
-    """monochromatic solutions a*sum + c = b*y with all values in cls (a sorted list within [lo,hi]); returns value sets."""
-    if not cls: return []
-    sh = [v - lo for v in cls]; top = k * (hi - lo); full = (1 << (top + 1)) - 1
-    reach = k_fold(sh, k, full); out = []
-    for y in cls:
-        num = b * y - c - a * k * lo          # a*sum(shifted) = b*y - c - a*k*lo
-        if num < 0 or num % a: continue
-        s = num // a
-        if s <= top and reach[k] >> s & 1:
-            for rev in (False, True):
-                xs = decompose(reach, sh, k, s, rev)
-                out.append(frozenset([x + lo for x in xs] + [y]))
-            if len(out) >= 2 * per: break
-    return out
+def differ(what, y, p):
+    if y != p: sys.exit(f'the two searches differ on {what}: rado_search says {y}, rado_pysat.py says {p}')
 
-class Lazy:
-    """act: one more variable per value, "the value is in the interval", added (negated) to every solution clause for the
-    solution's largest value; then one solver serves every interval [lo, m] inside its values, by assumptions."""
-    def __init__(self, values, r, fix=(), act=False):
-        self.vals = list(values); self.ix = {v: i for i, v in enumerate(self.vals)}; self.r = r
-        self.s = Cadical195(); self.sets = set(); self.act = act
-        for i in range(len(self.vals)):
-            self.s.add_clause([self.var(i, q) for q in range(r)])
-            for q in range(r):
-                for p in range(q): self.s.add_clause([-self.var(i, q), -self.var(i, p)])
-        self.fix = list(fix)
-        for v, q in fix: self.s.add_clause([self.var(self.ix[v], q)])
-    def var(self, i, q): return i * self.r + q + 1
-    def actv(self, v): return len(self.vals) * self.r + self.ix[v] + 1
-    def upto(self, m): return [self.actv(v) if v <= m else -self.actv(v) for v in self.vals]
-    def add(self, t):
-        t = frozenset(t)
-        if t in self.sets or not t <= self.ix.keys(): return 0
-        self.sets.add(t)
-        extra = [-self.actv(max(t))] if self.act else []
-        for q in range(self.r): self.s.add_clause([-self.var(self.ix[v], q) for v in t] + extra)
-        return 1
-    def run(self, viol, tmax=120, assume=()):
-        t0 = time.time()
-        while True:
-            if not self.s.solve(assumptions=list(assume)): return 'UNSAT', None
-            m = set(l for l in self.s.get_model() if l > 0)
-            col = {v: next(q for q in range(self.r) if self.var(i, q) in m) for i, v in enumerate(self.vals)}
-            new = sum(self.add(t) for t in viol(col))
-            if not new: return 'SAT', col
-            if time.time() - t0 > tmax: return 'TIME', None
+def search_data(a, b, k, r, c0, c1, cap=4000, mmax=8):
+    """for c0 <= c <= c1: {c: (m, colouring of Z/m)} where R is infinite by one (step 2), and {c: R} for the others (step 1),
+    R = 'cap' above cap and None when the search gave up"""
+    inf, data = {}, {}
+    if SEARCH != 'python':
+        for l in y_search('data', a, b, k, r, c0, c1, mmax, cap, CONFLICTS['data']) if c0 <= c1 else []:
+            w = l.split(); c = int(w[0])
+            if w[1] == 'inf':
+                inf[c] = (int(w[2]), [int(x) for x in w[3]])
+                if not check_residue(a, b, k, c, *inf[c]): sys.exit(f'rado_search: a wrong colouring mod {w[2]} at k = {k}, c = {c}')
+            else: data[c] = {'cap': 'cap', 'limit': None}.get(w[1]) if not w[1].isdigit() else int(w[1])
+    if SEARCH != 'y':
+        import rado_pysat
+        for c in range(c0, c1 + 1):
+            rc = rado_pysat.residue_colouring(a, b, k, c, r, mmax)
+            R = None if rc else rado_pysat.R_exact(a, b, k, c, r, cap)
+            if SEARCH == 'both':
+                differ(f'the modulus at k = {k}, c = {c}', inf[c][0] if c in inf else None, rc[0] if rc else None)
+                if not rc and None not in (R, data[c]): differ(f'R at k = {k}, c = {c}', data[c], R)
+            elif rc: inf[c] = rc
+            else: data[c] = R
+    return inf, data
+
+def search_interval(a, b, k, g, U, r):
+    """('UNSAT', sets, minimal): solutions of a(u1 + .. + uk) + g = b u0 that leave 0..U no colouring with 0 in colour 0, and
+    whether 0..U-1 has one (checked here); or ('SAT' or 'TIME', None, None)"""
+    if SEARCH != 'python':
+        L = y_search('interval', a, b, k, g, U, r, CONFLICTS['interval']); w = L[0].split()
+        res = {'sat': 'SAT', 'unsat': 'UNSAT', 'limit': 'TIME'}[w[0]]; sets = minimal = None
+        if res == 'UNSAT':
+            sets = {frozenset(map(int, l.split()[1:])) for l in L[2:]}
+            col = {i: int(x) for i, x in enumerate(L[1][4:])}
+            minimal = len(col) == U and not violations_all(col, a, b, k, g, 0, U - 1, r)
+    if SEARCH != 'y':
+        import rado_pysat
+        p, _, psets = rado_pysat.solve_interval(a, b, k, g, 0, U, r, 300); pmin = None
+        if p == 'UNSAT':
+            q = rado_pysat.solve_interval(a, b, k, g, 0, U - 1, r, 300)
+            pmin = q[0] == 'SAT' and not violations_all(q[1], a, b, k, g, 0, U - 1, r)
+        if SEARCH == 'both' and 'TIME' not in (res, p): differ(f'0..{U} at k = {k}, g = {g}', (res, minimal), (p, pmin))
+        if SEARCH == 'python': res, sets, minimal = p, psets if p == 'UNSAT' else None, pmin
+    return res, sets, minimal
+
+def real_colouring(a, b, k, r, V, qmax=6):
+    """cells [i/q,(i+1)/q), i < q*V; monochromatic real solution of a*sum + 1 = b*s0 iff some cell sum S and cell j share
+    the colour with a*S + q < b*(j+1) and b*j < a*(S+k) + q."""
+    V = Fraction(V)
+    if SEARCH == 'python': import rado_pysat; return rado_pysat.real_colouring(a, b, k, r, V, qmax)
+    ans = dict(ok=False, why='no cell colouring up to q=%d' % qmax)
+    for q in sorted({q for q in range(1, qmax + 1)} | {V.denominator * m for m in (1, 2, 3)}):
+        n = q * V
+        if n != int(n): continue
+        L = y_search('cells', a, b, k, r, q, int(n), CONFLICTS['cells'])
+        if L[0] == 'limit': ans = dict(ok=False, why='time'); break
+        if L[0] == 'sat':
+            cells = [int(x) for x in L[1][4:]]
+            if len(cells) == n and check_cells(dict(enumerate(cells)), a, b, k, r, q, int(n)): ans = dict(ok=True, q=q, cells=cells); break
+    if SEARCH == 'both':
+        import rado_pysat
+        p = rado_pysat.real_colouring(a, b, k, r, V, qmax)
+        if 'time' not in (ans.get('why'), p.get('why')): differ(f'the cells of [0, {V}) at k = {k}', ans.get('q'), p.get('q'))
+    return ans
 
 def classes(col, r): return [sorted(v for v, q in col.items() if q == p) for p in range(r)]
 
-def seed(L, a, b, k, c, lo, hi):
-    for m in sorted({1, 2} & set(range(1, k))):                      # seed: solutions with two distinct summands
-        for x in range(lo, hi + 1):
-            if a * (m * x + (k - m) * lo) + c > b * hi: break
-            for y in range(lo, hi + 1):
-                num = a * (m * x + (k - m) * y) + c
-                if num > b * hi: break
-                if num % b == 0 and num // b >= lo: L.add((x, y, num // b))
-    if a * k * lo + c <= b * hi:
-        for x in range(lo, hi + 1):
-            num = a * k * x + c
-            if num > b * hi: break
-            if num % b == 0 and num // b >= lo: L.add((x, num // b))
-
-def solve_interval(a, b, k, c, lo, hi, r, tmax=120, fix=None):
-    L = Lazy(range(lo, hi + 1), r, fix if fix is not None else [(lo, 0)])
-    seed(L, a, b, k, c, lo, hi)
-    res, col = L.run(lambda col: [t for C in classes(col, r) for t in violations(C, a, b, k, c, lo, hi)], tmax)
-    return res, col, L.sets
-
-# ---------- 1. data ----------
-def R_exact(a, b, k, c, r, cap, tmax=60):
-    """least N with UNSAT on [1,N], by doubling then bisection (search only). The solver of the first UNSAT interval
-    [1, hi] serves the whole bisection, each [1, m] by assumptions, so its clauses are written once."""
-    def viol(m):
-        return lambda col: [t for C in classes({v: q for v, q in col.items() if v <= m}, r) for t in violations(C, a, b, k, c, 1, m)]
-    lo, hi, n = 0, None, max(4, a * k + c)
-    while hi is None:
-        L = Lazy(range(1, n + 1), r, [(1, 0)], act=True); seed(L, a, b, k, c, 1, n)
-        res = L.run(viol(n), tmax, L.upto(n))[0]
-        if res == 'TIME': return None
-        if res == 'UNSAT': hi = n
-        else:
-            lo = n
-            if n >= cap: return 'cap'
-            n = min(cap, 2 * n)
-    while hi - lo > 1:
-        m = (lo + hi) // 2; res = L.run(viol(m), tmax, L.upto(m))[0]
-        if res == 'TIME': return None
-        if res == 'UNSAT': hi = m
-        else: lo = m
-    return hi
-
 # ---------- 2. infinite: residue colourings ----------
-def residue_colouring(a, b, k, c, r, mmax=8):
-    for m in range(2, mmax + 1):
-        sols = set()
-        for y in range(m):
-            for xs in itertools.combinations_with_replacement(range(m), k):
-                if (a * sum(xs) + c - b * y) % m == 0: sols.add(frozenset(xs) | {y})
-            if len(sols) > 200000: break
-        L = Lazy(range(m), r, [(0, 0)])
-        for t in sols: L.add(t)
-        if L.s.solve():
-            md = set(l for l in L.s.get_model() if l > 0)
-            col = [next(q for q in range(r) if L.var(i, q) in md) for i in range(m)]
-            if check_residue(a, b, k, c, m, col): return m, col
-    return None
-
 def check_residue(a, b, k, c, m, col):
     """independent brute force: no monochromatic solution mod m."""
     for q in set(col):
@@ -166,7 +118,8 @@ def check_residue(a, b, k, c, m, col):
 
 # ---------- 4. upper bound: certified refutation ----------
 def check_sets(sets, a, b, k, g, lo, hi):
-    """independent: each set T is the value set of a solution a*(x1..xk) + g = b*y in [lo,hi] (brute force over multisets)."""
+    """independent: each set T is the value set of a solution a*(x1..xk) + g = b*y in [lo,hi] (every
+    multiset of k values that uses all of T but y, by its sum). lo >= 0."""
     for T in sets:
         T = sorted(T)
         if not all(lo <= v <= hi for v in T): return False
@@ -175,9 +128,13 @@ def check_sets(sets, a, b, k, g, lo, hi):
             rest = [v for v in T if v != y]
             need = len(rest)
             if need > k: continue
-            for extra in itertools.combinations_with_replacement(T, k - need):
-                if a * (sum(rest) + sum(extra)) + g == b * y: ok = True; break
-            if ok: break
+            sums = 1 << sum(rest)                           # bit s: s is the rest once each plus some more values of T
+            for _ in range(k - need):
+                more = 0
+                for x in T: more |= sums << x
+                sums = more
+            t = b * y - g
+            if t >= 0 and t % a == 0 and sums >> (t // a) & 1: ok = True; break
         if not ok: return False
     return True
 
@@ -195,48 +152,28 @@ def certify(sets, lo, hi, r, fix, tag, out):
     v2 = subprocess.run([sys.executable, '-I', f'{HERE}/rup.py', cnf, prf], capture_output=True, text=True).stdout.startswith('VERIFIED')
     return dict(ok=v1 and v2, lrat_check=v1, rup=v2, lrat_bytes=os.path.getsize(prf), seconds=round(time.time() - t0, 2), cnf=cnf)
 
-def upper(a, b, k, g, U, r, out, tmax=300):
-    res, col, sets = solve_interval(a, b, k, g, 0, U, r, tmax)
+def upper(a, b, k, g, U, r, out):
+    res, sets, minimal = search_interval(a, b, k, g, U, r)
     if res != 'UNSAT': return dict(ok=False, why=res)
     sets = sorted(sets, key=sorted)
     if not check_sets(sets, a, b, k, g, 0, U): return dict(ok=False, why='a clause is not a solution')
     d = certify(sets, 0, U, r, [(0, 0)], f'Q_a{a}b{b}k{k}g{g}U{U}r{r}', out); d['solution_sets'] = len(sets)
-    res2 = solve_interval(a, b, k, g, 0, U - 1, r, tmax)
-    d['minimal'] = res2[0] == 'SAT' and not violations_all(res2[1], a, b, k, g, 0, U - 1, r)
+    d['minimal'] = minimal
     return d
 
 def violations_all(col, a, b, k, g, lo, hi, r):
-    """independent direct check of an integer colouring: brute set sums."""
+    """independent direct check of an integer colouring: every k-fold sum of a class, as one bit each (lo >= 0)."""
+    mask = (1 << (max(b * hi, b * hi - g) // a + 2)) - 1    # no solution needs a larger sum
     for C in classes(col, r):
-        S = set(C); sums = {0}
-        for _ in range(k): sums = {s + x for s in sums for x in C if s + x <= (b * hi) // a + 1}
-        if any((b * y - g) % a == 0 and (b * y - g) // a in sums for y in C): return True
+        sums = 1
+        for _ in range(k):
+            more = 0
+            for x in C: more |= sums << x
+            sums = more & mask
+        if any(b * y >= g and (b * y - g) % a == 0 and sums >> ((b * y - g) // a) & 1 for y in C): return True
     return False
 
 # ---------- 5. lower bound: colouring of the reals by cells ----------
-def real_colouring(a, b, k, r, V, qmax=6, tmax=120):
-    """cells [i/q,(i+1)/q), i < q*V; monochromatic real solution of a*sum + 1 = b*s0 iff some cell sum S and cell j share
-    the colour with a*S + q < b*(j+1) and b*j < a*(S+k) + q."""
-    V = Fraction(V)
-    for q in sorted({q for q in range(1, qmax + 1)} | {V.denominator * m for m in (1, 2, 3)}):
-        n = q * V
-        if n != int(n): continue
-        n = int(n)
-        def viol(col):
-            out = []
-            for C in classes(col, r):
-                full = (1 << (k * (n - 1) + 1)) - 1; reach = k_fold(C, k, full)
-                for j in C:
-                    lo = max(0, (b * j - q) // a - k)            # S range with a*S+q < b(j+1) and a*(S+k)+q > b*j
-                    for S in range(lo, min(k * (n - 1), (b * (j + 1) - q) // a + 1) + 1):
-                        if a * S + q < b * (j + 1) and b * j < a * (S + k) + q and reach[k] >> S & 1:
-                            out.append(frozenset(decompose(reach, C, k, S, False) + [j])); break
-            return out
-        L = Lazy(range(n), r, [(0, 0)]); res, col = L.run(viol, tmax)
-        if res == 'SAT' and check_cells(col, a, b, k, r, q, n): return dict(ok=True, q=q, cells=[col[i] for i in range(n)])
-        if res == 'TIME': return dict(ok=False, why='time')
-    return dict(ok=False, why='no cell colouring up to q=%d' % qmax)
-
 def check_cells(col, a, b, k, r, q, n):
     """independent exact check: all k-fold cell sums by plain set arithmetic."""
     for p in range(r):
@@ -294,11 +231,8 @@ def run_k(a, b, r, k, cmax, out, log):
     rec = dict(k=k); prove = prove_k(a, b, r, k, out, log)
     t_of = lambda c: a * k - b + c
     cs = [c for c in range(max(0, b - a * k + 1), cmax + 1)]
-    data, inf = {}, {}
-    for c in cs:
-        rc = residue_colouring(a, b, k, c, r)
-        if rc: inf[c] = dict(m=rc[0], colouring=rc[1]); continue
-        data[c] = R_exact(a, b, k, c, r, cap=4000)
+    found, data = search_data(a, b, k, r, cs[0], cmax) if cs else ({}, {})
+    inf = {c: dict(m=m, colouring=col) for c, (m, col) in found.items()}
     rec['infinite'] = inf; rec['data'] = data
     fin = {c: v for c, v in data.items() if isinstance(v, int)}
     if not fin: rec['status'] = 'no finite data'; return rec
@@ -315,7 +249,7 @@ def run_k(a, b, r, k, cmax, out, log):
             g, Us = g2, U2; rec['exceptions'] = {c: fin[c] for c in fin if c < c0}; break
     if len(set(Us.values())) != 1 or list(Us.values())[0].denominator != 1:
         rec['status'] = 'no single U fits'; rec['U_by_c'] = {c: str(u) for c, u in Us.items()}
-        more = {c: R_exact(a, b, k, c, r, cap=4000) for c in range(cmax + 1, 4 * cmax + 1) if not residue_colouring(a, b, k, c, r)}
+        more = search_data(a, b, k, r, cmax + 1, 4 * cmax)[1]
         fin.update({c: v for c, v in more.items() if isinstance(v, int)}); rec['data'].update(more)
         rec['quasi'] = quasi_linear(fin)
         log(f'  k={k}: no single U; data {dict(sorted(fin.items()))}; eventually quasi-linear: {rec["quasi"]}')

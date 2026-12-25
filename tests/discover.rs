@@ -14,26 +14,26 @@ use std::sync::OnceLock;
 #[path = "common/pinned.rs"]
 mod pinned;
 
-/// cdcl, lrat_check, cube and stitch (for solver/cnc.py), built by the compiler under test.
+/// The programs in Y, built by the compiler under test: cdcl, lrat_check, cube and stitch (for solver/cnc.py), and the
+/// engine's own rado_search and shrink, which import solver/incsat.ysu.
 fn bin() -> &'static Path {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
         let dir = pinned::pinned_scratch("discover_bin", pinned::SM_PINNED);
+        pinned::copy_fixture(&dir, "solver/incsat.ysu");
+        let srcs: Vec<PathBuf> = ["solver/cdcl", "solver/lrat_check", "solver/cube", "solver/stitch", "tools/discover/rado_search", "tools/discover/shrink"]
+            .iter()
+            .map(|n| pinned::copy_fixture(&dir, &format!("{n}.ysu")))
+            .collect();
         std::thread::scope(|s| {
-            for name in ["cdcl", "lrat_check", "cube", "stitch"] {
-                let src = pinned::copy_fixture(&dir, &format!("solver/{name}.ysu"));
+            for src in &srcs {
                 let dir = &dir;
                 s.spawn(move || {
-                    let out = Command::new(env!("CARGO_BIN_EXE_Y"))
-                        .arg(&src)
-                        .arg("-o")
-                        .arg(dir.join(name))
-                        .current_dir(dir)
-                        .output()
-                        .expect("run Y");
+                    let exe = src.with_extension("");
+                    let out = Command::new(env!("CARGO_BIN_EXE_Y")).arg(src).arg("-o").arg(&exe).current_dir(dir).output().expect("run Y");
                     assert!(
-                        dir.join(name).exists(),
-                        "{name} did not build:\n{}{}",
+                        exe.exists(),
+                        "{src:?} did not build:\n{}{}",
                         String::from_utf8_lossy(&out.stdout),
                         String::from_utf8_lossy(&out.stderr)
                     );
@@ -44,11 +44,11 @@ fn bin() -> &'static Path {
     })
 }
 
-/// python3 with python-sat, which the search needs; without it the tests say so and stop.
+/// python3; without it the tests say so and stop.
 fn ready() -> bool {
-    let ok = Command::new("python3").args(["-c", "import pysat"]).output().is_ok_and(|r| r.status.success());
+    let ok = Command::new("python3").arg("--version").output().is_ok_and(|r| r.status.success());
     if !ok {
-        eprintln!("skipped: needs python3 with python-sat (pip install python-sat)");
+        eprintln!("skipped: needs python3");
     }
     ok
 }
@@ -252,7 +252,7 @@ fn copy_dir(from: &Path, to: &Path) {
 /// (`solver/check/discover_2026-12-25/a1b1r3/certificates/`), and the nine of the b = 2 run (`a1b2r3/`): each accepted by
 /// both certificate checkers, its CNF refuted by cdcl with a proof that
 /// lrat_check verifies; together they cover k = 3..; and one broken certificate
-/// is refused. No search is run, so this needs no python-sat.
+/// is refused. No search is run.
 #[test]
 fn the_recorded_certificates_check() {
     if Command::new("python3").arg("--version").output().is_err() {
@@ -372,5 +372,313 @@ fn certifies_a_class_of_a_second_family() {
     assert_eq!(r.0, Some(0), "{}", r.1);
     assert!(r.1.contains("per-k proved: [4, 5]") && r.1.contains("all checks pass"), "{}", r.1);
     assert!(holds(&p3.join("perk_results.json"), "[(x['g'], x['U']) for x in S] == [(9, 7), (18, 16)]"), "{}", r.1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// ---------- the search in Y (tools/discover/rado_search.ysu, shrink.ysu), against trying every colouring ----------
+
+/// What decides whether numbers of one colour hold a solution: a(x1 + ... + xk) + c = b y in whole numbers, or, for cells
+/// of width 1/q, some reals in the cells with a(s1 + ... + sk) + 1 = b s0.
+#[derive(Clone, Copy, Debug)]
+enum Law {
+    Whole { a: i64, b: i64, k: usize, c: i64 },
+    Cells { a: i64, b: i64, k: usize, q: i64 },
+}
+
+impl Law {
+    fn free(&self, class: &[i64]) -> bool {
+        let k = match *self {
+            Law::Whole { k, .. } | Law::Cells { k, .. } => k,
+        };
+        let mut sums = std::collections::BTreeSet::from([0i64]);
+        for _ in 0..k {
+            sums = sums.iter().flat_map(|s| class.iter().map(move |x| s + x)).collect();
+        }
+        !class.iter().any(|&y| {
+            sums.iter().any(|&s| match *self {
+                Law::Whole { a, b, c, .. } => a * s + c == b * y,
+                Law::Cells { a, b, k, q } => a * s + q < b * (y + 1) && b * y < a * (s + k as i64) + q,
+            })
+        })
+    }
+
+    /// How many of lo, lo + 1, ..., hi can be coloured in order with every class free (depth first; a new colour is
+    /// always the next one, which loses nothing).
+    fn longest(&self, lo: i64, hi: i64, r: usize) -> usize {
+        fn go(law: &Law, v: i64, hi: i64, r: usize, cls: &mut Vec<Vec<i64>>, best: &mut usize, n: usize) -> bool {
+            *best = (*best).max(n);
+            if v > hi {
+                return true;
+            }
+            for c in 0..r {
+                let fresh = cls[c].is_empty();
+                cls[c].push(v);
+                if law.free(&cls[c]) && go(law, v + 1, hi, r, cls, best, n + 1) {
+                    return true;
+                }
+                cls[c].pop();
+                if fresh {
+                    break;
+                }
+            }
+            false
+        }
+        let mut best = 0;
+        go(self, lo, hi, r, &mut vec![Vec::new(); r], &mut best, 0);
+        best
+    }
+
+    fn free_colouring(&self, lo: i64, digits: &str, r: usize) -> bool {
+        (0..r).all(|q| {
+            let class: Vec<i64> = digits.bytes().enumerate().filter(|(_, d)| (*d - b'0') as usize == q).map(|(i, _)| lo + i as i64).collect();
+            self.free(&class)
+        })
+    }
+}
+
+/// Run a program of bin() with a last argument naming its output; the exit code and that output.
+fn search(name: &str, args: &[String]) -> (Option<i32>, String) {
+    let dir = pinned::scratch("discover_search");
+    let o = dir.join("out");
+    let r = Command::new(bin().join(name)).args(args).arg(&o).output().unwrap();
+    let said = std::fs::read_to_string(&o).unwrap_or_default();
+    let _ = std::fs::remove_dir_all(&dir);
+    (r.status.code(), said)
+}
+
+fn nums(xs: &[i64]) -> Vec<String> {
+    xs.iter().map(|x| x.to_string()).collect()
+}
+
+/// Whether some r-colouring of the numbers in `sets` leaves none of them in one colour, with the colours in `fixed`.
+fn colourable(sets: &[Vec<i64>], r: usize, fixed: &[(i64, usize)]) -> bool {
+    fn go(sets: &[Vec<i64>], vs: &[i64], r: usize, col: &mut std::collections::BTreeMap<i64, usize>, fixed: &[(i64, usize)]) -> bool {
+        let Some((&v, rest)) = vs.split_first() else { return true };
+        for q in 0..r {
+            if fixed.iter().any(|&(x, p)| x == v && p != q) {
+                continue;
+            }
+            col.insert(v, q);
+            let ok = sets.iter().filter(|t| t.contains(&v)).all(|t| !t.iter().all(|x| col.get(x) == Some(&q)));
+            if ok && go(sets, rest, r, col, fixed) {
+                return true;
+            }
+            col.remove(&v);
+        }
+        false
+    }
+    let mut vs: Vec<i64> = sets.iter().flatten().copied().collect();
+    vs.sort();
+    vs.dedup();
+    go(sets, &vs, r, &mut Default::default(), fixed)
+}
+
+/// rado_search's three commands against trying every colouring: the least N for 2 colours on 150 equations and for 3
+/// colours on a few, every `inf` colouring checked mod m, every colouring it prints checked, every solution set it
+/// uses a solution, and those sets alone leaving no colouring.
+#[test]
+fn the_search_in_y_agrees_with_trying_every_colouring() {
+    let (mut finite, mut infinite, mut capped) = (0, 0, 0);
+    let cap = 34;
+    let mut families = vec![(1, 1, 2, 3, 0, 0, 14), (1, 2, 3, 3, 0, 2, 30)];
+    for a in 1..=2 {
+        for b in 1..=3 {
+            for k in 2..=4 {
+                families.push((a, b, k, 2, 0, 8, cap));
+            }
+        }
+    }
+    families.push((1, 4, 2, 2, -1, 3, cap));
+    families.push((3, 4, 2, 2, 0, 8, cap));
+    families.push((3, 5, 3, 2, 0, 8, cap));
+    for (a, b, k, r, c0, c1, cap) in families {
+        let (code, said) = search("rado_search", &[vec!["data".into()], nums(&[a, b, k, r, c0, c1, 6, cap, 0])].concat());
+        assert_eq!(code, Some(0));
+        let lines: Vec<&str> = said.lines().collect();
+        assert_eq!(lines.len() as i64, c1 - c0 + 1, "{said}");
+        for (i, l) in lines.iter().enumerate() {
+            let c = c0 + i as i64;
+            let w: Vec<&str> = l.split(' ').collect();
+            assert_eq!(w[0], c.to_string());
+            let what = format!("a = {a}, b = {b}, k = {k}, r = {r}, c = {c}: {l}");
+            if w[1] == "inf" {
+                // no solution mod m in one colour: then none in whole numbers
+                infinite += 1;
+                let m: i64 = w[2].parse().unwrap();
+                assert_eq!(w[3].len() as i64, m, "{what}");
+                for q in 0..r {
+                    let cls: Vec<i64> = (0..m).filter(|&x| w[3].as_bytes()[x as usize] as i64 - 48 == q).collect();
+                    let mut sums = std::collections::BTreeSet::from([0i64]);
+                    for _ in 0..k {
+                        sums = sums.iter().flat_map(|s| cls.iter().map(move |x| (s + x) % m)).collect();
+                    }
+                    assert!(!sums.iter().any(|s| cls.iter().any(|y| (a * s + c - b * y).rem_euclid(m) == 0)), "{what}");
+                }
+                continue;
+            }
+            let n = Law::Whole { a, b, k: k as usize, c }.longest(1, cap, r as usize) as i64;
+            if n == cap {
+                capped += 1;
+                assert_eq!(w[1], "cap", "{what}");
+            } else {
+                finite += 1;
+                assert_eq!(w[1], (n + 1).to_string(), "{what}");
+            }
+        }
+    }
+    assert!(finite > 60 && infinite > 30 && capped > 0, "{finite} {infinite} {capped}");
+
+    // interval: Q(g, U) at the least U that has no colouring, one below it, and above it
+    for (a, b, k, g, r) in [(1, 1, 2, 1, 3), (1, 2, 4, 4, 2), (1, 3, 3, 6, 2), (2, 1, 2, 1, 2), (1, 1, 5, 2, 2), (2, 3, 3, 3, 2)] {
+        let law = Law::Whole { a, b, k: k as usize, c: g };
+        let n = law.longest(0, 60, r as usize) as i64; // 0..n-1 has a colouring, 0..n none
+        for u in [n - 1, n, n + 3] {
+            let (code, said) = search("rado_search", &[vec!["interval".into()], nums(&[a, b, k, g, u, r, 0])].concat());
+            assert_eq!(code, Some(0));
+            let ls: Vec<&str> = said.lines().collect();
+            let col = ls[1].strip_prefix("col ").unwrap();
+            assert!(law.free_colouring(0, col, r as usize) && col.len() as i64 == n, "{a} {b} {k} {g} {u}: {said}");
+            if u < n {
+                assert_eq!((ls[0], ls.len()), ("sat", 2), "{said}");
+                continue;
+            }
+            assert_eq!(ls[0], format!("unsat {}", n + 1), "{said}");
+            let sets: Vec<Vec<i64>> = ls[2..].iter().map(|l| l.strip_prefix("set ").unwrap().split(' ').map(|x| x.parse().unwrap()).collect()).collect();
+            for t in &sets {
+                assert!(t.iter().all(|&x| 0 <= x && x <= n) && !law.free(t), "{t:?} holds no solution");
+            }
+            assert!(!colourable(&sets, r as usize, &[(0, 0)]), "the sets leave a colouring: {said}");
+        }
+    }
+
+    // cells: a colouring of [0, n/q) exactly when there is one
+    for (a, b, k, r, q) in [(1, 1, 2, 3, 1), (1, 2, 4, 2, 2), (1, 3, 3, 2, 3), (2, 3, 2, 2, 3), (1, 1, 3, 2, 2)] {
+        let law = Law::Cells { a, b, k: k as usize, q };
+        let n = law.longest(0, 60, r as usize) as i64;
+        assert!(n < 60);
+        let (_, said) = search("rado_search", &[vec!["cells".into()], nums(&[a, b, k, r, q, n, 0])].concat());
+        let ls: Vec<&str> = said.lines().collect();
+        assert_eq!(ls[0], "sat", "{a} {b} {k} {r} {q}: {said}");
+        let col = ls[1].strip_prefix("col ").unwrap();
+        assert!(col.len() as i64 == n && law.free_colouring(0, col, r as usize), "{said}");
+        let (_, said) = search("rado_search", &[vec!["cells".into()], nums(&[a, b, k, r, q, n + 2, 0])].concat());
+        assert_eq!(said.lines().next(), Some(format!("unsat {}", n + 1).as_str()), "{said}");
+    }
+
+    // a limit is said; wrong usage is refused
+    let (_, said) = search("rado_search", &[vec!["data".into()], nums(&[1, 1, 2, 4, 0, 0, 6, 60, 50])].concat());
+    assert_eq!(said, "0 limit\n");
+    for bad in ["data 1 1 2 3 0 0 6 60", "data 0 1 2 3 0 0 6 60 0", "data 1 1 2 11 0 0 6 60 0", "data 1 1 2 x 0 0 6 60 0", "cells 1 1 2 3 1 0 0", "other 1 1 2 3 0 0 6 60 0"] {
+        let (code, _) = search("rado_search", &bad.split(' ').map(String::from).collect::<Vec<_>>());
+        assert_eq!(code, Some(2), "{bad}");
+    }
+}
+
+/// shrink.ysu on the 49 or so solution sets of Q(1, 13) with three colours: what it keeps still leaves no colouring, and
+/// leaving out any one set does; an input with a colouring and malformed ones are refused.
+#[test]
+fn shrink_keeps_a_minimal_set_of_solutions() {
+    let (_, said) = search("rado_search", &[vec!["interval".into()], nums(&[1, 1, 2, 1, 13, 3, 0])].concat());
+    let mut sets: Vec<Vec<i64>> = said.lines().skip(2).map(|l| l[4..].split(' ').map(|x| x.parse().unwrap()).collect()).collect();
+    sets.iter_mut().for_each(|t| t.sort());
+    sets.sort();
+    sets.dedup();
+    let dir = pinned::scratch("discover_shrink");
+    let write = |sets: &[Vec<i64>]| {
+        let mut t = format!("14 3 {} 0 1\n", sets.len());
+        for s in sets {
+            t.push_str(&format!("{} {}\n", s.len(), nums(s).join(" ")));
+        }
+        let f = dir.join("in");
+        std::fs::write(&f, t).unwrap();
+        f.to_str().unwrap().to_string()
+    };
+    let fixed = [(0, 0), (1, 1)];
+    let (code, said) = search("shrink", &[write(&sets)]);
+    assert_eq!(code, Some(0));
+    let kept: Vec<Vec<i64>> = said.lines().map(|l| sets[l.parse::<usize>().unwrap()].clone()).collect();
+    assert!(kept.len() < sets.len() && !colourable(&kept, 3, &fixed), "{kept:?}");
+    for i in 0..kept.len() {
+        let mut fewer = kept.clone();
+        let t = fewer.remove(i);
+        // {0, 1} says only what the two fixed colours already say, so it is never needed
+        assert_ne!(t, [0, 1]);
+        assert!(colourable(&fewer, 3, &fixed), "{t:?} is not needed");
+    }
+    // one set fewer leaves a colouring
+    let mut fewer = kept.clone();
+    fewer.pop();
+    assert_eq!(search("shrink", &[write(&fewer)]).0, Some(1));
+    for bad in ["", "2 3 1 0 1\n3 0 1\n", "2 3 1 0 1\n2 0 5\n", "2 3 2 0 1\n2 0 1\n", "2 3 1 0 1\n2 0 -1\n", "2 3 1 0 9\n2 0 1\n"] {
+        let f = dir.join("bad");
+        std::fs::write(&f, bad).unwrap();
+        assert_eq!(search("shrink", &[f.to_str().unwrap().to_string()]).0, Some(1), "{bad:?}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The engine's own checks of what the search found (a clause is a solution, a
+/// colouring has none in one colour), against trying every multiset.
+#[test]
+fn the_checks_of_the_search_agree_with_trying_every_multiset() {
+    if !ready() {
+        return;
+    }
+    let script = pinned::repo().join("solver/check/engine_search_2026-12-25/checks.py");
+    let r = Command::new("python3").arg(script).output().unwrap();
+    let said = String::from_utf8_lossy(&r.stdout).into_owned() + &String::from_utf8_lossy(&r.stderr);
+    assert!(r.status.success() && said.matches("all as by trying every multiset").count() == 2, "{said}");
+}
+
+/// The search is not trusted: with a rado_search that gives consistent wrong numbers (U one too high, so every value of
+/// one k fits a wrong law), the engine proves nothing for that k; and `--search both`, where python-sat is installed,
+/// agrees on the true search and stops at the lying one.
+#[test]
+fn a_lying_search_proves_nothing() {
+    if !ready() {
+        return;
+    }
+    let dir = pinned::scratch("discover_liar");
+    let liar = dir.join("bin");
+    std::fs::create_dir_all(&liar).unwrap();
+    for p in ["cdcl", "lrat_check", "shrink"] {
+        std::os::unix::fs::symlink(bin().join(p), liar.join(p)).unwrap();
+    }
+    // R = 1 + t U / g with t = k - 1 + c and, for k = 2, U/g = 13: the liar says 14
+    let text = format!(
+        "#!/bin/sh\nfor o; do :; done\n{} \"$@\" || exit $?\nif [ \"$1 $4\" = \"data 2\" ]; then awk '{{ if ($2 ~ /^[0-9]+$/) $2 += 1 + $1; print }}' \"$o\" > \"$o.t\" && mv \"$o.t\" \"$o\"; fi\n",
+        bin().join("rado_search").display()
+    );
+    let f = liar.join("rado_search");
+    std::fs::write(&f, text).unwrap();
+    std::fs::set_permissions(&f, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let go = |bin: &Path, out: &str, more: &[&str]| {
+        let r = Command::new("python3")
+            .arg(pinned::repo().join("tools/discover/discover.py"))
+            .args(["1", "1", "3", "--k", "2", "3", "--cmax", "4", "--no-allk", "--out"])
+            .arg(dir.join(out))
+            .arg("--bin")
+            .arg(bin)
+            .args(more)
+            .output()
+            .unwrap();
+        (r.status.code(), String::from_utf8_lossy(&r.stdout).into_owned() + &String::from_utf8_lossy(&r.stderr))
+    };
+    let r = go(&liar, "lied", &[]);
+    assert!(r.0 == Some(0) && r.1.contains("guess g=1 U=14") && r.1.contains("per-k proved: [3]; not proved: [2]"), "{}", r.1);
+    let r = go(bin(), "true", &[]);
+    assert!(r.0 == Some(0) && r.1.contains("guess g=1 U=13") && r.1.contains("per-k proved: [2, 3]"), "{}", r.1);
+
+    let pysat = Command::new("python3").args(["-c", "import pysat"]).output().is_ok_and(|r| r.status.success());
+    if !pysat {
+        eprintln!("skipped: --search python and both need python-sat (pip install python-sat)");
+        return;
+    }
+    for how in ["python", "both"] {
+        let r = go(bin(), how, &["--search", how]);
+        assert!(r.0 == Some(0) && r.1.contains("per-k proved: [2, 3]"), "{how}: {}", r.1);
+    }
+    let r = go(&liar, "caught", &["--search", "both"]);
+    assert!(r.0 == Some(1) && r.1.contains("the two searches differ on R at k = 2, c = 0: rado_search says 15, rado_pysat.py says 14"), "{}", r.1);
     let _ = std::fs::remove_dir_all(&dir);
 }

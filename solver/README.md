@@ -396,6 +396,43 @@ and 181.4 s, against 13.4, 35.0, 119.9 and 378.3 s for a plain driver
 (`before.py` there) with the solver before these changes, and 9.0, 24.0,
 80.9 and 244.8 s for that driver with CaDiCaL 1.7.3, on the same cubes.
 
+## Clauses added as it goes: `incsat`
+
+```sh
+target/release/Y solver/incsat.ysu -o bin/incsat
+bin/incsat SCRIPT.icnf OUT [LIMIT]
+```
+
+`cdcl` reads one formula, simplifies it and answers once. A search that
+learns what to forbid from each answer needs a solver that takes clauses
+between calls and keeps what it has learnt. `incsat.ysu` is that solver:
+an iCNF script (`p inccnf V`, clauses, and lines `a l1 ... 0`, solve with
+these literals assumed) gets one answer per `a` line, a model or the
+assumed literals that are refuted. Other Y programs import the file and
+call `inc_var`, `inc_add` and `inc_solve`: `tools/discover/rado_search.ysu`
+and `tools/discover/shrink.ysu`.
+
+- It imports `cdcl.ysu` and uses its propagation, watches, decision heap
+  and Luby sequence; `cdcl.ysu` itself is unchanged. The search is
+  `cdcl`'s setting 2 without the simplifications, since a clause added
+  later may hold any variable.
+- A clause added after a model undoes only the decisions that make it
+  false, so the next call goes on from there.
+- When deleted clauses hold more than half of the clause store, the rest
+  are moved together.
+- **It writes no proof.** Use it where something else checks the result,
+  as the discovery engine does, and `cdcl` where an answer must stand.
+- A Y function cannot take a struct of vectors, so the solver's state is
+  passed as the vectors themselves, about twenty of them.
+
+Tests (`tests/incsat.rs`): 300 small scripts against trying every
+assignment; larger ones where `cdcl` refutes, with a proof `lrat_check`
+accepts, every set of clauses and failed assumptions called unsatisfiable;
+satisfiable formulas with thousands of conflicts; planted solutions that
+must all survive what was learnt; limits and malformed scripts.
+`check/incsat_fuzz.py INCSAT SECONDS SEED [JOBS]` runs random scripts of
+ten kinds against python-sat's CaDiCaL.
+
 ## On 4 cores: `portfolio.sh`
 
 ```sh

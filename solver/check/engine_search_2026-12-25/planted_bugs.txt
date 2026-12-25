@@ -1,0 +1,19 @@
+caught | a false clause added without undoing
+caught | minimization drops a literal that is not implied
+caught | a failed assumption left out
+caught | a reason deleted
+caught | the clause store compacted one place off
+caught | undone variables not put back
+caught | an empty clause ignored
+caught | decisions kept under new assumptions
+caught | a clause true above level 0 dropped
+caught | a cell sum range one short
+caught | sums of numbers gone from a class kept
+caught | a class not looked at when an old number joins it
+caught | a seed that is no solution
+caught | colour 1 fixed for a number that may share 0's
+caught | a residue class with a solution taken
+caught | stops one number early
+caught | row i built from row i - 1 without v
+caught | a needed set not kept
+caught | sets not tried one by one

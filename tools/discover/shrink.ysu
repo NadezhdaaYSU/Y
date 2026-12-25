@@ -1,0 +1,379 @@
+// Shrinks a set of solutions that leaves no colouring, in Y, for mkcert.py.
+//
+//     shrink IN OUT [CALLS]
+//
+// IN holds whitespace-separated numbers: n r m z g, then for each of m sets its
+// size and its members (0..n-1). They say that no r-colouring of the members
+// with z in colour 0 and g in colour 1 leaves every set two colours. OUT gets
+// the numbers (0..m-1) of some of the sets, one to a line, that still say so:
+// first few members, then few sets among them, none of which can be left out
+// (unless CALLS solver calls, default 100000, end the work first). Exit 0; 1 when
+// IN is malformed or has such a colouring; 2 for wrong usage. Not trusted: the
+// certificate made from OUT is checked.
+//
+// How: one incremental solver (solver/incsat.ysu) holds every clause behind a
+// variable that switches it on, "member i has a colour" and "set j is not all
+// one colour". A call assumes the switches still wanted, and its failed
+// assumptions are those a refutation needed; dropping one switch at a time and
+// keeping it only when a colouring appears ends at a minimal set.
+import incsat;
+
+// The next number of a xorshift sequence, below n.
+fn draw(rnd: &mut Vec<I64>, @bounds(1, 1073741824) n: I64) -> I64 {
+    let mut x: I64 = rnd[0];
+    x = x ^ (x << 13);
+    x = x ^ ((x >> 7) & 144115188075855871);
+    x = x ^ (x << 17);
+    rnd[0] = x;
+    return ((x >> 20) & 1073741823) % n;
+}
+
+fn shuffle(v: &mut Vec<I64>, rnd: &mut Vec<I64>) {
+    let mut i: I64 = v.len() - 1;
+    @invariant(true)
+    while i > 0 {
+        let j: I64 = draw(rnd, i + 1);
+        let t: I64 = v[i];
+        v[i] = v[j];
+        v[j] = t;
+        i = i - 1;
+    }
+}
+
+// The numbers of b that are decimal digits' runs; 0 when b has anything else.
+fn numbers(b: &Vec<U8>, nums: &mut Vec<I64>) -> I64 {
+    let mut p: I64 = 0;
+    let mut open: I64 = 0;
+    let mut v: I64 = 0;
+    @invariant(p >= 0)
+    while p < b.len() {
+        let c: I64 = b[p] as I64;
+        if c >= 48 && c <= 57 {
+            v = v * 10 + (c - 48);
+            open = 1;
+            if v > 1000000000 {
+                return 0;
+            }
+        } else {
+            if c != 32 && c != 10 {
+                return 0;
+            }
+            if open == 1 {
+                nums.push(v);
+            }
+            open = 0;
+            v = 0;
+        }
+        p = p + 1;
+    }
+    if open == 1 {
+        nums.push(v);
+    }
+    return 1;
+}
+
+fn main() -> I32 {
+    if args_len() != 2 && args_len() != 3 {
+        println("usage: shrink IN OUT [CALLS]");
+        return 2;
+    }
+    let iname: Vec<U8> = arg(0);
+    let oname: Vec<U8> = arg(1);
+    let mut nums: Vec<I64> = Vec::new();
+    let mut calls: I64 = 100000;
+    if args_len() == 3 {
+        let a: Vec<U8> = arg(2);
+        if numbers(&a, &mut nums) == 0 || nums.len() != 1 {
+            println("usage: shrink IN OUT [CALLS]: CALLS is a number");
+            return 2;
+        }
+        calls = nums[0];
+        nums.clear();
+    }
+    let b: Vec<U8> = read_file(&iname);
+    let mut out: Vec<U8> = Vec::new();
+    write_file(&oname, &out);
+    let mut bad: I64 = 0;
+    if numbers(&b, &mut nums) == 0 || nums.len() < 5 {
+        println("c a malformed input");
+        return 1;
+    }
+    if nums[0] < 1 || nums[0] > 10000000 || nums[1] < 2 || nums[1] > 10 || nums[2] > 10000000 || nums[3] >= nums[0] || nums[4] >= nums[0] {
+        println("c a malformed input");
+        return 1;
+    }
+    @bounds(1, 10000000)
+    let n: I64 = nums[0];
+    @bounds(2, 10)
+    let r: I64 = nums[1];
+    @bounds(0, 10000000)
+    let m: I64 = nums[2];
+    // where each set starts in nums (its size)
+    let mut at: Vec<I64> = Vec::new();
+    let mut p: I64 = 5;
+    @invariant(true)
+    while p < nums.len() && bad == 0 {
+        let len: I64 = nums[p];
+        at.push(p);
+        if len < 1 || p + len >= nums.len() {
+            bad = 1;
+        } else {
+            let mut q: I64 = 1;
+            @invariant(true)
+            while q <= len {
+                if nums[p + q] >= n {
+                    bad = 1;
+                }
+                q = q + 1;
+            }
+        }
+        p = p + len + 1;
+    }
+    if bad == 1 || at.len() != m {
+        println("c a malformed input");
+        return 1;
+    }
+
+    // member i has colour q: i r + q + 1; member i is wanted: n r + i + 1;
+    // set j is wanted: n r + n + j + 1
+    let sw: I64 = n * r;
+    @bounds(0, 1073741823)
+    let nvb: I64 = sw + n + m;
+    @elems(0, 2 * nvb + 1)
+    let mut lits: Vec<I32> = Vec::new();
+    let mut cs: Vec<I64> = Vec::new();
+    let mut clen: Vec<I32> = Vec::new();
+    let mut dead: Vec<I32> = Vec::new();
+    let mut lbd: Vec<I32> = Vec::new();
+    let mut lrn: Vec<I64> = Vec::new();
+    @min_len(6 * nvb + 6)
+    let mut wh: Vec<I32> = Vec::filled(6 * nvb + 6, 0);
+    let mut wd: Vec<I64> = Vec::new();
+    @min_len(2 * nvb + 2)
+    let mut lv: Vec<I32> = Vec::filled(2 * nvb + 2, 0);
+    @min_len(nvb + 1)
+    let mut level: Vec<I32> = Vec::filled(nvb + 1, 0);
+    @min_len(nvb + 1)
+    let mut reason: Vec<I32> = Vec::filled(nvb + 1, 0 - 1);
+    @elems(0, 2 * nvb + 1)
+    let mut trail: Vec<I32> = Vec::new();
+    @min_len(nvb + 1)
+    let mut tpos: Vec<I64> = Vec::filled(nvb + 1, 0);
+    let mut lim: Vec<I64> = Vec::new();
+    @min_len(16)
+    let mut g: Vec<I64> = Vec::filled(16, 0);
+    g[13] = 1000;
+    @min_len(nvb + 1)
+    let mut act: Vec<F64> = Vec::filled(nvb + 1, 0.0);
+    @min_len(5)
+    let mut fg: Vec<F64> = Vec::filled(5, 1.0);
+    inc_scale(&mut fg);
+    let mut heap: Vec<I32> = Vec::new();
+    let mut pos: Vec<I32> = Vec::filled(nvb + 1, 0 - 1);
+    @min_len(nvb + 1)
+    let mut phase: Vec<I32> = Vec::filled(nvb + 1, 1);
+    @min_len(nvb + 1)
+    let mut seen: Vec<I32> = Vec::filled(nvb + 1, 0);
+    @elems(0, 2 * nvb + 1)
+    let mut cl: Vec<I32> = Vec::new();
+    @elems(0, 2 * nvb + 1)
+    let mut asm: Vec<I32> = Vec::new();
+    let mut fail: Vec<I32> = Vec::new();
+
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < n {
+        cl.clear();
+        let mut q: I64 = 0;
+        @invariant(q >= 0)
+        while q < r {
+            inc_var(i * r + q + 1, &act, &mut heap, &mut pos, nvb);
+            cl.push((2 * (i * r + q + 1)) as I32);
+            q = q + 1;
+        }
+        cl.push((2 * (sw + i + 1) + 1) as I32);
+        let c: I64 = inc_add(&mut cl, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut wh, &mut wd, &mut lv, &mut level,
+                             &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &act, &mut heap, &mut pos, &mut phase, nvb);
+        i = i + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < m {
+        let mut q: I64 = 0;
+        @invariant(q >= 0)
+        while q < r {
+            cl.clear();
+            let mut j: I64 = 1;
+            @invariant(true)
+            while j <= nums[at[i]] {
+                cl.push((2 * (nums[at[i] + j] * r + q + 1) + 1) as I32);
+                j = j + 1;
+            }
+            cl.push((2 * (sw + n + i + 1) + 1) as I32);
+            let c: I64 = inc_add(&mut cl, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut wh, &mut wd, &mut lv, &mut level,
+                                 &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &act, &mut heap, &mut pos, &mut phase, nvb);
+            q = q + 1;
+        }
+        i = i + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < 2 {
+        cl.clear();
+        cl.push((2 * (nums[3 + i] * r + i + 1)) as I32);
+        let c: I64 = inc_add(&mut cl, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut wh, &mut wd, &mut lv, &mut level,
+                             &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &act, &mut heap, &mut pos, &mut phase, nvb);
+        i = i + 1;
+    }
+
+    // Round 0 shrinks the members (their switches in `want`, every set's in
+    // `rest`), round 1 the sets among those left (the members' in `rest`).
+    // keep[v] is 1 when leaving switch v out gave a colouring.
+    let mut rnd: Vec<I64> = Vec::filled(1, 88172645463325252);
+    let mut want: Vec<I64> = Vec::new();
+    let mut rest: Vec<I64> = Vec::new();
+    let mut next: Vec<I64> = Vec::new();
+    let mut keep: Vec<I32> = Vec::filled(nvb + 1, 0);
+    let mut part: Vec<I32> = Vec::filled(nvb + 1, 0);
+    i = 0;
+    @invariant(i >= 0)
+    while i < n {
+        want.push(sw + i + 1);
+        i = i + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < m {
+        rest.push(sw + n + i + 1);
+        i = i + 1;
+    }
+    let mut round: I64 = 0;
+    @invariant(round >= 0)
+    while round < 2 {
+        // `tries` whole calls in a new order each time, then one switch
+        // left out at a time
+        let mut tries: I64 = 11;
+        let mut go: I64 = 1;
+        @invariant(true)
+        while go == 1 {
+            let mut out_v: I64 = 0;
+            shuffle(&mut want, &mut rnd);
+            if tries > 0 {
+                tries = tries - 1;
+            } else {
+                // the last of the shuffled ones not known to be needed
+                i = 0;
+                @invariant(i >= 0)
+                while i < want.len() {
+                    if keep[want[i]] == 0 {
+                        out_v = want[i];
+                    }
+                    i = i + 1;
+                }
+                if out_v == 0 || g[15] >= calls {
+                    go = 0;
+                }
+            }
+            if go == 1 {
+                asm.clear();
+                i = 0;
+                @invariant(i >= 0)
+                while i < want.len() {
+                    if want[i] != out_v {
+                        asm.push((2 * want[i]) as I32);
+                    }
+                    i = i + 1;
+                }
+                i = 0;
+                @invariant(i >= 0)
+                while i < rest.len() {
+                    asm.push((2 * rest[i]) as I32);
+                    i = i + 1;
+                }
+                let res: I64 = inc_solve(&asm, &mut fail, &mut lits, &mut cs, &mut clen, &mut dead, &mut lbd, &mut lrn, &mut wh, &mut wd,
+                                         &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &mut lim, &mut g, &mut act, &mut fg,
+                                         &mut heap, &mut pos, &mut phase, &mut seen, nvb);
+                if res == 1 {
+                    if out_v == 0 {
+                        println("c the sets leave a colouring");
+                        return 1;
+                    }
+                    keep[out_v] = 1;
+                } else {
+                    // only the switches this refutation used stay
+                    i = 0;
+                    @invariant(i >= 0)
+                    while i < fail.len() {
+                        part[(fail[i] as I64) >> 1] = 1;
+                        i = i + 1;
+                    }
+                    next.clear();
+                    i = 0;
+                    @invariant(i >= 0)
+                    while i < want.len() {
+                        if part[want[i]] == 1 {
+                            next.push(want[i]);
+                        }
+                        i = i + 1;
+                    }
+                    want.clear();
+                    i = 0;
+                    @invariant(i >= 0)
+                    while i < next.len() {
+                        want.push(next[i]);
+                        i = i + 1;
+                    }
+                    i = 0;
+                    @invariant(i >= 0)
+                    while i < fail.len() {
+                        part[(fail[i] as I64) >> 1] = 0;
+                        i = i + 1;
+                    }
+                }
+            }
+        }
+        if round == 0 {
+            // the members left stay; now the sets
+            next.clear();
+            i = 0;
+            @invariant(i >= 0)
+            while i < want.len() {
+                next.push(want[i]);
+                i = i + 1;
+            }
+            want.clear();
+            i = 0;
+            @invariant(i >= 0)
+            while i < rest.len() {
+                want.push(rest[i]);
+                i = i + 1;
+            }
+            rest.clear();
+            i = 0;
+            @invariant(i >= 0)
+            while i < next.len() {
+                rest.push(next[i]);
+                i = i + 1;
+            }
+        }
+        round = round + 1;
+    }
+    i = 0;
+    @invariant(i >= 0)
+    while i < want.len() {
+        put_int(&mut out, want[i] - sw - n - 1);
+        out.push(10);
+        i = i + 1;
+    }
+    append_file(&oname, &out);
+    print("c members ");
+    print_int(rest.len());
+    print(" sets ");
+    print_int(want.len());
+    print(" calls ");
+    print_int(g[15]);
+    print(" conflicts ");
+    print_int(g[2]);
+    println("");
+    return 0;
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Engine step 8, general coefficient b (3 colours): parametric certificates for a family a = 1, coefficient b, with
 U(k)/g = top(k)/den, for every residue class k = M j + I with its own g. Uses pool.cpp (search; built by discover.py,
-or name the program in Y_POOL), core.py (keeps the solutions a refutation by Y's cdcl uses), mkcert.py (minimises), then
+or name the program in Y_POOL), core.py (keeps the solutions a refutation by Y's cdcl uses), mkcert.py (minimises with shrink.ysu), then
 the independent checks: tools/param/check_cert.py, Y's cdcl, Y's lrat_check, rup.py and tools/param/check_cert_b.py.
 A class counts only when all five agree. Prints which k each class covers.
 usage: allk2.py OUTDIR b M top den CLASSES [KMIN]
@@ -56,7 +56,7 @@ for I, g, k0 in classes:
         say(f'class {I} (g={g}) setting {n}: {info}; refuted, {c.stdout.strip()} ({round(time.time() - t0)} s)')
         for e in ('.cnf', '.meta', '.lrat', '.cnf.rank'): os.remove(stem + e)
         cj = f'{out}/class{I}.json'
-        subprocess.run([sys.executable, f'{HERE}/mkcert.py', stem + '.core', cj, '20', sys.argv[4], str(den)], capture_output=True, timeout=1800)
+        subprocess.run([sys.executable, f'{HERE}/mkcert.py', stem + '.core', cj, sys.argv[4], str(den)], capture_output=True, timeout=1800, check=True)
         C = json.load(open(cj)); j0 = C['j0']
         for jj in range(0, C['j0'] + 1):                       # lowest start that the checker accepts
             json.dump(dict(C, j0=jj), open(cj, 'w'))

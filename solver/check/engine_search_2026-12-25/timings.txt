@@ -1,0 +1,27 @@
+# y = after, py = before; full_ = with step 8
+y a1b1r3 1.959 s real 1.810 user 0.148 sys
+py a1b1r3 5.220 s real 5.122 user 0.092 sys
+y a1b3r2 1.309 s real 1.074 user 0.232 sys
+y a1b2r3 24.518 s real 23.824 user 0.655 sys
+y a1b1r3 2.203 s real 2.108 user 0.088 sys
+py a1b1r3 5.981 s real 5.866 user 0.106 sys
+y a1b3r2 1.457 s real 1.181 user 0.270 sys
+y a1b2r3 29.750 s real 29.097 user 0.587 sys
+py a1b3r2 121.906 s real 121.578 user 0.111 sys
+py a1b2r3 200.446 s real 199.372 user 0.810 sys
+y full_a1b1r3 196.575 s real 179.762 user 16.675 sys
+py full_a1b1r3 195.131 s real 179.527 user 15.350 sys
+y full_a1b2r3 319.083 s real 295.238 user 20.187 sys
+# an earlier set of the Python search, light work beside it
+py a1b1r3 5.064 s real 4.922 user 0.129 sys
+py a1b2r3 162.237 s real 161.521 user 0.599 sys
+py a1b3r2 116.516 s real 116.267 user 0.110 sys
+# side by side with y full_a1b2r3, other work on the machine
+py full_a1b2r3 8m25.320s real
+# after, with check_sets and violations_all of rado.py rewritten (the times in README.md's first three rows), run alone
+y a1b1r3 1.926 s real 1.747 user 0.172 sys
+y a1b3r2 1.495 s real 1.167 user 0.317 sys
+y a1b2r3 20.961 s real 20.256 user 0.672 sys
+y a1b1r3 1.819 s real 1.672 user 0.145 sys
+y a1b3r2 1.462 s real 1.113 user 0.336 sys
+y a1b2r3 20.185 s real 19.413 user 0.736 sys

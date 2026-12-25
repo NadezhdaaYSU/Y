@@ -4,10 +4,10 @@ From a family of problems to values, a guessed pattern tested on held-out cases,
 accept. Two kinds of problem so far:
 
 ```sh
-# build Y's solver and checker once
+# build the programs in Y once (z3 on the PATH: Y proves their loops); a C++ compiler builds pool.cpp
 cargo build --release
-mkdir -p bin && for p in cdcl lrat_check; do target/release/Y solver/$p.ysu -o bin/$p; done
-pip install python-sat                  # the search (never trusted); a C++ compiler builds pool.cpp
+mkdir -p bin && for p in solver/cdcl solver/lrat_check tools/discover/rado_search tools/discover/shrink; do
+    target/release/Y $p.ysu -I solver -o bin/$(basename $p); done
 
 # Rado numbers of a(x1 + ... + xk) + c = b*y, r colours
 tools/discover/discover.py 1 1 3 --k 2 7 --cmax 5 --M 6 --out runs/a1b1r3          # [--resume] [--classes I ...]
@@ -27,19 +27,37 @@ a(x1 + ... + xk) + c = b·y (infinity if none). For each k:
 
 | step | what | trusted? |
 |---|---|---|
-| 1 data | exact R(c) for small c by lazy SAT (`rado.py`, python-sat) | no |
-| 2 infinite | a colouring of Z/m with no monochromatic solution mod m | checked by brute force |
+| 1 data | exact R(c) for small c by lazy SAT (`rado_search.ysu`) | no |
+| 2 infinite | a colouring of Z/m with no monochromatic solution mod m (`rado_search.ysu`) | checked by brute force |
 | 3 guess | g = gcd of t = ak - b + c over the finite c, U = g(R - 1)/t one integer | no (a conjecture) |
-| 4 upper | Q(g, U): every r-colouring of {0..U} has a monochromatic solution of a(u1 + .. + uk) + g = b·u0, refuted by Y's `cdcl`; the LRAT proof checked by Y's `lrat_check` and by `rup.py`; every clause checked to be a real solution | proof |
-| 5 lower | a colouring of the reals [0, U/g) in cells of width 1/q with no monochromatic real solution | checked exactly |
+| 4 upper | Q(g, U): every r-colouring of {0..U} has a monochromatic solution of a(u1 + .. + uk) + g = b·u0, refuted by Y's `cdcl`; the LRAT proof checked by Y's `lrat_check` and by `rup.py`; every clause (chosen by `rado_search.ysu`) checked to be a real solution | proof |
+| 5 lower | a colouring of the reals [0, U/g) in cells of width 1/q with no monochromatic real solution (`rado_search.ysu`) | checked exactly |
 | 6 per k | 4 and 5: R = 1 + (ak - b + c)·U/g for every c with g \| t (paper lemmas: x = 1 + (t/g)u, and x -> (x - 1)/t) | PROVED for this k |
 | 7 across k | the smallest polynomial through U/g of the proved k but the largest, which must predict the largest | a conjecture |
-| 8 all k | per class k = M j + I a parametric certificate (`allk.py`: `pool.cpp` builds polynomial elements and identities, `core.py` keeps what a refutation by `cdcl` uses, `mkcert.py` shrinks it); counted only when `tools/param/check_cert.py`, `tools/param/check_cert_b.py` (written separately), `lrat_check` and `rup.py` all accept it | proof |
+| 8 all k | per class k = M j + I a parametric certificate (`allk.py`: `pool.cpp` builds polynomial elements and identities, `core.py` keeps what a refutation by `cdcl` uses, `mkcert.py` shrinks it with `shrink.ysu`); counted only when `tools/param/check_cert.py`, `tools/param/check_cert_b.py` (written separately), `lrat_check` and `rup.py` all accept it | proof |
 | 9 final | every proof of steps 2, 4, 5 and 8 read again from OUT and checked again (`discover.verify`) | |
 
 The three-colour family x1 + ... + xk + c = y (a = b = 1) is the regression: with no formula given, steps 1 to 7 find
 U/g = k² + 3k + 3, and step 8 certifies the classes of k mod 6, which with the per-k proofs gives
 R = 1 + (k - 1 + c)(k² + 3k + 3) for every k >= 2 and every c with g(k) | k - 1 + c.
+
+### The search is in Y
+
+`rado_search.ysu` finds every value and colouring of steps 1, 2, 4 and 5, on the incremental SAT solver
+`solver/incsat.ysu` (clauses added between calls; what it learnt is kept). It adds the numbers of the interval one at a
+time to one solver and stops at the first with no colouring, so it never meets an interval longer than the answer. For
+each new number it gives the solver the solutions with two different summands (one of them once or twice), asks for a
+colouring, looks for solutions inside each colour from the colour's k-fold sums, kept as bit sets from one check to the
+next, and adds those until a colouring has none. 0 (or 1, in step 1) has colour 0, and the first number that must differ
+from it colour 1.
+
+`shrink.ysu` leaves out members, then solutions, of a refuted set one at a time, each a call under assumptions.
+
+Nothing found this way is believed: steps 4, 5, 8 and 9 prove or check it, and a search that lies proves nothing
+(a test). The search in Python with python-sat that this replaced is `rado_pysat.py`: `--search python` runs it,
+`--search both` runs both and stops at the first difference. What is still Python: `discover.py` and `rado.py` (the
+steps, the guess, the fit, the checks of clauses and colourings), `allk.py`, `core.py`, `mkcert.py`, the second proof
+checker `rup.py` and the two certificate checkers. `pool.cpp` is C++.
 
 ## Van der Waerden numbers (`vdw.py`)
 
@@ -65,6 +83,7 @@ and (t, 2t) for odd t on t = 2..7, and t = 8, 9 held out agree: a conjecture the
 
 `cargo test --release --test discover`: the three-colour regression on k = 2..7 with the classes 0 and 3 mod 6, the
 planted faults, resume (and a tampered record caught on resume); the van der Waerden values (also through solver/cnc.py's
-checked cube and conquer), patterns and faults; and the six recorded certificates of `solver/check/discover_2026-12-25/`
-checked again with no search. `-- --ignored` adds all six classes from scratch (about 4 minutes on 4 cores). The search
-needs python-sat; without it the Rado tests say so and stop.
+checked cube and conquer), patterns and faults; the recorded certificates of `solver/check/discover_2026-12-25/`
+checked again with no search; `rado_search` against trying every colouring on about 190 small equations; `shrink` on a
+real set, minimal to the last solution; and a search that lies. `-- --ignored` adds all six classes from scratch (a few
+minutes on 4 cores). None needs python-sat; with it, the lying test also runs `--search python` and `--search both`.

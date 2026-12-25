@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The discovery engine in one command, for Rado-type numbers of the family a(x1 + ... + xk) + c = b*y with r colours.
 
-    tools/discover/discover.py A B R --k LO HI --out OUT [--cmax C] [--M 6] [--resume] [--bin DIR]
+    tools/discover/discover.py A B R --k LO HI --out OUT [--cmax C] [--M 6] [--resume] [--bin DIR] [--search y]
 
-  1. per k (rado.run_k): exact R(c) for small c by lazy SAT, the residue test (infinite cases), a guess
+  1. per k (rado.run_k): exact R(c) for small c by lazy SAT (rado_search.ysu), the residue test (infinite cases), a guess
      R = 1 + (ak - b + c) U/g, the upper bound Q(g, U) refuted with an LRAT proof (Y's cdcl, checked by Y's lrat_check and
      by rup.py, every clause re-checked to be a real solution), and the lower bound by a colouring of the reals in cells;
   2. across k: the smallest polynomial through U/g of the proved k but the largest, which must then predict the largest;
@@ -11,11 +11,14 @@
      tools/param/check_cert.py, tools/param/check_cert_b.py, Y's lrat_check and rup.py all accept it;
   4. a final check that reads every proof again from OUT alone (verify()), so nothing a resumed or interrupted run left
      behind is believed without being checked; then OUT/summary.json and OUT/summary.md.
-Search (python-sat, pool.cpp) is never trusted. A stopped run goes on with --resume (the same command again): finished k
+Search (rado_search.ysu, pool.cpp, shrink.ysu) is never trusted. A stopped run goes on with --resume (the same command again): finished k
 and classes are taken from OUT, after the parameters in OUT/run.json are compared (another --k range extends the run),
 and re-checked by step 4.
-Needs python3 with python-sat, a C++ compiler for pool.cpp, and cdcl and lrat_check built from solver/ (in --bin DIR,
-default bin/ at the repository's top: `target/release/Y solver/cdcl.ysu -o bin/cdcl`, the same for lrat_check).
+Needs python3, a C++ compiler for pool.cpp, and four programs in Y (in --bin DIR, default bin/ at the repository's top):
+cdcl and lrat_check from solver/ (`target/release/Y solver/cdcl.ysu -o bin/cdcl`), rado_search and shrink from
+tools/discover/ (`target/release/Y tools/discover/rado_search.ysu -I solver -o bin/rado_search`). --search python runs the
+search of steps 1 and 2 in Python instead (rado_pysat.py, which needs python-sat), --search both runs both and stops at the
+first difference.
 Exit 0 when every proved k and certified class passes step 4, 1 otherwise."""
 import sys, os, json, math, subprocess, time, argparse, itertools, shutil
 from fractions import Fraction
@@ -30,6 +33,7 @@ def args():
     ap.add_argument('--resume', action='store_true'); ap.add_argument('--bin', default=None)
     ap.add_argument('--no-allk', action='store_true', help='stop after the fit (steps 1, 2 and 4)')
     ap.add_argument('--classes', type=int, nargs='*', default=None, help='step 3 for these classes of k mod M only')
+    ap.add_argument('--search', choices=['y', 'python', 'both'], default='y', help='who searches in step 1 (default y: rado_search.ysu)')
     return ap.parse_args()
 
 def tool(name): return os.path.join(os.environ['Y_SOLVER_BIN'], name)
@@ -115,9 +119,10 @@ def main():
     if A.bin: os.environ['Y_SOLVER_BIN'] = os.path.abspath(A.bin)
     os.environ.setdefault('Y_SOLVER_BIN', os.path.abspath(os.path.join(HERE, '..', '..', 'bin')))
     import rado
-    rado.YBIN = os.environ['Y_SOLVER_BIN']
-    for t in ('cdcl', 'lrat_check'):
-        if not os.access(tool(t), os.X_OK): sys.exit(f'{tool(t)} is missing: build it with target/release/Y solver/{t}.ysu -o ...')
+    rado.YBIN = os.environ['Y_SOLVER_BIN']; rado.SEARCH = A.search
+    for t, src in dict(cdcl='solver/cdcl.ysu', lrat_check='solver/lrat_check.ysu', rado_search='tools/discover/rado_search.ysu -I solver',
+                       shrink='tools/discover/shrink.ysu -I solver').items():
+        if not os.access(tool(t), os.X_OK): sys.exit(f'{tool(t)} is missing: build it with target/release/Y {src} -o {tool(t)}')
     os.makedirs(f'{A.out}/perk', exist_ok=True)
     run = dict(a=A.a, b=A.b, r=A.r, k=A.k, cmax=A.cmax, M=A.M)
     if A.resume and os.path.exists(f'{A.out}/run.json'):
