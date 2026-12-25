@@ -4256,10 +4256,38 @@ so the stored value is tested and a value outside the range stops the program"
             }
             Expr::StructLit { name, fields, .. } => {
                 let struct_fields = self.structs.get(name).cloned();
+                let mut given = std::collections::HashSet::new();
                 for (fname, expr) in fields {
                     let expected_ty = struct_fields.as_ref().and_then(|m| m.get(fname));
                     let field_ty = self.check_expr_with_expected(expr, expected_ty);
                     self.reject_transfer_escape(&field_ty, &expr.span(), "inside a struct literal");
+                    let line = expr.span().line;
+                    // Nothing compared the literal with its struct. The LLVM
+                    // backend stored a field the struct does not have in its
+                    // FIRST field (`P { a: 1, c: 7 }` made `a` 7), left one
+                    // the literal does not name holding whatever its register
+                    // held, in strict code too, and converted a value of
+                    // another kind (`true` or `1.5` into an `I32`).
+                    if !given.insert(fname.clone()) {
+                        self.errors.push(format!("Line {}: `{} {{ ... }}` gives field `{}` twice.", line, name, fname));
+                    }
+                    if struct_fields.is_some() && expected_ty.is_none() {
+                        self.errors.push(format!("Line {}: struct `{}` has no field `{}`.", line, name, fname));
+                    }
+                    if let Some(want) = expected_ty {
+                        self.check_type_match(want, &field_ty, &expr.span(), &format!("field `{}` of `{}`", fname, name));
+                    }
+                }
+                if let Some(all) = &struct_fields {
+                    let mut missing: Vec<&str> =
+                        all.keys().filter(|f| !given.contains(*f)).map(String::as_str).collect();
+                    missing.sort_unstable();
+                    if !missing.is_empty() {
+                        self.errors.push(format!(
+                            "Line {}: `{} {{ ... }}` gives no value for `{}`: every field needs one.",
+                            span.line, name, missing.join("`, `")
+                        ));
+                    }
                 }
                 SemanticType::Primitive(name.clone())
             }
