@@ -595,10 +595,15 @@ fn main() -> I32 {
                         p = p + 1;
                     }
                     let mut v: I64 = 0;
+                    let from: I64 = p;
                     @invariant(true)
                     while p < n && (b[p] as I64) >= 48 && (b[p] as I64) <= 57 && v < 100000000000000 {
                         v = v * 10 + ((b[p] as I64) - 48);
                         p = p + 1;
+                    }
+                    // a sign with no number after it, or `1-2`
+                    if p == from || (p < n && b[p] != 32 && b[p] != 9 && b[p] != 10 && b[p] != 13) {
+                        bad = 1;
                     }
                     nums.push(sign * v);
                 } else {

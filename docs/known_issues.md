@@ -1022,6 +1022,7 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| `solver/cdcl.ysu` read a lone `-` as the number 0 and `1-2` as two numbers, and answered formulas that `lrat_check` refuses as malformed. Found 2026-12-25 | A number must have digits and end at a blank; the formula is refused otherwise. `tests/cdcl.rs` `malformed_formulas_are_refused` (two new cases). |
 | With Cargo 1.100, 105 tests in 20 files failed with "run Y: No such file or directory": they looked for the compiler beside a folder called `deps`, and test programs are elsewhere now | They use `env!("CARGO_BIN_EXE_Y")`, as the other test files did. |
 | `for i in 0..n - 1`, `0..v.len()`, `0..s.n` and `-3..3` were syntax errors, though the manual's grammar has an expression on both sides of `..`. Found 2026-12-25 | The header reads an expression. An `@invariant` over a bound the verifier does not model, such as a field, is still refused by the verifier. `tests/for_headers_take_expressions.rs` (2 tests, both fail without the change). |
 | `*p` of a whole array or vector gave a wrong value: `*p = *q` over `[I32; 2]` copied one element, `(*v).len()` was 0 for a vector of one, and other uses made IR clang refuses. Found 2026-12-25 | The LLVM backend refuses it and says what to write (`p[i]`, `v.len()`, a loop for a copy). Supporting the copy would need the array's length kept behind a reference. `tests/whole_values_through_a_reference.rs` (2 tests, 1 fails without the change). |

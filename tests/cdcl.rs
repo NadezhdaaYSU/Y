@@ -223,6 +223,8 @@ fn malformed_formulas_are_refused() {
         ("no header", "1 2 0\n"),
         ("a clause without its 0", "p cnf 2 1\n1 2\n"),
         ("a stray character", "p cnf 2 1\n1 x 2 0\n"),
+        ("a sign with no number", "p cnf 2 2\n1 -\n2 0\n"),
+        ("two numbers run together", "p cnf 2 1\n1-2 0\n"),
     ] {
         let f = dir.join("f.cnf");
         std::fs::write(&f, cnf).unwrap();
