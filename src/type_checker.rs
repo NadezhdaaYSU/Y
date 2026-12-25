@@ -266,6 +266,9 @@ pub struct SymbolEntry {
     pub ty: SemanticType,
     pub interval: Option<Interval>,
     pub is_explicitly_bounded: bool,
+    /// The range of the `let`'s own `@bounds`, which `interval` starts as and
+    /// may lose (an aliased write, a loop's join).
+    declared_bounds: Option<(i64, i64)>,
     pub constraint_info: Option<SignalConstraintInfo>,
     /// The binding's value range over atoms, when it is never assigned after
     /// its `let` (`vec_facts.rs`).
@@ -1059,6 +1062,7 @@ not know its length",
                         ty: SemanticType::Unknown,
                         interval: None,
                         is_explicitly_bounded: false,
+                        declared_bounds: None,
                         constraint_info: Some(SignalConstraintInfo {
                             name,
                             state,
@@ -1347,7 +1351,15 @@ not know its length",
         }
         let val_interval = self.eval_interval(value);
         if self.is_explicitly_bounded(name) {
-            if let Some(target_interval) = self.lookup_interval(name).copied() {
+            let known = self.lookup_interval(name).copied();
+            // A loop that assigns the variable drops its range, and the check
+            // went with it: `@bounds(0, 3) let i = 0;` took `i = 100` in every
+            // such loop. A value whose range is known is compared with the
+            // declared one there. One whose range is not known is let through,
+            // as before (`acc += 3`, an accumulator the bounds only describe):
+            // nothing after it relies on the declared range.
+            let declared = self.declared_bounds(name).filter(|_| known.is_none() && val_interval.is_some());
+            if let Some(target_interval) = known.or(declared.map(|(min, max)| Interval { min, max, trust: 0 })) {
                 match val_interval {
                     Some(v) if v.min < target_interval.min || v.max > target_interval.max => {
                         self.errors.push(format!(
@@ -1394,6 +1406,7 @@ not know its length",
                     ty: SemanticType::Unknown,
                     interval: Some(interval),
                     is_explicitly_bounded: false,
+                    declared_bounds: None,
                     constraint_info: None,
                     sym: None,
                     vec_facts: None,
@@ -1422,6 +1435,31 @@ not know its length",
         false
     }
 
+    /// The range of the `@bounds` on the `let` that `name` names here.
+    fn declared_bounds(&self, name: &str) -> Option<(i64, i64)> {
+        self.find_var_scope_index(name).and_then(|i| self.scopes[i].symbols.get(name)?.declared_bounds)
+    }
+
+    /// Before a loop's body is checked: a body that writes through a
+    /// reference, or passes one to a call, may change any variable a
+    /// reference reaches, and the statements before that write run again
+    /// after it. `v[i] = k; bump(&mut i);` in an `@unsafe` loop was proved in
+    /// bounds from `i`'s value before the loop and wrote outside `v` with no
+    /// check. (Strict code refuses such a loop: `verify_while_loop_invariant`.)
+    /// The loop's own variable keeps its range unless its address is taken.
+    fn forget_aliased_in_loop(&mut self, body: &Block, condition: Option<&Expr>, loop_var: Option<&str>) {
+        if !self.stmts_take_reference(&body.stmts) && !condition.is_some_and(|c| self.takes_reference(c)) {
+            return;
+        }
+        let kept = loop_var
+            .filter(|v| !vec_facts::takes_address(&body.stmts, v))
+            .and_then(|v| self.lookup_interval(v).copied().map(|iv| (v.to_string(), iv)));
+        self.invalidate_aliased_intervals();
+        if let Some((v, iv)) = kept {
+            self.update_interval(&v, Some(iv));
+        }
+    }
+
     fn mark_explicitly_bounded(&mut self, name: String) {
         if let Some(frame) = self.scopes.last_mut() {
             if let Some(entry) = frame.symbols.get_mut(&name) {
@@ -1442,6 +1480,7 @@ not know its length",
                     ty: SemanticType::Unknown,
                     interval: Some(inv),
                     is_explicitly_bounded: false,
+                    declared_bounds: None,
                     constraint_info: None,
                     sym: None,
                     vec_facts: None,
@@ -1681,6 +1720,7 @@ not know its length",
                     ty,
                     interval: None,
                     is_explicitly_bounded: false,
+                    declared_bounds: None,
                     constraint_info: None,
                     sym: None,
                     vec_facts: None,
@@ -2875,6 +2915,9 @@ so the stored value is tested and a value outside the range stops the program"
                         };
                         self.insert_interval(name.clone(), Interval { min: mn, max: mx, trust });
                         self.mark_explicitly_bounded(name.clone());
+                        if let Some(entry) = self.scopes.last_mut().and_then(|f| f.symbols.get_mut(name)) {
+                            entry.declared_bounds = Some((mn, mx));
+                        }
                     }
                 }
 
@@ -3109,6 +3152,7 @@ so the stored value is tested and a value outside the range stops the program"
                 for var in &assigned_vars {
                     self.update_interval(var, None);
                 }
+                self.forget_aliased_in_loop(body, None, Some(loop_var.as_str()));
 
                 // A `pipe.wait` inside this body awaits once per iteration; the
                 // tracker needs to know that to compare against where the
@@ -3310,6 +3354,7 @@ so the stored value is tested and a value outside the range stops the program"
                 for var in &assigned_vars {
                     self.update_interval(var, None);
                 }
+                self.forget_aliased_in_loop(body, Some(&**condition), None);
 
                 let cond_ty = self.check_expr(condition);
                 // Same rule at every branching site. Wiring `if` alone and
