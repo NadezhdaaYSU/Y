@@ -394,6 +394,24 @@ results, and calls through them. What is still open:
 - **Speed not measured.** A call through a value is an indirect call, which
   LLVM inlines only when it can see the target.
 
+### Vectors of structs
+
+`Vec<P>` of a struct arrived on 2026-12-25 (manual 8.3,
+`tests/vec_structs.rs`). What is still open:
+
+- **Plain structs only.** An element struct's fields are numbers, `bool` or
+  such structs. A `String`, array, enum or reference field and a vector of
+  vectors are refused by name. A vector as a struct field is not supported
+  yet, and not refused yet either.
+- **No `Vec::filled` of a struct, no `@elems` on one**; both are refused by
+  name.
+- **The prover knows a field read only by its type** (`v[i].f` is any value
+  of `f`'s type, each read its own), as for a vector of numbers.
+- **Host only.** Kernel code, `--emit-cpu`, `--emit-native` and
+  `--target=r1cs` refuse a `Vec` of any element type by name.
+- **Speed not measured.** An element is loaded and stored whole, without the
+  scalar elements' alias tag.
+
 ### Checked by name only
 
 - The type checker's barrier check (`verify_kernel_coherence`,
@@ -1126,6 +1144,9 @@ The wheel builds and installs outside the repository since e94e29a
 | --- | --- |
 | `fn id<T>(x: T) -> T` was a syntax error ("Expected '(' but found Lt"), though manual §4 said that structs, `impl` blocks and functions were generic and the compiler monomorphised them | Generic functions, by monomorphisation (`src/generics.rs`): before anything else reads the program, one copy for each list of types a function is called with, which every backend compiles as a plain function; the types come from the arguments or are written (`id<I64>(5)`), a bare number does not fix one. Generic structs, enums and `impl` blocks are refused by name, and §4 says what exists. Manual §4; `tests/generics.rs` (10 tests: the same text natively, in the JIT, through `--emit-cpu` and rustc and in a kernel on the GPU; the same `.r1cs` bytes as the plain program, with `--features zk`; 23 refusals with their lines, each also in the JIT; the C API and the JIT's API; every backend refuses a program that was not expanded). All 23 planted bugs fail a test |
 | Functions could not be passed: a function's name was not a value and `fn(I32) -> I32` was not a type | Function values (manual §4.7): a parameter, `let` or result of a function type, holding numbers and `bool`; a call through one is an indirect call (`call i32 %f(...)` in LLVM IR, an `unsafe fn` pointer in `--emit-cpu`'s Rust). Kernel code, `@reproducible` functions, `--emit-native` and `--target=r1cs` refuse them by name, as do function types inside other types, comparisons, and generic functions, built-ins and kernels used as values. `tests/function_values.rs` (6 tests, one of them with `--features zk`: one program natively, in the JIT and through `--emit-cpu` and rustc, compared with what Rust prints for the same calls; 18 refusals with their lines, each also in the JIT, and 5 places a function type may not be; kernels and `@reproducible` code; `--emit-native`; the JIT's API; r1cs with `--features zk`), and a Python test of the JIT's API. All 40 planted bugs fail a test; 6 survived the first version of the tests (one was a broken mutant), and one of the tests added for them showed a needed fix (a parameter named like a function hid it for the call's type too: `let v = 0.1 + scale(x);` had been refused). One is caught only by the IR's text: a function with no result called as one returning `i32` prints the same on x86-64 |
+| `Vec<T>` held numbers and `bool` only: a vector of structs was refused | `Vec<P>` of a struct whose fields are numbers, `bool` or such structs (manual 8.3): `push`, `pop`, `v[i]` (a copy), `v[i] = p`, `v[i].f = x`, `v[i].inner.f += x`, `&Vec<P>` and `&mut Vec<P>` parameters, generic functions over `&Vec<T>`, the index check. Other element types are refused by name with the reason, in a `let`, a parameter or a result; kernel code, `--emit-cpu`, `--emit-native` and `--target=r1cs` refuse a `Vec` by name (the circuit target used to say only "Invalid function call in circuit"). `tests/vec_structs.rs` (8 tests, one with `--features zk`: a 40-byte struct pushed 1,000 times prints the same natively, in the JIT and in Rust doing the same steps; 19 refusals with their lines, each also in the JIT; the index check; the prover; the other backends; the LLVM backend called alone). Of 31 planted bugs, 2 survived the first tests: one because no test ran the LLVM backend without the type checker before it (a test does now), and one changed a line that never mattered (a `>>` split where a generic call's arguments close: the inner type has split it already), which is back to what it was. With that test, all 30 that still apply fail a test |
+| `p.z = 4`, for a struct `P` with no field `z`, compiled and stored 4 into `P`'s first field (in any struct, through a vector element too, where it wrote an `i32` into a `U8` field). Found 2026-12-25 while testing vectors of structs | Refused: "struct `P` has no field `z`". `tests/vec_structs.rs` `wrong_uses_are_refused_by_name` (3 cases). |
+| A type whose generic arguments end in `>>` did not parse: `fn f(v: &Vec<Vec<I32>>)` was "Expected '>' but found GtGt", and `id<Vec<I32>>(w)` was read as comparisons ("Undefined variable `id`"). Found 2026-12-25 | The parser splits `>>` into two `>` where a type's arguments close, and puts it back when it backtracks, so `x < y >> 1` is still a shift. `tests/vec_structs.rs` `shift_right_still_shifts_where_nested_generics_close`. |
 | `solver/cdcl.ysu` read a lone `-` as the number 0 and `1-2` as two numbers, and answered formulas that `lrat_check` refuses as malformed. Found 2026-12-25 | A number must have digits and end at a blank; the formula is refused otherwise. `tests/cdcl.rs` `malformed_formulas_are_refused` (two new cases). |
 | With Cargo 1.100, 105 tests in 20 files failed with "run Y: No such file or directory": they looked for the compiler beside a folder called `deps`, and test programs are elsewhere now | They use `env!("CARGO_BIN_EXE_Y")`, as the other test files did. |
 | `for i in 0..n - 1`, `0..v.len()`, `0..s.n` and `-3..3` were syntax errors, though the manual's grammar has an expression on both sides of `..`. Found 2026-12-25 | The header reads an expression. An `@invariant` over a bound the verifier does not model, such as a field, is still refused by the verifier. `tests/for_headers_take_expressions.rs` (2 tests, both fail without the change). |

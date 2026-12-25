@@ -11292,6 +11292,17 @@ declare it as a Q format.\n{}",
                             // caller then spliced into an instruction as an empty
                             // operand.
                             let path = format!("{}::{}", namespace, member);
+                            if namespace == "Vec" {
+                                // A typed vector lives on the host's heap
+                                // (manual 8.3); a kernel has none.
+                                self.unsupported_intrinsic(
+                                    &path,
+                                    "a `Vec` is a host vector on the heap (manual 8.3), and a kernel has no \
+                                     heap, so kernel code has no `Vec` of any element type - use a \
+                                     `GlobalMemory` buffer",
+                                );
+                                return "".into();
+                            }
                             self.unsupported_intrinsic(
                                 &path,
                                 "no PTX lowering exists for this path; the matrix \

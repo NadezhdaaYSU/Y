@@ -18,6 +18,9 @@ const UNARY_BP: u8 = 21;
 pub struct Parser {
     tokens: Vec<Token>,
     pos: usize,
+    /// `>>` tokens split into `> >` to close type arguments, with the token
+    /// each was (`expect_type_close`).
+    splits: Vec<(usize, Token)>,
     /// Suppresses struct-literal parsing, for expressions immediately followed
     /// by a block.
     ///
@@ -52,6 +55,7 @@ impl Parser {
         Self {
             tokens,
             pos: 0,
+            splits: Vec::new(),
             no_struct_literal: false,
             pending_error_bound: None,
             recorded_literals: None,
@@ -205,6 +209,38 @@ impl Parser {
             true
         } else {
             false
+        }
+    }
+
+    /// The `>` that closes a list of type arguments. In `Vec<Vec<I32>>` the
+    /// lexer reads the last two as one `>>`; this takes the first and leaves
+    /// a `>` for the outer list.
+    /// The split is two `>` tokens in place of the `>>`, recorded in
+    /// `splits` so that a parse that backs off (`x < y >> 2` is not a
+    /// generic call) gets its `>>` back (`undo_splits`).
+    fn expect_type_close(&mut self) -> Result<(), String> {
+        if self.peek().kind == TokenKind::GtGt {
+            let orig = self.tokens[self.pos].clone();
+            let mut first = orig.clone();
+            first.kind = TokenKind::Gt;
+            first.lexeme = ">".into();
+            let mut second = first.clone();
+            second.col += 1;
+            self.tokens[self.pos] = first;
+            self.tokens.insert(self.pos + 1, second);
+            self.splits.push((self.pos, orig));
+            self.advance();
+            return Ok(());
+        }
+        self.expect(TokenKind::Gt, "'>'").map(|_| ())
+    }
+
+    /// Undoes the splits made after the first `keep` (see `expect_type_close`).
+    fn undo_splits(&mut self, keep: usize) {
+        while self.splits.len() > keep {
+            let (i, orig) = self.splits.pop().expect("a split");
+            self.tokens.remove(i + 1);
+            self.tokens[i] = orig;
         }
     }
 
@@ -369,12 +405,14 @@ impl Parser {
         let mut kernel_tile = None;
         if self.check(TokenKind::AtTile) {
             let save_pos = self.pos;
+            let save_splits = self.splits.len();
             self.advance(); // consume '@tile'
             let parsed_tile = self.parse_tile_attr()?;
             if self.check(TokenKind::Kernel) || self.check(TokenKind::AtLaunchBounds) {
                 kernel_tile = Some(parsed_tile);
             } else {
                 self.pos = save_pos;
+                self.undo_splits(save_splits);
             }
         }
 
@@ -1709,6 +1747,7 @@ impl Parser {
             if let TokenKind::Ident(ref name) = self.peek().kind.clone() {
                 if name == "compile_time" {
                     let saved_pos = self.pos;
+                    let saved_splits = self.splits.len();
                     self.advance(); // consume 'compile_time'
                     if self.match_token(TokenKind::ColonColon) {
                         let next = self.peek().clone();
@@ -1737,6 +1776,7 @@ impl Parser {
                     }
                     // Not a compile_time::assert!, backtrack
                     self.pos = saved_pos;
+                    self.undo_splits(saved_splits);
                 }
             }
 
@@ -2103,7 +2143,7 @@ impl Parser {
                     break;
                 }
             }
-            self.expect(TokenKind::Gt, "'>'")?;
+            self.expect_type_close()?;
             if base_name == "BlockTile" {
                 let element = if !args.is_empty() {
                     match &args[0] {
@@ -2344,6 +2384,7 @@ impl Parser {
             let is_generic_candidate = matches!(lhs, Expr::Ident(..) | Expr::Path { .. });
             if is_generic_candidate {
                 let saved_pos = self.pos;
+                let saved_splits = self.splits.len();
                 self.advance(); // consume '<'
                                 // Try parsing as generic call — if it fails, backtrack
                 match self.try_parse_generic_args() {
@@ -2359,6 +2400,7 @@ impl Parser {
                     Err(_) => {
                         // Backtrack: not a generic call, it's a comparison operator
                         self.pos = saved_pos;
+                        self.undo_splits(saved_splits);
                     }
                 }
             }

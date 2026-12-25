@@ -341,6 +341,57 @@ impl ScopeFrame {
 /// The element types a typed `Vec<T>` stores inline in the host backend.
 pub const TYPED_VEC_ELEMENTS: [&str; 11] = ["I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64", "F32", "F64", "bool"];
 
+thread_local! {
+    /// The structs of the program being compiled that a `Vec` may hold
+    /// (`vec_structs`). The type checker and the LLVM backend each set it
+    /// from the program they read (`set_vec_structs`).
+    static VEC_STRUCTS: std::cell::RefCell<std::collections::HashSet<String>> =
+        std::cell::RefCell::new(std::collections::HashSet::new());
+}
+
+/// The structs a `Vec` may hold (manual 8.3): at least one field, and every
+/// field a number, `bool` or another such struct. An element is then plain
+/// bytes: a copy copies all of it, and nothing else points into it.
+pub fn vec_structs(items: &[Item]) -> std::collections::HashSet<String> {
+    let decls: Vec<&StructDecl> =
+        items.iter().filter_map(|i| if let Item::Struct(s) = i { Some(s) } else { None }).collect();
+    let mut ok = std::collections::HashSet::new();
+    loop {
+        let before = ok.len();
+        for s in &decls {
+            if ok.contains(&s.name) || !s.generic_params.is_empty() || s.fields.is_empty() {
+                continue;
+            }
+            let plain = s.fields.iter().all(|f| match &f.ty {
+                Type::Primitive(n, _) | Type::Ident(n, _) => TYPED_VEC_ELEMENTS.contains(&n.as_str()) || ok.contains(n),
+                _ => false,
+            });
+            if plain {
+                ok.insert(s.name.clone());
+            }
+        }
+        if ok.len() == before {
+            return ok;
+        }
+    }
+}
+
+pub fn set_vec_structs(items: &[Item]) {
+    let found = vec_structs(items);
+    VEC_STRUCTS.with(|v| *v.borrow_mut() = found);
+}
+
+/// A type a `Vec` holds: a scalar of `TYPED_VEC_ELEMENTS` or a struct of
+/// `vec_structs`.
+pub fn is_vec_element(name: &str) -> bool {
+    TYPED_VEC_ELEMENTS.contains(&name) || VEC_STRUCTS.with(|v| v.borrow().contains(name))
+}
+
+/// Whether a `Vec`'s element is a struct, not a scalar.
+pub fn is_vec_struct(name: &str) -> bool {
+    VEC_STRUCTS.with(|v| v.borrow().contains(name))
+}
+
 pub struct TypeChecker {
     // Unified scope stack: each frame holds all per-variable data
     scopes: Vec<ScopeFrame>,
@@ -829,10 +880,43 @@ not know its length",
         };
         match ty {
             SemanticType::Vector(inner, _) => match &**inner {
-                SemanticType::Primitive(p) if TYPED_VEC_ELEMENTS.contains(&p.as_str()) => Some((**inner).clone()),
+                SemanticType::Primitive(p) if is_vec_element(p) => Some((**inner).clone()),
                 _ => None,
             },
             _ => None,
+        }
+    }
+
+    /// Why a struct the annotation names cannot be a `Vec`'s element, as a
+    /// sentence to add to a refusal; empty if it names no struct.
+    fn vec_struct_refusal(&self, annotation: Option<&SemanticType>) -> String {
+        let Some(SemanticType::Vector(inner, _)) = annotation else { return String::new() };
+        if let SemanticType::Vector(..) = &**inner {
+            return " A `Vec` of vectors is refused: a vector owns heap memory, and an element is copied in and out by value (manual 8.3).".to_string();
+        }
+        let SemanticType::Primitive(name) = &**inner else { return String::new() };
+        if self.enums.contains_key(name) {
+            return format!(" `{name}` is an enum (manual 8.3).");
+        }
+        let Some(fields) = self.structs.get(name) else { return String::new() };
+        if fields.is_empty() {
+            return format!(" `{name}` has no field (manual 8.3).");
+        }
+        let mut names: Vec<&String> = fields.keys().collect();
+        names.sort();
+        let bad = names.into_iter().find(|f| match &fields[*f] {
+            SemanticType::Primitive(p) => !is_vec_element(p),
+            _ => true,
+        });
+        match bad {
+            Some(f) if fields[f] == SemanticType::Unknown => {
+                format!(" `{name}`'s field `{f}` has a type this program does not define (manual 8.3).")
+            }
+            Some(f) => format!(
+                " `{name}`'s field `{f}` has type `{}`, which a `Vec` element may not hold (manual 8.3).",
+                Self::semantic_type_name(&fields[f])
+            ),
+            None => format!(" `{name}` is generic or holds such a field (manual 8.3)."),
         }
     }
 
@@ -857,7 +941,7 @@ not know its length",
         match ty {
             Some(Type::Generic { base, args, .. }) if base == "Vec" && args.len() == 1 => matches!(
                 &args[0],
-                GenericArg::Type(Type::Primitive(p, _) | Type::Ident(p, _)) if TYPED_VEC_ELEMENTS.contains(&p.as_str())
+                GenericArg::Type(Type::Primitive(p, _) | Type::Ident(p, _)) if is_vec_element(p)
             ),
             _ => false,
         }
@@ -880,6 +964,33 @@ not know its length",
             }
             _ => Err(format!("`{name}` is not a typed vector")),
         }
+    }
+
+    /// For a field of an element of a vector of structs (`v[i].y`,
+    /// `v[i].inner.b`), the machine integer type of that field (an error if
+    /// it is not a modelled integer); `None` for any other expression.
+    fn vec_field_smt_type(&self, expr: &Expr) -> Option<Result<SmtInt, String>> {
+        let mut path = Vec::new();
+        let mut e = expr;
+        while let Expr::MemberAccess { base, member, .. } = e {
+            path.push(member.as_str());
+            e = base;
+        }
+        let Expr::Index { base, .. } = e else { return None };
+        if path.is_empty() || !self.is_typed_vec_ident(base) {
+            return None;
+        }
+        let Expr::Ident(name, _) = &**base else { return None };
+        let Some(SemanticType::Primitive(mut owner)) = self.lookup_var(name).and_then(Self::typed_vec_elem) else {
+            return None;
+        };
+        for member in path.iter().rev() {
+            match self.structs.get(&owner)?.get(*member)? {
+                SemanticType::Primitive(p) => owner = p.clone(),
+                _ => return None,
+            }
+        }
+        Some(SmtInt::named(&owner).ok_or_else(|| format!("a `{owner}` field is not a modelled integer")))
     }
 
     fn next_fresh(&self) -> usize {
@@ -2180,6 +2291,7 @@ not know its length",
     // ── AST Traversal ───────────────────────────────────────
 
     pub fn check_program(&mut self, prog: &Program) {
+        set_vec_structs(&prog.items);
         SAFE_INDICES.with(|set| {
             set.borrow_mut().clear();
         });
@@ -2772,9 +2884,11 @@ not know its length",
         self.refuse_inert_attributes(f);
         for p in &f.params {
             self.check_function_type(&p.ty, &format!("parameter `{}` of `fn {}`", p.name, f.name), true);
+            self.check_vec_type(&p.ty, &format!("parameter `{}` of `fn {}`", p.name, f.name));
         }
         if let Some(t) = &f.ret_ty {
             self.check_function_type(t, &format!("the result of `fn {}`", f.name), true);
+            self.check_vec_type(t, &format!("the result of `fn {}`", f.name));
         }
         // A function with `@error_bound` must be in the subset the error
         // analysis covers on both backends that prove it; the bound itself is
@@ -4152,6 +4266,32 @@ so the stored value is tested and a value outside the range stops the program"
     /// Where a function type may be: a parameter's, a `let`'s or a result's
     /// type (`allowed`), holding numbers and `bool` only. Anywhere else, and
     /// inside another type, it is refused by name (manual §4.7).
+    /// A parameter or result `Vec<E>`, `&Vec<E>` or `&mut Vec<E>` whose `E`
+    /// is not an element a vector holds (manual 8.3), refused by name: the
+    /// emitter has no layout for it.
+    fn check_vec_type(&mut self, t: &Type, place: &str) {
+        let vec = match t {
+            Type::Reference { inner, .. } => &**inner,
+            other => other,
+        };
+        let Type::Generic { base, args, span } = vec else { return };
+        if base != "Vec" {
+            return;
+        }
+        let Some(GenericArg::Type(elem)) = args.first() else { return };
+        if matches!(elem, Type::Primitive(n, _) | Type::Ident(n, _) if is_vec_element(n)) {
+            return;
+        }
+        let resolved = self.resolve_type(vec);
+        let why = self.vec_struct_refusal(Some(&resolved));
+        self.errors.push(format!(
+            "Line {}: {place} has type `{}`: a `Vec` holds I8, I16, I32, I64, U8, U16, U32, U64, F32, F64, bool or a \
+             struct whose fields are these or such structs.{why}",
+            span.line,
+            crate::generics::type_text(t)
+        ));
+    }
+
     fn check_function_type(&mut self, t: &Type, place: &str, allowed: bool) {
         fn inner(t: &Type) -> Option<&Type> {
             match t {
@@ -4512,6 +4652,16 @@ so the stored value is tested and a value outside the range stops the program"
                         // whose element type is the annotation's.
                         if let Some(t) = expected_type {
                             if let Some(elem) = Self::typed_vec_elem(t).filter(|_| !matches!(t, SemanticType::Reference { .. })) {
+                                if let SemanticType::Primitive(name) = &elem {
+                                    if is_vec_struct(name) {
+                                        self.errors.push(format!(
+                                            "Line {}: `Vec::filled(n, x)` fills a vector with copies of a number or \
+                                             `bool`; a `Vec<{}>` of structs gets its elements from `push` (manual 8.3).",
+                                            span.line, name
+                                        ));
+                                        return SemanticType::Unknown;
+                                    }
+                                }
                                 let t = t.clone();
                                 let nty = self.check_expr(&args[0]);
                                 if !matches!(&nty, SemanticType::Primitive(p) if Self::is_integer_primitive(p))
@@ -4537,9 +4687,10 @@ so the stored value is tested and a value outside the range stops the program"
                         }
                         self.errors.push(format!(
                             "Line {}: `Vec::filled(n, x)` takes its element type from an annotation, \
-                             `let v: Vec<T> = Vec::filled(n, x);`, with T one of {}.",
+                             `let v: Vec<T> = Vec::filled(n, x);`, with T one of {}.{}",
                             span.line,
-                            TYPED_VEC_ELEMENTS.join(", ")
+                            TYPED_VEC_ELEMENTS.join(", "),
+                            self.vec_struct_refusal(expected_type)
                         ));
                         return SemanticType::Unknown;
                     }
@@ -4554,9 +4705,11 @@ so the stored value is tested and a value outside the range stops the program"
                         }
                         self.errors.push(format!(
                             "Line {}: `Vec::new()` takes its element type from an annotation, \
-                             `let v: Vec<T> = Vec::new();`, with T one of {}.",
+                             `let v: Vec<T> = Vec::new();`, with T one of {} or a struct whose fields are \
+                             these or such structs.{}",
                             span.line,
-                            TYPED_VEC_ELEMENTS.join(", ")
+                            TYPED_VEC_ELEMENTS.join(", "),
+                            self.vec_struct_refusal(expected_type)
                         ));
                         return SemanticType::Unknown;
                     }
@@ -4631,6 +4784,16 @@ so the stored value is tested and a value outside the range stops the program"
                         }
                         if let Some(fields) = self.structs.get(name) {
                             if let Some(ty) = fields.get(member) { return ty.clone(); }
+                            // A method's name read through a value is the
+                            // callee of a call, checked where calls are.
+                            if !self.functions.contains_key(&format!("{name}_{member}")) {
+                                // Unknown, it would pass as any type, and the
+                                // emitter would store to the first field.
+                                self.errors.push(format!(
+                                    "Line {}: struct `{}` has no field `{}`.",
+                                    span.line, name, member
+                                ));
+                            }
                         }
                     }
                     SemanticType::Unknown
@@ -5416,6 +5579,9 @@ so the stored value is tested and a value outside the range stops the program"
                 SmtInt::named("I64").ok_or_else(|| "I64 is not a modelled integer type".to_string())
             }
             Expr::Index { base, .. } if self.is_typed_vec_ident(base) => self.vec_elem_smt_type(base),
+            Expr::MemberAccess { .. } if self.vec_field_smt_type(expr).is_some() => {
+                self.vec_field_smt_type(expr).expect("checked")
+            }
             _ => Err("expression has no supported machine integer type".into()),
         }
     }
@@ -5586,6 +5752,16 @@ so the stored value is tested and a value outside the range stops the program"
             Expr::Index { base, span, .. } if self.is_typed_vec_ident(base) => {
                 let ty = self.vec_elem_smt_type(base)?;
                 let sym = format!("vecelem_{}_{}_{}", span.line, span.col, self.next_fresh());
+                let mut fresh = self.smt_fresh.borrow_mut();
+                fresh.insert(format!("(declare-const {sym} Int)"));
+                fresh.insert(format!("(assert {})", Self::smt_in_range(&sym, ty)));
+                Ok(sym)
+            }
+            // A field of a vector's struct element (`v[i].y`): likewise any
+            // value of the field's type, each read its own symbol.
+            Expr::MemberAccess { span, .. } if self.vec_field_smt_type(expr).is_some() => {
+                let ty = self.vec_field_smt_type(expr).expect("checked")?;
+                let sym = format!("vecfield_{}_{}_{}", span.line, span.col, self.next_fresh());
                 let mut fresh = self.smt_fresh.borrow_mut();
                 fresh.insert(format!("(declare-const {sym} Int)"));
                 fresh.insert(format!("(assert {})", Self::smt_in_range(&sym, ty)));

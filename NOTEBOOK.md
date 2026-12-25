@@ -114,6 +114,38 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## Vectors of structs (2026-12-25)
+
+The second gap on the list, third part: `Vec<T>` held numbers and `bool`
+only. Now T may be a struct whose fields are numbers, `bool` or such structs
+(manual 8.3, `tests/vec_structs.rs`):
+- **What works**: `push`, `pop`, `v[i]` (a copy), `v[i] = p`, `v[i].f = x`,
+  `v[i].inner.f += x`, `&Vec<P>` and `&mut Vec<P>` parameters, generic
+  functions over `&Vec<T>`, and the index check. A 40-byte struct pushed
+  1,000 times, changed, summed, popped and copied prints the same text
+  natively, in the JIT and in Rust doing the same steps.
+- **What is refused by name**: an element struct with a `String`, array,
+  enum or undefined field, with no field, or generic; an enum; a vector of
+  vectors; `Vec::filled` of a struct; and a `Vec` of any element type in
+  kernel code, `--emit-cpu`, `--emit-native` and `--target=r1cs` (the
+  circuit target used to say only "Invalid function call in circuit"). 19
+  wrong uses are refused with their lines, and a parameter or result whose
+  vector holds a wrong element.
+- **The prover** reads a field of an element as any value of the field's
+  type: a sum of `U32` fields proves `s >= 0`, of `I64` fields does not.
+- **Planted bugs**: of 31, 2 survived the first tests. One removed the
+  LLVM backend's own list of element structs: the type checker always made
+  the same list first, so only a test that runs the backend alone sees it
+  (added). The other changed a line that never mattered, which is back to
+  what it was. With the added test, all 30 that still apply make a test
+  fail.
+- **Found on the way**: `p.z = 4`, for a struct with no field `z`, compiled
+  and stored 4 into the first field, in any struct; through a vector element
+  it wrote an `i32` into a `U8` field. Refused now. And a type ending in
+  `>>` did not parse: `&Vec<Vec<I32>>` was "Expected '>' but found GtGt",
+  and `id<Vec<I32>>(w)` was read as comparisons. The parser splits the
+  `>>` where type arguments close, and puts it back when it backtracks.
+
 ## Function values (2026-12-25)
 
 The second gap on the list, second part: a function could not be passed.

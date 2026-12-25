@@ -2385,7 +2385,16 @@ impl ZkEmitter {
 
     fn emit_stmt(&mut self, stmt: &Stmt, items: &[Item]) -> Result<Option<Ret>, String> {
         match stmt {
-            Stmt::Let { name, init, bounds, .. } => {
+            Stmt::Let { name, ty, init, bounds, span, .. } => {
+                if let Some(Type::Generic { base, .. }) = ty {
+                    if base == "Vec" {
+                        return Err(format!(
+                            "Line {}: `let {name}` is a `Vec`: a circuit has no heap vectors, of numbers \
+                             or of structs (manual 8.3).",
+                            span.line
+                        ));
+                    }
+                }
                 let lc = if let Some(expr) = init {
                     let mut lc = self.emit_expr(expr, items)?;
                     lc.simplify();
@@ -3357,6 +3366,13 @@ impl ZkEmitter {
             Expr::Call { func, args, span } => {
                 let func_name = match &**func {
                     Expr::Ident(name, _) => name.clone(),
+                    Expr::Path { namespace, member, .. } if namespace == "Vec" => {
+                        return Err(format!(
+                            "Line {}: `Vec::{member}`: a circuit has no heap vectors, of numbers or of \
+                             structs (manual 8.3).",
+                            span.line
+                        ))
+                    }
                     _ => return Err(format!("Invalid function call in circuit. Line {}", span.line)),
                 };
 

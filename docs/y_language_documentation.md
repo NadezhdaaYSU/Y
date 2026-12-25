@@ -527,13 +527,14 @@ call names it. (It is still parsed.)
 ### 4.4 What a type parameter can stand for
 
 The integer types (`I8` to `I64`, `U8` to `U64`), `F32`, `F64`, `bool`,
-`String`, `Interval`, a struct, an enum, `Vec<T>` of a scalar, an array `[T;
-N]` and a reference to one of these: `tests/generics.rs` runs each. (`F16`,
-`BF16`, `E4M3` and the Q formats are accepted too, but a host program can
-hardly use them, since `as` does not convert to or from them; they are not
-tested here.) A kernel's `GlobalMemory<T>` buffer and the fragment and tile
-types cannot be type arguments: the call is refused with the argument's
-name. A type parameter cannot be an array's length (`fn f<N>(a: [I32; N])`
+`String`, `Interval`, a struct, an enum, `Vec<T>` of a scalar or of a struct
+(§8.3), an array `[T; N]` and a reference to one of these:
+`tests/generics.rs` runs each (`tests/vec_structs.rs` the vector of
+structs). (`F16`, `BF16`, `E4M3` and the Q formats are accepted too, but a
+host program can hardly use them, since `as` does not convert to or from
+them; they are not tested here.) A kernel's `GlobalMemory<T>` buffer and
+the fragment and tile types cannot be type arguments: the call is refused
+with the argument's name. A type parameter cannot be an array's length (`fn f<N>(a: [I32; N])`
 is refused): it stands for a type, not a number.
 
 Two more refusals: a generic call in a place the type checker does not type,
@@ -906,7 +907,8 @@ A function of the program's own with one of these names is called instead.
 ### 8.3 Vector Types
 
 **Typed vectors, `Vec<T>`** (LLVM host backend, since 2026-12-02), T one of
-`I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 bool`: a growable array whose
+`I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 bool`, or (since 2026-12-25) a struct
+whose fields are these or such structs (below): a growable array whose
 operations are emitted inline, allowed in `@safe`.
 
 ```ysu
@@ -965,13 +967,66 @@ fn main() -> I32 {
   when it fits: always for a wider type; for a narrower one the fit is an
   obligation, so a cast that can wrap is refused, not assumed.
 * A `&mut Vec<T>` (or any `&mut T`) may be passed where a `&T` is expected.
-* Not yet: vectors of structs or of vectors, vectors as struct fields.
+* Not yet: vectors of vectors (refused by name) and vectors as struct fields.
 * Speed (Zen 5, one core, `docs/benchmarks/y_vec_vs_c_2026-12-02`): a
   sequential sum, a random gather and 10 million pushes take the same time
   as C at `-O2 -march=native` with no checks; a DPLL SAT solver 1.19x C's,
   the time of the same solver written in C with the same checked vectors.
 * `Vec::filled(n, x)`: a vector of `n` copies of `x` (an `I64` `n`; a
   negative one stops the program with `Vec::filled of a negative length`).
+
+**Vectors of structs** (since 2026-12-25): the element type may be a struct
+whose fields are numbers, `bool` or such structs.
+
+```ysu
+struct In { a: U8, b: I64 }
+struct P { x: I32, w: F32, inner: In }
+
+fn bump(v: &mut Vec<P>) {
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < v.len() {
+        v[i].x = v[i].x + 1;        // a field, changed in place
+        v[i].inner.b += 7;
+        i = i + 1;
+    }
+}
+
+fn main() -> I32 {
+    let mut v: Vec<P> = Vec::new();
+    v.push(P { x: 1, w: 0.5, inner: In { a: 3, b: 10 } });
+    bump(&mut v);
+    let q: P = v[0];                // a copy: changing v[0] leaves q alone
+    v[0].x = 5;
+    print_int(q.x);                 // 2
+    print_int(v[0].inner.b);        // 17
+    v.free();
+    return 0;
+}
+```
+
+* `push`, `pop`, `v[i]` (a copy of the element), `v[i] = p`, `v[i].f = x`,
+  `v[i].f += x`, a field of a field, `len`, `clear`, `reserve`, `free` and
+  the index check, as above. A generic function over `&Vec<T>` takes one
+  too (§4.4).
+* An element is the whole struct, of the struct's size with C's padding.
+* The prover knows a field read, `v[i].f`, only as a value of the field's
+  type, each read its own: a `U32` field is at least 0, an `I64` field may
+  be negative.
+* **Refused**, by name: an element struct with a field of any other type
+  (`String`, an array, an enum, a reference, a type the program does not
+  define), with no field, or generic; an enum; a vector of vectors;
+  `Vec::filled` of a struct (push them instead); `@elems` on one; a push of
+  another type; a parameter or result whose vector holds such an element.
+* A field the struct does not have is refused for every struct ("struct
+  `P` has no field `z`"). Until 2026-12-25 `p.z = 4`, for a `P` without a
+  `z`, compiled and stored 4 into `P`'s first field.
+* Only the LLVM backend and `--jit` have them. Kernel code has no heap and
+  says so for a `Vec` of any element type; `--emit-cpu`, `--emit-native`
+  and `--target=r1cs` refuse a `Vec` by name.
+* Tested in `tests/vec_structs.rs`: a 40-byte struct pushed 1,000 times,
+  changed, summed, popped and copied prints the same text natively, in the
+  JIT and in Rust doing the same steps.
 
 **Range facts** (since 2026-12-09): a vector's `let` or parameter may state
 what is true of it, and an index the type checker proves from them gets no

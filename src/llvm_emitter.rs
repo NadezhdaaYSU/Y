@@ -593,7 +593,7 @@ fn ast_type_to_string(ty: &Type) -> String {
         Type::Generic { base, args, .. } => {
             if let (true, [GenericArg::Type(t)]) = (base == "Vec", args.as_slice()) {
                 let e = ast_type_to_string(t);
-                if crate::type_checker::TYPED_VEC_ELEMENTS.contains(&e.as_str()) {
+                if crate::type_checker::is_vec_element(&e) {
                     return format!("Vec<{}>", e);
                 }
             }
@@ -892,6 +892,18 @@ const VEC_TBAA: &str = "
 !90005 = !{!90004, !90004, i64 0}
 ";
 const VEC_TBAA_ELEM: &str = ", !tbaa !90005";
+
+/// The access tag of a vector element of LLVM type `ety`: `VEC_TBAA_ELEM`
+/// for a scalar; none for a struct (`%P`), whose loads and stores are of the
+/// whole aggregate and carry no scalar tag. An untagged access may alias
+/// anything, which is sound, only less precise.
+fn vec_elem_tbaa(ety: &str) -> &'static str {
+    if ety.starts_with('%') {
+        ""
+    } else {
+        VEC_TBAA_ELEM
+    }
+}
 
 /// What stops a program at an integer `/` or `%` by 0, the least value of a
 /// signed type divided by -1, and a shift by an amount outside 0 to the
@@ -2484,6 +2496,8 @@ impl LlvmEmitter {
             self.emit_errors.push(format!("[LLVM host backend] {e}"));
             return String::new();
         }
+        // The structs a `Vec` may hold, from this program (manual 8.3).
+        crate::type_checker::set_vec_structs(&prog.items);
         // `@cache_policy` is refused here, not lowered. Its four policies are
         // NVIDIA L2 eviction priorities and x86 has no instruction that sets
         // a cache line's eviction priority. This backend used to emit a
@@ -6250,7 +6264,7 @@ representation, and whether that is lossless depends on the expression.",
                     self.emit_vec_store_check(base, &coerced, &ety, ispan.line);
                 }
                 let addr = self.emit_vec_elem_ptr(base, index, ispan, &ety);
-                writeln!(&mut self.output, "  store {} {}, ptr {}{}", ety, coerced, addr, VEC_TBAA_ELEM).unwrap();
+                writeln!(&mut self.output, "  store {} {}, ptr {}{}", ety, coerced, addr, vec_elem_tbaa(&ety)).unwrap();
             }
             Stmt::Assign { target, value, .. } => {
                 let target_addr = self.emit_lvalue(target);
@@ -6609,7 +6623,7 @@ representation, and whether that is lossless depends on the expression.",
                 let ty = self.infer_type(target);
                 let loaded = if vec_target {
                     let t = self.fresh_tmp();
-                    writeln!(&mut self.output, "  {} = load {}, ptr {}{}", t, ty, addr, VEC_TBAA_ELEM).unwrap();
+                    writeln!(&mut self.output, "  {} = load {}, ptr {}{}", t, ty, addr, vec_elem_tbaa(&ty)).unwrap();
                     t
                 } else {
                     self.emit_load(&addr, &ty)
@@ -6628,7 +6642,7 @@ representation, and whether that is lossless depends on the expression.",
                 .unwrap();
                 let result = self.emit_coerce_from(&result, &op_ty, &ty, unsigned);
                 if vec_target {
-                    writeln!(&mut self.output, "  store {} {}, ptr {}{}", ty, result, addr, VEC_TBAA_ELEM).unwrap();
+                    writeln!(&mut self.output, "  store {} {}, ptr {}{}", ty, result, addr, vec_elem_tbaa(&ty)).unwrap();
                 } else {
                     self.emit_store(&result, &addr, &ty);
                 }
@@ -8261,7 +8275,7 @@ representation, and whether that is lossless depends on the expression.",
                 let (ety, _) = self.typed_vec_elem(base).unwrap();
                 let ep = self.emit_vec_elem_ptr(base, index, span, &ety);
                 let v = self.fresh_tmp();
-                writeln!(&mut self.output, "  {} = load {}, ptr {}{}", v, ety, ep, VEC_TBAA_ELEM).unwrap();
+                writeln!(&mut self.output, "  {} = load {}, ptr {}{}", v, ety, ep, vec_elem_tbaa(&ety)).unwrap();
                 v
             }
             Expr::Index { .. } => {
@@ -8466,10 +8480,26 @@ representation, and whether that is lossless depends on the expression.",
         let ast = self.infer_ast_type(expr);
         let inner = ast.strip_prefix("&mut ").or_else(|| ast.strip_prefix('&')).unwrap_or(&ast);
         let e = inner.strip_prefix("Vec<")?.strip_suffix('>')?;
+        if crate::type_checker::is_vec_struct(e) && self.structs.contains_key(e) {
+            return Some((format!("%{}", e), e.to_string()));
+        }
         if !crate::type_checker::TYPED_VEC_ELEMENTS.contains(&e) {
             return None;
         }
         Some((primitive_llvm_type(e)?.to_string(), e.to_string()))
+    }
+
+    /// The size in bytes of a vector's element of LLVM type `ety`: a
+    /// constant for a scalar; for a struct (`%P`), LLVM's own size of it.
+    fn emit_vec_elem_size(&mut self, ety: &str) -> String {
+        if !ety.starts_with('%') {
+            return vec_elem_bytes(ety).to_string();
+        }
+        let p = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = getelementptr {}, ptr null, i32 1", p, ety).unwrap();
+        let n = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = ptrtoint ptr {} to i64", n, p).unwrap();
+        n
     }
 
     /// The type of a typed vector's call: LLVM's, or Y's with `ast`.
@@ -9077,7 +9107,7 @@ representation, and whether that is lossless depends on the expression.",
             }
         }
         let h = self.emit_expr(base, None, None);
-        let esz = vec_elem_bytes(&ety);
+        let esz = self.emit_vec_elem_size(&ety);
         Some(match member.as_str() {
             "len" => self.emit_vec_len(&h).1,
             "push" => {
@@ -9101,7 +9131,7 @@ representation, and whether that is lossless depends on the expression.",
                 writeln!(&mut self.output, "  {} = load ptr, ptr {}, align 8, !tbaa !90003", d, h).unwrap();
                 let ep = self.fresh_tmp();
                 writeln!(&mut self.output, "  {} = getelementptr inbounds {}, ptr {}, i64 {}", ep, ety, d, len).unwrap();
-                writeln!(&mut self.output, "  store {} {}, ptr {}, !tbaa !90005", ety, x, ep).unwrap();
+                writeln!(&mut self.output, "  store {} {}, ptr {}{}", ety, x, ep, vec_elem_tbaa(&ety)).unwrap();
                 let n = self.fresh_tmp();
                 writeln!(&mut self.output, "  {} = add nuw i64 {}, 1", n, len).unwrap();
                 writeln!(&mut self.output, "  store i64 {}, ptr {}, align 8, !tbaa !90003", n, lp).unwrap();
@@ -9127,7 +9157,7 @@ representation, and whether that is lossless depends on the expression.",
                 let ep = self.fresh_tmp();
                 writeln!(&mut self.output, "  {} = getelementptr inbounds {}, ptr {}, i64 {}", ep, ety, d, n).unwrap();
                 let v = self.fresh_tmp();
-                writeln!(&mut self.output, "  {} = load {}, ptr {}, !tbaa !90005", v, ety, ep).unwrap();
+                writeln!(&mut self.output, "  {} = load {}, ptr {}{}", v, ety, ep, vec_elem_tbaa(&ety)).unwrap();
                 v
             }
             "clear" => {
@@ -10195,6 +10225,11 @@ representation, and whether that is lossless depends on the expression.",
                 ..
             } => self.infer_struct_type(operand),
             Expr::StructLit { name, .. } if self.structs.contains_key(name) => format!("%{}", name),
+            // An element of a vector of structs.
+            Expr::Index { base, .. } => match self.typed_vec_elem(base) {
+                Some((ety, _)) if ety.starts_with('%') => ety,
+                _ => "i32".into(),
+            },
             _ => "i32".into(),
         }
     }
