@@ -8240,7 +8240,11 @@ representation, and whether that is lossless depends on the expression.",
                         // array-typed field); `insertvalue` wants the value.
                         val = self.emit_load(&val, &val_ty);
                     }
-                    let coerced = self.emit_coerce(&val, &val_ty, &field_ty);
+                    // A narrower value widens by its own signedness, as in a
+                    // `let`: `S { a: u }` with `u: U16 = 65535` and `a: I64`
+                    // stored -1.
+                    let unsigned = self.expr_is_unsigned(fexpr);
+                    let coerced = self.emit_coerce_from(&val, &val_ty, &field_ty, unsigned);
                     let new_val = self.fresh_tmp();
                     writeln!(
                         &mut self.output,
@@ -9231,7 +9235,8 @@ representation, and whether that is lossless depends on the expression.",
         let val = if val_ty == elem_ty {
             val
         } else {
-            self.emit_coerce(&val, &val_ty, &elem_ty)
+            let unsigned = self.expr_is_unsigned(val_expr);
+            self.emit_coerce_from(&val, &val_ty, &elem_ty, unsigned)
         };
         let p = self.fresh_tmp();
         writeln!(
