@@ -1,0 +1,9 @@
+Int8GemmShapes	the top-rows hypothesis dropped	must fail	stops	as it should
+Int8GemmShapes	K up to 131,072 (one more K tile of 32)	must fail	stops	as it should
+Int8GemmShapes	B read at row r	must fail	stops	as it should
+Int8GemmShapes	C's old word never added	must fail	stops	as it should
+Int8GemmShapes	the mid tile said to be 64x64	must fail	stops	as it should
+Int8GemmShapesFamily	a kernel said to have K = 128	must fail	stops	as it should
+Int8GemmShapesFamily	the large tile's kernel said to be the mid tile's shape	must fail	stops	as it should
+Int8GemmShapes	a comment changed (control)	must pass	proved	as it should
+8 changes, 0 not as they should be

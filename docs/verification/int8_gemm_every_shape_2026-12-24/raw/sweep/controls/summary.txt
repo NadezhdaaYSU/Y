@@ -1,0 +1,2 @@
+set controls: 3 shapes, 3 emitted by Y, 3 accepted by the check, 0 refused by Y; 15 runs, 15 right; controls: 12 (wrong specification, kernel) pairs, 12 caught
+problems: 0

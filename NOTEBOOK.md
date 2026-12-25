@@ -114,6 +114,26 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## The int8 GEMM on every shape: what is proved (2026-12-24)
+
+Asked for one theorem covering every shape the compiler emits the int8 GEMM
+for ([the record](docs/verification/int8_gemm_every_shape_2026-12-24/README.md)):
+- **Not proved.** Y writes a different PTX program for each shape, and Coq
+  has no model of the generator, so no theorem can name "the kernel for M, N,
+  K". The record says what that would take: the generator in Coq, the check
+  run with M, N and K unknown, and exact magic-number division for every
+  divisor.
+- **Proved for every supported shape:** the shape half of the check says yes,
+  except for M in the top 128 rows below 2^32 (shown to be a real gap), and
+  without a split K no 32-bit wrap can be seen. The launch theorem is now
+  stated with the user's M, N and K (`proofs/Int8GemmShapes.v`).
+- **Proved for nine more emitted kernels**, all three tiles, the check run
+  inside Coq: right on every launch and in every order
+  (`proofs/Int8GemmShapesFamily.v`).
+- **Checked, not proved:** the extracted check accepts 1,054 of 1,056 emitted
+  kernels (the two others are the top-rows shapes), and 559 runs of 100 small
+  kernels match a Python product (`tools/ptx_coq/shape_sweep.py`).
+
 ## The affine Golay search (2026-12-24)
 
 A fourth Golay search, written in Y for the CPU and the GPU

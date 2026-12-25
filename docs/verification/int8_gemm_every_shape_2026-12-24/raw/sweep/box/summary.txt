@@ -1,0 +1,2 @@
+set box: 466 shapes, 466 emitted by Y, 466 accepted by the check, 0 refused by Y; 0 runs, 0 right
+problems: 0

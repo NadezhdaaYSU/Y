@@ -1,0 +1,2 @@
+set runs: 100 shapes, 100 emitted by Y, 100 accepted by the check, 0 refused by Y; 559 runs, 559 right
+problems: 0

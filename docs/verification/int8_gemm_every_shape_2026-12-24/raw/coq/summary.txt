@@ -1,0 +1,19 @@
+PtxSubset exit 0 closed 6 axioms 0 seconds 1
+PtxBlock exit 0 closed 6 axioms 0 seconds 1
+PtxBlockOrders exit 0 closed 12 axioms 0 seconds 6
+PtxBlockSym exit 0 closed 1 axioms 0 seconds 1
+PtxBlockSymValues exit 0 closed 8 axioms 0 seconds 9
+PtxBlockSymRuns exit 0 closed 7 axioms 0 seconds 5
+PtxBlockLaunch exit 0 closed 5 axioms 0 seconds 8
+Int8GemmShapes exit 0 closed 4 axioms 0 seconds 2
+Int8GemmAt_16_8_32 exit 0 closed 2 axioms 0 seconds 2
+Int8GemmAt_80_72_96 exit 0 closed 2 axioms 0 seconds 2
+Int8GemmAt_1088_72_96 exit 0 closed 2 axioms 0 seconds 2
+Int8GemmAt_528_1032_96 exit 0 closed 2 axioms 0 seconds 3
+Int8GemmAt_1040_1032_4128 exit 0 closed 2 axioms 0 seconds 4
+Int8GemmAt_4112_136_160 exit 0 closed 2 axioms 0 seconds 4
+Int8GemmAt_64_128_131040 exit 0 closed 2 axioms 0 seconds 2
+Int8GemmAt_32_4096_11008 exit 0 closed 2 axioms 0 seconds 1
+Int8GemmAt_2048_4096_4096 exit 0 closed 2 axioms 0 seconds 4
+Int8GemmShapesFamily exit 0 closed 2 axioms 0 seconds 125
+The Rocq Prover, version 9.1.1

@@ -1,0 +1,4 @@
+set big: 419 shapes, 419 emitted by Y, 417 accepted by the check, 0 refused by Y; 0 runs, 0 right
+problems: 2
+4294967280 8 32: check says refused
+4294967280 128 32: check says refused
