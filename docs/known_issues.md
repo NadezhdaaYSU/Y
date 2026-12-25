@@ -206,6 +206,11 @@ What they do not do yet:
   parallel as separate files has not been tried.
 - RUP steps only: an LRAT proof with a RAT step is refused by the converter
   (cdcl writes none).
+- `tools/lean_gate.py --cnf` writes the formula as one list, and Lean stops
+  with "maximum recursion depth has been reached" on a CNF of about 3,000
+  clauses (found 2026-12-25). No wrong acceptance: the gate refuses.
+  `tools/rado_lean/build.py` raises `maxRecDepth` in the two files the gate
+  writes, which is enough.
 - The gate's statement comes from its own reading of the program (the parser
   of `tools/ycert_check.py`) and of the DIMACS file; those readers, Python,
   Lean's kernel and Mathlib's definitions of the reals are trusted.
