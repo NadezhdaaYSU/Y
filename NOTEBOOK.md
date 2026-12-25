@@ -114,6 +114,31 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## From an equation to a proved formula (2026-12-25)
+
+A discovery engine, [`tools/discover/`](tools/discover/README.md): it takes a
+family a(x1 + ... + xk) + c = b·y and a number of colours, computes small Rado
+numbers, guesses the formula, and proves it with Y's solver and checker.
+- **What it finds alone:** for x1 + ... + xk + c = y and three colours,
+  R = 1 + (k - 1 + c)(k² + 3k + 3) for every k >= 2 and every c that
+  gcd(k - 1, 6) divides, proved for every k by six finite certificates and
+  the first few k one at a time. Parts of it are published; whether any of it
+  is new has not been settled. It also gives the published van der Waerden
+  values w(2; 3, t) to t = 14 and the palindromic ones to t = 22.
+- **What is trusted:** `lrat_check`, the certificate checkers and the exact
+  checks of the colourings. The search is not: 19 planted faults are refused,
+  and a search that lies proves nothing.
+- **Cube and conquer** (`solver/cnc.py`): a formula split over the cores, every
+  piece's proof checked; 1.8 to 2.1 times faster on van der Waerden formulas
+  than one CNF per piece with the solver of the day before
+  ([the record](solver/check/cnc_2026-12-25/README.md)).
+- **The search is in Y** (`solver/incsat.ysu`, clauses added between calls):
+  the same values as the Python search it replaced, in 1.8 against 5.2 s,
+  20 against 162 s and 1.5 against 117 s on three families. The step for
+  every k is not faster ([the record](solver/check/engine_search_2026-12-25/README.md)).
+
+Measured on a 4-core cloud machine; no GPU was used.
+
 ## The int8 GEMM on every shape: what is proved (2026-12-24)
 
 Asked for one theorem covering every shape the compiler emits the int8 GEMM
