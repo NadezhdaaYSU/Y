@@ -37,7 +37,8 @@ def nonneg_from(p, j0):                # p(j) >= 0 for every integer j >= j0 (co
 def need(ok, msg):
     if not ok: print('REFUSED:', msg); sys.exit(1)
 C = json.load(open(sys.argv[1]))
-need(C['format'] == 'rado-symbolic-1' and C['colours'] == 3, 'format')
+need(C['format'] == 'rado-symbolic-1' and C['colours'] in (2, 3), 'format')   # 2 colours added Dec 25: variables keep the stride 3
+R = C['colours']
 ints = lambda x: isinstance(x, int) and not isinstance(x, bool)
 k, g, j0, E = C['k'], C['g'], C['j0'], C['elements']
 need(len(k) == 2 and all(map(ints, k)) and ints(g) and g >= 1 and ints(j0) and j0 >= 0 and k[1] >= 0 and k[0] + k[1] * j0 >= 2, 'header')
@@ -63,7 +64,7 @@ for s in C['solutions']:
 a, b = C['zero'], C['gg']
 need(ints(a) and ints(b) and 0 <= a < len(E) and 0 <= b < len(E), 'zero, gg')
 need(g % B == 0 and norm(E[a]) == [] and norm(E[b]) == [g // B] and tuple(sorted((a, b))) in sup, 'the solution 0,...,0,g/B')
-cl = [[3 * i + 1, 3 * i + 2, 3 * i + 3] for i in range(len(E))] + [[-(3 * i + q) for i in t] for t in sorted(sup) for q in (1, 2, 3)]
+cl = [[3 * i + q for q in range(1, R + 1)] for i in range(len(E))] + [[-(3 * i + q) for i in t] for t in sorted(sup) for q in range(1, R + 1)]
 cl += [[3 * a + 1], [3 * b + 2]]
 with open(sys.argv[2], 'w') as f:
     f.write(f'p cnf {3 * len(E)} {len(cl)}\n'); f.writelines(' '.join(map(str, c)) + ' 0\n' for c in cl)
