@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """checks.py [N]: rado.py's own checks of the search's answers (check_sets: a clause is a solution; violations_all: a
-colouring has a solution in one colour), against trying every multiset, on N random small cases each (default 6000)."""
+colouring has a solution in one colour; check_cells: a colouring of the reals in cells has none), against trying every
+multiset, on N random small cases each (default 6000)."""
 import sys, os, random, itertools
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools', 'discover'))
@@ -32,3 +33,14 @@ for _ in range(N):
     if rado.violations_all(col, a, b, k, g, lo, hi, r) != want: sys.exit(f'violations_all {col} {(a, b, k, g)}')
     n[want] += 1
 print(f'violations_all: {n[1]} with a solution in one colour, {n[0]} without, all as by trying every multiset')
+
+n = [0, 0]
+for _ in range(N):
+    a, b, k, q, r = rng.randint(1, 3), rng.randint(1, 8), rng.randint(1, 4), rng.randint(1, 9), rng.randint(1, 4)
+    w = rng.randint(1, 10); col = {i: rng.randrange(r) for i in range(w)}
+    if rng.random() < .6: v = rng.randint(1, 4); col = {i: (i // v) % r for i in col}
+    want = not any(a * sum(xs) + q < b * (j + 1) and b * j < a * (sum(xs) + k) + q for c in range(r)
+                   for C in [[i for i in col if col[i] == c]] for xs in every(C, k) for j in C)
+    if rado.check_cells(col, a, b, k, r, q, w) != want: sys.exit(f'check_cells {col} {(a, b, k, q, r)}')
+    n[want] += 1
+print(f'check_cells: {n[1]} with no solution in one colour, {n[0]} with one, all as by trying every multiset')

@@ -617,8 +617,47 @@ fn shrink_keeps_a_minimal_set_of_solutions() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The lower bound's colourings of the reals [0, V): the cells miss one whose cuts need another denominator, and
+/// `long_pieces` finds it. Each colouring must also give one of whole numbers with no solution in one colour, a
+/// different check; one cell of another colour must be refused; and where V is too long none may be found.
+#[test]
+fn colourings_of_the_reals_that_the_cells_miss() {
+    if !ready() {
+        return;
+    }
+    let script = r#"
+import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1])
+import rado; rado.YBIN = sys.argv[2]
+from fractions import Fraction as F
+def sound(x, b, k, r, V):                               # colour 1 + t*u by u, t the first multiple of 2q above b - k
+    q = x['q']; t = next(t for t in range(2 * q, 10**6, 2 * q) if t >= k - b); N = int(t * V)
+    col = {n: x['cells'][(n - 1) * q // t] for n in range(1, N + 1)}
+    return not rado.violations_all(col, 1, b, k, t - k + b, 1, N, r)
+two = lambda b, k: F(k + b, b * b)
+three = lambda b, k: F(k * k + b * k + 2 * b * b, b ** 3)
+for r, b, k, V in [(3, 5, 29, three(5, 29))] + [(2, b, k, two(b, k)) for b, k in ((14, 35), (15, 10), (15, 35), (16, 48))]:
+    assert not rado.cell_colouring(1, b, k, r, V, [q for q in range(1, 7) if (q * V).denominator == 1])['ok']
+    x = rado.real_colouring(1, b, k, r, V); assert x['ok'] and 'pieces' in x and sound(x, b, k, r, V), (r, b, k)
+    n = len(x['cells']); assert n == x['q'] * V and max(x['cells']) < r
+    i = next(i for i in range(1, n) if x['cells'][i] != x['cells'][0]); bad = dict(enumerate(x['cells'])); bad[i] = x['cells'][0]
+    assert not rado.check_cells(bad, 1, b, k, r, x['q'], n), ('spoiled', r, b, k)
+    assert not rado.long_pieces(1, b, k, r, V + F(1, 1000)), ('too long', r, b, k)
+for r, k, pieces in ((2, 4, 3), (3, 3, 7), (3, 5, 7), (4, 3, 15)):       # b = 1: V = ((k + 1)^r - 1)/k
+    V = F((k + 1) ** r - 1, k); f = rado.long_pieces(1, 1, k, r, V); assert f and len(f[1]) == pieces, (r, k, f)
+    assert not rado.long_pieces(1, 1, k, r, V + 1, tries=500)
+print('ok')
+"#;
+    let r = Command::new("python3")
+        .args(["-c", script])
+        .arg(pinned::repo().join("tools/discover"))
+        .arg(bin())
+        .output()
+        .unwrap();
+    assert!(r.status.success(), "{}{}", String::from_utf8_lossy(&r.stdout), String::from_utf8_lossy(&r.stderr));
+}
+
 /// The engine's own checks of what the search found (a clause is a solution, a
-/// colouring has none in one colour), against trying every multiset.
+/// colouring of numbers or of cells has none in one colour), against trying every multiset.
 #[test]
 fn the_checks_of_the_search_agree_with_trying_every_multiset() {
     if !ready() {
@@ -627,7 +666,7 @@ fn the_checks_of_the_search_agree_with_trying_every_multiset() {
     let script = pinned::repo().join("solver/check/engine_search_2026-12-25/checks.py");
     let r = Command::new("python3").arg(script).output().unwrap();
     let said = String::from_utf8_lossy(&r.stdout).into_owned() + &String::from_utf8_lossy(&r.stderr);
-    assert!(r.status.success() && said.matches("all as by trying every multiset").count() == 2, "{said}");
+    assert!(r.status.success() && said.matches("all as by trying every multiset").count() == 3, "{said}");
 }
 
 /// The search is not trusted: with a rado_search that gives consistent wrong numbers (U one too high, so every value of

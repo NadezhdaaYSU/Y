@@ -86,22 +86,73 @@ def search_interval(a, b, k, g, U, r):
     return res, sets, minimal
 
 def real_colouring(a, b, k, r, V, qmax=6):
-    """cells [i/q,(i+1)/q), i < q*V; monochromatic real solution of a*sum + 1 = b*s0 iff some cell sum S and cell j share
-    the colour with a*S + q < b*(j+1) and b*j < a*(S+k) + q."""
+    """a colouring of [0, V) with no monochromatic real solution of a*sum + 1 = b*s0, in cells of width 1/q: the cell search
+    with up to 500 cells, then pieces as long as they go, then the cell search with more cells. Checked here each way."""
     V = Fraction(V)
-    if SEARCH == 'python': import rado_pysat; return rado_pysat.real_colouring(a, b, k, r, V, qmax)
-    ans = dict(ok=False, why='no cell colouring up to q=%d' % qmax)
-    for q in sorted({q for q in range(1, qmax + 1)} | {V.denominator * m for m in (1, 2, 3)}):
-        n = q * V
-        if n != int(n): continue
-        L = y_search('cells', a, b, k, r, q, int(n), CONFLICTS['cells'])
+    qs = [q for q in sorted({q for q in range(1, qmax + 1)} | {V.denominator * m for m in (1, 2, 3)}) if (q * V).denominator == 1]
+    few = [q for q in qs if q * V <= 500]
+    ans = cell_colouring(a, b, k, r, V, few)
+    if not ans['ok']:
+        f = long_pieces(a, b, k, r, V)
+        if f:
+            q = math.lcm(*(c.denominator for c in f[0])); n = int(q * V)
+            cells = [p for i, p in enumerate(f[1]) for _ in range(int(q * (f[0][i + 1] - f[0][i])))]
+            if len(cells) == n and check_cells(dict(enumerate(cells)), a, b, k, r, q, n):
+                return dict(ok=True, q=q, cells=cells, pieces=[str(c) for c in f[0]])
+        if len(few) < len(qs): ans = cell_colouring(a, b, k, r, V, qs[len(few):])
+    return ans
+
+def furthest(a, b, k, A, x, V):
+    """the largest y <= V for which A and [x, y) in one colour hold no solution of a*(s1 + .. + sk) + 1 = b*s0; x if none.
+    A: disjoint [l, h) below x. With m of the s1..sk in the new piece the sums fill [m*x + lo, m*y + hi) for each interval
+    [lo, hi) of (k - m)-fold sums of A; it must lie above or below each piece s0 may be in, which bounds y."""
+    y = V; sums = [[Fraction(0), Fraction(0)]]
+    for m in range(k, -1, -1):
+        for lo, hi in sums:
+            least = a * (m * x + lo) + 1
+            if m: y = min([y] + [((b * l - 1) / a - hi) / m for l, h in A if least < b * h])        # s0 in A
+            if least < b * y:                                                                       # s0 in the new piece
+                below = ((b * x - 1) / a - hi) / m if m else V if a * hi + 1 <= b * x else x
+                y = min(y, max(least / b, below))
+        if y <= x: return x
+        new = sorted([s + l, e + h] for s, e in sums for l, h in A if a * (s + l) < b * V)
+        sums = []
+        for l, h in new:
+            if sums and l <= sums[-1][1]: sums[-1][1] = max(sums[-1][1], h)
+            else: sums.append([l, h])
+    return y
+
+def long_pieces(a, b, k, r, V, tries=20000, most=15):
+    """a colouring of [0, V) in at most `most` pieces, each as long as `furthest` allows, by trying the colours in every
+    order, the fewest pieces first; (cuts, colours) or None. Not every colouring has this form, so None says nothing."""
+    V = Fraction(V); left = [tries]
+    def go(cuts, cols, n):
+        if cuts[-1] == V: return cuts, cols
+        if len(cols) == n: return None
+        for p in range(min(r, max(cols, default=-1) + 2)):
+            if cols and cols[-1] == p: continue
+            left[0] -= 1
+            if left[0] < 0: return None
+            y = furthest(a, b, k, [[cuts[i], cuts[i + 1]] for i, c in enumerate(cols) if c == p], cuts[-1], V)
+            f = go(cuts + [y], cols + [p], n) if y > cuts[-1] else None
+            if f: return f
+        return None
+    return next((f for f in (go([Fraction(0)], [], n) for n in range(1, most + 1)) if f), None)
+
+def cell_colouring(a, b, k, r, V, qs):
+    """cells [i/q,(i+1)/q), i < q*V, for q in qs; monochromatic real solution of a*sum + 1 = b*s0 iff some cell sum S and cell j
+    share the colour with a*S + q < b*(j+1) and b*j < a*(S+k) + q."""
+    if SEARCH == 'python': import rado_pysat; return rado_pysat.cell_colouring(a, b, k, r, V, qs)
+    ans = dict(ok=False, why=f'no cell colouring for q in {qs}')
+    for q in qs:
+        n = int(q * V); L = y_search('cells', a, b, k, r, q, n, CONFLICTS['cells'])
         if L[0] == 'limit': ans = dict(ok=False, why='time'); break
         if L[0] == 'sat':
             cells = [int(x) for x in L[1][4:]]
-            if len(cells) == n and check_cells(dict(enumerate(cells)), a, b, k, r, q, int(n)): ans = dict(ok=True, q=q, cells=cells); break
+            if len(cells) == n and check_cells(dict(enumerate(cells)), a, b, k, r, q, n): ans = dict(ok=True, q=q, cells=cells); break
     if SEARCH == 'both':
         import rado_pysat
-        p = rado_pysat.real_colouring(a, b, k, r, V, qmax)
+        p = rado_pysat.cell_colouring(a, b, k, r, V, qs)
         if 'time' not in (ans.get('why'), p.get('why')): differ(f'the cells of [0, {V}) at k = {k}', ans.get('q'), p.get('q'))
     return ans
 
@@ -175,12 +226,18 @@ def violations_all(col, a, b, k, g, lo, hi, r):
 
 # ---------- 5. lower bound: colouring of the reals by cells ----------
 def check_cells(col, a, b, k, r, q, n):
-    """independent exact check: all k-fold cell sums by plain set arithmetic."""
+    """independent exact check: every k-fold sum S of the cells of a colour, as one bit each, against every cell j of it: a
+    solution lies in them iff a*S + q < b*(j + 1) and b*j < a*(S + k) + q."""
+    mask = (1 << max(0, (b * n - q) // a + 1)) - 1          # no larger sum fits
     for p in range(r):
-        C = [i for i in range(n) if col[i] == p]; sums = {0}
-        for _ in range(k): sums = {s + x for s in sums for x in C}
+        C = [i for i in range(n) if col[i] == p]; sums = 1
+        for _ in range(k):
+            more = 0
+            for x in C: more |= sums << x
+            sums = more & mask
         for j in C:
-            if any(a * S + q < b * (j + 1) and b * j < a * (S + k) + q for S in sums): return False
+            lo, hi = max(0, (b * j - q) // a - k + 1), -((q - b * (j + 1)) // a) - 1    # the least and the largest such S
+            if hi >= lo and (sums >> lo) & ((1 << (hi - lo + 1)) - 1): return False
     return True
 
 def lower_check_integer(cells, q, a, b, k, c, U, g, r):

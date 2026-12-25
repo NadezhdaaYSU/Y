@@ -136,14 +136,11 @@ def residue_colouring(a, b, k, c, r, mmax=8):
     return None
 
 # ---------- 5. lower bound: colouring of the reals by cells ----------
-def real_colouring(a, b, k, r, V, qmax=6, tmax=120):
-    """cells [i/q,(i+1)/q), i < q*V; monochromatic real solution of a*sum + 1 = b*s0 iff some cell sum S and cell j share
-    the colour with a*S + q < b*(j+1) and b*j < a*(S+k) + q."""
-    V = Fraction(V)
-    for q in sorted({q for q in range(1, qmax + 1)} | {V.denominator * m for m in (1, 2, 3)}):
-        n = q * V
-        if n != int(n): continue
-        n = int(n)
+def cell_colouring(a, b, k, r, V, qs, tmax=120):
+    """cells [i/q,(i+1)/q), i < q*V, for q in qs; monochromatic real solution of a*sum + 1 = b*s0 iff some cell sum S and cell j
+    share the colour with a*S + q < b*(j+1) and b*j < a*(S+k) + q."""
+    for q in qs:
+        n = int(q * V)
         def viol(col):
             out = []
             for C in classes(col, r):
@@ -157,4 +154,4 @@ def real_colouring(a, b, k, r, V, qmax=6, tmax=120):
         L = Lazy(range(n), r, [(0, 0)]); res, col = L.run(viol, tmax)
         if res == 'SAT' and check_cells(col, a, b, k, r, q, n): return dict(ok=True, q=q, cells=[col[i] for i in range(n)])
         if res == 'TIME': return dict(ok=False, why='time')
-    return dict(ok=False, why='no cell colouring up to q=%d' % qmax)
+    return dict(ok=False, why=f'no cell colouring for q in {qs}')

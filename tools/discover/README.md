@@ -31,7 +31,7 @@ a(x1 + ... + xk) + c = b·y (infinity if none). For each k:
 | 2 infinite | a colouring of Z/m with no monochromatic solution mod m (`rado_search.ysu`) | checked by brute force |
 | 3 guess | g = gcd of t = ak - b + c over the finite c, U = g(R - 1)/t one integer | no (a conjecture) |
 | 4 upper | Q(g, U): every r-colouring of {0..U} has a monochromatic solution of a(u1 + .. + uk) + g = b·u0, refuted by Y's `cdcl`; the LRAT proof checked by Y's `lrat_check` and by `rup.py`; every clause (chosen by `rado_search.ysu`) checked to be a real solution | proof |
-| 5 lower | a colouring of the reals [0, U/g) in cells of width 1/q with no monochromatic real solution (`rado_search.ysu`) | checked exactly |
+| 5 lower | a colouring of the reals [0, U/g) in cells of width 1/q with no monochromatic real solution (`rado_search.ysu`; where it finds none, `long_pieces` in `rado.py`) | checked exactly |
 | 6 per k | 4 and 5: R = 1 + (ak - b + c)·U/g for every c with g \| t (paper lemmas: x = 1 + (t/g)u, and x -> (x - 1)/t) | PROVED for this k |
 | 7 across k | the smallest polynomial through U/g of the proved k but the largest, which must predict the largest | a conjecture |
 | 8 all k | per class k = M j + I a parametric certificate (`allk.py`: `pool.cpp` builds polynomial elements and identities, `core.py` keeps what a refutation by `cdcl` uses, `mkcert.py` shrinks it with `shrink.ysu`); counted only when `tools/param/check_cert.py`, `tools/param/check_cert_b.py` (written separately), `lrat_check` and `rup.py` all accept it | proof |
@@ -50,6 +50,12 @@ each new number it gives the solver the solutions with two different summands (o
 colouring, looks for solutions inside each colour from the colour's k-fold sums, kept as bit sets from one check to the
 next, and adds those until a colouring has none. 0 (or 1, in step 1) has colour 0, and the first number that must differ
 from it colour 1.
+
+The cells of step 5 have one width, 1/q, so the search misses a colouring whose cuts have another denominator.
+`long_pieces` in `rado.py` then tries colourings in at most 15 pieces, each as long as an exact bound allows, over the
+orders of the colours, with fractions and no solver. On the pairs tried it found every colouring the cells found and
+the ones they had missed (three colours at (b, k) = (5, 29); two at (14, 35), (15, 10), (15, 35) and (16, 48)), in
+under 10 ms each with up to 7 pieces. Not every colouring has this form, so finding none proves nothing.
 
 `shrink.ysu` leaves out members, then solutions, of a refuted set one at a time, each a call under assumptions.
 
@@ -85,5 +91,6 @@ and (t, 2t) for odd t on t = 2..7, and t = 8, 9 held out agree: a conjecture the
 planted faults, resume (and a tampered record caught on resume); the van der Waerden values (also through solver/cnc.py's
 checked cube and conquer), patterns and faults; the recorded certificates of `solver/check/discover_2026-12-25/`
 checked again with no search; `rado_search` against trying every colouring on about 190 small equations; `shrink` on a
-real set, minimal to the last solution; and a search that lies. `-- --ignored` adds all six classes from scratch (a few
+real set, minimal to the last solution; colourings of the reals that the cells miss; the engine's own checks against trying
+every multiset; and a search that lies. `-- --ignored` adds all six classes from scratch (a few
 minutes on 4 cores). None needs python-sat; with it, the lying test also runs `--search python` and `--search both`.
