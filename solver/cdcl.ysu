@@ -1,9 +1,15 @@
 // A CDCL SAT solver in Y that writes an LRAT proof of every UNSAT answer.
 //
-//     cdcl FORMULA.cnf PROOF.lrat
+//     cdcl FORMULA.cnf PROOF.lrat [SETTING [CUBES K]]
 //
 // prints `s SATISFIABLE` and the model (`v` lines, exit 10) or
-// `s UNSATISFIABLE` (exit 20), the proof in PROOF.lrat.
+// `s UNSATISFIABLE` (exit 20), the proof in PROOF.lrat. SETTING chooses the
+// search (0, 1 or 2; see main). With CUBES (cube.ysu's file) it solves one
+// piece of the formula: for K >= 1 the formula and cube K, its literals as
+// one-literal clauses after the formula's; for K = 0 the formula and, for
+// every cube, the clause that forbids it. `lrat_check` takes the same two
+// arguments. A model of any piece is a model of the formula; when every
+// piece is refuted, so is the formula.
 //
 // Before the search it tries lucky phases (every variable true in order,
 // then false, then both in reverse, a decision meeting a conflict flipped):
@@ -31,10 +37,12 @@
 //
 // Literals: DIMACS x is 2|x| + (x < 0). lv[l]: 1 true, -1 false, 0 free.
 // Clause c: its literals at lits[cs[c] .. cs[c] + clen[c]], watched at the
-// first two positions; cid[c] its LRAT id. Watch lists are linked lists of
-// slots 2c + w through head[l] and nxt[slot]; head has two halves, the
-// second holding each list's last slot (head[hn + l], hn = 2 * nvb + 2,
-// half of head's length, -1 for an empty list). A new or moved watch goes
+// first two positions and, with three or more, followed by a 0; cid[c] its
+// LRAT id. The watches
+// of literal l are wd[wh[3l] .. + wh[3l + 1]] (room for wh[3l + 2]), each the
+// clause in the high 32 bits, a literal of it below (the other watched one
+// when the watch was last touched; when it is true the clause needs no
+// look), and bit 31 for a clause of two literals. A new or moved watch goes
 // to the end of its list, as CaDiCaL does, so propagation visits a
 // literal's watches oldest first.
 // Where a moved watch goes is what counts: put at the front, the learnt
@@ -308,10 +316,43 @@ fn q_bump(@bounds(0, nvb) v: I64, @min_len(nvb + 1) qprev: &mut Vec<I32>, @min_l
     }
 }
 
+// Puts watch e at the end of literal l's list. A full list moves to the
+// end of wd with twice the room; the room it leaves is not used again, so
+// wd holds at most about four times the most watches the lists ever held.
+fn watch(@bounds(0, 2 * nvb + 1) l: I64, e: I64, @min_len(6 * nvb + 6) wh: &mut Vec<I32>, wd: &mut Vec<I64>,
+         @bounds(0, 1073741823) nvb: I64) {
+    let n: I64 = wh[3 * l + 1] as I64;
+    if n >= (wh[3 * l + 2] as I64) {
+        let from: I64 = wh[3 * l] as I64;
+        let to: I64 = wd.len();
+        if to + 2 * n + 4 > 2147483647 {
+            println("c more than 2^31 watch slots");
+            exit(1);
+        }
+        let mut i: I64 = 0;
+        @invariant(i >= 0)
+        while i < n {
+            let x: I64 = wd[from + i];
+            wd.push(x);
+            i = i + 1;
+        }
+        let room: I64 = 2 * n + 4;
+        @invariant(true)
+        while i < room {
+            wd.push(0);
+            i = i + 1;
+        }
+        wh[3 * l] = to as I32;
+        wh[3 * l + 2] = room as I32;
+    }
+    wd[(wh[3 * l] as I64) + n] = e;
+    wh[3 * l + 1] = (n + 1) as I32;
+}
+
 // Adds clause `lem` (at least two literals, watched at 0 and 1) with id,
 // each watch at the end of its literal's list.
 fn attach(@elems(0, 2 * nvb + 1) lem: &Vec<I32>, id: I64, @elems(0, 2 * nvb + 1) lits: &mut Vec<I32>, cs: &mut Vec<I64>, clen: &mut Vec<I32>,
-          cid: &mut Vec<I64>, @min_len(4 * nvb + 4) head: &mut Vec<I32>, nxt: &mut Vec<I32>,
+          cid: &mut Vec<I64>, @min_len(6 * nvb + 6) wh: &mut Vec<I32>, wd: &mut Vec<I64>,
           @bounds(0, 1073741823) nvb: I64) -> I64 {
     let c: I64 = cs.len();
     cs.push(lits.len());
@@ -323,113 +364,140 @@ fn attach(@elems(0, 2 * nvb + 1) lem: &Vec<I32>, id: I64, @elems(0, 2 * nvb + 1)
         lits.push(lem[i]);
         i = i + 1;
     }
+    // a 0 ends a clause of three or more, where propagation looks for a new
+    // watch; a clause of two never needs one
+    if lem.len() > 2 {
+        lits.push(0);
+    }
     let l0: I64 = lem[0] as I64;
     let l1: I64 = lem[1] as I64;
-    let hn: I64 = 2 * nvb + 2;
-    nxt.push(0 - 1);
-    nxt.push(0 - 1);
-    let t0: I64 = head[hn + l0] as I64;
-    if t0 >= 0 {
-        nxt[t0] = (2 * c) as I32;
-    } else {
-        head[l0] = (2 * c) as I32;
+    let mut two: I64 = 0;
+    if lem.len() == 2 {
+        two = 2147483648;
     }
-    head[hn + l0] = (2 * c) as I32;
-    let t1: I64 = head[hn + l1] as I64;
-    if t1 >= 0 {
-        nxt[t1] = (2 * c + 1) as I32;
-    } else {
-        head[l1] = (2 * c + 1) as I32;
-    }
-    head[hn + l1] = (2 * c + 1) as I32;
+    watch(l0, (c << 32) | two | l1, wh, wd, nvb);
+    watch(l1, (c << 32) | two | l0, wh, wd, nvb);
     return c;
 }
 
+// Drops the watches of deleted clauses, each list in its place and in its
+// order. Called after every deletion, so that propagation meets live
+// clauses only.
+fn clean_watches(dead: &Vec<I32>, @min_len(6 * nvb + 6) wh: &mut Vec<I32>, wd: &mut Vec<I64>, @bounds(0, 1073741823) nvb: I64) {
+    let nw: I64 = 2 * nvb + 2;
+    let mut l: I64 = 0;
+    @invariant(l >= 0)
+    while l < nw {
+        let from: I64 = wh[3 * l] as I64;
+        let n: I64 = wh[3 * l + 1] as I64;
+        let mut j: I64 = from;
+        let end: I64 = from + n;
+        let mut i: I64 = from;
+        @invariant(true)
+        while i < end {
+            let e: I64 = wd[i];
+            if dead[e >> 32] == 0 {
+                wd[j] = e;
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        wh[3 * l + 1] = (j - from) as I32;
+        l = l + 1;
+    }
+}
+
 // The conflicting clause, or -1.
-fn propagate(@elems(0, 2 * nvb + 1) lits: &mut Vec<I32>, cs: &Vec<I64>, clen: &Vec<I32>, dead: &Vec<I32>,
-             @min_len(4 * nvb + 4) head: &mut Vec<I32>, nxt: &mut Vec<I32>,
+fn propagate(@elems(0, 2 * nvb + 1) lits: &mut Vec<I32>, cs: &Vec<I64>,
+             @min_len(6 * nvb + 6) wh: &mut Vec<I32>, wd: &mut Vec<I64>,
              @min_len(2 * nvb + 2) lv: &mut Vec<I32>, @min_len(nvb + 1) level: &mut Vec<I32>,
              @min_len(nvb + 1) reason: &mut Vec<I32>, @elems(0, 2 * nvb + 1) trail: &mut Vec<I32>,
              @min_len(nvb + 1) tpos: &mut Vec<I64>, @min_len(10) g: &mut Vec<I64>, @bounds(0, 1073741823) nvb: I64) -> I64 {
-    let hn: I64 = 2 * nvb + 2;
+    let mut confl: I64 = 0 - 1;
     @invariant(true)
-    while g[0] < trail.len() {
+    while g[0] < trail.len() && confl < 0 {
         let p: I64 = trail[g[0]] as I64;
         g[0] = g[0] + 1;
         g[4] = g[4] + 1;
         let fl: I64 = p ^ 1;
-        let mut prev: I64 = 0 - 1;
-        let mut s: I64 = head[fl] as I64;
+        // the watches of fl: read at i, kept at j
+        let mut i: I64 = wh[3 * fl] as I64;
+        let mut j: I64 = i;
+        let end: I64 = i + (wh[3 * fl + 1] as I64);
         @invariant(true)
-        while s >= 0 {
-            let nx: I64 = nxt[s] as I64;
-            let c: I64 = s >> 1;
-            let w: I64 = s & 1;
-            let base: I64 = cs[c];
-            let other: I64 = lits[base + 1 - w] as I64;
-            if dead[c] == 1 {
-                // a deleted clause: unlink its slot (and if it was the
-                // last, the one before it is now)
-                if prev < 0 {
-                    head[fl] = nx as I32;
-                } else {
-                    nxt[prev] = nx as I32;
-                }
-                if nx < 0 {
-                    head[hn + fl] = prev as I32;
-                }
-                s = nx;
+        while i < end {
+            let e: I64 = wd[i];
+            i = i + 1;
+            let bl: I64 = e & 2147483647;
+            let vb: I32 = lv[bl];
+            if vb == 1 {
+                wd[j] = e;
+                j = j + 1;
             } else {
-            if lv[other] == 1 {
-                prev = s;
-                s = nx;
-            } else {
-                let n: I64 = clen[c] as I64;
-                let mut k: I64 = 2;
-                let mut found: I64 = 0;
-                @invariant(true)
-                while k < n && found == 0 {
-                    let x: I64 = lits[base + k] as I64;
-                    if lv[x] != 0 - 1 {
-                        lits[base + k] = fl as I32;
-                        lits[base + w] = x as I32;
-                        if prev < 0 {
-                            head[fl] = nx as I32;
-                        } else {
-                            nxt[prev] = nx as I32;
-                        }
-                        if nx < 0 {
-                            head[hn + fl] = prev as I32;
-                        }
-                        // the watch moves to the end of x's list
-                        nxt[s] = 0 - 1;
-                        let tx: I64 = head[hn + x] as I64;
-                        if tx >= 0 {
-                            nxt[tx] = s as I32;
-                        } else {
-                            head[x] = s as I32;
-                        }
-                        head[hn + x] = s as I32;
-                        found = 1;
+                let c: I64 = e >> 32;
+                if (e & 2147483648) != 0 {
+                    // two literals: the other one is bl
+                    wd[j] = e;
+                    j = j + 1;
+                    if vb == 0 {
+                        enqueue(bl, c, lv, level, reason, trail, tpos, g, nvb);
+                    } else {
+                        confl = c;
                     }
-                    k = k + 1;
-                }
-                if found == 1 {
-                    s = nx;
                 } else {
-                    if lv[other] == 0 - 1 {
-                        g[0] = trail.len();
-                        return c;
+                    let base: I64 = cs[c];
+                    let other: I64 = (lits[base] ^ lits[base + 1]) as I64 ^ fl;
+                    let vo: I32 = lv[other];
+                    let mut x: I64 = 0;
+                    if vo != 1 {
+                        let mut k: I64 = base + 2;
+                        x = lits[k] as I64;
+                        @invariant(true)
+                        while x != 0 && lv[x] == 0 - 1 {
+                            k = k + 1;
+                            x = lits[k] as I64;
+                        }
+                        if x != 0 {
+                            // the watch moves to the end of x's list
+                            lits[base] = other as I32;
+                            lits[base + 1] = x as I32;
+                            lits[k] = fl as I32;
+                            let wn: I64 = wh[3 * x + 1] as I64;
+                            if wn < (wh[3 * x + 2] as I64) {
+                                wd[(wh[3 * x] as I64) + wn] = (c << 32) | other;
+                                wh[3 * x + 1] = (wn + 1) as I32;
+                            } else {
+                                watch(x, (c << 32) | other, wh, wd, nvb);
+                            }
+                        }
                     }
-                    enqueue(other, c, lv, level, reason, trail, tpos, g, nvb);
-                    prev = s;
-                    s = nx;
+                    if x == 0 {
+                        wd[j] = (c << 32) | other;
+                        j = j + 1;
+                        if vo == 0 {
+                            enqueue(other, c, lv, level, reason, trail, tpos, g, nvb);
+                        }
+                        if vo == 0 - 1 {
+                            confl = c;
+                        }
+                    }
                 }
-            }
+                if confl >= 0 {
+                    @invariant(true)
+                    while i < end {
+                        wd[j] = wd[i];
+                        i = i + 1;
+                        j = j + 1;
+                    }
+                }
             }
         }
+        wh[3 * fl + 1] = (j - (wh[3 * fl] as I64)) as I32;
     }
-    return 0 - 1;
+    if confl >= 0 {
+        g[0] = trail.len();
+    }
+    return confl;
 }
 
 // Level-0 assignments made since the last call get unit lemmas, so later
@@ -512,27 +580,106 @@ fn sort_by_tpos(@elems(0, nvb) mv: &mut Vec<I64>, @min_len(nvb + 1) tpos: &Vec<I
     }
 }
 
+// Adds to the formula's numbers those of piece K (its decimal digits in
+// `kb`) of the cubes in b, lines `a l1 l2 ... 0`: K >= 1, each literal of
+// cube K and a 0; K = 0, each cube's literals negated and a 0. 0 if a cube
+// is malformed or there is no cube K.
+fn add_cubes(b: &Vec<U8>, kb: &Vec<U8>, nv: I64, nums: &mut Vec<I64>) -> I64 {
+    let mut k: I64 = 0;
+    let mut i: I64 = 0;
+    @invariant(true)
+    while i < kb.len() {
+        if kb[i] < 48 || kb[i] > 57 || k > 100000000000 {
+            return 0;
+        }
+        k = k * 10 + ((kb[i] as I64) - 48);
+        i = i + 1;
+    }
+    if i == 0 {
+        return 0;
+    }
+    let n: I64 = b.len();
+    let mut p: I64 = 0;
+    let mut cube: I64 = 0;
+    // 1 inside a cube
+    let mut open: I64 = 0;
+    @invariant(true)
+    while p < n {
+        let c: I64 = b[p] as I64;
+        if c == 32 || c == 9 || c == 10 || c == 13 {
+            p = p + 1;
+        } else {
+            if c == 97 {
+                if open == 1 {
+                    return 0;
+                }
+                open = 1;
+                cube = cube + 1;
+                p = p + 1;
+            } else {
+                let mut sign: I64 = 1;
+                if c == 45 {
+                    sign = 0 - 1;
+                    p = p + 1;
+                }
+                let mut v: I64 = 0;
+                let from: I64 = p;
+                @invariant(true)
+                while p < n && (b[p] as I64) >= 48 && (b[p] as I64) <= 57 && v <= nv {
+                    v = v * 10 + ((b[p] as I64) - 48);
+                    p = p + 1;
+                }
+                if p == from || open == 0 || v > nv || (p < n && b[p] != 32 && b[p] != 9 && b[p] != 10 && b[p] != 13) {
+                    return 0;
+                }
+                if v == 0 {
+                    open = 0;
+                    if k == 0 {
+                        nums.push(0);
+                    }
+                } else {
+                    if k == 0 {
+                        nums.push(0 - sign * v);
+                    }
+                    if k == cube {
+                        nums.push(sign * v);
+                        nums.push(0);
+                    }
+                }
+            }
+        }
+    }
+    if open == 1 || k > cube {
+        return 0;
+    }
+    return 1;
+}
+
 fn main() -> I32 {
-    if args_len() != 2 && args_len() != 3 {
-        println("usage: cdcl FORMULA.cnf PROOF.lrat [SETTING]");
+    if args_len() != 2 && args_len() != 3 && args_len() != 5 {
+        println("usage: cdcl FORMULA.cnf PROOF.lrat [SETTING [CUBES K]]");
         return 2;
     }
     let name: Vec<U8> = arg(0);
     let pname: Vec<U8> = arg(1);
     // The search setting, for the portfolio (portfolio.sh): 0, or none, as
-    // below; 1 starts in a stable phase instead of a focused one. The same
-    // search from another start: every answer is checked and proved the
-    // same way. Anything else is refused.
+    // below; 1 starts in a stable phase instead of a focused one; 2 is for
+    // small, hard combinatorial formulas and the cubes of one: always
+    // stable, a restart after 100 times the next Luby term, the saved
+    // phases never replaced (no targets, no rephasing), the first decisions
+    // on the variables that constrain most, and fewer learnt clauses kept.
+    // The same search from another start: every answer is checked and
+    // proved the same way. Anything else is refused.
     let mut cfg: I64 = 0;
-    if args_len() == 3 {
+    if args_len() >= 3 {
         let cs: Vec<U8> = arg(2);
         if cs.len() != 1 {
-            println("usage: cdcl FORMULA.cnf PROOF.lrat [SETTING]: SETTING is 0 or 1");
+            println("usage: cdcl FORMULA.cnf PROOF.lrat [SETTING]: SETTING is 0, 1 or 2");
             return 2;
         }
         cfg = (cs[0] as I64) - 48;
-        if cfg < 0 || cfg > 1 {
-            println("usage: cdcl FORMULA.cnf PROOF.lrat [SETTING]: SETTING is 0 or 1");
+        if cfg < 0 || cfg > 2 {
+            println("usage: cdcl FORMULA.cnf PROOF.lrat [SETTING]: SETTING is 0, 1 or 2");
             return 2;
         }
     }
@@ -595,10 +742,15 @@ fn main() -> I32 {
                         p = p + 1;
                     }
                     let mut v: I64 = 0;
+                    let from: I64 = p;
                     @invariant(true)
                     while p < n && (b[p] as I64) >= 48 && (b[p] as I64) <= 57 && v < 100000000000000 {
                         v = v * 10 + ((b[p] as I64) - 48);
                         p = p + 1;
+                    }
+                    // a sign with no number after it, or `1-2`
+                    if p == from || (p < n && b[p] != 32 && b[p] != 9 && b[p] != 10 && b[p] != 13) {
+                        bad = 1;
                     }
                     nums.push(sign * v);
                 } else {
@@ -636,6 +788,16 @@ fn main() -> I32 {
         println("c the clauses do not match the header");
         return 1;
     }
+    if args_len() == 5 {
+        let qname: Vec<U8> = arg(3);
+        let mut qb: Vec<U8> = read_file(&qname);
+        let kname: Vec<U8> = arg(4);
+        if add_cubes(&qb, &kname, nv, &mut nums) == 0 {
+            println("c malformed cubes, or no such cube");
+            return 1;
+        }
+        qb.free();
+    }
     @bounds(0, 1073741823)
     let nvb: I64 = nv;
 
@@ -645,10 +807,54 @@ fn main() -> I32 {
     let mut cs: Vec<I64> = Vec::new();
     let mut clen: Vec<I32> = Vec::new();
     let mut cid: Vec<I64> = Vec::new();
-    // head: each literal's first watch, then (the second half) its last
-    @min_len(2 * nl)
-    let mut head: Vec<I32> = Vec::filled(2 * nl, 0 - 1);
-    let mut nxt: Vec<I32> = Vec::new();
+    // The watch lists, laid out once for the formula: each literal gets room
+    // for the clauses that will watch it (it is among their first two
+    // distinct literals) and a quarter as many again.
+    @min_len(6 * nvb + 6)
+    let mut wh: Vec<I32> = Vec::filled(3 * nl, 0);
+    let mut wk: I64 = 0;
+    @invariant(true)
+    while wk < nums.len() {
+        let wa: I64 = nums[wk];
+        let mut wb: I64 = 0;
+        @invariant(true)
+        while wk < nums.len() && nums[wk] != 0 {
+            if wb == 0 && nums[wk] != wa {
+                wb = nums[wk];
+            }
+            wk = wk + 1;
+        }
+        wk = wk + 1;
+        if wb != 0 {
+            let mut la: I64 = 2 * wa;
+            if wa < 0 {
+                la = 2 * (0 - wa) + 1;
+            }
+            let mut lb: I64 = 2 * wb;
+            if wb < 0 {
+                lb = 2 * (0 - wb) + 1;
+            }
+            if la >= 0 && la < nl && lb >= 0 && lb < nl {
+                wh[3 * la + 2] = wh[3 * la + 2] + 1;
+                wh[3 * lb + 2] = wh[3 * lb + 2] + 1;
+            }
+        }
+    }
+    let mut wtot: I64 = 0;
+    wk = 0;
+    @invariant(wk >= 0)
+    while wk < nl {
+        let wr: I64 = wh[3 * wk + 2] as I64;
+        wh[3 * wk] = wtot as I32;
+        wh[3 * wk + 2] = (wr + wr / 4) as I32;
+        wtot = wtot + wr + wr / 4;
+        if wtot > 2147483647 {
+            println("c more than 2^31 watch slots");
+            return 1;
+        }
+        wk = wk + 1;
+    }
+    let mut wd: Vec<I64> = Vec::filled(wtot, 0);
     @min_len(nl)
     let mut lv: Vec<I32> = Vec::filled(nl, 0);
     let mut mark: Vec<I32> = Vec::filled(nl, 0);
@@ -756,7 +962,15 @@ fn main() -> I32 {
         hist.push(0);
         i = i + 1;
     }
-    let mut reduce_at: I64 = 2000;
+    // the next deletion of learnt clauses comes red_a + red_b * n
+    // conflicts after the n-th
+    let mut red_a: I64 = 2000;
+    let mut red_b: I64 = 300;
+    if cfg == 2 {
+        red_a = 1000;
+        red_b = 100;
+    }
+    let mut reduce_at: I64 = red_a;
     let mut reduces: I64 = 0;
 
     // The clauses: ids 1, 2, ... in file order. Duplicate literals are
@@ -802,8 +1016,6 @@ fn main() -> I32 {
                     dead.push(0);
                     lbd.push(0);
                     lits.push(u as I32);
-                    nxt.push(0 - 1);
-                    nxt.push(0 - 1);
                     if lv[u] == 0 {
                         enqueue(u, c, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
                     } else {
@@ -812,7 +1024,7 @@ fn main() -> I32 {
                         }
                     }
                 } else {
-                    let c: I64 = attach(&lem, id, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
+                    let c: I64 = attach(&lem, id, &mut lits, &mut cs, &mut clen, &mut cid, &mut wh, &mut wd, nvb);
                     dead.push(0);
                     lbd.push(0);
                 }
@@ -835,6 +1047,31 @@ fn main() -> I32 {
         print_int(g[4]);
         println("");
         return 20;
+    }
+    if cfg == 2 {
+        // Setting 2: before any conflict the variables come in the order of
+        // how much they constrain, each clause of n literals counting 2^-n,
+        // far below one conflict's bump. By index, the search starts at the
+        // variables numbered first and its activities stay around them.
+        let mut wc: I64 = 0;
+        @invariant(wc >= 0)
+        while wc < cs.len() {
+            let mut w: F64 = 0.000001;
+            let mut wj: I64 = 0;
+            @invariant(wj >= 0)
+            while wj < (clen[wc] as I64) && wj < 60 {
+                w = w / 2.0;
+                wj = wj + 1;
+            }
+            wj = 0;
+            @invariant(wj >= 0)
+            while wj < (clen[wc] as I64) {
+                let wv: I64 = (lits[cs[wc] + wj] as I64) >> 1;
+                act[wv] = act[wv] + w;
+                wj = wj + 1;
+            }
+            wc = wc + 1;
+        }
     }
     i = 1;
     @invariant(i >= 1)
@@ -882,13 +1119,19 @@ fn main() -> I32 {
     // twice as long in conflicts as the one before; the first, focused
     // (stable with setting 1), 1000.
     let mut stable: I64 = 0;
-    if cfg == 1 {
+    if cfg >= 1 {
         stable = 1;
     }
     let mut mode_inc: I64 = 1000;
     let mut mode_end: I64 = 1000;
     let mut lu: I64 = 0;
-    let mut lu_end: I64 = 1024;
+    // conflicts per unit of the Luby sequence
+    let mut lunit: I64 = 1024;
+    if cfg == 2 {
+        lunit = 100;
+        mode_end = 1000000000000000;
+    }
+    let mut lu_end: I64 = lunit;
     let mut tsize: I64 = 0;
     let mut tgt: Vec<I32> = Vec::new();
     // Rephasing, as CaDiCaL's: after 1000, then 2000, 3000, ... more
@@ -904,6 +1147,9 @@ fn main() -> I32 {
     let mut rph_s: I64 = 0;
     let mut rph_f: I64 = 0;
     let mut rph_lim: I64 = 1000;
+    if cfg == 2 {
+        rph_lim = 1000000000000000;
+    }
     let mut rseed: I64 = 88172645463325252;
     i = 0;
     @invariant(i >= 0)
@@ -917,7 +1163,7 @@ fn main() -> I32 {
         let mut confl: I64 = conflict0;
         conflict0 = 0 - 1;
         if confl < 0 {
-            confl = propagate(&mut lits, &cs, &clen, &dead, &mut head, &mut nxt, &mut lv, &mut level, &mut reason,
+            confl = propagate(&mut lits, &cs, &mut wh, &mut wd, &mut lv, &mut level, &mut reason,
                               &mut trail, &mut tpos, &mut g, nvb);
         }
         if g[5] == 0 {
@@ -1273,11 +1519,9 @@ fn main() -> I32 {
                 dead.push(0);
                 lbd.push(0);
                 lits.push(a as I32);
-                nxt.push(0 - 1);
-                nxt.push(0 - 1);
                 enqueue(a, c1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
             } else {
-                let c2: I64 = attach(&lem, lid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
+                let c2: I64 = attach(&lem, lid, &mut lits, &mut cs, &mut clen, &mut cid, &mut wh, &mut wd, nvb);
                 // its LBD: the number of distinct levels
                 let mut nlev: I64 = 0;
                 let mut q: I64 = 0;
@@ -1314,7 +1558,7 @@ fn main() -> I32 {
             }
             if g[2] >= reduce_at {
                 reduces = reduces + 1;
-                reduce_at = g[2] + 2000 + 300 * reduces;
+                reduce_at = g[2] + red_a + red_b * reduces;
                 // Delete about half the learnt clauses, the highest LBD
                 // first; never one with LBD 2 or less, nor a reason.
                 let mut h: I64 = 0;
@@ -1389,6 +1633,7 @@ fn main() -> I32 {
                 while lrn.len() > w {
                     let x: I64 = lrn.pop();
                 }
+                clean_watches(&dead, &mut wh, &mut wd, nvb);
                 if dels.len() > 0 {
                     put_int(&mut out, g[1] - 1);
                     out.push(32);
@@ -1457,7 +1702,7 @@ fn main() -> I32 {
                             lim.push(trail.len());
                             g[5] = g[5] + 1;
                             enqueue(2 * lvar + (st & 1), 0 - 1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
-                            let lc: I64 = propagate(&mut lits, &cs, &clen, &dead, &mut head, &mut nxt, &mut lv, &mut level,
+                            let lc: I64 = propagate(&mut lits, &cs, &mut wh, &mut wd, &mut lv, &mut level,
                                                     &mut reason, &mut trail, &mut tpos, &mut g, nvb);
                             if lc >= 0 {
                                 // a conflict: undo this decision and try the
@@ -1476,7 +1721,7 @@ fn main() -> I32 {
                                 }
                                 g[0] = trail.len();
                                 enqueue(2 * lvar + 1 - (st & 1), 0 - 1, &mut lv, &mut level, &mut reason, &mut trail, &mut tpos, &g, nvb);
-                                let lc2: I64 = propagate(&mut lits, &cs, &clen, &dead, &mut head, &mut nxt, &mut lv, &mut level,
+                                let lc2: I64 = propagate(&mut lits, &cs, &mut wh, &mut wd, &mut lv, &mut level,
                                                          &mut reason, &mut trail, &mut tpos, &mut g, nvb);
                                 if lc2 >= 0 {
                                     ok = 0;
@@ -1529,7 +1774,7 @@ fn main() -> I32 {
                     if since >= lu_end {
                         rs = 1;
                         lu = lu + 1;
-                        lu_end = 1024 * luby(lu);
+                        lu_end = lunit * luby(lu);
                     }
                 }
             }
@@ -1597,7 +1842,7 @@ fn main() -> I32 {
                 mode_end = g[2] + mode_inc;
                 tsize = 0;
                 lu = 0;
-                lu_end = 1024;
+                lu_end = lunit;
                 if g[5] > 0 {
                     rs = 1;
                 }
@@ -1732,7 +1977,7 @@ fn main() -> I32 {
                                 let enid: I64 = g[1];
                                 g[1] = enid + 1;
                                 emit_lemma(enid, &lem, &hints, &mut out);
-                                let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
+                                let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut wh, &mut wd, nvb);
                                 dead.push(0);
                                 lbd.push(0);
                                 dead[ec] = 1;
@@ -1943,7 +2188,7 @@ fn main() -> I32 {
                                             let enid: I64 = g[1];
                                             g[1] = enid + 1;
                                             emit_lemma(enid, &lem, &hints, &mut out);
-                                            let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
+                                            let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut wh, &mut wd, nvb);
                                             dead.push(0);
                                             lbd.push(0);
                                             eo = 0;
@@ -2015,7 +2260,7 @@ fn main() -> I32 {
                                     let enid: I64 = g[1];
                                     g[1] = enid + 1;
                                     emit_lemma(enid, &lem, &hints, &mut out);
-                                    let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut head, &mut nxt, nvb);
+                                    let enc: I64 = attach(&lem, enid, &mut lits, &mut cs, &mut clen, &mut cid, &mut wh, &mut wd, nvb);
                                     dead.push(0);
                                     lbd.push(0);
                                     ej = 0;
@@ -2133,6 +2378,7 @@ fn main() -> I32 {
                 }
                 emit_dels(g[1] - 1, &dels, &mut out);
                 dels.clear();
+                clean_watches(&dead, &mut wh, &mut wd, nvb);
                 // probe candidates: the roots of the implication graph of
                 // the clauses of two literals (a literal implies something
                 // and nothing implies it)
@@ -2336,7 +2582,7 @@ fn main() -> I32 {
             lim.push(trail.len());
             g[5] = g[5] + 1;
             let mut dph: I64 = phase[d] as I64;
-            if stable == 1 && tgt[d] >= 0 {
+            if stable == 1 && cfg < 2 && tgt[d] >= 0 {
                 dph = tgt[d] as I64;
             }
             if dfix >= 0 {

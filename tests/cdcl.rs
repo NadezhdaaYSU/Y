@@ -223,6 +223,8 @@ fn malformed_formulas_are_refused() {
         ("no header", "1 2 0\n"),
         ("a clause without its 0", "p cnf 2 1\n1 2\n"),
         ("a stray character", "p cnf 2 1\n1 x 2 0\n"),
+        ("a sign with no number", "p cnf 2 2\n1 -\n2 0\n"),
+        ("two numbers run together", "p cnf 2 1\n1-2 0\n"),
     ] {
         let f = dir.join("f.cnf");
         std::fs::write(&f, cnf).unwrap();
@@ -893,13 +895,14 @@ fn conflicts_of(out: &str) -> u64 {
 
 /// cdcl's optional third argument, the setting the portfolio
 /// (`solver/portfolio.sh`) gives each copy: 0, or none, is the search as it
-/// always was, and 1 starts in a stable phase instead of a focused one.
+/// always was, and 1 starts in a stable phase instead of a focused one; 2 is
+/// the search for small combinatorial formulas (`solver/cnc.py` gives it).
 /// Here 8 problems shaped like Sage2 (SAT) and 8 minXOR problems (UNSAT),
 /// blasted by `bvblast`: with no setting and with 0 cdcl must print the same
-/// bytes and write the same proof; with 1 every answer is checked as any
+/// bytes and write the same proof; with 1 and 2 every answer is checked as any
 /// other (the model against every clause, the proof by the checker), and the
-/// search must differ (another conflict count) on at least 12 of the 16
-/// (16 when this test was written). Any other setting is refused.
+/// search must differ with 1 (another conflict count) on at least 12
+/// of the 16 (16 when this test was written). Any other setting is refused.
 #[test]
 fn a_setting_starts_the_search_elsewhere_and_is_checked_the_same() {
     let bvblast = build("bvblast");
@@ -916,7 +919,7 @@ fn a_setting_starts_the_search_elsewhere_and_is_checked_the_same() {
         let r = Command::new(&bvblast).arg(&f).arg(&cnf).output().unwrap();
         assert!(r.status.success(), "bvblast: {}", String::from_utf8_lossy(&r.stdout));
         let mut runs = Vec::new();
-        for setting in [None, Some("0"), Some("1")] {
+        for setting in [None, Some("0"), Some("1"), Some("2")] {
             let proof = dir.join(format!("p{}.lrat", setting.unwrap_or("n")));
             let mut cmd = Command::new(solver());
             cmd.arg(&cnf).arg(&proof);
@@ -942,7 +945,7 @@ fn a_setting_starts_the_search_elsewhere_and_is_checked_the_same() {
     let cnf = dir.join("f.cnf");
     std::fs::write(&cnf, "p cnf 2 2\n1 2 0\n-1 0\n").unwrap();
     let proof = dir.join("p.lrat");
-    for bad in [&["2"][..], &["9"], &["01"], &["a"], &[""], &["-1"], &["0", "1"]] {
+    for bad in [&["3"][..], &["9"], &["01"], &["a"], &[""], &["-1"], &["0", "1"]] {
         let r = Command::new(solver()).arg(&cnf).arg(&proof).args(bad).output().unwrap();
         let out = String::from_utf8_lossy(&r.stdout);
         assert_eq!(r.status.code(), Some(2), "setting {bad:?} not refused: {out}");
