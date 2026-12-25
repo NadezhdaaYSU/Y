@@ -38,11 +38,7 @@ fn compile(name: &str, src: &str) -> (bool, String, String) {
     let ysu = dir.join(format!("{name}.ysu"));
     std::fs::write(&ysu, src).unwrap();
 
-    let mut bin = std::env::current_exe().unwrap();
-    bin.pop();
-    if bin.ends_with("deps") {
-        bin.pop();
-    }
+    let bin = std::path::Path::new(env!("CARGO_BIN_EXE_Y")).parent().unwrap().to_path_buf();
     let out = Command::new(bin.join("Y"))
         .arg(&ysu)
         .arg("--emit-ptx")

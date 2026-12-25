@@ -48,11 +48,7 @@ struct Emitted {
 /// and a per-test tag alone is not unique across tests in one file.
 fn emit(tag: &str, src: &str) -> Emitted {
     static SEQ: AtomicUsize = AtomicUsize::new(0);
-    let mut bin = std::env::current_exe().unwrap();
-    bin.pop();
-    if bin.ends_with("deps") {
-        bin.pop();
-    }
+    let bin = std::path::Path::new(env!("CARGO_BIN_EXE_Y")).parent().unwrap().to_path_buf();
     let dir = std::env::temp_dir().join(format!(
         "y_float_widths_{}_{}_{}",
         std::process::id(),

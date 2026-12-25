@@ -55,11 +55,7 @@ mod int8_launch;
 use int8_launch::int8_launch;
 
 fn y_bin() -> std::path::PathBuf {
-    let mut bin = std::env::current_exe().unwrap();
-    bin.pop();
-    if bin.ends_with("deps") {
-        bin.pop();
-    }
+    let bin = std::path::Path::new(env!("CARGO_BIN_EXE_Y")).parent().unwrap().to_path_buf();
     bin.join("Y")
 }
 

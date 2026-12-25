@@ -41,11 +41,7 @@ mod pinned;
 
 fn compile(fixture: &str) -> String {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut bin = std::env::current_exe().unwrap();
-    bin.pop();
-    if bin.ends_with("deps") {
-        bin.pop();
-    }
+    let bin = std::path::Path::new(env!("CARGO_BIN_EXE_Y")).parent().unwrap().to_path_buf();
     // A COPY, in a directory whose name carries an atomic counter as well as a
     // tag: `--emit-ptx` writes next to its input, and three tests in this file
     // compile fixtures whose names alone would collide across parallel runs.

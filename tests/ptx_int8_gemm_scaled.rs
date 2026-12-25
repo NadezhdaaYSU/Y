@@ -37,11 +37,7 @@ fn ptx() -> &'static str {
     static PTX: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     PTX.get_or_init(|| {
         use std::process::Command;
-        let mut bin = std::env::current_exe().unwrap();
-        bin.pop();
-        if bin.ends_with("deps") {
-            bin.pop();
-        }
+        let bin = std::path::Path::new(env!("CARGO_BIN_EXE_Y")).parent().unwrap().to_path_buf();
         // A COPY, against a PINNED profile (the floor, which loads on any
         // card). This compiled the fixture IN PLACE with the repository as
         // working directory - rewriting the committed artifact for this
