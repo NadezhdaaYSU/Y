@@ -32,6 +32,16 @@ of them adds the empty clause. Anything else prints `s NOT VERIFIED` with
 the line and the reason, and exits 1. A file that cannot be read also stops
 it with exit 1, and wrong usage exits 2.
 
+`./lrat_check FORMULA.cnf PROOF.lrat CUBES K` checks one piece of a split
+formula (see "Cube and conquer" below): CUBES holds lines `a l1 l2 ... 0`.
+For K >= 1 the proof is checked against the formula and the literals of
+cube K, each a clause of its own, numbered after the formula's; for K = 0,
+against the formula and one clause per cube, the cube's literals negated.
+It then also prints `c piece K of N`. When every piece from 0 to N is
+verified, the formula has no model: by piece 0 any model makes all literals
+of some cube true, and that cube's piece has none. A malformed cube file or
+a K with no cube is refused.
+
 ## The rules it checks
 
 - **An added clause** (`id lits 0 hints 0`) follows by unit propagation on
@@ -109,7 +119,8 @@ must end in a conflict), and `tests/lrat_check.rs` holds that case.
 - clang, LLVM and libc.
 
 None of this is proved correct yet, just as Lean trusts its kernel and
-compiler. The checker itself is 530 lines, comments included.
+compiler. The checker itself is 617 lines, comments included (90 of them
+added for the pieces of a split formula).
 
 ## The solver, `cdcl.ysu`
 
@@ -117,9 +128,14 @@ compiler. The checker itself is 530 lines, comments included.
 target/release/Y solver/cdcl.ysu -o cdcl
 ./cdcl FORMULA.cnf PROOF.lrat     # exit 10: s SATISFIABLE and v lines
 ./lrat_check FORMULA.cnf PROOF.lrat   # after exit 20: s UNSATISFIABLE
+./cdcl FORMULA.cnf PROOF.lrat 2 CUBES K   # setting 2, piece K (as lrat_check)
 ```
 
-- Two watched literals (linked lists of watch slots, each new or moved
+- Two watched literals (one array of watches per literal, all in one
+  vector; a watch is the clause and a literal of it, and when that
+  literal is true the clause is not looked at, as CaDiCaL's blocking
+  literal; a clause of two literals is marked, so its other literal is the
+  one in the watch; each new or moved
   watch put at the end of its list, so propagation visits a literal's
   watches oldest first, as CaDiCaL does; where a moved watch goes is what
   counts: put at the front, the learnt clauses grew long, and on
@@ -292,6 +308,93 @@ a watch slot; proving those needs facts that relate two vectors. With 2
 as the least literal, a formula with no variables stopped at a check: the
 solver decides the unused variable 0 there, as it always has
 (`check/vec_facts_2026-12-09/`).
+
+## Cube and conquer: `cube`, `stitch`, `cnc.py`
+
+```sh
+for p in cube cdcl lrat_check stitch; do target/release/Y solver/$p.ysu -o bin/$p; done
+solver/cnc.py FORMULA.cnf WORKDIR --cubes 1500 --jobs 4 --bin bin [--one-proof]
+```
+
+A hard formula split into pieces that run on every core at once, each with
+a proof that is checked. Its first use is the palindromic van der Waerden
+formulas pdw(2; 3, t) (`check/cnc_2026-12-25/scripts/pdw_cnf.py` writes
+them), where one `cdcl` run makes a proof of 565 MB and runs on one core.
+
+- `cube FORMULA.cnf CUBES N` (Y, strict mode) grows a binary tree on the
+  formula's variables, best first, until it has N open leaves: the leaf
+  with the fewest assigned variables is split on the variable whose two
+  sides, set and propagated, make the most new short clauses (two literals
+  count 1, a clause shortened to n literals 2^-n; the product of the sides
+  plus their sum), among the 60 that constrain most. A side that fails
+  fixes the variable. The leaves are the cubes, written `a l1 ... 0`; each
+  assignment lies in exactly one. Not trusted.
+- `cdcl FORMULA.cnf PROOF 2 CUBES K` solves piece K (setting 2, below):
+  for K >= 1 the formula with cube K's literals as clauses, for K = 0 the
+  formula with each cube forbidden. A model of a piece is a model of the
+  formula. `lrat_check ... CUBES K` checks the proof of that piece.
+- `stitch FORMULA.cnf CUBES PROOFS OUT` turns the N + 1 proofs into one
+  proof of the formula alone: every clause L of piece K becomes
+  L | (cube K negated), its hints replayed so that the cube's own literals
+  and the clauses the cube satisfies are left out (Lean's checker,
+  `proofs/lean/YCert/Lrat.lean`, takes no satisfied hint and no tautology
+  without hints, so neither is written), piece K's empty clause becomes the
+  clause forbidding cube K, and piece 0 goes on from those. Not trusted.
+- `cnc.py` runs it all (J pieces at once) and believes only `lrat_check`:
+  an UNSAT answer needs `c piece K of N` and `s VERIFIED` for every K from
+  0 to N on one formula and one cube file (their SHA-256, taken before and
+  after, are in `WORKDIR/result.json`), or, with `--one-proof`, `s VERIFIED`
+  for the stitched proof against the formula alone; a SAT answer needs its
+  model to satisfy every clause of the formula, read again by the script.
+  Proofs are deleted once checked. Exit 10, 20, or 1 for no answer.
+- A long run can be stopped (Ctrl-C, a signal, a crash) and taken up with
+  the same command and `--resume`: each piece goes into `WORKDIR/journal`
+  once `lrat_check` has verified it, and `--resume` skips those. The journal
+  names the SHA-256 of the formula, the cube file and `lrat_check`, and a
+  journal written for any other is refused. A resumed answer also trusts the
+  journal as `cnc.py` wrote it (`from_journal` in `result.json`).
+- `--sample S [--seed X] [--timeout T]` estimates a run without doing it:
+  it makes the N cubes, cuts pieces 1 to N into S runs of equal length,
+  solves and checks piece 0 and one piece drawn at random from each run, and
+  gives piece 0 plus each run's length times its piece's time as the solving
+  time, with a 90% interval (neighbouring runs' differences). The cuber
+  writes the hardest pieces first, so drawing from each run matters. A piece stopped at T
+  seconds counts as T, which makes the estimate a lower bound. It never
+  answers UNSAT; a model it finds is checked and printed.
+
+**Setting 2** is the search `cnc.py` gives each piece: always stable
+(VSIDS), a restart after 100 times the next Luby term in conflicts, the
+saved phases never replaced (no target phases, no rephasing), learnt
+clauses cut every 1000 + 100k conflicts, and, before the first conflict,
+activities from the formula: each clause of n literals adds 2^-n (times
+10^-6) to its variables. With the tie rule of stable mode, all activities
+start equal, so the search began at variables 1, 2, 3, ...: on pdw formulas
+that took about twice the conflicts. On the 400 cubes of pdw(2; 3, 17) at
+n = 280 made by an earlier cuber (total conflicts):
+setting 0 256,166, setting 1 304,622, setting 2 129,612. On the whole
+formula pdw(2; 3, 19) at n = 348, one core: 1,935,508 conflicts in 60.2 s
+with setting 0 and 1,244,283 in 28.4 to 33.6 s (two runs) with setting 2,
+against 1,925,764 in 182.3 s for the solver before these changes.
+
+**The watch lists** are arrays now (a watch is 8 bytes: the clause and a
+blocking literal). Each list keeps its order, as before, so the search
+is the same but for the clauses a true blocking literal spares. Setting 0,
+one core, best of 3, `--portable` builds of both: pdw(2; 3, 17) at n = 280
+5.0 against 9.1 s (20.7 against 29.4 microseconds per conflict), two random
+3-SAT formulas of 220 variables at ratio 4.26 0.63 and 0.18 against 0.86
+and 0.44 s, nine multiplier circuits ("a * b = N" for primes N of 32 to 34
+bits, `check/factor_cnf.py`) 50.6 against 57.0 s in all, with 913,985
+against 919,571 conflicts. (The pdw and 3-SAT runs were of the build
+just before its last change, which writes the common case of adding a
+watch in place, not through a call; the multiplier runs after it.) The
+memory test of `tests/cdcl.rs` needs 782,421 KB against 776,952 KB
+(largest `ulimit -v` it fails at, to 4 MB); its limit is 836,000 KB.
+
+**Timings** (`check/cnc_2026-12-25/`): pdw(2; 3, t) at n = q + 1, 4 pieces
+at a time on 4 cores, every proof checked. t = 19 to 22 in 6.4, 19.6, 61.3
+and 181.4 s, against 13.4, 35.0, 119.9 and 378.3 s for a plain driver
+(`before.py` there) with the solver before these changes, and 9.0, 24.0,
+80.9 and 244.8 s for that driver with CaDiCaL 1.7.3, on the same cubes.
 
 ## On 4 cores: `portfolio.sh`
 

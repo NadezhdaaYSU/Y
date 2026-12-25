@@ -1,0 +1,1 @@
+{"F": "p19_348.cnf", "sha256": "c81d8f4066c05e11", "solver": "cadical", "cubes": 400, "solved": 400, "verdict": "UNSAT, every proof checked", "solve_cpu": 31.9, "max_cube": 0.98, "check_cpu": 4.0, "proof_MB": 354.5, "wall": 9.0}

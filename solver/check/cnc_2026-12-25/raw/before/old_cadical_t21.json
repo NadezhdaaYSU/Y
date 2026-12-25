@@ -1,0 +1,1 @@
+{"F": "p21_406.cnf", "sha256": "b531678890ec2b9b", "solver": "cadical", "cubes": 1500, "solved": 1500, "verdict": "UNSAT, every proof checked", "solve_cpu": 293.6, "max_cube": 4.02, "check_cpu": 28.7, "proof_MB": 3259.3, "wall": 80.9}

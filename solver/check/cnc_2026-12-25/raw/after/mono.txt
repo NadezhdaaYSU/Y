@@ -1,0 +1,2 @@
+setting 0: bin/cdcl                     60.245s 1935508 conflicts 51486788 props, 31.1 us/conflict 1.17 us/prop
+setting 2: bin/cdcl                     33.577s 1244283 conflicts 32768869 props, 27.0 us/conflict 1.02 us/prop
