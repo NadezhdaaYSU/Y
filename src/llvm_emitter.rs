@@ -6589,7 +6589,7 @@ representation, and whether that is lossless depends on the expression.",
                          host code only. Use `--emit-ptx` with a `kernel`, or drop \
                          `@ptx_emit` and write host assembly.",
                         span.line,
-                        span.col,
+                        crate::lexer::shown_col(span.col),
                         Self::host_triple().0
                     ));
                 } else {

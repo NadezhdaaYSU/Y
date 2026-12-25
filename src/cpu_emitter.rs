@@ -493,7 +493,7 @@ impl CpuEmitter {
                     "[CPU Backend] `{}` on field `{}.{}` (line {}, col {}) cannot be lowered to host \
                      code: this backend emits an ordinary Rust field, so the attribute would be \
                      dropped. Only the LLVM backend lowers field attributes.",
-                    name, s.name, field.name, attr.span.line, attr.span.col
+                    name, s.name, field.name, attr.span.line, crate::lexer::shown_col(attr.span.col)
                 ));
             }
             self.indent();
@@ -1015,7 +1015,7 @@ impl CpuEmitter {
     fn unsupported_stmt(&mut self, what: &str, span: &Span) {
         self.emit_errors.push(format!(
             "[CPU Backend] {} (line {}, col {}) cannot be lowered to host code.",
-            what, span.line, span.col
+            what, span.line, crate::lexer::shown_col(span.col)
         ));
     }
 
@@ -1029,7 +1029,7 @@ impl CpuEmitter {
         self.emit_errors.push(format!(
             "[CPU Backend] {} (line {}, col {}) is not a literal or a named \
              constant, so the host type cannot be built.",
-            what, sp.line, sp.col
+            what, sp.line, crate::lexer::shown_col(sp.col)
         ));
         "/* unsupported size */".into()
     }
@@ -1076,7 +1076,7 @@ impl CpuEmitter {
              equivalent. This backend targets host code and prints Rust for you to \
              paste, so a plausible-looking substitution would reach your source with \
              no compiler between it and you. Compile GPU kernels with --emit-ptx.",
-            what, span.line, span.col
+            what, span.line, crate::lexer::shown_col(span.col)
         ));
         "/* unsupported GPU intrinsic */".into()
     }
@@ -1084,7 +1084,7 @@ impl CpuEmitter {
     fn unsupported_expr(&mut self, what: &str, span: &Span) -> String {
         self.emit_errors.push(format!(
             "[CPU Backend] {} (line {}, col {}) cannot be lowered to host code.",
-            what, span.line, span.col
+            what, span.line, crate::lexer::shown_col(span.col)
         ));
         "/* unsupported */".into()
     }

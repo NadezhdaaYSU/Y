@@ -233,7 +233,7 @@ impl Parser {
                     && matches!(self.tokens[index - 1].kind, TokenKind::Minus);
                 if !may_be_signed_min {
                     return Err(format!(
-                        "Line {}, column {}: {}", token.line, token.col, message
+                        "Line {}, column {}: {}", token.line, crate::lexer::shown_col(token.col), message
                     ));
                 }
             }
@@ -2414,7 +2414,7 @@ impl Parser {
         match &tok.kind {
             // Literals
             TokenKind::InvalidNumber(message) => Err(format!(
-                "Line {}, column {}: {}", tok.line, tok.col, message
+                "Line {}, column {}: {}", tok.line, crate::lexer::shown_col(tok.col), message
             )),
             TokenKind::IntLit(v) => {
                 self.advance();

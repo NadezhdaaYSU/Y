@@ -1268,7 +1268,7 @@ not know its length",
                             let origin_span = origins.first().unwrap_or(escape_span);
                             let err_msg = format!(
                                 "error[Z0042]: under-constrained signal `{}` detected in @zk_safe context\n  --> line {}, col {}: signal escapes scope unconstrained\n  |\nnote: signal originated from @hint block here\n  --> line {}, col {}: unconstrained witness defined here\n  |\nhelp: add a constraint assertion (e.g., assert({} == expected)) to verify the witness.",
-                                var_name, escape_span.line, escape_span.col, origin_span.line, origin_span.col, var_name
+                                var_name, escape_span.line, crate::lexer::shown_col(escape_span.col), origin_span.line, crate::lexer::shown_col(origin_span.col), var_name
                             );
                             self.errors.push(err_msg);
                         }
@@ -1277,7 +1277,7 @@ not know its length",
                             let origin_span = origins.first().unwrap_or(escape_span);
                             let err_msg = format!(
                                 "error[Z0042]: deferred unconstrained signal `{}` allowed via @zk_allow_unconstrained escaped top-level program boundary unverified\n  --> line {}, col {}: signal reaches circuit output unconstrained\n  |\nnote: deferred override applied here\n  --> line {}, col {}: @zk_allow_unconstrained override\n  |\nnote: signal originated from @hint block here\n  --> line {}, col {}: unconstrained witness defined here\n  |\nhelp: add a constraint assertion to verify the deferred witness.",
-                                var_name, escape_span.line, escape_span.col, override_span.line, override_span.col, origin_span.line, origin_span.col
+                                var_name, escape_span.line, crate::lexer::shown_col(escape_span.col), override_span.line, crate::lexer::shown_col(override_span.col), origin_span.line, crate::lexer::shown_col(origin_span.col)
                             );
                             self.errors.push(err_msg);
                         }
