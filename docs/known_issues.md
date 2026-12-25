@@ -834,8 +834,7 @@ The wheel builds and installs outside the repository since e94e29a
   (`python/y_lang/tests/test_interpreter_ops.py`).
 
 - No conversion between integers and floats (§20.4); no type aliases or generic
-  functions; `for i in 0..v.size` (a field access as a range bound) does not
-  parse; `@ghost let` does not parse, and a `@ghost` block is emitted, not
+  functions; `@ghost let` does not parse, and a `@ghost` block is emitted, not
   stripped (§9.13); `@require` on a `fn` and `&&`/`||` inside it are refused;
   `@align` is refused (§9.4).
 - `--emit-cpu` refuses struct literals, zero-initialised arrays and the string
@@ -1023,6 +1022,7 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| `for i in 0..n - 1`, `0..v.len()`, `0..s.n` and `-3..3` were syntax errors, though the manual's grammar has an expression on both sides of `..`. Found 2026-12-25 | The header reads an expression. An `@invariant` over a bound the verifier does not model, such as a field, is still refused by the verifier. `tests/for_headers_take_expressions.rs` (2 tests, both fail without the change). |
 | `*p` of a whole array or vector gave a wrong value: `*p = *q` over `[I32; 2]` copied one element, `(*v).len()` was 0 for a vector of one, and other uses made IR clang refuses. Found 2026-12-25 | The LLVM backend refuses it and says what to write (`p[i]`, `v.len()`, a loop for a copy). Supporting the copy would need the array's length kept behind a reference. `tests/whole_values_through_a_reference.rs` (2 tests, 1 fails without the change). |
 | A loop that built structs or enums ran out of stack: the LLVM backend wrote each temporary's `alloca` in the loop's body, so `t = s` on a 328-byte struct ended in a segmentation fault after about 25,000 iterations, at `-O2` too. Found 2026-12-25 | The temporaries' slots go into the function's entry block, as `let`s already did. `tests/loop_temporaries_do_not_grow_the_stack.rs` crashes without the change. |
 | A `U16` of 65535 put in an `I64` field by a struct literal read back as -1: the LLVM backend sign-extended it (`s.f = x` was right). Found 2026-12-25 by random programs run against an interpreter written from the manual | The literal widens by the value's signedness (`emit_coerce_from`). `tests/struct_literal_widening.rs`. |

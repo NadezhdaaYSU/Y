@@ -140,7 +140,7 @@ impl Parser {
     fn parse_loop_bound_expr(&mut self) -> Result<Expr, String> {
         let saved = self.no_struct_literal;
         self.no_struct_literal = true;
-        let r = self.parse_primary_expr();
+        let r = self.parse_expr();
         self.no_struct_literal = saved;
         r
     }
