@@ -12,7 +12,8 @@ from fractions import Fraction as F
 C = json.load(open(sys.argv[1]))
 def bad(msg): print('REFUSED:', msg); sys.exit(1)
 def isint(x): return type(x) is int
-if C.get('format') != 'rado-symbolic-1' or C.get('colours') != 3: bad('format')
+if C.get('format') != 'rado-symbolic-1' or C.get('colours') not in (2, 3): bad('format')
+R = C['colours']
 k, g, j0, E = C['k'], C['g'], C['j0'], C['elements']; B = C.get('b', 1); T = C.get('top', [3, 3, 1]); D = C.get('top_den', 1)
 if not (isinstance(k, list) and len(k) == 2 and all(isint(x) for x in k) and k[1] >= 0): bad('k')
 if not (isint(g) and g > 0 and isint(j0) and j0 >= 0 and isint(B) and B > 0 and isint(D) and D > 0 and all(isint(x) for x in T)): bad('header')
@@ -60,8 +61,8 @@ a, b = C['zero'], C['gg']
 if not (isint(a) and isint(b) and 0 <= a < len(E) and 0 <= b < len(E)): bad('zero/gg')
 if g % B or any(ev(E[a], j) != 0 for j in range(3)) or any(ev(E[b], j) != g // B for j in range(3)): bad('0 and g/b elements')
 if frozenset((a, b)) not in sup: bad('the solution k*0 + g = b*(g/b) is missing')
-want = {frozenset([3 * i + 1, 3 * i + 2, 3 * i + 3]) for i in range(len(E))}
-want |= {frozenset(-(3 * i + q) for i in t) for t in sup for q in (1, 2, 3)} | {frozenset([3 * a + 1]), frozenset([3 * b + 2])}
+want = {frozenset(3 * i + q for q in range(1, R + 1)) for i in range(len(E))}
+want |= {frozenset(-(3 * i + q) for i in t) for t in sup for q in range(1, R + 1)} | {frozenset([3 * a + 1]), frozenset([3 * b + 2])}
 have = set(); nv = None
 for line in open(sys.argv[2]):
     p = line.split()
