@@ -137,6 +137,11 @@ numbers, guesses the formula, and proves it with Y's solver and checker.
   20 against 162 s and 1.5 against 117 s on three families. The step for
   every k is not faster ([the record](solver/check/engine_search_2026-12-25/README.md)).
 
+- **Written up** in [Rado numbers](docs/rado_numbers.md): five formulas, for
+  two, three and four colours, each with what is proved in Lean about the
+  equation itself, what rests on checked refutations, what is a guess, and
+  what is already published.
+
 Measured on a 4-core cloud machine; no GPU was used.
 
 ## The int8 GEMM on every shape: what is proved (2026-12-24)
