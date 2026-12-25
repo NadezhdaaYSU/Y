@@ -7636,6 +7636,23 @@ representation, and whether that is lossless depends on the expression.",
                     }
                     UnaryOp::Deref => {
                         let inner_ty = self.infer_type(operand);
+                        // The value of `*p` for a reference to an array or to
+                        // a vector. The type kept for `p` has no array length
+                        // (`ast_type_to_string`), so this loaded ONE element:
+                        // `*p = *q` over `[I32; 2]` copied 3 and left 4 out,
+                        // `let w: Vec<I32> = *v;` and `(*v).len()` gave 0 for
+                        // a vector of one, and `(*p)[1]` was IR clang refuses.
+                        // `p[1]` and `v.len()` go through the reference.
+                        let whole = self.infer_ast_type(expr);
+                        if whole.starts_with('[') || whole == "Vec" || whole.starts_with("Vec<") {
+                            self.emit_errors.push(format!(
+                                "[LLVM host backend] line {}: `*` reads a whole {} through a reference, which this \
+                                 backend cannot do; leave the `*` out to use one element or a method (`p[i]`, \
+                                 `v.len()`), and copy the elements in a loop for a copy",
+                                expr.span().line,
+                                if whole.starts_with('[') { "array" } else { "vector" }
+                            ));
+                        }
                         let load_ty = if inner_ty == "ptr" {
                             self.pointee_llvm_type(expr)
                         } else {
