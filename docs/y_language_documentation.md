@@ -377,7 +377,7 @@ TypeArg         = Type | Ident | IntLiteral ;
 ParameterList   = "(" , [ Parameter , { "," , Parameter } ] , ")" ;
 Parameter       = [ "mut" ] , Ident , ":" , Type ;
 
-Type            = PrimitiveType | MemoryType | FragmentType | ArrayType | PointerType | ReferenceType | UserType ;
+Type            = PrimitiveType | MemoryType | FragmentType | ArrayType | PointerType | ReferenceType | FuncType | UserType ;
 PrimitiveType   = "F16" | "BF16" | "TF32" | "F32" | "F64" | "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "usize" | "Q32.32" | "Q16.48" | "bool" | "String" | "Field" ;
 MemoryType      = "GlobalMemory" , "<" , Type , ">" 
                 | "L2Memory" , "<" , Type , ">" 
@@ -390,6 +390,7 @@ FragmentType    = "Fragment" , "<" , Ident , "," , Ident , "," , Type , ">"
 ArrayType       = "[" , Type , ";" , Expr , "]" ;
 PointerType     = "ptr" ;
 ReferenceType   = "&" , [ "mut" ] , Type ;
+FuncType        = "fn" , "(" , [ Type , { "," , Type } ] , ")" , [ "->" , Type ] ;   (* 4.7 *)
 UserType        = Ident , [ Generics ] ;
 
 Block           = "{" , { Stmt } , "}" ;
@@ -435,6 +436,8 @@ UnaryExpr       = UnaryOp , Expr ;
 PrimaryExpr     = Ident | Literal | CallExpr | GenericCallExpr | IndexExpr | MemberExpr | StructInit | ZeroInit | ParenExpr ;
 
 CallExpr        = Expr , "(" , [ Expr , { "," , Expr } ] , ")" ;
+                  (* The callee is a function's name or a local function
+                     value's -- see 4.7. *)
 GenericCallExpr = Ident , "<" , Type , { "," , Type } , ">" , "(" , [ Expr , { "," , Expr } ] , ")" ;   (* 4.1 *)
 IndexExpr       = Expr , "[" , Expr , "]" ;
 MemberExpr      = Expr , "." , Ident ;
@@ -568,8 +571,83 @@ nothing is emitted.
 * **`@error_bound` on a generic function**: an error bound is proved for one
   float type and its parameters' `@bounds`; write the function for `F64` or
   `F32`.
-* **A function as a value**: a function's name is not a value, and there is
-  no function type.
+* **A function as a value**, including a generic one: see §4.7.
+
+### 4.7 Function values
+
+A function's name, read as a value, is the function. It can be passed,
+kept in a `let`, returned and called. Its type is written `fn(I32) -> I32`;
+`fn(I32)` returns nothing.
+
+```y
+fn double(x: I32) -> I32 {
+    return x * 2;
+}
+fn neg(x: I32) -> I32 {
+    return 0 - x;
+}
+fn apply(f: fn(I32) -> I32, x: I32) -> I32 {
+    return f(x);
+}
+fn pick(b: bool) -> fn(I32) -> I32 {
+    if b {
+        return double;
+    }
+    return neg;
+}
+fn main() -> I32 {
+    print_int(apply(double, 21));   // 42
+    println("");
+    let mut f: fn(I32) -> I32 = neg;
+    print_int(f(3));                // -3
+    println("");
+    f = double;
+    print_int(f(3));                // 6
+    println("");
+    let g = pick(false);            // g is a fn(I32) -> I32
+    print_int(g(10));               // -10
+    println("");
+    return 0;
+}
+```
+
+**The rules.** A function value is a parameter, a `let` (with or without a
+written type) or a function's result. The parameters and result of its type
+are numbers (`I8` to `U64`, `F32`, `F64`) or `bool`. A call through one is
+checked as any call: the number of arguments and each argument's type. A
+parameter or `let` named like a function hides the function, with its own
+type: in `fn hidden(double: fn(I32) -> F64, x: I32)`, `double(x)` calls the
+parameter. A generic function may take one (`fn map_apply<T>(f: fn(T) -> T,
+x: T) -> T`); `map_apply(half, 5.0)` makes the copy for `F64` (§4.2).
+
+**What it is.** The function's address, and a call through it is an
+indirect call (`call i32 %f(i32 %x)` in LLVM IR). A function value captures
+nothing: **there are no closures**.
+
+**Refused, each by name and line:**
+
+* a function type inside another type: an array, a `Vec`, a reference, a
+  struct's field, a constant, or a parameter of another function type
+  (`fn(fn(I32) -> I32) -> I32`);
+* a struct, `String`, `Vec` or array among a function type's parameters or
+  result (`fn(P) -> I32`);
+* a generic function (`apply(id, 3)`: it has no one type), a built-in
+  (`sqrt`) or a kernel used as a value;
+* comparing two function values (`f == g`): two functions may share one
+  address, since LLVM merges identical functions;
+* calling a call's result at once (`pick(true)(3)`): write `let g =
+  pick(true);` and then `g(3)`;
+* arithmetic on a function value, or printing one (type errors, as for any
+  value of the wrong type).
+
+| Backend | Function values |
+|---|---|
+| LLVM (default) and `--jit` | All of the above. `tests/function_values.rs` runs one program natively and in the JIT and compares its text with what Rust prints for the same calls. |
+| `--emit-cpu` | A function value is an `unsafe fn(i32) -> i32` pointer (an `@unsafe` Y function is an `unsafe fn` in Rust, and any other converts to one), and a call through it is written `unsafe { f(x) }`. The test builds the Rust with rustc and runs it. |
+| `--emit-ptx` | Kernel code has no function values: a kernel inlines each function it calls, by name. A `let` of a function type in a kernel, a function's name read as a value there, and a kernel parameter of a function type are refused; a `@reproducible` function cannot take one ("parameter `f` has a type @reproducible does not accept"). |
+| `--emit-native` | Refused: a parameter or result of a function type, a function read as a value, and a call through a local ("this backend has no function values"). |
+| `--target=r1cs` | Refused: "a circuit has no function values". A `let` named like a function is the `let`'s, and the circuit is written. A function read as a value under a name the same function also binds elsewhere is refused as a name the circuit does not know ("Undefined variable ... in circuit expression"). |
+| The JIT's API | `CpuJit::call` refuses a function that takes a function value: "dynamic calls do not support the signature of `apply`: argument 0 is `fn(I32) -> I32`; use function_address". The Python `CPUJit` raises a `TypeError`. Call a plain function that passes the value instead. |
 
 ---
 

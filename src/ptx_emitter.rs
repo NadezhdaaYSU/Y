@@ -5548,6 +5548,7 @@ impl PtxEmitter {
                 format!("&{}{}", if *mutable { "mut " } else { "" }, Self::type_display(inner))
             }
             Type::BlockTile { element, .. } => format!("BlockTile<{}, ...>", Self::type_display(element)),
+            Type::Func { .. } => crate::generics::type_text(t),
         }
     }
 

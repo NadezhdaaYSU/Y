@@ -379,6 +379,14 @@ fn array_length_uses(t: &Type, tparams: &[String], out: &mut Vec<String>) {
             array_length_uses(element, tparams, out);
         }
         Type::Reference { inner, .. } => array_length_uses(inner, tparams, out),
+        Type::Func { params, ret, .. } => {
+            for p in params {
+                array_length_uses(p, tparams, out);
+            }
+            if let Some(r) = ret {
+                array_length_uses(r, tparams, out);
+            }
+        }
         Type::Generic { args, .. } => {
             for a in args {
                 if let GenericArg::Type(t) = a {
@@ -396,6 +404,9 @@ fn depth(t: &Type) -> usize {
         Type::Primitive(..) | Type::Ident(..) => 0,
         Type::Array { element, .. } | Type::BlockTile { element, .. } => 1 + depth(element),
         Type::Reference { inner, .. } => 1 + depth(inner),
+        Type::Func { params, ret, .. } => {
+            1 + params.iter().chain(ret.as_deref()).map(depth).max().unwrap_or(0)
+        }
         Type::Generic { args, .. } => {
             1 + args.iter().map(|a| if let GenericArg::Type(t) = a { depth(t) } else { 0 }).max().unwrap_or(0)
         }
@@ -414,6 +425,11 @@ pub fn mangle(t: &Type) -> String {
             _ => format!("arr_{}", mangle(element)),
         },
         Type::BlockTile { element, .. } => format!("tile_{}", mangle(element)),
+        Type::Func { params, ret, .. } => format!(
+            "fn_{}_to_{}_end",
+            params.iter().map(mangle).collect::<Vec<_>>().join("_"),
+            ret.as_deref().map_or_else(|| "Void".to_string(), mangle)
+        ),
         Type::Generic { base, args, .. } => {
             let parts: Vec<String> = args
                 .iter()
@@ -455,6 +471,11 @@ pub fn subst_type(t: &Type, map: &HashMap<String, Type>) -> Type {
         Type::BlockTile { element, size, span } => Type::BlockTile {
             element: Box::new(subst_type(element, map)),
             size: size.clone(),
+            span: span.clone(),
+        },
+        Type::Func { params, ret, span } => Type::Func {
+            params: params.iter().map(|p| subst_type(p, map)).collect(),
+            ret: ret.as_ref().map(|r| Box::new(subst_type(r, map))),
             span: span.clone(),
         },
         Type::Reference { mutable, inner, span } => Type::Reference {
@@ -679,6 +700,115 @@ fn leftover_calls(items: &[Item], generic: &BTreeMap<String, FuncDecl>, out: &mu
     }
 }
 
+/// The first place `prog` has a function value (manual §4.7), for a backend
+/// that has none: a parameter or result of a function type, or one of the
+/// program's functions read as a value (where every function value starts).
+/// Its line and what it is. A name the function binds (a parameter, `let`,
+/// `for`, match arm or `@hint` output) is that binding's, not the function's
+/// (`let double: I32 = 3;` beside `fn double`): it is skipped there, and a
+/// function value under such a name is left to the backend's own refusal
+/// of a name it does not know.
+pub fn function_value_site(prog: &Program) -> Option<(usize, String)> {
+    let fns: HashSet<String> =
+        prog.items.iter().filter_map(|i| if let Item::Func(f) = i { Some(f.name.clone()) } else { None }).collect();
+    let mut bodies: Vec<(&[Param], Option<&Type>, &Block)> = Vec::new();
+    for item in &prog.items {
+        match item {
+            Item::Func(f) => bodies.push((&f.params, f.ret_ty.as_ref(), &f.body)),
+            Item::Kernel(k) => bodies.push((&k.params, None, &k.body)),
+            Item::Impl(imp) => {
+                for m in &imp.methods {
+                    bodies.push((&m.params, m.ret_ty.as_ref(), &m.body));
+                }
+            }
+            _ => {}
+        }
+    }
+    for (params, ret, body) in bodies {
+        for p in params {
+            if let Type::Func { span, .. } = &p.ty {
+                return Some((span.line, format!("the parameter `{}` of type `{}`", p.name, type_text(&p.ty))));
+            }
+        }
+        if let Some(t @ Type::Func { span, .. }) = ret {
+            return Some((span.line, format!("a result of type `{}`", type_text(t))));
+        }
+        let mut body = body.clone();
+        let mut bound: HashSet<String> = params.iter().map(|p| p.name.clone()).collect();
+        bound_names(&body, &mut bound);
+        visit_block_exprs(&mut body, &mut |e| {
+            if let Expr::BlockExpr(b, _) = e {
+                bound_names(b, &mut bound);
+            }
+        });
+        let mut callees = HashSet::new();
+        let mut found = None;
+        visit_block_exprs(&mut body, &mut |e| match e {
+            Expr::Call { func, .. } => {
+                if let Expr::Ident(_, s) = &**func {
+                    callees.insert((s.line, s.col));
+                }
+            }
+            Expr::Ident(n, s)
+                if found.is_none() && fns.contains(n) && !bound.contains(n) && !callees.contains(&(s.line, s.col)) =>
+            {
+                found = Some((s.line, format!("the function `{n}` read as a value")));
+            }
+            _ => {}
+        });
+        if found.is_some() {
+            return found;
+        }
+    }
+    None
+}
+
+/// The names the statements of `b` bind, nested blocks included (those in
+/// expressions are the caller's to add).
+fn bound_names(b: &Block, out: &mut HashSet<String>) {
+    for s in &b.stmts {
+        match s {
+            Stmt::Let { name, .. } => {
+                out.insert(name.clone());
+            }
+            Stmt::For { loop_var, body, .. } => {
+                out.insert(loop_var.clone());
+                bound_names(body, out);
+            }
+            Stmt::If { then_block, else_block, .. } => {
+                bound_names(then_block, out);
+                if let Some(e) = else_block {
+                    bound_names(e, out);
+                }
+            }
+            Stmt::While { body, .. } | Stmt::ClockDomainBlock { body, .. } => bound_names(body, out),
+            Stmt::Chisel(body, _) | Stmt::SafeBlock(body, _) | Stmt::GhostBlock(body, _) => bound_names(body, out),
+            Stmt::HintBlock { outputs, body, .. } => {
+                out.extend(outputs.iter().cloned());
+                bound_names(body, out);
+            }
+            Stmt::Match { arms, .. } => {
+                for a in arms {
+                    match &a.pattern {
+                        MatchPattern::Ident(n, _) => {
+                            out.insert(n.clone());
+                        }
+                        MatchPattern::EnumVariant { bindings, .. } => out.extend(bindings.iter().cloned()),
+                        MatchPattern::Literal(_) | MatchPattern::Wildcard(_) => {}
+                    }
+                }
+            }
+            Stmt::TypeAlias { .. }
+            | Stmt::Assign { .. }
+            | Stmt::Expr(_)
+            | Stmt::Return(..)
+            | Stmt::Break { .. }
+            | Stmt::CompoundAssign { .. }
+            | Stmt::CompileTimeAssert { .. } => {}
+        }
+    }
+}
+
 /// Calls `f` on every expression of `b`, outermost first; an expression `f`
 /// replaces is then walked in its new form.
 fn visit_block_exprs(b: &mut Block, f: &mut dyn FnMut(&mut Expr)) {
@@ -819,6 +949,14 @@ pub fn ast_type_of(t: &SemanticType, span: &Span) -> Option<Type> {
             inner: Box::new(ast_type_of(inner, span)?),
             span: span.clone(),
         },
+        SemanticType::Func { params, ret } => Type::Func {
+            params: params.iter().map(|p| ast_type_of(p, span)).collect::<Option<Vec<_>>>()?,
+            ret: match &**ret {
+                SemanticType::Void => None,
+                r => Some(Box::new(ast_type_of(r, span)?)),
+            },
+            span: span.clone(),
+        },
         _ => return None,
     })
 }
@@ -833,6 +971,13 @@ pub fn type_text(t: &Type) -> String {
             _ => format!("[{}; ...]", type_text(element)),
         },
         Type::BlockTile { element, .. } => format!("BlockTile<{}, ...>", type_text(element)),
+        Type::Func { params, ret, .. } => {
+            let ps = params.iter().map(type_text).collect::<Vec<_>>().join(", ");
+            match ret {
+                Some(r) => format!("fn({}) -> {}", ps, type_text(r)),
+                None => format!("fn({})", ps),
+            }
+        }
         Type::Generic { base, args, .. } => {
             let parts: Vec<String> = args
                 .iter()
@@ -870,6 +1015,19 @@ pub fn unify(pat: &Type, arg: &SemanticType, names: &[String], bound: &mut [Opti
                 )),
             }
         }
+        Type::Func { params, ret, .. } => match arg {
+            SemanticType::Func { params: ap, ret: ar } if ap.len() == params.len() => {
+                for (p, a) in params.iter().zip(ap) {
+                    unify(p, a, names, bound)?;
+                }
+                match ret {
+                    Some(r) => unify(r, ar, names, bound),
+                    None => Ok(()),
+                }
+            }
+            _ if mentions(pat) => Err(format!("a function value of type `{}` is expected", type_text(pat))),
+            _ => Ok(()),
+        },
         Type::Reference { inner, .. } => match arg {
             SemanticType::Reference { inner: a, .. } => unify(inner, a, names, bound),
             _ if mentions(pat) => Err(format!("a reference is expected for `{}`", type_text(pat))),
@@ -898,6 +1056,7 @@ pub fn mentions_param(t: &Type, names: &[String]) -> bool {
         Type::Ident(n, _) | Type::Primitive(n, _) => names.contains(n),
         Type::Array { element, .. } | Type::BlockTile { element, .. } => mentions_param(element, names),
         Type::Reference { inner, .. } => mentions_param(inner, names),
+        Type::Func { params, ret, .. } => params.iter().chain(ret.as_deref()).any(|t| mentions_param(t, names)),
         Type::Generic { args, .. } => args.iter().any(|a| matches!(a, GenericArg::Type(t) if mentions_param(t, names))),
     }
 }

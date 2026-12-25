@@ -1974,6 +1974,9 @@ impl ZkEmitter {
         if let Some(e) = crate::generics::unexpanded(prog) {
             return Err(format!("Circuit target: {e}"));
         }
+        if let Some((line, what)) = crate::generics::function_value_site(prog) {
+            return Err(format!("Circuit target: Line {line}: {what}: a circuit has no function values (manual §4.7)."));
+        }
         // A circuit has no memory hierarchy for `@cache_policy` to address, so
         // the directive is refused rather than dropped.
         if let Some(site) = crate::ast::cache_policy_sites(prog).first() {

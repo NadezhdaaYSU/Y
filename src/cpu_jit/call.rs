@@ -106,6 +106,9 @@ impl AbiType {
             {
                 Self::Pointer
             }
+            // A function value (manual §4.7) is an address no caller of this
+            // API can give.
+            Type::Func { .. } => Self::Unsupported(crate::generics::type_text(ty)),
             ty => Self::Unsupported(format!("{ty:?}")),
         }
     }
@@ -238,6 +241,19 @@ pub struct FunctionSignature {
 }
 
 impl FunctionSignature {
+    /// The first part of the signature `call` cannot pass, in words.
+    pub fn dynamic_call_obstacle(&self) -> Option<String> {
+        for (index, ty) in self.parameters.iter().enumerate() {
+            if ty.llvm_type().is_none() || *ty == AbiType::Void {
+                return Some(format!("argument {index} is `{}`", ty.name()));
+            }
+        }
+        if self.return_type.llvm_type().is_none() {
+            return Some(format!("its result is `{}`", self.return_type.name()));
+        }
+        None
+    }
+
     pub fn supports_dynamic_call(&self) -> bool {
         self.parameters
             .iter()

@@ -119,16 +119,22 @@ class TestCPUJit(unittest.TestCase):
                 self.assertEqual(returned.value, ctypes.addressof(element))
         self.assertIsNone(self.jit("identity", None).value)
 
-    def test_generic_copies(self):
+    def test_generic_copies_and_function_values(self):
         source = """
 fn twice<T>(x: T) -> T { return x + x; }
-fn run(x: I32) -> I32 { return twice(x) + 1; }
+fn inc(x: I32) -> I32 { return x + 1; }
+fn apply(f: fn(I32) -> I32, x: I32) -> I32 { return f(x); }
+fn run(x: I32) -> I32 { return apply(inc, twice(x)); }
 fn run64(x: I64) -> I64 { return twice<I64>(x); }
 """
         with CPUJit(source) as jit:
             self.assertEqual(jit("run", 20), 41)
             self.assertEqual(jit("run64", 2 ** 40), 2 ** 41)
             self.assertEqual(jit("twice__I32", 5), 10)
+            self.assertEqual(jit.signature("apply")["parameters"], ["fn(I32) -> I32", "I32"])
+            self.assertFalse(jit.signature("apply")["dynamic_call"])
+            with self.assertRaisesRegex(TypeError, r"apply is \(fn\(I32\) -> I32, I32\) -> I32"):
+                jit("apply", 0, 1)
             with self.assertRaises(CPUJitError):
                 jit("twice", 1)
 

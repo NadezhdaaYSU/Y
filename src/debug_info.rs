@@ -548,6 +548,7 @@ impl DebugInfo {
                 _ => None,
             },
             Type::BlockTile { .. } => Some(DbgTy::Ptr(None)),
+            Type::Func { .. } => Some(DbgTy::Ptr(None)),
         }
     }
 

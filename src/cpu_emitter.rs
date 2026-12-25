@@ -54,6 +54,12 @@ pub struct CpuEmitter {
     ret_scalar: Option<&'static str>,
     /// Every function's parameter scalar types and return scalar type.
     fn_sigs: std::collections::HashMap<String, (Vec<Option<&'static str>>, Option<&'static str>)>,
+    /// Function values (manual §4.7): the function type of each local of
+    /// the function being written that holds one, of each of the program's
+    /// functions read as a value, and of each function's result that is one.
+    fn_locals: std::collections::HashMap<String, Type>,
+    fn_types: std::collections::HashMap<String, Type>,
+    fn_ret_types: std::collections::HashMap<String, Type>,
     /// Each struct's scalar fields, by name, so `p.a + p.b` computes in the
     /// field's type: unknown, it was written with Rust's `+`, which panics on
     /// overflow in a debug build where Y wraps.
@@ -287,6 +293,9 @@ impl CpuEmitter {
             local_types: std::collections::HashMap::new(),
             ret_scalar: None,
             fn_sigs: std::collections::HashMap::new(),
+            fn_locals: std::collections::HashMap::new(),
+            fn_types: std::collections::HashMap::new(),
+            fn_ret_types: std::collections::HashMap::new(),
             struct_fields: std::collections::HashMap::new(),
             local_structs: std::collections::HashMap::new(),
             needs_int_stops: false,
@@ -365,6 +374,17 @@ impl CpuEmitter {
                         f.name.clone(),
                         (f.params.iter().map(|p| scalar_of(&p.ty)).collect(), f.ret_ty.as_ref().and_then(scalar_of)),
                     );
+                    self.fn_types.insert(
+                        f.name.clone(),
+                        Type::Func {
+                            params: f.params.iter().map(|p| p.ty.clone()).collect(),
+                            ret: f.ret_ty.clone().map(Box::new),
+                            span: f.span.clone(),
+                        },
+                    );
+                    if let Some(t @ Type::Func { .. }) = &f.ret_ty {
+                        self.fn_ret_types.insert(f.name.clone(), t.clone());
+                    }
                 }
                 Item::Kernel(k) => {
                     self.unsafe_fns.insert(k.name.clone());
@@ -407,6 +427,15 @@ impl CpuEmitter {
 
     fn emit_type(&mut self, ty: &Type) -> String {
         match ty {
+            // A function value is a Rust function pointer (manual §4.7),
+            // `unsafe` since an `@unsafe` function is an `unsafe fn`.
+            Type::Func { params, ret, .. } => {
+                let ps: Vec<String> = params.iter().map(|p| self.emit_type(p)).collect();
+                match ret {
+                    Some(r) => format!("unsafe fn({}) -> {}", ps.join(", "), self.emit_type(r)),
+                    None => format!("unsafe fn({})", ps.join(", ")),
+                }
+            }
             Type::Primitive(name, _) => {
                 match name.as_str() {
                     "String" => "String".into(),
@@ -566,6 +595,12 @@ impl CpuEmitter {
 
     fn emit_func(&mut self, f: &FuncDecl) {
         self.local_types = f.params.iter().filter_map(|p| scalar_of(&p.ty).map(|t| (p.name.clone(), t))).collect();
+        self.fn_locals = f
+            .params
+            .iter()
+            .filter(|p| matches!(p.ty, Type::Func { .. }))
+            .map(|p| (p.name.clone(), p.ty.clone()))
+            .collect();
         self.local_structs = f
             .params
             .iter()
@@ -825,10 +860,24 @@ impl CpuEmitter {
                 }
                 Stmt::Let { name, ty, init, span, .. } => {
                     let declared = ty.as_ref().and_then(scalar_of);
+                    // A function value is written with its pointer type, so
+                    // that another function may be assigned to it later.
+                    let fn_ty = match (ty, init) {
+                        (Some(t @ Type::Func { .. }), _) => Some(t.clone()),
+                        (None, Some(e)) => self.function_type_of(e),
+                        _ => None,
+                    };
                     self.indent();
-                    match declared {
-                        Some(t) => write!(&mut self.host_buffer, "let mut {}: {} = ", name, t).unwrap(),
-                        None => write!(&mut self.host_buffer, "let mut {} = ", name).unwrap(),
+                    match (declared, &fn_ty) {
+                        (Some(t), _) => write!(&mut self.host_buffer, "let mut {}: {} = ", name, t).unwrap(),
+                        (None, Some(f)) => {
+                            let rust = self.emit_type(f);
+                            write!(&mut self.host_buffer, "let mut {}: {} = ", name, rust).unwrap()
+                        }
+                        (None, None) => write!(&mut self.host_buffer, "let mut {} = ", name).unwrap(),
+                    }
+                    if let Some(f) = fn_ty {
+                        self.fn_locals.insert(name.clone(), f);
                     }
                     // The two placeholder arms below wrote their own `;` and the
                     // real arm did not, so every `let` this backend has ever
@@ -1211,6 +1260,10 @@ impl CpuEmitter {
             Expr::UnaryOp { op: UnaryOp::Neg | UnaryOp::Not, operand, .. } => self.rust_type_of(operand),
             Expr::Cast { ty: Type::Primitive(n, _) | Type::Ident(n, _), .. } => rust_scalar(n),
             Expr::Call { func, args, .. } => match &**func {
+                Expr::Ident(name, _) if self.fn_locals.contains_key(name) => match &self.fn_locals[name] {
+                    Type::Func { ret: Some(r), .. } => scalar_of(r),
+                    _ => None,
+                },
                 Expr::Ident(name, _) if !self.fn_sigs.contains_key(name) => match self.float_meaning(name, args) {
                     Some(Ok(Meaning::Float(t))) => rust_scalar(t.name()),
                     Some(_) => None,
@@ -1379,7 +1432,43 @@ impl CpuEmitter {
         self.in_library = false;
     }
 
+    /// The function type of `e` when it is a function value: one of the
+    /// program's functions read by name, a local holding one, or a call of a
+    /// function whose result is one.
+    fn function_type_of(&self, e: &Expr) -> Option<Type> {
+        match e {
+            Expr::Ident(n, _) => self.fn_locals.get(n).cloned().or_else(|| {
+                (!self.local_types.contains_key(n)).then(|| self.fn_types.get(n).cloned()).flatten()
+            }),
+            Expr::Call { func, .. } => match &**func {
+                Expr::Ident(n, _) if !self.fn_locals.contains_key(n) => self.fn_ret_types.get(n).cloned(),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// `f(x)` with `f` a local function value, an `unsafe fn` pointer: an
+    /// `@unsafe` Y function is an `unsafe fn` and converts to no other.
+    fn emit_value_call(&mut self, name: &str, ty: &Type, args: &[Expr]) -> String {
+        let Type::Func { params, .. } = ty else { unreachable!("fn_locals holds function types") };
+        let mut arg_strs = Vec::new();
+        for (a, p) in args.iter().zip(params) {
+            let text = self.emit_expr(a);
+            arg_strs.push(match scalar_of(p) {
+                Some(to) => self.convert(a, text, to),
+                None => text,
+            });
+        }
+        format!("unsafe {{ {}({}) }}", name, arg_strs.join(", "))
+    }
+
     fn emit_call(&mut self, func: &Expr, args: &[Expr]) -> String {
+        if let Expr::Ident(name, _) = func {
+            if let Some(t) = self.fn_locals.get(name).cloned() {
+                return self.emit_value_call(name, &t, args);
+            }
+        }
         if let Expr::Ident(name, span) = func {
             if !self.known_fns.contains(name) {
                 if crate::float_math::arity(name).is_some() {

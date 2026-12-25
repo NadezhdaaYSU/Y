@@ -537,6 +537,20 @@ fn primitive_llvm_type(name: &str) -> Option<&'static str> {
     })
 }
 
+/// The parameter and result types, as written, of a function type as
+/// `ast_type_to_string` writes it (`fn(I32, F64) -> I32`; `Void` for no
+/// result). The checker allows only numbers and `bool` there (manual §4.7).
+fn fn_value_parts(ast: &str) -> Option<(Vec<String>, String)> {
+    let rest = ast.strip_prefix("fn(")?;
+    let close = rest.find(')')?;
+    let params: Vec<String> = rest[..close].split(", ").filter(|p| !p.is_empty()).map(String::from).collect();
+    let ret = match &rest[close + 1..] {
+        "" => "Void".to_string(),
+        r => r.strip_prefix(" -> ")?.to_string(),
+    };
+    Some((params, ret))
+}
+
 /// `('i' | 'u' | 'f', bits)` for a type `as` converts between, else None.
 fn cast_kind(name: &str) -> Option<(char, u32)> {
     Some(match name {
@@ -567,6 +581,7 @@ fn cast_llvm_type(kind: char, bits: u32) -> &'static str {
 
 fn ast_type_to_string(ty: &Type) -> String {
     match ty {
+        Type::Func { .. } => crate::generics::type_text(ty),
         Type::Primitive(name, _) => name.clone(),
         Type::Ident(name, _) => name.clone(),
         Type::Reference { mutable, inner, .. } => {
@@ -2262,6 +2277,8 @@ impl LlvmEmitter {
 
     fn emit_type(&mut self, ty: &Type) -> String {
         let res: String = match ty {
+            // A function value is the function's address (manual §4.7).
+            Type::Func { .. } => "ptr".into(),
             // `U64`/`u64` were absent from this table and fell to the
             // `"i32"` default, so `let x: U64 = ...` allocated an **i32**. The
             // PTX backend takes these types seriously (gotcha #7); this one
@@ -7515,6 +7532,11 @@ representation, and whether that is lossless depends on the expression.",
                     }
                     return self.emit_from_fixed(&raw, repr);
                 }
+                // A function of this program read as a value: its address
+                // (manual §4.7). A local of the same name hides it.
+                if !self.locals.contains_key(name) && self.fn_llvm_params.contains_key(name) {
+                    return format!("@{}", name);
+                }
                 let ty = self
                     .locals
                     .get(name)
@@ -7693,6 +7715,9 @@ representation, and whether that is lossless depends on the expression.",
                 tmp
             }
             Expr::Call { func, args, span } => {
+                if let Some((params, ret)) = self.fn_value_callee(func) {
+                    return self.emit_value_call(func, &params, &ret, args);
+                }
                 if let Some(v) = self.try_emit_vec_call(func, args, span.line) {
                     return v;
                 }
@@ -9485,6 +9510,50 @@ representation, and whether that is lossless depends on the expression.",
         }
     }
 
+    /// The function type, as written, of this program's function `name` read
+    /// as a value; `None` if a local hides it or it is no such function.
+    fn fn_value_type(&self, name: &str) -> Option<String> {
+        if self.locals.contains_key(name) || !self.fn_llvm_params.contains_key(name) {
+            return None;
+        }
+        let (params, _) = self.functions.get(name)?;
+        let ret = self.fn_ast_returns.get(name).cloned().unwrap_or_else(|| "Void".into());
+        Some(if ret == "Void" { format!("fn({})", params.join(", ")) } else { format!("fn({}) -> {}", params.join(", "), ret) })
+    }
+
+    /// For `f(...)` with `f` a local of a function type: its parameter and
+    /// result types as written.
+    fn fn_value_callee(&self, func: &Expr) -> Option<(Vec<String>, String)> {
+        let Expr::Ident(name, _) = func else { return None };
+        if !self.locals.contains_key(name) {
+            return None;
+        }
+        fn_value_parts(self.locals_ast_type.get(name)?)
+    }
+
+    /// A call through a function value: `call i32 %fp(i32 %x)`.
+    fn emit_value_call(&mut self, func: &Expr, params: &[String], ret: &str, args: &[Expr]) -> String {
+        let Expr::Ident(name, _) = func else { unreachable!("fn_value_callee") };
+        let fp = self.emit_load(&format!("%{}", name), "ptr");
+        let mut parts = Vec::new();
+        for (a, p) in args.iter().zip(params) {
+            let want = primitive_llvm_type(p).unwrap_or("i32").to_string();
+            let v = self.emit_expr(a, None, None);
+            let from = self.infer_type(a);
+            let u = self.expr_is_unsigned(a);
+            let v = self.emit_coerce_from(&v, &from, &want, u);
+            parts.push(format!("{} {}", want, v));
+        }
+        if ret == "Void" {
+            writeln!(&mut self.output, "  call void {}({})", fp, parts.join(", ")).unwrap();
+            return "%_void".to_string();
+        }
+        let ty = primitive_llvm_type(ret).unwrap_or("i32");
+        let t = self.fresh_tmp();
+        writeln!(&mut self.output, "  {} = call {} {}({})", t, ty, fp, parts.join(", ")).unwrap();
+        t
+    }
+
     fn infer_ast_type(&self, expr: &Expr) -> String {
         if let Some(t) = self.interval_infer_ast_type(expr) {
             return t;
@@ -9500,6 +9569,9 @@ representation, and whether that is lossless depends on the expression.",
             Expr::Ident(name, _) => {
                 if let Some(ast_ty) = self.locals_ast_type.get(name) {
                     return ast_ty.clone();
+                }
+                if let Some(t) = self.fn_value_type(name) {
+                    return t;
                 }
                 "Unknown".into()
             }
@@ -9595,6 +9667,9 @@ representation, and whether that is lossless depends on the expression.",
                 "Unknown".into()
             }
             Expr::Call { func, args, .. } => {
+                if let Some((_, ret)) = self.fn_value_callee(func) {
+                    return ret;
+                }
                 if let Some(t) = self.vec_call_type(func, true) {
                     return t;
                 }
@@ -9686,6 +9761,9 @@ representation, and whether that is lossless depends on the expression.",
             Expr::BoolLit(_, _) => "i1".into(),
             Expr::CharLit(_, _) => "i8".into(),
             Expr::StringLit(_, _) => "ptr".into(),
+            Expr::Ident(name, _) if !self.locals.contains_key(name) && self.fn_llvm_params.contains_key(name) => {
+                "ptr".into()
+            }
             Expr::Ident(name, _) => {
                 // Match the value returned by emit_expr, rather than assuming
                 // that every directive denotes a fixed-point float.
@@ -9712,6 +9790,9 @@ representation, and whether that is lossless depends on the expression.",
                     .unwrap_or_else(|| "i32".into())
             }
             Expr::Call { func, args, .. } => {
+                if let Some((_, ret)) = self.fn_value_callee(func) {
+                    return primitive_llvm_type(&ret).unwrap_or("void").to_string();
+                }
                 if let Some(t) = self.vec_call_type(func, false) {
                     return t;
                 }

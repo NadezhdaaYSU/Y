@@ -568,6 +568,13 @@ pub enum Type {
         size: Box<Expr>,
         span: Span,
     },
+    /// A function as a value: `fn(I32, I64) -> I32` (`ret` is `None` for no
+    /// result). Manual §4.7.
+    Func {
+        params: Vec<Type>,
+        ret: Option<Box<Type>>,
+        span: Span,
+    },
 }
 
 // ── Operators ─────────────────────────────────────────────────────

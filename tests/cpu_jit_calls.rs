@@ -163,7 +163,7 @@ fn aggregate_signatures_are_inspectable_and_direct_lookup_still_works() {
     assert!(unsafe { jit.call("pair", &[]) }
         .unwrap_err()
         .to_string()
-        .contains("aggregate"));
+        .contains("the signature of `pair`: its result is `Pair`"));
     assert_ne!(jit.function_address("pair").unwrap(), 0);
 }
 

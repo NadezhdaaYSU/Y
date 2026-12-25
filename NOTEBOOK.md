@@ -114,6 +114,33 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## Function values (2026-12-25)
+
+The second gap on the list, second part: a function could not be passed.
+Now a function's name read as a value is the function, and `fn(I32) -> I32`
+is a type (manual §4.7, `tests/function_values.rs`):
+- **What works**: parameters, `let`s and results of a function type, calls
+  through them, and a generic function that takes one
+  (`map_apply<T>(f: fn(T) -> T, x: T)`). A call through a value is an
+  indirect call. One program prints the same text natively, in the JIT and
+  through `--emit-cpu` and rustc, the text Rust prints for the same calls.
+- **What is refused by name**: function types inside other types or with a
+  struct, `String`, `Vec` or array in them; comparisons; generic functions,
+  built-ins and kernels as values; and function values anywhere in kernel
+  code, `@reproducible` functions, `--emit-native` and `--target=r1cs`. 18
+  wrong uses are refused with their lines, and 5 places a function type may
+  not be. No closures.
+- **Planted bugs**: all 40 make a test fail. Six survived the first tests
+  (one was a broken mutant); the tests added for them showed one needed fix:
+  a parameter named like a function hid it for calls, but the function's own
+  result type still typed a literal beside the call, so `let v = 0.1 +
+  scale(x);` was refused. One is caught only by the IR's text: a function
+  with no result called as one returning `i32` prints the same on x86-64.
+- **Found on the way**: the JIT's API said "aggregate signature" for any
+  function it cannot call; it now names the argument or result it cannot
+  pass. The circuit check first refused a `let` named like a function; it
+  skips names the function binds now.
+
 ## Generic functions (2026-12-25)
 
 The second gap on the list, first part. The manual's §4 said that structs,

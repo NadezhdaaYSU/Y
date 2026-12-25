@@ -261,6 +261,12 @@ pub enum SemanticType {
         inner: Box<SemanticType>,
         mutable: bool,
     },
+    /// A function as a value, `fn(I32) -> I32` (manual §4.7); `ret` is
+    /// `Void` for no result.
+    Func {
+        params: Vec<SemanticType>,
+        ret: Box<SemanticType>,
+    },
     Unknown,
 }
 
@@ -426,6 +432,12 @@ pub struct TypeChecker {
     /// The generic functions, by name, when `crate::generics` runs the
     /// checker to learn their calls' types (`discovery`); otherwise empty.
     pub(crate) generic_fns: HashMap<String, FuncDecl>,
+    /// The functions a program may use as values (manual §4.7): its plain
+    /// functions at the top level. And its kernels, which may not be.
+    value_fns: std::collections::HashSet<String>,
+    /// Checking a kernel's body, where no function is a value.
+    in_kernel_body: bool,
+    kernel_names: std::collections::HashSet<String>,
     /// Set by `crate::generics`: generic functions' bodies are skipped, and
     /// each call of one types its arguments, binds the type parameters and
     /// is kept in `generic_calls`. Other errors are not reported from such a
@@ -495,6 +507,9 @@ blockIdx.y and .z < 65535)"
             vf_fns: HashMap::new(),
             vf_fact_fns: std::collections::HashSet::new(),
             generic_fns: HashMap::new(),
+            value_fns: std::collections::HashSet::new(),
+            in_kernel_body: false,
+            kernel_names: std::collections::HashSet::new(),
             discovery: false,
             generic_calls: Vec::new(),
             generic_errors: Vec::new(),
@@ -1990,6 +2005,13 @@ not know its length",
             }
             SemanticType::Pipeline => "Pipeline".into(),
             SemanticType::TransferObligation => "TransferObligation".into(),
+            SemanticType::Func { params, ret } => {
+                let ps = params.iter().map(Self::semantic_type_name).collect::<Vec<_>>().join(", ");
+                match &**ret {
+                    SemanticType::Void => format!("fn({})", ps),
+                    r => format!("fn({}) -> {}", ps, Self::semantic_type_name(r)),
+                }
+            }
             other => format!("{:?}", other),
         }
     }
@@ -2186,6 +2208,17 @@ not know its length",
             }
         }
         named_types(self, &prog.items);
+        for item in &prog.items {
+            match item {
+                Item::Func(f) if f.generic_params.is_empty() => {
+                    self.value_fns.insert(f.name.clone());
+                }
+                Item::Kernel(k) => {
+                    self.kernel_names.insert(k.name.clone());
+                }
+                _ => {}
+            }
+        }
         self.refuse_duplicate_definitions(&prog.items);
         // Collect function signatures first
         for item in &prog.items {
@@ -2306,6 +2339,7 @@ not know its length",
                 }
             }
             Item::Const(c) => {
+                self.check_function_type(&c.ty, &format!("constant `{}`", c.name), false);
                 let resolved = self.resolve_type(&c.ty);
                 self.refuse_interval_slot(&resolved, &format!("constant `{}`", c.name), c.span.line);
                 self.insert_var(c.name.clone(), resolved);
@@ -2313,6 +2347,7 @@ not know its length",
             Item::Struct(s) => {
                 let mut fields = HashMap::new();
                 for f in &s.fields {
+                    self.check_function_type(&f.ty, &format!("field `{}` of struct `{}`", f.name, s.name), false);
                     let t = self.resolve_type(&f.ty);
                     self.refuse_interval_slot(&t, &format!("field `{}` of struct `{}`", f.name, s.name), s.span.line);
                     fields.insert(f.name.clone(), t);
@@ -2397,6 +2432,7 @@ not know its length",
 
         // Register params
         for param in &kernel.params {
+            self.check_function_type(&param.ty, &format!("parameter `{}` of kernel `{}`", param.name, kernel.name), false);
             let sty = self.resolve_type(&param.ty);
             if sty == SemanticType::TransferObligation {
                 self.errors.push(format!(
@@ -2409,7 +2445,9 @@ not know its length",
         }
 
         self.kernel_uniformity = Some(crate::uniformity::Uniformity::of_body(&kernel.body));
+        self.in_kernel_body = true;
         self.check_block(&kernel.body);
+        self.in_kernel_body = false;
         self.kernel_uniformity = None;
 
         self.verify_kernel_coherence(kernel);
@@ -2732,6 +2770,12 @@ not know its length",
 
     fn check_func(&mut self, f: &FuncDecl) {
         self.refuse_inert_attributes(f);
+        for p in &f.params {
+            self.check_function_type(&p.ty, &format!("parameter `{}` of `fn {}`", p.name, f.name), true);
+        }
+        if let Some(t) = &f.ret_ty {
+            self.check_function_type(t, &format!("the result of `fn {}`", f.name), true);
+        }
         // A function with `@error_bound` must be in the subset the error
         // analysis covers on both backends that prove it; the bound itself is
         // proved when a backend emits the function (`crate::error_bound`).
@@ -2854,6 +2898,11 @@ parameter's @bounds, and on the CPU the rounding mode, are checked when the func
             } => {
                 // Before anything of this binding is in scope: its
                 // initializer reads the bindings outside it.
+                if let Some(t) = ty {
+                    let allowed = !self.in_kernel_body;
+                    let place = if allowed { format!("`let {}`", name) } else { format!("`let {}` in kernel code", name) };
+                    self.check_function_type(t, &place, allowed);
+                }
                 let vf_pre = self.vf_let_pre(name, ty.as_ref(), init.as_ref(), vec_facts.as_ref(), span);
                 if zero_drift.is_some() {
                     let range = match bounds {
@@ -3710,6 +3759,12 @@ so the stored value is tested and a value outside the range stops the program"
                 }
             }
             Expr::Call { func, args, .. } => {
+                // A local function value hides a function of its name.
+                if let Expr::Ident(name, _) = &**func {
+                    if let Some(SemanticType::Func { ret, .. }) = self.lookup_var(name) {
+                        return Some((**ret).clone());
+                    }
+                }
                 let name = match &**func {
                     Expr::Ident(name, _) => name.clone(),
                     Expr::Path { namespace, member, .. } => format!("{}_{}", namespace, member),
@@ -3819,6 +3874,16 @@ so the stored value is tested and a value outside the range stops the program"
         );
         if !both_integer {
             self.check_type_match(lhs, rhs, span, "binary operands");
+        }
+        // Two functions may share one address (LLVM merges identical ones),
+        // so an address says nothing about which function it is.
+        if matches!(op, BinaryOp::Eq | BinaryOp::NotEq)
+            && [lhs, rhs].iter().any(|t| matches!(t, SemanticType::Func { .. }))
+        {
+            self.errors.push(format!(
+                "Line {}: function values cannot be compared: two functions may share one address (manual §4.7).",
+                span.line
+            ));
         }
         if !matches!(op, BinaryOp::Eq | BinaryOp::NotEq) {
             for ty in [lhs, rhs] {
@@ -4020,7 +4085,124 @@ so the stored value is tested and a value outside the range stops the program"
         }
     }
 
+    /// `double` where a value is read: the function's address, of type
+    /// `fn(I32) -> I32` (manual §4.7). A generic function, a kernel and a
+    /// built-in are refused by name; `None` for a name that is none of these.
+    fn function_value(&mut self, name: &str, span: &Span) -> Option<SemanticType> {
+        if self.value_fns.contains(name) && self.in_kernel_body {
+            self.errors.push(format!(
+                "Line {}: kernel code cannot use `{}` as a value: a kernel inlines each function it calls, by \
+                 name, so it has no function values (manual §4.7).",
+                span.line, name
+            ));
+            return Some(SemanticType::Unknown);
+        }
+        if self.value_fns.contains(name) {
+            let sig = self.functions.get(name)?.clone();
+            return Some(SemanticType::Func { params: sig.params, ret: Box::new(sig.result) });
+        }
+        if self.generic_fns.contains_key(name) {
+            // Found while the copies are made, after which no generic
+            // function is left to name.
+            let why = format!(
+                "Line {}: `{name}` is a generic function, which has no one type, so it is not a value; pass a plain \
+                 function that calls it (manual §4.7).",
+                span.line
+            );
+            if self.discovery {
+                self.generic_errors.push(why);
+            } else {
+                self.errors.push(why);
+            }
+            return Some(SemanticType::Unknown);
+        }
+        let why = if self.kernel_names.contains(name) {
+            format!("`{name}` is a kernel, which is launched, not passed as a value")
+        } else if crate::intrinsics::is_known_function(name) || crate::float_math::arity(name).is_some() || crate::float_math::print_type(name).is_some() {
+            format!("`{name}` is a built-in, which is not a value; pass a function that calls it")
+        } else {
+            return None;
+        };
+        self.errors.push(format!("Line {}: {}.", span.line, why));
+        Some(SemanticType::Unknown)
+    }
+
+    /// `f(x)` with `f` a variable of type `fn(I32) -> I32`.
+    fn check_value_call(&mut self, name: &str, params: &[SemanticType], ret: &SemanticType, args: &[Expr], span: &Span) -> SemanticType {
+        let shown = Self::semantic_type_name(&SemanticType::Func { params: params.to_vec(), ret: Box::new(ret.clone()) });
+        if args.len() != params.len() {
+            self.errors.push(format!(
+                "Line {}: `{}` is a `{}`, which takes {} argument(s), and {} are given.",
+                span.line, name, shown, params.len(), args.len()
+            ));
+        }
+        for (i, arg) in args.iter().enumerate() {
+            let expected = params.get(i);
+            let actual = self.check_expr_with_expected(arg, expected);
+            self.reject_transfer_escape(&actual, &arg.span(), "as a function argument");
+            if let Some(expected) = expected {
+                self.check_type_match(expected, &actual, &arg.span(), &format!("`{}` (a `{}`) argument {}", name, shown, i + 1));
+            }
+        }
+        // Its parameters and result are numbers and `bool` (`check_function_type`),
+        // so the callee reaches nothing of the caller's: no range fact is lost.
+        ret.clone()
+    }
+
+    /// Where a function type may be: a parameter's, a `let`'s or a result's
+    /// type (`allowed`), holding numbers and `bool` only. Anywhere else, and
+    /// inside another type, it is refused by name (manual §4.7).
+    fn check_function_type(&mut self, t: &Type, place: &str, allowed: bool) {
+        fn inner(t: &Type) -> Option<&Type> {
+            match t {
+                Type::Func { .. } => Some(t),
+                Type::Array { element, .. } | Type::BlockTile { element, .. } => inner(element),
+                Type::Reference { inner: i, .. } => inner(i),
+                Type::Generic { args, .. } => args.iter().find_map(|a| match a {
+                    GenericArg::Type(t) => inner(t),
+                    _ => None,
+                }),
+                Type::Primitive(..) | Type::Ident(..) => None,
+            }
+        }
+        match t {
+            Type::Func { params, ret, span } if allowed => {
+                for c in params.iter().chain(ret.as_deref()) {
+                    let ok = matches!(c, Type::Primitive(n, _) | Type::Ident(n, _) if matches!(n.as_str(),
+                        "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "F32" | "F64" | "bool"));
+                    if !ok {
+                        self.errors.push(format!(
+                            "Line {}: {}: the parameters and result of a function type are numbers or `bool`, and \
+                             `{}` has `{}` (manual §4.7).",
+                            span.line,
+                            place,
+                            crate::generics::type_text(t),
+                            crate::generics::type_text(c)
+                        ));
+                    }
+                }
+            }
+            _ => {
+                if let Some(Type::Func { span, .. }) = inner(t) {
+                    let what = if matches!(t, Type::Func { .. }) {
+                        format!("{} cannot be a function value", place)
+                    } else {
+                        format!("{} is `{}`, a function type inside another type", place, crate::generics::type_text(t))
+                    };
+                    self.errors.push(format!(
+                        "Line {}: {}; a function value is a parameter, a `let` or the result of a function, outside \
+                         kernel code (manual §4.7).",
+                        span.line, what
+                    ));
+                }
+            }
+        }
+    }
+
     fn check_named_call(&mut self, name: &str, args: &[Expr], span: &Span) -> SemanticType {
+        if let Some(SemanticType::Func { params, ret }) = self.lookup_var(name).cloned() {
+            return self.check_value_call(name, &params, &ret, args, span);
+        }
         if self.lookup_var(name).is_some() {
             self.errors.push(format!("Line {}: `{}` is a variable, not callable.", span.line, name));
         }
@@ -4232,6 +4414,8 @@ so the stored value is tested and a value outside the range stops the program"
                         ));
                     }
                     ty
+                } else if let Some(t) = self.function_value(name, &span) {
+                    t
                 } else {
                     self.errors.push(format!("Line {}: Undefined variable `{}`.", span.line, name));
                     SemanticType::Unknown
@@ -4241,6 +4425,18 @@ so the stored value is tested and a value outside the range stops the program"
                 if let Expr::Ident(fname, _) = &**func {
                     if self.generic_fns.contains_key(fname) && self.lookup_var(fname).is_none() {
                         return self.check_generic_call(fname, None, args, &span);
+                    }
+                }
+                // `pick(true)(3)`: a function value is called through a name.
+                if matches!(&**func, Expr::Call { .. } | Expr::GenericCall { .. } | Expr::Index { .. }) {
+                    let t = self.check_expr(func);
+                    if matches!(t, SemanticType::Func { .. }) {
+                        self.errors.push(format!(
+                            "Line {}: a function value is called through a name: write `let g = ...;` and then \
+                             `g(...)` (manual §4.7).",
+                            span.line
+                        ));
+                        return SemanticType::Unknown;
                     }
                 }
                 self.vf_call_hook(func, args, &span);
@@ -4908,6 +5104,10 @@ so the stored value is tested and a value outside the range stops the program"
             self.refuse_nested_interval(ast_ty);
         }
         match ast_ty {
+            Type::Func { params, ret, .. } => SemanticType::Func {
+                params: params.iter().map(|p| self.resolve_type(p)).collect(),
+                ret: Box::new(ret.as_ref().map_or(SemanticType::Void, |r| self.resolve_type(r))),
+            },
             Type::Primitive(name, _) => SemanticType::Primitive(name.clone()),
             Type::Ident(name, _) if name == crate::interval::INTERVAL || name == crate::interval::TRIBOOL => {
                 SemanticType::Primitive(name.clone())

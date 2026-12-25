@@ -453,6 +453,6 @@ fn ty_line(ty: &Type) -> usize {
     match ty {
         Type::Primitive(_, s) | Type::Ident(_, s) => s.line,
         Type::Generic { span, .. } | Type::Array { span, .. } | Type::Reference { span, .. }
-        | Type::BlockTile { span, .. } => span.line,
+        | Type::BlockTile { span, .. } | Type::Func { span, .. } => span.line,
     }
 }

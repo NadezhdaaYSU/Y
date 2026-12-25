@@ -1887,6 +1887,21 @@ impl Parser {
             });
         }
 
+        // A function as a value: `fn(I32, I64) -> I32`.
+        if self.match_token(TokenKind::Fn) {
+            self.expect(TokenKind::LParen, "'(' after `fn` in a function type, as in `fn(I32) -> I32`")?;
+            let mut params = Vec::new();
+            while !self.check(TokenKind::RParen) {
+                params.push(self.parse_type()?);
+                if !self.match_token(TokenKind::Comma) {
+                    break;
+                }
+            }
+            self.expect(TokenKind::RParen, "')' to close a function type's parameters")?;
+            let ret = if self.match_token(TokenKind::Arrow) { Some(Box::new(self.parse_type()?)) } else { None };
+            return Ok(Type::Func { params, ret, span });
+        }
+
         // Reference type: &T or &mut T
         if self.match_token(TokenKind::Ampersand) {
             let mutable = self.match_token(TokenKind::Mut);

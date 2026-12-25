@@ -540,6 +540,11 @@ impl NativeEmitter {
                 format!("{} of reference type (this backend has no references)", what)
             }
             Type::BlockTile { .. } => format!("{} of a GPU `BlockTile` type", what),
+            Type::Func { .. } => format!(
+                "{} of function type `{}` (this backend has no function values)",
+                what,
+                crate::generics::type_text(ty)
+            ),
         };
         self.unsupported(&reason, span);
     }
@@ -781,7 +786,16 @@ impl NativeEmitter {
                     // the NEXT INSTRUCTION. `tests/coprocessor_large.ysu`
                     // compiled to a runnable ELF that segfaulted, under
                     // "Compiled to native ELF executable!".
-                    if self.defined.contains_key(name) {
+                    if self.locals.contains_key(name) {
+                        let span = span.clone();
+                        self.unsupported(
+                            &format!(
+                                "a call through `{}`, a function value (this backend has no function values)",
+                                crate::lexical_scope::source_name(name)
+                            ),
+                            &span,
+                        );
+                    } else if self.defined.contains_key(name) {
                         self.emit_call_rel32(name);
                     } else {
                         let what = format!(
@@ -806,6 +820,13 @@ impl NativeEmitter {
                     self.code.emit8(0x8B);
                     self.code.emit8(0x45);
                     self.code.emit8((256 - off) as u8);
+                }
+                None if self.defined.contains_key(name) => {
+                    let span = span.clone();
+                    self.unsupported(
+                        &format!("the function `{}` read as a value (this backend has no function values)", name),
+                        &span,
+                    );
                 }
                 None => {
                     let span = span.clone();

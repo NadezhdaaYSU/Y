@@ -334,6 +334,14 @@ impl Renamer {
                 self.ty(element);
                 self.expr(size);
             }
+            Type::Func { params, ret, span: _ } => {
+                for p in params {
+                    self.ty(p);
+                }
+                if let Some(r) = ret {
+                    self.ty(r);
+                }
+            }
         }
     }
 }

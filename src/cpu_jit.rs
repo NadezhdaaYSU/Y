@@ -627,8 +627,8 @@ impl CpuJit {
     /// satisfy the function's memory and aliasing requirements for the call.
     pub unsafe fn call(&self, name: &str, arguments: &[JitValue]) -> Result<JitValue, JitError> {
         let signature = self.function_signature(name)?;
-        if !signature.supports_dynamic_call() {
-            return Err(JitError::new(format!("dynamic calls do not support the aggregate signature of `{name}`; use function_address")));
+        if let Some(obstacle) = signature.dynamic_call_obstacle() {
+            return Err(JitError::new(format!("dynamic calls do not support the signature of `{name}`: {obstacle}; use function_address")));
         }
         if arguments.len() != signature.parameters.len() {
             return Err(JitError::new(format!(

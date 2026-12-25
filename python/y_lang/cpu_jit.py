@@ -351,7 +351,9 @@ class CPUJit:
         """Call a function using its checked scalar/pointer signature."""
         signature = self._signature(name)
         if not signature["dynamic_call"]:
-            raise TypeError("dynamic CPU JIT calls do not support the aggregate signature of {}".format(name))
+            raise TypeError("dynamic CPU JIT calls take numbers, bool and pointers, and {} is ({}) -> {}; "
+                            "use function_address".format(name, ", ".join(signature["parameters"]),
+                                                          signature["return_type"]))
         parameters = signature["parameters"]
         if len(arguments) != len(parameters):
             raise TypeError("{} expects {} arguments, got {}".format(name, len(parameters), len(arguments)))
