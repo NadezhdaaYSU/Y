@@ -40,6 +40,10 @@ def pair(p):
     return ok, (f'{r} colours, b = {b}, k = {k}: R = 1 + {V} t for {g} | t: upper {up.get("ok")} {up.get("why", "")} (0..{int(U)}, {up.get("solution_sets")} '
                 f'solution sets), lower {lo.get("ok")} (q = {lo.get("q")}), {time.time() - t0:.1f} s')
 
+def use_bin(path):
+    # The workers' own rado module: Python 3.14 starts them with forkserver, not fork, so the parent's setting is not theirs.
+    rado.YBIN = path
+
 if __name__ == '__main__':
     args = sys.argv[1:]; opt = lambda n, d: args[args.index(n) + 1] if n in args else d
     rado.YBIN = os.path.abspath(opt('--bin', os.path.join(ROOT, 'bin'))); jobs = int(opt('--jobs', '4'))
@@ -52,6 +56,6 @@ if __name__ == '__main__':
         work.sort(key=lambda p: -p[3] * (p[2] if p[0] == 3 else 0))
     else: sys.exit(__doc__)
     work = work[::int(opt('--every', '1'))]; bad = 0
-    with Pool(jobs) as pool:
+    with Pool(jobs, initializer=use_bin, initargs=(rado.YBIN,)) as pool:
         for ok, said in pool.imap_unordered(job, work, chunksize=1): bad += not ok; print('ok ' if ok else 'BAD', said, flush=True)
     print(f'{len(work) - bad} of {len(work)} pass'); sys.exit(1 if bad else 0)
