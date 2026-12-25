@@ -1,0 +1,83 @@
+{
+ "problem": "w(2; 3, t)",
+ "values": {
+  "3": [
+   9
+  ],
+  "4": [
+   18
+  ],
+  "5": [
+   22
+  ],
+  "6": [
+   32
+  ],
+  "7": [
+   46
+  ],
+  "8": [
+   58
+  ],
+  "9": [
+   77
+  ],
+  "10": [
+   97
+  ],
+  "11": [
+   114
+  ],
+  "12": [
+   135
+  ],
+  "13": [
+   160
+  ],
+  "14": [
+   186
+  ]
+ },
+ "machine_checked": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "step4_failures": [],
+ "patterns": {
+  "w": {
+   "kind": "power law (no quasi-polynomial of degree <= 2 and period <= 4 fits)",
+   "formula": "w(t) ~ 1.08 t^1.933",
+   "held_out_error_percent": {
+    "12": -2.4,
+    "13": -3.9,
+    "14": -4.6
+   },
+   "status": "EXPERIMENTALLY measured growth, not a formula"
+  }
+ },
+ "seconds": 1490.0,
+ "published_table_agrees": {
+  "3": true,
+  "4": true,
+  "5": true,
+  "6": true,
+  "7": true,
+  "8": true,
+  "9": true,
+  "10": true,
+  "11": true,
+  "12": true,
+  "13": true,
+  "14": true
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "family": "1(x1+..+xk) + c = 1y, 3 colours",
+ "U_over_g": "1*k^2 + 3*k^1 + 3",
+ "held_out_k": 7,
+ "held_out_agrees": true,
+ "per_k_proved": {
+  "2": {
+   "g": 1,
+   "U_over_g": "13",
+   "seconds": 0.1
+  },
+  "3": {
+   "g": 2,
+   "U_over_g": "21",
+   "seconds": 0.5
+  },
+  "4": {
+   "g": 3,
+   "U_over_g": "31",
+   "seconds": 0.6
+  },
+  "5": {
+   "g": 2,
+   "U_over_g": "43",
+   "seconds": 3.1
+  },
+  "6": {
+   "g": 1,
+   "U_over_g": "57",
+   "seconds": 11.0
+  },
+  "7": {
+   "g": 6,
+   "U_over_g": "73",
+   "seconds": 1.7
+  }
+ },
+ "not_proved": [],
+ "class_certificates": {
+  "0": {
+   "g": 1,
+   "k_from": 6,
+   "file": "OUT/allk/c0s0/class0.json",
+   "setting": 0
+  },
+  "1": {
+   "g": 6,
+   "k_from": 7,
+   "file": "OUT/allk/c1s7/class1.json",
+   "setting": 7
+  },
+  "2": {
+   "g": 1,
+   "k_from": 8,
+   "file": "OUT/allk/c2s0/class2.json",
+   "setting": 0
+  },
+  "3": {
+   "g": 2,
+   "k_from": 3,
+   "file": "OUT/allk/c3s1/class3.json",
+   "setting": 1
+  },
+  "4": {
+   "g": 3,
+   "k_from": 4,
+   "file": "OUT/allk/c4s6/class4.json",
+   "setting": 6
+  },
+  "5": {
+   "g": 2,
+   "k_from": 5,
+   "file": "OUT/allk/c5s1/class5.json",
+   "setting": 1
+  }
+ },
+ "classes_without_certificate": [],
+ "all_k": true,
+ "first_gap_below_10000": null,
+ "step4_failures": [],
+ "seconds": 911.3,
+ "theorem": "PROVED: R = 1 + (k - 1 + c)(k^2 + 3k + 3) for every k >= 2 and every c > 1 - k with g(k) | (k - 1 + c), g(k) as in the table"
+}
