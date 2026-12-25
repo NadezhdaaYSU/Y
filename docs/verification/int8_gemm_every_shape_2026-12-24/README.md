@@ -45,9 +45,11 @@
   every combination of edges of the small tile, the mid and large tiles at
   their edges, the compiler's limits). The two it refuses are exactly the
   top-rows shapes the Coq theorem says it must refuse. 100 small kernels were
-  RUN by the semantics on 559 launches (split K or not, over C holding
+  run by the semantics on 559 launches (split K or not, over C holding
   nonzero words, extreme and mixed bytes) and matched a product written in
-  Python every time; six wrong specifications were each caught. MUTANTS
+  Python every time; six wrong specifications were each caught. 4,860
+  one-step changes of mid- and large-tile kernels: 846 accepted by the check,
+  every one of them right when run.
 - The compiler and the PTX it emits are unchanged.
 
 ## 1. What is in the repository (audit)
@@ -240,11 +242,26 @@ launch_checks.py had tried every one-step change of two small-tile kernels.
 Here the same changes of the mid tile (64 x 128 x 128) and of a mid and a
 large tile with every edge cut (80 x 136 x 96, 144 x 136 x 96), those tiles
 forced onto small shapes with `Y_INT8_TILE` so that they can be run; a change
-the check accepts is run on up to five grids. MUTANT_TABLE
+the check accepts is run on up to five grids.
+
+| Kernel | Changes tried | Accepted | of these right when run | wrong |
+| --- | ---: | ---: | ---: | ---: |
+| m1: 64 x 128 x 128, mid tile, nothing cut | 3,529 (all) | 617 | 617 | **0** |
+| m2: 80 x 136 x 96, mid tile, M, N and K cut | 879 (3/16 of all; the run was stopped there for time) | 152 | 152 | **0** |
+| l1: 144 x 136 x 96, large tile, M, N and K cut | 452 (1/16 of all; its runs are slow) | 77 | 77 | **0** |
+
+The changes the check refused were not run: only "accepted and wrong"
+matters, and it never happened. A refused change says nothing either way
+(the earlier record found the check also refuses some right kernels).
 
 **Suites** (`raw/tests/`): `cargo test --release --test proofs_are_checked
 --test int8_gemm_shapes --test ptx_coq_int8_gemm --test int8_gemm_every_launch`:
-TESTS_LINE
+proofs_are_checked 8 passed (every proof in `proofs/` checks and rests on no
+axiom), int8_gemm_shapes 2, ptx_coq_int8_gemm 4, int8_gemm_every_launch 1;
+0 failed (`raw/tests/cargo_tests.txt`). `python/tests/test_proof_inventory.py`:
+4 passed. The whole suite was not run. `tests/source_surface.rs` fails one
+test on this machine, on `tests/train_spec.ysu` and `tests/y_cpu_matmul.ysu`,
+files this branch does not touch; it was not looked into further.
 
 No GPU was used: nothing here is a run on hardware.
 

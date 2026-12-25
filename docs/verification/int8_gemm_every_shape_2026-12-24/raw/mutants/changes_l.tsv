@@ -1,0 +1,453 @@
+kernel	change	check	when run
+l1	nothing	accepted	right
+l1	line 16: twice	accepted	right
+l1	line 25: source	refused	not run
+l1	line 34: swapped with the next	refused	not run
+l1	line 41: gone	accepted	right
+l1	line 48: swapped with the next	accepted	right
+l1	line 55: gone	refused	not run
+l1	line 61: another operation	refused	not run
+l1	line 68: 2nd source: an immediate + 1	refused	not run
+l1	line 76: another comparison	refused	not run
+l1	line 83: another operation	refused	not run
+l1	line 91: 2nd source: an immediate + 1	refused	not run
+l1	line 98: 1st source: a register	refused	not run
+l1	line 107: gone	refused	not run
+l1	line 114: swapped with the next	accepted	right
+l1	line 121: twice	accepted	right
+l1	line 128: only if %p1	refused	not run
+l1	line 138: swapped with the next	accepted	right
+l1	line 148: constant + 1	refused	not run
+l1	line 159: only if %p1	refused	not run
+l1	line 170: swapped with the next	accepted	right
+l1	line 180: constant + 1	refused	not run
+l1	line 191: only if %p1	refused	not run
+l1	line 202: swapped with the next	accepted	right
+l1	line 212: constant + 1	refused	not run
+l1	line 223: only if %p1	refused	not run
+l1	line 234: swapped with the next	accepted	right
+l1	line 244: constant + 1	refused	not run
+l1	line 255: only if %p1	refused	not run
+l1	line 263: another comparison	refused	not run
+l1	line 271: global offset + 16	refused	not run
+l1	line 279: 1st source	refused	not run
+l1	line 287: only if %p1	refused	not run
+l1	line 295: swapped with the next	accepted	right
+l1	line 303: twice	accepted	right
+l1	line 311: gone	refused	not run
+l1	line 318: global offset + 16	refused	not run
+l1	line 327: gone	refused	not run
+l1	line 333: result: two of four swapped	refused	not run
+l1	line 340: source: an immediate + 1	refused	not run
+l1	line 348: another operation	refused	not run
+l1	line 355: result: the 4th of four	refused	not run
+l1	line 361: result: the 2nd of four	refused	not run
+l1	line 368: another comparison	refused	not run
+l1	line 376: global offset + 16	refused	not run
+l1	line 384: 1st source	refused	not run
+l1	line 392: only if %p1	refused	not run
+l1	line 398: result: the 4th of four	refused	not run
+l1	line 401: result: two of four swapped	refused	not run
+l1	line 404: A: the 1st of four	refused	not run
+l1	line 407: A: the 2nd of four	refused	not run
+l1	line 410: A: the 3rd of four	refused	not run
+l1	line 413: A: the 4th of four	refused	not run
+l1	line 416: A: two of four swapped	refused	not run
+l1	line 419: sum: the 1st of four	refused	not run
+l1	line 422: sum: the 2nd of four	refused	not run
+l1	line 425: sum: the 3rd of four	refused	not run
+l1	line 428: sum: the 4th of four	refused	not run
+l1	line 435: result: two of four swapped	refused	not run
+l1	line 441: result: the 3rd of four	refused	not run
+l1	line 444: result: the 4th of four	refused	not run
+l1	line 447: result: two of four swapped	refused	not run
+l1	line 450: A: the 1st of four	refused	not run
+l1	line 453: A: the 2nd of four	refused	not run
+l1	line 456: A: the 3rd of four	refused	not run
+l1	line 459: A: the 4th of four	refused	not run
+l1	line 462: A: two of four swapped	refused	not run
+l1	line 465: sum: the 1st of four	refused	not run
+l1	line 468: sum: the 2nd of four	refused	not run
+l1	line 471: sum: the 3rd of four	refused	not run
+l1	line 479: swapped with the next	accepted	right
+l1	line 487: only if %p1	refused	not run
+l1	line 494: 2nd source: an immediate + 1	accepted	right
+l1	line 501: another comparison	refused	not run
+l1	line 508: sources swapped	accepted	right
+l1	line 515: to $I8S_TILE_NEXT_l1_1	refused	not run
+l1	line 522: gone	refused	not run
+l1	line 528: twice	accepted	right
+l1	line 534: result	refused	not run
+l1	line 540: 2nd source	refused	not run
+l1	line 547: swapped with the next	accepted	right
+l1	line 553: guard gone	refused	not run
+l1	line 559: another guard	refused	not run
+l1	line 565: offset + 8	refused	not run
+l1	line 571: 2nd word	refused	not run
+l1	line 577: an add of one word	refused	not run
+l1	line 584: swapped with the next	accepted	right
+l1	line 590: guard gone	refused	not run
+l1	line 596: another guard	refused	not run
+l1	line 602: offset + 8	refused	not run
+l1	line 608: 2nd word	refused	not run
+l1	line 616: guard turned round	refused	not run
+l1	line 623: offset + 4	refused	not run
+l1	line 631: guard gone	refused	not run
+l1	line 638: address	refused	not run
+l1	line 646: twice	refused	not run
+l1	line 653: another guard	refused	not run
+l1	line 661: swapped with the next	accepted	right
+l1	line 668: guard turned round	refused	not run
+l1	line 676: gone	refused	not run
+l1	line 683: guard gone	refused	not run
+l1	line 690: word	refused	not run
+l1	line 698: twice	refused	not run
+l1	line 705: offset + 4	refused	not run
+l1	line 713: swapped with the next	accepted	right
+l1	line 720: address	refused	not run
+l1	line 728: gone	refused	not run
+l1	line 735: another guard	refused	not run
+l1	line 742: word	refused	not run
+l1	line 750: guard turned round	refused	not run
+l1	line 757: offset + 4	refused	not run
+l1	line 765: guard gone	refused	not run
+l1	line 772: address	refused	not run
+l1	line 1: another parameter	refused	not run
+l1	line 18: guard turned round	refused	not run
+l1	line 27: 1st source: a register	refused	not run
+l1	line 35: sources swapped	accepted	right
+l1	line 42: another operation	refused	not run
+l1	line 49: sources swapped	refused	not run
+l1	line 56: 2nd source: an immediate + 1	refused	not run
+l1	line 63: result	refused	not run
+l1	line 70: result	refused	not run
+l1	line 78: 1st source: a register	refused	not run
+l1	line 86: 2nd source: an immediate + 1	refused	not run
+l1	line 93: result	refused	not run
+l1	line 100: 1st source	refused	not run
+l1	line 108: another comparison	refused	not run
+l1	line 115: sources swapped	accepted	right
+l1	line 123: gone	refused	not run
+l1	line 130: swapped with the next	accepted	right
+l1	line 140: constant + 1	refused	not run
+l1	line 151: only if %p1	refused	not run
+l1	line 162: swapped with the next	accepted	right
+l1	line 172: constant + 1	refused	not run
+l1	line 183: only if %p1	refused	not run
+l1	line 194: swapped with the next	accepted	right
+l1	line 204: constant + 1	refused	not run
+l1	line 215: only if %p1	refused	not run
+l1	line 226: swapped with the next	accepted	right
+l1	line 236: constant + 1	refused	not run
+l1	line 247: only if %p1	refused	not run
+l1	line 258: swapped with the next	accepted	right
+l1	line 266: gone	refused	not run
+l1	line 273: predicate	refused	not run
+l1	line 281: shared offset + 16	refused	not run
+l1	line 289: only if %p1	refused	not run
+l1	line 297: twice	accepted	right
+l1	line 305: twice	refused	not run
+l1	line 313: gone	refused	not run
+l1	line 320: predicate	refused	not run
+l1	line 329: twice	accepted	right
+l1	line 335: twice	accepted	right
+l1	line 343: another guard	refused	not run
+l1	line 350: 2nd source: a register	refused	not run
+l1	line 357: swapped with the next	accepted	right
+l1	line 363: swapped with the next	accepted	right
+l1	line 371: gone	refused	not run
+l1	line 378: predicate	refused	not run
+l1	line 386: shared offset + 16	refused	not run
+l1	line 394: only if %p1	refused	not run
+l1	line 399: twice	refused	not run
+l1	line 402: only if %p1	refused	not run
+l1	line 405: result: the 1st of four	refused	not run
+l1	line 408: result: the 2nd of four	refused	not run
+l1	line 411: result: the 3rd of four	refused	not run
+l1	line 414: result: the 4th of four	refused	not run
+l1	line 417: result: two of four swapped	refused	not run
+l1	line 420: A: the 1st of four	refused	not run
+l1	line 423: A: the 2nd of four	refused	not run
+l1	line 426: A: the 3rd of four	refused	not run
+l1	line 431: gone	refused	not run
+l1	line 437: twice	accepted	right
+l1	line 442: swapped with the next	accepted	right
+l1	line 445: twice	refused	not run
+l1	line 448: only if %p1	refused	not run
+l1	line 451: result: the 1st of four	refused	not run
+l1	line 454: result: the 2nd of four	refused	not run
+l1	line 457: result: the 3rd of four	refused	not run
+l1	line 460: result: the 4th of four	refused	not run
+l1	line 463: result: two of four swapped	refused	not run
+l1	line 466: A: the 1st of four	refused	not run
+l1	line 469: A: the 2nd of four	refused	not run
+l1	line 472: A: the 3rd of four	refused	not run
+l1	line 481: only if %p1	refused	not run
+l1	line 489: only if %p1	refused	not run
+l1	line 496: result	refused	not run
+l1	line 503: 1st source: a register	refused	not run
+l1	line 510: 2nd source: an immediate + 1	accepted	right
+l1	line 517: offset + 8	refused	not run
+l1	line 523: 2nd word	refused	not run
+l1	line 529: an add of one word	refused	not run
+l1	line 536: swapped with the next	accepted	right
+l1	line 542: guard gone	refused	not run
+l1	line 548: another guard	refused	not run
+l1	line 554: offset + 8	refused	not run
+l1	line 560: 2nd word	refused	not run
+l1	line 566: an add of one word	refused	not run
+l1	line 573: swapped with the next	refused	not run
+l1	line 579: only if %p1	refused	not run
+l1	line 585: 1st source	refused	not run
+l1	line 592: gone	refused	not run
+l1	line 598: twice	refused	not run
+l1	line 604: guard turned round	refused	not run
+l1	line 610: address	refused	not run
+l1	line 618: twice	refused	not run
+l1	line 625: offset + 4	refused	not run
+l1	line 633: swapped with the next	accepted	right
+l1	line 640: address	refused	not run
+l1	line 648: gone	refused	not run
+l1	line 655: another guard	refused	not run
+l1	line 662: word	refused	not run
+l1	line 670: guard turned round	refused	not run
+l1	line 677: offset + 4	refused	not run
+l1	line 685: guard gone	refused	not run
+l1	line 692: address	refused	not run
+l1	line 700: twice	refused	not run
+l1	line 707: another guard	refused	not run
+l1	line 715: swapped with the next	accepted	right
+l1	line 722: guard turned round	refused	not run
+l1	line 730: gone	refused	not run
+l1	line 737: guard gone	refused	not run
+l1	line 744: 2nd source	refused	not run
+l1	line 752: twice	refused	not run
+l1	line 759: 1st source	refused	not run
+l1	line 767: swapped with the next	accepted	right
+l1	line 775: only if %p1	refused	not run
+l1	line 11: only if %p1	refused	not run
+l1	line 20: another comparison	refused	not run
+l1	line 29: another special register	refused	not run
+l1	line 37: 2nd source: an immediate + 1	refused	not run
+l1	line 44: 1st source: a register	refused	not run
+l1	line 51: 2nd source: a register	refused	not run
+l1	line 58: only if %p1	refused	not run
+l1	line 65: twice	accepted	right
+l1	line 72: 1st source: a register	refused	not run
+l1	line 80: only if %p1	refused	not run
+l1	line 88: twice	accepted	right
+l1	line 95: twice	accepted	right
+l1	line 102: another operation	refused	not run
+l1	line 110: 1st source: a register	refused	not run
+l1	line 117: 2nd source: an immediate + 1	refused	not run
+l1	line 124: another operation	refused	not run
+l1	line 132: constant + 1	refused	not run
+l1	line 143: only if %p1	refused	not run
+l1	line 154: swapped with the next	accepted	right
+l1	line 164: constant + 1	refused	not run
+l1	line 175: only if %p1	refused	not run
+l1	line 186: swapped with the next	accepted	right
+l1	line 196: constant + 1	refused	not run
+l1	line 207: only if %p1	refused	not run
+l1	line 218: swapped with the next	accepted	right
+l1	line 228: constant + 1	refused	not run
+l1	line 239: only if %p1	refused	not run
+l1	line 250: swapped with the next	accepted	right
+l1	line 259: 2nd and 3rd swapped	refused	not run
+l1	line 268: gone	refused	not run
+l1	line 275: 1st source	refused	not run
+l1	line 283: 1st source: an immediate + 1	refused	not run
+l1	line 291: swapped with the next	accepted	right
+l1	line 299: twice	accepted	right
+l1	line 307: twice	accepted	right
+l1	line 315: gone	refused	not run
+l1	line 322: 1st source	refused	not run
+l1	line 330: address	refused	not run
+l1	line 336: result: the 4th of four	refused	not run
+l1	line 345: swapped with the next	refused	not run
+l1	line 352: result	refused	not run
+l1	line 358: result: the 3rd of four	refused	not run
+l1	line 364: 2nd and 3rd swapped	refused	not run
+l1	line 373: gone	refused	not run
+l1	line 380: 1st source	refused	not run
+l1	line 388: 1st source: an immediate + 1	refused	not run
+l1	line 396: swapped with the next	accepted	right
+l1	line 399: sum: two of four swapped	refused	not run
+l1	line 402: B: the 1st of two	refused	not run
+l1	line 405: B: swapped	refused	not run
+l1	line 409: gone	refused	not run
+l1	line 412: swapped with the next	accepted	right
+l1	line 415: twice	refused	not run
+l1	line 418: only if %p1	refused	not run
+l1	line 421: result: the 1st of four	refused	not run
+l1	line 424: result: the 2nd of four	refused	not run
+l1	line 427: result: the 3rd of four	refused	not run
+l1	line 432: another operation	refused	not run
+l1	line 438: result: the 4th of four	refused	not run
+l1	line 442: sum: the 4th of four	refused	not run
+l1	line 445: sum: two of four swapped	refused	not run
+l1	line 448: B: the 1st of two	refused	not run
+l1	line 451: B: swapped	refused	not run
+l1	line 455: gone	refused	not run
+l1	line 458: swapped with the next	accepted	right
+l1	line 461: twice	refused	not run
+l1	line 464: only if %p1	refused	not run
+l1	line 467: result: the 1st of four	refused	not run
+l1	line 470: result: the 2nd of four	refused	not run
+l1	line 474: gone	refused	not run
+l1	line 483: swapped with the next	accepted	right
+l1	line 491: swapped with the next	accepted	right
+l1	line 498: twice	accepted	right
+l1	line 505: only if %p1	refused	not run
+l1	line 512: result	refused	not run
+l1	line 518: an add of one word	refused	not run
+l1	line 525: swapped with the next	refused	not run
+l1	line 531: only if %p1	refused	not run
+l1	line 537: 1st source	refused	not run
+l1	line 544: gone	refused	not run
+l1	line 550: twice	refused	not run
+l1	line 556: guard turned round	refused	not run
+l1	line 562: address	refused	not run
+l1	line 568: 1st word	refused	not run
+l1	line 574: words swapped	refused	not run
+l1	line 581: gone	refused	not run
+l1	line 587: twice	refused	not run
+l1	line 593: guard turned round	refused	not run
+l1	line 599: address	refused	not run
+l1	line 605: 1st word	refused	not run
+l1	line 611: words swapped	refused	not run
+l1	line 620: twice	refused	not run
+l1	line 627: another guard	refused	not run
+l1	line 635: swapped with the next	accepted	right
+l1	line 642: guard turned round	refused	not run
+l1	line 650: gone	refused	not run
+l1	line 657: guard gone	refused	not run
+l1	line 664: 2nd source	refused	not run
+l1	line 672: twice	refused	not run
+l1	line 679: 1st source	refused	not run
+l1	line 687: swapped with the next	accepted	right
+l1	line 694: result	refused	not run
+l1	line 702: gone	refused	not run
+l1	line 709: only if %p1	refused	not run
+l1	line 716: word	refused	not run
+l1	line 724: twice	accepted	right
+l1	line 731: offset + 4	refused	not run
+l1	line 739: swapped with the next	refused	not run
+l1	line 746: address	refused	not run
+l1	line 754: gone	refused	not run
+l1	line 761: another guard	refused	not run
+l1	line 768: word	refused	not run
+l1	line 777: swapped with the next	accepted	right
+l1	line 14: swapped with the next	refused	not run
+l1	line 23: twice	accepted	right
+l1	line 32: gone	refused	not run
+l1	line 39: twice	accepted	right
+l1	line 46: only if %p1	refused	not run
+l1	line 53: only if %p1	refused	not run
+l1	line 60: gone	refused	not run
+l1	line 67: gone	refused	not run
+l1	line 74: only if %p1	refused	not run
+l1	line 82: swapped with the next	accepted	right
+l1	line 89: sources swapped	refused	not run
+l1	line 96: sources swapped	refused	not run
+l1	line 105: gone	refused	not run
+l1	line 112: only if %p1	refused	not run
+l1	line 119: result	refused	not run
+l1	line 126: 1st source: a register	refused	not run
+l1	line 135: only if %p1	refused	not run
+l1	line 146: swapped with the next	accepted	right
+l1	line 156: constant + 1	refused	not run
+l1	line 167: only if %p1	refused	not run
+l1	line 178: swapped with the next	accepted	right
+l1	line 188: constant + 1	refused	not run
+l1	line 199: only if %p1	refused	not run
+l1	line 210: swapped with the next	accepted	right
+l1	line 220: constant + 1	refused	not run
+l1	line 231: only if %p1	refused	not run
+l1	line 242: swapped with the next	accepted	right
+l1	line 252: constant + 1	refused	not run
+l1	line 262: gone	refused	not run
+l1	line 270: gone	refused	not run
+l1	line 277: shared offset + 16	refused	not run
+l1	line 285: only if %p1	refused	not run
+l1	line 293: only if %p1	refused	not run
+l1	line 301: result	refused	not run
+l1	line 309: gone	refused	not run
+l1	line 317: gone	refused	not run
+l1	line 324: shared offset + 16	refused	not run
+l1	line 332: only if %p1	refused	not run
+l1	line 338: swapped with the next	accepted	right
+l1	line 347: gone	refused	not run
+l1	line 354: twice	accepted	right
+l1	line 360: gone	refused	not run
+l1	line 367: gone	refused	not run
+l1	line 375: gone	refused	not run
+l1	line 382: shared offset + 16	refused	not run
+l1	line 390: only if %p1	refused	not run
+l1	line 397: A: the 4th of four	refused	not run
+l1	line 400: A: two of four swapped	refused	not run
+l1	line 403: sum: the 1st of four	refused	not run
+l1	line 406: sum: the 2nd of four	refused	not run
+l1	line 409: sum: the 3rd of four	refused	not run
+l1	line 412: sum: the 4th of four	refused	not run
+l1	line 415: sum: two of four swapped	refused	not run
+l1	line 418: B: the 1st of two	refused	not run
+l1	line 421: B: swapped	refused	not run
+l1	line 425: gone	refused	not run
+l1	line 428: swapped with the next	accepted	right
+l1	line 434: only if %p1	refused	not run
+l1	line 440: swapped with the next	accepted	right
+l1	line 443: A: the 4th of four	refused	not run
+l1	line 446: A: two of four swapped	refused	not run
+l1	line 449: sum: the 1st of four	refused	not run
+l1	line 452: sum: the 2nd of four	refused	not run
+l1	line 455: sum: the 3rd of four	refused	not run
+l1	line 458: sum: the 4th of four	refused	not run
+l1	line 461: sum: two of four swapped	refused	not run
+l1	line 464: B: the 1st of two	refused	not run
+l1	line 467: B: swapped	refused	not run
+l1	line 471: gone	refused	not run
+l1	line 476: swapped with the next	refused	not run
+l1	line 485: swapped with the next	accepted	right
+l1	line 492: sources swapped	accepted	right
+l1	line 500: gone	refused	not run
+l1	line 507: swapped with the next	accepted	right
+l1	line 514: swapped with the next	refused	not run
+l1	line 520: 1st word	refused	not run
+l1	line 526: words swapped	refused	not run
+l1	line 533: gone	refused	not run
+l1	line 539: twice	refused	not run
+l1	line 545: guard turned round	refused	not run
+l1	line 551: address	refused	not run
+l1	line 557: 1st word	refused	not run
+l1	line 563: words swapped	refused	not run
+l1	line 570: gone	refused	not run
+l1	line 576: twice	accepted	right
+l1	line 582: result	refused	not run
+l1	line 588: 2nd source	refused	not run
+l1	line 595: swapped with the next	accepted	right
+l1	line 601: guard gone	refused	not run
+l1	line 607: another guard	refused	not run
+l1	line 614: result	refused	not run
+l1	line 622: gone	refused	not run
+l1	line 629: only if %p1	refused	not run
+l1	line 636: word	refused	not run
+l1	line 644: twice	accepted	right
+l1	line 651: offset + 4	refused	not run
+l1	line 659: swapped with the next	refused	not run
+l1	line 666: address	refused	not run
+l1	line 674: gone	refused	not run
+l1	line 681: another guard	refused	not run
+l1	line 688: word	refused	not run
+l1	line 696: guard turned round	refused	not run
+l1	line 703: offset + 4	refused	not run
+l1	line 711: guard gone	refused	not run
+l1	line 718: address	refused	not run
+l1	line 726: twice	refused	not run
+l1	line 733: another guard	refused	not run
+l1	line 741: swapped with the next	accepted	right
+l1	line 748: guard turned round	refused	not run
+l1	line 756: gone	refused	not run
+l1	line 763: guard gone	refused	not run
+l1	line 770: word	refused	not run
+l1	line 779: gone	refused	not run

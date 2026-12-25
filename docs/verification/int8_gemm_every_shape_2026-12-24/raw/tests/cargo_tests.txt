@@ -1,0 +1,44 @@
+   Compiling Y-compiler v1.0.0 (REPO)
+    Finished `release` profile [optimized] target(s) in 0.64s
+     Running tests/int8_gemm_every_launch.rs (target/...)
+
+running 1 test
+test a_kernel_the_check_accepts_is_right_and_the_theorem_needs_its_conditions has been running for over 60 seconds
+test a_kernel_the_check_accepts_is_right_and_the_theorem_needs_its_conditions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 467.75s
+
+     Running tests/int8_gemm_shapes.rs (target/...)
+
+running 2 tests
+test the_family_files_are_what_the_compiler_writes_today ... ok
+test the_rule_in_coq_is_the_rule_y_uses ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/proofs_are_checked.rs (target/...)
+
+running 8 tests
+test assumption_command_count_ignores_comments_and_handles_coq_whitespace ... ok
+test every_proof_has_a_content_control ... ok
+test nothing_in_any_proof_is_admitted ... ok
+test only_the_capstone_states_a_global_negative ... ok
+test proof_content_controls_ignore_comments_and_require_whole_names ... ok
+test every_path_a_proof_or_a_gate_cites_exists ... ok
+test each_proof_still_proves_the_thing_it_exists_for ... ok
+test every_coq_proof_still_checks_and_rests_on_no_axioms has been running for over 60 seconds
+test every_coq_proof_still_checks_and_rests_on_no_axioms ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 516.95s
+
+     Running tests/ptx_coq_int8_gemm.rs (target/...)
+
+running 4 tests
+test the_committed_coq_term_is_what_the_compiler_writes_today ... ok
+test the_string_coq_prints_back_to_is_the_emitted_file ... ok
+test the_reader_refuses_what_the_subset_cannot_say ... ok
+test coq_prints_back_every_shape_and_tile_the_reader_takes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.94s
+
+EXIT 0
