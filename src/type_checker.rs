@@ -7134,10 +7134,18 @@ impl TypeChecker {
             SemanticType::Reference { inner: b, mutable: bm },
         ) = (t1, t2)
         {
+            // Integers of different types convert as VALUES (below). Behind a
+            // reference there is no value to convert: the callee loads and
+            // stores the width it declares, so `set(&mut y)` with `y: I32`
+            // and `p: &mut I64` wrote eight bytes over a four-byte variable
+            // and changed its neighbour, in strict code. The types must be
+            // the same.
+            let both_scalar = matches!((&**a, &**b), (SemanticType::Primitive(x), SemanticType::Primitive(y))
+                if !x.eq_ignore_ascii_case(y));
             return am == bm
                 && (**a == SemanticType::Unknown
                     || **b == SemanticType::Unknown
-                    || self.types_are_compatible(a, b));
+                    || (!both_scalar && self.types_are_compatible(a, b)));
         }
         let is_int_or_ptr = |t: &SemanticType| {
             if let SemanticType::Primitive(p) = t {
