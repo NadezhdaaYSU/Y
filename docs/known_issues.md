@@ -341,6 +341,33 @@ record `docs/verification/float_math_2026-12-24/`). What is still open:
   `F32` values can become the other neighbour (`1.0000000596046448` is 1),
   the same on every backend.
 
+### Generic functions
+
+Generic functions arrived on 2026-12-25 (manual §4, `tests/generics.rs`):
+one copy for each list of types a function is called with. What is still
+open:
+
+- **Only functions.** Generic structs, enums, `impl` blocks and methods are
+  refused by name (`struct Boxed<T>`: "generic structs are not
+  implemented"), as is a generic function inside a `module`. `impl<T> S`
+  does not parse.
+- **A generic function nothing calls is not checked**, since no copy of it
+  exists. There are no trait bounds either: a body is checked for each list
+  of types it is called with, so a library's generic function can hide an
+  error until someone calls it with a type that shows it.
+- **Messages name copies.** The type checker says `in `neg<P>`, the copy of a
+  generic function for these types`, and the PTX backend names a copy a
+  kernel cannot call as written (`pick<I32>`); other backends' messages use
+  the copy's own name (`id__arr4_I32`).
+- **Not tested:** `F16`, `BF16`, `E4M3` and Q formats as type arguments
+  (they are accepted; a host program can hardly use them, since `as` does
+  not convert them). On `--target=r1cs` a copy is compiled as any function
+  (the same `.r1cs` bytes as the plain program, tested with `--features
+  zk`), and a `Field` argument is refused, since the type checker gives it
+  no type.
+- A generic call inside an `@invariant` condition is refused (the checker does
+  not type those calls, so no copy is made).
+
 ### Checked by name only
 
 - The type checker's barrier check (`verify_kernel_coherence`,
@@ -877,10 +904,15 @@ The wheel builds and installs outside the repository since e94e29a
   not bit for bit; every other modelled instruction form matches bit for bit
   (`python/y_lang/tests/test_interpreter_ops.py`).
 
-- No conversion between integers and floats (§20.4); no type aliases or generic
-  functions; `@ghost let` does not parse, and a `@ghost` block is emitted, not
+- No conversion between integers and floats (§20.4); no type aliases (a `type`
+  in a function parses, and the LLVM backend refuses it); no generic structs,
+  enums or `impl` blocks (generic functions arrived on 2026-12-25, §4); `@ghost let` does not parse, and a `@ghost` block is emitted, not
   stripped (§9.13); `@require` on a `fn` and `&&`/`||` inside it are refused;
   `@align` is refused (§9.4).
+- Calling a module's function is refused (`m::f(a)`: "Unknown function
+  `m_f`"; the LLVM backend emits no function of a `module`), and a method
+  call's result has no type (`print_int(q.sum())` is refused; `Point_sum(q)`
+  works). Found 2026-12-25 while testing generic functions.
 - `--emit-cpu` refuses struct literals, zero-initialised arrays and the string
   built-ins; `--emit-native` is a straight-line `I32`/`bool` subset.
 - On the LLVM backend and the JIT, an enum payload read from a value that
@@ -1066,6 +1098,7 @@ The wheel builds and installs outside the repository since e94e29a
 
 | Issue | Fix and regression gate |
 | --- | --- |
+| `fn id<T>(x: T) -> T` was a syntax error ("Expected '(' but found Lt"), though manual §4 said that structs, `impl` blocks and functions were generic and the compiler monomorphised them | Generic functions, by monomorphisation (`src/generics.rs`): before anything else reads the program, one copy for each list of types a function is called with, which every backend compiles as a plain function; the types come from the arguments or are written (`id<I64>(5)`), a bare number does not fix one. Generic structs, enums and `impl` blocks are refused by name, and §4 says what exists. Manual §4; `tests/generics.rs` (10 tests: the same text natively, in the JIT, through `--emit-cpu` and rustc and in a kernel on the GPU; the same `.r1cs` bytes as the plain program, with `--features zk`; 23 refusals with their lines, each also in the JIT; the C API and the JIT's API; every backend refuses a program that was not expanded). All 23 planted bugs fail a test |
 | `solver/cdcl.ysu` read a lone `-` as the number 0 and `1-2` as two numbers, and answered formulas that `lrat_check` refuses as malformed. Found 2026-12-25 | A number must have digits and end at a blank; the formula is refused otherwise. `tests/cdcl.rs` `malformed_formulas_are_refused` (two new cases). |
 | With Cargo 1.100, 105 tests in 20 files failed with "run Y: No such file or directory": they looked for the compiler beside a folder called `deps`, and test programs are elsewhere now | They use `env!("CARGO_BIN_EXE_Y")`, as the other test files did. |
 | `for i in 0..n - 1`, `0..v.len()`, `0..s.n` and `-3..3` were syntax errors, though the manual's grammar has an expression on both sides of `..`. Found 2026-12-25 | The header reads an expression. An `@invariant` over a bound the verifier does not model, such as a field, is still refused by the verifier. `tests/for_headers_take_expressions.rs` (2 tests, both fail without the change). |

@@ -964,6 +964,42 @@ impl Parser {
             self.recorded_literals = Some(Vec::new());
         }
 
+        // `fn name<T, U>(...)`: type parameters, each a name.
+        let mut generic_params = Vec::new();
+        if self.match_token(TokenKind::Lt) {
+            loop {
+                let t = self.peek().clone();
+                match &t.kind {
+                    TokenKind::Ident(s) => {
+                        self.advance();
+                        generic_params.push(GenericParam { name: s.clone(), span: Span { line: t.line, col: t.col } });
+                    }
+                    _ => {
+                        return Err(format!(
+                            "Line {}: a type parameter of `fn {}` must be a name, found {}",
+                            t.line,
+                            name,
+                            // The text as written: `I32`, where the shared description says `i32`.
+                            match &t.kind {
+                                TokenKind::IntLit(_) | TokenKind::StringLit(_) | TokenKind::InvalidNumber(_) => {
+                                    Self::describe_token(&t.kind)
+                                }
+                                TokenKind::Eof => "the end of the file".to_string(),
+                                _ if t.lexeme.chars().all(|c| c.is_alphanumeric() || c == '_') => {
+                                    format!("`{}`, which is reserved", t.lexeme)
+                                }
+                                _ => format!("`{}`", t.lexeme),
+                            }
+                        ))
+                    }
+                }
+                if !self.match_token(TokenKind::Comma) {
+                    break;
+                }
+            }
+            self.expect(TokenKind::Gt, "'>' after the type parameters")?;
+        }
+
         self.expect(TokenKind::LParen, "'('")?;
         let mut params = Vec::new();
         while !self.check(TokenKind::RParen) {
@@ -1032,6 +1068,8 @@ impl Parser {
         }
         Ok(FuncDecl {
             name,
+            generic_params,
+            copy_of: None,
             is_safe,
             is_zk_safe,
             is_zk_allow_unconstrained,

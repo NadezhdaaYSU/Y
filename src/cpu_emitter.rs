@@ -306,6 +306,12 @@ impl CpuEmitter {
     }
 
     pub fn emit_program(&mut self, prog: &Program) -> String {
+        // A generic function reaches a backend only through an entry point
+        // that did not expand it (`crate::generics`): refused by name.
+        if let Some(e) = crate::generics::unexpanded(prog) {
+            self.emit_errors.push(format!("[CPU backend] {e}"));
+            return String::new();
+        }
         // This backend emits scalar host `fn`s. A Y `kernel` runs across a
         // GPU work grid, and `emit_kernel` only wrapped its body in an unsafe
         // Rust function; it did not model the grid, `GlobalMemory<T>` loads,

@@ -119,6 +119,19 @@ class TestCPUJit(unittest.TestCase):
                 self.assertEqual(returned.value, ctypes.addressof(element))
         self.assertIsNone(self.jit("identity", None).value)
 
+    def test_generic_copies(self):
+        source = """
+fn twice<T>(x: T) -> T { return x + x; }
+fn run(x: I32) -> I32 { return twice(x) + 1; }
+fn run64(x: I64) -> I64 { return twice<I64>(x); }
+"""
+        with CPUJit(source) as jit:
+            self.assertEqual(jit("run", 20), 41)
+            self.assertEqual(jit("run64", 2 ** 40), 2 ** 41)
+            self.assertEqual(jit("twice__I32", 5), 10)
+            with self.assertRaises(CPUJitError):
+                jit("twice", 1)
+
     def test_bad_argument_types_counts_and_aggregates_are_refused(self):
         for call in (
             lambda: self.jit("mixed", 1),

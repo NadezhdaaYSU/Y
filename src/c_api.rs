@@ -115,7 +115,7 @@ unsafe fn compile_to_ptx(
 
     // Step 2: Parsing
     let mut parser = Parser::new(tokens);
-    let ast = match parser.parse_program() {
+    let mut ast = match parser.parse_program() {
         Ok(a) => a,
         Err(e) => {
             if !error_out.is_null() {
@@ -124,6 +124,13 @@ unsafe fn compile_to_ptx(
             return ptr::null_mut();
         }
     };
+    // Generic functions: one copy per list of types (`crate::generics`).
+    if let Err(e) = crate::generics::monomorphize(&mut ast) {
+        if !error_out.is_null() {
+            *error_out = CString::new(format!("Generics Error: {}", e.join("; "))).unwrap().into_raw();
+        }
+        return ptr::null_mut();
+    }
 
     // Step 3: Type Checking
     let mut type_checker = TypeChecker::new();
@@ -271,7 +278,7 @@ pub unsafe extern "C" fn y_interpret_kernel(source_ptr: *const c_char, error_out
     let mut lexer = Lexer::new(source);
     let tokens = lexer.tokenize();
     let mut parser = Parser::new(tokens);
-    let ast = match parser.parse_program() {
+    let mut ast = match parser.parse_program() {
         Ok(a) => a,
         Err(e) => {
             if !error_out.is_null() {
@@ -280,6 +287,13 @@ pub unsafe extern "C" fn y_interpret_kernel(source_ptr: *const c_char, error_out
             return -1;
         }
     };
+    // Generic functions: one copy per list of types (`crate::generics`).
+    if let Err(e) = crate::generics::monomorphize(&mut ast) {
+        if !error_out.is_null() {
+            *error_out = CString::new(format!("Generics Error: {}", e.join("; "))).unwrap().into_raw();
+        }
+        return -1;
+    }
 
     let mut type_checker = TypeChecker::new();
     type_checker.check_program(&ast);

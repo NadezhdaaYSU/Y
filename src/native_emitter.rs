@@ -155,6 +155,12 @@ impl NativeEmitter {
     }
 
     pub fn emit_program(&mut self, prog: &Program) -> Vec<u8> {
+        // A generic function reaches a backend only through an entry point
+        // that did not expand it (`crate::generics`): refused by name.
+        if let Some(e) = crate::generics::unexpanded(prog) {
+            self.emit_errors.push(format!("[Native x86-64 Backend] {e}"));
+            return Vec::new();
+        }
         // `@cache_policy` names an NVIDIA L2 eviction priority; this backend's
         // straight-line x86-64 subset has no instruction that sets one, and it
         // used to accept the directive and drop it.

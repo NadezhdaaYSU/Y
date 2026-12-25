@@ -114,6 +114,33 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## Generic functions (2026-12-25)
+
+The second gap on the list, first part. The manual's §4 said that structs,
+`impl` blocks and functions were generic and that the compiler monomorphised
+them; none was, and `fn id<T>(x: T) -> T` was a syntax error ("Expected '('
+but found Lt"). Now (manual §4, `tests/generics.rs`):
+- **Generic functions work**, by monomorphisation: before anything else reads
+  the program, one copy of a generic function for each list of types it is
+  called with (`twice__I64`), which every backend compiles as a plain
+  function. The arguments give the types; a bare number does not (`twice(5)`
+  is refused, and the message shows `twice<I64>(...)`).
+- **Checked**: one program prints the same text natively, in the JIT, through
+  `--emit-cpu` and rustc, and in a kernel on the GPU, the text Rust prints for
+  the same arithmetic. Structs, enums, vectors, arrays, references, `String`
+  and `Interval` run as type arguments natively and in the JIT. 23 wrong uses
+  are refused with their lines. All 23 planted bugs make a test fail; two of
+  them survived the first version of the tests and led to two new refusals
+  with better messages (a call inside an `@invariant`, and a `type` alias
+  that hides a struct's name).
+- **Not done**: generic structs, enums and `impl` blocks, which are refused
+  by name; §4 says so now.
+- **On r1cs**: a generic program for `I32` gives the same `.r1cs` bytes as
+  the program written by hand.
+- **Found on the way**: calling a module's function (`m::f`) is refused as
+  unknown and a method call's result has no type; both refuse, neither is
+  fixed here (known issues).
+
 ## From an equation to a proved formula (2026-12-25)
 
 A discovery engine, [`tools/discover/`](tools/discover/README.md): it takes a

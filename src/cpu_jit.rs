@@ -480,6 +480,17 @@ impl CpuJit {
                 _ => {}
             }
         }
+        // Generic functions: one copy per list of types (`crate::generics`),
+        // on a copy of the program the caller gave.
+        let expanded;
+        let ast = if crate::generics::has_generics(ast) {
+            let mut p = ast.clone();
+            crate::generics::monomorphize(&mut p).map_err(|e| JitError::new(e.join("\n")))?;
+            expanded = p;
+            &expanded
+        } else {
+            ast
+        };
         let mut checker = TypeChecker::new();
         checker.check_program(ast);
         let mut errors = checker.errors;

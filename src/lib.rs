@@ -33,6 +33,7 @@ pub mod require;
 pub mod zero_drift;
 pub mod fixed_exp;
 pub mod float_math;
+pub mod generics;
 pub mod exact_attention;
 pub mod c_api;
 pub mod cpu_specializer;

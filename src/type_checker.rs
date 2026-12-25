@@ -17,6 +17,42 @@ use std::collections::HashMap;
 use std::process::{Command, Stdio};
 use std::io::Write;
 
+thread_local! {
+    /// Set while `crate::generics` runs the checker only to learn what each
+    /// call of a generic function binds its type parameters to: no solver
+    /// runs (`run_z3` declines) and nothing is printed (`say!`).
+    static DISCOVERY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub(crate) fn in_discovery() -> bool {
+    DISCOVERY.with(|d| d.get())
+}
+
+/// Holds the discovery mode on (see `DISCOVERY`) until it is dropped.
+pub(crate) struct DiscoveryGuard;
+
+impl DiscoveryGuard {
+    pub(crate) fn new() -> Self {
+        DISCOVERY.with(|d| d.set(true));
+        DiscoveryGuard
+    }
+}
+
+impl Drop for DiscoveryGuard {
+    fn drop(&mut self) {
+        DISCOVERY.with(|d| d.set(false));
+    }
+}
+
+/// `println!`, except while the checker only works out generic calls.
+macro_rules! say {
+    ($($t:tt)*) => {
+        if !$crate::type_checker::in_discovery() {
+            println!($($t)*);
+        }
+    };
+}
+
 mod vec_facts;
 use vec_facts::{SymRange, VecFactInfo};
 mod intervals;
@@ -387,6 +423,18 @@ pub struct TypeChecker {
     vf_fns: HashMap<String, Vec<Param>>,
     /// Top-level functions with parameter facts.
     vf_fact_fns: std::collections::HashSet<String>,
+    /// The generic functions, by name, when `crate::generics` runs the
+    /// checker to learn their calls' types (`discovery`); otherwise empty.
+    pub(crate) generic_fns: HashMap<String, FuncDecl>,
+    /// Set by `crate::generics`: generic functions' bodies are skipped, and
+    /// each call of one types its arguments, binds the type parameters and
+    /// is kept in `generic_calls`. Other errors are not reported from such a
+    /// run; the program is checked again once the copies are made.
+    pub(crate) discovery: bool,
+    /// Each call of a generic function seen in `discovery`.
+    pub(crate) generic_calls: Vec<crate::generics::CallSite>,
+    /// Why a call of a generic function could not be given its types.
+    pub(crate) generic_errors: Vec<String>,
 }
 
 fn reset_thread_locals() {
@@ -446,6 +494,10 @@ blockIdx.y and .z < 65535)"
             vf_vec_fixed: false,
             vf_fns: HashMap::new(),
             vf_fact_fns: std::collections::HashSet::new(),
+            generic_fns: HashMap::new(),
+            discovery: false,
+            generic_calls: Vec::new(),
+            generic_errors: Vec::new(),
         }
     }
 
@@ -627,7 +679,7 @@ about the loop: what the proofs check is that the loop's arithmetic stays in ran
         };
         detail.push_str(&undecided);
         if status == Status::Empty {
-            println!("[Warning] Line {}: `{}`: {}.", inv.line, inv.what, detail);
+            say!("[Warning] Line {}: `{}`: {}.", inv.line, inv.what, detail);
         }
         if self.explain_proofs {
             let head = if status == Status::Empty { "EMPTY PROOF" } else { "proved" };
@@ -681,7 +733,7 @@ pass for any array, so none is taken, and the index is checked against {} when t
                     _ if empty.is_some() => {
                         VEC_PROVED.with(|s| s.borrow_mut().remove(&(line, col)));
                         let detail = empty_detail("the vector's length");
-                        println!("[Warning] Line {}: `{}`: {}.", line, site.what, detail);
+                        say!("[Warning] Line {}: `{}`: {}.", line, site.what, detail);
                         self.fact("index", Status::Empty, &span, line, site.what, detail, 0);
                     }
                     _ => {
@@ -718,7 +770,7 @@ run-time check is emitted",
                 self.fact("index", Status::Proved, &span, line, site.what, detail, trust);
             } else if let (Some(n), Some(_)) = (size, &empty) {
                 let detail = empty_detail(&format!("the {} elements", n));
-                println!("[Warning] Line {}: `{}`: {}.", line, site.what, detail);
+                say!("[Warning] Line {}: `{}`: {}.", line, site.what, detail);
                 self.fact("index", Status::Empty, &span, line, site.what, detail, 0);
             } else if let Some(n) = size {
                 self.fact(
@@ -1916,6 +1968,11 @@ not know its length",
     /// float literal (`@ZeroDrift let acc: Q32.32 = 0.0;`) and leaving it out
     /// made that a type mismatch.
     /// A short, user-facing name for a `SemanticType`, for diagnostics.
+    /// A type as the checker's messages spell it.
+    pub(crate) fn type_name(ty: &SemanticType) -> String {
+        Self::semantic_type_name(ty)
+    }
+
     fn semantic_type_name(ty: &SemanticType) -> String {
         match ty {
             SemanticType::Primitive(p) => p.clone(),
@@ -2142,6 +2199,9 @@ not know its length",
         CALL_FACTS.with(|s| s.borrow_mut().clear());
         for item in &prog.items {
             if let Item::Func(f) = item {
+                if !f.generic_params.is_empty() {
+                    continue;
+                }
                 self.vf_fns.insert(f.name.clone(), f.params.clone());
                 if f.params.iter().any(|p| p.bounds.is_some() || p.vec_facts.is_some()) {
                     self.vf_fact_fns.insert(f.name.clone());
@@ -2206,6 +2266,9 @@ not know its length",
 
     fn collect_signatures_item(&mut self, item: &Item) {
         match item {
+            // A generic function has no signature of its own: each call names
+            // a copy with one (`crate::generics`).
+            Item::Func(f) if !f.generic_params.is_empty() => {}
             Item::Func(f) => {
                 let mut params = Vec::new();
                 for p in &f.params {
@@ -2273,9 +2336,24 @@ not know its length",
                 self.enter_item(k.name.clone(), "kernel", format!("kernel {}", k.name), &k.span, &k.body, true);
                 self.check_kernel(k)
             }
+            // Checked once per copy; a program that reaches here with one
+            // was not expanded (`crate::generics::unexpanded`).
+            Item::Func(f) if !f.generic_params.is_empty() => {
+                if !self.discovery {
+                    self.errors.push(crate::generics::unexpanded(&Program { items: vec![item.clone()] }).unwrap_or_default());
+                }
+            }
             Item::Func(f) => {
                 self.enter_item(f.name.clone(), "fn", format!("fn {}", f.name), &f.span, &f.body, f.is_safe);
-                self.check_func(f)
+                let before = self.errors.len();
+                self.check_func(f);
+                // An error in a generic function's body is an error of the
+                // copy for one list of types: say which.
+                if let Some(copy) = &f.copy_of {
+                    for e in &mut self.errors[before..] {
+                        e.push_str(&format!(" (in `{}`, the copy of a generic function for these types)", copy));
+                    }
+                }
             }
             Item::Impl(imp) => {
                 for f in &imp.methods {
@@ -3041,19 +3119,19 @@ so the stored value is tested and a value outside the range stops the program"
                         }
 
                         if let Some(working_swizzle) = found_swizzle {
-                            println!(
+                            say!(
                                 "    [Optimization] Line {}: Auto-swizzling SharedMemoryTile {}x{} to solve bank conflicts: Swizzle<XOR={}, base_shift={}, offset={}>",
                                 span.line, rows, cols, working_swizzle.xor_bits, working_swizzle.base_shift, working_swizzle.offset
                             );
                             *swizzle = Some(working_swizzle);
                         } else {
-                            println!(
+                            say!(
                                 "    [Warning] Line {}: Bank Conflict Prover could not find a swizzle pattern to solve conflicts for {}x{}.",
                                 span.line, rows, cols
                             );
                         }
                     } else {
-                        println!(
+                        say!(
                             "    [Optimization] Line {}: SharedMemoryTile {}x{} has verified 0 bank conflicts.",
                             span.line, rows, cols
                         );
@@ -3543,7 +3621,7 @@ so the stored value is tested and a value outside the range stops the program"
             }
             Stmt::ClockDomainBlock { body, span, .. } => {
                 // Type-check the body within the clock domain scope
-                println!(
+                say!(
                     "      \x1b[1;35m[CDC]\x1b[0m Line {}: @clock_domain block entered.",
                     span.line
                 );
@@ -3558,7 +3636,7 @@ so the stored value is tested and a value outside the range stops the program"
 
     fn check_compile_time_assert(&mut self, condition: &Expr, message: &str, span: &Span) {
         match eval_compile_time(condition) {
-            Ok(CompileTimeValue::Boolean(true)) => println!(
+            Ok(CompileTimeValue::Boolean(true)) => say!(
                 "      \x1b[1;36m[Verified]\x1b[0m Line {}: compile-time assertion \"{}\"",
                 span.line, message
             ),
@@ -3820,6 +3898,128 @@ so the stored value is tested and a value outside the range stops the program"
         }
     }
 
+    /// A number written as it is (`5`, `-2.5`): it takes the type its place
+    /// needs, so as a generic function's argument it binds nothing.
+    fn is_numeric_literal(e: &Expr) -> bool {
+        match e {
+            Expr::IntLit(..) | Expr::FloatLit(..) => true,
+            Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } => matches!(**operand, Expr::IntLit(..) | Expr::FloatLit(..)),
+            _ => false,
+        }
+    }
+
+    /// A call of the generic function `name` while `discovery` is on (see
+    /// `crate::generics`): types its arguments, binds the type parameters
+    /// from them or from `explicit` (`f<I64>(...)`), keeps the call in
+    /// `generic_calls`, and gives the return type of the copy it will call.
+    /// What cannot be bound goes to `generic_errors`.
+    fn check_generic_call(&mut self, name: &str, explicit: Option<&Vec<Type>>, args: &[Expr], span: &Span) -> SemanticType {
+        let decl = self.generic_fns[name].clone();
+        let tparams: Vec<String> = decl.generic_params.iter().map(|p| p.name.clone()).collect();
+        let arg_tys: Vec<SemanticType> = args.iter().map(|a| self.check_expr(a)).collect();
+        let shown = format!("{}<{}>", name, tparams.join(", "));
+        let fail = |this: &mut Self, why: String| {
+            this.generic_errors.push(format!("Line {}: this call of `{}`: {}.", span.line, shown, why));
+            SemanticType::Unknown
+        };
+        let mut bound: Vec<Option<SemanticType>> = vec![None; tparams.len()];
+        if let Some(ex) = explicit {
+            if ex.len() != tparams.len() {
+                return fail(self, format!("it gives {} type(s) for {} type parameter(s)", ex.len(), tparams.len()));
+            }
+            for (i, t) in ex.iter().enumerate() {
+                let r = self.resolve_type(t);
+                if matches!(r, SemanticType::Unknown | SemanticType::Void) {
+                    return fail(self, format!("`{}` is not a type here", crate::generics::type_text(t)));
+                }
+                bound[i] = Some(r);
+            }
+        } else {
+            if args.len() != decl.params.len() {
+                return fail(self, format!("`{}` takes {} argument(s), and {} are given", name, decl.params.len(), args.len()));
+            }
+            for ((p, a), t) in decl.params.iter().zip(args).zip(&arg_tys) {
+                let bare = matches!(&p.ty, Type::Ident(n, _) | Type::Primitive(n, _) if tparams.contains(n));
+                if bare && Self::is_numeric_literal(a) {
+                    continue;
+                }
+                if let Err(why) = crate::generics::unify(&p.ty, t, &tparams, &mut bound) {
+                    return fail(self, format!("argument `{}`: {}", p.name, why));
+                }
+            }
+            // `swap<I32, I64>(...)`: every parameter, the ones the arguments give as they give them.
+            let example = format!(
+                "{}<{}>",
+                name,
+                bound.iter().map(|b| b.as_ref().map_or_else(|| "I64".to_string(), |t| Self::type_name(t))).collect::<Vec<_>>().join(", ")
+            );
+            for (i, b) in bound.iter().enumerate() {
+                if b.is_some() {
+                    continue;
+                }
+                let by_number = decl.params.iter().zip(args).any(|(p, a)| {
+                    matches!(&p.ty, Type::Ident(n, _) | Type::Primitive(n, _) if *n == tparams[i]) && Self::is_numeric_literal(a)
+                });
+                let why = if by_number {
+                    format!(
+                        "`{}` is given only by a number, which could be of any width; write it, as in `{}(...)`, \
+                         or pass a value with a type",
+                        tparams[i], example
+                    )
+                } else {
+                    format!("no argument says what `{}` is; write it, as in `{}(...)`", tparams[i], example)
+                };
+                return fail(self, why);
+            }
+        }
+        let mut types = Vec::new();
+        for (i, b) in bound.iter().enumerate() {
+            let b = b.as_ref().expect("bound above");
+            let back = crate::generics::ast_type_of(b, span).map(|t| (self.resolve_type(&t) == *b, t));
+            match back {
+                Some((true, t)) => types.push(t),
+                // `type Point = I64;` in the caller hides the struct `Point`.
+                Some((false, t)) => {
+                    return fail(
+                        self,
+                        format!(
+                            "`{}` would be the type of this argument, and here the name `{}` means another type \
+                             (a `type` alias of that name); rename one of them",
+                            tparams[i],
+                            crate::generics::type_text(&t)
+                        ),
+                    )
+                }
+                None => {
+                    return fail(
+                        self,
+                        format!(
+                            "`{}` cannot be {} (a type parameter stands for a scalar, a struct, an enum, a vector, \
+                             an array or a reference to one of these)",
+                            tparams[i],
+                            Self::type_name(b)
+                        ),
+                    )
+                }
+            }
+        }
+        self.generic_calls.push(crate::generics::CallSite {
+            item: self.current_item.clone(),
+            line: span.line,
+            col: span.col,
+            func: name.to_string(),
+            types: types.clone(),
+        });
+        let map: HashMap<String, Type> = tparams.iter().cloned().zip(types).collect();
+        match &decl.ret_ty {
+            None => SemanticType::Void,
+            Some(t) => {
+                let t = crate::generics::subst_type(t, &map);
+                self.resolve_type(&t)
+            }
+        }
+    }
+
     fn check_named_call(&mut self, name: &str, args: &[Expr], span: &Span) -> SemanticType {
         if self.lookup_var(name).is_some() {
             self.errors.push(format!("Line {}: `{}` is a variable, not callable.", span.line, name));
@@ -4038,6 +4238,11 @@ so the stored value is tested and a value outside the range stops the program"
                 }
             }
             Expr::Call { func, args, .. } => {
+                if let Expr::Ident(fname, _) = &**func {
+                    if self.generic_fns.contains_key(fname) && self.lookup_var(fname).is_none() {
+                        return self.check_generic_call(fname, None, args, &span);
+                    }
+                }
                 self.vf_call_hook(func, args, &span);
                 if let Expr::Ident(fname, _) = &**func {
                     if fname == "cp_async" {
@@ -4241,6 +4446,11 @@ so the stored value is tested and a value outside the range stops the program"
                 args,
                 ..
             } => {
+                if let Expr::Ident(fname, _) = &**func {
+                    if self.generic_fns.contains_key(fname) && self.lookup_var(fname).is_none() {
+                        return self.check_generic_call(fname, Some(generic_args), args, &span);
+                    }
+                }
                 self.vf_call_hook(func, args, &span);
                 if let Expr::Path {
                     namespace, member, ..
@@ -6167,7 +6377,7 @@ model",
     fn smt_unmodellable(&mut self, line: usize, invariant: &Expr, what: &str) {
         if std::env::var("Y_ALLOW_UNVERIFIED_INVARIANTS").is_ok() {
             self.unverified = Some(format!("the verifier cannot model it: {}", what));
-            println!(
+            say!(
                 "[Warning] invariant `{}` was NOT verified: {}.",
                 expr_to_string(invariant),
                 what
@@ -6189,7 +6399,7 @@ with this invariant UNVERIFIED.",
     fn smt_unavailable(&mut self, line: usize, invariant: &Expr, phase: &str, err: &str) {
         if std::env::var("Y_ALLOW_UNVERIFIED_INVARIANTS").is_ok() {
             self.unverified = Some(format!("the SMT solver could not be run ({} check)", phase));
-            println!(
+            say!(
                 "[Warning] SMT solver unavailable; invariant `{}` was NOT verified ({} check). {}",
                 expr_to_string(invariant),
                 phase,
@@ -7079,6 +7289,9 @@ fn declare_free_symbols(query: &str) -> String {
 }
 
 fn run_z3(query: &str) -> Result<String, String> {
+    if in_discovery() {
+        return Err("not run: the checker is only working out the types of generic calls".to_string());
+    }
     let candidates = z3_candidates();
     let mut spawned = None;
     for cand in &candidates {

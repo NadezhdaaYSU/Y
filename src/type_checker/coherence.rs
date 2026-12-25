@@ -711,7 +711,7 @@ impl TypeChecker {
                     second_line, name, read.line, write.line, more
                 )
             };
-            println!("    [Warning] {}", warning);
+            say!("    [Warning] {}", warning);
             self.warnings.push(warning);
         }
 
@@ -720,7 +720,7 @@ impl TypeChecker {
                 "Line {}: [Barrier Optimization] Redundant barrier synchronization. No write comes before it since the previous barrier, and no read before it meets a write after it.",
                 line
             );
-            println!("    [Warning] {}", warning);
+            say!("    [Warning] {}", warning);
             self.warnings.push(warning);
         }
     }

@@ -2461,6 +2461,12 @@ impl LlvmEmitter {
         prog: &Program,
         profile: &crate::sentinel::HardwareProfile,
     ) -> String {
+        // A generic function reaches a backend only through an entry point
+        // that did not expand it (`crate::generics`): refused by name.
+        if let Some(e) = crate::generics::unexpanded(prog) {
+            self.emit_errors.push(format!("[LLVM host backend] {e}"));
+            return String::new();
+        }
         // `@cache_policy` is refused here, not lowered. Its four policies are
         // NVIDIA L2 eviction priorities and x86 has no instruction that sets
         // a cache line's eviction priority. This backend used to emit a

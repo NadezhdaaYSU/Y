@@ -358,14 +358,18 @@ ModuleDecl      = { Attr } , "module" , Ident , "{" , { Item } , "}" ;
 StaticAssertDecl= "@static_assert" , "(" , Expr , ")" , ";" ;
 
 StructDecl      = { Attr } , "struct" , Ident , [ Generics ] , "{" , { FieldDecl } , "}" ;
+                  (* "Generics" here parses and is REFUSED -- see 4.6. *)
 FieldDecl       = { Attr } , Ident , ":" , Type , "," ;
 
 EnumDecl        = { Attr } , "enum" , Ident , "{" , { EnumVariant } , "}" ;
 EnumVariant     = Ident , [ "(" , Type , ")" ] , "," ;
 
-ImplBlock       = "impl" , [ Generics ] , Ident , [ Generics ] , "{" , { FuncDecl } , "}" ;
+ImplBlock       = "impl" , Ident , [ Generics ] , "{" , { FuncDecl } , "}" ;
+                  (* "impl S<T>" and a generic method are REFUSED; "impl<T> S"
+                     does not parse -- see 4.6. *)
 
-FuncDecl        = { Attr } , "fn" , Ident , [ Generics ] , ParameterList , [ "->" , Type ] , Block ;
+FuncDecl        = { Attr } , "fn" , Ident , [ TypeParams ] , ParameterList , [ "->" , Type ] , Block ;
+TypeParams      = "<" , Ident , { "," , Ident } , ">" ;   (* 4.1 *)
 KernelDecl      = { Attr } , "kernel" , Ident , ParameterList , Block ;
 
 Generics        = "<" , TypeArg , { "," , TypeArg } , ">" ;
@@ -428,9 +432,10 @@ Attr            = "@require" , "(" , Expr , ")"
 Expr            = BinaryExpr | UnaryExpr | PrimaryExpr ;
 BinaryExpr      = Expr , BinaryOp , Expr ;
 UnaryExpr       = UnaryOp , Expr ;
-PrimaryExpr     = Ident | Literal | CallExpr | IndexExpr | MemberExpr | StructInit | ZeroInit | ParenExpr ;
+PrimaryExpr     = Ident | Literal | CallExpr | GenericCallExpr | IndexExpr | MemberExpr | StructInit | ZeroInit | ParenExpr ;
 
 CallExpr        = Expr , "(" , [ Expr , { "," , Expr } ] , ")" ;
+GenericCallExpr = Ident , "<" , Type , { "," , Type } , ">" , "(" , [ Expr , { "," , Expr } ] , ")" ;   (* 4.1 *)
 IndexExpr       = Expr , "[" , Expr , "]" ;
 MemberExpr      = Expr , "." , Ident ;
 StructInit      = Ident , "{" , [ FieldInit , { "," , FieldInit } ] , "}" ;
@@ -443,11 +448,128 @@ ParenExpr       = "(" , Expr , ")" ;
 
 ## 4. Generics and Monomorphization
 
-Y supports parametric polymorphism (generics) for structs, implementations, and functions. Because execution depends on hardware layout boundaries, Y uses **static monomorphization**:
+**Only functions take type parameters.** Until 2026-12-25 this section said
+that structs, `impl` blocks and functions were generic, and none was: `fn
+id<T>(x: T) -> T` was a syntax error ("Expected '(' but found Lt"). Generic
+functions work now (§4.1 to §4.5); generic structs, enums and `impl` blocks
+are refused by name (§4.6).
 
-1. **AST Duplication**: When a generic type is instantiated (e.g. `RingBuffer<I32, 1024>`), the compiler duplicates the AST representation of the struct and its implementations.
-2. **Generic Parameter Substitution**: Placeholders `T` and `SIZE` are replaced with concrete types and compile-time evaluated integer values.
-3. **Type-Checking Specialized Code**: The monomorphized code undergoes semantic checks (including alignment constraints and hardware checks) unique to the specialized parameters. For example, a larger `SIZE` might trigger cache line warnings or GPU shared memory block layout shifts.
+### 4.1 Writing and calling one
+
+```y
+fn pick<T>(c: bool, x: T, y: T) -> T {
+    if c {
+        return x;
+    }
+    return y;
+}
+fn twice<T>(x: T) -> T {
+    let y: T = x + x;
+    return y;
+}
+fn main() -> I32 {
+    let a: I64 = 40;
+    let f: F64 = 1.25;
+    print_int(pick(false, a, 7));   // 7: `T` is I64, from `a`
+    print_f64(twice(f));            // 2.5
+    print_int(twice<U16>(300));     // 600: `T` written out
+    return 0;
+}
+```
+
+The arguments say what each type parameter is. A number alone does not:
+`twice(5)` is refused, because `5` could be any width, and the message shows
+the call with the types written out (`twice<I64>(...)`). A number beside a
+value with a type is fine: in `pick(false, a, 7)` the `a` says `T` is `I64`.
+Write the types when no argument gives them, as in `zero<I64>()` for `fn
+zero<T>() -> T`. A type parameter is a name (`T`, `Elem`); it may not be the
+name of a type (`I32`, a struct's name) or appear twice in one list.
+
+### 4.2 What the compiler does: one copy for each list of types
+
+Before anything else reads the program (after imports are merged, before
+`prove` blocks, the type checker, the CPU JIT and every backend), the
+compiler writes one copy of a generic function for each list of types it is
+called with, with the types in place of the parameters, and changes each
+call to call its copy (`src/generics.rs`). The copies are plain functions:
+each backend compiles them as it compiles any function, and no backend ever
+sees a generic one. The copies' names join the function's name and the
+types with `__`: `twice__I64`, `pick__F64`, `second__F64__I32`; inside a
+type, `arr4_I32` is `[I32; 4]`, `ref_P` is `&P`, `mut_P` is `&mut P`,
+`Vec_of_I64_end` is `Vec<I64>`, and `Q16.16` becomes `Q16p16`. A name the
+program already uses gets `_2`, `_3`, ... after it. The CPU JIT's API
+(`CpuJit::functions`, `CpuJit::call`) lists and calls the copies by these
+names; a generic function itself has no one type, so it is not there.
+
+A copy may call generic functions too; their copies are made in the next
+round. A function that calls itself with the same types calls its own copy.
+One that calls itself with a bigger type each time (`Vec<T>`, then
+`Vec<Vec<T>>`, ...) would need copies without end; a type more than 12
+constructors deep is refused, as are more than 1,024 copies or 64 rounds.
+
+### 4.3 How the body is checked
+
+Each copy is checked as written for its types, as C++ checks a template and
+not as Rust checks a generic: there are no trait bounds, and a body may do
+whatever its types allow. `fn x_of<T>(p: T) -> I32 { return p.x; }` takes
+any struct with an `I32` field `x`. An error in a copy names the copy:
+`binary operands mismatch: expected P, got I32. (in `neg<P>`, the copy of a
+generic function for these types)`. The rules of `@safe`, `@reproducible`
+and the rest apply to each copy as to any function.
+
+**A generic function that nothing calls is not checked at all**, since no
+copy of it exists: `fn bad<T>(x: T) -> T { return nope; }` compiles if no
+call names it. (It is still parsed.)
+
+### 4.4 What a type parameter can stand for
+
+The integer types (`I8` to `I64`, `U8` to `U64`), `F32`, `F64`, `bool`,
+`String`, `Interval`, a struct, an enum, `Vec<T>` of a scalar, an array `[T;
+N]` and a reference to one of these: `tests/generics.rs` runs each. (`F16`,
+`BF16`, `E4M3` and the Q formats are accepted too, but a host program can
+hardly use them, since `as` does not convert to or from them; they are not
+tested here.) A kernel's `GlobalMemory<T>` buffer and the fragment and tile
+types cannot be type arguments: the call is refused with the argument's
+name. A type parameter cannot be an array's length (`fn f<N>(a: [I32; N])`
+is refused): it stands for a type, not a number.
+
+Two more refusals: a generic call in a place the type checker does not type,
+such as an `@invariant` condition, gets no copy and is refused ("call a plain
+function there"); and a call whose argument's type has a name that a `type`
+alias in the caller gives to another type is refused ("rename one of
+them").
+
+### 4.5 On each backend
+
+| Backend | Generic functions |
+|---|---|
+| LLVM (default) and `--jit` | All of §4.4. Checked by `tests/generics.rs`, which runs the same program natively and in the JIT. |
+| `--emit-cpu` | The copies are Rust functions (`pub fn twice__I64(x: i64) -> i64`). This backend refuses structs, `Vec` and `{}` arrays in any function, so only scalars here. The test builds the Rust with rustc and runs it. |
+| `--emit-ptx` | A kernel inlines the functions it calls, so it may call only `@reproducible` and `@error_bound` functions; a copy of a `@reproducible` generic function is one. A call of another is refused with the name as written: `kernel `k` calls `pick<I32>`, a function of this program that is neither `@reproducible` nor `@error_bound``. A kernel holds no `U8`, `U16`, `I8` or `I16` value, so a copy for one is refused there as any such function is. The test runs the kernel on the GPU and compares its text. |
+| `--emit-native` | Copies in its 32-bit integer subset compile; an `I64` copy is refused as any `I64` function is. |
+| `--target=r1cs` | Copies are compiled as any function: a generic program for `I32` gives the same `.r1cs` bytes as the program written by hand (`tests/generics.rs`, run with `--features zk`). A `Field` argument has no type the type checker knows, so a generic call with one is refused ("the type of its argument for `T` is not known here"). |
+
+The C API (`y_compile_to_ptx`) and the CPU JIT's source and AST entry points
+make the copies too. A program that still holds a generic function when it
+reaches the type checker or a backend came through an entry point that did
+not make them; it is refused by name (`fn id<T> is generic, and this entry
+point compiles a program whose generic functions were not expanded`), and
+nothing is emitted.
+
+### 4.6 Not implemented, and refused by name
+
+* **Generic structs and enums** (`struct Boxed<T>`, `enum Opt<T>`): the
+  compiler makes no copies of types. Refused: "generic structs are not
+  implemented (no monomorphization of types)".
+* **Generic `impl` blocks and methods** (`impl S<T>`, `fn get<T>` inside an
+  `impl`). Write a generic function outside the block. (`impl<T> S` does not
+  parse.)
+* **A generic function inside a `module`**: put it at the top level.
+* **`@error_bound` on a generic function**: an error bound is proved for one
+  float type and its parameters' `@bounds`; write the function for `F64` or
+  `F32`.
+* **A function as a value**: a function's name is not a value, and there is
+  no function type.
 
 ---
 

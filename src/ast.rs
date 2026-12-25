@@ -48,6 +48,14 @@ pub struct ConstDecl {
 #[derive(Debug, Clone, PartialEq)]
 pub struct FuncDecl {
     pub name: String,
+    /// `fn name<T, U>(...)`: the type parameters, empty for a plain function.
+    /// `crate::generics` replaces a generic function by one copy per list of
+    /// types it is called with before any check or backend sees it.
+    pub generic_params: Vec<GenericParam>,
+    /// For a copy `crate::generics` made, the generic function and types it
+    /// is the copy for, as written (`neg<P>`), which the checker's messages
+    /// about its body name. `None` for a function the program declares.
+    pub copy_of: Option<String>,
     pub is_safe: bool,
     pub is_zk_safe: bool,
     pub is_zk_allow_unconstrained: bool,

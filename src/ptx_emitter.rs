@@ -6502,6 +6502,12 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
     }
 
     pub fn emit_program(&mut self, prog: &Program, hw_profile: &HardwareProfile) -> String {
+        // A generic function reaches a backend only through an entry point
+        // that did not expand it (`crate::generics`): refused by name.
+        if let Some(e) = crate::generics::unexpanded(prog) {
+            self.emit_errors.push(format!("[PTX backend] {e}"));
+            return String::new();
+        }
         if let Some(li) = &self.line_info {
             let mut files = String::new();
             for (i, f) in li.files.iter().enumerate() {
@@ -6551,7 +6557,16 @@ U32, I64 or U64). Use a global buffer, or `shared_alloc_u32` for a shared-memory
                     }
                 });
                 if !plain.is_empty() {
-                    for (name, line) in plain {
+                    for (copy, line) in plain {
+                        // A copy of a generic function by the name its caller wrote (`pick<I32>`).
+                        let name = prog
+                            .items
+                            .iter()
+                            .find_map(|i| match i {
+                                Item::Func(f) if f.name == copy => f.copy_of.clone(),
+                                _ => None,
+                            })
+                            .unwrap_or(copy);
                         self.emit_errors.push(format!(
                             "[PTX] Line {line}: kernel `{}` calls `{name}`, a function of this program that is \
                              neither `@reproducible` nor `@error_bound`: a kernel can call only those (they are \

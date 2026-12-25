@@ -1451,6 +1451,19 @@ fn main() {
         .filter(|item| !matches!(item, Item::Import(_)))
         .collect();
 
+    // Generic functions: one copy for each list of types a function is called
+    // with (`y::generics`), once the imports are in, before `prove` blocks,
+    // `@error_bound`, the CPU JIT, the checker and every backend, none of which
+    // sees a generic function.
+    if let Err(errors) = y::generics::monomorphize(&mut ast) {
+        log_error!("{} error(s) in generic functions:", errors.len());
+        for e in &errors {
+            eprintln!("    \x1b[1;31m[Error]\x1b[0m {}", e);
+        }
+        eprintln!("\nCompilation aborted.");
+        exit(1);
+    }
+
     // `prove` blocks (src/prove.rs) are proved here, before the CPU JIT, the
     // type checker and every backend, and taken out of the program. One that
     // is not proved stops the compile.
