@@ -432,6 +432,9 @@ pub struct LlvmEmitter {
     /// A typed `Vec<T>` was used: its helpers (`VEC_HELPERS`) and messages are
     /// defined at the end of the module.
     needs_vec: bool,
+    /// A `HashMap<K, V>` was used: its helpers (`MAP_HELPERS`, which use the
+    /// vector's too) and messages are defined at the end of the module.
+    needs_map: bool,
     /// An integer `/`, `%`, `<<` or `>>` is checked when the program runs
     /// (`emit_int_op_guard`): its helpers (`ARITH_HELPERS`) and messages are
     /// defined at the end of the module.
@@ -595,6 +598,13 @@ fn ast_type_to_string(ty: &Type) -> String {
                 let e = ast_type_to_string(t);
                 if crate::type_checker::is_vec_element(&e) {
                     return format!("Vec<{}>", e);
+                }
+            }
+            // A hash map keeps its key and value types (`HashMap<I64, P>`).
+            if let (true, [GenericArg::Type(k), GenericArg::Type(v)]) = (base == "HashMap", args.as_slice()) {
+                let (k, v) = (ast_type_to_string(k), ast_type_to_string(v));
+                if crate::type_checker::is_map_key(&k) && crate::type_checker::is_vec_element(&v) {
+                    return format!("HashMap<{}, {}>", k, v);
                 }
             }
             base.clone()
@@ -876,6 +886,388 @@ entry:
   ret void
 }
 ";
+
+/// `HashMap<K, V>` (manual 8.3): open addressing with linear probing. The
+/// header is `{ states, keys, values, len, cap, used }`: a byte per slot (0
+/// empty, 1 full, 2 removed), the keys widened to `i64` by their signedness,
+/// `cap` values of `esz` bytes each, the number of keys, the number of slots
+/// (0 or a power of two from 8), and the slots full or removed. `used * 2 <=
+/// cap` holds after every insert, so a probe always meets an empty slot. The
+/// hash is SplitMix64's finaliser: no seed, so the order `keys` gives is the
+/// same on every run.
+const MAP_HELPERS: &str = "
+define internal ptr @__y_map_new() {
+entry:
+  %h = call ptr @calloc(i64 1, i64 48)
+  %null = icmp eq ptr %h, null
+  br i1 %null, label %oom, label %ok
+oom:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_map_oom)
+  call void @exit(i32 1)
+  unreachable
+ok:
+  ret ptr %h
+}
+
+define internal i64 @__y_map_hash(i64 %k) alwaysinline {
+entry:
+  %a = lshr i64 %k, 30
+  %b = xor i64 %k, %a
+  %c = mul i64 %b, -4658895280553007687
+  %d = lshr i64 %c, 27
+  %e = xor i64 %c, %d
+  %f = mul i64 %e, -7723592293110705685
+  %g = lshr i64 %f, 31
+  %r = xor i64 %f, %g
+  ret i64 %r
+}
+
+; The slot holding `k`, or -1.
+define internal i64 @__y_map_find(ptr %h, i64 %k) {
+entry:
+  %capp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 4
+  %cap = load i64, ptr %capp, align 8
+  %none = icmp eq i64 %cap, 0
+  br i1 %none, label %absent, label %start
+start:
+  %st = load ptr, ptr %h, align 8
+  %ksp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 1
+  %ks = load ptr, ptr %ksp, align 8
+  %mask = sub i64 %cap, 1
+  %hash = call i64 @__y_map_hash(i64 %k)
+  %i0 = and i64 %hash, %mask
+  br label %probe
+probe:
+  %i = phi i64 [ %i0, %start ], [ %inext, %next ]
+  %sp = getelementptr inbounds i8, ptr %st, i64 %i
+  %s = load i8, ptr %sp, align 1
+  %empty = icmp eq i8 %s, 0
+  br i1 %empty, label %absent, label %check
+check:
+  %full = icmp eq i8 %s, 1
+  br i1 %full, label %cmpkey, label %next
+cmpkey:
+  %kp = getelementptr inbounds i64, ptr %ks, i64 %i
+  %kk = load i64, ptr %kp, align 8
+  %same = icmp eq i64 %kk, %k
+  br i1 %same, label %found, label %next
+next:
+  %i1 = add i64 %i, 1
+  %inext = and i64 %i1, %mask
+  br label %probe
+found:
+  ret i64 %i
+absent:
+  ret i64 -1
+}
+
+; The value of `k`, or null.
+define internal ptr @__y_map_lookup(ptr %h, i64 %k, i64 %esz) {
+entry:
+  %f = call i64 @__y_map_find(ptr %h, i64 %k)
+  %has = icmp sge i64 %f, 0
+  br i1 %has, label %ok, label %miss
+ok:
+  %vsp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 2
+  %vs = load ptr, ptr %vsp, align 8
+  %off = mul i64 %f, %esz
+  %p = getelementptr inbounds i8, ptr %vs, i64 %off
+  ret ptr %p
+miss:
+  ret ptr null
+}
+
+define internal void @__y_map_missing(i32 %line, i64 %k, i1 %unsigned) cold noreturn noinline {
+entry:
+  br i1 %unsigned, label %u, label %s
+u:
+  %pu = call i32 (ptr, ...) @printf(ptr @.y_map_missing_u, i32 %line, i64 %k)
+  call void @exit(i32 1)
+  unreachable
+s:
+  %ps = call i32 (ptr, ...) @printf(ptr @.y_map_missing, i32 %line, i64 %k)
+  call void @exit(i32 1)
+  unreachable
+}
+
+; Room for one more key: a table of 8 slots, twice the slots, or the same
+; number without the removed keys, whichever keeps `(len + 1) * 2 <= cap`.
+define internal void @__y_map_grow(ptr %h, i64 %esz) cold noinline {
+entry:
+  %lenp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 3
+  %len = load i64, ptr %lenp, align 8
+  %capp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 4
+  %cap = load i64, ptr %capp, align 8
+  %usedp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 5
+  %huge = icmp ugt i64 %cap, 1152921504606846976
+  br i1 %huge, label %oom, label %size
+size:
+  %zero = icmp eq i64 %cap, 0
+  %l1 = add i64 %len, 1
+  %l2 = shl i64 %l1, 1
+  %need = icmp ugt i64 %l2, %cap
+  %dbl = shl i64 %cap, 1
+  %c1 = select i1 %need, i64 %dbl, i64 %cap
+  %nc = select i1 %zero, i64 8, i64 %c1
+  %vm = call { i64, i1 } @llvm.umul.with.overflow.i64(i64 %nc, i64 %esz)
+  %vb = extractvalue { i64, i1 } %vm, 0
+  %vo = extractvalue { i64, i1 } %vm, 1
+  br i1 %vo, label %oom, label %alloc
+alloc:
+  %nst = call ptr @calloc(i64 %nc, i64 1)
+  %kb = shl i64 %nc, 3
+  %nks = call ptr @malloc(i64 %kb)
+  %nvs = call ptr @malloc(i64 %vb)
+  %n1 = icmp eq ptr %nst, null
+  %n2 = icmp eq ptr %nks, null
+  %n3 = icmp eq ptr %nvs, null
+  %n12 = or i1 %n1, %n2
+  %n123 = or i1 %n12, %n3
+  br i1 %n123, label %oom, label %ready
+ready:
+  %ost = load ptr, ptr %h, align 8
+  %oksp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 1
+  %oks = load ptr, ptr %oksp, align 8
+  %ovsp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 2
+  %ovs = load ptr, ptr %ovsp, align 8
+  %nmask = sub i64 %nc, 1
+  br label %loop
+loop:
+  %j = phi i64 [ 0, %ready ], [ %j1, %cont ]
+  %done = icmp eq i64 %j, %cap
+  br i1 %done, label %finish, label %body
+body:
+  %osp = getelementptr inbounds i8, ptr %ost, i64 %j
+  %os = load i8, ptr %osp, align 1
+  %live = icmp eq i8 %os, 1
+  br i1 %live, label %move, label %cont
+move:
+  %okp = getelementptr inbounds i64, ptr %oks, i64 %j
+  %ok = load i64, ptr %okp, align 8
+  %hh = call i64 @__y_map_hash(i64 %ok)
+  %t0 = and i64 %hh, %nmask
+  br label %probe
+probe:
+  %t = phi i64 [ %t0, %move ], [ %tn, %pnext ]
+  %nsp = getelementptr inbounds i8, ptr %nst, i64 %t
+  %ns = load i8, ptr %nsp, align 1
+  %free = icmp eq i8 %ns, 0
+  br i1 %free, label %put, label %pnext
+pnext:
+  %t1 = add i64 %t, 1
+  %tn = and i64 %t1, %nmask
+  br label %probe
+put:
+  store i8 1, ptr %nsp, align 1
+  %nkp = getelementptr inbounds i64, ptr %nks, i64 %t
+  store i64 %ok, ptr %nkp, align 8
+  %so = mul i64 %j, %esz
+  %src = getelementptr inbounds i8, ptr %ovs, i64 %so
+  %do = mul i64 %t, %esz
+  %dst = getelementptr inbounds i8, ptr %nvs, i64 %do
+  call void @llvm.memcpy.p0.p0.i64(ptr %dst, ptr %src, i64 %esz, i1 false)
+  br label %cont
+cont:
+  %j1 = add i64 %j, 1
+  br label %loop
+finish:
+  call void @free(ptr %ost)
+  call void @free(ptr %oks)
+  call void @free(ptr %ovs)
+  store ptr %nst, ptr %h, align 8
+  store ptr %nks, ptr %oksp, align 8
+  store ptr %nvs, ptr %ovsp, align 8
+  store i64 %nc, ptr %capp, align 8
+  store i64 %len, ptr %usedp, align 8
+  ret void
+oom:
+  %p = call i32 (ptr, ...) @printf(ptr @.y_map_oom)
+  call void @exit(i32 1)
+  unreachable
+}
+
+; The value slot of `k`, made (with the key) if `k` is new. The caller
+; stores the value.
+define internal ptr @__y_map_slot(ptr %h, i64 %k, i64 %esz) {
+entry:
+  %old = call ptr @__y_map_lookup(ptr %h, i64 %k, i64 %esz)
+  %has = icmp ne ptr %old, null
+  br i1 %has, label %ret_old, label %new
+ret_old:
+  ret ptr %old
+new:
+  %usedp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 5
+  %used = load i64, ptr %usedp, align 8
+  %capp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 4
+  %cap = load i64, ptr %capp, align 8
+  %u1 = add i64 %used, 1
+  %u2 = shl i64 %u1, 1
+  %over = icmp ugt i64 %u2, %cap
+  br i1 %over, label %grow, label %place
+grow:
+  call void @__y_map_grow(ptr %h, i64 %esz)
+  br label %place
+place:
+  %st = load ptr, ptr %h, align 8
+  %ksp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 1
+  %ks = load ptr, ptr %ksp, align 8
+  %vsp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 2
+  %vs = load ptr, ptr %vsp, align 8
+  %cap2 = load i64, ptr %capp, align 8
+  %mask = sub i64 %cap2, 1
+  %hash = call i64 @__y_map_hash(i64 %k)
+  %i0 = and i64 %hash, %mask
+  br label %probe
+probe:
+  %i = phi i64 [ %i0, %place ], [ %inext, %next ]
+  %sp = getelementptr inbounds i8, ptr %st, i64 %i
+  %s = load i8, ptr %sp, align 1
+  %isfull = icmp eq i8 %s, 1
+  br i1 %isfull, label %next, label %take
+next:
+  %i1 = add i64 %i, 1
+  %inext = and i64 %i1, %mask
+  br label %probe
+take:
+  %wasempty = icmp eq i8 %s, 0
+  %used2 = load i64, ptr %usedp, align 8
+  %inc = zext i1 %wasempty to i64
+  %used3 = add i64 %used2, %inc
+  store i64 %used3, ptr %usedp, align 8
+  store i8 1, ptr %sp, align 1
+  %kp = getelementptr inbounds i64, ptr %ks, i64 %i
+  store i64 %k, ptr %kp, align 8
+  %lenp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 3
+  %len = load i64, ptr %lenp, align 8
+  %len1 = add i64 %len, 1
+  store i64 %len1, ptr %lenp, align 8
+  %off = mul i64 %i, %esz
+  %p = getelementptr inbounds i8, ptr %vs, i64 %off
+  ret ptr %p
+}
+
+define internal i1 @__y_map_remove(ptr %h, i64 %k) {
+entry:
+  %f = call i64 @__y_map_find(ptr %h, i64 %k)
+  %has = icmp sge i64 %f, 0
+  br i1 %has, label %del, label %no
+del:
+  %st = load ptr, ptr %h, align 8
+  %sp = getelementptr inbounds i8, ptr %st, i64 %f
+  store i8 2, ptr %sp, align 1
+  %lenp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 3
+  %len = load i64, ptr %lenp, align 8
+  %len1 = sub i64 %len, 1
+  store i64 %len1, ptr %lenp, align 8
+  ret i1 true
+no:
+  ret i1 false
+}
+
+define internal void @__y_map_clear(ptr %h) {
+entry:
+  %capp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 4
+  %cap = load i64, ptr %capp, align 8
+  %st = load ptr, ptr %h, align 8
+  %some = icmp ne i64 %cap, 0
+  br i1 %some, label %wipe, label %done
+wipe:
+  call void @llvm.memset.p0.i64(ptr %st, i8 0, i64 %cap, i1 false)
+  br label %done
+done:
+  %lenp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 3
+  store i64 0, ptr %lenp, align 8
+  %usedp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 5
+  store i64 0, ptr %usedp, align 8
+  ret void
+}
+
+define internal void @__y_map_free(ptr %h) {
+entry:
+  %st = load ptr, ptr %h, align 8
+  call void @free(ptr %st)
+  %ksp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 1
+  %ks = load ptr, ptr %ksp, align 8
+  call void @free(ptr %ks)
+  %vsp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 2
+  %vs = load ptr, ptr %vsp, align 8
+  call void @free(ptr %vs)
+  call void @llvm.memset.p0.i64(ptr %h, i8 0, i64 48, i1 false)
+  ret void
+}
+
+; The keys, in slot order, as a `Vec` of `kesz`-byte elements (each the
+; low bytes of the widened key).
+define internal ptr @__y_map_keys(ptr %h, i64 %kesz) {
+entry:
+  %v = call ptr @__y_vec_new()
+  %lenp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 3
+  %len = load i64, ptr %lenp, align 8
+  %none = icmp eq i64 %len, 0
+  br i1 %none, label %done, label %fill
+fill:
+  call void @__y_vec_reserve(ptr %v, i64 %len, i64 %kesz)
+  %d = load ptr, ptr %v, align 8
+  %capp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 4
+  %cap = load i64, ptr %capp, align 8
+  %st = load ptr, ptr %h, align 8
+  %ksp = getelementptr inbounds MAPT, ptr %h, i32 0, i32 1
+  %ks = load ptr, ptr %ksp, align 8
+  br label %loop
+loop:
+  %j = phi i64 [ 0, %fill ], [ %j1, %cont ]
+  %n = phi i64 [ 0, %fill ], [ %n1, %cont ]
+  %end = icmp eq i64 %j, %cap
+  br i1 %end, label %set, label %body
+body:
+  %sp = getelementptr inbounds i8, ptr %st, i64 %j
+  %s = load i8, ptr %sp, align 1
+  %live = icmp eq i8 %s, 1
+  br i1 %live, label %take, label %cont
+take:
+  %kp = getelementptr inbounds i64, ptr %ks, i64 %j
+  %k = load i64, ptr %kp, align 8
+  switch i64 %kesz, label %s8 [ i64 1, label %s1
+                                i64 2, label %s2
+                                i64 4, label %s4 ]
+s1:
+  %k1 = trunc i64 %k to i8
+  %p1 = getelementptr inbounds i8, ptr %d, i64 %n
+  store i8 %k1, ptr %p1, align 1
+  br label %cont
+s2:
+  %k2 = trunc i64 %k to i16
+  %p2 = getelementptr inbounds i16, ptr %d, i64 %n
+  store i16 %k2, ptr %p2, align 2
+  br label %cont
+s4:
+  %k4 = trunc i64 %k to i32
+  %p4 = getelementptr inbounds i32, ptr %d, i64 %n
+  store i32 %k4, ptr %p4, align 4
+  br label %cont
+s8:
+  %p8 = getelementptr inbounds i64, ptr %d, i64 %n
+  store i64 %k, ptr %p8, align 8
+  br label %cont
+cont:
+  %taken = phi i1 [ false, %body ], [ true, %s1 ], [ true, %s2 ], [ true, %s4 ], [ true, %s8 ]
+  %inc = zext i1 %taken to i64
+  %n1 = add i64 %n, %inc
+  %j1 = add i64 %j, 1
+  br label %loop
+set:
+  %vlp = getelementptr inbounds { ptr, i64, i64 }, ptr %v, i32 0, i32 1
+  store i64 %n, ptr %vlp, align 8
+  br label %done
+done:
+  ret ptr %v
+}
+";
+
+/// `MAP_HELPERS` with the header's type written out.
+fn map_helpers() -> String {
+    MAP_HELPERS.replace("MAPT", "{ ptr, ptr, ptr, i64, i64, i64 }")
+}
 
 /// Type-based alias information for typed vectors: a header (`data`, `len`,
 /// `cap`) and an element are different types, so a store to an element does
@@ -1217,6 +1609,7 @@ impl LlvmEmitter {
             needs_bounds_messages: false,
             needs_operand_scan: false,
             needs_vec: false,
+            needs_map: false,
             needs_arith: false,
             needs_io: false,
             needs_fflush: false,
@@ -3125,6 +3518,25 @@ impl LlvmEmitter {
         }
         if self.needs_operand_scan {
             self.output.push_str(OPERAND_SCAN);
+        }
+        if self.needs_map {
+            for (global, text) in [
+                (".y_map_oom", "Y: out of memory growing a HashMap\n"),
+                (".y_map_missing", "Y: line %d: key %lld is not in the HashMap\n"),
+                (".y_map_missing_u", "Y: line %d: key %llu is not in the HashMap\n"),
+            ] {
+                writeln!(
+                    &mut self.output,
+                    "@{global} = private unnamed_addr constant [{} x i8] c\"{}\\00\"",
+                    text.len() + 1,
+                    crate::cpu_gemm::llvm_escape(text)
+                )
+                .unwrap();
+            }
+            if !self.output.contains("declare ptr @calloc(") && !self.output.contains("define ptr @calloc(") {
+                self.wln("declare ptr @calloc(i64, i64)");
+            }
+            self.output.push_str(&map_helpers());
         }
         if self.needs_vec {
             for (global, text) in [
@@ -7672,7 +8084,7 @@ representation, and whether that is lossless depends on the expression.",
                 if let UnaryOp::Ref { .. } = op {
                     // A typed vector is already a handle: `&v` and `&mut v`
                     // pass it, not the address of the slot holding it.
-                    if self.typed_vec_elem(operand).is_some() {
+                    if self.typed_vec_elem(operand).is_some() || self.map_types(operand).is_some() {
                         return self.emit_expr(operand, None, None);
                     }
                     return self.emit_lvalue(operand);
@@ -8489,6 +8901,41 @@ representation, and whether that is lossless depends on the expression.",
         Some((primitive_llvm_type(e)?.to_string(), e.to_string()))
     }
 
+    /// The key and value of a `HashMap<K, V>` (or a reference to one) `expr`
+    /// names: (key LLVM type, key Y type, value LLVM type, value Y type).
+    fn map_types(&self, expr: &Expr) -> Option<(String, String, String, String)> {
+        let ast = self.infer_ast_type(expr);
+        let inner = ast.strip_prefix("&mut ").or_else(|| ast.strip_prefix('&')).unwrap_or(&ast);
+        let (k, v) = inner.strip_prefix("HashMap<")?.strip_suffix('>')?.split_once(", ")?;
+        if !crate::type_checker::is_map_key(k) {
+            return None;
+        }
+        let kl = primitive_llvm_type(k)?.to_string();
+        let vl = if crate::type_checker::is_vec_struct(v) && self.structs.contains_key(v) {
+            format!("%{}", v)
+        } else if crate::type_checker::TYPED_VEC_ELEMENTS.contains(&v) {
+            primitive_llvm_type(v)?.to_string()
+        } else {
+            return None;
+        };
+        Some((kl, k.to_string(), vl, v.to_string()))
+    }
+
+    /// A map's key as the `i64` its table holds: widened by its signedness.
+    fn emit_map_key(&mut self, key: &Expr, kl: &str, ky: &str) -> String {
+        let k = self.emit_expr(key, None, Some(kl.to_string()));
+        let kt = self.infer_type(key);
+        let un = self.expr_is_unsigned(key);
+        let k = self.emit_coerce_from(&k, &kt, kl, un);
+        if kl == "i64" {
+            return k;
+        }
+        let t = self.fresh_tmp();
+        let ext = if ky.starts_with('U') { "zext" } else { "sext" };
+        writeln!(&mut self.output, "  {} = {} {} {} to i64", t, ext, kl, k).unwrap();
+        t
+    }
+
     /// The size in bytes of a vector's element of LLVM type `ety`: a
     /// constant for a scalar; for a struct (`%P`), LLVM's own size of it.
     fn emit_vec_elem_size(&mut self, ety: &str) -> String {
@@ -8513,6 +8960,24 @@ representation, and whether that is lossless depends on the expression.",
             },
             Expr::Path { namespace, member, .. } if namespace == "Vec" && (member == "new" || member == "filled") => {
                 Some(if ast { "Vec".into() } else { "ptr".into() })
+            }
+            Expr::Path { namespace, member, .. } if namespace == "HashMap" && member == "new" => {
+                Some(if ast { "HashMap".into() } else { "ptr".into() })
+            }
+            Expr::MemberAccess { base, member, .. } if self.map_types(base).is_some() => {
+                let (_, ky, vl, vy) = self.map_types(base)?;
+                Some(match (member.as_str(), ast) {
+                    ("len", false) => "i64".into(),
+                    ("len", true) => "I64".into(),
+                    ("get" | "get_or", false) => vl,
+                    ("get" | "get_or", true) => vy,
+                    ("contains" | "remove", false) => "i1".into(),
+                    ("contains" | "remove", true) => "bool".into(),
+                    ("keys", false) => "ptr".into(),
+                    ("keys", true) => format!("Vec<{}>", ky),
+                    (_, false) => "void".into(),
+                    (_, true) => "Void".into(),
+                })
             }
             Expr::MemberAccess { base, member, .. } => {
                 let (ety, yty) = self.typed_vec_elem(base)?;
@@ -9017,6 +9482,13 @@ representation, and whether that is lossless depends on the expression.",
             return Some(t);
         }
         if let Expr::Path { namespace, member, .. } = func {
+            if namespace == "HashMap" && member == "new" && args.is_empty() {
+                self.needs_map = true;
+                self.needs_vec = true;
+                let t = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = call ptr @__y_map_new()", t).unwrap();
+                return Some(t);
+            }
             if namespace == "Vec" && member == "new" && args.is_empty() {
                 self.needs_vec = true;
                 let t = self.fresh_tmp();
@@ -9084,6 +9556,9 @@ representation, and whether that is lossless depends on the expression.",
             return None;
         }
         let Expr::MemberAccess { base, member, .. } = func else { return None };
+        if let Some(types) = self.map_types(base) {
+            return Some(self.emit_map_method(base, member, args, types, line));
+        }
         let (ety, _) = self.typed_vec_elem(base)?;
         self.needs_vec = true;
         let void = || "%_void".to_string();
@@ -9180,6 +9655,123 @@ representation, and whether that is lossless depends on the expression.",
                 void()
             }
         })
+    }
+
+    /// A `HashMap<K, V>` method (manual 8.3). The arguments are evaluated
+    /// first, then the header: an argument may change the map.
+    fn emit_map_method(
+        &mut self,
+        base: &Expr,
+        member: &str,
+        args: &[Expr],
+        (kl, ky, vl, _vy): (String, String, String, String),
+        line: usize,
+    ) -> String {
+        self.needs_map = true;
+        self.needs_vec = true;
+        let key = match (member, args.first()) {
+            ("insert" | "get" | "get_or" | "contains" | "remove", Some(k)) => Some(self.emit_map_key(k, &kl, &ky)),
+            _ => None,
+        };
+        let value = match (member, args.get(1)) {
+            ("insert" | "get_or", Some(a)) => {
+                let v = self.emit_expr(a, None, Some(vl.clone()));
+                let vt = self.infer_type(a);
+                let un = self.expr_is_unsigned(a);
+                Some(self.emit_coerce_from(&v, &vt, &vl, un))
+            }
+            _ => None,
+        };
+        let h = self.emit_expr(base, None, None);
+        let esz = self.emit_vec_elem_size(&vl);
+        let void = "%_void".to_string();
+        match (member, key, value) {
+            ("len", _, _) => {
+                let lp = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = getelementptr inbounds {{ ptr, ptr, ptr, i64, i64, i64 }}, ptr {}, i32 0, i32 3", lp, h).unwrap();
+                let n = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = load i64, ptr {}, align 8", n, lp).unwrap();
+                n
+            }
+            ("insert", Some(k), Some(v)) => {
+                let p = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = call ptr @__y_map_slot(ptr {}, i64 {}, i64 {})", p, h, k, esz).unwrap();
+                writeln!(&mut self.output, "  store {} {}, ptr {}", vl, v, p).unwrap();
+                void
+            }
+            ("get", Some(k), _) => {
+                let p = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = call ptr @__y_map_lookup(ptr {}, i64 {}, i64 {})", p, h, k, esz).unwrap();
+                let miss = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = icmp eq ptr {}, null", miss, p).unwrap();
+                let out_l = self.fresh_label("map_missing");
+                let in_l = self.fresh_label("map_get");
+                writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", miss, out_l, in_l).unwrap();
+                writeln!(&mut self.output, "{}:", out_l).unwrap();
+                let un = if ky.starts_with('U') { "true" } else { "false" };
+                writeln!(&mut self.output, "  call void @__y_map_missing(i32 {}, i64 {}, i1 {})", line, k, un).unwrap();
+                writeln!(&mut self.output, "  unreachable").unwrap();
+                writeln!(&mut self.output, "{}:", in_l).unwrap();
+                self.block_terminated = false;
+                let v = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = load {}, ptr {}", v, vl, p).unwrap();
+                v
+            }
+            ("get_or", Some(k), Some(d)) => {
+                let p = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = call ptr @__y_map_lookup(ptr {}, i64 {}, i64 {})", p, h, k, esz).unwrap();
+                let miss = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = icmp eq ptr {}, null", miss, p).unwrap();
+                let from = self.fresh_label("map_from");
+                let hit = self.fresh_label("map_hit");
+                let join = self.fresh_label("map_join");
+                writeln!(&mut self.output, "  br label %{}", from).unwrap();
+                writeln!(&mut self.output, "{}:", from).unwrap();
+                writeln!(&mut self.output, "  br i1 {}, label %{}, label %{}", miss, join, hit).unwrap();
+                writeln!(&mut self.output, "{}:", hit).unwrap();
+                let v = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = load {}, ptr {}", v, vl, p).unwrap();
+                writeln!(&mut self.output, "  br label %{}", join).unwrap();
+                writeln!(&mut self.output, "{}:", join).unwrap();
+                self.block_terminated = false;
+                let r = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = phi {} [ {}, %{} ], [ {}, %{} ]", r, vl, d, from, v, hit).unwrap();
+                r
+            }
+            ("contains", Some(k), _) => {
+                let p = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = call ptr @__y_map_lookup(ptr {}, i64 {}, i64 {})", p, h, k, esz).unwrap();
+                let r = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = icmp ne ptr {}, null", r, p).unwrap();
+                r
+            }
+            ("remove", Some(k), _) => {
+                let r = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = call i1 @__y_map_remove(ptr {}, i64 {})", r, h, k).unwrap();
+                r
+            }
+            ("clear", _, _) => {
+                writeln!(&mut self.output, "  call void @__y_map_clear(ptr {})", h).unwrap();
+                void
+            }
+            ("free", _, _) => {
+                writeln!(&mut self.output, "  call void @__y_map_free(ptr {})", h).unwrap();
+                void
+            }
+            ("keys", _, _) => {
+                let kesz = vec_elem_bytes(&kl);
+                let r = self.fresh_tmp();
+                writeln!(&mut self.output, "  {} = call ptr @__y_map_keys(ptr {}, i64 {})", r, h, kesz).unwrap();
+                r
+            }
+            (other, _, _) => {
+                self.emit_errors.push(format!(
+                    "Line {}: [LLVM host backend] `HashMap` has no method `{}` with these arguments",
+                    line, other
+                ));
+                void
+            }
+        }
     }
 
     fn pointer_elem_type(&self, base: &Expr) -> Result<String, String> {
@@ -10092,6 +10684,8 @@ representation, and whether that is lossless depends on the expression.",
         let clean = ast_ty.trim_start_matches("mut ").trim();
         if clean == "Vec"
             || clean.starts_with("Vec<")
+            || clean == "HashMap"
+            || clean.starts_with("HashMap<")
             || clean == "String"
             || clean.starts_with("String<")
             || clean == "Option"

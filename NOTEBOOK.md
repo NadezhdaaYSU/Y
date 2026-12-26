@@ -114,6 +114,33 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## Hash maps (2026-12-26)
+
+The second gap on the list, last part: the standard library had no map.
+Now `HashMap<K, V>`, integer keys first (manual 8.3, `tests/hash_map.rs`):
+- **What works**: `insert`, `get`, `get_or`, `contains`, `remove`, `len`,
+  `keys`, `clear` and `free`, with values that are numbers, `bool` or
+  structs; maps passed by `&` and `&mut`, and generic functions over them.
+  Four random programs (up to 200,000 steps of inserts, removes and reads,
+  with `I64`, `U8`, `U64` and `I16` keys and `I32`, struct, `bool` and `F64`
+  values) print what Rust's own `HashMap` gives for the same steps, natively
+  and in the JIT. `keys()` gives one order on every run.
+- **How**: open addressing with linear probing in LLVM IR helpers, at most
+  half the slots used, SplitMix64's finaliser as the hash.
+- **What is refused by name**: other key and value types, indexing, wrong
+  arguments, and a map in kernel code, `--emit-cpu`, `--emit-native` and
+  `--target=r1cs`.
+- **The prover** reads `m.get(k)` as any value of the value type: a sum of
+  `U32` values proves `s >= 0`, of `I32` values does not.
+- **Planted bugs**: all 42 make a test fail. One survived the first tests:
+  no test passed a whole map to a generic function (`fn size<M>(m: &M)`);
+  one does now. Not planted: changes that would only slow the table or
+  change nothing a program can see, and changes that make a probe loop
+  forever (a test would hang, not fail).
+- **Found on the way**: a struct with a `Vec` field compiled, and
+  `h.v.push(3)` crashed on the zeroed field. A `Vec` or map field is
+  refused now.
+
 ## Vectors of structs (2026-12-25)
 
 The second gap on the list, third part: `Vec<T>` held numbers and `bool`

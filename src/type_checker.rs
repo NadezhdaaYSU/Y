@@ -244,6 +244,9 @@ pub enum SemanticType {
     },
     GlobalMemory(String),
     Vector(Box<SemanticType>, String), // Tuple of inner type and allocator
+    /// `HashMap<K, V>` (manual 8.3): K an integer type, V a type a `Vec`
+    /// holds. A handle, like a vector.
+    Map(Box<SemanticType>, Box<SemanticType>),
     Array {
         element: Box<SemanticType>,
         size: usize,
@@ -385,6 +388,11 @@ pub fn set_vec_structs(items: &[Item]) {
 /// `vec_structs`.
 pub fn is_vec_element(name: &str) -> bool {
     TYPED_VEC_ELEMENTS.contains(&name) || VEC_STRUCTS.with(|v| v.borrow().contains(name))
+}
+
+/// A type a `HashMap` takes as its key: an integer type.
+pub fn is_map_key(name: &str) -> bool {
+    matches!(name, "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64")
 }
 
 /// Whether a `Vec`'s element is a struct, not a scalar.
@@ -887,6 +895,118 @@ not know its length",
         }
     }
 
+    /// The key and value of a `HashMap<K, V>` (or a reference to one) whose
+    /// key is an integer type and whose value a `Vec` could hold.
+    fn map_types(ty: &SemanticType) -> Option<(SemanticType, SemanticType)> {
+        let ty = match ty {
+            SemanticType::Reference { inner, .. } => &**inner,
+            other => other,
+        };
+        match ty {
+            SemanticType::Map(k, v) => match (&**k, &**v) {
+                (SemanticType::Primitive(kn), SemanticType::Primitive(vn)) if is_map_key(kn) && is_vec_element(vn) => {
+                    Some(((**k).clone(), (**v).clone()))
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// Why `HashMap<K, V>` is not a map Y has, as a sentence; empty when it is.
+    fn map_refusal(&self, ty: &SemanticType) -> String {
+        let SemanticType::Map(k, v) = ty else { return String::new() };
+        let key_ok = matches!(&**k, SemanticType::Primitive(n) if is_map_key(n));
+        if !key_ok {
+            return format!(
+                " A key is an integer type (I8 to I64, U8 to U64), not `{}` (manual 8.3).",
+                Self::semantic_type_name(k)
+            );
+        }
+        if !matches!(&**v, SemanticType::Primitive(n) if is_vec_element(n)) {
+            let why = self.vec_struct_refusal(Some(&SemanticType::Vector(v.clone(), "Standard".into())));
+            return format!(
+                " A value is a type a `Vec` holds (a number, `bool` or a struct of these), not `{}`{}",
+                Self::semantic_type_name(v),
+                if why.is_empty() { " (manual 8.3).".to_string() } else { format!(".{why}") }
+            );
+        }
+        String::new()
+    }
+
+    /// The methods of a `HashMap<K, V>` (manual 8.3).
+    fn check_map_method(
+        &mut self,
+        name: &str,
+        key: &SemanticType,
+        value: &SemanticType,
+        shared: bool,
+        member: &str,
+        args: &[Expr],
+        span: &Span,
+    ) -> SemanticType {
+        let int = SemanticType::Primitive("I64".into());
+        let boolean = SemanticType::Primitive("bool".into());
+        let (params, result, changes): (Vec<&SemanticType>, SemanticType, bool) = match member {
+            "insert" => (vec![key, value], SemanticType::Void, true),
+            "get" => (vec![key], value.clone(), false),
+            "get_or" => (vec![key, value], value.clone(), false),
+            "contains" => (vec![key], boolean, false),
+            "remove" => (vec![key], boolean, true),
+            "len" => (vec![], int, false),
+            "clear" | "free" => (vec![], SemanticType::Void, true),
+            "keys" => (vec![], SemanticType::Vector(Box::new(key.clone()), "Standard".into()), false),
+            _ => {
+                self.errors.push(format!(
+                    "Line {}: `HashMap` has no method `{}` (it has insert, get, get_or, contains, remove, len, \
+                     keys, clear and free).",
+                    span.line, member
+                ));
+                for arg in args {
+                    self.check_expr(arg);
+                }
+                return SemanticType::Unknown;
+            }
+        };
+        if args.len() != params.len() {
+            self.errors.push(format!(
+                "Line {}: `{}.{}` takes {} argument{}, not {}.",
+                span.line,
+                name,
+                member,
+                params.len(),
+                if params.len() == 1 { "" } else { "s" },
+                args.len()
+            ));
+        }
+        if changes && shared {
+            self.errors.push(format!(
+                "Line {}: `{}.{}` changes the map, and `{}` is a shared reference (`&`); pass `&mut`.",
+                span.line, name, member, name
+            ));
+        }
+        for (i, arg) in args.iter().enumerate() {
+            let Some(want) = params.get(i) else {
+                self.check_expr(arg);
+                continue;
+            };
+            let got = self.check_expr_with_expected(arg, Some(want));
+            self.reject_transfer_escape(&got, &arg.span(), "as a map's argument");
+            if got != SemanticType::Unknown && !self.types_are_compatible(&got, want) {
+                self.errors.push(format!(
+                    "Line {}: the {} of `{}.{}` is `{}`, not `{}`.",
+                    span.line,
+                    if i == 0 { "key" } else if member == "get_or" { "default" } else { "value" },
+                    name,
+                    member,
+                    Self::semantic_type_name(want),
+                    Self::semantic_type_name(&got)
+                ));
+            }
+        }
+        result
+    }
+
     /// Why a struct the annotation names cannot be a `Vec`'s element, as a
     /// sentence to add to a refusal; empty if it names no struct.
     fn vec_struct_refusal(&self, annotation: Option<&SemanticType>) -> String {
@@ -929,6 +1049,21 @@ not know its length",
                     return *v;
                 }
                 self.lookup_var(name).is_some_and(|t| Self::typed_vec_elem(t).is_some())
+            }
+            _ => false,
+        }
+    }
+
+    /// Whether `expr` names a variable that is a `HashMap` or a reference to
+    /// one. (A map a proved loop's body declares is not known as one when
+    /// the body is verified: the conservative answer.)
+    fn is_map_ident(&self, expr: &Expr) -> bool {
+        match expr {
+            Expr::Ident(name, _) => {
+                if self.loop_locals.borrow().iter().any(|(n, _)| n == name) {
+                    return false;
+                }
+                self.lookup_var(name).is_some_and(|t| Self::map_types(t).is_some())
             }
             _ => false,
         }
@@ -993,6 +1128,20 @@ not know its length",
         Some(SmtInt::named(&owner).ok_or_else(|| format!("a `{owner}` field is not a modelled integer")))
     }
 
+    /// The machine integer type of `m.get(k)` or `m.get_or(k, d)` with `m` a
+    /// `HashMap`: its value type. `None`: `expr` is no such read.
+    fn map_read_smt_type(&self, expr: &Expr) -> Option<Result<SmtInt, String>> {
+        let Expr::Call { func, .. } = expr else { return None };
+        let Expr::MemberAccess { base, member, .. } = &**func else { return None };
+        if !matches!(member.as_str(), "get" | "get_or") || !self.is_map_ident(base) {
+            return None;
+        }
+        let Expr::Ident(name, _) = &**base else { return None };
+        let (_, value) = self.lookup_var(name).and_then(Self::map_types)?;
+        let SemanticType::Primitive(v) = value else { return None };
+        Some(SmtInt::named(&v).ok_or_else(|| format!("a `{v}` map value is not a modelled integer")))
+    }
+
     fn next_fresh(&self) -> usize {
         let k = self.smt_fresh_count.get();
         self.smt_fresh_count.set(k + 1);
@@ -1052,7 +1201,8 @@ not know its length",
 
     /// `v.len()` with `v` a typed vector (the callee part of the call).
     fn is_vec_len(&self, func: &Expr) -> bool {
-        matches!(func, Expr::MemberAccess { base, member, .. } if member == "len" && self.is_typed_vec_ident(base))
+        matches!(func, Expr::MemberAccess { base, member, .. }
+            if member == "len" && (self.is_typed_vec_ident(base) || self.is_map_ident(base)))
     }
 
     /// `run_z3` with the fresh symbols' declarations first. Each is unique
@@ -2114,6 +2264,9 @@ not know its length",
             SemanticType::Vector(inner, _) => {
                 format!("Vec<{}>", Self::semantic_type_name(inner))
             }
+            SemanticType::Map(k, v) => {
+                format!("HashMap<{}, {}>", Self::semantic_type_name(k), Self::semantic_type_name(v))
+            }
             SemanticType::Pipeline => "Pipeline".into(),
             SemanticType::TransferObligation => "TransferObligation".into(),
             SemanticType::Func { params, ret } => {
@@ -2461,6 +2614,21 @@ not know its length",
                 for f in &s.fields {
                     self.check_function_type(&f.ty, &format!("field `{}` of struct `{}`", f.name, s.name), false);
                     let t = self.resolve_type(&f.ty);
+                    // A field's memory starts as zeros, which is no vector
+                    // or map: `h.v.push(3)` ran off a null header.
+                    if matches!(t, SemanticType::Vector(..) | SemanticType::Map(..)) {
+                        self.errors.push(format!(
+                            "Line {}: field `{}` of struct `{}` is a `{}`: a struct cannot hold a vector or a \
+                             map (manual 8.3); keep it in a variable and pass it beside the struct.",
+                            match &f.ty {
+                                Type::Generic { span, .. } => span.line,
+                                _ => s.span.line,
+                            },
+                            f.name,
+                            s.name,
+                            if matches!(t, SemanticType::Map(..)) { "HashMap" } else { "Vec" }
+                        ));
+                    }
                     self.refuse_interval_slot(&t, &format!("field `{}` of struct `{}`", f.name, s.name), s.span.line);
                     fields.insert(f.name.clone(), t);
                 }
@@ -4275,6 +4443,18 @@ so the stored value is tested and a value outside the range stops the program"
             other => other,
         };
         let Type::Generic { base, args, span } = vec else { return };
+        if base == "HashMap" {
+            let resolved = self.resolve_type(vec);
+            if matches!(resolved, SemanticType::Map(..)) && Self::map_types(&resolved).is_none() {
+                let why = self.map_refusal(&resolved);
+                self.errors.push(format!(
+                    "Line {}: {place} has type `{}`, which is not a map Y has.{why}",
+                    span.line,
+                    crate::generics::type_text(t)
+                ));
+            }
+            return;
+        }
         if base != "Vec" {
             return;
         }
@@ -4611,6 +4791,10 @@ so the stored value is tested and a value outside the range stops the program"
                 if let Expr::MemberAccess { base, member, .. } = &**func {
                     if let Expr::Ident(name, _) = &**base {
                         if let Some(ty) = self.lookup_var(name).cloned() {
+                            if let Some((k, v)) = Self::map_types(&ty) {
+                                let shared = matches!(ty, SemanticType::Reference { mutable: false, .. });
+                                return self.check_map_method(name, &k, &v, shared, member, args, &span);
+                            }
                             if let Some(elem) = Self::typed_vec_elem(&ty) {
                                 let shared = matches!(ty, SemanticType::Reference { mutable: false, .. });
                                 self.vf_method(name, member, &span);
@@ -4691,6 +4875,26 @@ so the stored value is tested and a value outside the range stops the program"
                             span.line,
                             TYPED_VEC_ELEMENTS.join(", "),
                             self.vec_struct_refusal(expected_type)
+                        ));
+                        return SemanticType::Unknown;
+                    }
+                    if namespace == "HashMap" {
+                        if member == "new" && args.is_empty() {
+                            if let Some(t) = expected_type {
+                                if Self::map_types(t).is_some() && !matches!(t, SemanticType::Reference { .. }) {
+                                    return t.clone();
+                                }
+                            }
+                        }
+                        for arg in args {
+                            self.check_expr(arg);
+                        }
+                        let why = expected_type.map(|t| self.map_refusal(t)).unwrap_or_default();
+                        self.errors.push(format!(
+                            "Line {}: `HashMap::{}`: a map is made with `HashMap::new()` and takes its types from \
+                             an annotation, `let m: HashMap<K, V> = HashMap::new();`, K an integer type and V a \
+                             number, `bool` or a struct of these.{}",
+                            span.line, member, why
                         ));
                         return SemanticType::Unknown;
                     }
@@ -4911,6 +5115,15 @@ so the stored value is tested and a value outside the range stops the program"
                     SemanticType::Reference { inner, .. } => *inner,
                     other => other,
                 };
+
+                if let SemanticType::Map(..) = base_ty {
+                    self.errors.push(format!(
+                        "Line {}: a `HashMap` is read with `m.get(k)` (or `m.get_or(k, d)`) and written with \
+                         `m.insert(k, v)`, not indexed (manual 8.3).",
+                        span.line
+                    ));
+                    return SemanticType::Unknown;
+                }
 
                 if let Some(elem) = Self::typed_vec_elem(&base_ty) {
                     // Every index of a `Vec<T>` is compared with its length
@@ -5320,6 +5533,23 @@ so the stored value is tested and a value outside the range stops the program"
                     return SemanticType::Fragment { op, role, dtype };
                 }
 
+                if base == "HashMap" {
+                    let mut kv = args.iter().map(|a| match a {
+                        GenericArg::Type(t) => self.resolve_type(t),
+                        _ => SemanticType::Unknown,
+                    });
+                    let k = kv.next().unwrap_or(SemanticType::Unknown);
+                    let v = kv.next().unwrap_or(SemanticType::Unknown);
+                    if args.len() != 2 {
+                        self.errors.push(format!(
+                            "Line {}: `HashMap` takes two types, the key's and the value's: `HashMap<K, V>` \
+                             (manual 8.3).",
+                            span.line
+                        ));
+                        return SemanticType::Unknown;
+                    }
+                    return SemanticType::Map(Box::new(k), Box::new(v));
+                }
                 if base == "Vec" {
                     let mut inner_ty = SemanticType::Unknown;
                     let mut allocator = "Standard".to_string();
@@ -5424,8 +5654,9 @@ so the stored value is tested and a value outside the range stops the program"
                 // is deliberately a whitelist: a new generic type must be
                 // taught to the checker before it can be written, which is the
                 // opposite of the previous arrangement.
-                const KNOWN_GENERIC_BASES: [&str; 9] = [
+                const KNOWN_GENERIC_BASES: [&str; 10] = [
                     "Vec",
+                    "HashMap",
                     "Option",
                     "Box",
                     "GlobalMemory",
@@ -5579,6 +5810,9 @@ so the stored value is tested and a value outside the range stops the program"
                 SmtInt::named("I64").ok_or_else(|| "I64 is not a modelled integer type".to_string())
             }
             Expr::Index { base, .. } if self.is_typed_vec_ident(base) => self.vec_elem_smt_type(base),
+            Expr::Call { .. } if self.map_read_smt_type(expr).is_some() => {
+                self.map_read_smt_type(expr).expect("checked")
+            }
             Expr::MemberAccess { .. } if self.vec_field_smt_type(expr).is_some() => {
                 self.vec_field_smt_type(expr).expect("checked")
             }
@@ -5755,6 +5989,28 @@ so the stored value is tested and a value outside the range stops the program"
                 let mut fresh = self.smt_fresh.borrow_mut();
                 fresh.insert(format!("(declare-const {sym} Int)"));
                 fresh.insert(format!("(assert {})", Self::smt_in_range(&sym, ty)));
+                Ok(sym)
+            }
+            // A map's value (`m.get(k)`, `m.get_or(k, d)`, the default a value
+            // of the same type): any value of that type, each read its own.
+            // Its key, like a vector's index, is evaluated when the program
+            // runs and changes no variable.
+            Expr::Call { span, .. } if self.map_read_smt_type(expr).is_some() => {
+                let ty = self.map_read_smt_type(expr).expect("checked")?;
+                let sym = format!("mapget_{}_{}_{}", span.line, span.col, self.next_fresh());
+                let mut fresh = self.smt_fresh.borrow_mut();
+                fresh.insert(format!("(declare-const {sym} Int)"));
+                fresh.insert(format!("(assert {})", Self::smt_in_range(&sym, ty)));
+                Ok(sym)
+            }
+            // `m.contains(k)` and `m.remove(k)`: either answer, each call
+            // its own; the map's keys are not modelled.
+            Expr::Call { func, span, .. }
+                if matches!(&**func, Expr::MemberAccess { base, member, .. }
+                    if matches!(member.as_str(), "contains" | "remove") && self.is_map_ident(base)) =>
+            {
+                let sym = format!("mapkey_{}_{}_{}", span.line, span.col, self.next_fresh());
+                self.smt_fresh.borrow_mut().insert(format!("(declare-const {sym} Bool)"));
                 Ok(sym)
             }
             // A field of a vector's struct element (`v[i].y`): likewise any
@@ -6500,7 +6756,7 @@ model",
             match ty {
                 SemanticType::Reference { .. } => true,
                 SemanticType::Array { element, .. } | SemanticType::BlockTile { element, .. }
-                | SemanticType::Vector(element, _) => visit(checker, element, seen),
+                | SemanticType::Vector(element, _) | SemanticType::Map(_, element) => visit(checker, element, seen),
                 SemanticType::Primitive(name) if seen.insert(name.clone()) => {
                     checker.structs.get(name).is_some_and(|fields|
                         fields.values().any(|field| visit(checker, field, seen)))
@@ -6525,14 +6781,18 @@ model",
         // expression yields an element's address (`&v[i]` is refused), so the
         // handle, `&v`, its methods and its elements hand out no reference to
         // anything the invariant prover tracks; only their other operands can.
+        // A `HashMap` is the same: a handle to its own memory, whose methods
+        // take and give values.
         match expr {
-            Expr::Ident(..) if self.is_typed_vec_ident(expr) => return false,
-            Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. } if self.is_typed_vec_ident(operand) => {
+            Expr::Ident(..) if self.is_typed_vec_ident(expr) || self.is_map_ident(expr) => return false,
+            Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. }
+                if self.is_typed_vec_ident(operand) || self.is_map_ident(operand) =>
+            {
                 return false
             }
             Expr::Call { func, args, .. } => {
                 if let Expr::MemberAccess { base, .. } = &**func {
-                    if self.is_typed_vec_ident(base) {
+                    if self.is_typed_vec_ident(base) || self.is_map_ident(base) {
                         return args.iter().any(|e| self.takes_reference(e));
                     }
                 }

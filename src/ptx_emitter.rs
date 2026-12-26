@@ -11303,6 +11303,14 @@ declare it as a Q format.\n{}",
                                 );
                                 return "".into();
                             }
+                            if namespace == "HashMap" {
+                                self.unsupported_intrinsic(
+                                    &path,
+                                    "a `HashMap` is a host map on the heap (manual 8.3), and a kernel has no \
+                                     heap - use a `GlobalMemory` buffer",
+                                );
+                                return "".into();
+                            }
                             self.unsupported_intrinsic(
                                 &path,
                                 "no PTX lowering exists for this path; the matrix \

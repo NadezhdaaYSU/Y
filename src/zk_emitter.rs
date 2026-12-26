@@ -2394,6 +2394,12 @@ impl ZkEmitter {
                             span.line
                         ));
                     }
+                    if base == "HashMap" {
+                        return Err(format!(
+                            "Line {}: `let {name}` is a `HashMap`: a circuit has no heap maps (manual 8.3).",
+                            span.line
+                        ));
+                    }
                 }
                 let lc = if let Some(expr) = init {
                     let mut lc = self.emit_expr(expr, items)?;
@@ -3370,6 +3376,12 @@ impl ZkEmitter {
                         return Err(format!(
                             "Line {}: `Vec::{member}`: a circuit has no heap vectors, of numbers or of \
                              structs (manual 8.3).",
+                            span.line
+                        ))
+                    }
+                    Expr::Path { namespace, member, .. } if namespace == "HashMap" => {
+                        return Err(format!(
+                            "Line {}: `HashMap::{member}`: a circuit has no heap maps (manual 8.3).",
                             span.line
                         ))
                     }

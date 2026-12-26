@@ -967,7 +967,8 @@ fn main() -> I32 {
   when it fits: always for a wider type; for a narrower one the fit is an
   obligation, so a cast that can wrap is refused, not assumed.
 * A `&mut Vec<T>` (or any `&mut T`) may be passed where a `&T` is expected.
-* Not yet: vectors of vectors (refused by name) and vectors as struct fields.
+* Not yet: vectors of vectors and vectors as struct fields (both refused by
+  name).
 * Speed (Zen 5, one core, `docs/benchmarks/y_vec_vs_c_2026-12-02`): a
   sequential sum, a random gather and 10 million pushes take the same time
   as C at `-O2 -march=native` with no checks; a DPLL SAT solver 1.19x C's,
@@ -1027,6 +1028,78 @@ fn main() -> I32 {
 * Tested in `tests/vec_structs.rs`: a 40-byte struct pushed 1,000 times,
   changed, summed, popped and copied prints the same text natively, in the
   JIT and in Rust doing the same steps.
+
+**Hash maps, `HashMap<K, V>`** (LLVM host backend, since 2026-12-26): K an
+integer type (`I8` to `I64`, `U8` to `U64`), V a type a `Vec` holds (a
+number, `bool` or a struct of these). Like a vector, a map is a handle on the
+heap, its operations emitted inline, allowed in `@safe`.
+
+```ysu
+struct Point { x: I32, y: I32 }
+
+fn count(words: &Vec<I64>, counts: &mut HashMap<I64, I32>) {
+    let mut i: I64 = 0;
+    @invariant(i >= 0)
+    while i < words.len() {
+        let w: I64 = words[i];
+        counts.insert(w, counts.get_or(w, 0) + 1);
+        i = i + 1;
+    }
+}
+
+fn main() -> I32 {
+    let mut words: Vec<I64> = Vec::new();
+    words.push(7);
+    words.push(-2);
+    words.push(7);
+    let mut counts: HashMap<I64, I32> = HashMap::new();
+    count(&words, &mut counts);
+    print_int(counts.get(7));                // 2
+    print_int(counts.get_or(5, 0));          // 0: not there
+    print_int(counts.len());                 // 2
+    if counts.remove(-2) && !counts.contains(-2) {
+        println(" removed");
+    }
+    let mut at: HashMap<U32, Point> = HashMap::new();
+    at.insert(10, Point { x: 1, y: 2 });
+    let p: Point = at.get(10);               // a copy
+    let keys: Vec<I64> = counts.keys();      // [7]
+    print_int(p.y + keys.len() as I32);      // 3
+    counts.free();
+    at.free();
+    return 0;
+}
+```
+
+* `HashMap::new()` (the types come from the annotation), `m.insert(k, v)`
+  (adds the key, or replaces its value), `m.get(k)`, `m.get_or(k, d)` (`d`
+  when `k` is not there), `m.contains(k)`, `m.remove(k)` (whether it was
+  there), `m.len()` (an `I64`), `m.keys()` (a `Vec<K>`), `m.clear()` and
+  `m.free()`. A key or value is converted to K or V as a typed `let`
+  converts it.
+* `m.get(k)` of a key that is not there stops the program: `Y: line N: key
+  k is not in the HashMap`.
+* `keys()` lists the keys in the table's order, not sorted. The order
+  depends only on the keys and on the order of the inserts and removes, so
+  it is the same on every run, natively and in the JIT.
+* `&m` and `&mut m` pass the map; a function that takes `&mut HashMap<K,
+  V>` changes the caller's map, and changing one through `&HashMap<K, V>`
+  is refused. A generic function may take one (`fn take<K, T>(m:
+  &HashMap<K, T>, k: K) -> T`, §4.4).
+* The invariant prover reads `m.get(k)` and `m.get_or(k, d)` as any value of
+  V, `m.contains(k)` and `m.remove(k)` as either answer and `m.len()` as any
+  length, each read its own; and a map's methods, or passing it to a
+  function, change no variable it tracks.
+* How: open addressing with linear probing, at most half the slots used;
+  the hash is SplitMix64's finaliser, with no seed.
+* **Refused**, by name: another key or value type, `HashMap<K>`, an index
+  (`m[k]`), a map as a struct field (a vector too: until 2026-12-26 `struct
+  H { v: Vec<I32> }` compiled, and `h.v.push(3)` crashed on a null vector),
+  and a map anywhere in kernel code, `--emit-cpu`, `--emit-native` and
+  `--target=r1cs`.
+* Tested in `tests/hash_map.rs`: four random programs, up to 200,000 steps
+  of inserts, removes and reads, print what Rust's `HashMap` gives for the
+  same steps, natively and in the JIT.
 
 **Range facts** (since 2026-12-09): a vector's `let` or parameter may state
 what is true of it, and an index the type checker proves from them gets no

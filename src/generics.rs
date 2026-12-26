@@ -939,6 +939,11 @@ pub fn ast_type_of(t: &SemanticType, span: &Span) -> Option<Type> {
             args: vec![GenericArg::Type(ast_type_of(inner, span)?)],
             span: span.clone(),
         },
+        SemanticType::Map(k, v) => Type::Generic {
+            base: "HashMap".into(),
+            args: vec![GenericArg::Type(ast_type_of(k, span)?), GenericArg::Type(ast_type_of(v, span)?)],
+            span: span.clone(),
+        },
         SemanticType::Array { element, size } => Type::Array {
             element: Box::new(ast_type_of(element, span)?),
             size: Box::new(Expr::IntLit(*size as i64, span.clone())),
@@ -1038,13 +1043,22 @@ pub fn unify(pat: &Type, arg: &SemanticType, names: &[String], bound: &mut [Opti
             _ if mentions(pat) => Err(format!("a vector is expected for `{}`", type_text(pat))),
             _ => Ok(()),
         },
+        Type::Generic { base, args, .. } if base == "HashMap" && args.len() == 2 => match (arg, &args[0], &args[1]) {
+            (SemanticType::Map(ak, av), GenericArg::Type(pk), GenericArg::Type(pv)) => {
+                unify(pk, ak, names, bound)?;
+                unify(pv, av, names, bound)
+            }
+            _ if mentions(pat) => Err(format!("a map is expected for `{}`", type_text(pat))),
+            _ => Ok(()),
+        },
         Type::Array { element, .. } => match arg {
             SemanticType::Array { element: a, .. } => unify(element, a, names, bound),
             _ if mentions(pat) => Err(format!("an array is expected for `{}`", type_text(pat))),
             _ => Ok(()),
         },
         _ if mentions(pat) => Err(format!(
-            "a type parameter inside `{}` is not supported (only in `&T`, `&mut T`, `Vec<T>` and `[T; N]`)",
+            "a type parameter inside `{}` is not supported (only in `&T`, `&mut T`, `Vec<T>`, `HashMap<K, V>` and \
+             `[T; N]`)",
             type_text(pat)
         )),
         _ => Ok(()),
