@@ -121,25 +121,30 @@ static inline YStr* resolve_ystr(int32_t s) {
 // An index or a value the backend passes as `i64` is taken as `int64_t`, not
 // truncated: `print_int(5000000000)` printed 705032704. Handle arguments stay
 // `int32_t`: the pool is mapped MAP_32BIT, so a handle fits and loses nothing.
-int64_t ystr_new(const char* s) {
+static int64_t ystr_of_bytes(const char* s, size_t n) {
+    if (n >= INT32_MAX) {
+        printf("Y: a string of %zu bytes is longer than the runtime holds\n", n);
+        exit(1);
+    }
     YStr* str = ymalloc(sizeof(YStr));
-    str->len = s ? strlen(s) : 0;
+    str->len = (int32_t)n;
     str->cap = str->len + 1;
     str->data = ymalloc(str->cap);
-    if (s) {
-        strcpy(str->data, s);
-    } else {
-        str->data[0] = '\0';
-    }
+    if (n) memcpy(str->data, s, n);
+    str->data[n] = '\0';
     register_ystr(str);
     // printf("[runtime] ystr_new: registered=%p, len=%d, data='%s'\n", (void*)str, str->len, str->len < 100 ? str->data : "...long...");
     return (int64_t)(uintptr_t)str;
 }
 
+int64_t ystr_new(const char* s) {
+    return ystr_of_bytes(s, s ? strlen(s) : 0);
+}
+
 int64_t ystr_clone(int32_t s) {
     YStr* src = resolve_ystr(s);
     if (!src) return ystr_new("");
-    return ystr_new(src->data);
+    return ystr_of_bytes(src->data, src->len);
 }
 
 int32_t ystr_push(int32_t s, int32_t c) {
@@ -179,7 +184,11 @@ int32_t ystr_eq(int32_t a, int32_t b) {
     return memcmp(strA->data, strB->data, strA->len) == 0;
 }
 
+// `b` is a C text or, as every string literal of a Y program is, a `YStr`
+// (the JIT's runtime has the same rule). Read as a C text, a `YStr` never
+// equalled anything: `ystr_eq_cstr(s, "ab")` was false for every `s`.
 int32_t ystr_eq_cstr(int32_t a, int32_t b) {
+    if (is_valid_ystr((void*)(uintptr_t)b)) return ystr_eq(a, b);
     YStr* strA = resolve_ystr(a);
     const char* cstr = (const char*)(uintptr_t)b;
     if (!strA || !cstr) return 0;
@@ -282,15 +291,25 @@ int64_t yfile_read_to_string(int32_t path) {
         // printf("[runtime] yfile_read_to_string: failed to open '%s'\n", p->data);
         return ystr_new("");
     }
-    fseek(f, 0, SEEK_END);
-    long len = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    char* buf = malloc(len + 1);
-    size_t read_bytes = fread(buf, 1, len, f);
-    buf[read_bytes] = '\0';
+    // Read to the end, not to a length asked for first: a directory's is
+    // LONG_MAX and a pipe's -1 (both crashed here), a /proc file's is 0. The
+    // string is every byte read, a 0 byte too.
+    size_t cap = 1 << 16, n = 0, got;
+    char* buf = malloc(cap);
+    while (buf && (got = fread(buf + n, 1, cap - n, f)) > 0) {
+        n += got;
+        if (n == cap) {
+            char* wider = cap < INT32_MAX ? realloc(buf, cap *= 2) : NULL;
+            if (!wider) free(buf);
+            buf = wider;
+        }
+    }
     fclose(f);
-    // printf("[runtime] yfile_read_to_string: read %ld bytes\n", (long)read_bytes);
-    int64_t res = ystr_new(buf);
+    if (!buf) {
+        printf("Y: out of memory reading '%s'\n", p->data);
+        exit(1);
+    }
+    int64_t res = ystr_of_bytes(buf, n);
     free(buf);
     return res;
 }
@@ -318,7 +337,7 @@ int32_t print_int(int64_t val) {
 int32_t print(int32_t s) {
     YStr* str = resolve_ystr(s);
     if (str && str->data) {
-        printf("%s", str->data);
+        fwrite(str->data, 1, str->len, stdout);
     }
     fflush(stdout);
     return 0;
@@ -327,10 +346,9 @@ int32_t print(int32_t s) {
 int32_t println(int32_t s) {
     YStr* str = resolve_ystr(s);
     if (str && str->data) {
-        printf("%s\n", str->data);
-    } else {
-        printf("\n");
+        fwrite(str->data, 1, str->len, stdout);
     }
+    putchar('\n');
     fflush(stdout);
     return 0;
 }

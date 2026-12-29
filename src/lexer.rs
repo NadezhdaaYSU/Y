@@ -239,6 +239,13 @@ pub struct Token {
 /// and the check was left out.
 pub const FILE_COL_BIT: u32 = 24;
 
+/// The bit of a span's column above which the number of a generic function's
+/// copy is kept (`generics::instantiate`): the copies of one function share
+/// the text, so `a[i]` of one copy, over 4 elements, and of another, over 8,
+/// would be one entry too, and both were checked against the size of the
+/// copy checked last.
+pub const COPY_COL_BIT: u32 = 44;
+
 /// A token's or a span's column as the file has it, for people to read.
 pub fn shown_col(col: usize) -> usize {
     col & ((1 << FILE_COL_BIT) - 1)

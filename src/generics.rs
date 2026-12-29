@@ -108,7 +108,11 @@ fn reserved_type_name(n: &str) -> bool {
 /// Replaces every generic function of `prog` by its copies (see the module
 /// comment). A program without one is left as it is. On an error nothing is
 /// guaranteed about `prog`, which is not compiled.
+///
+/// First each body gets the constants it names (`crate::constants`): the
+/// backends expect both, and every caller comes through here.
 pub fn monomorphize(prog: &mut Program) -> Result<(), Vec<String>> {
+    crate::constants::expand(prog)?;
     if !has_generics(prog) {
         return Ok(());
     }
@@ -228,7 +232,7 @@ pub fn monomorphize(prog: &mut Program) -> Result<(), Vec<String>> {
                         name.clone(),
                         format!("{}<{}>", site.func, site.types.iter().map(type_text).collect::<Vec<_>>().join(", ")),
                     );
-                    let mut copy = instantiate(decl, &site.types, &name);
+                    let mut copy = instantiate(decl, &site.types, &name, copies.len());
                     copy.copy_of = Some(shown[&name].clone());
                     new_items.push((site.func.clone(), copy));
                     name
@@ -444,8 +448,9 @@ pub fn mangle(t: &Type) -> String {
     }
 }
 
-/// The copy of `decl` for `types`, named `name`.
-fn instantiate(decl: &FuncDecl, types: &[Type], name: &str) -> FuncDecl {
+/// The copy of `decl` for `types`, named `name`, the program's `number`th
+/// (from 1), which its index expressions carry (`lexer::COPY_COL_BIT`).
+fn instantiate(decl: &FuncDecl, types: &[Type], name: &str, number: usize) -> FuncDecl {
     let map: HashMap<String, Type> =
         decl.generic_params.iter().map(|p| p.name.clone()).zip(types.iter().cloned()).collect();
     let mut f = decl.clone();
@@ -456,6 +461,11 @@ fn instantiate(decl: &FuncDecl, types: &[Type], name: &str) -> FuncDecl {
     }
     f.ret_ty = f.ret_ty.as_ref().map(|t| subst_type(t, &map));
     subst_block(&mut f.body, &map);
+    visit_block_exprs(&mut f.body, &mut |e| {
+        if let Expr::Index { span, .. } = e {
+            span.col |= number << crate::lexer::COPY_COL_BIT;
+        }
+    });
     f
 }
 
@@ -811,7 +821,7 @@ fn bound_names(b: &Block, out: &mut HashSet<String>) {
 
 /// Calls `f` on every expression of `b`, outermost first; an expression `f`
 /// replaces is then walked in its new form.
-fn visit_block_exprs(b: &mut Block, f: &mut dyn FnMut(&mut Expr)) {
+pub(crate) fn visit_block_exprs(b: &mut Block, f: &mut dyn FnMut(&mut Expr)) {
     for s in &mut b.stmts {
         visit_stmt_exprs(s, f);
     }
@@ -880,7 +890,7 @@ fn visit_stmt_exprs(s: &mut Stmt, f: &mut dyn FnMut(&mut Expr)) {
     }
 }
 
-fn visit_expr(e: &mut Expr, f: &mut dyn FnMut(&mut Expr)) {
+pub(crate) fn visit_expr(e: &mut Expr, f: &mut dyn FnMut(&mut Expr)) {
     f(e);
     match e {
         Expr::Ident(..)

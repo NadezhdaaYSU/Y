@@ -114,6 +114,30 @@ before and after optimization pipelines. Deterministic full-result differential
 tests cover sixteen IR O0/O3, custom-transform, verification and inherited/O2
 machine-code configurations against independent bounded oracles.
 
+## Bugs found by random programs (2026-12-29)
+
+Random host programs run against a model of manual 20.1, random circuits run
+against the same arithmetic in Python, and reading the code found 22 bugs on
+`ba64c0c5`. All are fixed; `docs/known_issues.md` (Fixed) says what each was,
+and `tests/bugs_2026_12_29.rs` fails without each fix.
+
+- **Two let a circuit prove something false.** A variable whose value was a
+  constant was looked up by name alone, in one table for the whole program, so
+  a function's parameter could read a constant of its caller. And a comparison
+  `c == a` counted as checking the `@hint` value `c`, so `@zk_safe` accepted a
+  circuit whose output the prover chooses; the 0 leaks of manual 12.11 had no
+  such case among their mutations. `src/zk_fuzz.rs` builds circuits of one
+  function, so it could not meet the first.
+- **Seven gave a wrong number or a crash without a message**, most in strict
+  code: a generic call beside a method call, a store to a field of a vector's
+  element, `{}` as a vector, a reference to a dead local, text comparison in a
+  native program, `==` of enum values that hold something, and `match` on a
+  number outside the value's type.
+- All 614 `.ysu` files of this repository compile to the same PTX, LLVM IR or
+  `.r1cs` before and after, so no record made from one changes.
+
+Nothing was run on a GPU for this.
+
 ## Hash maps (2026-12-26)
 
 The second gap on the list, last part: the standard library had no map.

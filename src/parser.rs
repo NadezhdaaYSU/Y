@@ -256,6 +256,18 @@ impl Parser {
         }
     }
 
+    /// A name was due and `found` is none. `A`, `C`, `I32` and the like are
+    /// words of the language and cannot be names.
+    fn expected_name(what: &str, found: &Token) -> String {
+        let word = found.lexeme.starts_with(|c: char| c.is_alphabetic() || c == '_' || c == '@');
+        format!(
+            "Line {}: Expected {what}, found `{}`{}",
+            found.line,
+            found.lexeme,
+            if word { ", which is a word of the language" } else { "" }
+        )
+    }
+
     // ── Entry Point ─────────────────────────────────────────
 
     pub fn parse_program(&mut self) -> Result<Program, String> {
@@ -611,7 +623,9 @@ impl Parser {
                 self.advance();
                 s.clone()
             }
-            _ => return Err("Expected struct name".into()),
+            _ => {
+                return Err(Self::expected_name("struct name", &name_tok))
+            }
         };
         let span = Span {
             line: name_tok.line,
@@ -743,7 +757,7 @@ impl Parser {
                 self.advance();
                 s.clone()
             }
-            _ => return Err("Expected enum name".into()),
+            _ => return Err(Self::expected_name("enum name", &name_tok)),
         };
         let span = Span {
             line: name_tok.line,
@@ -991,7 +1005,7 @@ impl Parser {
                 self.advance();
                 s.clone()
             }
-            _ => return Err(format!("Expected fn name, found {:?}", name_tok.kind)),
+            _ => return Err(Self::expected_name("fn name", &name_tok)),
         };
         let span = Span {
             line: name_tok.line,
@@ -1067,7 +1081,7 @@ impl Parser {
                     self.advance();
                     s.clone()
                 }
-                _ => return Err("Expected param name".into()),
+                _ => return Err(Self::expected_name("param name", &p_name_tok)),
             };
             self.expect(TokenKind::Colon, "':'")?;
             let ty = self.parse_type()?;
@@ -1158,7 +1172,7 @@ impl Parser {
                 self.advance();
                 s.clone()
             }
-            _ => return Err(format!("Expected kernel name, found {:?}", name_tok.kind)),
+            _ => return Err(Self::expected_name("kernel name", &name_tok)),
         };
 
         let span = Span {
@@ -1383,7 +1397,7 @@ impl Parser {
                         self.advance();
                         "L2_STREAM".to_string()
                     }
-                    _ => return Err("Expected a valid Cache Policy identifier".into()),
+                    _ => return Err(Self::expected_name("a cache policy", self.peek())),
                 };
 
                 let mut reuse = None;
@@ -1592,7 +1606,7 @@ impl Parser {
                     self.advance();
                     s.clone()
                 }
-                _ => return Err("Expected type alias name".into()),
+                _ => return Err(Self::expected_name("type alias name", &ident_tok)),
             };
             self.expect(TokenKind::Assign, "'=' in type alias")?;
             let ty = self.parse_type()?;
@@ -1615,7 +1629,7 @@ impl Parser {
                     self.advance();
                     s.clone()
                 }
-                _ => return Err("Expected loop variable".into()),
+                _ => return Err(Self::expected_name("loop variable", &id)),
             };
             self.expect(TokenKind::In, "'in'")?;
 
@@ -1840,10 +1854,22 @@ impl Parser {
             col: tok.col,
         };
         match &tok.kind {
-            TokenKind::IntLit(_) | TokenKind::FloatLit(_) | TokenKind::StringLit(_) => {
+            TokenKind::IntLit(_) | TokenKind::FloatLit(_) | TokenKind::StringLit(_) | TokenKind::CharLit(_) => {
                 let lit = self.parse_primary_expr()?;
                 Ok(MatchPattern::Literal(lit))
             }
+            // `-4 =>`: one negative literal, not a negation the backend runs.
+            TokenKind::Minus => match self.parse_unary_or_primary()? {
+                lit @ Expr::IntLit(..) => Ok(MatchPattern::Literal(lit)),
+                Expr::UnaryOp { op: UnaryOp::Neg, operand, .. } => match *operand {
+                    Expr::IntLit(v, _) => Ok(MatchPattern::Literal(Expr::IntLit(-v, span))),
+                    Expr::FloatLit(v, _, side) => {
+                        Ok(MatchPattern::Literal(Expr::FloatLit(-v, span, side.map(std::cmp::Ordering::reverse))))
+                    }
+                    _ => Err(format!("Line {}: a `match` pattern is a literal, a name, an enum variant or `_`.", span.line)),
+                },
+                _ => Err(format!("Line {}: a `match` pattern is a literal, a name, an enum variant or `_`.", span.line)),
+            },
             TokenKind::True => {
                 self.advance();
                 Ok(MatchPattern::Literal(Expr::BoolLit(true, span)))
@@ -2648,8 +2674,8 @@ impl Parser {
             }
         }
 
-        // Subsequent segments separated by '.'
-        while self.match_token(TokenKind::Dot) {
+        // Subsequent segments separated by `::` (manual 2.1, 19.4) or `.`
+        while self.match_token(TokenKind::Dot) || self.match_token(TokenKind::ColonColon) {
             let seg_tok = self.peek().clone();
             match &seg_tok.kind {
                 TokenKind::Ident(s) => {

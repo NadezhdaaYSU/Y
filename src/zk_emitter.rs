@@ -1271,10 +1271,15 @@ pub struct ZkEmitter {
     pub constraints: Vec<Constraint>,
     pub next_var_id: usize,
 
-    // Scope management: Maps variables to their bound representation
+    // Scope management: Maps variables to their bound representation.
+    //
+    // The only table of names. A second one held every variable whose value was
+    // a constant, by name alone and with no scopes, and was read first. A
+    // parameter `x` then read as the constant `x` of another function, and a
+    // `let v = 9` in a called function changed the caller's `v`: the circuit
+    // proved a wrong answer. A constant is a `Linear` binding like any other;
+    // `LinearCombination::is_constant` finds it again.
     scopes: Vec<HashMap<String, WireBinding>>,
-    // Constant bindings for static loop evaluation
-    const_bindings: HashMap<String, Fr>,
     // Tracker for active calls to reject recursive loops
     active_calls: Vec<String>,
     pub active_field: ScalarField,
@@ -1352,7 +1357,6 @@ impl ZkEmitter {
             constraints: Vec::new(),
             next_var_id: 1,
             scopes: vec![HashMap::new()],
-            const_bindings: HashMap::new(),
             active_calls: Vec::new(),
             active_field: ScalarField::Bn254,
             active_scheme: ProofScheme::R1cs,
@@ -1696,10 +1700,6 @@ impl ZkEmitter {
         None
     }
 
-    fn lookup_const(&self, name: &str) -> Option<Fr> {
-        self.const_bindings.get(name).cloned()
-    }
-
     pub fn build_witness_ir(&self) -> WitnessIRGraph {
         let num_signals = self.variables.len();
         let mut nodes = Vec::with_capacity(num_signals);
@@ -1736,6 +1736,11 @@ impl ZkEmitter {
                 && c.a.terms[0].1 == one
                 && c.b.terms[0].1 == one
                 && c.c.terms[0].1 == one
+                // `w * w = w` says that `w` is a bit, not what it is: taken as
+                // `w`'s recipe it hid the constraint that defines `w`, read a
+                // zero, and every bit taken from `w` was wrong.
+                && c.a.terms[0].0 != c.c.terms[0].0
+                && c.b.terms[0].0 != c.c.terms[0].0
             {
                 mul_by_output
                     .entry(c.c.terms[0].0)
@@ -2374,6 +2379,10 @@ impl ZkEmitter {
         let out = LinearCombination::variable(wire);
         let mut c_term = out.clone();
         c_term.add_linear(b, minus_one);
+        // `C` has two terms, so the scans in `build_witness_ir` find no recipe
+        // for `wire`; without one, a gadget that takes the bits of it reads a
+        // zero, and back-propagation cannot pin bits.
+        self.witness_recipes.insert(wire, WitnessOp::MulAddLc(cond.clone(), diff.clone(), b.clone()));
         self.constraints.push(Constraint {
             a: cond.clone(),
             b: diff,
@@ -2404,9 +2413,6 @@ impl ZkEmitter {
                 let lc = if let Some(expr) = init {
                     let mut lc = self.emit_expr(expr, items)?;
                     lc.simplify();
-                    if let Some(c) = lc.is_constant() {
-                        self.const_bindings.insert(name.clone(), c.clone());
-                    }
                     self.bind(name, WireBinding::Linear(lc.clone()));
                     lc
                 } else {
@@ -2476,11 +2482,6 @@ impl ZkEmitter {
                                     BinaryOp::Add => {
                                         target_lc.add_linear(&right_lc, Fr::one());
                                         target_lc.simplify();
-                                        if let Some(c) = target_lc.is_constant() {
-                                            self.const_bindings.insert(target_name.clone(), c);
-                                        } else {
-                                            self.const_bindings.remove(&target_name);
-                                        }
                                         self.bind_to_scope(scope_idx, &target_name, WireBinding::Linear(target_lc));
                                         optimized = true;
                                     }
@@ -2488,11 +2489,6 @@ impl ZkEmitter {
                                         let neg_one = Fr::from_u64(0).sub(&Fr::one());
                                         target_lc.add_linear(&right_lc, neg_one);
                                         target_lc.simplify();
-                                        if let Some(c) = target_lc.is_constant() {
-                                            self.const_bindings.insert(target_name.clone(), c);
-                                        } else {
-                                            self.const_bindings.remove(&target_name);
-                                        }
                                         self.bind_to_scope(scope_idx, &target_name, WireBinding::Linear(target_lc));
                                         optimized = true;
                                     }
@@ -2519,11 +2515,6 @@ impl ZkEmitter {
                                         BinaryOp::Add => {
                                             target_lc.add_linear(&left_lc, Fr::one());
                                             target_lc.simplify();
-                                            if let Some(c) = target_lc.is_constant() {
-                                                self.const_bindings.insert(target_name.clone(), c);
-                                            } else {
-                                                self.const_bindings.remove(&target_name);
-                                            }
                                             self.bind_to_scope(scope_idx, &target_name, WireBinding::Linear(target_lc));
                                             optimized = true;
                                         }
@@ -2531,11 +2522,6 @@ impl ZkEmitter {
                                             target_lc = target_lc.scale(Fr::from_u64(0).sub(&Fr::one()));
                                             target_lc.add_linear(&left_lc, Fr::one());
                                             target_lc.simplify();
-                                            if let Some(c) = target_lc.is_constant() {
-                                                self.const_bindings.insert(target_name.clone(), c);
-                                            } else {
-                                                self.const_bindings.remove(&target_name);
-                                            }
                                             self.bind_to_scope(scope_idx, &target_name, WireBinding::Linear(target_lc));
                                             optimized = true;
                                         }
@@ -2554,13 +2540,6 @@ impl ZkEmitter {
                     let mut lc_val = self.emit_expr(value, items)?;
                     lc_val.simplify();
                     
-                    // Track constant bindings
-                    if let Some(c) = lc_val.is_constant() {
-                        self.const_bindings.insert(target_name.clone(), c);
-                    } else {
-                        self.const_bindings.remove(&target_name);
-                    }
-
                     // In ZK, re-assigning is done by binding the target to the new linear combination (SSA-style name rebinding)
                     if !self.bind_update(&target_name, WireBinding::Linear(lc_val.clone())) {
                         self.bind(&target_name, WireBinding::Linear(lc_val));
@@ -2626,7 +2605,6 @@ impl ZkEmitter {
                     }
 
                     self.enter_scope();
-                    self.const_bindings.insert(loop_var.clone(), current.clone());
                     self.bind(loop_var, WireBinding::Linear(LinearCombination::constant(current.clone())));
 
                     // Inline loop body
@@ -2689,39 +2667,22 @@ impl ZkEmitter {
                         span: Some(span.clone()),
                     });
                     
-                    // 1. Clone the current scopes and const_bindings for branch isolation
+                    // 1. Clone the current scopes for branch isolation
                     let mut then_scopes = self.scopes.clone();
                     let mut else_scopes = self.scopes.clone();
-                    let pre_const = self.const_bindings.clone();
 
                     // Evaluate then branch
                     let original_scopes = std::mem::replace(&mut self.scopes, then_scopes);
-                    self.const_bindings = pre_const.clone();
                     let then_ret = self.emit_block(then_block, items)?;
                     then_scopes = std::mem::replace(&mut self.scopes, original_scopes);
-                    let then_const = self.const_bindings.clone();
 
                     // Evaluate else branch
                     let mut else_ret = None;
-                    let mut else_const = pre_const.clone();
                     if let Some(eb) = else_block {
                         let original_scopes = std::mem::replace(&mut self.scopes, else_scopes);
-                        self.const_bindings = pre_const.clone();
                         else_ret = self.emit_block(eb, items)?;
                         else_scopes = std::mem::replace(&mut self.scopes, original_scopes);
-                        else_const = self.const_bindings.clone();
                     }
-
-                    // Merge const bindings: only keep those that are identical in both branches
-                    let mut merged_const = HashMap::new();
-                    for (k, v1) in then_const {
-                        if let Some(v2) = else_const.get(&k) {
-                            if v1 == *v2 {
-                                merged_const.insert(k, v1);
-                            }
-                        }
-                    }
-                    self.const_bindings = merged_const;
 
                     // Compare and merge the mutated scopes
                     for i in 0..self.scopes.len() {
@@ -2729,7 +2690,11 @@ impl ZkEmitter {
                         let else_map = &else_scopes[i];
 
                         // Collect all keys in either map at this scope level
-                        let mut all_keys = HashSet::new();
+                        // In name order: a `HashSet`'s order changes from run to
+                        // run, and with it the wire numbers, so one program
+                        // gave a different circuit each time it was compiled
+                        // (a Groth16 key fits one circuit).
+                        let mut all_keys = std::collections::BTreeSet::new();
                         for k in then_map.keys() {
                             all_keys.insert(k.clone());
                         }
@@ -2767,6 +2732,12 @@ impl ZkEmitter {
                                 let mut c_term = merged_lc.clone();
                                 c_term.add_linear(&else_lc, Fr::from_u64(0).sub(&Fr::one()));
 
+                                // As in `emit_mux`.
+                                self.witness_recipes.insert(
+                                    merged_wire,
+                                    WitnessOp::MulAddLc(cond_lc.clone(), b_term.clone(), else_lc.clone()),
+                                );
+
                                 self.constraints.push(Constraint {
                                     a: cond_lc.clone(),
                                     b: b_term,
@@ -2791,12 +2762,6 @@ impl ZkEmitter {
                                 // the condition - a circuit computing a
                                 // different function than its source, which
                                 // Groth16 proves as readily as the right one.
-                                //
-                                // Constants hid it: `const_bindings` is merged
-                                // separately just above and DOES keep a value
-                                // both branches agree on, so `v = 11` in both
-                                // branches was answered correctly by that path
-                                // while `v = p0` fell through to this one.
                                 self.scopes[i].insert(var.clone(), agreed);
                             }
                         }
@@ -3081,9 +3046,6 @@ impl ZkEmitter {
                 Ok(LinearCombination::constant(v))
             }
             Expr::Ident(name, span) => {
-                if let Some(c) = self.lookup_const(name) {
-                    return Ok(LinearCombination::constant(c));
-                }
                 match self.lookup(name) {
                     Some(WireBinding::Wire(id)) => Ok(LinearCombination::variable(id)),
                     Some(WireBinding::Linear(lc)) => Ok(lc),
@@ -3464,16 +3426,17 @@ impl ZkEmitter {
                 let index_val = index_const.to_decimal_string();
                 let indexed_name = format!("{}_{}", base_name, index_val);
                 
-                if let Some(c) = self.lookup_const(&indexed_name) {
-                    return Ok(LinearCombination::constant(c));
-                }
                 match self.lookup(&indexed_name) {
                     Some(WireBinding::Wire(id)) => Ok(LinearCombination::variable(id)),
                     Some(WireBinding::Linear(lc)) => Ok(lc),
                     None => Err(format!("Undefined array element {}[{}] in circuit. Line {}", base_name, index_val, span.line)),
                 }
             }
-            _ => Err(format!("Circuit target error: Expression {:?} is unsupported in ZK backends. Line {}", expr, expr.span().line)),
+            _ => Err(format!(
+                "Circuit target error: `{}` is unsupported in ZK backends. Line {}",
+                crate::guarantees::render(expr),
+                expr.span().line
+            )),
         }
     }
 

@@ -276,37 +276,32 @@ fn find_runtime_c() -> Option<PathBuf> {
     None
 }
 
-fn cmd_build() -> PathBuf {
+fn read_manifest() -> Manifest {
     if !Path::new("Ysu.toml").exists() {
         log_error!("Ysu.toml not found in the current directory.");
         exit(1);
     }
 
     let toml_content = fs::read_to_string("Ysu.toml").unwrap();
-    let manifest = match Manifest::parse(&toml_content) {
+    match Manifest::parse(&toml_content) {
         Ok(m) => m,
         Err(e) => {
             log_error!("Error parsing Ysu.toml: {}", e);
             exit(1);
         }
-    };
-
-    log_info!("Building package '{}' v{}...", manifest.name, manifest.version);
-
-    fs::create_dir_all("target").unwrap();
-
-    let mut compiler_bin = PathBuf::new();
-    if let Ok(exe) = env::current_exe() {
-        let parent = exe.parent().unwrap();
-        let candidate = parent.join("Y");
-        if candidate.exists() {
-            compiler_bin = candidate;
-        }
     }
-    if compiler_bin.as_os_str().is_empty() {
-        compiler_bin = PathBuf::from("Y");
-    }
+}
 
+/// The `Y` beside this program, else the one on the PATH.
+fn find_compiler() -> PathBuf {
+    env::current_exe()
+        .ok()
+        .and_then(|exe| Some(exe.parent()?.join("Y")))
+        .filter(|y| y.exists())
+        .unwrap_or_else(|| PathBuf::from("Y"))
+}
+
+fn dependency_args(manifest: &Manifest) -> Vec<String> {
     let mut include_args = Vec::new();
     for (_dep_name, dep_path) in &manifest.dependencies {
         let dep_dir = Path::new(dep_path);
@@ -320,6 +315,19 @@ fn cmd_build() -> PathBuf {
         include_args.push(include_path.to_string_lossy().to_string());
         log_info!("Registered dependency include path: {}", include_path.display());
     }
+    include_args
+}
+
+fn cmd_build() -> PathBuf {
+    let manifest = read_manifest();
+
+    log_info!("Building package '{}' v{}...", manifest.name, manifest.version);
+
+    fs::create_dir_all("target").unwrap();
+
+    let compiler_bin = find_compiler();
+
+    let include_args = dependency_args(&manifest);
 
     let out_name = &manifest.name;
     let output_bin = Path::new("target").join(out_name);
@@ -447,37 +455,58 @@ fn cmd_test() {
         return;
     }
 
-    let mut compiler_bin = PathBuf::new();
-    if let Ok(exe) = env::current_exe() {
-        let parent = exe.parent().unwrap();
-        let candidate = parent.join("Y");
-        if candidate.exists() {
-            compiler_bin = candidate;
-        }
+    let compiler_bin = find_compiler();
+
+    // The package's own sources and its dependencies, as `ypm build` has them.
+    let mut include_args = vec!["-I".to_string(), "src".to_string()];
+    if Path::new("Ysu.toml").exists() {
+        include_args.extend(dependency_args(&read_manifest()));
     }
-    if compiler_bin.as_os_str().is_empty() {
-        compiler_bin = PathBuf::from("Y");
-    }
+    let out_dir = Path::new("target").join("tests");
+    fs::create_dir_all(&out_dir).unwrap();
+
+    let mut tests: Vec<PathBuf> = fs::read_dir(tests_dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_file() && path.extension().is_some_and(|ext| ext == "ysu"))
+        .collect();
+    tests.sort();
 
     let mut passed = 0;
     let mut failed = 0;
-
-    for entry in fs::read_dir(tests_dir).unwrap() {
-        let entry = entry.unwrap();
-        let path = entry.path();
-        if path.is_file() && path.extension().map_or(false, |ext| ext == "ysu") {
-            log_info!("Running test: {}", path.display());
-            
-            let status = Command::new(&compiler_bin)
-                .arg(&path)
-                .status()
-                .unwrap();
-
-            if status.success() {
-                log_success!("Test {} passed compiler verification.", path.file_name().unwrap().to_string_lossy());
+    for path in tests {
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        log_info!("Running test: {}", path.display());
+        let program = out_dir.join(path.file_stem().unwrap());
+        fs::remove_file(&program).ok();
+        let compiled = Command::new(&compiler_bin)
+            .arg(&path)
+            .arg("-o")
+            .arg(&program)
+            .args(&include_args)
+            .status()
+            .unwrap_or_else(|e| {
+                log_error!("Failed to invoke Y compiler: {}", e);
+                exit(1);
+            });
+        // A test passes when it compiles, runs and exits with 0. Compiling
+        // was all this asked, so a test whose `main` returned 1 passed.
+        let problem = if !compiled.success() || !program.exists() {
+            Some("does not compile to a program".to_string())
+        } else {
+            match Command::new(&program).status() {
+                Ok(status) if status.success() => None,
+                Ok(status) => Some(format!("failed ({status})")),
+                Err(e) => Some(format!("could not run: {e}")),
+            }
+        };
+        match problem {
+            None => {
+                log_success!("Test {} passed.", name);
                 passed += 1;
-            } else {
-                log_error!("Test {} failed compiler verification.", path.file_name().unwrap().to_string_lossy());
+            }
+            Some(why) => {
+                log_error!("Test {} {}.", name, why);
                 failed += 1;
             }
         }
