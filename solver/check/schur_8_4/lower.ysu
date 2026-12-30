@@ -1,0 +1,61 @@
+// The four-colour lower bound. Start with six points in colour 0.
+// At each stage repeat the old block after a longer block of a fresh colour.
+// The successive lengths are 6, 54, 438, 3510.
+fn colour(x: I64) -> I64 {
+    let mut v: I64 = x - 1;
+    if v >= 3072 { v = v - 3072; }
+    if v >= 438 { return 3; }
+    if v >= 384 { v = v - 384; }
+    if v >= 54 { return 2; }
+    if v >= 48 { v = v - 48; }
+    if v >= 6 { return 1; }
+    return 0;
+}
+fn main() -> I64 {
+    let mut c: I64 = 0;
+    @invariant(c >= 0)
+    while c < 4 {
+        let mut xs: Vec<I64> = Vec::new();
+        let mut x: I64 = 1;
+        @invariant(x >= 0)
+        while x <= 3510 {
+            if colour(x) == c { xs.push(x); }
+            x = x + 1;
+        }
+        // Row r contains the sums of exactly r members of this colour.
+        // Reusing an integer is allowed. Larger sums can never decrease.
+        let mut possible: Vec<I32> = Vec::filled(8 * 3512, 0);
+        possible[0] = 1;
+        let mut row: I64 = 0;
+        @invariant(row >= 0)
+        while row < 7 {
+            let mut s: I64 = 0;
+            @invariant(s >= 0)
+            while s <= 3511 {
+                if possible[3512 * row + s] == 1 {
+                    let mut i: I64 = 0;
+                    @invariant(i >= 0)
+                    while i < xs.len() {
+                        if s + xs[i] > 3511 { break; }
+                        possible[3512 * (row + 1) + s + xs[i]] = 1;
+                        i = i + 1;
+                    }
+                }
+                s = s + 1;
+            }
+            row = row + 1;
+        }
+        let mut j: I64 = 0;
+        let mut hits: I64 = 0;
+        @invariant(j >= 0)
+        while j < xs.len() {
+            if possible[3512 * 7 + xs[j]] == 1 { hits = hits + 1; }
+            j = j + 1;
+        }
+        print("colour "); print_int(c); print(" size "); print_int(xs.len());
+        print(" hits "); print_int(hits); print(" reaches 3511 "); print_int(possible[3512 * 7 + 3511] as I64); println("");
+        if hits > 0 || possible[3512 * 7 + 3511] != 1 { return 1; }
+        c = c + 1;
+    }
+    return 0;
+}

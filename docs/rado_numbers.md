@@ -1,7 +1,7 @@
 # Rado numbers of x1 + ... + xk + c = b·y
 
 What Y's discovery engine ([`tools/discover/`](../tools/discover/README.md)) proved or found in this family, how each
-part was checked, and what is only a guess. Written 2026-12-25.
+part was checked, and what is only a guess. Written 2026-12-25. Section 5 was updated on 2026-12-30.
 
 **No mathematician outside this project has read any of this, and nothing here is claimed to be new.** The section
 "What is published" says what was found in the literature, and what could not be read.
@@ -26,7 +26,7 @@ Four words are used in one sense each:
 | | the same | every b >= 2, k >= b², for the c with g(b, k) dividing t | conjecture |
 | 4 | R_2(b, k, c) = 1 + t(k + b)/b² | b = 2 to 19, every k >= 2, G divides t | certified |
 | | the same | b >= 20 | conjecture |
-| 5 | R_4(1, k, c) = 1 + t((k + 1)⁴ - 1)/k | k = 3, 4, 5, 6, 8, every c >= 0 that g divides | certified |
+| 5 | R_4(1, k, c) = 1 + t((k + 1)⁴ - 1)/k | k = 3 to 8, every c >= 0 that g divides | certified |
 
 The lower bounds in rows 2 to 4 hold more widely than the values and are in Lean: see "Lower bounds".
 
@@ -98,9 +98,15 @@ Not in Lean: the upper bound.
 
 ## 5. Four colours, b = 1
 
-g = 2, 3, 4, 1, 1 for k = 3, 4, 5, 6, 8: the product of the divisors up to 4 of k - 1 that must divide c. The factors are 85, 156,
-259, 400 and 820. The refutations are too large for one run and are split into 64 to 600 pieces, each piece's proof checked by
-`lrat_check`. k = 7 is open.
+For k = 3, 4, 5, 6, 7, 8 the respective values of g are 2, 3, 4, 1, 6, 1.
+The factors are 85, 156, 259, 400, 585 and 820. The original runs for k = 3, 4, 5, 6, 8
+split the refutations into 64 to 600 pieces, each piece's proof checked by `lrat_check`.
+
+**2026-12-30.** For k = 7 the [proof and reproduction instructions](../solver/check/schur_8_4/README.md)
+give R_4(1, 7, 0) = S(8,4) = 3511. Y's `lrat_check` and drat-trim's `lrat-check` accepted
+110 refutations and a separate coverage proof. Scaling and the lower-bound construction give
+1 + 585(6 + c) for every nonnegative multiple of 6. For the other c, colouring by residue
+modulo 2 or 3 avoids the equation on all positive integers.
 
 ## What is published
 
