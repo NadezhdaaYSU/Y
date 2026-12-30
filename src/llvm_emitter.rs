@@ -273,6 +273,9 @@ pub struct LlvmEmitter {
     vec_fill_ty: Option<String>,
     /// The parameters of each top-level function with parameter facts.
     vf_param_decls: HashMap<String, Vec<Param>>,
+    /// Each parameter of a Y function that takes an array by value, with the
+    /// array's storage type: what `f({})` passes the zeros of.
+    array_params: HashMap<(String, usize), String>,
     /// Internal functions whose entry checks depend on `@NAME.vf_entry`,
     /// set at the end of the module (`finish_vf_entry_flags`).
     vf_entry_flags: Vec<String>,
@@ -446,6 +449,8 @@ pub struct LlvmEmitter {
     /// `print` or `println` of a literal went straight to `printf`, then
     /// `fflush`, which is declared at the end.
     needs_fflush: bool,
+    /// `ystr_eq_cstr(s, r)` with `r: &String` was called natively.
+    needs_ystr_eq: bool,
     /// Each `@ZeroDrift` accumulator's declared `@bounds`, in its fixed-point
     /// representation; tested after every store to it.
     drift_range: BTreeMap<String, (i128, i128)>,
@@ -1550,6 +1555,7 @@ impl LlvmEmitter {
             vf_vecs: BTreeMap::new(),
             vec_fill_ty: None,
             vf_param_decls: HashMap::new(),
+            array_params: HashMap::new(),
             vf_entry_flags: Vec::new(),
             vf_handled_calls: HashMap::new(),
             current_ret_q: None,
@@ -1613,6 +1619,7 @@ impl LlvmEmitter {
             needs_arith: false,
             needs_io: false,
             needs_fflush: false,
+            needs_ystr_eq: false,
             drift_range: BTreeMap::new(),
             debug: None,
         }
@@ -3612,6 +3619,9 @@ impl LlvmEmitter {
         if self.needs_fflush && !self.output.contains("declare i32 @fflush(") {
             self.wln("declare i32 @fflush(ptr)");
         }
+        if self.needs_ystr_eq && !self.output.contains("declare i1 @ystr_eq(") {
+            self.wln("declare i1 @ystr_eq(ptr, ptr)");
+        }
 
         self.finish_vf_entry_flags();
 
@@ -3714,6 +3724,18 @@ impl LlvmEmitter {
         }
         let llvm = self.definition_param_types(&f.params);
         self.fn_llvm_params.insert(f.name.clone(), llvm);
+        for (i, p) in f.params.iter().enumerate() {
+            if matches!(p.ty, Type::Array { .. }) {
+                // Asked again, and refused by name, where the function is
+                // emitted (`local_array_type`).
+                let before = self.emit_errors.len();
+                let storage = self.local_array_type(&p.ty, "array parameter", &p.span);
+                self.emit_errors.truncate(before);
+                if let Some(storage) = storage {
+                    self.array_params.insert((f.name.clone(), i), storage);
+                }
+            }
+        }
     }
 
     /// Local facts belong to one function (including a kernel). Leaving any
@@ -6678,6 +6700,20 @@ representation, and whether that is lossless depends on the expression.",
                 let addr = self.emit_vec_elem_ptr(base, index, ispan, &ety);
                 writeln!(&mut self.output, "  store {} {}, ptr {}{}", ety, coerced, addr, vec_elem_tbaa(&ety)).unwrap();
             }
+            Stmt::Assign { target: target @ Expr::MemberAccess { .. }, value, .. }
+                if self.in_vec_element(target) =>
+            {
+                // A field of a vector's element (`v[0].x = f(&mut v)`): the
+                // value first, as for a whole element above.
+                let dst_ty = self.infer_type(target);
+                let val = self.emit_expr(value, None, Some(dst_ty.clone()));
+                let val_ty = self.infer_type(value);
+                let src_unsigned = self.expr_is_unsigned(value);
+                let coerced = self.emit_coerce_from(&val, &val_ty, &dst_ty, src_unsigned);
+                let addr = self.emit_lvalue(target);
+                let attrs = self.get_expr_attrs(target);
+                self.emit_store_with_attrs(&coerced, &addr, &dst_ty, attrs);
+            }
             Stmt::Assign { target, value, .. } => {
                 let target_addr = self.emit_lvalue(target);
                 let dst_ty = self.infer_type(target);
@@ -6747,7 +6783,10 @@ representation, and whether that is lossless depends on the expression.",
                 self.block_terminated = true;
             }
             Stmt::Return(expr, _) => {
-                if let Some(e) = expr {
+                if let (Some(Expr::ZeroInit(_)), true) = (expr, ret_type.starts_with('%')) {
+                    // The zero of the declared struct: the literal alone types as an `i32`.
+                    writeln!(&mut self.output, "  ret {} zeroinitializer", ret_type).unwrap();
+                } else if let Some(e) = expr {
                     let val = self.emit_expr(e, None, None);
                     let val_ty = self.infer_type(e);
                     let src_unsigned = self.expr_is_unsigned(e);
@@ -7025,7 +7064,7 @@ representation, and whether that is lossless depends on the expression.",
             } => {
                 // A vector's element: the value first (see `Stmt::Assign`).
                 let vec_target = matches!(target, Expr::Index { base, .. } if self.typed_vec_elem(base).is_some());
-                let (addr, rhs) = if vec_target {
+                let (addr, rhs) = if vec_target || self.in_vec_element(target) {
                     let rhs = self.emit_expr(value, None, None);
                     (self.emit_lvalue(target), rhs)
                 } else {
@@ -7153,12 +7192,15 @@ representation, and whether that is lossless depends on the expression.",
                                 writeln!(&mut self.output, "  br label %{next_test}").unwrap();
                             } else {
                             let lit_val = self.emit_expr(lit, None, None);
+                            // A float literal is an F64 and `x == 0.1` of an
+                            // `F32` compares there (manual 20.11), so this does.
+                            let (scrut_ty, scrut_val) = if matches!(scrut_ty.as_str(), "float" | "half") {
+                                let wide = self.fresh_tmp();
+                                writeln!(&mut self.output, "  {wide} = fpext {scrut_ty} {scrut_val} to double").unwrap();
+                                ("double".to_string(), wide)
+                            } else { (scrut_ty.clone(), scrut_val.clone()) };
                             let cmp = self.fresh_tmp();
-                            let cmp_instr = if scrut_ty == "float" || scrut_ty == "double" {
-                                "fcmp oeq"
-                            } else {
-                                "icmp eq"
-                            };
+                            let cmp_instr = if scrut_ty == "double" { "fcmp oeq" } else { "icmp eq" };
                             writeln!(
                                 &mut self.output,
                                 "  {} = {} {} {}, {}",
@@ -7265,6 +7307,18 @@ representation, and whether that is lossless depends on the expression.",
     }
 
     // ── Expression Emission ─────────────────────────────────
+
+    /// Whether `target` is a field, at any depth, of a typed vector's element
+    /// (`v[i].f`, `v[i].inner.f`): it lives in memory that moves when the
+    /// vector grows, so its address is taken after the value is evaluated.
+    fn in_vec_element(&self, target: &Expr) -> bool {
+        let mut place = target;
+        while let Expr::MemberAccess { base, .. } = place {
+            place = base;
+        }
+        matches!(target, Expr::MemberAccess { .. })
+            && matches!(place, Expr::Index { base, .. } if self.typed_vec_elem(base).is_some())
+    }
 
     /// Emit an lvalue (address) for assignment targets — returns ptr
     fn emit_lvalue(&mut self, expr: &Expr) -> String {
@@ -8266,6 +8320,7 @@ representation, and whether that is lossless depends on the expression.",
                     }
 
                     let mut new_arg_strs = Vec::new();
+                    let mut callee = func_name.clone();
 
                     let expected_params = self
                         .functions
@@ -8284,7 +8339,6 @@ representation, and whether that is lossless depends on the expression.",
                         // &char C text never enters this path.
                         if i == 1
                             && matches!(func_name.as_str(), "String_eq_cstr" | "ystr_eq_cstr")
-                            && self.host_runtime_call(&func_name)
                             && matches!(arg_ast.as_str(), "&String" | "&mut String")
                         {
                             if matches!(arg, Expr::UnaryOp { op: UnaryOp::Ref { .. }, operand, .. }
@@ -8295,6 +8349,11 @@ representation, and whether that is lossless depends on the expression.",
                                 let normalized = self.fresh_tmp();
                                 writeln!(&mut self.output, "  {normalized} = call ptr inttoptr (i64 {address} to ptr)(ptr {arg_val})").unwrap();
                                 arg_val = normalized;
+                            } else if self.host_runtime_symbols.is_empty() && !self.fn_llvm_params.contains_key("ystr_eq") {
+                                // The C runtime resolves a handle or a slot
+                                // on both sides of `ystr_eq`.
+                                callee = "ystr_eq".into();
+                                self.needs_ystr_eq = true;
                             }
                         }
 
@@ -8444,7 +8503,7 @@ representation, and whether that is lossless depends on the expression.",
                         writeln!(
                             &mut self.output,
                             "  {} = call {} @{}({})",
-                            tmp, ret_ty, func_name, args_joined
+                            tmp, ret_ty, callee, args_joined
                         )
                         .unwrap();
                         return tmp;
@@ -8461,6 +8520,24 @@ representation, and whether that is lossless depends on the expression.",
 
                 for (i, a) in args.iter().enumerate() {
                     let param_ty = expected_params.get(i).map(|s| s.as_str()).unwrap_or("i32");
+
+                    // `f({})`: the zero of the parameter's type. The empty
+                    // literal types as an `i32` here, so for a struct or an
+                    // array parameter clang refused the module.
+                    if matches!(a, Expr::ZeroInit(_)) {
+                        if let Some(storage) = self.array_params.get(&(func_name.clone(), i)).cloned() {
+                            let zeros = self.fresh_tmp();
+                            self.entry_alloca(&zeros, &storage, "");
+                            self.emit_expr(a, Some(zeros.clone()), Some(storage));
+                            arg_strs.push(format!("ptr {}", zeros));
+                            continue;
+                        }
+                        let declared = self.fn_llvm_params.get(&func_name).and_then(|t| t.get(i)).cloned().flatten();
+                        if let Some(t) = declared.filter(|t| t.starts_with('%')) {
+                            arg_strs.push(format!("{} zeroinitializer", t));
+                            continue;
+                        }
+                    }
 
                     // A Y function's Q parameter takes the argument in its own
                     // format: a literal `1.5` is 98304 to a Q16.16, never `fptosi`.
@@ -8671,7 +8748,17 @@ representation, and whether that is lossless depends on the expression.",
             Expr::MemberAccess { base, member, .. } if self.aggregate_value_type(base).is_some() => {
                 let agg_ty = self.aggregate_value_type(base).unwrap_or_default();
                 let value = self.emit_expr(base, None, None);
-                self.emit_field_of_value(&value, &agg_ty, member)
+                let field = self.emit_field_of_value(&value, &agg_ty, member);
+                let field_ty = self.infer_type(expr);
+                if !field_ty.starts_with('[') {
+                    return field;
+                }
+                // An array is used through its address everywhere (the arm
+                // below gives the field's own): `mk().a[1]` indexed the value.
+                let slot = self.fresh_tmp();
+                self.entry_alloca(&slot, &field_ty, "");
+                writeln!(&mut self.output, "  store {} {}, ptr {}", field_ty, field, slot).unwrap();
+                slot
             }
             Expr::MemberAccess { .. } => {
                 let lval = self.emit_lvalue(expr);
@@ -10790,6 +10877,17 @@ representation, and whether that is lossless depends on the expression.",
                         if fname == member {
                             if fty.starts_with('%') {
                                 return fty.clone();
+                            }
+                            // A reference to a struct (`h.r.a`): the struct
+                            // it names, as for a variable holding one.
+                            // `i32` addressed a field of an integer, which
+                            // clang refused.
+                            let ast = self.infer_ast_type(expr);
+                            if let Some(named) = ast.strip_prefix('&') {
+                                let named = named.trim_start_matches("mut ").trim();
+                                if self.structs.contains_key(named) || self.enums.contains_key(named) {
+                                    return format!("%{}", named);
+                                }
                             }
                             return "i32".into();
                         }

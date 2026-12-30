@@ -1456,7 +1456,7 @@ fn main() {
     // `@error_bound`, the CPU JIT, the checker and every backend, none of which
     // sees a generic function.
     if let Err(errors) = y::generics::monomorphize(&mut ast) {
-        log_error!("{} error(s) in generic functions:", errors.len());
+        log_error!("{} error(s) in constants or generic functions:", errors.len());
         for e in &errors {
             eprintln!("    \x1b[1;31m[Error]\x1b[0m {}", e);
         }

@@ -53,6 +53,8 @@ macro_rules! say {
     };
 }
 
+mod equality;
+mod live_values;
 mod vec_facts;
 use vec_facts::{SymRange, VecFactInfo};
 mod intervals;
@@ -292,10 +294,6 @@ pub enum ConstraintState {
         reasons: Vec<UnconstrainedReason>,
         override_span: Span,
     },
-    Verified {
-        origins: Vec<Span>,
-        verified_span: Span,
-    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -416,6 +414,9 @@ pub struct TypeChecker {
     /// How many `while` / `for` bodies enclose the statement being checked:
     /// a `break` at 0 has no loop to leave.
     loop_nesting: usize,
+    /// Variables of this function that may hold a reference into one of its
+    /// locals, with that local (`live_values.rs`).
+    refs_into_locals: HashMap<String, String>,
     /// The kernel being checked: how far each of its values is the same
     /// across threads (`crate::uniformity`). `None` outside a kernel, where
     /// one thread runs the code and every branch is uniform.
@@ -438,6 +439,10 @@ pub struct TypeChecker {
     /// The function or kernel being checked, spelled as
     /// `debug_info::item_names` spells it.
     current_item: String,
+    /// The type `check_expr` gave each call that has an integer type, by the
+    /// item it is in and its position (a generic function's copies share
+    /// positions). Read by `known_expr_type`.
+    call_types: HashMap<(String, usize, usize), SemanticType>,
     /// The assumptions a range can rest on, indexed by bit of
     /// `Interval::trust`. Assumption 0 is CUDA's launch limits.
     assumptions: Vec<Assumption>,
@@ -530,6 +535,7 @@ impl TypeChecker {
             in_unsafe: false,
             math_library: false,
             loop_nesting: 0,
+            refs_into_locals: HashMap::new(),
             kernel_uniformity: None,
             allow_transfer_use: 0,
             current_return_type: None,
@@ -541,6 +547,7 @@ impl TypeChecker {
             zk_target: false,
             guarantees: Guarantees::default(),
             current_item: String::new(),
+            call_types: HashMap::new(),
             assumptions: vec![Assumption {
                 item: String::new(),
                 line: 0,
@@ -1501,10 +1508,6 @@ not know its length",
                     | (_, ConstraintState::DeferredObligation { origins, reasons, override_span }) => {
                         ConstraintState::DeferredObligation { origins, reasons, override_span }
                     }
-                    (ConstraintState::Verified { origins, verified_span }, _)
-                    | (_, ConstraintState::Verified { origins, verified_span }) => {
-                        ConstraintState::Verified { origins, verified_span }
-                    }
                     _ => ConstraintState::Constrained,
                 }
             }
@@ -1538,42 +1541,6 @@ not know its length",
         }
     }
 
-    pub fn check_verification_transition(&mut self, left: &Expr, right: &Expr, eq_span: &Span) {
-        let left_state = self.eval_expr_constraint_state(left);
-        let right_state = self.eval_expr_constraint_state(right);
-
-        if let Expr::Ident(name_l, _) = left {
-            if let ConstraintState::TaintedUnconstrained { ref origins, .. }
-                | ConstraintState::DeferredObligation { ref origins, .. } = left_state
-            {
-                if matches!(right_state, ConstraintState::Constrained | ConstraintState::Verified { .. }) {
-                    self.update_signal_constraint_state(
-                        name_l,
-                        ConstraintState::Verified {
-                            origins: origins.clone(),
-                            verified_span: eq_span.clone(),
-                        },
-                    );
-                }
-            }
-        }
-        if let Expr::Ident(name_r, _) = right {
-            if let ConstraintState::TaintedUnconstrained { ref origins, .. }
-                | ConstraintState::DeferredObligation { ref origins, .. } = right_state
-            {
-                if matches!(left_state, ConstraintState::Constrained | ConstraintState::Verified { .. }) {
-                    self.update_signal_constraint_state(
-                        name_r,
-                        ConstraintState::Verified {
-                            origins: origins.clone(),
-                            verified_span: eq_span.clone(),
-                        },
-                    );
-                }
-            }
-        }
-    }
-
     fn check_scope_unconstrained_signals(&mut self) {
         let is_allow = self.is_zk_allow_unconstrained_active();
         let is_safe = self.is_zk_safe_active();
@@ -1603,8 +1570,8 @@ not know its length",
                             let escape_span = &info.declared_span;
                             let origin_span = origins.first().unwrap_or(escape_span);
                             let err_msg = format!(
-                                "error[Z0042]: under-constrained signal `{}` detected in @zk_safe context\n  --> line {}, col {}: signal escapes scope unconstrained\n  |\nnote: signal originated from @hint block here\n  --> line {}, col {}: unconstrained witness defined here\n  |\nhelp: add a constraint assertion (e.g., assert({} == expected)) to verify the witness.",
-                                var_name, escape_span.line, crate::lexer::shown_col(escape_span.col), origin_span.line, crate::lexer::shown_col(origin_span.col), var_name
+                                "error[Z0042]: under-constrained signal `{}` detected in @zk_safe context\n  --> line {}, col {}: signal escapes scope unconstrained\n  |\nnote: signal originated from @hint block here\n  --> line {}, col {}: unconstrained witness defined here\n  |\nhelp: nothing in the circuit forces the value of `{}`, so a prover may choose any. A comparison (`{} == expected`) only computes whether two values are equal; it does not make them equal, and Y circuits have no assertion yet. Compute the value outside `@hint`.",
+                                var_name, escape_span.line, crate::lexer::shown_col(escape_span.col), origin_span.line, crate::lexer::shown_col(origin_span.col), var_name, var_name
                             );
                             self.errors.push(err_msg);
                         }
@@ -1612,7 +1579,7 @@ not know its length",
                             let escape_span = &info.declared_span;
                             let origin_span = origins.first().unwrap_or(escape_span);
                             let err_msg = format!(
-                                "error[Z0042]: deferred unconstrained signal `{}` allowed via @zk_allow_unconstrained escaped top-level program boundary unverified\n  --> line {}, col {}: signal reaches circuit output unconstrained\n  |\nnote: deferred override applied here\n  --> line {}, col {}: @zk_allow_unconstrained override\n  |\nnote: signal originated from @hint block here\n  --> line {}, col {}: unconstrained witness defined here\n  |\nhelp: add a constraint assertion to verify the deferred witness.",
+                                "error[Z0042]: deferred unconstrained signal `{}` allowed via @zk_allow_unconstrained escaped top-level program boundary unverified\n  --> line {}, col {}: signal reaches circuit output unconstrained\n  |\nnote: deferred override applied here\n  --> line {}, col {}: @zk_allow_unconstrained override\n  |\nnote: signal originated from @hint block here\n  --> line {}, col {}: unconstrained witness defined here\n  |\nhelp: nothing in the circuit forces the deferred value, so a prover may choose any: a comparison only computes whether two values are equal, and Y circuits have no assertion yet.",
                                 var_name, escape_span.line, crate::lexer::shown_col(escape_span.col), override_span.line, crate::lexer::shown_col(override_span.col), origin_span.line, crate::lexer::shown_col(origin_span.col)
                             );
                             self.errors.push(err_msg);
@@ -3113,6 +3080,7 @@ parameter's @bounds, and on the CPU the rounding mode, are checked when the func
             self.set_signal_constraint(param.name.clone(), ConstraintState::Constrained, param.span.clone());
         }
         self.vf_begin_function(f);
+        self.refs_into_locals.clear();
 
         let prev_ret_ty = self.current_return_type.clone();
         if let Some(ret_ty) = &f.ret_ty {
@@ -3129,6 +3097,7 @@ parameter's @bounds, and on the CPU the rounding mode, are checked when the func
         }
 
         self.check_block(&f.body);
+        self.check_end_is_not_reached(f);
         self.current_return_type = prev_ret_ty;
 
         self.in_unsafe = prev_unsafe;
@@ -3335,7 +3304,14 @@ so the stored value is tested and a value outside the range stops the program"
                 }
 
                 if let Some(resolved) = explicit_resolved {
-                    if inferred_type != SemanticType::Unknown
+                    // An integer is an element of a circuit's field. `Field`
+                    // has no type here (`Unknown`), so `let mut acc: Field = 0;`
+                    // was refused, and a sum over a field had no start.
+                    let to_field = self.zk_target
+                        && matches!(ty, Some(Type::Ident(n, _) | Type::Primitive(n, _)) if n == "Field")
+                        && matches!(&inferred_type, SemanticType::Primitive(p) if Self::is_integer_primitive(p));
+                    if !to_field
+                        && inferred_type != SemanticType::Unknown
                         && !self.types_are_compatible(&inferred_type, &resolved)
                         && inferred_type != SemanticType::TransferObligation
                     {
@@ -3360,6 +3336,9 @@ so the stored value is tested and a value outside the range stops the program"
 
                 self.insert_var(name.clone(), inferred_type.clone());
                 self.vf_let_post(name, vf_pre);
+                if let Some(init_expr) = init {
+                    self.note_stored_reference(name, init_expr);
+                }
 
                 let init_state = if let Some(init_expr) = init {
                     self.eval_expr_constraint_state(init_expr)
@@ -3664,6 +3643,10 @@ so the stored value is tested and a value outside the range stops the program"
                         self.vf_store(vname, value, ispan);
                     }
                 }
+                if let Some(root) = Self::root_ident(target) {
+                    self.check_stored_reference(target, &root, value, span);
+                    self.note_stored_reference(&root, value);
+                }
                 if let Expr::Ident(name, _) = target {
                     self.update_assignment_facts(name, value, span);
                 } else if self.takes_reference(target) {
@@ -3700,6 +3683,7 @@ so the stored value is tested and a value outside the range stops the program"
                     }
 
                     let ret_ty = self.check_expr_with_expected(expr, expected_ret_ty.as_ref());
+                    self.check_returned_reference(expr, span);
                     if let Some(expected) = expected_ret_ty {
                         self.check_type_match(&expected, &ret_ty, span, "return type");
                     }
@@ -3894,7 +3878,8 @@ so the stored value is tested and a value outside the range stops the program"
                                 self.insert_var(binding.clone(), ty);
                             }
                         }
-                        _ => {}
+                        MatchPattern::Literal(literal) => self.check_literal_pattern(literal, &scrutinee_ty, &arm.span),
+                        MatchPattern::Wildcard(_) => {}
                     }
                     let arm_ty = self.check_expr(&arm.body);
                     self.reject_transfer_escape(&arm_ty, &arm.span, "as a match arm result");
@@ -3996,6 +3981,13 @@ so the stored value is tested and a value outside the range stops the program"
     }
 
     fn known_expr_type(&self, expr: &Expr) -> Option<SemanticType> {
+        // A call whose type only its check gives: a method (`m.get(k)`,
+        // `v.pop()`), or a generic call while its copies are worked out.
+        if let Expr::Call { span, .. } | Expr::GenericCall { span, .. } = expr {
+            if let Some(t) = self.call_types.get(&(self.current_item.clone(), span.line, span.col)) {
+                return Some(t.clone());
+            }
+        }
         match expr {
             Expr::Ident(name, _) => self.lookup_var(name).cloned(),
             Expr::StructLit { name, .. } => Some(SemanticType::Primitive(name.clone())),
@@ -4091,7 +4083,7 @@ so the stored value is tested and a value outside the range stops the program"
             // type. Keeping calls in this rule prevents `f() + 1` from
             // falling back to whichever type the surrounding context gave
             // the literal.
-            Expr::Call { .. } => match self.known_expr_type(e)? {
+            Expr::Call { .. } | Expr::GenericCall { .. } => match self.known_expr_type(e)? {
                 SemanticType::Primitive(p) => IntTy::named(&p),
                 _ => None,
             },
@@ -4166,6 +4158,9 @@ so the stored value is tested and a value outside the range stops the program"
                 "Line {}: function values cannot be compared: two functions may share one address (manual §4.7).",
                 span.line
             ));
+        }
+        if matches!(op, BinaryOp::Eq | BinaryOp::NotEq) && lhs == rhs {
+            self.check_can_be_equal(op, lhs, [left_expr, right_expr], span);
         }
         if !matches!(op, BinaryOp::Eq | BinaryOp::NotEq) {
             for ty in [lhs, rhs] {
@@ -4711,10 +4706,28 @@ so the stored value is tested and a value outside the range stops the program"
         expr: &Expr,
         expected_type: Option<&SemanticType>,
     ) -> SemanticType {
+        let ty = self.check_expr_kind(expr, expected_type);
+        if let (Expr::Call { span, .. } | Expr::GenericCall { span, .. }, SemanticType::Primitive(p)) = (expr, &ty) {
+            if crate::int_rules::IntTy::named(p).is_some() {
+                self.call_types.insert((self.current_item.clone(), span.line, span.col), ty.clone());
+            }
+        }
+        ty
+    }
+
+    fn check_expr_kind(&mut self, expr: &Expr, expected_type: Option<&SemanticType>) -> SemanticType {
         let span = expr.span();
         match expr {
             Expr::ZeroInit(span) => {
                 if let Some(expected) = expected_type {
+                    if let Some(why) = self.no_empty_value(expected) {
+                        self.errors.push(format!(
+                            "Line {}: `{{}}` is no `{}`: {}.",
+                            span.line,
+                            Self::semantic_type_name(expected),
+                            why
+                        ));
+                    }
                     expected.clone()
                 } else {
                     self.errors.push(format!(
@@ -5279,10 +5292,6 @@ so the stored value is tested and a value outside the range stops the program"
                 self.reject_transfer_escape(&lhs, &left.span(), "in a binary expression");
                 self.reject_transfer_escape(&rhs, &right.span(), "in a binary expression");
 
-                if *op == BinaryOp::Eq {
-                    self.check_verification_transition(left, right, span);
-                }
-
                 let result = self.binary_result_type(op, &lhs, &rhs, left, right, span);
                 if is_tribool(&result) || is_interval(&result) {
                     return result;
@@ -5322,7 +5331,13 @@ so the stored value is tested and a value outside the range stops the program"
                             span.line, t));
                     }
                 }
-                if let (crate::ast::UnaryOp::Ref { .. }, Expr::Index { base, .. }) = (op, &**operand) {
+                // The element itself, or a field of it (`&mut v[0].x`): both
+                // live in the vector's memory.
+                let mut place = &**operand;
+                while let Expr::MemberAccess { base, .. } = place {
+                    place = base;
+                }
+                if let (crate::ast::UnaryOp::Ref { .. }, Expr::Index { base, .. }) = (op, place) {
                     if self.is_typed_vec_ident(base) {
                         // A vector's elements move when it grows, so an
                         // address of one would dangle; and the invariant

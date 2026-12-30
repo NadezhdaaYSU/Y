@@ -480,10 +480,10 @@ impl CpuJit {
                 _ => {}
             }
         }
-        // Generic functions: one copy per list of types (`crate::generics`),
-        // on a copy of the program the caller gave.
+        // Generic functions, one copy per list of types (`crate::generics`),
+        // and constants, on a copy of the program the caller gave.
         let expanded;
-        let ast = if crate::generics::has_generics(ast) {
+        let ast = if crate::generics::has_generics(ast) || crate::constants::has_constants(ast) {
             let mut p = ast.clone();
             crate::generics::monomorphize(&mut p).map_err(|e| JitError::new(e.join("\n")))?;
             expanded = p;

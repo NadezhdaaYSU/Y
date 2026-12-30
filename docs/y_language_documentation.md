@@ -351,11 +351,16 @@ Below is the formal Extended Backus-Naur Form (EBNF) grammar representing the sy
 
 ```ebnf
 Program         = { Item } ;
-Item            = ImportDecl | ModuleDecl | StructDecl | EnumDecl | ImplBlock | FuncDecl | KernelDecl | StaticAssertDecl ;
+Item            = ImportDecl | ModuleDecl | StructDecl | EnumDecl | ImplBlock | FuncDecl | KernelDecl | ConstDecl | StaticAssertDecl ;
 
 ImportDecl      = "import" , Ident , { "::" , Ident } , ";" ;
 ModuleDecl      = { Attr } , "module" , Ident , "{" , { Item } , "}" ;
-StaticAssertDecl= "@static_assert" , "(" , Expr , ")" , ";" ;
+ConstDecl       = "const" , Ident , ":" , Type , "=" , Expr , ";" ;
+                  (* literals, operators and other constants; each body that
+                     names one has it as a variable of that type and value.
+                     Not read yet in an array length, a parameter's @bounds,
+                     a @static_assert or @reproducible code. *)
+StaticAssertDecl= "@static_assert" , "(" , Expr , "," , StringLiteral , ")" , ";" ;
 
 StructDecl      = { Attr } , "struct" , Ident , [ Generics ] , "{" , { FieldDecl } , "}" ;
                   (* "Generics" here parses and is REFUSED -- see 4.6. *)
@@ -394,11 +399,16 @@ FuncType        = "fn" , "(" , [ Type , { "," , Type } ] , ")" , [ "->" , Type ]
 UserType        = Ident , [ Generics ] ;
 
 Block           = "{" , { Stmt } , "}" ;
-Stmt            = LetStmt | AssignStmt | IfStmt | ForStmt | WhileStmt | ReturnStmt | ChiselStmt | HintStmt | AttrBlockStmt | ClockDomainStmt | ExprStmt ;
+Stmt            = LetStmt | AssignStmt | IfStmt | MatchStmt | ForStmt | WhileStmt | ReturnStmt | ChiselStmt | HintStmt | AttrBlockStmt | ClockDomainStmt | ExprStmt ;
 
 LetStmt         = { Attr } , "let" , [ "mut" ] , Ident , [ ":" , Type ] , [ "=" , Expr ] , ";" ;
 AssignStmt      = Expr , "=" , Expr , ";" ;
 IfStmt          = "if" , Expr , Block , [ "else" , Block ] ;
+MatchStmt       = "match" , Expr , "{" , { Pattern , "=>" , Expr , [ "," ] } , "}" ;
+Pattern         = [ "-" ] , ( IntLiteral | FloatLiteral ) | CharLiteral | "true" | "false"
+                | Ident , [ "::" , Ident ] , [ "(" , IdentList , ")" ] | "_" ;
+                  (* a literal of the value's own type, inside its range;
+                     no String, vector, struct or array literal *)
 ForStmt         = "for" , Ident , "in" , Expr , ".." , Expr , [ "step" , Expr ] , Block ;
 WhileStmt       = "while" , Expr , Block ;
 ReturnStmt      = "return" , [ Expr ] , ";" ;
@@ -661,7 +671,7 @@ Y divides data types into two main categories: primitive scalar types and hardwa
 * **Integers**: `I8` through `I64` (signed), `U8` through `U64` (unsigned) (e.g., standard sizing from 8-bit to 64-bit).
 * **Fixed-Point**: `QFixed` types represent values using fixed fractional scaling. For example, `Q32.32` reserves 32 bits for the integer part and 32 bits for the fraction.
 * **References**: `&T` represents an immutable reference; `&mut T` represents a mutable reference.
-* **Arrays**: Array declarations use syntax like `[T; Size]` (e.g. `[I32; 1024]`). A local array is zero-initialised with `= {}` and written element by element (`v[0] = 4;`); there is no array literal. Arrays are **values**: `let w = v;` and `w = v;` copy, and an array argument is copied into the callee, so a callee writing `a[0]` does not change its caller's array. In the default LLVM backend a local array or parameter must have a literal length and scalar elements (integers, floats, `bool`, `char`); an array of arrays, structs or strings is refused by name, and so is a function returning an array - it would return the address of the callee's own stack storage, so return a struct with an array field instead. **Until September 2026 a local array in that backend had no storage at all**: `v[0] = 4; v[2] = 6; return v[0] + v[2];` exited 0, reading a zero-initialised element segfaulted, and passing an array to a function emitted IR clang rejects - all under "Compilation Successful!". **Until October 2026 an element reached through a pointer was indexed in 8-byte slots whatever its type** - through a `GlobalMemory<T>` parameter or a reference like `a: &mut [I16; 4]` - so a kernel called from host code with an `[I32; 4]` wrote past it; an element is indexed at its own width now, and one whose width is unknown (`GlobalMemory<bool>`, a `Q` format, a `String`) is refused by name. The PTX backend holds a thread's own arrays of `I32`, `U32`, `I64` or `U64` of 1 to 4096 elements, and `@reproducible` functions take them as `&[T; N]` and `&mut [T; N]` (§20.6, since 2026-12-24); it refuses other arrays by name. `--emit-native` has no arrays and refuses them by name.
+* **Arrays**: Array declarations use syntax like `[T; Size]` (e.g. `[I32; 1024]`). A local array is zero-initialised with `= {}` and written element by element (`v[0] = 4;`); there is no array literal. `{}` is the zero of a number, a `bool`, an array or a struct; a `Vec`, a `HashMap`, a reference and a function value have none, so `{}` for one, or for a struct that holds one, is refused, and so is a function that returns one and can reach its end without a `return` (2026-12-29). Arrays are **values**: `let w = v;` and `w = v;` copy, and an array argument is copied into the callee, so a callee writing `a[0]` does not change its caller's array. In the default LLVM backend a local array or parameter must have a literal length and scalar elements (integers, floats, `bool`, `char`); an array of arrays, structs or strings is refused by name, and so is a function returning an array - it would return the address of the callee's own stack storage, so return a struct with an array field instead. **Until September 2026 a local array in that backend had no storage at all**: `v[0] = 4; v[2] = 6; return v[0] + v[2];` exited 0, reading a zero-initialised element segfaulted, and passing an array to a function emitted IR clang rejects - all under "Compilation Successful!". **Until October 2026 an element reached through a pointer was indexed in 8-byte slots whatever its type** - through a `GlobalMemory<T>` parameter or a reference like `a: &mut [I16; 4]` - so a kernel called from host code with an `[I32; 4]` wrote past it; an element is indexed at its own width now, and one whose width is unknown (`GlobalMemory<bool>`, a `Q` format, a `String`) is refused by name. The PTX backend holds a thread's own arrays of `I32`, `U32`, `I64` or `U64` of 1 to 4096 elements, and `@reproducible` functions take them as `&[T; N]` and `&mut [T; N]` (§20.6, since 2026-12-24); it refuses other arrays by name. `--emit-native` has no arrays and refuses them by name.
 
 ### 5.2 Hardware Memory Spaces
 To optimize data transfers, variables and buffers must reside in designated hardware memory spaces:
@@ -898,6 +908,8 @@ A function of the program's own with one of these names is called instead.
 * **`ystr_push(s: ptr, ch: i8)`**: Appends a character.
 * **`ystr_push_str(s: ptr, append: ptr)`**: Appends a string.
 * **`ystr_eq_cstr(s: ptr, cstr: ptr) -> bool`**: Compares string contents.
+  `==`, `!=` and `match` on a `String` would compare where the texts are
+  stored, and are refused by name (2026-12-29).
 * **`ystr_len(s: ptr) -> i64`**: Returns string byte count.
 * **`ystr_char_at(s: ptr, idx: i64) -> i8`**: Returns character index.
 * **`ystr_clone(s: ptr) -> ptr`**: Clones string allocation.
@@ -4098,7 +4110,14 @@ Every emitted circuit was passed through a two-phase witness execution pipeline:
 | **[Category 3] Witness SAT Failed** | **0 (0.0%)** | **ZERO emitter invalidity errors**: $0$ cases of an emitter bug generating an invalid witness. |
 | **Granular Categorization Rate** | **100.0% (18,634/18,634)** | 100% of emitted circuits explicitly categorized with zero unverified gaps. |
 | **`Z0042` Soundness Rejections** | **28,309** | Under-constrained hint attempts caught and rejected at compile time. |
-| **Adversarial Taint-Bypass Leaks** | **0** | **ZERO unconstrained signals escaped `Z0042`**. |
+| **Adversarial Taint-Bypass Leaks** | **0** | None of the four mutations above escaped `Z0042`. A comparison did: see the correction below. |
+
+> **Correction (2026-12-29).** One bypass was not among the mutations: a plain
+> comparison. After `let ok: bool = c == a;` the analyzer took the hint value
+> `c` as checked, though nothing in the circuit requires the comparison to be
+> true, and `@zk_safe` accepted a circuit whose output the prover chooses.
+> Fixed: `Z0042` refuses it (§27; `tests/bugs_2026_12_29.rs`,
+> `a_comparison_does_not_check_a_hint`).
 
 #### 4. Mathematical Clarification on Category 2 ("Host-Solver Bound")
 Achieving 100% static witness satisfiability on randomly fuzzed candidates is mathematically impossible because:
@@ -4824,7 +4843,7 @@ No — not for all backends. The LLVM (`--emit-llvm`), host Rust source (`--emit
 ---
 
 **How does safety work in ZK circuits with `@safe` and `@zk_safe`?**
-Y supports fully safe ZK circuit development using `@safe` functions and `@zk_safe` module decorators. The type checker tracks mutable variable reassignments (`let mut`) via single-pass SSA wire versioning, emitting active-mask multiplexer constraints for dynamic control flow. When `@zk_safe` is active, the compiler enforces static soundness verification using a lattice-based taint engine: any unconstrained host witness variable from a `@hint` block that escapes without a verification constraint emits **`error[Z0042]`** at compile time. `@unsafe` blocks remain available to opt out of static constraint safety checks for unconstrained experimental logic.
+Y supports fully safe ZK circuit development using `@safe` functions and `@zk_safe` module decorators. The type checker tracks mutable variable reassignments (`let mut`) via single-pass SSA wire versioning, emitting active-mask multiplexer constraints for dynamic control flow. When `@zk_safe` is active, the compiler enforces static soundness verification using a lattice-based taint engine: any unconstrained host witness variable from a `@hint` block that reaches the output emits **`error[Z0042]`** at compile time (a comparison does not check it, and a circuit has no assertion yet: §27). `@unsafe` blocks remain available to opt out of static constraint safety checks for unconstrained experimental logic.
 
 ---
 
@@ -4875,7 +4894,7 @@ The limit is read from the hardware profile and varies by SM generation (48 KB o
 | Area | Limitation |
 | :--- | :--- |
 | **Self-hosted compiler** | `self_hosted/` (written in Y) is in progress. The Rust bootstrap compiler (`src/`) is the only stable build path today. |
-| **ZK under-constrained signals** | Unconstrained host signals from `@hint` blocks are statically flagged in `@zk_safe` modules (`error[Z0042]`). Non-linear host expressions in unconstrained blocks require explicit constraint assertions for verification. |
+| **ZK under-constrained signals** | Unconstrained host signals from `@hint` blocks are statically flagged in `@zk_safe` modules (`error[Z0042]`). A circuit has no assertion yet, so no hint value can be checked and each that reaches the output is refused (§27). |
 | **`chisel {}` analysis** | The compiler does not track register pressure, bank conflicts, or data races introduced by inline PTX in `chisel` blocks. |
 | **Windows / macOS** | Not supported. Native emitter targets Linux ELF64 only. |
 | **BF16 / TF32 fragments** | Supported in PTX emission, but the co-processor scheduler does not yet model BF16/TF32 quantization passes — only F16. Manual `chisel` PTX required for BF16 quantization. |
@@ -4910,7 +4929,7 @@ filename and reports `Failed to read file`.
 # Build and run the current project
 ./target/release/ypm run
 
-# Run the test modules under tests/
+# Compile and run each .ysu file in tests/; one passes if it exits with 0
 ./target/release/ypm test
 
 # Clear the build target directory
@@ -6876,6 +6895,17 @@ The Y ZK compiler backend was benchmarked against leading ZK compilers (**Circom
 
 ## 27. Static Under-Constrained Signal Analyzer (`@zk_safe`) & Formal Verification
 
+> **Status (2026-12-29): a circuit cannot check a hint value yet.**
+> `c * b == a` computes whether the two are equal, as a 0 or a 1; it does not
+> make them equal, and Y has no statement in a circuit that does (`assert` is
+> not a function). Until this date the analyzer took such a comparison as the
+> check, so `@zk_safe` accepted circuits whose output the prover could choose.
+> The state `Verified` is gone, and a hint value that reaches the output of
+> `@zk_safe` code is `error[Z0042]`, compared or not. What §27.2, §27.4 and §28
+> say of `Verified` is the plan for an assertion. The examples of §27 and §28
+> do not compile: they bind a comparison to a `Field`, and use `? :`,
+> `field_sqrt` and hints that nothing can check.
+
 ### 27.1 Overview & Security Model
 
 Zero-Knowledge circuits require that every unconstrained signal computed during non-deterministic witness generation (e.g., inside `@hint` blocks) is bound by equality constraint assertions before escaping scope or reaching circuit output boundaries. Under-constrained signals are a primary vulnerability in ZK circuits, allowing malicious provers to forge proofs for invalid statements.
@@ -6901,14 +6931,14 @@ The analyzer tracks the constraint state of every signal using a 4-state lattice
 1. **`Constrained`**: Signals bound by constants, public circuit inputs, or static linear constraints.
 2. **`TaintedUnconstrained { origins: Vec<Span>, reasons: Vec<UnconstrainedReason> }`**: Signals derived from unconstrained witness computation (`@hint` outputs) without constraint assertions.
 3. **`DeferredObligation { origins: Vec<Span>, reasons: Vec<UnconstrainedReason>, override_span: Span }`**: Unconstrained signals explicitly allowed in local helper scopes via `@zk_allow_unconstrained`. Deferred obligations **must** be resolved downstream before reaching top-level program/circuit output boundaries.
-4. **`Verified { origins: Vec<Span>, verified_span: Span }`**: Tainted or deferred signals that have been formally bound by an equality assertion (`c == a` or `assert(c == expected)`).
+4. **`Verified { origins: Vec<Span>, verified_span: Span }`** (not implemented since 2026-12-29, see the status above): Tainted or deferred signals that have been formally bound by an equality assertion (`c == a` or `assert(c == expected)`).
 
 ### 27.3 Expression Taint Propagation & Multi-Source Origin Merging
 
 - **Tainted-If-Either Rule**: Any binary operation (`a + b`, `a * b`, `a / b`) involving a tainted signal yields a tainted result.
 - **DAG Multi-Source Merging**: When an expression combines multiple tainted signals (e.g., `x + y` where `x` and `y` come from separate `@hint` blocks), origin spans are merged into an origin vector (`origins: Vec<Span>`), preserving provenance across complex expression DAGs.
 
-### 27.4 Verification Transitions
+### 27.4 Verification Transitions (not implemented, see the status above)
 
 When an equality comparison (`BinaryOp::Eq`, `c == a`) evaluates a `TaintedUnconstrained` or `DeferredObligation` signal against a `Constrained` or `Verified` signal:
 - The signal transitions to state **`Verified { origins, verified_span }`**.
@@ -6942,7 +6972,7 @@ If any signal remains `TaintedUnconstrained` or `DeferredObligation` when exitin
 note: signal originated from @hint block here
   --> line 7, col 9: unconstrained witness defined here
   |
-help: add a constraint assertion (e.g., assert(c == expected)) to verify the witness.
+help: nothing in the circuit forces the value of `c`, so a prover may choose any. A comparison (`c == expected`) only computes whether two values are equal; it does not make them equal, and Y circuits have no assertion yet. Compute the value outside `@hint`.
 
 Compilation aborted to prevent undefined hardware behavior.
 ```
@@ -6986,6 +7016,9 @@ The **`@hint` Non-Deterministic System** decouples **witness computation** from 
 ---
 
 ### 28.3 Code Examples & Production Use Cases
+
+> These examples show the plan and do not compile yet (§27, status of
+> 2026-12-29): a comparison does not check a hint value.
 
 #### Use Case 1: Field Division ($c = a / b$) with 1-Gate R1CS Verification
 

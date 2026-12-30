@@ -452,15 +452,28 @@ unsafe extern "C" fn yfile_write(path: *const c_void, content: *const c_void) {
     });
 }
 
+/// The number `text` starts with, as `strtoll` of the C runtime reads it:
+/// spaces, a sign, digits up to the first other byte; the nearest `i64` if it
+/// is outside. `"12abc"` was 12 in a compiled program and 0 here.
+fn leading_i64(text: &[u8]) -> i64 {
+    let text = &text[text.iter().take_while(|b| b.is_ascii_whitespace() || **b == 0x0b).count()..];
+    let (negative, digits) = match text.first() {
+        Some(b'-') => (true, &text[1..]),
+        Some(b'+') => (false, &text[1..]),
+        _ => (false, text),
+    };
+    digits.iter().take_while(|b| b.is_ascii_digit()).fold(0i64, |n, b| {
+        let d = i64::from(b - b'0');
+        n.saturating_mul(10).saturating_add(if negative { -d } else { d })
+    })
+}
+
 unsafe extern "C" fn str_to_i64(value: *const c_void) -> i64 {
     guarded(0, || {
         let Some(value) = resolve::<YStr>(value, Kind::String) else {
             return 0;
         };
-        std::str::from_utf8(string_bytes(value.value))
-            .ok()
-            .and_then(|text| text.trim().parse().ok())
-            .unwrap_or(0)
+        leading_i64(string_bytes(value.value))
     })
 }
 
