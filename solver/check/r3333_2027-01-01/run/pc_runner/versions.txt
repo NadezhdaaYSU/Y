@@ -1,0 +1,17 @@
+$ cadical --version
+3.1.0
+$ ocamlfind ocamlopt -version
+ocamlfind: [WARNING] Cannot read directory ../stublibs which is mentioned in ld.conf
+ocamlfind: [WARNING] Cannot read directory ./stublibs which is mentioned in ld.conf
+5.5.0
+$ g++ --version
+g++ (GCC) 16.2.1 20261122
+Copyright (C) 2026 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Y checkout commit (prebuilt compiler, local working tree)
+b1f5b3a057831bcf0dab38eded7b7b2b95c903e7
+0041f60df079f7cba8507153d528725a5fb73131394392b6576132772f67b08b  compiler
+c3d3ea8233fb533264c5eeabd8de408fac0a2bdc16ab2e8960f13e37258641e6  src/cdcl.ysu
+978b025cdeaf1eb284862d2c13c4ec633f99dc34d7a37d8d66d31eddbc96cbc9  src/lrat_check.ysu

@@ -1,0 +1,77 @@
+Build of ../../RAMSEY_3333/rocq from a fresh copy, 1 January 2027, Coq 8.18.0, OCaml 4.14.1, make -j3 on a 4-core cloud machine.
+The source files were the same as in RAMSEY_3333 (SHA-256 compared before and after).
+
+COQC pf/P_c4_0f.v
+COQC pf/P_c4_1f.v
+COQC pf/P_c4_0t.v
+COQC pf/P_c4_1t.v
+COQC pf/P_c4_2f.v
+COQC pf/P_c4_2t.v
+COQC pf/P_w455.v
+COQC pf/P_w545.v
+COQC pf/P_w554.v
+COQC pf/P_w555.v
+COQC Rup.v
+COQC Reps.v
+COQC F1data.v
+COQC Edata.v
+COQC Bdata.v
+COQC Fast.v
+COQC Cnf.v
+COQC Pack.v
+COQC Host.v
+COQC Case.v
+COQC Words.v
+COQC pf/U_c4_0f.v
+COQC pf/U_c4_0t.v
+COQC pf/U_c4_1f.v
+COQC pf/U_c4_1t.v
+COQC pf/U_c4_2f.v
+COQC pf/U_c4_2t.v
+COQC pf/U_w455.v
+COQC pf/U_w545.v
+COQC pf/U_w554.v
+COQC Small.v
+COQC pf/U_w555.v
+COQC Tmpl.v
+COQC Bal.v
+COQC Tmpl2.v
+COQC Tmpl3.v
+COQC Cover.v
+COQC Cover2.v
+COQC Apply.v
+COQC Local.v
+COQC Ticket.v
+COQC Gk.v
+COQC Gka.v
+COQC Gkb.v
+COQC Gkc.v
+COQC Gke.v
+COQC GkAll.v
+COQC Deg.v
+COQC Upper.v
+COQC Pair.v
+COQC Pair2.v
+COQC Pair3.v
+COQC Chart.v
+COQC Strong.v
+COQC Main.v
+File "./Main.v", line 43, characters 0-71:
+Warning: To avoid stack overflow, large numbers in nat are interpreted as
+applications of Init.Nat.of_num_uint. [abstract-large-number,numbers,default]
+Closed under the global context
+COQC BalSat.v
+COQC BalEmb.v
+COQC BalGuard.v
+COQC BalEmb2.v
+COQC BalCase.v
+COQC BalSound.v
+COQC BalPlace.v
+COQC BalWorld.v
+COQC Final.v
+Closed under the global context
+
+real	45m15.641s
+user	72m18.713s
+sys	0m30.824s
+rc 0

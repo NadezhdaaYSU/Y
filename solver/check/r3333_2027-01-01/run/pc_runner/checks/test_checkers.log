@@ -1,0 +1,40 @@
+./y_lrat_check f10.trim accepted 0
+./rq16 f10.bin accepted 0
+third checker f10 b'clauses\nc VERIFIED\nc allocated 1024 182728 23800\nc Added clauses = 114262.  Deleted clauses = 114257.  Max live clauses = 27071\nc verification time = 0.94 secs\n' 0
+./y_lrat_check empty.lrat rejected 1
+./rq16 empty.bin rejected 1
+./y_lrat_check truncated.lrat rejected 1
+./rq16 truncated.bin rejected 2
+./y_lrat_check no_hints.lrat rejected 1
+./rq16 no_hints.bin rejected 1
+./y_lrat_check wrong_clause.lrat rejected 1
+./rq16 wrong_clause.bin rejected 1
+./y_lrat_check f10.trim rejected 1
+./rq16 f10.bin rejected 1
+./y_lrat_check f13127.trim accepted 0
+./rq16 f13127.bin accepted 0
+third checker f13127 b'auses\nc VERIFIED\nc allocated 1024 898363 153990\nc Added clauses = 204908.  Deleted clauses = 204903.  Max live clauses = 133091\nc verification time = 0.77 secs\n' 0
+./y_lrat_check empty.lrat rejected 1
+./rq16 empty.bin rejected 1
+./y_lrat_check truncated.lrat rejected 1
+./rq16 truncated.bin rejected 2
+./y_lrat_check no_hints.lrat rejected 1
+./rq16 no_hints.bin rejected 1
+./y_lrat_check wrong_clause.lrat rejected 1
+./rq16 wrong_clause.bin rejected 1
+./y_lrat_check f13127.trim rejected 1
+./rq16 f13127.bin rejected 1
+./y_lrat_check e0.trim accepted 0
+./rq16 e0.bin accepted 0
+third checker e0 b'clauses\nc VERIFIED\nc allocated 1024 167251 22440\nc Added clauses = 213047.  Deleted clauses = 213037.  Max live clauses = 24778\nc verification time = 2.76 secs\n' 0
+./y_lrat_check empty.lrat rejected 1
+./rq16 empty.bin rejected 1
+./y_lrat_check truncated.lrat rejected 1
+./rq16 truncated.bin rejected 2
+./y_lrat_check no_hints.lrat rejected 1
+./rq16 no_hints.bin rejected 1
+./y_lrat_check wrong_clause.lrat rejected 1
+./rq16 wrong_clause.bin rejected 1
+./y_lrat_check e0.trim rejected 1
+./rq16 e0.bin rejected 1
+3 good proofs checked 3 ways, 15 paired negative tests passed

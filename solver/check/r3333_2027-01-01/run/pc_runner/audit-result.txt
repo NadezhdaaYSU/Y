@@ -1,0 +1,39 @@
+b: 104 of 104 accepted by both checkers locally
+f1: 4132 of 4132 accepted by both checkers locally
+e: 7344 of 7344 accepted by both checkers locally
+checks/original b 104 formula hashes match
+log b 104 formula hashes match
+checks/original f1 2176 formula hashes match
+log f1 4132 formula hashes match
+log e 7344 formula hashes match
+11580 freshly verified IDs, 0 remaining
+Checking 28 compressed proof samples with a third checker
+sample OK b.7
+sample OK b.33
+sample OK b.59
+sample OK b.85
+sample OK f1.7.7,10,5
+sample OK f1.3507.core
+sample OK f1.2007.core
+sample OK f1.1007.core
+sample OK f1.1507.core
+sample OK f1.3007.core
+sample OK f1.507.core
+sample OK f1.4007.core
+sample OK f1.2507.core
+sample OK e.4007.core
+sample OK e.507.core
+sample OK e.5507.core
+sample OK e.7007.core
+sample OK e.5007.core
+sample OK e.7.10,13,0
+sample OK e.3507.core
+sample OK e.4507.core
+sample OK e.6507.core
+sample OK e.6007.10,13,0
+sample OK e.2007.core
+sample OK e.1007.10,13,0
+sample OK e.3007.core
+sample OK e.2507.core
+sample OK e.1507.core
+ALL 11580 VERIFIED
