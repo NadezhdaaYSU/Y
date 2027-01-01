@@ -1,0 +1,19 @@
+# made by run/build.sh, run/run_all.sh and make
+run/rq16
+run/rqb
+run/trim2
+run/y_cdcl
+run/y_lrat_check
+run/tmp/
+run/keep/
+run/log/berr
+run/log/err
+rocq/Makefile*
+rocq/.Makefile*
+*.vo
+*.vok
+*.vos
+*.glob
+*.aux
+*.cache
+__pycache__/

@@ -11,3 +11,11 @@ circomlib/
     Use:        test fixtures for the circom front end (tests/circom_*.rs,
                 tests/zk_constant_propagation.rs). The compiler does not
                 include or read these files when it is built.
+
+solver/check/r3333_2027-01-01/run/pc_runner/checks/lrat-check.c
+    Source:     https://github.com/marijnheule/drat-trim
+    Copyright:  Marijn Heule, Carnegie Mellon University (see the file's
+                header)
+    License:    MIT, in the file's header.
+    Use:        a third proof checker for samples of one SAT run. The compiler
+                does not include or read it.

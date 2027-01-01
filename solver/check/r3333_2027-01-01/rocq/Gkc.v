@@ -1,0 +1,3 @@
+Require Import NArith Gk F1data Edata.
+Local Open Scope N_scope.
+Lemma gk_c : gk 15 16 (5,5,4) f1_groups = true. Proof. vm_compute. reflexivity. Qed.
